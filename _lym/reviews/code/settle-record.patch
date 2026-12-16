@@ -1,0 +1,3083 @@
+diff --git a/cmd/lym/verifiedtree_test.go b/cmd/lym/verifiedtree_test.go
+index e6f74cf9d..d4d937e18 100644
+--- a/cmd/lym/verifiedtree_test.go
++++ b/cmd/lym/verifiedtree_test.go
+@@ -31,7 +31,7 @@ var verifyRunAllowed = map[string]string{
+ 	"internal/cardverify/runner.go":          "reruns a card's own **Verify:** command, which is not a plan-verify site",
+ 	"internal/battencli/land.go":             "runs the landing config's deploy command in the prime after a pull and the Command rows' commands, neither of which verifies a tree",
+ 	"internal/languageconfig/renamecheck.go": "runs the language config's rename check commands, which prove a rename tool runs and verify no tree",
+-	"internal/sourceformat/format.go":        "runs a language's formatting program over named files, which verifies no tree",
++	"internal/sourceformat/tool.go":          "runs a program that rewrites named source files, which verifies no tree",
+ }
+ 
+ const retiredMarkerName = "verify-pending"
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 3a4ff87d6..350254d0b 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -142,6 +142,38 @@ On its own tree it reuses only a pass of that tree, or of a tree that the format
+ Bound: a test that reads an inert file is skipped when only that file changes, so list only files no test reads.
+ The list joins every tier's fingerprint, so changing it voids the green entries written under the old one.
+ 
++## Unused imports
++
++`gate.unused_imports.remove: true` removes the unused `using` directives of the files a branch changed,
++so no agent spends a turn on them and `IDE0005` need not be a build warning.
++It is off by default:
++
++```yaml
++unused_imports:
++  remove: true
++  leave_paths: ["src/Windows/", "*.g.cs"]
++```
++
++It runs where the formatting does, once a row's gates have passed and no agent of the row edits again, and just before it.
++The command is `dotnet format style <project> --diagnostics IDE0005 --severity hidden --include <files>`,
++once per project that holds a changed file.
++The severity is `hidden` because that is the diagnostic's default:
++under `--severity info` the command exits 0 and removes nothing, unless the repository's `.editorconfig` raises `IDE0005`.
++
++Removing an import can break code that formatting cannot, so the hub's `gate.build` runs once after a removal, with no test:
++
++- When it passes, the removal is committed and the gate's pass carries over to it.
++- When it fails, the files are put back and the run's parent gets a note. No agent is needed.
++- A hub with no `gate.build` removes nothing, and the run's parent gets a note.
++
++The build cannot check code outside its own configuration.
++An import that only another build property or an unset conditional symbol needs looks unused, and the build passes without it.
++So name such files in `gate.unused_imports.leave_paths`.
++A pattern ending in a slash matches every file below that directory, and any other matches as a `gate.inert_paths` pattern does.
++
++Each run loads and restores the project, and the build adds to that, so time both on a large solution before you turn the key on.
++The worktree's files change on this machine, so the build runs here even when the tiers run on the farm.
++
+ ## Gate keys
+ 
+ The recommended keys for a .NET hub keep the whole solution to the landing gates:
+diff --git a/docs/languages.md b/docs/languages.md
+index 67cbe2e7a..9bebf74d1 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -72,14 +72,22 @@ The `plan` group, each key absent for a language whose plans have none:
+ - `kind` is the plan kind: the code a plan of the language turns on,
+   its checks beside the checks every glyph alphabet shares and the card-target seeds a test scoper starts from.
+ - `formatter` is the formatter kind: the code that rewrites a source file of the language to its canonical formatting.
+-  Before a run's verify gate, and once a build row is done,
++  Once the gates of a run's row that writes code have passed, and no agent of the row edits again,
+   lym formats each file the task branch changed with the kind of the row whose source extensions hold the file's extension,
+   and commits the rewrite.
++  A failed gate leaves the files as the agent wrote them, so the agent that fixes the failure need not read them again.
++  The gate's pass carries over to the formatted tree.
+   That step leaves a file of any language under a `testdata` directory as it is.
+   A hub turns the step off with `gate.format: false`, set by `lym config gate --set format=false`;
+   it is on by default.
+   lym ships no verb that formats files on demand:
+   a file is formatted by hand with the language's own tool, such as `gofmt` or `ruff format`.
++- `import_remover` is the import remover kind: the code that removes the unused imports of a source file of the language.
++  lym runs it just before the formatting, over the same files, while the hub's `gate.unused_imports.remove` is true.
++  It is off by default.
++  A removal is a lint fix and not formatting, so it stands only once the hub's `gate.build` passes without the imports;
++  a removal that does not build is put back.
++  [dotnet-hub.md](dotnet-hub.md#unused-imports) sets it up for the `dotnet` row, the one row that names such a kind.
+ 
+ ## The session group
+ 
+@@ -194,6 +202,7 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node`; `rustup` reads the rustup toolchain directory `rustc --print sysroot` names, keeps a system rustc local, and sends it without its documentation and standard library source, with this machine's `cargo-nextest` in its `bin` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+ | plan | `none` runs no check of its own and seeds a `--card` scope through the hub row's plan kind, or, on a hub whose kind is `none` too, from the files a card names by path or by a glyph whose unit is a source file of the hub's row; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+ | formatter | `none` ships no formatter; `go-format` rewrites a Go file to its go/format form in-process; `ruff-format` runs `ruff format` from the `.venv` beside the nearest `pyproject.toml` above each file that has ruff in it, else from the worktree root's, and from PATH for a project when no `pyproject.toml` above the file has a `.venv` beside it; `node-package` runs prettier, else `biome format`, whichever the worktree's `package.json` declares, from its `node_modules`, and nothing when it declares neither; `dotnet-whitespace` runs `dotnet format whitespace` in folder mode; `rustfmt` runs `rustfmt` from PATH once per crate edition, taking each file's edition from its nearest `Cargo.toml` | `formatters` in `internal/sourceformat/format.go` |
++| import remover | `none` removes nothing; `dotnet-style` runs `dotnet format style` for `IDE0005` alone, once per project that holds one of the files | `removers` in `internal/unusedimports/remover.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory; `npm-lock` sends the registry tarballs of the worktree's `package-lock.json` that an install on the farm takes, fetched from the lock's URLs and checked against its SHA-512, into an npm cache's content directory by digest, and gives each run its own npm cache linked to it; `cargo-lock` sends the crates.io crates of the worktree's `Cargo.lock`, fetched from crates.io, checked against the lock's SHA-256 and unpacked, into a cargo directory source, and gives each run a cargo home whose config replaces crates.io with links to the crates of the run's `Cargo.lock` that the farm holds whole | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+ | counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit`; `nextest` reads the JUnit XML file cargo-nextest writes with `results: junit`, under a profile the gate declares in a tool config file, which a farm run's request carries for the farm to write | `counterKinds` in `internal/gatecli/counterkinds.go` |
+ 
+@@ -204,7 +213,7 @@ A language takes these steps:
+ 1. The row in `languages.yaml`: its files facts, and for each concern a row names, the kind that fits.
+    The kinds `whole` and `none` serve a concern where no kind narrows or runs anything for the language.
+ 2. A kind per concern, each in that concern's registry, unless a declared kind fits: scope, red-first, gate extras,
+-   build cache, plan, formatter and, for a language a farm runs, a toolchain kind and a dependency kind.
++   build cache, plan, formatter, import remover and, for a language a farm runs, a toolchain kind and a dependency kind.
+    [Adding a kind](#adding-a-kind) says how.
+ 3. A language whose plans carry glyphs names the alphabet quarry supplies for it, and its test-file patterns.
+    A new alphabet also needs its entry in `alphabetCodes` in `internal/planglyph/alphabet.go`:
+diff --git a/docs/overview.md b/docs/overview.md
+index 8ffdec1d5..adf286852 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -465,7 +465,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/weavercli/          Weaver's cobra module, mounted on the root: `lym weaver reset`
+ ├── internal/verifytree/         the one plan-verify function: clean-tree check, verified-tree record and running marker, used by landing, both webster gates and `lym webster verify`
+ ├── internal/verifyrun/          in-process shell-command runner behind `internal/verifytree` and webster's card-verify rerun
+-└── internal/sourceformat/       the formatter kinds' code and the format step a run's verify gates and build rows run: formats the files a branch changed, commits the rewrite and records the formatted trees a green pass carries to; `gate.format: false` turns the step off
++├── internal/unusedimports/      the import remover kinds' code and the step that removes the unused imports of the files a branch changed, just before the formatting: checks the removal with one run of `gate.build`, commits it or puts it back; `gate.unused_imports.remove: true` turns it on
++└── internal/sourceformat/       the formatter kinds' code and the format step a run's code-writing rows run once their gates have passed: formats the files a branch changed, commits the rewrite and records the formatted trees a green pass carries to; `gate.format: false` turns the step off
+ ```
+ 
+ `cmd/lym` is `package main`;
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 5527134d2..ecda8e8b6 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -46,7 +46,7 @@ var intentionallyNil = map[string]string{
+ 	"VerifyHold":                          "loom-only seam, batten runs no verify gate",
+ 	"GuardCommand":                        "loom-only seam, batten runs no guard pass",
+ 	"CommentLintExtensions":               "loom-only seam, batten runs no verify gate",
+-	"FormatStep":                          "loom-only seam, batten runs no verify gate and no build row",
++	"FormatStep":                          "loom-only seam, batten runs no row whose agents write code",
+ 	"GateFindingsFile":                    "loom-only seam, batten has no gated row that keeps findings",
+ 	"Shuttle":                             "loom-only seam, batten drives no agent itself",
+ 	"Burler":                              "loom-only seam, batten runs no review round",
+diff --git a/internal/dotnetimpact/project.go b/internal/dotnetimpact/project.go
+new file mode 100644
+index 000000000..9f692c388
+--- /dev/null
++++ b/internal/dotnetimpact/project.go
+@@ -0,0 +1,42 @@
++// project.go finds the project of one file in the working tree.
++
++package dotnetimpact
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path"
++	"path/filepath"
++	"strings"
++)
++
++// NearestProject returns the worktree-relative slash path of the `.csproj` of rel's project.
++// That is the `.csproj` in the nearest directory above rel that holds one.
++// The search starts in rel's own directory and reads the working tree under root.
++// A directory that does not exist is climbed past.
++// The reason is non-empty when no directory holds one or when the nearest holds more than one.
++// It is non-empty when a directory cannot be read too.
++func NearestProject(root, rel string) (project, reason string) {
++	for dir := path.Dir(rel); ; dir = path.Dir(dir) {
++		entries, err := os.ReadDir(filepath.Join(root, filepath.FromSlash(dir)))
++		if err != nil && !errors.Is(err, fs.ErrNotExist) {
++			return "", fmt.Sprintf("cannot read %s, so the project of %s cannot be told: %v", dir, rel, err)
++		}
++		var projects []string
++		for _, entry := range entries {
++			if !entry.IsDir() && strings.EqualFold(path.Ext(entry.Name()), ".csproj") {
++				projects = append(projects, path.Join(dir, entry.Name()))
++			}
++		}
++		switch {
++		case len(projects) == 1:
++			return projects[0], ""
++		case len(projects) > 1:
++			return "", fmt.Sprintf("%s holds more than one .csproj, so the project of %s cannot be told", dir, rel)
++		case dir == ".":
++			return "", fmt.Sprintf("no .csproj holds %s", rel)
++		}
++	}
++}
+diff --git a/internal/dotnetimpact/project_test.go b/internal/dotnetimpact/project_test.go
+new file mode 100644
+index 000000000..c02958389
+--- /dev/null
++++ b/internal/dotnetimpact/project_test.go
+@@ -0,0 +1,43 @@
++// project_test.go covers the search for a file's project over a directory that is missing or unreadable.
++
++package dotnetimpact
++
++import (
++	"runtime"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestNearestProject_ClimbsPastAMissingDirectoryAndRefusesAnUnreadableOne(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		rel  string
++		// windowsSkips is whether a Windows read of the path reports it missing, so the row cannot show an unreadable directory.
++		windowsSkips bool
++		want         string
++		wantReason   string
++	}{
++		{name: "AMissingDirectoryIsClimbedPast", rel: "Calc.Tests/gone/Deep.cs", want: "Calc.Tests/Calc.Tests.csproj"},
++		{name: "ADirectoryThatIsAFileNamesTheReadError", rel: "Calc.Tests/data.json/Deep.cs", windowsSkips: true, wantReason: "cannot read Calc.Tests/data.json"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if tt.windowsSkips && runtime.GOOS == "windows" {
++				t.Skip("a Windows read of a path below a file reports it missing")
++			}
++			root := t.TempDir()
++			plankit.WriteTree(t, root, map[string]string{"Calc.Tests/Calc.Tests.csproj": "<Project />\n", "Calc.Tests/data.json": "{}\n"})
++			got, reason := NearestProject(root, tt.rel)
++			if got != tt.want || (tt.wantReason == "") != (reason == "") || !strings.Contains(reason, tt.wantReason) {
++				t.Errorf("NearestProject(%q) = %q, %q; want project %q and a reason holding %q", tt.rel, got, reason, tt.want, tt.wantReason)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 386d7a976..fbf388317 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -345,7 +345,7 @@
+ // The carry runs only on a clean tree, and the inert list is part of the fingerprint.
+ // A `--gate` call of `gateslot.FinalizeGateKey` takes such a carry only from an entry a run passed on its tree.
+ // So a parent that moved by inert files alone reruns no carried tier the landing gate passed before the move.
+-// On its own tree such a call reuses only a pass of that tree, or of a tree formatting alone turned into it.
++// On its own tree such a call reuses only a pass of that tree, or of a tree the format step turned into it.
+ // The record marks an entry a run on its tree passed as `ran_on_tree`, and such a call reuses only those,
+ // so it skips the entry a carry writes for the current tree.
+ // Bound: a Finalize row whose `gate_key` names another key takes the carry of that key.
+@@ -526,9 +526,11 @@
+ // It adds the hub's `gate.inert_paths` when non-empty.
+ // A changed command, env, targets, counter, filter, build or inert list therefore never carries.
+ //
+-// A pass also carries to a tree that the format step made from the pass's tree by formatting alone.
++// A pass also carries to a tree that the format step made from the pass's tree.
+ // `internal/sourceformat`'s formatted-trees record in the same gate directory names such trees, over any number of steps.
+ // A formatter keeps behaviour, so no tier runs again over the formatting.
++// A removal of unused imports keeps it too once the hub's build has passed without them.
++// The record names the tree of such a removal as well.
+ // A carried entry keeps the `ran_on_tree` of the entry it copies,
+ // so a call of Finalize's gate key takes a pass that ran on the earlier tree.
+ // Bound: a test that reads source text, such as a line cap, is not rerun when only formatting changes that text.
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index 3b9af79d3..2ee937263 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -82,7 +82,7 @@ type greenEntry struct {
+ 	// "" stands for a run that named no log, and an entry with no Runs names none.
+ 	// An entry carried over inert history keeps the runs of the ancestor's entry.
+ 	Runs []string `json:"runs,omitempty"`
+-	// RanOnTree means a run passed the entry's targets on Tree, or on a tree that formatting alone turned into Tree;
++	// RanOnTree means a run passed the entry's targets on Tree, or on a tree that the format step turned into Tree;
+ 	// an entry an inert carry writes leaves it unset.
+ 	// A call that needs a pass of its own tree counts only the entries that set it.
+ 	RanOnTree bool      `json:"ran_on_tree,omitempty"`
+@@ -397,7 +397,7 @@ type greenRun struct {
+ 	// it carries nothing, yet still records its passes.
+ 	noReuse bool
+ 	// exactTreeOnly is set for a call of Finalize's gate key.
+-	// On its own tree it reuses only entries marked as run on the tree, or on a tree formatting alone turned into it.
++	// On its own tree it reuses only entries marked as run on the tree, or on a tree the format step turned into it.
+ 	// It carries over inert-only history only from an ancestor's entry that a run passed on the ancestor's tree.
+ 	// It takes no green ancestor as its diff base.
+ 	exactTreeOnly bool
+@@ -421,7 +421,7 @@ func (g *greenRun) reuses(run tierRun) bool {
+ // It returns nil when the worktree is dirty, so the call runs every tier.
+ // gate is the call's gate key, empty for a call with manual flags.
+ // A key that sets `gate.gates.<key>.reuse` to false carries nothing.
+-// Finalize's gate key carries only a pass that ran on its tree or on a tree formatting alone turned into it.
++// Finalize's gate key carries only a pass that ran on its tree or on a tree the format step turned into it.
+ // It also carries a pass that ran on an ancestor whose diff to its tree is inert-only.
+ // An entry of a tree the formatted-trees record in gateDir names as formatted into start's tree is carried to it.
+ func openGreen(gateDir, hubGateDir string, start startTree, goBinary string, cfg gateslot.Config, gate string) *greenRun {
+@@ -447,7 +447,7 @@ func openGreen(gateDir, hubGateDir string, start startTree, goBinary string, cfg
+ }
+ 
+ // formattedCarries returns a copy, for start's tree and commit, of each entry of record that stands for a tree in from.
+-// Formatting alone made start's tree from each tree in from, and a formatter keeps behaviour, so the pass still holds.
++// The format step alone made start's tree from each tree in from, and it keeps behaviour, so the pass still holds.
+ // A copy keeps whether a run passed on the tree it copies from, and none is written to a record.
+ func formattedCarries(record greenRecord, from []string, start startTree) []greenEntry {
+ 	var carried []greenEntry
+diff --git a/internal/gatecli/keynames.go b/internal/gatecli/keynames.go
+index b8f7c1f6b..52938cbc8 100644
+--- a/internal/gatecli/keynames.go
++++ b/internal/gatecli/keynames.go
+@@ -20,7 +20,7 @@ const (
+ 	scoperKey       = gateslot.ScoperKey
+ 	gatesKey        = gateslot.GatesKey
+ 	tiersKey        = gaterun.TiersKey
+-	buildKey        = "build"
++	buildKey        = gateslot.BuildKey
+ 	// The keys of one tier's mapping that texts cite.
+ 	tierDirLeaf        = "dir"
+ 	tierMemoryMBLeaf   = gaterun.TierMemoryMBLeaf
+diff --git a/internal/gatecli/redfirstcheckout.go b/internal/gatecli/redfirstcheckout.go
+index e93556b5e..ac914edc1 100644
+--- a/internal/gatecli/redfirstcheckout.go
++++ b/internal/gatecli/redfirstcheckout.go
+@@ -17,14 +17,10 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/fslink"
+-	"github.com/Knatte18/loomyard/internal/gatecore"
+-	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+-	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -325,93 +321,39 @@ func (c checkoutRedFirstCall) holdsPackages(dirs []string, language checkoutLang
+ 	})
+ }
+ 
+-// buildInWorktree runs the hub's build step in its dir under the worktree root.
++// buildInWorktree runs the hub's build step in the worktree, with its output to stderr.
+ // It returns a refusal when the build does not pass, and "" when it does.
+-// The build holds one gate slot, or runs inside the slot an enclosing gate run holds.
+-// It runs as a tied child of the platform shell, with the gate's child environment and the build's own env.
+-// Its output goes to stderr, and the build is bounded by its own timeout_min counted from the slot hold.
+-// It records no run, since it serves the one red-first call alone.
+ func (c checkoutRedFirstCall) buildInWorktree(ctx context.Context, stderr io.Writer, language checkoutLanguage) string {
+-	step := c.cfg.Build
+-	dir := resolveRunDir(c.root, step.Dir)
+ 	buildKeyName := keyName(buildKey)
+ 	noPackages := fmt.Sprintf("so the base's checkout has no %s %s to link", language.packagesAbout, language.packagesDir)
+-
+-	lease, tier0Parallel, err := c.holdBuildSlot(ctx)
+-	if err != nil {
+-		return fmt.Sprintf("%s: cannot hold a gate slot for %s: %v, %s; way forward: re-run the same command", redFirstVerb, buildKeyName, err, noPackages)
+-	}
+-	if lease != nil {
+-		defer releaseSlot(lease, dir)
+-	}
+-
+-	timeout := time.Duration(step.TimeoutMin) * c.request.run.timeoutUnit
+-	buildCtx, cancel := withTimeoutMin(ctx, timeout, elapsedSinceNow(), time.After)
+-	defer cancel()
+-	buildEnv := gateslot.HolderEnv(slices.Concat(gateEnv(os.Environ(), c.hubEnv), renderBuildEnv(step)), lease, tier0Parallel)
+-	cmd := gaterun.NewShellChild(buildCtx, step.Command, c.request.run.confinement, confinedEnv(buildEnv, c.hubEnv.Entries(), renderBuildEnv(step)))
+-	cmd.Dir = dir
+-	cmd.Env = buildEnv
+-	cmd.Stdout = stderr
+-	cmd.Stderr = stderr
+-	logger.Info("gate red-first: spawning the build in the worktree", "dir", dir, "command", step.Command)
+-	_, _, runErr := gaterun.RunTiedChild(cmd, c.request.run.pipeWaitDelay, c.request.run.niceness, 0, nil)
+-	exit := exitCodeOf(runErr)
+-	logger.Info("gate red-first: the build in the worktree ended", "exit", exit, "error", runErr)
+-
+-	timedOut := gatecore.TimedOut(gatecore.TimeoutFacts{
+-		CallCancelled: ctx.Err() != nil, CauseIsTimeout: errors.Is(context.Cause(buildCtx), errTimeoutMinPassed), Exit: exit,
+-	})
++	end := worktreeBuild{
++		location: c.location, root: c.root, cfg: c.cfg, hubEnv: c.hubEnv, confinement: c.request.run.confinement,
++		site: redFirstVerb + " build", gate: c.request.gate,
++		timeoutUnit: c.request.run.timeoutUnit, pipeWaitDelay: c.request.run.pipeWaitDelay, niceness: c.request.run.niceness,
++	}.run(ctx, stderr)
+ 	switch {
++	case end.slotErr != nil:
++		return fmt.Sprintf("%s: cannot hold a gate slot for %s: %v, %s; way forward: re-run the same command", redFirstVerb, buildKeyName, end.slotErr, noPackages)
+ 	case ctx.Err() != nil:
+ 		return redFirstVerb + ": the call was cancelled; way forward: re-run the same command"
+-	case errors.Is(runErr, proc.ErrMemoryCap):
++	case errors.Is(end.runErr, proc.ErrMemoryCap):
+ 		return fmt.Sprintf("%s: the build in %s did not start in a scope of its own: %v, %s; "+
+ 			"way forward: run from a session that reaches the systemd user manager, which must hand the memory controller to its scopes, then re-run the same command",
+-			redFirstVerb, dir, runErr, noPackages)
+-	case cmd.Process == nil:
++			redFirstVerb, end.dir, end.runErr, noPackages)
++	case !end.started:
+ 		return fmt.Sprintf("%s: could not start the shell for the build in %s: %v, %s; way forward: make the dir of %s an existing directory and put the platform shell on PATH, then re-run the same command",
+-			redFirstVerb, dir, runErr, noPackages, buildKeyName)
+-	case timedOut:
++			redFirstVerb, end.dir, end.runErr, noPackages, buildKeyName)
++	case end.timedOut:
+ 		return fmt.Sprintf("%s: %s ran past its timeout of %s in the worktree, %s; way forward: find the hang in the build's output above; "+
+ 			"when the build is slow but healthy, raise its timeout with \"lym config gate\" from the prime, then re-run the same command",
+-			redFirstVerb, buildKeyName, timeout, noPackages)
+-	case exit != 0:
++			redFirstVerb, buildKeyName, end.timeout, noPackages)
++	case end.exit != 0:
+ 		return fmt.Sprintf("%s: %s exited %d in the worktree, %s; way forward: read the build's output above, fix what it names, then re-run the same command",
+-			redFirstVerb, buildKeyName, exit, noPackages)
++			redFirstVerb, buildKeyName, end.exit, noPackages)
+ 	}
+ 	return ""
+ }
+ 
+-// holdBuildSlot takes one gate slot for the build in the worktree, waiting until one frees or ctx is cancelled.
+-// It keeps a wait record in the worktree's wait directory until the acquire returns.
+-// The lease is nil, with no wait, inside the slot an enclosing gate run holds.
+-// It also returns the `-p` value of the pool's limits for the build's Go flags.
+-func (c checkoutRedFirstCall) holdBuildSlot(ctx context.Context) (*gateslot.Lease, int, error) {
+-	pool := hubgeom.GateSlots(c.location)
+-	pool.KeepLimits(c.cfg.Limits())
+-	limits, err := pool.Limits()
+-	if err != nil {
+-		logger.Warn("gate red-first: the gate limits did not read, so the build keeps those of the call's start", "cause", err)
+-		limits = c.cfg.Limits()
+-	}
+-	if inherited := os.Getenv(gateslot.InheritEnv); inherited != "" && pool.Inherited(inherited) {
+-		return nil, limits.Tier0Parallel, nil
+-	}
+-	site := redFirstVerb + " build"
+-	waitPath, err := gateslot.WriteWait(gateslot.WaitDir(c.location.AnchorPath()), gateslot.Wait{Site: site, PID: os.Getpid(), Started: time.Now()})
+-	if err != nil {
+-		logger.Warn("gate red-first: could not write the gate wait record", "cause", err)
+-	} else {
+-		defer os.Remove(waitPath)
+-	}
+-	lease, err := pool.Acquire(ctx, gateslot.Holder{
+-		Worktree: c.root, Site: site,
+-		Priority: gateslot.SlotPriority(c.request.gate, holdsParentLock(c.location, originSlug(c.location))),
+-	})
+-	return lease, limits.Tier0Parallel, err
+-}
+-
+ // keepHeadTestSide puts the working-tree text of each changed test-side file into checkout.
+ // It removes from checkout such a file the working tree no longer holds.
+ // Every other file keeps the base's text there.
+diff --git a/internal/gatecli/redfirstdotnet.go b/internal/gatecli/redfirstdotnet.go
+index b1c57fce1..4618c138e 100644
+--- a/internal/gatecli/redfirstdotnet.go
++++ b/internal/gatecli/redfirstdotnet.go
+@@ -223,7 +223,7 @@ func (c dotnetRedFirstCall) targetTiers() []int {
+ func (c dotnetRedFirstCall) byProject(tests []dotnetimpact.ChangedTest) ([]projectTests, string) {
+ 	var groups []projectTests
+ 	for _, test := range tests {
+-		project, reason := nearestProject(c.root, test.File)
++		project, reason := dotnetimpact.NearestProject(c.root, test.File)
+ 		if reason != "" {
+ 			return nil, reason
+ 		}
+@@ -244,7 +244,7 @@ func (c dotnetRedFirstCall) byProject(tests []dotnetimpact.ChangedTest) ([]proje
+ func (c dotnetRedFirstCall) keepHeadProjectFiles(checkout string, groups []projectTests) (int, error) {
+ 	kept := 0
+ 	for _, rel := range c.changed {
+-		project, reason := nearestProject(c.root, rel)
++		project, reason := dotnetimpact.NearestProject(c.root, rel)
+ 		if reason != "" || !slices.ContainsFunc(groups, func(group projectTests) bool { return group.project == project }) {
+ 			continue
+ 		}
+@@ -280,35 +280,6 @@ func keepWorkingTreeText(root, checkout, rel string) error {
+ 	return nil
+ }
+ 
+-// nearestProject returns the worktree-relative slash path of the `.csproj` of rel's project.
+-// That is the `.csproj` in the nearest directory above rel that holds one.
+-// The search starts in rel's own directory and reads the working tree under root.
+-// A directory that does not exist is climbed past.
+-// The reason is non-empty when no directory holds one or when the nearest holds more than one.
+-// It is non-empty when a directory cannot be read too.
+-func nearestProject(root, rel string) (string, string) {
+-	for dir := path.Dir(rel); ; dir = path.Dir(dir) {
+-		entries, err := os.ReadDir(filepath.Join(root, filepath.FromSlash(dir)))
+-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+-			return "", fmt.Sprintf("cannot read %s, so the project of %s cannot be told: %v", dir, rel, err)
+-		}
+-		var projects []string
+-		for _, entry := range entries {
+-			if !entry.IsDir() && strings.EqualFold(path.Ext(entry.Name()), ".csproj") {
+-				projects = append(projects, path.Join(dir, entry.Name()))
+-			}
+-		}
+-		switch {
+-		case len(projects) == 1:
+-			return projects[0], ""
+-		case len(projects) > 1:
+-			return "", fmt.Sprintf("%s holds more than one .csproj, so the project of %s cannot be told", dir, rel)
+-		case dir == ".":
+-			return "", fmt.Sprintf("no .csproj holds %s", rel)
+-		}
+-	}
+-}
+-
+ // dotnetVerdict is the judgement of a run of one test project's changed tests on the base.
+ type dotnetVerdict struct {
+ 	outcome redFirstOutcome
+diff --git a/internal/gatecli/redfirstdotnet_test.go b/internal/gatecli/redfirstdotnet_test.go
+index e95791792..e700091c5 100644
+--- a/internal/gatecli/redfirstdotnet_test.go
++++ b/internal/gatecli/redfirstdotnet_test.go
+@@ -10,7 +10,6 @@ import (
+ 	"io"
+ 	"os"
+ 	"path/filepath"
+-	"runtime"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -349,38 +348,6 @@ func TestDotnetRedFirstCallRun_RunsTheChangedTestMethodsInACheckoutOfTheBase(t *
+ 	}
+ }
+ 
+-func TestNearestProject_ClimbsPastAMissingDirectoryAndRefusesAnUnreadableOne(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	rows := []struct {
+-		name string
+-		rel  string
+-		// windowsSkips is whether a Windows read of the path reports it missing, so the row cannot show an unreadable directory.
+-		windowsSkips bool
+-		want         string
+-		wantReason   string
+-	}{
+-		{name: "AMissingDirectoryIsClimbedPast", rel: "Calc.Tests/gone/Deep.cs", want: "Calc.Tests/Calc.Tests.csproj"},
+-		{name: "ADirectoryThatIsAFileNamesTheReadError", rel: "Calc.Tests/data.json/Deep.cs", windowsSkips: true, wantReason: "cannot read Calc.Tests/data.json"},
+-	}
+-	for _, tt := range rows {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			if tt.windowsSkips && runtime.GOOS == "windows" {
+-				t.Skip("a Windows read of a path below a file reports it missing")
+-			}
+-			root := t.TempDir()
+-			writeFixtureFile(t, root, "Calc.Tests/Calc.Tests.csproj", "<Project />\n")
+-			writeFixtureFile(t, root, "Calc.Tests/data.json", "{}\n")
+-			got, reason := nearestProject(root, tt.rel)
+-			if got != tt.want || (tt.wantReason == "") != (reason == "") || !strings.Contains(reason, tt.wantReason) {
+-				t.Errorf("nearestProject(%q) = %q, %q; want project %q and a reason holding %q", tt.rel, got, reason, tt.want, tt.wantReason)
+-			}
+-		})
+-	}
+-}
+-
+ // writeFixtureFile writes text to the slash path rel under root, creating its directory.
+ func writeFixtureFile(t *testing.T, root, rel, text string) {
+ 	t.Helper()
+diff --git a/internal/gatecli/worktreebuild.go b/internal/gatecli/worktreebuild.go
+new file mode 100644
+index 000000000..fd05f3ab5
+--- /dev/null
++++ b/internal/gatecli/worktreebuild.go
+@@ -0,0 +1,161 @@
++// worktreebuild.go runs the hub's build step once in a worktree for a caller that runs no tier.
++// Such a caller needs what the build makes, or only whether the worktree builds.
++
++package gatecli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/envconfig"
++	"github.com/Knatte18/loomyard/internal/gatecore"
++	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// worktreeBuild is one run of the hub's build step in a worktree, outside every tier run.
++type worktreeBuild struct {
++	// location is the worktree's place in its hub, whose gate slots the build holds.
++	location *lymcwd.Location
++	// root is the worktree root the build's dir resolves against.
++	root string
++	// cfg is the gate config whose build step runs; the step is declared.
++	cfg gateslot.Config
++	// hubEnv holds the hub env module's variables, which the build gets.
++	hubEnv envconfig.Config
++	// confinement is the tenter the build runs inside.
++	confinement tenting.Confinement
++	// site labels the build in the log, the slot's holder record and the wait record.
++	site string
++	// gate is the gate key whose priority the slot is taken with, empty for none.
++	gate string
++	// timeoutUnit is the length of one gate.build.timeout_min minute.
++	timeoutUnit time.Duration
++	// pipeWaitDelay and niceness are those of a tier's shell.
++	pipeWaitDelay time.Duration
++	niceness      int
++}
++
++// worktreeBuildEnd is how one worktreeBuild run ended.
++type worktreeBuildEnd struct {
++	// dir is the directory the build ran in, and timeout its bound.
++	dir     string
++	timeout time.Duration
++	// slotErr is why no gate slot was held, in which case the build did not run.
++	slotErr error
++	// runErr is the error of the build's shell, and started whether that shell ran.
++	runErr  error
++	started bool
++	// exit is the shell's exit code, and timedOut whether the build ran past its bound.
++	exit     int
++	timedOut bool
++}
++
++// run runs the build step in its dir under the worktree root, with its output to out, and returns how it ended.
++// The build holds one gate slot, or runs inside the slot an enclosing gate run holds.
++// It runs as a tied child of the platform shell, with the gate's child environment and the build's own env.
++// The build is bounded by its own timeout_min counted from the slot hold.
++// It writes no run record.
++func (b worktreeBuild) run(ctx context.Context, out io.Writer) worktreeBuildEnd {
++	step := b.cfg.Build
++	end := worktreeBuildEnd{dir: resolveRunDir(b.root, step.Dir), timeout: time.Duration(step.TimeoutMin) * b.timeoutUnit}
++	lease, tier0Parallel, err := b.holdSlot(ctx)
++	if err != nil {
++		end.slotErr = err
++		return end
++	}
++	if lease != nil {
++		defer releaseSlot(lease, end.dir)
++	}
++
++	buildCtx, cancel := withTimeoutMin(ctx, end.timeout, elapsedSinceNow(), time.After)
++	defer cancel()
++	buildEnv := gateslot.HolderEnv(slices.Concat(gateEnv(os.Environ(), b.hubEnv), renderBuildEnv(step)), lease, tier0Parallel)
++	cmd := gaterun.NewShellChild(buildCtx, step.Command, b.confinement, confinedEnv(buildEnv, b.hubEnv.Entries(), renderBuildEnv(step)))
++	cmd.Dir = end.dir
++	cmd.Env = buildEnv
++	cmd.Stdout = out
++	cmd.Stderr = out
++	logger.Info("gate: spawning the build in the worktree", "site", b.site, "dir", end.dir, "command", step.Command)
++	_, _, end.runErr = gaterun.RunTiedChild(cmd, b.pipeWaitDelay, b.niceness, 0, nil)
++	end.started = cmd.Process != nil
++	end.exit = exitCodeOf(end.runErr)
++	logger.Info("gate: the build in the worktree ended", "site", b.site, "exit", end.exit, "error", end.runErr)
++	end.timedOut = gatecore.TimedOut(gatecore.TimeoutFacts{
++		CallCancelled: ctx.Err() != nil, CauseIsTimeout: errors.Is(context.Cause(buildCtx), errTimeoutMinPassed), Exit: end.exit,
++	})
++	return end
++}
++
++// holdSlot takes one gate slot for the build, waiting until one frees or ctx is cancelled.
++// It keeps a wait record in the worktree's wait directory until the acquire returns.
++// The lease is nil, with no wait, inside the slot an enclosing gate run holds.
++// It also returns the `-p` value of the pool's limits for the build's Go flags.
++func (b worktreeBuild) holdSlot(ctx context.Context) (*gateslot.Lease, int, error) {
++	pool := hubgeom.GateSlots(b.location)
++	pool.KeepLimits(b.cfg.Limits())
++	limits, err := pool.Limits()
++	if err != nil {
++		logger.Warn("gate: the gate limits did not read, so the build keeps those of the call's start", "site", b.site, "cause", err)
++		limits = b.cfg.Limits()
++	}
++	if inherited := os.Getenv(gateslot.InheritEnv); inherited != "" && pool.Inherited(inherited) {
++		return nil, limits.Tier0Parallel, nil
++	}
++	waitPath, err := gateslot.WriteWait(gateslot.WaitDir(b.location.AnchorPath()), gateslot.Wait{Site: b.site, PID: os.Getpid(), Started: time.Now()})
++	if err != nil {
++		logger.Warn("gate: could not write the gate wait record", "site", b.site, "cause", err)
++	} else {
++		defer os.Remove(waitPath)
++	}
++	lease, err := pool.Acquire(ctx, gateslot.Holder{
++		Worktree: b.root, Site: b.site,
++		Priority: gateslot.SlotPriority(b.gate, holdsParentLock(b.location, originSlug(b.location))),
++	})
++	return lease, limits.Tier0Parallel, err
++}
++
++// BuildWorktree runs the build step of cfg once in location's worktree, on this machine and with no test run.
++// It answers whether the worktree, uncommitted edits included, still builds: a nil error is a build that passed.
++// cfg is the gate config of location's hub as loaded, and must declare a build step.
++// site labels the build in the log and in the gate slot it holds.
++// The build's output goes to out.
++// The error says how the build ended, or why it did not run.
++func BuildWorktree(ctx context.Context, location *lymcwd.Location, cfg gateslot.Config, site string, out io.Writer) error {
++	root := location.WorktreePath()
++	hubEnv, err := envconfig.LoadConfig(configDirs(location, true))
++	if err != nil {
++		return fmt.Errorf("read the env config: %w", err)
++	}
++	confinement, err := codeRunConfinement(location, true, root)
++	if err != nil {
++		return err
++	}
++	end := worktreeBuild{
++		location: location, root: root, cfg: cfg.WithDefaultDir(location.AnchorRel), hubEnv: hubEnv, confinement: confinement,
++		site: site, timeoutUnit: time.Minute, pipeWaitDelay: defaultPipeWaitDelay,
++	}.run(ctx, out)
++	buildKeyName := keyName(buildKey)
++	switch {
++	case ctx.Err() != nil:
++		return fmt.Errorf("%s was cancelled: %w", buildKeyName, ctx.Err())
++	case end.slotErr != nil:
++		return fmt.Errorf("hold a gate slot for %s: %w", buildKeyName, end.slotErr)
++	case !end.started:
++		return fmt.Errorf("start %s in %s: %w", buildKeyName, end.dir, end.runErr)
++	case end.timedOut:
++		return fmt.Errorf("%s ran past its timeout of %s", buildKeyName, end.timeout)
++	case end.exit != 0:
++		return fmt.Errorf("%s exited %d", buildKeyName, end.exit)
++	}
++	return nil
++}
+diff --git a/internal/gatecli/worktreebuild_integration_test.go b/internal/gatecli/worktreebuild_integration_test.go
+new file mode 100644
+index 000000000..8d14b518e
+--- /dev/null
++++ b/internal/gatecli/worktreebuild_integration_test.go
+@@ -0,0 +1,44 @@
++// worktreebuild_integration_test.go drives BuildWorktree in a hub's worktree, with a shell command as the build step.
++// It is Tier 1: it builds a hub and spawns the platform shell.
++
++package gatecli
++
++import (
++	"bytes"
++	"context"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestBuildWorktree_AnswersWhetherTheWorktreeAsItStandsBuilds(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	cfg := gateslot.Config{Slots: 1, Build: gateslot.BuildStep{
++		Command: "cat source.txt && grep -q \"$WANTED\" source.txt", Env: map[string]string{"WANTED": "builds"}, TimeoutMin: 1,
++	}}
++	for _, tt := range []struct {
++		source  string
++		wantErr string
++	}{
++		{"builds\n", ""},
++		{"broken\n", "gate.build exited 1"},
++	} {
++		// The file is never committed, as a caller's rewrite is not when it asks.
++		plankit.WriteTree(t, h.PrimeWorktree(), map[string]string{"source.txt": tt.source})
++		var out bytes.Buffer
++
++		err := BuildWorktree(context.Background(), h.Location, cfg, "test build", &out)
++
++		if (err == nil) != (tt.wantErr == "") || (err != nil && err.Error() != tt.wantErr) {
++			t.Errorf("BuildWorktree() over %q = %v; want error %q", tt.source, err, tt.wantErr)
++		}
++		if out.String() != tt.source {
++			t.Errorf("BuildWorktree() over %q wrote %q; want the build's output %q", tt.source, out.String(), tt.source)
++		}
++	}
++}
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 79bb6f7ff..8608e8309 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -54,8 +54,10 @@ type Config struct {
+ 	// The load drops an entry whose budget is not above PackageBudgetSec, with a warning that it can go.
+ 	PackageBudgetExempt []BudgetExemption `yaml:"package_budget_exempt"`
+ 	// Format is whether a run formats and commits the source files its branch changed.
+-	// The run does so before each verify gate and once a build row is done.
++	// The run does so once the gates of a row that writes code have passed and no agent of the row edits again.
+ 	Format bool `yaml:"format"`
++	// UnusedImports is the run's removal of unused imports, made at the same point as the formatting.
++	UnusedImports UnusedImportsConfig `yaml:"unused_imports"`
+ 	// Tiers are the declared test tiers keyed tier0, tier1, and so on.
+ 	Tiers map[string]Tier `yaml:"tiers"`
+ 	// Gates maps a gate key to the tiers and scope that site runs.
+@@ -158,6 +160,27 @@ type farmFile struct {
+ 	Peers        []string             `yaml:"peers"`
+ }
+ 
++// UnusedImportsConfig is the gate.yaml unused_imports mapping; its zero value removes no import.
++type UnusedImportsConfig struct {
++	// Remove is whether a run removes the unused imports of the source files its branch changed.
++	// The removal is committed once the hub's build step passes without them.
++	Remove bool `yaml:"remove"`
++	// LeavePaths are the patterns of files the removal leaves alone, matched by Leaves.
++	LeavePaths []string `yaml:"leave_paths"`
++}
++
++// Leaves reports whether the removal leaves the file at the worktree-relative slash path rel alone.
++// A pattern that ends in a slash names a directory and matches every file below it, at any depth.
++// Any other pattern matches as an inert path pattern does.
++func (u UnusedImportsConfig) Leaves(rel string) bool {
++	for _, pattern := range u.LeavePaths {
++		if strings.HasSuffix(pattern, "/") && strings.HasPrefix(rel, pattern) {
++			return true
++		}
++	}
++	return matchesPattern(u.LeavePaths, rel)
++}
++
+ // RiskConfig is the gate.yaml risk mapping: the path patterns that rank a task's change and each level's run profile.
+ // Its patterns match as the inert path patterns do; its zero value ranks no change.
+ type RiskConfig struct {
+@@ -219,6 +242,7 @@ type configFile struct {
+ 	PackageBudgetSec   int                   `yaml:"package_budget_sec"`
+ 	PackageBudget      []budgetExemptionFile `yaml:"package_budget_exempt"`
+ 	Format             bool                  `yaml:"format"`
++	UnusedImports      UnusedImportsConfig   `yaml:"unused_imports"`
+ 	Tiers              map[string]tierFile   `yaml:"tiers"`
+ 	Gates              map[string]yaml.Node  `yaml:"gates"`
+ 	Scoper             string                `yaml:"scoper"`
+@@ -256,7 +280,7 @@ func ConfigPerNameMaps() []string {
+ // So are `gate.package_budget_sec` and `gate.package_budget_exempt`, so no run's agent lifts its own package's budget.
+ // `gate.fixer_timeout_min` and `gate.memory_quit_mb` are cross-pair like `gate.busy_quit_sec`;
+ // a gate key's `fixer` sits inside `gate.gates`, a guard key.
+-// `gate.format` is cross-pair too, since the formatting commit it switches lands with the change.
++// `gate.format` and the `gate.unused_imports` keys are cross-pair too, since their commits land with the change.
+ // `gate.tiers` and `gate.build` run any shell command in a task worktree, so they are executable.
+ // The gate lists, the scoper, the refused commands and the inert paths switch off or hollow a guard.
+ // `cli_wait_sec`, `go_parallel`, `guard_tier` and `test_map_max_age_days` are retired;
+@@ -277,34 +301,36 @@ func ConfigSpec() configengine.Spec {
+ 		PerNameMaps: ConfigPerNameMaps(),
+ 		HubWide:     true,
+ 		Categories: map[string]configengine.Category{
+-			SlotsKey:                configengine.CategoryMachine,
+-			"tier_parallel":         configengine.CategoryMachine,
+-			"busy_quit_sec":         configengine.CategoryCrossPair,
+-			"memory_quit_mb":        configengine.CategoryCrossPair,
+-			"fixer_timeout_min":     configengine.CategoryCrossPair,
+-			formatKey:               configengine.CategoryCrossPair,
+-			"plan_tier0_budget_sec": configengine.CategoryGuard,
+-			PackageBudgetSecKey:     configengine.CategoryGuard,
+-			PackageBudgetExemptKey:  configengine.CategoryGuard,
+-			"tiers":                 configengine.CategoryExecutable,
+-			GatesKey:                configengine.CategoryGuard,
+-			ScoperKey:               configengine.CategoryGuard,
+-			"refuse_raw":            configengine.CategoryGuard,
+-			"build":                 configengine.CategoryExecutable,
+-			"inert_paths":           configengine.CategoryGuard,
+-			RiskHighPathsKey:        configengine.CategoryGuard,
+-			RiskLowPathsKey:         configengine.CategoryGuard,
+-			RiskHighProfileKey:      configengine.CategoryGuard,
+-			RiskLowProfileKey:       configengine.CategoryGuard,
+-			FarmEnabledKey:          configengine.CategoryGuard,
+-			FarmListenKey:           configengine.CategoryMachine,
+-			FarmSSHKey:              configengine.CategoryMachine,
+-			FarmTransportKey:        configengine.CategoryMachine,
+-			FarmPackagesKey:         configengine.CategoryGuard,
+-			FarmToolchainsKey:       configengine.CategoryGuard,
+-			FarmTierParallelKey:     configengine.CategoryMachine,
+-			FarmSlotsKey:            configengine.CategoryMachine,
+-			FarmPeersKey:            configengine.CategoryMachine,
++			SlotsKey:                   configengine.CategoryMachine,
++			"tier_parallel":            configengine.CategoryMachine,
++			"busy_quit_sec":            configengine.CategoryCrossPair,
++			"memory_quit_mb":           configengine.CategoryCrossPair,
++			"fixer_timeout_min":        configengine.CategoryCrossPair,
++			formatKey:                  configengine.CategoryCrossPair,
++			unusedImportsRemoveKey:     configengine.CategoryCrossPair,
++			unusedImportsLeavePathsKey: configengine.CategoryCrossPair,
++			"plan_tier0_budget_sec":    configengine.CategoryGuard,
++			PackageBudgetSecKey:        configengine.CategoryGuard,
++			PackageBudgetExemptKey:     configengine.CategoryGuard,
++			"tiers":                    configengine.CategoryExecutable,
++			GatesKey:                   configengine.CategoryGuard,
++			ScoperKey:                  configengine.CategoryGuard,
++			"refuse_raw":               configengine.CategoryGuard,
++			BuildKey:                   configengine.CategoryExecutable,
++			"inert_paths":              configengine.CategoryGuard,
++			RiskHighPathsKey:           configengine.CategoryGuard,
++			RiskLowPathsKey:            configengine.CategoryGuard,
++			RiskHighProfileKey:         configengine.CategoryGuard,
++			RiskLowProfileKey:          configengine.CategoryGuard,
++			FarmEnabledKey:             configengine.CategoryGuard,
++			FarmListenKey:              configengine.CategoryMachine,
++			FarmSSHKey:                 configengine.CategoryMachine,
++			FarmTransportKey:           configengine.CategoryMachine,
++			FarmPackagesKey:            configengine.CategoryGuard,
++			FarmToolchainsKey:          configengine.CategoryGuard,
++			FarmTierParallelKey:        configengine.CategoryMachine,
++			FarmSlotsKey:               configengine.CategoryMachine,
++			FarmPeersKey:               configengine.CategoryMachine,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			"cli_wait_sec":          configengine.CategoryCrossPair,
+@@ -556,6 +582,7 @@ func decodeConfig(data []byte, machineLayerApplies bool, languages langtable.Tab
+ 		PackageBudgetSec:    file.PackageBudgetSec,
+ 		PackageBudgetExempt: exempt,
+ 		Format:              file.Format,
++		UnusedImports:       file.UnusedImports,
+ 		Tiers:               tiers,
+ 		Gates:               gates,
+ 		Scoper:              file.Scoper,
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index fb6488953..ae5aa2e18 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -379,6 +379,12 @@ func TestLoadConfig(t *testing.T) {
+ 		{"busy_quit_sec zero turns the watchdog off", "slots: 2\nbusy_quit_sec: 0\n", hubWith(func(c *Config) { c.BusyQuitSec = 0 }), ""},
+ 		{"memory_quit_mb zero turns the memory guard off", "slots: 2\nmemory_quit_mb: 0\n", hubWith(func(c *Config) { c.MemoryQuitMB = 0 }), ""},
+ 		{"format false turns the format step off", baseKeys + "format: false\n", hubWith(func(c *Config) { c.Format = false }), ""},
++		{
++			"unused_imports turns the removal on and names paths it leaves", baseKeys + "unused_imports: {remove: true, leave_paths: [src/Legacy/]}\n",
++			hubWith(func(c *Config) {
++				c.UnusedImports = UnusedImportsConfig{Remove: true, LeavePaths: []string{"src/Legacy/"}}
++			}), "",
++		},
+ 		{"negative memory_quit_mb", baseKeys + "memory_quit_mb: -1\n", Config{}, `config key "gate.memory_quit_mb": -1; want at least 0` + fixIt},
+ 		{"tier with memory_mb 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest, memory_mb: 0}}`, Config{}, `config key "gate.tiers.tier0.memory_mb": 0; want at least 1, or no memory_mb for a tier with no cap of its own` + fixIt},
+ 		{
+@@ -1020,6 +1026,21 @@ func TestConfig_Inert(t *testing.T) {
+ 	}
+ }
+ 
++func TestUnusedImportsConfig_Leaves(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	imports := UnusedImportsConfig{LeavePaths: []string{"src/Legacy/", "*.g.cs", "tools/*"}}
++	for rel, want := range map[string]bool{
++		"src/Legacy/A.cs": true, "src/Legacy/deep/er/A.cs": true, "src/LegacyNot/A.cs": false, "other/src/Legacy/A.cs": false,
++		"src/New/Model.g.cs": true, "tools/A.cs": true, "tools/deep/A.cs": false, "src/New/A.cs": false,
++	} {
++		if got := imports.Leaves(rel); got != want {
++			t.Errorf("Leaves(%q) = %v; want %v", rel, got, want)
++		}
++	}
++}
++
+ func TestConfig_RiskOf(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index c27ecd88a..70f9e8ba6 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -115,7 +115,9 @@
+ // Each passes the `-p` value it reads from the pool's Limits.Tier0Parallel at its acquire,
+ // so a hub that declares `tier0` bounds them by its parallel and a hub that declares none adds no `-p`.
+ // They are a card's `**Verify:**` run, a drift command, the plan lint's Go type load and every mode of `cmd/testtiming`.
+-// So is the build a red-first checkout run makes in a worktree that holds no installed packages.
++// So is the hub's build step run outside a tier run.
++// A red-first checkout run makes it in a worktree that holds no installed packages,
++// and a loom run makes it to check a removal of unused imports.
+ //
+ // # Prebuilt store
+ //
+@@ -167,7 +169,12 @@
+ // LoadConfig refuses an entry that is empty, holds a space or control character, or is listed twice,
+ // and an empty list means the key is unset.
+ // `gate.format` is true in the template, and false turns a run's format step off.
+-// The step formats and commits the source files a branch changed, before each verify gate and once a build row is done.
++// The step formats and commits the source files a branch changed.
++// It runs once the gates of a row that writes code have passed and no agent of the row edits again.
++// `gate.unused_imports.remove` is false in the template.
++// True removes the unused imports of those files just before the formatting,
++// and the removal is committed once `gate.build` passes without them.
++// `gate.unused_imports.leave_paths` lists the files it leaves alone.
+ // LoadConfig reads the file strictly and refuses a retired key naming it.
+ // It also refuses an invalid or inconsistent tier, build, gate key or bound naming the key and `lym config gate`.
+ // An absent hub file is ErrConfigAbsent with the way forward `lym fabric reconcile`.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 4c4de65f5..8f99eb8ab 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -13,6 +13,17 @@ const busyQuitSecKey = "busy_quit_sec"
+ // formatKey is the gate.yaml key that turns a run's format step on or off.
+ const formatKey = "format"
+ 
++// The gate.yaml keys of a run's removal of unused imports.
++const (
++	// unusedImportsRemoveKey turns the removal on or off.
++	unusedImportsRemoveKey = "unused_imports.remove"
++	// unusedImportsLeavePathsKey lists the path patterns the removal leaves alone.
++	unusedImportsLeavePathsKey = "unused_imports.leave_paths"
++)
++
++// BuildKey is the gate.yaml key that holds the hub's build step.
++const BuildKey = "build"
++
+ // tiersKey is the gate.yaml key that holds the tiers.
+ const tiersKey = "tiers"
+ 
+@@ -82,6 +93,11 @@ func keyName(path string) string {
+ 	return configengine.KeyName(configModule, path)
+ }
+ 
++// BuildKeyName returns the full name of the gate.yaml key that holds the hub's build step.
++func BuildKeyName() string {
++	return keyName(BuildKey)
++}
++
+ // RiskProfileKeyName returns the full name of the gate.yaml key that names level's run profile, empty for RiskNone.
+ func RiskProfileKeyName(level RiskLevel) string {
+ 	switch level {
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index ae8a006b2..a3d6123a4 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -4,7 +4,13 @@ memory_quit_mb: 4096  # megabytes a Go test binary that lym gate test runs may h
+ fixer_timeout_min: 30  # minutes a cold gate fixer may run before the call that spawned it stops waiting; it bounds the card gate's fixer and the row gate fixers, and webster's fix-verify keeps webster.recovery_timeout_min
+ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may add to one tier0 run; the planner states each card's estimate in its test Intent and the plan review flags a plan past it; 0 sets no budget
+ package_budget_sec: 60  # seconds one Go test package may run in one tier run of lym gate test, its test binaries' run times summed over the run's go test commands, builds and cached results left out; a package the change touches that runs over its budget runs once more alone with the test cache off, and fails the call when that run is over too; one the change does not touch gets a notice; 0 turns the check off
+-format: true  # before each verify gate of a run and once a build row is done, format the source files the task branch changed with each file's language formatter and commit the rewrite; false turns that step off and makes no formatting commit
++format: true  # once the gates of a run's row that writes code have passed and no agent of the row edits again, format the source files the task branch changed with each file's language formatter and commit the rewrite; false turns that step off and makes no formatting commit
++
++# The removal of unused imports, made just before the formatting, for a language whose row names an import remover, which is C# alone: dotnet format style for IDE0005, over the files the task branch changed.
++# The hub's gate.build runs once after a removal, with no test: a build that passes keeps it in a commit of its own and carries the gate's pass over, and one that fails puts the files back and notes it to the run's parent; a hub with no gate.build removes nothing.
++unused_imports:
++  remove: false  # true turns the removal on; it loads each changed file's project and adds a build, so time both on a large solution first
++  leave_paths: []  # files the removal leaves alone, such as code that only another build property or conditional symbol compiles, which the build cannot check: a pattern ending in a slash, such as src/Legacy/, matches every file below that directory; any other matches as an inert_paths pattern does
+ 
+ # Go test packages whose budget is their own, each {package: <import path as go test -json names it>, budget_sec: <seconds>}; the list is written whole as one flow sequence, such as lym config gate --set 'package_budget_exempt=[{package: example.com/m/slow, budget_sec: 300}]'.
+ # An entry is a ceiling, not a lift: the package still fails past its own budget, so it cannot grow while it waits for its tests to be cut.
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 9f80fe979..dd87e605a 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -196,6 +196,21 @@ const (
+ // formatterKindNames are the formatter kinds' names in the table file, indexed by kind.
+ var formatterKindNames = []string{"none", "go-format", "ruff-format", "node-package", "dotnet-whitespace", "rustfmt"}
+ 
++// ImportRemoverKind names the code that removes the unused imports of a language's source file.
++type ImportRemoverKind int
++
++// The import remover kinds a row may name.
++// The zero kind removes nothing, so a row with no plan group names it.
++const (
++	// ImportRemoverNone leaves every import of the language.
++	ImportRemoverNone ImportRemoverKind = iota
++	// ImportRemoverDotnetStyle removes the using directives `dotnet format style` reports as unnecessary.
++	ImportRemoverDotnetStyle
++)
++
++// importRemoverKindNames are the import remover kinds' names in the table file, indexed by kind.
++var importRemoverKindNames = []string{"none", "dotnet-style"}
++
+ // ScopeKinds returns every scope kind: the names a row may spell, and the kinds a registry must cover.
+ func ScopeKinds() []ScopeKind {
+ 	return kindsOf[ScopeKind](scopeKindNames)
+@@ -236,6 +251,11 @@ func FormatterKinds() []FormatterKind {
+ 	return kindsOf[FormatterKind](formatterKindNames)
+ }
+ 
++// ImportRemoverKinds returns every import remover kind: the names a row may spell, and the kinds a registry must cover.
++func ImportRemoverKinds() []ImportRemoverKind {
++	return kindsOf[ImportRemoverKind](importRemoverKindNames)
++}
++
+ // String returns the kind's name in the table file.
+ func (k ScopeKind) String() string { return scopeKindNames[k] }
+ 
+@@ -260,6 +280,9 @@ func (k PlanKind) String() string { return planKindNames[k] }
+ // String returns the kind's name in the table file.
+ func (k FormatterKind) String() string { return formatterKindNames[k] }
+ 
++// String returns the kind's name in the table file.
++func (k ImportRemoverKind) String() string { return importRemoverKindNames[k] }
++
+ // kindsOf returns one kind per name, in the order of names.
+ func kindsOf[K ~int](names []string) []K {
+ 	kinds := make([]K, len(names))
+@@ -422,6 +445,8 @@ type Plan struct {
+ 	Kind PlanKind
+ 	// Formatter is the code that rewrites a source file of the language to its canonical formatting.
+ 	Formatter FormatterKind
++	// ImportRemover is the code that removes the unused imports of a source file of the language.
++	ImportRemover ImportRemoverKind
+ }
+ 
+ // TestFiles name a language's test files by their base names and the directories that hold them.
+@@ -666,6 +691,7 @@ type planFile struct {
+ 	TestFiles     TestFiles `yaml:"test_files"`
+ 	Kind          string    `yaml:"kind"`
+ 	Formatter     string    `yaml:"formatter"`
++	ImportRemover string    `yaml:"import_remover"`
+ }
+ 
+ // extensionPattern is the shape of every extension a row names: a dot, then lowercase letters and digits.
+@@ -826,7 +852,11 @@ func parsePlan(spelled planFile) (Plan, error) {
+ 	if err != nil {
+ 		return Plan{}, err
+ 	}
+-	return Plan{GlyphAlphabet: spelled.GlyphAlphabet, TestFiles: spelled.TestFiles, Kind: kind, Formatter: formatter}, nil
++	importRemover, err := kindNamed("import_remover", ImportRemoverKinds(), orNone(spelled.ImportRemover))
++	if err != nil {
++		return Plan{}, err
++	}
++	return Plan{GlyphAlphabet: spelled.GlyphAlphabet, TestFiles: spelled.TestFiles, Kind: kind, Formatter: formatter, ImportRemover: importRemover}, nil
+ }
+ 
+ // parseSession resolves a row's session settings into variable names and values.
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index a85bd213c..81351f0d8 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -98,19 +98,20 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		GlyphAlphabet string
+ 		Kind          langtable.PlanKind
+ 		Formatter     langtable.FormatterKind
++		ImportRemover langtable.ImportRemoverKind
+ 	}
+ 	tests := []struct {
+ 		language string
+ 		want     planFacts
+ 	}{
+-		{"", planFacts{"go", "go", langtable.PlanGo, langtable.FormatterGoFormat}},
+-		{"go", planFacts{"go", "go", langtable.PlanGo, langtable.FormatterGoFormat}},
+-		{"none", planFacts{"none", "", langtable.PlanNone, langtable.FormatterNone}},
+-		{"dotnet", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace}},
+-		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace}},
+-		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterRuffFormat}},
+-		{"typescript", planFacts{"typescript", "typescript", langtable.PlanNone, langtable.FormatterNodePackage}},
+-		{"rust", planFacts{"rust", "rust", langtable.PlanNone, langtable.FormatterRustfmt}},
++		{"", planFacts{"go", "go", langtable.PlanGo, langtable.FormatterGoFormat, langtable.ImportRemoverNone}},
++		{"go", planFacts{"go", "go", langtable.PlanGo, langtable.FormatterGoFormat, langtable.ImportRemoverNone}},
++		{"none", planFacts{"none", "", langtable.PlanNone, langtable.FormatterNone, langtable.ImportRemoverNone}},
++		{"dotnet", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace, langtable.ImportRemoverDotnetStyle}},
++		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace, langtable.ImportRemoverDotnetStyle}},
++		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterRuffFormat, langtable.ImportRemoverNone}},
++		{"typescript", planFacts{"typescript", "typescript", langtable.PlanNone, langtable.FormatterNodePackage, langtable.ImportRemoverNone}},
++		{"rust", planFacts{"rust", "rust", langtable.PlanNone, langtable.FormatterRustfmt, langtable.ImportRemoverNone}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().PlanRow(tt.language)
+@@ -118,7 +119,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 			t.Errorf("Shipped().PlanRow(%q) found no row; want %q", tt.language, tt.want.Row)
+ 			continue
+ 		}
+-		got := planFacts{row.Name, row.Plan.GlyphAlphabet, row.Plan.Kind, row.Plan.Formatter}
++		got := planFacts{row.Name, row.Plan.GlyphAlphabet, row.Plan.Kind, row.Plan.Formatter, row.Plan.ImportRemover}
+ 		if diff := cmp.Diff(tt.want, got); diff != "" {
+ 			t.Errorf("Shipped().PlanRow(%q) mismatch (-want +got):\n%s", tt.language, diff)
+ 		}
+@@ -464,6 +465,7 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"TwoYAMLDocuments", "languages:\n" + validRow + "---\nlanguages:\n" + validRow, "more than one YAML document"},
+ 		{"AnUndeclaredPlanKind", "languages:\n" + validRow + "    plan: {kind: rust}\n", `its plan kind "rust"`},
+ 		{"AnUndeclaredFormatterKind", "languages:\n" + validRow + "    plan: {formatter: clang-format}\n", `its formatter kind "clang-format"`},
++		{"AnUndeclaredImportRemoverKind", "languages:\n" + validRow + "    plan: {import_remover: goimports}\n", `its import_remover kind "goimports"`},
+ 		{"AGlyphAlphabetTwoRowsShare", "languages:\n" + validRow + "    plan: {glyph_alphabet: ex}\n" +
+ 			strings.ReplaceAll(strings.Replace(validRow, "name: extra", "name: other", 1), ".ex", ".ey") + "    plan: {glyph_alphabet: ex}\n",
+ 			`rows "extra" and "other" both name the glyph alphabet "ex"`},
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index febc51085..54477e745 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -103,6 +103,7 @@ languages:
+         dir_suffixes: [Tests]
+       kind: csharp
+       formatter: dotnet-whitespace
++      import_remover: dotnet-style
+     farm:
+       toolchain: dotnet-sdk
+       programs: [dotnet]
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 07259e00b..8c3b2403b 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -195,12 +195,15 @@
+ // # Format step
+ //
+ // A run that records a parent branch formats on its own:
+-// each verify gate first runs the format step, and a build row runs it once it reports Done.
++// a row whose agents write code runs the format step once its gates have passed and none of them edits again.
++// A failed gate therefore leaves the files as the agent that fixes the failure read them.
+ // The step reads `gate.format` at each run and formats nothing while it is false.
+ // The run's parent is told each language or file the step left unformatted.
+ // `internal/sourceformat` formats the files the task branch changed since its merge base.
+ // Every row of the shipped table takes part.
+ // It runs inside the tenter the worktree's code runs inside, then commits the rewrite.
++// While `gate.unused_imports.remove` is true, `internal/unusedimports` first removes those files' unused imports.
++// It commits the removal once the hub's build step passes without them, and else puts the files back and notes it.
+ //
+ // `lint-comments` runs from the anchored directory, any directory below it, or anywhere in the records sibling.
+ // From each it acts on the same worktree's code checkout.
+diff --git a/internal/loomcli/formatstep.go b/internal/loomcli/formatstep.go
+index e5070cb64..2f5128ce8 100644
+--- a/internal/loomcli/formatstep.go
++++ b/internal/loomcli/formatstep.go
+@@ -1,54 +1,88 @@
+-// formatstep.go builds the format step a run's verify gates and build rows run, behind the hub's `gate.format` key.
++// formatstep.go builds the format step a run's code-writing rows run.
++// The step removes unused imports, then formats, each behind its own key of the hub's gate config.
+ 
+ package loomcli
+ 
+ import (
+ 	"context"
+ 	"errors"
++	"io"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gatecli"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/sourceformat"
++	"github.com/Knatte18/loomyard/internal/unusedimports"
+ )
+ 
++// importBuildSite labels the build that checks a removal of unused imports, in the log and the gate slot it holds.
++const importBuildSite = "unused imports build"
++
+ // formatStepOf returns the format step over the files the task branch changed since base.
+-// The step answers one note per language or file it left unformatted.
+-// It also answers one per file a formatter changed without being asked that stays changed.
+-// It formats with every row of the shipped table, inside the tenter the worktree's code runs inside.
+-// It records the formatted trees in the gate directory the worktree's green record lives in.
+-// It formats nothing while the hub's `gate.format` is false.
+-func formatStepOf(location *lymcwd.Location) func(base string) ([]string, error) {
+-	step := sourceformat.Step{
++// The step answers one note per thing it left undone, such as a language or file left unformatted.
++// It works with every row of the shipped table, and its programs run inside the tenter the worktree's code runs inside.
++// It records the trees it makes in the gate directory the worktree's green record lives in.
++// A gate's pass therefore carries over to them.
++// It removes unused imports only while the hub's `gate.unused_imports.remove` is true,
++// and it formats nothing while the hub's `gate.format` is false.
++func formatStepOf(location *lymcwd.Location) func(ctx context.Context, base string) ([]string, error) {
++	gateDir := gateslot.WaitDir(location.AnchorPath())
++	formatting := sourceformat.Step{
+ 		Root:      location.WorktreePath(),
+-		GateDir:   gateslot.WaitDir(location.AnchorPath()),
++		GateDir:   gateDir,
+ 		Languages: langtable.Shipped(),
+ 		Confine:   hubgeom.CodeRunConfiner(location),
+ 	}
+-	return switchedByGateFormat(fabricengine.ConfigDirs(location), func(base string) ([]string, error) {
+-		report, err := step.Run(context.Background(), base)
++	format := func(ctx context.Context, base string) ([]string, error) {
++		report, err := formatting.Run(ctx, base)
+ 		return report.Notes, err
+-	})
++	}
++	removeImports := func(ctx context.Context, cfg gateslot.Config, base string) ([]string, error) {
++		removal := unusedimports.Step{
++			Root:      location.WorktreePath(),
++			GateDir:   gateDir,
++			Languages: langtable.Shipped(),
++			Confine:   hubgeom.CodeRunConfiner(location),
++			Leave:     cfg.UnusedImports.Leaves,
++		}
++		if cfg.Build.Command != "" {
++			removal.Build = func(ctx context.Context, out io.Writer) error {
++				return gatecli.BuildWorktree(ctx, location, cfg, importBuildSite, out)
++			}
++		}
++		return removal.Run(ctx, base)
++	}
++	return switchedByGateConfig(fabricengine.ConfigDirs(location), removeImports, format)
+ }
+ 
+-// switchedByGateFormat returns format behind the `gate.format` key of the gate config over dirs.
+-// It loads the config at each call, so a key change reaches a running row's next arrival.
+-// While the key is false the step formats nothing and answers no note.
+-// A hub with no gate config formats, since the key is on by default;
+-// any other refusal of the load is returned, and nothing is formatted.
+-func switchedByGateFormat(dirs configengine.Dirs, format func(base string) ([]string, error)) func(base string) ([]string, error) {
+-	return func(base string) ([]string, error) {
++// switchedByGateConfig returns the step that runs removeImports and then format, each behind its key of the gate config.
++// The removal comes first, so the formatter sees the files as they land.
++// The config over dirs is loaded at each call, so a key change reaches a running row's next run of the step.
++// While a key is false its part does nothing and answers no note.
++// A hub with no gate config formats and removes no import, as the keys' defaults say;
++// any other refusal of the load is returned, and nothing runs.
++// A failed removal is returned beside what the formatting answers, which runs all the same.
++func switchedByGateConfig(dirs configengine.Dirs, removeImports func(ctx context.Context, cfg gateslot.Config, base string) ([]string, error), format func(ctx context.Context, base string) ([]string, error)) func(ctx context.Context, base string) ([]string, error) {
++	return func(ctx context.Context, base string) ([]string, error) {
+ 		cfg, err := gateslot.LoadConfig(dirs)
+-		switch {
+-		case errors.Is(err, gateslot.ErrConfigAbsent):
+-		case err != nil:
++		absent := errors.Is(err, gateslot.ErrConfigAbsent)
++		if err != nil && !absent {
+ 			return nil, err
+-		case !cfg.Format:
+-			return nil, nil
+ 		}
+-		return format(base)
++		var notes []string
++		var removeErr, formatErr error
++		if !absent && cfg.UnusedImports.Remove {
++			notes, removeErr = removeImports(ctx, cfg, base)
++		}
++		if absent || cfg.Format {
++			var formatNotes []string
++			formatNotes, formatErr = format(ctx, base)
++			notes = append(notes, formatNotes...)
++		}
++		return notes, errors.Join(removeErr, formatErr)
+ 	}
+ }
+diff --git a/internal/loomcli/formatstep_test.go b/internal/loomcli/formatstep_test.go
+index 5cec3160c..07c1e8f04 100644
+--- a/internal/loomcli/formatstep_test.go
++++ b/internal/loomcli/formatstep_test.go
+@@ -1,34 +1,43 @@
+-// formatstep_test.go covers the gate.format switch over the format step, with no git repository behind it.
++// formatstep_test.go covers the gate config's switches over the format step, with no git repository behind it.
+ 
+ package loomcli
+ 
+ import (
++	"context"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestSwitchedByGateFormat pins the gate.format switch over the format step:
+-// the step runs unless the hub's gate config sets the key false, and a gate config that does not load runs no step.
+-func TestSwitchedByGateFormat(t *testing.T) {
++// TestSwitchedByGateConfig pins which parts of the format step the hub's gate config runs, and their order.
++// A gate config that does not load runs none.
++func TestSwitchedByGateConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	const removed, formatted = "imports removed since base", "formatted since base"
+ 	tests := []struct {
+ 		name string
+ 		// gateYAML is the hub's gate.yaml; empty writes none.
+-		gateYAML  string
++		gateYAML string
++		// removeErr is what the removal fails with.
++		removeErr error
+ 		wantNotes []string
+ 		wantErr   bool
+ 	}{
+-		{"NoGateConfig", "", []string{"formatted since base"}, false},
+-		{"KeyOnByDefault", "slots: 2\n", []string{"formatted since base"}, false},
+-		{"KeyFalse", "slots: 2\nformat: false\n", nil, false},
+-		{"ConfigRefused", "slots: 0\n", nil, true},
++		{"NoGateConfig_FormatsAlone", "", nil, []string{formatted}, false},
++		{"Defaults_FormatAlone", "slots: 2\n", nil, []string{formatted}, false},
++		{"FormatFalse_RunsNothing", "slots: 2\nformat: false\n", nil, nil, false},
++		{"RemoveTrue_RemovesThenFormats", "slots: 2\nunused_imports: {remove: true}\n", nil, []string{removed, formatted}, false},
++		{"RemoveTrueFormatFalse_RemovesAlone", "slots: 2\nformat: false\nunused_imports: {remove: true}\n", nil, []string{removed}, false},
++		{"AFailedRemoval_StillFormats", "slots: 2\nunused_imports: {remove: true}\n", errors.New("git failed"), []string{removed, formatted}, true},
++		{"ConfigRefused_RunsNothing", "slots: 0\n", nil, nil, true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -43,11 +52,15 @@ func TestSwitchedByGateFormat(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
+-			step := switchedByGateFormat(configengine.Dirs{Anchor: t.TempDir(), Board: board}, func(base string) ([]string, error) {
++			removeImports := func(_ context.Context, _ gateslot.Config, base string) ([]string, error) {
++				return []string{"imports removed since " + base}, tt.removeErr
++			}
++			format := func(_ context.Context, base string) ([]string, error) {
+ 				return []string{"formatted since " + base}, nil
+-			})
++			}
++			step := switchedByGateConfig(configengine.Dirs{Anchor: t.TempDir(), Board: board}, removeImports, format)
+ 
+-			notes, err := step("base")
++			notes, err := step(context.Background(), "base")
+ 			if (err != nil) != tt.wantErr {
+ 				t.Errorf("step(base) error = %v; want error %v", err, tt.wantErr)
+ 			}
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 2a53e085e..68c209bfa 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -56,9 +56,10 @@
+ // The verify gate (NewVerifyGate) is told its verify command by the recipe's wiring and never parses the plan itself.
+ // The command is the row's own `lym gate test --wait --gate <key>` call,
+ // so each fix row and writer runs its own key and shares no pass with Webster's end gate.
+-// WithFormatStep wraps a verify gate so each arrival first formats and commits the changes since the merge base.
+-// WithFormatStepOnDone does so for a build row once it reports Done.
+-// A failed step is logged and fails neither.
++// The gate judges the files as the row's agent wrote them, and no step rewrites them while that agent may still edit.
++// WithFormatStepOnDone formats and commits the changes since the merge base once a row's producer reports Done.
++// WithFormatStepOnFix does so once a fix row hands on a finished fix, which it does as a budget-exempt Stuck.
++// A failed step is logged and changes neither verdict.
+ // Told a tree scope reader, it takes the darn form; otherwise it takes the round form.
+ // The form is a told reader, never inferred from the merge base reader's presence.
+ // Both forms lint headroom, notebooks and comments before any test, then run the told command through verifytree.Verify.
+diff --git a/internal/loomshed/formatgate.go b/internal/loomshed/formatgate.go
+deleted file mode 100644
+index e6d55fd19..000000000
+--- a/internal/loomshed/formatgate.go
++++ /dev/null
+@@ -1,105 +0,0 @@
+-// formatgate.go runs the format step where a row ends:
+-// before a verify gate at each arrival, and after a build row's own producer reports Done.
+-
+-package loomshed
+-
+-import (
+-	"context"
+-	"fmt"
+-	"strings"
+-
+-	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-)
+-
+-// formatArrival is the format step of one site, run each time the site is reached.
+-type formatArrival struct {
+-	siteLabel string
+-	mergeBase func() (string, error)
+-	format    func(base string) ([]string, error)
+-	notify    func(line string) error
+-	// told is the last notes line posted, so a site reached again posts only notes that changed.
+-	told string
+-}
+-
+-// run formats the branch's changes since the merge base and posts the step's notes; an empty base formats nothing.
+-// Only a failed merge base read is returned: a failed step or post is logged.
+-func (a *formatArrival) run() error {
+-	base, err := a.mergeBase()
+-	if err != nil {
+-		return err
+-	}
+-	if base == "" {
+-		return nil
+-	}
+-	notes, err := a.format(base)
+-	if err != nil {
+-		logger.Warn("loomshed: the format step failed; the row goes on without it", "site", a.siteLabel, "error", err)
+-	}
+-	a.tell(notes)
+-	return nil
+-}
+-
+-// tell posts notes as one line, unless there are none, no poster, or the line was the last one posted.
+-func (a *formatArrival) tell(notes []string) {
+-	if len(notes) == 0 || a.notify == nil {
+-		return
+-	}
+-	// A note can quote a program's multi-line output, and the post takes one line.
+-	line := a.siteLabel + ": the format step left files unformatted: " + strings.Join(strings.Fields(strings.Join(notes, "; ")), " ")
+-	if line == a.told {
+-		return
+-	}
+-	if err := a.notify(line); err != nil {
+-		logger.Warn("loomshed: the format step's notes were not posted", "site", a.siteLabel, "error", err)
+-		return
+-	}
+-	a.told = line
+-}
+-
+-// WithFormatStep returns gate preceded, at each arrival, by format over the branch's changes since the merge base.
+-// So a row's own gate tests, and its writer hands off, the formatted tree.
+-// mergeBase reads that base; its error is the arrival's returned error, and an empty base formats nothing.
+-// format returns one note per language or file it left unformatted, which notify posts; a nil notify posts nothing.
+-// format's error is logged and never fails the arrival:
+-// the arrival goes on to gate, whose clean-tree check fails a tree the step left dirty.
+-// siteLabel names the gate in the log and the notes.
+-func WithFormatStep(gate shuttleengine.Gate, siteLabel string, mergeBase func() (string, error), format func(base string) ([]string, error), notify func(line string) error) shuttleengine.Gate {
+-	arrival := &formatArrival{siteLabel: siteLabel, mergeBase: mergeBase, format: format, notify: notify}
+-	return func() (shuttleengine.GateResult, error) {
+-		if err := arrival.run(); err != nil {
+-			return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: read the merge base for the format step: %w", err)
+-		}
+-		return gate()
+-	}
+-}
+-
+-// formatOnDone is a row's producer whose Done verdict is preceded by the format step.
+-type formatOnDone struct {
+-	inner   shedengine.ShedProducer
+-	arrival *formatArrival
+-}
+-
+-var _ shedengine.ShedProducer = formatOnDone{}
+-
+-// WithFormatStepOnDone returns producer with format run over the branch's changes since the merge base once it is Done.
+-// So the rows after it read the formatted tree.
+-// format returns one note per language or file it left unformatted, which notify posts; a nil notify posts nothing.
+-// No failure of the step changes the verdict: each is logged.
+-// siteLabel names the row in the log and the notes.
+-func WithFormatStepOnDone(producer shedengine.ShedProducer, siteLabel string, mergeBase func() (string, error), format func(base string) ([]string, error), notify func(line string) error) shedengine.ShedProducer {
+-	return formatOnDone{inner: producer, arrival: &formatArrival{siteLabel: siteLabel, mergeBase: mergeBase, format: format, notify: notify}}
+-}
+-
+-// Call implements shedengine.ShedProducer.
+-func (p formatOnDone) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+-	outcome, pointer, err := p.inner.Call(ctx)
+-	if err != nil || outcome != shedengine.Done {
+-		return outcome, pointer, err
+-	}
+-	if formatErr := p.arrival.run(); formatErr != nil {
+-		logger.Warn("loomshed: could not read the merge base, so the row ends unformatted", "site", p.arrival.siteLabel, "error", formatErr)
+-	}
+-	return outcome, pointer, nil
+-}
+diff --git a/internal/loomshed/formatgate_test.go b/internal/loomshed/formatgate_test.go
+deleted file mode 100644
+index b84acd79d..000000000
+--- a/internal/loomshed/formatgate_test.go
++++ /dev/null
+@@ -1,83 +0,0 @@
+-// formatgate_test.go covers the format step's wrappers: when each runs the step, and the notes each posts.
+-
+-package loomshed_test
+-
+-import (
+-	"context"
+-	"errors"
+-	"slices"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/loomshed"
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// producerFunc is a ShedProducer that answers with its function.
+-type producerFunc func() (shedengine.Outcome, error)
+-
+-func (f producerFunc) Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+-	outcome, err := f()
+-	return outcome, shedengine.OutputPointer{}, err
+-}
+-
+-func TestWithFormatStep(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	mergeBase := func() (string, error) { return "base", nil }
+-	const posted = "Row: the format step left files unformatted: python: ruff exited 1: bad input; a.go does not parse"
+-	tests := []struct {
+-		name    string
+-		outcome shedengine.Outcome
+-		// wantBases are the bases the step is run over, one per run.
+-		wantBases []string
+-		wantLines []string
+-	}{
+-		{"DoneRowFormatsAndPostsTheNotesAsOneLine", shedengine.Done, []string{"base"}, []string{posted}},
+-		{"StuckRowFormatsNothing", shedengine.Stuck, nil, nil},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			var bases, lines []string
+-			format := func(base string) ([]string, error) {
+-				bases = append(bases, base)
+-				return []string{"python: ruff exited 1: bad\ninput", "a.go does not parse"}, errors.New("commit failed")
+-			}
+-			notify := func(line string) error { lines = append(lines, line); return nil }
+-			inner := producerFunc(func() (shedengine.Outcome, error) { return tt.outcome, nil })
+-
+-			outcome, _, err := loomshed.WithFormatStepOnDone(inner, "Row", mergeBase, format, notify).Call(context.Background())
+-
+-			if err != nil || outcome != tt.outcome {
+-				t.Errorf("Call() = (%q, %v); want (%q, nil)", outcome, err, tt.outcome)
+-			}
+-			if !slices.Equal(bases, tt.wantBases) {
+-				t.Errorf("format ran over %q; want %q", bases, tt.wantBases)
+-			}
+-			if !slices.Equal(lines, tt.wantLines) {
+-				t.Errorf("posted %q; want %q", lines, tt.wantLines)
+-			}
+-		})
+-	}
+-
+-	t.Run("AGateReachedAgainWithTheSameNotes_PostsThemOnce", func(t *testing.T) {
+-		t.Parallel()
+-		var lines []string
+-		format := func(string) ([]string, error) { return []string{"a.go does not parse"}, nil }
+-		notify := func(line string) error { lines = append(lines, line); return nil }
+-		pass := func() (shuttleengine.GateResult, error) { return shuttleengine.GateResult{Passed: true}, nil }
+-		gate := loomshed.WithFormatStep(pass, "Row gate", mergeBase, format, notify)
+-
+-		for range 2 {
+-			if result, err := gate(); err != nil || !result.Passed {
+-				t.Fatalf("gate() = (%+v, %v); want a pass", result, err)
+-			}
+-		}
+-
+-		if want := []string{"Row gate: the format step left files unformatted: a.go does not parse"}; !slices.Equal(lines, want) {
+-			t.Errorf("posted %q; want %q", lines, want)
+-		}
+-	})
+-}
+diff --git a/internal/loomshed/formatstep.go b/internal/loomshed/formatstep.go
+new file mode 100644
+index 000000000..bce657152
+--- /dev/null
++++ b/internal/loomshed/formatstep.go
+@@ -0,0 +1,94 @@
++// formatstep.go runs the format step where a row ends, once no agent of the row will edit the files again:
++// after a row's own producer reports Done, or after a fix row hands on a finished fix.
++
++package loomshed
++
++import (
++	"context"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// formatAfter is a row's producer whose ended verdict is followed by the format step.
++type formatAfter struct {
++	inner     shedengine.ShedProducer
++	siteLabel string
++	mergeBase func() (string, error)
++	format    func(ctx context.Context, base string) ([]string, error)
++	notify    func(line string) error
++	// ended reports whether a verdict ends the row with its gates passed and its agents gone.
++	ended func(outcome shedengine.Outcome, pointer shedengine.OutputPointer) bool
++	// told is the last notes line posted, so a row reached again posts only notes that changed.
++	told string
++}
++
++var _ shedengine.ShedProducer = (*formatAfter)(nil)
++
++// WithFormatStepOnDone returns producer with format run over the branch's changes since the merge base once it is Done.
++// A row is Done once its gates passed, so a failed gate leaves the files as the row's agent wrote them,
++// and the rows after it read the formatted tree.
++// mergeBase reads that base, and an empty base formats nothing.
++// format returns one note per thing it left undone, which notify posts; a nil notify posts nothing.
++// No failure of the step changes the verdict: each is logged.
++// siteLabel names the row in the log and the notes.
++func WithFormatStepOnDone(producer shedengine.ShedProducer, siteLabel string, mergeBase func() (string, error), format func(ctx context.Context, base string) ([]string, error), notify func(line string) error) shedengine.ShedProducer {
++	ended := func(outcome shedengine.Outcome, _ shedengine.OutputPointer) bool { return outcome == shedengine.Done }
++	return &formatAfter{inner: producer, siteLabel: siteLabel, mergeBase: mergeBase, format: format, notify: notify, ended: ended}
++}
++
++// WithFormatStepOnFix returns a fix row's producer with format run once the row hands on a finished fix.
++// Such a row never reports Done: it hands a finished fix on for judgement as a budget-exempt Stuck.
++// A fix whose gates failed is a counted Stuck, which formats nothing.
++// The other parameters and the step's failures are those of a row formatted once it is Done.
++func WithFormatStepOnFix(producer shedengine.ShedProducer, siteLabel string, mergeBase func() (string, error), format func(ctx context.Context, base string) ([]string, error), notify func(line string) error) shedengine.ShedProducer {
++	ended := func(outcome shedengine.Outcome, pointer shedengine.OutputPointer) bool {
++		return outcome == shedengine.Stuck && pointer.BudgetExempt
++	}
++	return &formatAfter{inner: producer, siteLabel: siteLabel, mergeBase: mergeBase, format: format, notify: notify, ended: ended}
++}
++
++// Call implements shedengine.ShedProducer.
++func (p *formatAfter) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	outcome, pointer, err := p.inner.Call(ctx)
++	if err == nil && p.ended(outcome, pointer) {
++		p.run(ctx)
++	}
++	return outcome, pointer, err
++}
++
++// run formats the branch's changes since the merge base and posts the step's notes.
++// Every failure is logged and ends the step alone.
++func (p *formatAfter) run(ctx context.Context) {
++	base, err := p.mergeBase()
++	if err != nil {
++		logger.Warn("loomshed: could not read the merge base, so the row ends unformatted", "site", p.siteLabel, "error", err)
++		return
++	}
++	if base == "" {
++		return
++	}
++	notes, err := p.format(ctx, base)
++	if err != nil {
++		logger.Warn("loomshed: the format step failed; the row goes on without it", "site", p.siteLabel, "error", err)
++	}
++	p.tell(notes)
++}
++
++// tell posts notes as one line, unless there are none, no poster, or the line was the last one posted.
++func (p *formatAfter) tell(notes []string) {
++	if len(notes) == 0 || p.notify == nil {
++		return
++	}
++	// A note can quote a program's multi-line output, and the post takes one line.
++	line := p.siteLabel + ": the format step left work undone: " + strings.Join(strings.Fields(strings.Join(notes, "; ")), " ")
++	if line == p.told {
++		return
++	}
++	if err := p.notify(line); err != nil {
++		logger.Warn("loomshed: the format step's notes were not posted", "site", p.siteLabel, "error", err)
++		return
++	}
++	p.told = line
++}
+diff --git a/internal/loomshed/formatstep_test.go b/internal/loomshed/formatstep_test.go
+new file mode 100644
+index 000000000..a6d543ce4
+--- /dev/null
++++ b/internal/loomshed/formatstep_test.go
+@@ -0,0 +1,83 @@
++// formatstep_test.go covers the format step's wrappers: which verdicts of a row run the step, and the notes it posts.
++
++package loomshed_test
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// producerFunc is a ShedProducer that answers with its function.
++type producerFunc func() (shedengine.Outcome, error)
++
++func (f producerFunc) Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	outcome, err := f()
++	return outcome, shedengine.OutputPointer{}, err
++}
++
++// verdict is a ShedProducer that answers every call with one outcome and pointer.
++type verdict struct {
++	outcome shedengine.Outcome
++	pointer shedengine.OutputPointer
++}
++
++func (v verdict) Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	return v.outcome, v.pointer, nil
++}
++
++func TestWithFormatStep(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const posted = "Row: the format step left work undone: python: ruff exited 1: bad input; a.go does not parse"
++	handedOn := shedengine.OutputPointer{BudgetExempt: true}
++	tests := []struct {
++		name  string
++		wrap  func(shedengine.ShedProducer, string, func() (string, error), func(context.Context, string) ([]string, error), func(string) error) shedengine.ShedProducer
++		inner verdict
++		// wantFormats says whether the verdict runs the step.
++		wantFormats bool
++	}{
++		{"DoneRow_Formats", loomshed.WithFormatStepOnDone, verdict{outcome: shedengine.Done}, true},
++		{"StuckRow_FormatsNothing", loomshed.WithFormatStepOnDone, verdict{outcome: shedengine.Stuck}, false},
++		{"StuckRowOnAWait_FormatsNothing", loomshed.WithFormatStepOnDone, verdict{shedengine.Stuck, handedOn}, false},
++		{"FixHandedOn_Formats", loomshed.WithFormatStepOnFix, verdict{shedengine.Stuck, handedOn}, true},
++		{"FixWhoseGatesFailed_FormatsNothing", loomshed.WithFormatStepOnFix, verdict{outcome: shedengine.Stuck}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var bases, lines []string
++			format := func(_ context.Context, base string) ([]string, error) {
++				bases = append(bases, base)
++				return []string{"python: ruff exited 1: bad\ninput", "a.go does not parse"}, errors.New("commit failed")
++			}
++			notify := func(line string) error { lines = append(lines, line); return nil }
++			producer := tt.wrap(tt.inner, "Row", func() (string, error) { return "base", nil }, format, notify)
++
++			// The second call returns the same notes, which are posted once.
++			for range 2 {
++				outcome, pointer, err := producer.Call(context.Background())
++				if err != nil || outcome != tt.inner.outcome || pointer.BudgetExempt != tt.inner.pointer.BudgetExempt {
++					t.Errorf("Call() = (%q, %+v, %v); want the row's own verdict %+v", outcome, pointer, err, tt.inner)
++				}
++			}
++
++			var wantBases, wantLines []string
++			if tt.wantFormats {
++				wantBases, wantLines = []string{"base", "base"}, []string{posted}
++			}
++			if !slices.Equal(bases, wantBases) {
++				t.Errorf("format ran over %q; want %q", bases, wantBases)
++			}
++			if !slices.Equal(lines, wantLines) {
++				t.Errorf("posted %q; want %q", lines, wantLines)
++			}
++		})
++	}
++}
+diff --git a/internal/shedrecipe/entries_burler.go b/internal/shedrecipe/entries_burler.go
+index 2961f7bbb..7940195b9 100644
+--- a/internal/shedrecipe/entries_burler.go
++++ b/internal/shedrecipe/entries_burler.go
+@@ -254,6 +254,7 @@ var burlerFixKeys = []string{"run_subdir", "review_row", "profile", "timeout_s",
+ 
+ // newBurlerFixProducer builds a fix row from cfg: the producer of a BurlerFix row, whose gates resolveGate returns.
+ // resolveGate is read once the row's own keys are, and keys are the only keys cfg may carry.
++// A row with a "verify" gate runs the format step once it hands on a finished fix.
+ func newBurlerFixProducer(row RowIdentity, cfg Config, env Env, resolveGate func() (shuttleengine.GateSpec, error), keys []string) (shedengine.ShedProducer, error) {
+ 	runSubdir, err := configString(cfg, "run_subdir", true)
+ 	if err != nil {
+@@ -318,6 +319,9 @@ func newBurlerFixProducer(row RowIdentity, cfg Config, env Env, resolveGate func
+ 	if err != nil {
+ 		return nil, fmt.Errorf("shedrecipe: BurlerFix: %w", err)
+ 	}
++	if verifiesCode(gate) {
++		return formatWhenFixed(producer, row, env), nil
++	}
+ 	return producer, nil
+ }
+ 
+diff --git a/internal/shedrecipe/entries_darnwrite.go b/internal/shedrecipe/entries_darnwrite.go
+index a1ec8ca75..312de21a1 100644
+--- a/internal/shedrecipe/entries_darnwrite.go
++++ b/internal/shedrecipe/entries_darnwrite.go
+@@ -25,6 +25,7 @@ import (
+ // A "fixer" key on a gate element is read first, and the fixer is applied once every entry carries its re-prompt line.
+ // An exhausted drift entry is left to the run's parent.
+ // The parent's amendment of the expectation is admitted only at the row's halt.
++// The built row runs the format step once it reports Done.
+ func darnWriteEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
+ 	cfg, fixer, err := splitGateFixer("DarnWrite", cfg, env)
+ 	if err != nil {
+@@ -88,5 +89,5 @@ func darnWriteEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProduc
+ 		}
+ 		return shedadapters.NewMultiLLMProducerSourced(row.Name, tables, env.Seats, env.Now, nil).KeepGateFindings(env.gateFindingsPath(row.Name)).ParentSettlesGates(gateDrift)
+ 	}
+-	return loomshed.NewDarnWrite(row.Name, session, dw), nil
++	return formatWhenDone(loomshed.NewDarnWrite(row.Name, session, dw), row, env), nil
+ }
+diff --git a/internal/shedrecipe/entries_format.go b/internal/shedrecipe/entries_format.go
+new file mode 100644
+index 000000000..a51457cc0
+--- /dev/null
++++ b/internal/shedrecipe/entries_format.go
+@@ -0,0 +1,36 @@
++// entries_format.go puts the told format step behind the rows whose agents write code.
++// Each wraps the row's finished producer, so the step runs after the row's last gate and after every fixer of the row.
++
++package shedrecipe
++
++import (
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// formatWhenDone returns a code-writing row's producer with the format step run once it reports Done.
++// An env with no format step or no merge base reader gets producer back.
++func formatWhenDone(producer shedengine.ShedProducer, row RowIdentity, env Env) shedengine.ShedProducer {
++	if env.FormatStep == nil || env.VerifyMergeBase == nil {
++		return producer
++	}
++	return loomshed.WithFormatStepOnDone(producer, row.Name, env.VerifyMergeBase, env.FormatStep, env.NotifyParent)
++}
++
++// formatWhenFixed returns a code-fixing row's producer with the format step run once it hands on a finished fix.
++// An env with no format step or no merge base reader gets producer back.
++func formatWhenFixed(producer shedengine.ShedProducer, row RowIdentity, env Env) shedengine.ShedProducer {
++	if env.FormatStep == nil || env.VerifyMergeBase == nil {
++		return producer
++	}
++	return loomshed.WithFormatStepOnFix(producer, row.Name, env.VerifyMergeBase, env.FormatStep, env.NotifyParent)
++}
++
++// verifiesCode reports whether spec holds the "verify" gate.
++// On an engine many rows share, that gate marks a row as one that writes code.
++func verifiesCode(spec shuttleengine.GateSpec) bool {
++	return slices.ContainsFunc(spec, func(entry shuttleengine.GateEntry) bool { return entry.Name == gateVerify })
++}
+diff --git a/internal/shedrecipe/entries_format_test.go b/internal/shedrecipe/entries_format_test.go
+new file mode 100644
+index 000000000..db2c79059
+--- /dev/null
++++ b/internal/shedrecipe/entries_format_test.go
+@@ -0,0 +1,116 @@
++// entries_format_test.go covers which rows run the told format step, and that it runs after every other step of a row.
++
++package shedrecipe
++
++import (
++	"context"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// withFormatStep fills env's format step and merge base reader.
++// It returns the type of a producer the step is put behind.
++func withFormatStep(env *Env) reflect.Type {
++	env.VerifyMergeBase = func() (string, error) { return "base", nil }
++	env.FormatStep = func(context.Context, string) ([]string, error) { return nil, nil }
++	return reflect.TypeOf(loomshed.WithFormatStepOnDone(nil, "", env.VerifyMergeBase, env.FormatStep, nil))
++}
++
++func TestFormatStep_BuildRowsRunItLast(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		build func(t *testing.T) (Env, Constructor, Config)
++	}{
++		{"Implementer", func(t *testing.T) (Env, Constructor, Config) {
++			return newImplementerTestEnv(t), implementerEntry, Config{implementerSettingKey: "arras.implementer"}
++		}},
++		{"ImplementerWithAGuardPass", func(t *testing.T) (Env, Constructor, Config) {
++			env := newImplementerTestEnv(t)
++			env.Setting = fakeSetting(map[string]any{"arras.implementer": "webster", "arras.gate_fixer": "opus"})
++			env.GuardCommand = func(string) (string, error) { return "lym gate test --wait --gate darn-guards", nil }
++			recordGateFixer(&env)
++			guards := map[string]any{"name": "guards", "attempts": 1, "fixer": "arras.gate_fixer", "guards": "darn-guards"}
++			return env, implementerEntry, Config{implementerSettingKey: "arras.implementer", "gates": []any{guards}}
++		}},
++		{"DarnWrite", func(t *testing.T) (Env, Constructor, Config) {
++			return darnTestEnv(t), darnWriteEntry, gatesCfg("verify", 2)
++		}},
++		{"SamplerSession", func(t *testing.T) (Env, Constructor, Config) {
++			return newTestEnv(t), samplerSessionEntry, Config{}
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			env, entry, cfg := tt.build(t)
++			want := withFormatStep(&env)
++
++			producer, err := entry(RowIdentity{Name: "Row"}, cfg, env)
++			if err != nil {
++				t.Fatalf("%s entry error = %v; want nil", tt.name, err)
++			}
++			if got := reflect.TypeOf(producer); got != want {
++				t.Errorf("%s entry producer type = %v; want %v as the outermost producer", tt.name, got, want)
++			}
++		})
++	}
++}
++
++// TestFormatStep_FixRows drives one call of a fix row whose fixer finished.
++func TestFormatStep_FixRows(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	passed := burlerengine.FixResult{Outcome: shuttleengine.OutcomeDone, Gate: &shuttleengine.GateOutcome{Passed: true}}
++	failed := burlerengine.FixResult{Outcome: shuttleengine.OutcomeDone, Gate: &shuttleengine.GateOutcome{}}
++	tests := []struct {
++		name      string
++		gate      string
++		result    burlerengine.FixResult
++		wantBases []string
++	}{
++		{"ACodeFixWhoseGatesPassed_Formats", "verify", passed, []string{"base"}},
++		{"ACodeFixWhoseGatesFailed_IsLeftAsTheFixerWroteIt", "verify", failed, nil},
++		{"AFixOfNoCode_FormatsNothing", "description", passed, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			env := newTestEnv(t)
++			env.DescriptionPath = filepath.Join(t.TempDir(), "summary.md")
++			env.Burler = &shedfake.BurlerHalfRunner{FixResults: []burlerengine.FixResult{tt.result}}
++			env.VerifyMergeBase = func() (string, error) { return "base", nil }
++			var bases []string
++			env.FormatStep = func(_ context.Context, base string) ([]string, error) {
++				bases = append(bases, base)
++				return nil, nil
++			}
++			cfg := minimalFixConfig()
++			cfg["gates"] = gatesCfg(tt.gate, 2)["gates"]
++			producer, err := burlerFixEntry(reviewRow("Fix"), cfg, env)
++			if err != nil {
++				t.Fatalf("burlerFixEntry() error = %v; want nil", err)
++			}
++			writeFixRound(t, filepath.Join(env.RunRoot, cfg["run_subdir"].(string)))
++
++			outcome, _, err := producer.Call(context.Background())
++
++			if err != nil || outcome != shedengine.Stuck {
++				t.Errorf("Call() = (%q, %v); want the fix row's hand-off %q and no error", outcome, err, shedengine.Stuck)
++			}
++			if !slices.Equal(bases, tt.wantBases) {
++				t.Errorf("format ran over %q; want %q", bases, tt.wantBases)
++			}
++		})
++	}
++}
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 2faf4e180..3fdf893a9 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -23,6 +23,9 @@ var gateEntryKeys = []string{"name", "attempts", "pass_on_cap"}
+ // gateDrift is the name of the gate entry that checks the committed code against the sealed expectation.
+ const gateDrift = "drift"
+ 
++// gateVerify is the name of the gate entry that runs the row's own gate key over the committed code.
++const gateVerify = "verify"
++
+ // resolveGateSpec is the single place the "gates" Config key is read and turned into a shuttleengine.GateSpec.
+ // Every gated entry resolves its gates here.
+ //
+@@ -55,7 +58,6 @@ const gateDrift = "drift"
+ // env.VerifyTreeScope alone selects the darn form;
+ // it requires env.VerifyMergeBase, the base of all three lints in that form;
+ // otherwise env.VerifyMergeBase is the base of the headroom lint and the notebook lint;
+-// when env.FormatStep and env.VerifyMergeBase are set, loomshed.WithFormatStep runs the step first at each arrival;
+ // "drift" requires the env.Drift seams Config, Status, Head, CaptureCurrent, TrailerCommit, FileAt and Compare;
+ // it returns driftengine.NewDriftGate over them;
+ // "expectation" requires the env.Drift seams Config, TrailerCommit and FileAt;
+@@ -290,7 +292,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 			forbidden = terms
+ 		}
+ 		return landingshed.NewDescriptionGate(env.DescriptionPath, forbidden), nil
+-	case "verify":
++	case gateVerify:
+ 		if err := requireAbsRoot(entry, "WorktreeRoot", env.WorktreeRoot); err != nil {
+ 			return nil, err
+ 		}
+@@ -305,11 +307,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		if env.VerifyTreeScope != nil {
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
+-		gate := loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget)
+-		if env.FormatStep == nil || env.VerifyMergeBase == nil {
+-			return gate, nil
+-		}
+-		return loomshed.WithFormatStep(gate, row+" gate", env.VerifyMergeBase, env.FormatStep, env.NotifyParent), nil
++		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget), nil
+ 	case gateDrift:
+ 		d := env.Drift
+ 		err := requireDriftSeams(entry, driftSeams{
+diff --git a/internal/shedrecipe/entries_implementer.go b/internal/shedrecipe/entries_implementer.go
+index 9819c5e92..56bdf94b5 100644
+--- a/internal/shedrecipe/entries_implementer.go
++++ b/internal/shedrecipe/entries_implementer.go
+@@ -38,7 +38,8 @@ var implementers = map[string]Constructor{
+ // It reads the setting that the row's implementer_setting key names, through Env.Setting.
+ // It builds the row with that implementer's Constructor.
+ // The Constructor gets every other key of the row's Config, bar the guards element of its "gates" list.
+-// The built row runs the format step once it reports Done, and then the guard pass that element asks for.
++// The built row runs the guard pass that element asks for once it reports Done, and then the format step,
++// so the pass's fixer works on the files as the implementer left them.
+ // It refuses a row whose implementer_setting is absent, empty or not a string.
+ // It also refuses a setting that holds anything but one implementer name.
+ // Each refusal names the way forward.
+@@ -75,16 +76,11 @@ func implementerEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProd
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return guardPassWhenDone(formatWhenDone(producer, row, env), row, guards, env)
+-}
+-
+-// formatWhenDone returns a build row's producer with the format step run once it reports Done.
+-// An env with no format step or no merge base reader gets producer back.
+-func formatWhenDone(producer shedengine.ShedProducer, row RowIdentity, env Env) shedengine.ShedProducer {
+-	if env.FormatStep == nil || env.VerifyMergeBase == nil {
+-		return producer
++	producer, err = guardPassWhenDone(producer, row, guards, env)
++	if err != nil {
++		return nil, err
+ 	}
+-	return loomshed.WithFormatStepOnDone(producer, row.Name, env.VerifyMergeBase, env.FormatStep, env.NotifyParent)
++	return formatWhenDone(producer, row, env), nil
+ }
+ 
+ // implementerGuards is the guard pass the row's guards element asks for.
+diff --git a/internal/shedrecipe/entries_implementer_test.go b/internal/shedrecipe/entries_implementer_test.go
+index 7803f023f..b69b26be8 100644
+--- a/internal/shedrecipe/entries_implementer_test.go
++++ b/internal/shedrecipe/entries_implementer_test.go
+@@ -41,28 +41,6 @@ func TestImplementerEntry_WebsterBuildsTheWebsterProducer(t *testing.T) {
+ 	}
+ }
+ 
+-// withFormatStep fills env's format step and merge base reader.
+-// It returns the producer type of a row that runs the step once it reports Done.
+-func withFormatStep(env *Env) reflect.Type {
+-	env.VerifyMergeBase = func() (string, error) { return "base", nil }
+-	env.FormatStep = func(string) ([]string, error) { return nil, nil }
+-	return reflect.TypeOf(loomshed.WithFormatStepOnDone(nil, "", env.VerifyMergeBase, env.FormatStep, nil))
+-}
+-
+-func TestImplementerEntry_AToldFormatStepRunsOnceTheRowIsDone(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	env := newImplementerTestEnv(t)
+-	want := withFormatStep(&env)
+-	producer, err := implementerEntry(RowIdentity{Name: "Webster"}, implementerTestConfig(t, env), env)
+-	if err != nil {
+-		t.Fatalf("implementerEntry() error = %v; want nil", err)
+-	}
+-	if got := reflect.TypeOf(producer); got != want {
+-		t.Errorf("implementerEntry() producer type = %v; want %v", got, want)
+-	}
+-}
+-
+ func TestImplementerEntry_ForwardsTheRestOfTheRowConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/shedrecipe/entries_multillm.go b/internal/shedrecipe/entries_multillm.go
+index d44541925..b845fd063 100644
+--- a/internal/shedrecipe/entries_multillm.go
++++ b/internal/shedrecipe/entries_multillm.go
+@@ -19,6 +19,7 @@ import (
+ // multiLLMEntry is the Constructor for the "MultiLLM" registry row.
+ // It validates cfg and env, builds the seat table the row describes, and checks that table against env.StencilsDir.
+ // It returns a MultiLLM producer that keeps the row's gate findings file.
++// A row with a "verify" gate runs the format step once it reports Done.
+ // Table.Validate runs here, so a bad stencil, include or value fails at construction rather than at the first Call.
+ func multiLLMEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
+ 	role, err := configString(cfg, "role", true)
+@@ -101,7 +102,11 @@ func multiLLMEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProduce
+ 		return nil, fmt.Errorf("shedrecipe: MultiLLM: %w", err)
+ 	}
+ 
+-	return shedadapters.NewMultiLLMProducer(row.Name, table, env.Seats, env.Now).KeepGateFindings(env.gateFindingsPath(row.Name)), nil
++	producer := shedadapters.NewMultiLLMProducer(row.Name, table, env.Seats, env.Now).KeepGateFindings(env.gateFindingsPath(row.Name))
++	if verifiesCode(gate) {
++		return formatWhenDone(producer, row, env), nil
++	}
++	return producer, nil
+ }
+ 
+ // multiLLMSeat builds the i-th seat of a MultiLLM row from its "seats" element.
+diff --git a/internal/shedrecipe/entries_samplersession_test.go b/internal/shedrecipe/entries_samplersession_test.go
+index 917cffbfa..e2f58f866 100644
+--- a/internal/shedrecipe/entries_samplersession_test.go
++++ b/internal/shedrecipe/entries_samplersession_test.go
+@@ -3,7 +3,6 @@
+ package shedrecipe
+ 
+ import (
+-	"reflect"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -42,17 +41,4 @@ func TestSamplerSessionEntry(t *testing.T) {
+ 			assertErrContains(t, err, tt.field)
+ 		})
+ 	}
+-
+-	t.Run("AToldFormatStepRunsOnceTheRowIsDone", func(t *testing.T) {
+-		t.Parallel()
+-		env := newTestEnv(t)
+-		want := withFormatStep(&env)
+-		producer, err := samplerSessionEntry(RowIdentity{Name: "Row"}, Config{}, env)
+-		if err != nil {
+-			t.Fatalf("samplerSessionEntry() error = %v; want nil", err)
+-		}
+-		if got := reflect.TypeOf(producer); got != want {
+-			t.Errorf("samplerSessionEntry() producer type = %v; want %v", got, want)
+-		}
+-	})
+ }
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index c25648cec..587267b21 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -142,11 +142,12 @@ type Env struct {
+ 	// VerifyBudget is the told time budget of the "verify" gate; its zero value turns the budget off.
+ 	// A darn run tells darn.verify_budget_min and a notice to the run's parent.
+ 	VerifyBudget loomshed.VerifyBudget
+-	// FormatStep is the told format step, run before the "verify" gate at each arrival and once a build row reports Done.
++	// FormatStep is the told format step of a row whose agents write code, run once none of them will edit again.
++	// That is once the row reports Done, or once a fix row with a "verify" gate hands on a finished fix.
+ 	// It formats the files the branch changed since the base VerifyMergeBase reads.
+-	// It answers one note per language or file it left unformatted, which NotifyParent posts.
++	// It answers one note per thing it left undone, which NotifyParent posts.
+ 	// Its error is logged and never fails the row; nil, or a nil VerifyMergeBase, formats nothing.
+-	FormatStep func(base string) ([]string, error)
++	FormatStep func(ctx context.Context, base string) ([]string, error)
+ 	// EntryLabels is the told reader of the run's board entry labels, read by the "red-first" gate at each arrival.
+ 	EntryLabels func() ([]string, error)
+ 	// RedFirstCommand is the told renderer of the red-first call for a row's gate key, read by the "red-first" gate.
+diff --git a/internal/sourceformat/doc.go b/internal/sourceformat/doc.go
+index ac0613f5c..c52aa4997 100644
+--- a/internal/sourceformat/doc.go
++++ b/internal/sourceformat/doc.go
+@@ -37,4 +37,10 @@
+ // A gate reads the record to carry a pass of the earlier tree to the later one.
+ // The two differ by formatting alone, and a formatter keeps behaviour.
+ // The record keeps the pairs written last and never refuses a key it does not know.
++//
++// # Other rewrites
++//
++// A step that rewrites source files by other means than a formatter is no part of this package.
++// Tool and CommitRewrite serve such a step: the run of its program, and the commit that carries a gate's pass over.
++// A caller of CommitRewrite has checked that its rewrite keeps behaviour.
+ package sourceformat
+diff --git a/internal/sourceformat/format.go b/internal/sourceformat/format.go
+index c898d65fc..b6ae3306a 100644
+--- a/internal/sourceformat/format.go
++++ b/internal/sourceformat/format.go
+@@ -12,24 +12,18 @@ import (
+ 	"os/exec"
+ 	"path"
+ 	"path/filepath"
+-	"runtime"
+ 	"slices"
+ 	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+-	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+ // toolTimeout bounds one formatting program's run, so a hung formatter cannot hold a row.
+ const toolTimeout = 5 * time.Minute
+ 
+-// toolOutputTailBytes bounds how much of a failed formatting program's output is logged.
+-const toolOutputTailBytes = 2048
+-
+ // formatter is the code behind one formatter kind; a kind that ships no formatter sets neither field.
+ type formatter struct {
+ 	// source formats one file's bytes in-process.
+@@ -79,9 +73,9 @@ func singleRun(tool func(root string) (program string, args []string, reason str
+ 	}
+ }
+ 
+-// underTestdata reports whether the slash path file has a `testdata` element.
++// UnderTestdata reports whether the slash path file has a `testdata` element.
+ // A file there is a fixture whose bytes a test reads, so rewriting it can change what the test does.
+-func underTestdata(file string) bool {
++func UnderTestdata(file string) bool {
+ 	return slices.Contains(strings.Split(file, "/"), "testdata")
+ }
+ 
+@@ -129,7 +123,7 @@ func Format(ctx context.Context, request Request) Outcome {
+ 	byRow := map[string]*languageFiles{}
+ 	for _, file := range request.Files {
+ 		row, ok := request.Languages.RowOfSourceExtension(path.Ext(file))
+-		if !ok || row.Plan.Formatter == langtable.FormatterNone || underTestdata(file) {
++		if !ok || row.Plan.Formatter == langtable.FormatterNone || UnderTestdata(file) {
+ 			continue
+ 		}
+ 		source, ok := readRegular(filepath.Join(request.Root, filepath.FromSlash(file)))
+@@ -219,58 +213,34 @@ func runTool(ctx context.Context, request Request, group *languageFiles, code fo
+ 	}
+ 	for _, run := range runs {
+ 		words := slices.Concat([]string{run.program}, run.args, run.files)
+-		if note := runProgram(ctx, request, language, words, len(run.files)); note != "" {
++		if note := runProgram(ctx, request, language, words); note != "" {
+ 			notes = append(notes, note)
+ 		}
+ 	}
+ 	return slices.Compact(notes)
+ }
+ 
+-// runProgram runs words, a formatting program and its arguments over fileCount files of language.
++// runProgram runs words, a formatting program and its arguments over files of language.
+ // It returns the note that names a failure, empty when the program ran clean.
+-func runProgram(ctx context.Context, request Request, language string, words []string, fileCount int) string {
+-	program := words[0]
+-	quoted := make([]string, 0, len(words))
+-	for _, word := range words {
+-		q, err := verifyrun.QuoteArg(runtime.GOOS, word)
+-		if err != nil {
+-			return fmt.Sprintf("%s: %v, so %d %s files were not formatted", language, err, fileCount, language)
+-		}
+-		quoted = append(quoted, q)
+-	}
+-	line := request.Confinement.Line(shell.Posix(), strings.Join(quoted, " "))
+-	ctx, cancel := context.WithTimeout(ctx, toolTimeout)
+-	defer cancel()
+-	var out bytes.Buffer
+-	logger.Info("sourceformat: running a formatter", "language", language, "program", program, "files", fileCount)
+-	code, err := verifyrun.Run(ctx, line, request.Root, nil, &out)
+-	logger.Info("sourceformat: the formatter ended", "language", language, "program", program, "exitCode", code)
++func runProgram(ctx context.Context, request Request, language string, words []string) string {
++	code, err := Tool{Root: request.Root, Confinement: request.Confinement, Words: words, Timeout: toolTimeout}.Run(ctx)
+ 	switch {
+ 	case err != nil:
+-		return fmt.Sprintf("%s: %s did not run to an end: %v", language, program, err)
++		return fmt.Sprintf("%s: %s did not run to an end: %v", language, words[0], err)
+ 	case code != 0:
+-		logger.Warn("sourceformat: a formatter failed", "language", language, "program", program, "output", outputTail(out.Bytes()))
+-		return fmt.Sprintf("%s: %s exited %d", language, program, code)
++		return fmt.Sprintf("%s: %s exited %d", language, words[0], code)
+ 	}
+ 	return ""
+ }
+ 
+-// outputTail returns the last toolOutputTailBytes of output, trimmed.
+-func outputTail(output []byte) string {
+-	if len(output) > toolOutputTailBytes {
+-		output = output[len(output)-toolOutputTailBytes:]
+-	}
+-	return strings.TrimSpace(string(output))
+-}
+-
+-// dotnetProgram is the name of the .NET SDK's program.
+-const dotnetProgram = "dotnet"
++// DotnetProgram is the name of the .NET SDK's program.
++const DotnetProgram = "dotnet"
+ 
+ // dotnetWhitespaceTool answers `dotnet format whitespace` in folder mode, which needs no project to load.
+ func dotnetWhitespaceTool(string) (string, []string, string) {
+-	program, err := exec.LookPath(dotnetProgram)
++	program, err := exec.LookPath(DotnetProgram)
+ 	if err != nil {
+-		return "", nil, "no " + dotnetProgram + " program is on PATH"
++		return "", nil, "no " + DotnetProgram + " program is on PATH"
+ 	}
+ 	return program, []string{"format", "whitespace", "--folder", "--include"}, ""
+ }
+diff --git a/internal/sourceformat/formatted.go b/internal/sourceformat/formatted.go
+index a31b5c819..dbb9e4ce1 100644
+--- a/internal/sourceformat/formatted.go
++++ b/internal/sourceformat/formatted.go
+@@ -1,4 +1,4 @@
+-// formatted.go keeps the formatted-trees record: each tree the format step committed, beside the tree before it.
++// formatted.go keeps the formatted-trees record: each tree a behaviour-keeping rewrite made, beside the tree before it.
+ 
+ package sourceformat
+ 
+@@ -18,7 +18,7 @@ const formattedFileName = "formatted.json"
+ // formattedPairsKept is how many pairs the record keeps: those written last.
+ const formattedPairsKept = 50
+ 
+-// formattedPair is one format step's commit: the tree before it and the tree it made.
++// formattedPair is one rewrite's commit: the tree before it and the tree it made.
+ type formattedPair struct {
+ 	From    string    `json:"from"`
+ 	To      string    `json:"to"`
+@@ -30,7 +30,8 @@ type formattedRecord struct {
+ 	Pairs []formattedPair `json:"pairs"`
+ }
+ 
+-// RecordFormatted adds to the record in gateDir that formatting alone turned the tree from into the tree to.
++// RecordFormatted adds to the record in gateDir that a behaviour-keeping rewrite alone turned the tree from into to.
++// Formatting is one such rewrite, and a removal of unused imports whose result still builds is another.
+ // The record keeps the formattedPairsKept pairs written last.
+ func RecordFormatted(gateDir, from, to string, now time.Time) error {
+ 	if err := os.MkdirAll(gateDir, 0o755); err != nil {
+@@ -46,8 +47,8 @@ func RecordFormatted(gateDir, from, to string, now time.Time) error {
+ 	})
+ }
+ 
+-// TreesFormattedInto returns every tree that format steps alone turned into tree, nearest first.
+-// It reads the record in gateDir and follows any number of steps back.
++// TreesFormattedInto returns every tree that behaviour-keeping rewrites alone turned into tree, nearest first.
++// It reads the record in gateDir and follows any number of rewrites back.
+ // An absent record holds none, and an unreadable or malformed one is logged and holds none.
+ func TreesFormattedInto(gateDir, tree string) []string {
+ 	path := filepath.Join(gateDir, formattedFileName)
+diff --git a/internal/sourceformat/step.go b/internal/sourceformat/step.go
+index 569250cd7..87e445c7d 100644
+--- a/internal/sourceformat/step.go
++++ b/internal/sourceformat/step.go
+@@ -91,34 +91,46 @@ func (s Step) Run(ctx context.Context, base string) (Report, error) {
+ 	if len(outcome.Rewritten) == 0 {
+ 		return report, nil
+ 	}
++	commit, unlanded, err := CommitRewrite(repo, s.GateDir, CommitMessage, outcome.Rewritten)
++	if unlanded {
++		s.putBack(repo, outcome)
++	}
++	if commit != "" {
++		report.Commit, report.Rewritten = commit, outcome.Rewritten
++	}
++	return report, err
++}
++
++// CommitRewrite commits files, rewritten in repo's worktree since HEAD by a step that keeps behaviour, under message.
++// It adds the tree before the commit and the tree it made to the formatted-trees record in gateDir,
++// so a gate carries a pass of the earlier tree to the later one.
++// A failed record write is logged and costs only a re-run of a carried pass.
++// unlanded reports that HEAD holds none of the rewrite, so the caller puts the files back.
++// It is true with a nil error when git saw no change to commit.
++func CommitRewrite(repo *gitrepo.Repo, gateDir, message string, files []string) (commit string, unlanded bool, err error) {
+ 	from, err := headTree(repo)
+ 	if err != nil {
+-		s.putBack(repo, outcome)
+-		return report, err
++		return "", true, err
+ 	}
+-	commit, committed, err := repo.StageAndCommit(CommitMessage, outcome.Rewritten)
++	commit, committed, err := repo.StageAndCommit(message, files)
+ 	if err != nil {
+ 		// The error can follow a commit that landed, and writing the old bytes over that one would dirty the tree.
+-		if tree, headErr := headTree(repo); headErr == nil && tree == from {
+-			s.putBack(repo, outcome)
+-		}
+-		return report, fmt.Errorf("sourceformat: commit the formatted files: %w", err)
++		tree, headErr := headTree(repo)
++		return "", headErr == nil && tree == from, fmt.Errorf("sourceformat: commit the rewritten files: %w", err)
+ 	}
+ 	if !committed {
+-		logger.Warn("sourceformat: git saw no change to commit, so the rewritten files are put back", "files", len(outcome.Rewritten))
+-		s.putBack(repo, outcome)
+-		return report, nil
++		logger.Warn("sourceformat: git saw no change to commit in the rewritten files", "files", len(files))
++		return "", true, nil
+ 	}
+-	report.Commit, report.Rewritten = commit, outcome.Rewritten
+-	logger.Info("sourceformat: the format step committed the formatted files", "commit", commit, "files", len(outcome.Rewritten))
++	logger.Info("sourceformat: committed the rewritten files", "commit", commit, "message", message, "files", len(files))
+ 	to, err := repo.CommitTree(commit)
+ 	if err != nil {
+-		return report, fmt.Errorf("sourceformat: read the formatting commit's tree: %w", err)
++		return commit, false, fmt.Errorf("sourceformat: read the rewriting commit's tree: %w", err)
+ 	}
+-	if err := RecordFormatted(s.GateDir, from, to, time.Now()); err != nil {
++	if err := RecordFormatted(gateDir, from, to, time.Now()); err != nil {
+ 		logger.Warn("sourceformat: could not write the formatted-trees record; a carried pass runs again", "cause", err)
+ 	}
+-	return report, nil
++	return commit, false, nil
+ }
+ 
+ // putBack writes each rewritten file of outcome back to its bytes from before the formatting and unstages it.
+diff --git a/internal/sourceformat/tool.go b/internal/sourceformat/tool.go
+new file mode 100644
+index 000000000..0eebc3e0a
+--- /dev/null
++++ b/internal/sourceformat/tool.go
+@@ -0,0 +1,73 @@
++// tool.go implements Tool, one run of a program that rewrites source files of a worktree.
++
++package sourceformat
++
++import (
++	"bytes"
++	"context"
++	"os"
++	"runtime"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/verifyrun"
++)
++
++// toolOutputTailBytes bounds how much of a failed program's output is logged.
++const toolOutputTailBytes = 2048
++
++// Tool is one run of a program that rewrites source files of a worktree in place.
++type Tool struct {
++	// Root is the worktree's absolute root, which the program runs from.
++	Root string
++	// Confinement is the tenter the program runs inside; the zero Confinement runs it unconfined.
++	Confinement tenting.Confinement
++	// Words are the program and its arguments, each passed on as one literal argument.
++	Words []string
++	// Env are NAME=value entries added to this process's environment for the program.
++	Env []string
++	// Timeout bounds the run, so a hung program cannot hold its caller.
++	Timeout time.Duration
++}
++
++// Run runs the program to its end and returns its exit code.
++// The error is non-nil when the program did not run to an end.
++// The output of a program that exits non-zero goes to the log alone, since it can carry a file's text.
++func (t Tool) Run(ctx context.Context) (int, error) {
++	quoted := make([]string, 0, len(t.Words))
++	for _, word := range t.Words {
++		q, err := verifyrun.QuoteArg(runtime.GOOS, word)
++		if err != nil {
++			return -1, err
++		}
++		quoted = append(quoted, q)
++	}
++	var env []string
++	if len(t.Env) > 0 {
++		env = slices.Concat(os.Environ(), t.Env)
++	}
++	line := t.Confinement.LineWithEnv(shell.Posix(), strings.Join(quoted, " "), t.Env)
++	ctx, cancel := context.WithTimeout(ctx, t.Timeout)
++	defer cancel()
++	program := t.Words[0]
++	var out bytes.Buffer
++	logger.Info("sourceformat: running a program over source files", "program", program, "words", len(t.Words))
++	code, err := verifyrun.Run(ctx, line, t.Root, env, &out)
++	logger.Info("sourceformat: the program ended", "program", program, "exitCode", code)
++	if err == nil && code != 0 {
++		logger.Warn("sourceformat: a program over source files failed", "program", program, "output", outputTail(out.Bytes()))
++	}
++	return code, err
++}
++
++// outputTail returns the last toolOutputTailBytes of output, trimmed.
++func outputTail(output []byte) string {
++	if len(output) > toolOutputTailBytes {
++		output = output[len(output)-toolOutputTailBytes:]
++	}
++	return strings.TrimSpace(string(output))
++}
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index e0a7ba21b..9072b4334 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -468,7 +468,7 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 		CommentLintExtensions: func() ([]string, error) { return []string{".go"}, nil },
+ 		VerifyTreeScope:       func(string) (string, bool, error) { return "", false, nil },
+ 		VerifyHold:            verifytree.NewPauseHold(pauserecord.Geometry{}, nil),
+-		FormatStep:            func(string) ([]string, error) { return nil, nil },
++		FormatStep:            func(context.Context, string) ([]string, error) { return nil, nil },
+ 		EntryLabels:           func() ([]string, error) { return nil, nil },
+ 		RedFirstCommand:       func(key string) string { return "lym gate red-first --gate " + key },
+ 		StatusPath:            filepath.Join(dir, "status.json"),
+diff --git a/internal/unusedimports/doc.go b/internal/unusedimports/doc.go
+new file mode 100644
+index 000000000..12fcdf574
+--- /dev/null
++++ b/internal/unusedimports/doc.go
+@@ -0,0 +1,32 @@
++// Package unusedimports removes the imports a language's own tool calls unused from the files a branch changed.
++// So no agent spends a turn on them, and no build need fail on one.
++//
++// A removal is a lint fix, not formatting: it changes code, and a wrong one breaks the build.
++// So the step checks itself with one build of the worktree and no test run:
++//
++//   - A build that passes keeps the removal, which the step commits.
++//     The commit joins `internal/sourceformat`'s formatted-trees record, so a gate carries its pass of the earlier tree over.
++//   - A build that fails, or that cannot run, puts every file back and leaves a note.
++//
++// Step runs only on a clean worktree.
++// It puts back every tracked file it or the build changed, bar the removal it commits.
++// Bound: it leaves an untracked path that git does not ignore, such as a build output.
++// Such a path dirties the tree for the formatting and the next gate.
++// Bound: a process killed between the removal and the commit leaves the removal uncommitted.
++//
++// # Files left alone
++//
++// The step leaves alone a file the caller's Leave names, for code outside the hub's own build.
++// It leaves alone a file of any language under a `testdata` directory, which is a fixture a test reads.
++// It leaves alone a file of a language whose row names the import remover kind `none`.
++// Bound: any other file can lose an import that only code the build skips needs, and the build passes all the same.
++// Code under another build property or an unset conditional symbol is such code.
++//
++// # Import removers
++//
++// A file's extension picks its language row, and the row's import remover kind picks the code in this package.
++//
++//   - `dotnet-style` runs `dotnet format style` for the diagnostic IDE0005 alone, once per project.
++//     Each file's project is the `.csproj` in the nearest directory above it.
++//     The run loads and restores the project, so it is slower than the whitespace formatter, which loads none.
++package unusedimports
+diff --git a/internal/unusedimports/registry_test.go b/internal/unusedimports/registry_test.go
+new file mode 100644
+index 000000000..956b536fe
+--- /dev/null
++++ b/internal/unusedimports/registry_test.go
+@@ -0,0 +1,20 @@
++// registry_test.go checks that the remover registry covers every import remover kind the language table declares.
++
++package unusedimports
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRemovers_CoverEveryDeclaredKind(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, kind := range langtable.ImportRemoverKinds() {
++		if _, ok := removers[kind]; !ok {
++			t.Errorf("removers has no entry for the import remover kind %s; want one per declared kind", kind)
++		}
++	}
++}
+diff --git a/internal/unusedimports/remover.go b/internal/unusedimports/remover.go
+new file mode 100644
+index 000000000..5d1798157
+--- /dev/null
++++ b/internal/unusedimports/remover.go
+@@ -0,0 +1,75 @@
++// remover.go holds the registry of the code behind each import remover kind.
++
++package unusedimports
++
++import (
++	"fmt"
++	"os/exec"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/dotnetimpact"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++)
++
++// removal is one run of a program that removes the unused imports of some files.
++type removal struct {
++	// words are the program and its arguments, the files included.
++	words []string
++	// env are the NAME=value entries the program gets on top of the caller's environment.
++	env []string
++	// about names what the run covers, in a note.
++	about string
++}
++
++// remover is the code behind one import remover kind; a kind that removes nothing leaves the field nil.
++type remover struct {
++	// removals splits files, slash paths under root, into the program runs that rewrite them in place.
++	// Each skip says why some of the files are in no run.
++	removals func(root string, files []string) (runs []removal, skips []string)
++}
++
++// removers maps each import remover kind to the code that removes a source file's unused imports.
++var removers = map[langtable.ImportRemoverKind]remover{
++	langtable.ImportRemoverNone:        {},
++	langtable.ImportRemoverDotnetStyle: {removals: dotnetStyleRemovals},
++}
++
++// unusedUsingDiagnostic is the .NET code-style diagnostic of a using directive no code needs.
++const unusedUsingDiagnostic = "IDE0005"
++
++// dotnetStyleRemovals returns one `dotnet format style` run per project that holds some of files.
++// The run is told its project, since a directory that holds several projects or solutions names none by itself.
++// The diagnostic's severity is hidden unless the repository's editorconfig raises it,
++// and a run that asks for any higher severity then removes nothing and still exits 0.
++func dotnetStyleRemovals(root string, files []string) ([]removal, []string) {
++	program, err := exec.LookPath(sourceformat.DotnetProgram)
++	if err != nil {
++		return nil, []string{"no " + sourceformat.DotnetProgram + " program is on PATH"}
++	}
++	env := make([]string, 0, len(proc.BuildServerOffEnv))
++	for _, variable := range proc.BuildServerOffEnv {
++		env = append(env, variable.Name+"="+variable.Value)
++	}
++	var projects []string
++	filesOf := map[string][]string{}
++	var skips []string
++	for _, file := range files {
++		project, reason := dotnetimpact.NearestProject(root, file)
++		if reason != "" {
++			skips = append(skips, reason)
++			continue
++		}
++		if !slices.Contains(projects, project) {
++			projects = append(projects, project)
++		}
++		filesOf[project] = append(filesOf[project], file)
++	}
++	runs := make([]removal, 0, len(projects))
++	for _, project := range projects {
++		words := []string{program, "format", "style", project, "--diagnostics", unusedUsingDiagnostic, "--severity", "hidden", "--include"}
++		runs = append(runs, removal{words: append(words, filesOf[project]...), env: env, about: fmt.Sprintf("%s format style over %s", sourceformat.DotnetProgram, project)})
++	}
++	return runs, skips
++}
+diff --git a/internal/unusedimports/step.go b/internal/unusedimports/step.go
+new file mode 100644
+index 000000000..8a6bd2fa5
+--- /dev/null
++++ b/internal/unusedimports/step.go
+@@ -0,0 +1,239 @@
++// step.go implements Step, which removes unused imports, checks the removal with a build and commits or undoes it.
++
++package unusedimports
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++)
++
++// CommitMessage is the message of the commit the step makes.
++const CommitMessage = "Remove unused imports from the changed source files"
++
++// removalTimeout bounds one import remover's run, which loads and restores a project.
++const removalTimeout = 15 * time.Minute
++
++// buildTailBytes bounds how much of a failed build's output is logged.
++const buildTailBytes = 4096
++
++// Step removes the unused imports of the source files a worktree's branch changed.
++type Step struct {
++	// Root is the worktree's absolute root.
++	Root string
++	// GateDir is the worktree's gate directory, which holds the formatted-trees record.
++	GateDir string
++	// Languages is the table whose rows pick each file's import remover.
++	Languages langtable.Table
++	// Confine answers the tenter each import remover runs inside, read at each run; nil runs them unconfined.
++	Confine func() (tenting.Confinement, error)
++	// Leave reports whether the step leaves a file, by worktree-relative slash path, as it is; nil leaves none.
++	Leave func(file string) bool
++	// Build builds the worktree as it stands, uncommitted edits included, and writes the build's output to out.
++	// Its error says why the build did not pass.
++	// Nil is a hub that declares no build step, for which the step removes nothing.
++	Build func(ctx context.Context, out io.Writer) error
++}
++
++// languageFiles are the files of one language row the step works on.
++type languageFiles struct {
++	row   langtable.Row
++	files []string
++}
++
++// Run removes the unused imports of the files that differ between base and HEAD, and commits what still builds.
++// It answers one note per thing it left undone, each of which it logs.
++// A dirty worktree is left alone with no note, since a commit would take in edits the step did not make.
++// A change of no file with an import remover runs no program and no build.
++// The build runs once, and only when an import was removed.
++// A removal that does not build, or whose commit fails, is put back.
++// So is any other tracked file the import removers or the build changed.
++// An error is a git failure or the end of ctx.
++func (s Step) Run(ctx context.Context, base string) (notes []string, err error) {
++	defer func() {
++		for _, note := range notes {
++			logger.Warn("unusedimports: the step left work undone", "note", note)
++		}
++	}()
++	dirty, err := verifytree.DirtyPaths(s.Root)
++	if err != nil {
++		return nil, fmt.Errorf("unusedimports: read the worktree's status: %w", err)
++	}
++	if len(dirty) > 0 {
++		logger.Info("unusedimports: the worktree is dirty, so no import is removed", "paths", len(dirty))
++		return nil, nil
++	}
++	repo := gitrepo.New(s.Root)
++	changed, err := repo.ChangedFilesSince(base)
++	if err != nil {
++		return nil, fmt.Errorf("unusedimports: list the files changed since %s: %w", base, err)
++	}
++	groups := s.languageGroups(changed)
++	if len(groups) == 0 {
++		return nil, nil
++	}
++	if s.Build == nil {
++		return []string{fmt.Sprintf("no unused import was removed, since the hub declares no %s to check the removal with", gateslot.BuildKeyName())}, nil
++	}
++	var confinement tenting.Confinement
++	if s.Confine != nil {
++		if confinement, err = s.Confine(); err != nil {
++			return []string{fmt.Sprintf("no unused import was removed, since the import removers could not be confined: %v", err)}, nil
++		}
++	}
++
++	for _, group := range groups {
++		notes = append(notes, s.remove(ctx, group, confinement)...)
++	}
++	removed, err := s.rewritten(groups)
++	if err != nil {
++		return notes, errors.Join(err, s.putBack(repo, nil))
++	}
++	if ctx.Err() != nil {
++		return notes, errors.Join(ctx.Err(), s.putBack(repo, nil))
++	}
++	if len(removed) > 0 {
++		if buildErr := s.build(ctx); buildErr != nil {
++			notes = append(notes, fmt.Sprintf("the unused imports of %s were put back, since the worktree was not built without them: %v", strings.Join(removed, ", "), buildErr))
++			return notes, errors.Join(ctx.Err(), s.putBack(repo, nil))
++		}
++	}
++	if err := s.putBack(repo, removed); err != nil {
++		return notes, errors.Join(err, s.putBack(repo, nil))
++	}
++	if len(removed) == 0 {
++		return notes, nil
++	}
++	_, unlanded, err := sourceformat.CommitRewrite(repo, s.GateDir, CommitMessage, removed)
++	if unlanded {
++		err = errors.Join(err, s.putBack(repo, nil))
++	}
++	return notes, err
++}
++
++// languageGroups returns the files of changed the step works on, grouped by language row in the order first met.
++func (s Step) languageGroups(changed []string) []*languageFiles {
++	var groups []*languageFiles
++	for _, file := range changed {
++		row, ok := s.Languages.RowOfSourceExtension(path.Ext(file))
++		if !ok || removers[row.Plan.ImportRemover].removals == nil || sourceformat.UnderTestdata(file) || (s.Leave != nil && s.Leave(file)) {
++			continue
++		}
++		// A deleted file and a symlink have no text of their own to rewrite.
++		if info, err := os.Lstat(filepath.Join(s.Root, filepath.FromSlash(file))); err != nil || !info.Mode().IsRegular() {
++			continue
++		}
++		at := slices.IndexFunc(groups, func(group *languageFiles) bool { return group.row.Name == row.Name })
++		if at < 0 {
++			groups = append(groups, &languageFiles{row: row})
++			at = len(groups) - 1
++		}
++		groups[at].files = append(groups[at].files, file)
++	}
++	return groups
++}
++
++// remove makes the program runs that remove the unused imports of group's files.
++// It returns a note per skip and per run that failed; what a failed run removed stands, for the build to judge.
++func (s Step) remove(ctx context.Context, group *languageFiles, confinement tenting.Confinement) []string {
++	runs, skips := removers[group.row.Plan.ImportRemover].removals(s.Root, group.files)
++	var notes []string
++	for _, skip := range skips {
++		notes = append(notes, fmt.Sprintf("%s: %s, so unused imports were left", group.row.Name, skip))
++	}
++	for _, run := range runs {
++		code, err := sourceformat.Tool{Root: s.Root, Confinement: confinement, Words: run.words, Env: run.env, Timeout: removalTimeout}.Run(ctx)
++		switch {
++		case err != nil:
++			notes = append(notes, fmt.Sprintf("%s: %s did not run to an end: %v", group.row.Name, run.about, err))
++		case code != 0:
++			notes = append(notes, fmt.Sprintf("%s: %s exited %d", group.row.Name, run.about, code))
++		}
++	}
++	return notes
++}
++
++// rewritten returns the files of groups that differ from HEAD.
++func (s Step) rewritten(groups []*languageFiles) ([]string, error) {
++	dirty, err := verifytree.DirtyPaths(s.Root)
++	if err != nil {
++		return nil, fmt.Errorf("unusedimports: read the worktree's status after the removal: %w", err)
++	}
++	var files []string
++	for _, group := range groups {
++		for _, file := range group.files {
++			if slices.Contains(dirty, file) {
++				files = append(files, file)
++			}
++		}
++	}
++	return files, nil
++}
++
++// build runs the hub's build over the removal and logs the end of a failed build's output.
++func (s Step) build(ctx context.Context) error {
++	var out bytes.Buffer
++	err := s.Build(ctx, &out)
++	if err != nil {
++		tail := out.Bytes()
++		if len(tail) > buildTailBytes {
++			tail = tail[len(tail)-buildTailBytes:]
++		}
++		logger.Warn("unusedimports: the worktree did not build without the removed imports", "cause", err, "output", strings.TrimSpace(string(tail)))
++	}
++	return err
++}
++
++// putBack writes each tracked file outside keep that differs from HEAD back to its content there, and unstages it.
++// It is for a worktree that was clean when the step began, so every such difference is the step's own.
++// A path HEAD does not hold, such as a build output git does not ignore, is left and logged.
++// The error joins every failure.
++func (s Step) putBack(repo *gitrepo.Repo, keep []string) error {
++	dirty, err := verifytree.DirtyPaths(s.Root)
++	if err != nil {
++		return fmt.Errorf("unusedimports: read the worktree's status to put files back: %w", err)
++	}
++	var restored []string
++	var failures []error
++	for _, file := range dirty {
++		if slices.Contains(keep, file) {
++			continue
++		}
++		// The filtered content is what a checkout writes, with the repository's line-ending rules applied.
++		content, held, err := repo.FilteredFileAt("HEAD", file)
++		if err == nil && !held {
++			logger.Warn("unusedimports: left a path the import removers or the build made", "path", file)
++			continue
++		}
++		if err == nil {
++			err = os.WriteFile(filepath.Join(s.Root, filepath.FromSlash(file)), content, 0o644)
++		}
++		if err != nil {
++			failures = append(failures, fmt.Errorf("unusedimports: put %s back: %w", file, err))
++			continue
++		}
++		restored = append(restored, file)
++	}
++	if len(restored) > 0 {
++		if err := repo.UnstagePaths(restored); err != nil {
++			failures = append(failures, fmt.Errorf("unusedimports: unstage the files put back: %w", err))
++		}
++	}
++	return errors.Join(failures...)
++}
+diff --git a/internal/unusedimports/step_integration_test.go b/internal/unusedimports/step_integration_test.go
+new file mode 100644
+index 000000000..a5cd5edcf
+--- /dev/null
++++ b/internal/unusedimports/step_integration_test.go
+@@ -0,0 +1,152 @@
++// step_integration_test.go drives Step.Run over a real git repository and the real `dotnet format`.
++// It covers the removal that is kept and carried, the one that is put back, and the cases that run no program.
++
++package unusedimports_test
++
++import (
++	"context"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gatecli"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/unusedimports"
++)
++
++// usingStringBuilder opens each C# file of the fixture: System.Text is used, and System.Net.Http is not.
++const usingStringBuilder = "using System.Net.Http;\nusing System.Text;\n\n"
++
++// csharpClass returns the source of a class that needs System.Text alone, opened by usings.
++func csharpClass(name, usings string) string {
++	return usings + "namespace Lib;\n\npublic class " + name + "\n{\n    public StringBuilder Text = new StringBuilder();\n}\n"
++}
++
++// newBranch returns a hub whose prime worktree's base commit holds one C# project with the file Old.cs.
++// The branch's one commit adds New.cs and Kept.cs beside it; every C# file holds an unused using directive.
++func newBranch(t *testing.T) (h *hubforge.Hub, base string) {
++	t.Helper()
++	version, err := exec.Command("dotnet", "--version").Output()
++	if err != nil {
++		t.Fatalf("dotnet --version: %v", err)
++	}
++	major, _, _ := strings.Cut(strings.TrimSpace(string(version)), ".")
++	h = hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	root := h.PrimeWorktree()
++	plankit.WriteTree(t, root, map[string]string{
++		"Lib/Lib.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net" + major + ".0</TargetFramework>\n  </PropertyGroup>\n</Project>\n",
++		"Lib/Old.cs":     csharpClass("Old", usingStringBuilder),
++		"Lib/.gitignore": "bin/\nobj/\n",
++	})
++	gitkit.Git(t, root, "add", "-A")
++	gitkit.Git(t, root, "commit", "-q", "-m", "base")
++	base = gitkit.RevParse(t, root, "HEAD")
++	plankit.WriteTree(t, root, map[string]string{
++		"Lib/New.cs":  csharpClass("New", usingStringBuilder),
++		"Lib/Kept.cs": csharpClass("Kept", usingStringBuilder),
++	})
++	gitkit.Git(t, root, "add", "-A")
++	gitkit.Git(t, root, "commit", "-q", "-m", "add New and Kept")
++	return h, base
++}
++
++// TestStepRun drives the step with the real `dotnet format`, and skips where no `dotnet` is on PATH.
++// The build is the hub's real build step, run by gatecli.BuildWorktree over a shell command.
++func TestStepRun(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if _, err := exec.LookPath("dotnet"); err != nil {
++		t.Skip("dotnet is not on PATH")
++	}
++	removed := csharpClass("New", "using System.Text;\n\n")
++	unchanged := csharpClass("New", usingStringBuilder)
++	// A build may touch a tracked file, which is no part of the removal.
++	const touchOld = "printf '// touched by the build\\n' > Lib/Old.cs"
++
++	tests := []struct {
++		name string
++		// buildCommand is the hub's gate.build command; noBuild tells the step no build at all.
++		buildCommand string
++		noBuild      bool
++		// edit leaves an uncommitted edit in the worktree before the run.
++		edit       bool
++		wantBuilds int
++		wantNew    string
++		wantCommit bool
++		// wantNote is held by the one note the run answers, empty for a run with none.
++		wantNote string
++	}{
++		{name: "ARemovalThatBuilds_IsCommittedAndCarriesThePass", buildCommand: touchOld, wantBuilds: 1, wantNew: removed, wantCommit: true},
++		{name: "ARemovalThatDoesNotBuild_IsPutBackWithANote", buildCommand: touchOld + "; exit 1", wantBuilds: 1, wantNew: unchanged, wantNote: "Lib/New.cs were put back, since the worktree was not built without them: gate.build exited 1"},
++		{name: "AHubWithNoBuild_RemovesNothing", noBuild: true, wantNew: unchanged, wantNote: "the hub declares no gate.build"},
++		{name: "ADirtyWorktree_IsLeftAlone", buildCommand: touchOld, edit: true, wantNew: unchanged},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, base := newBranch(t)
++			root := h.PrimeWorktree()
++			head, tree := gitkit.RevParse(t, root, "HEAD"), gitkit.RevParse(t, root, "HEAD^{tree}")
++			if tt.edit {
++				plankit.WriteTree(t, root, map[string]string{"notes.txt": "x\n"})
++			}
++			status := gitkit.GitStatusPorcelain(t, root)
++			builds := 0
++			step := unusedimports.Step{
++				Root: root, GateDir: t.TempDir(), Languages: langtable.Shipped(),
++				Leave: func(file string) bool { return file == "Lib/Kept.cs" },
++			}
++			if !tt.noBuild {
++				cfg := gateslot.Config{Slots: 1, Build: gateslot.BuildStep{Command: tt.buildCommand, TimeoutMin: 1}}
++				step.Build = func(ctx context.Context, out io.Writer) error {
++					builds++
++					return gatecli.BuildWorktree(ctx, h.Location, cfg, "test build", out)
++				}
++			}
++
++			notes, err := step.Run(context.Background(), base)
++			if err != nil {
++				t.Fatalf("Run: %v", err)
++			}
++
++			if (tt.wantNote == "") != (len(notes) == 0) || len(notes) > 1 || !strings.Contains(strings.Join(notes, ""), tt.wantNote) {
++				t.Errorf("Run() notes = %q; want one holding %q, or none for an empty one", notes, tt.wantNote)
++			}
++			if builds != tt.wantBuilds {
++				t.Errorf("the build ran %d times; want %d", builds, tt.wantBuilds)
++			}
++			for file, want := range map[string]string{
++				"Lib/New.cs": tt.wantNew, "Lib/Kept.cs": csharpClass("Kept", usingStringBuilder), "Lib/Old.cs": csharpClass("Old", usingStringBuilder),
++			} {
++				if got, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file))); err != nil || string(got) != want {
++					t.Errorf("%s = %q, %v; want %q", file, got, err, want)
++				}
++			}
++			if got := gitkit.GitStatusPorcelain(t, root); got != status {
++				t.Errorf("git status after Run = %q; want it as before, %q", got, status)
++			}
++			if !tt.wantCommit {
++				if got := gitkit.RevParse(t, root, "HEAD"); got != head {
++					t.Errorf("HEAD = %q; want it unmoved at %q", got, head)
++				}
++				return
++			}
++			if subject := strings.TrimSpace(gitkit.Git(t, root, "log", "-1", "--format=%s")); subject != unusedimports.CommitMessage {
++				t.Errorf("HEAD's subject = %q; want %q", subject, unusedimports.CommitMessage)
++			}
++			if got := sourceformat.TreesFormattedInto(step.GateDir, gitkit.RevParse(t, root, "HEAD^{tree}")); !slices.Equal(got, []string{tree}) {
++				t.Errorf("TreesFormattedInto(HEAD's tree) = %v; want the tree before the removal, [%s]", got, tree)
++			}
++		})
++	}
++}
+diff --git a/internal/unusedimports/testmain_test.go b/internal/unusedimports/testmain_test.go
+new file mode 100644
+index 000000000..1b7a8f7a9
+--- /dev/null
++++ b/internal/unusedimports/testmain_test.go
+@@ -0,0 +1,17 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It serves every tier's tests, since the package's one test binary holds them all.
++
++package unusedimports_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index 71428c80b..d0cbbf159 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -30,6 +30,7 @@ Rule: Code that a row cannot say as data sits behind a kind the row names, and a
+   - build cache kinds: `trims` in `internal/buildcache`;
+   - plan kinds: `planKinds` in `internal/planparser`;
+   - formatter kinds: `formatters` in `internal/sourceformat`;
++  - import remover kinds: `removers` in `internal/unusedimports`;
+   - farm toolchain kinds: `hubToolchains` in `internal/farmlisten` and `serverToolchains` in `internal/farmserve`;
+   - farm dependency kinds: `dependencyLayouts` in `internal/farmwire`, `hubDependencyKinds` in `internal/farmlisten`
+     and `serverDependencyKinds` in `internal/farmserve`;
