@@ -334,22 +334,25 @@
     },
     {
       "id": 2896,
-      "handle": "B1",
+      "handle": "T2",
       "slug": "tented-orch-restart-refused",
       "title": "Restart a tenting hub's orch",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "orch",
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "With `shuttle.tenting` on, `lym beam start` in the prime after `lym beam stop --all` brings the dobby up but refuses the orch: a prime start under tenter is refused because the orch's git dir is the code store's common dir, and lym starts the orch under tenter while the switch is on. A hub with tenting on loses its orch at every restart.\n\nIdea: start the orch unconfined, as the closed-area design runs it, or grant the prime's common git dir so a tented prime start passes; pin it with a test that restarts a tenting hub.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
+      "status": "draft",
       "created": "2026-12-16T11:59:20Z",
-      "revised": "2026-12-16T11:59:20Z",
+      "revised": "2026-12-16T11:59:38Z",
+      "profile": "light",
       "project": "closed-area"
     },
     {
