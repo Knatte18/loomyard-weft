@@ -1,6 +1,6 @@
 # Triage at full releases its tasks and takes notes that wait
 
-`triage-full-releases` · Task · bug, dobby, orch · starting · Seed-Child
+`triage-full-releases` · Task · bug, dobby, orch · starting · Open-Window
 
 ## Seen
 
