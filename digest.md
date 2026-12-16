@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:15:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:34:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 readme-drop-done-section
+
+- 12-16 07:34 board-write by operator: removed T11 readme-drop-done-section
+- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
+- 12-16 07:11 board-write by ly:orch: changed T11 readme-drop-done-section: released, status draft → none
+- 12-16 07:11 board-write by ly:orch: created T11 readme-drop-done-section (task)
 
 ## T5 darn-live-session-read-dead
 
@@ -36,12 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
 - 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
 - 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
-
-## readme-drop-done-section
-
-- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
-- 12-16 07:11 board-write by ly:orch: changed T11 readme-drop-done-section: released, status draft → none
-- 12-16 07:11 board-write by ly:orch: created T11 readme-drop-done-section (task)
 
 ## T6 peer-link-core
 
@@ -356,9 +357,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
 
 ## farm-pair-finds-machine-dest
 
@@ -421,9 +419,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:46 settle by ly:AUTONOMY: batched the held-turn notice #8297 of ly:tent-bolt-git-via-broker:fixer, because an answerer works on its question #8294
 - 12-15 10:45 settle by ly:AUTONOMY: started an answerer for question #8294 from ly:tent-bolt-git-via-broker:fixer, because the answerer-start row gives lym the start at the run's level
 - 12-15 10:02 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: profile none → light, recipe none → darn
-- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
 
 ## T1 parent-align-worth-decisions
 
@@ -447,10 +442,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap (option a). A background pairing's lacking-package notice stays in the farm directory's join log, which farmdoc.go and docs/gate-farm.md already name as where the detached pairing's output goes; surfacing it in gate calls is a follow-up, outside the per-machine pairing goal. F1 is closed by the round's verification; no BLOCKING finding is open and the live gate is green.
 - 12-15 09:43 run-start by ly:DOBBY: started the run's first pass
 - 12-15 09:42 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: released, status draft → none
-- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: profile none → light, recipe none → darn
-- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: depends_on, handle F1 → T12, kind note → task, status none → draft
-- 12-15 07:15 board-write by ly:orch: created F1 farm-pair-per-machine (note)
 
 ## board-render-commits-at-write
 
@@ -494,8 +485,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 09:43 landing by ly:DOBBY: hub-view-panel-fixes: landed as cbe73df48f59
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T9 hub-view-panel-fixes: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: created T9 hub-view-panel-fixes (task); merged B1 hub-view-gate-list-too-long into hub-view-panel-fixes; merged B2 hub-view-farm-unpaired-per-hub into hub-view-panel-fixes; merged B3 hub-view-idle-orch-as-ask into hub-view-panel-fixes; merged B4 hub-view-farm-down-listener-idle into hub-view-panel-fixes
 
 ## parent-align-worth
 
@@ -557,9 +546,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:12 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:12 settle by ly:orch: decision add: Card 6's gate drops the package it deletes, because No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
 - 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 07:20 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 07:20 settle by ly:orch: decision add: internal/hubboard holds a hub's board-config wiring, because boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
-- 12-15 07:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## arras-second-plan-review-worth
 
@@ -597,16 +583,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 07:43 landing by ly:DOBBY: farm-git-off-tenter-freeze: landed as 5dfac824088a
 - 12-15 07:43 board-write by operator: removed T3 farm-git-off-tenter-freeze
-- 12-15 07:16 run-start by ly:DOBBY: started the run's first pass
-
-## tenter-harden-bump
-
-- 12-15 07:29 landing by ly:DOBBY: tenter-harden-bump: landed as 80c38e671582
-- 12-15 07:29 board-write by operator: removed T8 tenter-harden-bump
-
-## dev-lym-static-farm
-
-- 12-15 07:17 landing by ly:DOBBY: dev-lym-static-farm: landed as e17e613783ee
 
 ## Events with no entry
 
@@ -686,5 +662,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:48 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; changed T7 board-render-commits-at-write: depends_on; removed T2 tent-records-git-via-broker
 - 12-15 07:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 07:16 board-write by operator: changed T2 tent-records-git-via-broker: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T1 tenting-na-without-landlock; removed T5 dev-lym-static-farm
 
