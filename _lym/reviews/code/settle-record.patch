@@ -1,0 +1,388 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index ccd011d99..d456fd31e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -380,6 +380,8 @@ and leaves the rest of the report as it was.
+   and a check its limit ends says so instead of blaming the lym binary;
+   creel judges a sender tented by its own launch record, not the hub's switch, so a tenting hub's orch posts untented,
+   and the refusal of a tented sender's mail to another hub's orch names the orch of the sender's hub as the way forward;
++  a hub-wide config write commits and leaves the push to the board's background pusher,
++  so it no longer waits on the records push lock;
+   nothing has yet acted on the other findings.
+ 
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+diff --git a/docs/research/area-trial-lyt-steps-4-7.md b/docs/research/area-trial-lyt-steps-4-7.md
+index 820345604..61661fbdc 100644
+--- a/docs/research/area-trial-lyt-steps-4-7.md
++++ b/docs/research/area-trial-lyt-steps-4-7.md
+@@ -10,6 +10,8 @@ outcome: >-
+   and a check its limit ends says so instead of blaming the lym binary;
+   creel judges a sender tented by its own launch record, not the hub's switch, so a tenting hub's orch posts untented,
+   and the refusal of a tented sender's mail to another hub's orch names the orch of the sender's hub as the way forward;
++  a hub-wide config write commits and leaves the push to the board's background pusher,
++  so it no longer waits on the records push lock;
+   nothing has yet acted on the other findings.
+ ```
+ 
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index b67553b08..9fb0fa234 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -772,7 +772,8 @@ override files are reconciled here.
+ hub-wide modules' files and each per-worktree module's repo default, seeding
+ an absent one from the prime. Keys the template lacks are removed.
+ --apply with it runs only from the hub's prime worktree,
+-outside a task session, and commits the files in ` + fabriclayout.BoltDirName + ` and pushes.
++outside a task session, and commits the files in ` + fabriclayout.BoltDirName + `;
++the board's background pusher pushes the commit.
+ Reconcile is refused in the board dir itself.
+ 
+ Beside "lym config <module> --unset <key>", this verb is the one way to remove
+diff --git a/internal/configcli/configcli_integration_test.go b/internal/configcli/configcli_integration_test.go
+index 44018324d..134c5bf75 100644
+--- a/internal/configcli/configcli_integration_test.go
++++ b/internal/configcli/configcli_integration_test.go
+@@ -6,6 +6,7 @@ package configcli
+ import (
+ 	"bytes"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"os"
+@@ -40,8 +41,8 @@ import (
+ 
+ // TestConfigOverRealHub drives configuration edits through a real hub with one pair.
+ // A per-worktree module edit syncs into the pair's fabric worktree and leaves the code side unchanged.
+-// A hub-wide module `--set` changes the hub file and commits it in the Bolt checkout;
+-// no per-worktree copy is written.
++// A hub-wide module `--set` changes the hub file and commits it in the Bolt checkout.
++// It leaves the push to the board's pusher, and no per-worktree copy is written.
+ // Its steps run in order on one hub and pair, so the hub is built once.
+ // It does not call t.Parallel: it changes FABRIC_SKIP_GIT and FABRIC_SKIP_PUSH, and t.Setenv panics under t.Parallel.
+ func TestConfigOverRealHub(t *testing.T) {
+@@ -423,6 +424,7 @@ func TestConfigOverRealHub(t *testing.T) {
+ 			if got := gitkit.Git(t, boardDir, "show", "--name-only", "--format=", "HEAD~1"); got != wantRel {
+ 				t.Errorf("HEAD~1 in the Bolt checkout touches %q; want only %q", got, wantRel)
+ 			}
++			assertBoardCommitUnpushed(t, boardDir, "HEAD~1")
+ 
+ 			if _, err := os.Stat(configengine.ConfigFile(fabricWorktreePath, row.module)); !os.IsNotExist(err) {
+ 				t.Errorf("a per-worktree %s.yaml exists; stat err = %v", row.module, err)
+@@ -632,6 +634,7 @@ func TestConfigOverRealHub(t *testing.T) {
+ 		if strings.TrimSpace(string(showOut)) != wantShow {
+ 			t.Errorf("HEAD in the Bolt checkout = %q; want %q", showOut, wantShow)
+ 		}
++		assertBoardCommitUnpushed(t, boardDir, "HEAD")
+ 
+ 		status := exec.Command("git", "status", "--porcelain", "--untracked-files=all")
+ 		status.Dir = boardDir
+@@ -892,6 +895,22 @@ func boardHead(t *testing.T, boardDir string) string {
+ 	return strings.TrimSpace(string(out))
+ }
+ 
++// assertBoardCommitUnpushed fails the test when origin's board branch, as the Bolt checkout last recorded it, holds rev.
++// A config write commits in the Bolt checkout and leaves the push to the board's background pusher.
++// A test binary never starts that pusher, so the commit stays off origin.
++func assertBoardCommitUnpushed(t *testing.T, boardDir, rev string) {
++	t.Helper()
++	commit := gitkit.Git(t, boardDir, "rev-parse", rev)
++	if exec.Command("git", "-C", boardDir, "rev-parse", "--verify", "--quiet", "@{u}").Run() != nil {
++		t.Fatalf("the Bolt checkout %s has no upstream; want one, so the unpushed check has origin's tip to compare", boardDir)
++	}
++	err := exec.Command("git", "-C", boardDir, "merge-base", "--is-ancestor", commit, "@{u}").Run()
++	var exitErr *exec.ExitError
++	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 1 {
++		t.Errorf("git merge-base --is-ancestor %s @{u} in the Bolt checkout = %v; want exit 1, the config write leaving its push to the board's pusher", commit, err)
++	}
++}
++
+ // isEventRecordCommit reports whether names, the paths one Bolt commit touches, one per line, mark an event record commit.
+ // Such a commit holds the record, and digest.md as well whenever the append changes the digest's rendering.
+ func isEventRecordCommit(names string) bool {
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index c4640332b..0ba90446e 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -2,8 +2,11 @@
+ // It edits or sets a module's configuration under `_lym/config/` and syncs fabric on success.
+ //
+ // A hub-wide module (`configreg.Module.HubWide`) is edited at the Bolt checkout's `_lym/config/` instead.
+-// Its edit is committed in the Bolt checkout through `fabricengine.Bolt.CommitWritten` and pushed;
++// Its edit is committed in the Bolt checkout through `fabricengine.Bolt.CommitWritten`,
++// and the board's background pusher is started to push it;
+ // a per-worktree module syncs fabric.
++// A config write never pushes the Bolt checkout itself,
++// so it never waits on a push that another pusher holds through a network failure.
+ // A write runs under the board write lock, except that an editor works on a staging copy so it never holds the lock.
+ // `--print` and `lym config menu` read a hub-wide module in the Bolt checkout too.
+ //
+@@ -125,8 +128,9 @@
+ // With no `--layer` it reconciles the worktree's own and local files;
+ // `--layer default` reconciles every file under the Bolt checkout's `_lym/config/` instead.
+ // A seed-only file, such as `profiles`, is never pruned down to the template.
+-// `--apply` with `--layer default` passes the default-layer write guard, writes, commits and pushes under the lock.
+-// A write that fails part-way is undone, and one left uncommitted or unpushed is reported as an error.
++// `--apply` with `--layer default` passes the default-layer write guard and writes and commits under the lock.
++// It then starts the board's background pusher.
++// A write that fails part-way is undone, and one left uncommitted is reported as an error.
+ // A reconcile never reads or writes a machine file.
+ // Any other `--layer` value is refused, and so is a reconcile whose worktree is the Bolt checkout itself.
+ //
+@@ -141,6 +145,4 @@
+ // A language whose row holds no preset is refused, naming the languages whose rows hold one.
+ // The verb stops at the first module whose write fails or stays uncommitted, naming the modules already written;
+ // running it again writes every key anew.
+-// A push that fails and is recorded as a failed push does not stop the verb, since the module's commit has landed;
+-// the answer's notice carries each such error.
+ package configcli
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index eed7fdcf0..9a66fb13d 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+@@ -217,7 +218,7 @@ func (d configDirs) layerFile(module configreg.Module) (string, configengine.Lay
+ }
+ 
+ // hubCommitFunc runs write under the board write lock and commits the one module file it wrote in the Bolt checkout.
+-// It returns write's own error unwrapped when write fails, and any commit or push failure otherwise.
++// It returns write's own error unwrapped when write fails, and any commit failure otherwise.
+ type hubCommitFunc func(module string, write func() error) error
+ 
+ // errHubFileChanged marks an editor edit refused because the hub file changed while the editor was open.
+@@ -227,28 +228,37 @@ var errHubFileChanged = errors.New("hub config file changed while the editor was
+ var errHubFileLoad = errors.New("hub config file would not load with the edit")
+ 
+ // newHubCommit returns the hub-commit seam over the board repo at boardDir:
+-// a scoped commit of the module file under the board write lock, then a push.
++// a scoped commit of the module file under the board write lock.
++// It leaves the push to the board's background pusher, which it starts once the commit is made.
+ func newHubCommit(boardDir string) hubCommitFunc {
+ 	return func(module string, write func() error) error {
+-		bolt := fabricengine.NewBolt(boardDir)
+-		opts := fabricengine.EnvSyncOptions()
+-		_, _, err := bolt.CommitWritten("config: edit "+module, func() ([]string, error) {
++		_, committed, err := fabricengine.NewBolt(boardDir).CommitWritten("config: edit "+module, func() ([]string, error) {
+ 			if err := write(); err != nil {
+ 				return nil, err
+ 			}
+ 			return []string{configengine.ConfigFileRel(module)}, nil
+-		}, opts)
++		}, fabricengine.EnvSyncOptions())
+ 		if err != nil {
+ 			return err
+ 		}
+-		if _, err := bolt.Push(opts); err != nil {
+-			return err
++		if committed {
++			startBoardPusher(boardDir)
+ 		}
+-		boardengine.SettleOwedPush(boardDir)
+ 		return nil
+ 	}
+ }
+ 
++// startBoardPusher starts the board's background pusher to push a config commit in the Bolt checkout at boardDir.
++// A config write never pushes itself.
++// A push waits on the records store's push locks and on the machine's wait on the remote host.
++// Another pusher can hold those for many minutes through a network failure.
++// A pusher that does not start is logged, since the commit stays for the next board push.
++func startBoardPusher(boardDir string) {
++	if err := boardengine.SpawnSync(boardDir); err != nil {
++		logger.Warn("configcli: the board pusher did not start, so the config commit waits for the next board push", "boardDir", boardDir, "error", err)
++	}
++}
++
+ // reconcileDefaultLayer reconciles every module's file under the hub's board dir and reports the reconcile envelope.
+ // It seeds absent bases sparse from the prime's anchor and never fills a present base that is not seed-only;
+ // a present seed-only file follows its template against the template base kept beside it.
+@@ -256,10 +266,10 @@ func newHubCommit(boardDir string) hubCommitFunc {
+ // apply is refused when guard refuses.
+ // Otherwise it holds the board write lock and runs a dry run first,
+ // so a file that fails to parse leaves every file unwritten.
+-// Then the reconcile writes, its files are committed in the Bolt checkout and the commit is pushed.
++// Then the reconcile writes, its files are committed in the Bolt checkout,
++// and the board's background pusher is started to push the commit.
+ // A write that fails part-way is undone, restoring every config file of the board dir.
+-// A write that succeeded but was not committed, or was committed but not pushed, is reported as an error.
+-// The error names the files left for the next board sync.
++// A write that succeeded but was not committed is reported as an error naming the files left for the next board sync.
+ // A successful apply that rewrote a file of a module holding a setting the board shows re-renders the board.
+ func reconcileDefaultLayer(l *lymcwd.Location, out io.Writer, apply bool, guard func() (string, error)) int {
+ 	board := fabricengine.ConfigDirs(l).Board
+@@ -293,11 +303,9 @@ func reconcileDefaultLayer(l *lymcwd.Location, out io.Writer, apply bool, guard
+ 	if refusal != "" {
+ 		return output.Err(out, refusal)
+ 	}
+-	bolt := fabricengine.NewBolt(board)
+-	syncOpts := fabricengine.EnvSyncOptions()
+ 	var results []configsync.Result
+ 	var written []string
+-	_, committed, commitErr := bolt.CommitWritten("config: reconcile the board dir's files", func() ([]string, error) {
++	_, committed, commitErr := fabricengine.NewBolt(board).CommitWritten("config: reconcile the board dir's files", func() ([]string, error) {
+ 		if _, err := configsync.ReconcileHubWideAt(board, primeAnchor, opts); err != nil {
+ 			return nil, err
+ 		}
+@@ -316,7 +324,7 @@ func reconcileDefaultLayer(l *lymcwd.Location, out io.Writer, apply bool, guard
+ 			written = append(written, result.ChangedFilesRel()...)
+ 		}
+ 		return written, nil
+-	}, syncOpts)
++	}, fabricengine.EnvSyncOptions())
+ 	switch {
+ 	case commitErr != nil && results == nil:
+ 		return output.Err(out, fmt.Sprintf("reconcile: %v", commitErr))
+@@ -324,10 +332,7 @@ func reconcileDefaultLayer(l *lymcwd.Location, out io.Writer, apply bool, guard
+ 		return output.Err(out, fmt.Sprintf("reconciled %s in %s but did not commit them: %v; the next board sync commits them", strings.Join(written, ", "), board, commitErr))
+ 	}
+ 	if committed {
+-		if _, pushErr := bolt.Push(syncOpts); pushErr != nil {
+-			return output.Err(out, fmt.Sprintf("reconciled %s in %s and committed them in %s but did not push: %v; the next board push carries them", strings.Join(written, ", "), board, fabriclayout.BoltDirName, pushErr))
+-		}
+-		boardengine.SettleOwedPush(board)
++		startBoardPusher(board)
+ 	}
+ 	refreshBoardAfterReconcile(l, results)
+ 	return output.Ok(out, reconcileEnvelope(true, results))
+diff --git a/internal/configcli/preset.go b/internal/configcli/preset.go
+index 8324ea1fc..ef031b484 100644
+--- a/internal/configcli/preset.go
++++ b/internal/configcli/preset.go
+@@ -6,7 +6,6 @@ package configcli
+ 
+ import (
+ 	"context"
+-	"errors"
+ 	"fmt"
+ 	"io"
+ 	"strings"
+@@ -15,7 +14,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/output"
+@@ -82,7 +80,6 @@ func presetLanguages(languages langtable.Table) []string {
+ // A language with no preset, a worktree of no hub and a write the guard refuses are refused before any write.
+ // It stops at the first module whose write fails or is not committed,
+ // and the refusal names the modules already written.
+-// A committed module whose failed push was recorded counts as written, and the envelope's notice field carries the error.
+ // It returns the modules it wrote.
+ // A preset naming a module the registry lacks is a defect of the table, and it panics before any write.
+ func applyPreset(dirs configDirs, out io.Writer, languages langtable.Table, language string, commit hubCommitFunc) (int, []langtable.PresetModule) {
+@@ -110,38 +107,25 @@ func applyPreset(dirs configDirs, out io.Writer, languages langtable.Table, lang
+ 		}
+ 	}
+ 	var written []langtable.PresetModule
+-	var unpushed []string
+-	// envelope adds the written modules and any failed push to the fields of the verb's answer.
+-	envelope := func(fields map[string]any) map[string]any {
+-		fields["written"] = moduleNames(written)
+-		if len(unpushed) > 0 {
+-			fields["notice"] = strings.Join(unpushed, "; ")
+-		}
+-		return fields
+-	}
+ 	for i, part := range row.Preset {
+ 		pairs := make([]yamlengine.KV, len(part.Settings))
+ 		for j, setting := range part.Settings {
+ 			pairs[j] = yamlengine.KV{Key: setting.Key, Value: setting.Value}
+ 		}
+ 		result := writeHubWide(dirs, modules[i], setPairs(pairs), commit)
+-		// A push runs only once the commit landed, so a failed push leaves the module written.
+-		var pushFailed *fabricengine.PushFailedError
+-		if result.writeErr == nil && errors.As(result.commitErr, &pushFailed) {
+-			unpushed = append(unpushed, fmt.Sprintf("the %s config is committed in %s but not pushed: %v",
+-				part.Module, fabriclayout.BoltDirName, result.commitErr))
+-		} else if failure := result.failure(); failure != "" {
++		if failure := result.failure(); failure != "" {
+ 			return output.ErrFields(out, fmt.Sprintf("the %s preset stopped at the %s config: %s; "+
+ 				"way forward: correct what the error names, then run lym config preset %s again, which writes every key of the preset anew",
+-				language, part.Module, failure, language), envelope(map[string]any{})), written
++				language, part.Module, failure, language), map[string]any{"written": moduleNames(written)}), written
+ 		}
+ 		written = append(written, part)
+ 	}
+-	return output.Ok(out, envelope(map[string]any{
++	return output.Ok(out, map[string]any{
+ 		"language": language,
+ 		"message": fmt.Sprintf("wrote the %s preset into the hub's %s config and committed each in %s",
+ 			language, strings.Join(moduleNames(written), ", "), fabriclayout.BoltDirName),
+-	})), written
++		"written": moduleNames(written),
++	}), written
+ }
+ 
+ // moduleNames returns the names of modules in order, an empty list for none.
+diff --git a/internal/configcli/preset_test.go b/internal/configcli/preset_test.go
+index 7a521878c..6fb47cd73 100644
+--- a/internal/configcli/preset_test.go
++++ b/internal/configcli/preset_test.go
+@@ -11,8 +11,6 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/languageconfig"
+@@ -26,7 +24,6 @@ import (
+ // and the code roles load the language's skills.
+ // A language with no preset, a worktree of no hub and a guard refusal write nothing.
+ // A write left uncommitted stops the preset at that module.
+-// A failed push after a commit does not, and the notice reports it.
+ func TestApplyPreset(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -43,8 +40,6 @@ func TestApplyPreset(t *testing.T) {
+ 		wantWritten []string
+ 		// wantErr is a substring of the error envelope's error field; empty for a success.
+ 		wantErr string
+-		// wantNotice is a substring of the envelope's notice field; empty for an envelope with none.
+-		wantNotice string
+ 		// wantBuild and wantTier0 are the hub's build and tier0 commands after a success; empty skips the config check.
+ 		wantBuild, wantTier0 string
+ 		// wantSkills is the hub's language.skills after a success.
+@@ -107,14 +102,6 @@ func TestApplyPreset(t *testing.T) {
+ 			wantWritten: []string{},
+ 			wantErr:     "the typescript preset stopped at the gate config",
+ 		},
+-		{
+-			name:        "a failed push after a commit does not stop the preset",
+-			language:    "typescript",
+-			commitErr:   &fabricengine.PushFailedError{Err: errors.New("push rejected")},
+-			wantCommits: 3,
+-			wantWritten: []string{"gate", "lenses", "language"},
+-			wantNotice:  "the lenses config is committed in " + fabriclayout.BoltDirName + " but not pushed: push rejected",
+-		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -140,7 +127,6 @@ func TestApplyPreset(t *testing.T) {
+ 				OK      bool     `json:"ok"`
+ 				Error   string   `json:"error"`
+ 				Written []string `json:"written"`
+-				Notice  string   `json:"notice"`
+ 			}
+ 			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
+ 				t.Fatalf("output is no JSON envelope: %v; got %q", err, out.String())
+@@ -151,9 +137,6 @@ func TestApplyPreset(t *testing.T) {
+ 			if tt.wantWritten != nil && !slices.Equal(envelope.Written, tt.wantWritten) {
+ 				t.Errorf("envelope written = %v; want %v", envelope.Written, tt.wantWritten)
+ 			}
+-			if (envelope.Notice == "") != (tt.wantNotice == "") || !strings.Contains(envelope.Notice, tt.wantNotice) {
+-				t.Errorf("envelope notice = %q; want one holding %q", envelope.Notice, tt.wantNotice)
+-			}
+ 			if tt.wantTier0 == "" {
+ 				return
+ 			}
