@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T10:11:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:17:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt-steps-4-7
 
+- 12-16 10:17 settle by ly:AUTONOMY: started an answerer for question #8573 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 10:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8567 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
 - 12-16 10:11 settle by ly:AUTONOMY: handed question #8567 on to ly:orch, because the answerer escalated: The records do not answer this. The board entry states only "run steps 4 to 7 of that trial's plan ... under the same caps and rules as the first", and the decision record has nothing under Scope, Decisions or Constraints. Nothing in either says who may pause or resume another pair on the lyt hub. The question asks for an action on another run's state (lift the hold on closed-reach, run lym tender resume and lym loom resume there) and for a standing party to pause and resume daily-greet in step 5. That needs a view across runs and authority the records do not grant, so it is the orch's call. For the orch: the asker says it mailed lyt:orch (mail 8561), which read it at 10:05Z and now reads asking/awaiting-input, and that the hold on closed-reach was still live at 10:10Z (the asker's claims, not checked here).
 - 12-16 10:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -527,17 +528,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:39 landing by ly:DOBBY: farm-pair-per-ma-followup-3ff309: landed as f437f2513283
 - 12-15 10:39 board-write by operator: removed T1 farm-pair-per-ma-followup-3ff309
 - 12-15 10:18 run-start by ly:DOBBY: started the run's first pass
-- 12-15 10:13 board-write by ly:orch: changed T1 farm-pair-per-ma-followup-3ff309: released, status draft → none
-- 12-15 10:12 board-write by ly:orch: changed T1 farm-pair-per-ma-followup-3ff309: depends_on
-- 12-15 10:12 board-write by ly:triage: changed T1 farm-pair-per-ma-followup-3ff309: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note farm-pair-per-ma-followup-3ff309: a group of one note, made a draft darn task with profile light.
-- 12-15 10:12 board-write by operator: created E2 farm-pair-per-ma-followup-3ff309 (note)
 
 ## farm-pair-per-machine
 
 - 12-15 10:19 landing by ly:DOBBY: farm-pair-per-machine: landed as 267787011765
-- 12-15 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 10:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap (option a). A background pairing's lacking-package notice stays in the farm directory's join log, which farmdoc.go and docs/gate-farm.md already name as where the detached pairing's output goes; surfacing it in gate calls is a follow-up, outside the per-machine pairing goal. F1 is closed by the round's verification; no BLOCKING finding is open and the live gate is green.
 
 ## Events with no entry
 
@@ -619,6 +613,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:46 settle by ly:AUTONOMY: dropped ly:tent-bolt-git-via-broker:fixer's reply #8303, because its forward has no entry in the relay record
 - 12-15 10:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 10:19 board-write by operator: changed T1 farm-pair-per-ma-followup-3ff309: depends_on; removed T12 farm-pair-per-machine
-- 12-15 10:12 settle by ly:triage: the triage agent settled its line: tasks made: `farm-pair-per-ma-followup-3ff309` (`farm-pair-per-ma-followup-3ff309`); notes skipped: none; notes waiting: none; notes gone: none, because The one listed note carried no depends_on, outsider_text, park or skip, so it became a group of one and a draft darn task with profile light, kept in no project.
-- 12-15 10:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
