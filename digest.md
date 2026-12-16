@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T10:27:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:28:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt-steps-4-7
 
+- 12-16 10:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 10:27 settle by ly:AUTONOMY: started an answerer for question #8586 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 10:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8580 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
 - 12-16 10:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
