@@ -1,77 +1,74 @@
-# Place tier runs over connected peers; keep a language row off a machine
+# Place gate runs on every connected peer, and keep a language row off
 
-A hub's tier runs now weigh this machine and every connected peer that `gate.farm.peers` names, not one chosen peer.
-A machine can also keep a language row off itself, for its own hubs and its peers' alike, with `lym peer keep-off <row>|all`.
+A tier run now goes to whichever of this machine and the hub's connected peers is expected to finish it first.
+Before, only the chosen peer took runs.
+A machine can also keep a language row's gates off itself, for its own hubs and its peers' alike,
+so a machine that is slow at one language hands that work to others.
 
-## Placement over peers
+## Placement
 
-- `internal/farmcore/route.go` holds the new pure decisions, tested as table rows:
-  - `DecideRoute` takes each listed peer's standing and gives the run's route: weigh, wait, run here, or fail.
-    A peer's standing is up, expected to dial, refusing (within or past `RedialGrace`), or failed for this run.
-  - `PickMachine` picks among the candidates' expected finishes.
-    A later peer takes a run from an earlier one only by `MoveMargin`, so a tie inside the margin goes by `gate.farm.peers` order.
-    `farm-first` takes the first peer with free slots.
-    The margin moved here from `gateslot`.
-- `gateslot.ChooseMachine` takes `Placement.Farms`, one queue per candidate peer in order, and hands the finishes to `farmcore.PickMachine`.
-  `Placement.LocalBarred` drops this machine as a candidate.
-  `Choice` and the run record's `ChoiceRecord` name the peer weighed.
-- In `gatecli`, `placeTier` reads one listener view per live peer and asks `DecideRoute` each choice period.
-  When a peer's lease request fails, that peer is marked failed and the next connected peer is tried before this machine.
-  A request lost to a redial is still made again on the same peer.
-  A connected farm's refusal now comes back as `*farmRefusal`, which carries when the refusal was first reported.
-- With this machine as a candidate, a down peer costs no dial wait unless no peer is up, and then only up to today's bound.
+- `auto` weighs this machine against every connected peer.
+  A tie between peers inside the move margin goes by `gate.farm.peers` order.
+- `farm-first` sends a run of tier1 or above to the first peer in that order with free slots, and weighs tier0 as `auto` does.
+- `farm` waits on peers alone.
+  It now fails, naming each peer's cause and a way forward, when no listed peer that can take the run is connected or expected.
+  Before, a run with no farm to go to ran here.
+- A peer whose lease request fails is skipped for the next connected peer before the run falls to this machine.
+- A run that may run here no longer waits for a peer that is expected to dial.
+- For a hub with no kept-off row, an upkeep call with no `--host` still runs here while no peer is up.
 
 ## Keep-off
 
-- `peerengine` records `kept_off` in the machine's peer record and writes it into the policy file. `SetKeptOff` does both under the record lock, as `SetServing` does.
-- `lym peer keep-off <row>|all [--remove]` checks the row against the shipped language table.
-  It refuses inside a tent or under a strand, in both forms, as `approve` does.
-  The shell guard's peer-grant row now also denies it.
-- The pairing (`farmwire.Pairing.Row`) names the hub's `gate.scoper` row.
-  `farmcore.Admit` refuses a lease when the serving machine keeps that row off.
-  While the serving machine keeps any row off, it also refuses a pairing that names no row, as one from an earlier build does.
-- When the serving machine keeps the row off, `farmserve` answers the Provision with that refusal as the down cause and provisions nothing.
-  The queue report carries the same refusal, so the sender's listener records when it started.
-- On the sender, a hub whose row this machine keeps off weighs its peers alone, with no local fallback.
-  The run waits for a connected peer, or for one the listener expects within its first-dial or redial grace.
-  A refusal no older than `RedialGrace` holds the run, so a short `serve off` fails nothing.
-  With no peer left, the run halts with each peer's cause and the way forward: the step on that peer, connecting a listed peer, or `lym peer keep-off --remove <entry>` here.
-- A `--host farm` call (or `beam.gate_host: farm`) also has no local fallback now, and fails the same way without the keep-off part.
-- `lym peer list` shows `kept_off`.
-  It also lists under `keep_off_does_not_move` each live hub of a kept-off row whose farm is off or which names no peer.
-  The same list holds each beam of such a hub whose `beam.gate_host` is local.
+`lym peer keep-off <row>|all` records the row in the peer record and the policy file, and `--remove` lifts it.
+Like `approve`, it refuses inside a tent and under a strand, and the shell guard denies it to agents.
+`lym peer list` shows the kept-off rows, and each hub and beam whose runs keep-off does not move off this machine.
 
-## Design decisions
+- A hub of a kept-off row has no fallback here.
+  Its runs wait for a peer, and a refusal older than `farmlisten.RedialGrace` counts as that peer being unable to take them.
+  A run that no listed peer, connected or expected, can take fails.
+  The failure names each peer's cause, the step on that peer or connecting a listed one, and `lym peer keep-off --remove` here.
+- For such a hub, once a peer grants a lease, a rerun also goes to a peer,
+  and a budget re-run the farm cannot run leaves the budget unconfirmed.
+- Such work still runs here when it cannot leave the machine: a tier a bar keeps here,
+  a run whose toolchain or dependencies cannot be sent or whose request is over the frame cap,
+  and tests a passing farm run skipped for something the farm lacks.
+- `beam.gate_host: local` and a hub with the farm off or no peer run here too.
 
-- Keep-off never lifts a bar.
-  A tier that `RunBar` keeps here still runs here, because `RunBar` reads no keep-off.
-  That includes a counter limit, a memory cap, `gate.tiers.<t>.farm: false`, `beam.gate_host: local`, the farm switch off, or no peer.
-  So the cases "a barred tier of a kept-off row runs here", "`beam.gate_host: local` wins" and "the switch off runs here" rest on `RunBar`'s existing rows and are not repeated in the new tables.
-- A run whose worktree toolchain or dependencies cannot be sent to any farm also runs here when its row is kept off, rather than failing.
-  The same goes for a run with a dependency list over the frame cap.
-  Such a run cannot leave the machine, and failing it would block the hub for something keep-off cannot fix.
-- An upkeep call with no `--host` keeps today's local fallback.
-  Only a call that asks for the farm itself, through `--host farm` or `beam.gate_host: farm`, loses it.
-- The throttle of the hub's farm machine applies to the hub's first peer alone.
-  Starting a farm server and pairing still reach the chosen (first) peer.
+## The serving side
 
-## Tests
+The pairing now names the hub's `gate.scoper` row.
+A server refuses the leases and the Provision of a kept-off row, and, while any row is kept off, of a pairing that names none.
+So a server that keeps a row off refuses a peer paired by an earlier build until it is paired again.
+`lym gate farm pair` now also hands the pairing to the hub's other live farm-user peers.
+It does so only when the chosen peer is a farm-user machine that answers the login and is the one `--ssh`, if given, names.
 
-- `farmcore`: `TestDecideRoute` pins these cases:
-  - next peer after a failure
-  - no local fallback for a kept-off row
-  - waiting for an expected peer and through a brief refusal
-  - failure past `RedialGrace`
-  - the same failure for a farm host
-  - a local-candidate run not waiting out a refusal
-- `farmcore`: `TestPickMachine` pins peer order on a tie, the margin, a peer against this machine, and farm-first.
-- `farmcore`: `TestAdmit` gains rows for a kept-off row, `all`, an unnamed row and a row not kept off.
-- `gateslot`: `TestChooseMachine` gains rows for two peers (one past the margin, one inside it) and a barred machine.
-- `gatecli`: `TestPlaceTier_AcrossPeers` covers three cases: the next peer after a failed request, a kept-off row running on a peer though this machine is free, and a kept-off run halting with its way forward.
-  `TestAwaitPeers` replaces the single-farm await test.
-- `farmserve`, `peerengine`, `peercli` and `shellguard` gain rows in their existing tests for the refusals, the policy round trip, the verb's refusals, the list fields and the guard forms.
+## To check by hand
+
+No test covers that hand-off to further peers, since it needs an SSH login: run `lym gate farm pair` with two farm-user peers.
+
+The throttle now follows the peer a run is on.
+A farm machine record that holds no SSH destination is matched by the destination as written,
+so it matches nothing when `ssh` resolves that host to another name (`internal/gatecli/farmthrottle.go`, `reachedAt`).
+
+Each of the following was a fault in this branch's own new or changed behaviour, not a defect on `main`.
+The code addresses each; confirm it:
+
+- An `auto` run waits for a down peer that is redialing: `internal/farmcore/route.go`, `DecideRoute`.
+- A draining listener fails a kept-off or `farm` run at once: `internal/gatecli/farmchoice.go`, `decideRoute`.
+- One failed request rules a peer out for the whole run: `internal/gatecli/farmchoice.go`, `placeTier`.
+- The throttle follows the hub and not the peer: `internal/gatecli/farmroute.go`, `placeRun`.
+- A peer with no run history weighs as a run time of zero: `internal/gateslot/chooser.go`, `ChooseMachine`.
+- Further farm-user peers never get the row: `internal/gatecli/farmssh.go` and `pair.go`.
+- `lym peer list` names the wrong hubs and beams: `internal/peercli/list.go`, `keptOffStays`.
+- The farm document describes the old placement: `docs/gate-farm.md`.
+- The `farm` setting's comments promise a fallback here:
+  `internal/dobbyengine/template.yaml` and `internal/beamsetting/beamsetting.go`.
+- Help text and package docs contradict the new placement: `internal/gatecli`, `farm.go`, `farmdoc.go`, `run.go` and `doc.go`.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** farm
+
+The peer record, the policy file and the pairing gain fields that other binaries read.
+An earlier build ignores them, so after a revert a kept-off row runs on the machine again.
