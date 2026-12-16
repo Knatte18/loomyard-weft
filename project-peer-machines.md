@@ -1,6 +1,6 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-16 09:47 UTC; every age below is as of then.
+Rendered 2026-12-16 09:48 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`peer-machines`](design-peer-machines.md) · Age 18h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | Record-Seed | neve |  | 18h<br>1h | farm, gate, testkit, pattern |
+| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | Ahead-Check | neve |  | 18h<br>1h | farm, gate, testkit, pattern |
 
 ## Layer A (1)
 
