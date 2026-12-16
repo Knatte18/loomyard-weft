@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:23:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:23:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## config-write-push-lock-wait
+
+- 12-16 16:23 landing by ly:DOBBY: config-write-push-lock-wait: landed as 217bffa4e9a9
+- 12-16 12:52 board-write by ly:orch: changed T11 config-write-push-lock-wait: released, status draft → none
+- 12-16 12:00 board-write by ly:triage: changed T11 config-write-push-lock-wait: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B4, a group of one for its package (config), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B4 config-write-push-lock-wait (note)
 
 ## weaver-spent-ladder-stop-reason
 
@@ -198,12 +205,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:53 board-write by ly:orch: changed T12 tented-gate-subdir-no-test: released, status draft → none
 - 12-16 12:01 board-write by ly:triage: changed T12 tented-gate-subdir-no-test: body, handle B5 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B5, a group of one for its package (gate), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B5 tented-gate-subdir-no-test (note)
-
-## T11 config-write-push-lock-wait
-
-- 12-16 12:52 board-write by ly:orch: changed T11 config-write-push-lock-wait: released, status draft → none
-- 12-16 12:00 board-write by ly:triage: changed T11 config-write-push-lock-wait: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B4, a group of one for its package (config), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B4 config-write-push-lock-wait (note)
 
 ## review-branch-own-session
 
