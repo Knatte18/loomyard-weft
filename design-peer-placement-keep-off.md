@@ -1,6 +1,6 @@
 # Placement across connected peers, and keep-off by language row
 
-`peer-placement-keep-off` · Task · feature, farm, gate, process · landing · Finalize
+`peer-placement-keep-off` · Task · feature, farm, gate, process · done
 
 Decision record: [Sketch](decision-peer-placement-keep-off.md)
 
