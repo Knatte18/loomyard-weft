@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:42:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:43:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 farm-own-boundary
+
+- 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
+- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
+- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## ls-remote-hang-holds-refs-lock
 
@@ -20,11 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
 - 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
 - 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
-
-## F3 farm-own-boundary
-
-- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
-- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## F1 farm-peer-start-and-go
 
