@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:21:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:21:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 triage-motif-only-new-design
 
+- 12-16 20:21 board-write by ly:orch: changed T4 triage-motif-only-new-design: released, status draft → none
 - 12-16 20:21 board-write by ly:orch: created T4 triage-motif-only-new-design (task)
 
 ## T7 peer-watch-relea-followup-e1f1b8
