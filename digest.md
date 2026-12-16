@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:31:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:37:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-branch-ow-followup-9b92b1
+
+- 12-16 13:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the diff's form (option a). leftoverKind gates on a halted review, and the TaskStands read in the teardown at the leftover backoff keeps the pair while the subject stands, which meets the Goal's behaviour; F5 leaves no fixer work. Continue because the judge's CONTINUE stands on F1 (design, MEDIUM): the round-1 fixer only logs the Warning and leaves a halted review's batten record standing, unlike a landed review, and the round-1 fixes to F1-F4 are not yet reviewed.
+- 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
+- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
+- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
+- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
+- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## creel-sender-tented-by-process
 
@@ -31,14 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
 - 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
 - 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
-
-## review-branch-ow-followup-9b92b1
-
-- 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
-- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
-- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## T15 format-after-gate-csharp-imports
 
