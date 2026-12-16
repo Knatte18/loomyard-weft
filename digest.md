@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:09:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:14:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weaver-spent-ladder-stop-reason
+
+- 12-16 16:14 run-start by ly:DOBBY: started the run's first pass
+- 12-16 14:04 board-write by ly:orch: changed T17 weaver-spent-ladder-stop-reason: released, status draft → none
+- 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
 
 ## pattern-at-anchor
 
@@ -111,11 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
 - 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
 - 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
-
-## T17 weaver-spent-ladder-stop-reason
-
-- 12-16 14:04 board-write by ly:orch: changed T17 weaver-spent-ladder-stop-reason: released, status draft → none
-- 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
 
 ## creel-sender-tented-by-process
 
@@ -467,7 +468,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:39 settle by ly:AUTONOMY: handed question #8451 on to ly:orch, because the answerer escalated: The entry and the decision record are silent on both options. The Plan says to stop at the first red step and to try each step once, and once more after a fix lands. It does not say whether in-tent probes of steps 4 and 6 may be cut and recorded as not run. Cutting them changes the trial's coverage, which is a design choice the record leaves open. Reviving the idle glyph-closed-probe agent needs lyt:orch and a lym tender revive from the lyt worktree. That is a view and an action across runs and hubs, and the records do not grant it. The orch decides between cutting the probes and having lyt:orch revive the session.
 - 12-15 16:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:39 settle by ly:AUTONOMY: started an answerer for question #8451 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 16:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8438 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 
 ## intake-outsider-before-board
 
@@ -523,9 +523,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-reserve-by-time-left
 
 - 12-15 16:15 landing by ly:DOBBY: orch-reserve-by-time-left: landed as 96e4f40fa487
-- 12-15 16:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 16:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-15 16:09 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (carries F4, LOW decision): keep the count of every orch on the account, all hubs included; every orch on it draws on the same seven-day window, and orchReserveLimit returns max(orch_reserve, 100 - need), so the limit never falls under the key. The ruling leaves no fixer work; round 2 is at the hard cap with no open BLOCKING finding and no red gate, and prior F1, F2, F3 and F5 are resolved.
 
 ## Events with no entry
 
