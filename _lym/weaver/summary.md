@@ -1,0 +1,41 @@
+# Plan: peer logins over SSH
+
+## Batches
+
+- `01-farm-entry`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/farm.go`, `internal/farmserve/entry.go`
+  - Pattern departures: none
+- `02-peer-setup-script`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/peercli/cli_test.go`, `internal/peercli/verbs.go`, `internal/peerengine/dirs.go`, `internal/peerengine/policy.go`, `internal/peerengine/record.go`, `internal/peerengine/setup.go`
+  - Pattern departures: none
+- `03-package-probe-word`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/gatecli/farmssh.go`
+  - Pattern departures: none
+- `04-start-word`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/farmlisten/update.go`, `internal/gatecli/farmssh.go`
+  - Pattern departures: none
+- `05-farm-setup-without-sshd`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `06-listener-link-per-peer`: done after 2 attempt(s)
+  - Files changed outside its targets: `internal/farmlisten/accept.go`, `internal/gatecli/farm.go`
+  - Pattern departures: none
+- `07-pinned-forward`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/farmlisten/accept.go`, `internal/farmlisten/forward.go`, `internal/farmlisten/forward_integration_linux_test.go`, `internal/gatecli/farmssh.go`, `internal/peerengine/claim.go`, `internal/peerengine/dirs.go`
+  - Pattern departures: none
+- `08-live-peers`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/gatecli/farm.go`, `internal/gatecli/farm_test.go`, `internal/gatecli/farmssh.go`, `internal/gatecli/pair.go`, `internal/gatecli/pair_integration_linux_test.go`, `internal/peercli/cli_test.go`
+  - Pattern departures: none
+- `09-pinned-loopback-dial`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/farmserve/dial.go`, `internal/gatecli/doc.go`, `internal/gatecli/farm.go`, `internal/gatecli/farmssh.go`, `internal/gatecli/pair.go`
+  - Pattern departures: none
+- `10-peer-link-relay`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/gatecli/farmlink.go`, `internal/gateslot/keynames.go`, `internal/peercli/link.go`
+  - Pattern departures: none
+- `11-relay-key-line`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/peercli/cli_test.go`, `internal/peercli/verbs.go`, `internal/peerengine/dirs.go`, `internal/peerengine/linkline.go`
+  - Pattern departures: none
+- `12-own-user-links`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/farmownuser.go`, `internal/farmserve/dial.go`, `internal/farmserve/link.go`, `internal/farmserve/serve.go`
+  - Pattern departures: none
+  - Signature changes: plan:internal/farmserve#server.openLink: func (s *server) openLink(ctx context.Context, sender Sender, hub string) (net.Conn, farmwire.Pairing, error) -> same as declared (no change; listed only so no later batch looks for one)
