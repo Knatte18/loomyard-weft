@@ -1,6 +1,6 @@
 # Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed
 
-`cleanup-remote-weft-only` · Task · bug, fabric · running · Drift-Verify
+`cleanup-remote-weft-only` · Task · bug, fabric · running · Code-Bouncer
 
 Two faults in `lym fabric cleanup --remote`, both in `internal/fabricengine`.
 The code readings are at 8b174ba86.
