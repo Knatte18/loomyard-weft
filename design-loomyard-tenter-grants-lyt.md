@@ -1,6 +1,6 @@
 # Let a tented agent drive its sandbox hubs through lym verbs
 
-`loomyard-tenter-grants-lyt` · Task · sketch, shuttle
+`loomyard-tenter-grants-lyt` · Task · sketch, shuttle · starting · Worktree-Create
 
 Decision record: [Sketch](decision-loomyard-tenter-grants-lyt.md)
 
