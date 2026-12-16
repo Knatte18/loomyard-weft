@@ -1,6 +1,6 @@
 # lym sandbox from a tent: the sandbox broker request, placement and docs
 
-`sandbox-verb-broker` · Task · feature, creel, drift, shuttle, pattern, docs · starting · Worktree-Create
+`sandbox-verb-broker` · Task · feature, creel, drift, shuttle, pattern, docs · starting · Seed-Child
 
 Decision record: [Sketch](decision-sandbox-verb-broker.md)
 
