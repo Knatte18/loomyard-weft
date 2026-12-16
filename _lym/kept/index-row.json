@@ -1,0 +1,17 @@
+{
+  "slug": "review-branch-own-session",
+  "handle": "T2",
+  "title": "Review an existing branch as a sampler task in its own pair",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "508f35a133567cf61591830267af61fadff23e56",
+  "landing_time": "2026-12-16T11:49:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
