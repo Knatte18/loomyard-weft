@@ -20,7 +20,6 @@
 - `cmd/lym#runFarm`
 - `cmd/lym#farmServeOptions`
 - `cmd/lym#farmExitUnknown`
-- `cmd/lym#TestFarmModeArgs`
 - `internal/farmlisten#Forward`
 - `internal/farmlisten#hub.runForward`
 - `internal/farmlisten_test#TestRunKeepsItsForwardSession`
@@ -36,7 +35,6 @@
 - `internal/peerengine/doc.go`
 
 **Uses:**
-- `internal/gatecli/doc.go`
 - `internal/farmserve#readInstalledPackages`
 - `internal/farmserve#checkServable`
 - `internal/farmserve#leaseThrough`
@@ -112,7 +110,9 @@ That helper drops stdout, so their command line opens with a shell that sends st
 Its subtests:
 
 - `start` with `farmkit.Handoff` exits 0, the listener then holds the farm, and a lease through it runs a command that exits 0.
-  The test ends the detached server by the pid in the install directory's pid file, in a cleanup.
+  It reads the detached server's command line from `/proc` by the pid in the install directory's pid file,
+  and checks that it holds the serve mode and not the token.
+  The test ends the detached server by that pid, in a cleanup.
 - `packages jq git-core tmux gcc` prints `jq` alone, since the recording's git provides `git-core`.
 - `forward` prints the ready line and still runs while stdin is open, and exits 0 once the test closes stdin.
 - `port <farmkit.Origin>` prints the port the kit's policy pins, read from that policy file.
@@ -122,6 +122,5 @@ Its subtests:
 `farmkit.Handoff` renders `farmkit.Pairing`'s value inside a handoff.
 Both helpers end stdin or give none, so the `forward` subtest starts the entry with `exec.Command` and a stdin pipe of its own:
 that word needs no namespace.
-`TestFarmModeArgs` gains the row that `farm entry septim` is a farm mode; it adds no measurable time to a tier0 run.
 
 **ImpactSummary:** A new farm mode with no caller yet; the ready line's readers in farmlisten and gatecli change the package they name it by.

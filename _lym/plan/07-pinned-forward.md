@@ -34,6 +34,7 @@
 - `internal/gatecli/farmdoc.go`
 - `docs/gate-farm.md`
 - `docs/overview.md`
+- `pattern/PATTERN-daemon-wakeups.md`
 
 **Extends:**
 - `internal/lymdirs/doc.go`
@@ -41,7 +42,6 @@
 - `pattern/PATTERN-lym-files.md`
 
 **Uses:**
-- `internal/gatecli/doc.go`
 - `internal/farmwire#RedialBackoffCeiling`
 - `internal/lock#TryAcquireWriteLock`
 - `internal/farmlisten_test#connectFarm`
@@ -70,17 +70,24 @@ It counts, waits and doubles as a failed session does today.
 `runForward` marks the claim's port in the record.
 After its capped count of sessions in a row that held none, `keepForward` marks the forward as given up and goes on trying at the ceiling wait.
 A session whose forward holds clears the mark.
-The listener drains for a given-up forward only while it holds no farm, as today, so one unreachable peer never cuts another's runs.
-While it holds another peer's farm it stays, and the forward comes back by itself once the farm machine answers again.
+`drainingWithForward` drains for given-up forwards only while the listener holds no farm,
+every forward it keeps is given up, and no link is redialing or awaiting its first dial.
+A listener with a peer that dials in by itself never drains for a forward.
+So one unreachable peer never cuts another's runs.
+While another peer's farm is held, or another link redials or awaits its first dial, the listener stays,
+and the forward comes back by itself once the farm machine answers again.
 
 `forwardCause` drops the advice to pick another listen port, which no longer decides the forward.
 When ssh names a remote port forwarding that failed or was refused,
 its way forward is a run of the serving machine's peer setup script since that machine accepted the hub.
 When the script has run since, it is to end the process there that holds the port the cause names.
 
-`greet` answers a farm with the loopback candidate of its own link's forward when that link keeps one, and otherwise with `Options.Candidates`.
+`greet` answers a farm with the loopback candidate of its own link's forward only when that link keeps one and its recorded port is above 0,
+and otherwise with `Options.Candidates`.
+The input that needs the second: a hub switched from `direct` to `ssh`, whose farm dials a stored direct address before the first `port` ask succeeds.
 `farmCandidates` so loses its SSH branch and lists the addresses a direct dial takes.
 `awaitFarmForward` reads the link of the given peer and returns the port it holds.
+It compares the destination of that link's own `Forward` record directly and no longer calls `State.ForwardDestination`, so card 8's delete builds.
 `startFarmOverSSH` names `127.0.0.1:<port>` as the pairing's one candidate.
 
 `farmForwardCommand` builds `-R <port>:<listener host>:<listener port>` with no listen host.
@@ -105,7 +112,10 @@ Tests:
   Two rows are new: a port ask that fails, and a claim another hub holds, each recorded as the cause.
   In the holding row a farm end dials in through `connectFarm`, and the candidates frame it reads must name `127.0.0.1:<port>` alone.
   A subtest keeps two peers' forwards, one that holds and one that ends, and reads each through `State.For`.
-- `TestFarmPair`, tier1, gains a step on the SSH transport over the forced command its start step set up.
+- `TestFarmPair`, tier1, gains a step on the SSH transport over a forced command of its own:
+  `sshkit.ForcedCommand` over the installed `lym farm entry <this machine's name>` with `-test-root`, the probe flags
+  and a policy that approves that name for the hub's origin.
+  It serves `port` and `forward` and starts no server.
   `lym gate farm replace-listener` starts a listener whose record must show the forward up on the port that policy pins.
   It covers the word `port`, the origin sent, the range check and the word `forward` against the real entry.
 - `TestFarmForwardCommand` expects `42100:127.0.0.1:41000` and its like, the word `forward` last and the peer's key.
@@ -113,5 +123,6 @@ Tests:
 
 The tier0 changes add under 0.1 seconds.
 The docs say that the port is the serving machine's, and drop the advice on a taken forward port.
+`pattern/PATTERN-daemon-wakeups.md`'s bullet on the forward says that the sessions go on at the ceiling wait after the capped count.
 
 **ImpactSummary:** Only a machine on the SSH transport changes; it reaches a farm only after that machine's peer setup script ran since it accepted the hub.

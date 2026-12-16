@@ -16,6 +16,7 @@
 - `internal/peercli#newCommand`
 - `internal/peercli#newHarness`
 - `internal/peercli/doc.go`
+- `pattern/PATTERN-cli-cobra.md`
 
 **Extends:**
 - `internal/gatecli/farmdoc.go`
@@ -65,11 +66,14 @@ Two live hubs of one shortname are refused under `hub`, as `hubregistry` refuses
 The way forward is `lym gate farm pair` from that hub's prime.
 `hubs` still lists such a hub, as D5 defines the list, so the runner's cause names the step.
 It then starts the hub's listener as a gate call does, through `ensureFarmListener`.
+That listener reads its toolchain on the `PATH` of the approving `lym`, which the forced command sets, as a gate call's does,
+since `runFarmListen` reads the toolchain in its own environment and a bare `PATH` is never repaired from inside.
 An error before the pairing is written goes out as `runLink`'s envelope.
 It reads the listener's record and dials its address, on the loopback for a listener on every interface.
 It writes the pairing `hubFarmPairing` builds, with that address as its candidate, since a pairing must name one; the runner dials none.
 It then copies both ways until either side ends, and closes the other.
 It sits in gatecli so that `peercli` needs no import of `farmwire`, and the list in `TestFarmRunRoute` stays as it is.
+`pattern/PATTERN-cli-cobra.md`'s `peercli` bullet gains `selfexec`, `gatecli`, `hubregistry` and `hubgeom`.
 
 What the verb lets through: a local caller of the operator's user that sets both variables gets a hub's pairing, which that user's own files hold already.
 A peer's login gets the pairing and the listener of a hub that names it, and nothing else of the machine.

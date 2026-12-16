@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -62,7 +62,7 @@ The next four rework the listener and the dials under it, and the last three add
 ### Decision: an own-user runner serves no sender that has a farm user
 
 - **Decision:** the runner passes over a sender whose destination logs in as the farm user, with a cause that says so.
-- **Rationale:** an offer names one destination, and on a farm-user machine `lym peer offer` takes only the farm user's.
+- **Rationale:** an offer names one destination, and on a machine whose record is not in own-user mode `lym peer offer` takes only the farm user's.
   The relay's key line lies in the operator's account, which that destination never reaches, and no decision of this record changes the offer.
 - **Applies to:** the own-user links card
 
@@ -70,7 +70,7 @@ The next four rework the listener and the dials under it, and the last three add
 
 - **Decision:** from the package word's card on, a sender of the branch needs a farm machine whose peer setup script ran.
 - **Rationale:** D5 replaces the login's shell by the forced command at once, and the decision record keeps no fallback for an earlier build.
-  The tests of every card start farm servers directly, so each card's gate passes on its own.
+  The tests of every card reach the farm side through the entry, a recording stand-in or a farm server started directly, so each card's gate passes on its own.
 
 ## PATTERN changes
 

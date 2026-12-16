@@ -33,7 +33,6 @@
 - `internal/peerengine/doc.go`
 
 **Uses:**
-- `internal/gatecli/doc.go`
 - `internal/peerengine#peerKeyFileName`
 
 **After:**
@@ -55,6 +54,10 @@ It keeps the bound `sshStartBound`.
 `entryFailure` words a failed login for every command word:
 
 - exit 255 goes to `sshRefusal`, as today;
+- exit 2, the farm modes' usage exit in `cmd/lym/farm.go`, is judged ahead of the `lym farm:` line.
+  It names an installed `lym` older than the farm entry, whose unknown-mode line has another farm mode as its way forward.
+  The two ways past it are a signed release of this build or later, and a run of the farm machine's peer setup script with the operator's `lym` of this build.
+  The input is a sender on an earlier release that pushes it to a server running the operator's hand-installed `lym`, which reports no running release;
 - an exit whose stderr holds the farm modes' `lym farm:` line carries that line, which names its way forward;
 - any other exit names the operator's run of the peer setup script on the farm machine.
   The input is a forced command whose installed `lym` is missing, cut short or crashes, which prints no such line.

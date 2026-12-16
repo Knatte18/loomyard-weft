@@ -39,9 +39,10 @@
 - `cmd/lym#runFarm`
 - `cmd/lym#farmServeOptions`
 - `pattern/PATTERN-lym-release.md`
-- `pattern/PATTERN-test-isolation.md`
 - `docs/gate-farm.md`
 - `docs/overview.md`
+- `internal/gateslot/template.yaml`
+- `internal/gateslot#FarmConfig`
 
 **Delete:**
 - `internal/gatecli#farmSSHCommand`
@@ -66,10 +67,11 @@
 - `internal/gatecli#waitExit`
 
 **Uses:**
-- `internal/gatecli/doc.go`
+- `internal/gateslot/doc.go`
 - `internal/farmwire#Handoff`
 - `internal/gatecli#requireMode`
 - `internal/gatecli#writeExecutable`
+- `internal/gatecli#TestListenerLeaserFarm_AFarmOfAnotherPeerThanTheChosenOneIsRefused`
 
 **After:**
 - `3-package-probe-word`
@@ -108,6 +110,7 @@ Where its subtests go:
 - The cases over a failed probe, a stored release and a previous release are dropped with the script's choice of server.
 - The probe that fails on the machine stays covered by `farmserve`'s probe tests, whose error `farm serve` writes to the start's log.
 - The start in a session of its own with its output in a log is covered by `TestFarmEntryServesItsCommandWordsAlone`.
+- The check that the server's command line holds no farm token moves to that test's `start` subtest.
 
 `requireMode`, `writeExecutable` and `captureStderr` stay, since other tests use them.
 
@@ -119,27 +122,34 @@ Four messages promise that a pairing or a start brings the farm this hub's build
 They are `hub.newRelay`'s protocol refusal, `State.DownReason`'s, `buildCause` and the refusal in `listenerLeaser.Farm` of a farm that names no peer.
 Each now names the two ways a farm's `lym` changes: a newer signed release,
 or the operator's newer `lym` on the farm machine and a run of its peer setup script there.
+The refusal of a farm that names no peer keeps `lym gate farm start` as the step that hands the farm its name, after those two ways,
+since `TestListenerLeaserFarm_AFarmOfAnotherPeerThanTheChosenOneIsRefused` requires that text.
 `TestLeaseOfAFarmOfAnotherProtocolIsRefused` expects the peer setup script in place of `lym gate farm pair`.
 
 Every other comment, doc and pattern text that names the start script follows, found with `grep -rni "start script"` over `cmd`, `internal`, `pattern` and `docs`.
+A second search, `grep -rni "installs and starts"` over the same directories, finds `internal/gateslot/template.yaml` and the `FarmConfig.SSH` comment.
+Both now say that lym starts the farm's server at that destination.
+The file header of `internal/gatecli/pair.go`, which says it renders the start script, follows.
 In `farmwire`, and at the `keepsOwn` line of `updater.swap`, the start script is that of an earlier build, for which the frozen parts stay.
 `pattern/PATTERN-lym-release.md` drops the clause `TestStartScript` held and the two exceptions that rest on the script and its fetch.
-In their place it says that a farm's first `lym` is the operator's own, which the peer setup script installs.
+In their place it says that each run of the peer setup script installs the operator's own `lym`, over a signed release too.
+It limits its bullet on a hub of a build from before the rule to a farm machine whose peer setup script has not run,
+since the forced command refuses that hub's bash program afterwards.
 Its rule stands as it is, and so does its line in `PATTERN.md`.
-`pattern/PATTERN-test-isolation.md` says that a farm server is started through `lymbin`, or by the farm entry a test drives.
+`pattern/PATTERN-test-isolation.md` stays as it is: a test starts a farm server only through `lymbin`.
 
 `sshkit.ForcedCommand` writes an `ssh` program that stands in for sshd with a forced command.
 A call with `-G` goes to the ssh at `installed` with an empty config, as `Isolated`'s does.
 Any other call drops the options and the destination, joins the remaining words into `SSH_ORIGINAL_COMMAND`, sets `SSH_CONNECTION` and execs the command given.
 It answers nothing by itself.
 
-`TestFarmPair`, tier1, gains a step that drives the sender's start through the real entry.
+`TestFarmPair`, tier1, gains a step that drives the sender's start through a stand-in for sshd.
 The hub listens on `127.0.0.1`, so that address is the pairing's one candidate.
-The forced command is the installed `lym farm entry <this machine's name>` with `-test-root`, the probe flags and a policy that approves that name for the hub's origin.
-It runs inside `unshare --user --map-current-user --mount --keep-caps`, which gives the server the namespaces `lymbin.StartFarm` gives one.
-`gate.farm.slots` is 3, and `lym gate farm start` must leave the listener holding a farm of the chosen peer that offers 3 slots.
+The stand-in is `sshkit.ForcedCommand` over a program of the test's that writes `SSH_ORIGINAL_COMMAND` and its stdin to files and exits 0.
+`gate.farm.slots` is 3.
+The step checks that `lym gate farm start` sent the word `start` and a `farmwire.Handoff` whose pairing names the chosen peer, the hub's origin and that candidate, with 3 slots.
 A wrong word, a bare pairing and a lost slot count each fail it.
-The test ends the detached server by its pid file in a cleanup.
+The step starts no farm server: the started server stays with `TestFarmEntryServesItsCommandWordsAlone`, whose entry runs under `lymbin.StartFarm`.
 
 `TestNewFarmPairing` passes its candidates straight in.
 `farmdoc.go`, `docs/gate-farm.md` and `docs/overview.md` drop the start script, the fetch and the fallback order, and describe the entry's start.

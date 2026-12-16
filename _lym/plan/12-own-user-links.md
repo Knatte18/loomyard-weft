@@ -30,6 +30,9 @@
 - `docs/gate-farm.md`
 - `docs/overview.md`
 
+**Extends:**
+- `pattern/PATTERN-daemon-wakeups.md`
+
 **Uses:**
 - `internal/farmserve#newDialer`
 - `internal/farmserve#isPlainName`
@@ -70,14 +73,16 @@ Each sender has one loop:
   Its cause names a fresh `lym peer offer <this machine> --ssh <destination>` there,
   and then `lym peer approve <sender> --offer <token>` here with the `--hubs` and `--slots` this machine gives it.
 - A sender whose destination logs in as the farm user gets no ask either.
-  That login runs `lym farm entry`, which serves no hub, and `lym peer offer` on such a machine names no other user.
+  That login runs `lym farm entry`, which serves no hub, and `lym peer offer` on a machine whose record is not in own-user mode names no other user.
   Its cause says that this machine runs no hub of a machine that serves under a farm user.
   The way forward is to send that hub's runs from a machine with no farm user.
-- A peer revoked here gets no further ask or session, and the policy refuses its leases meanwhile.
+- A peer revoked here gets no further session: each of its hub loops ends at its next redial, through `open`'s read of `Senders`,
+  and the policy refuses its leases meanwhile.
 
 A hub's dial loop is the existing `dialer` with a new field `open`, which is nil for a pairing the server stored.
 With it set, `pass` calls it in place of dialling candidates and takes the pairing it returns, in memory alone.
-`open` asks `hubs` again first, so every redial follows the sender's switches.
+`open` reads `OwnUser.Senders` anew first and ends the loop when the sender is no longer in the record.
+It then asks `hubs` with the destination it read, so a replaced offer takes effect at the next redial too, and every redial follows the sender's switches.
 A hub no longer listed ends the loop through `errHubUnlisted`.
 A session under way is left to end by itself, so its active run finishes.
 The wait between passes, the redial floor, the Hello and the runs are the loop's own, unchanged.
@@ -100,6 +105,8 @@ at `Warn` once per episode, and at `Debug` while it repeats.
 Each ssh spawn and its end are logged, at `Debug` for the repeated `hubs` ask.
 
 `unboundedWaitFiles` gains `internal/farmserve/link.go`.
+`pattern/PATTERN-daemon-wakeups.md` gains a bullet for it:
+the loop asks each sender once a minute, at least a second apart, waits by the doubling backoff after a failed ask, and spawns one ssh per ask.
 
 Tests:
 

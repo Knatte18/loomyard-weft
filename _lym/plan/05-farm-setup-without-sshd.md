@@ -31,7 +31,6 @@
 - `internal/gatecli#TestSSHPublicKey`
 
 **Uses:**
-- `internal/gatecli/doc.go`
 - `internal/gatecli#farmSetupTitle`
 
 **After:**

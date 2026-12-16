@@ -50,8 +50,6 @@
 - `docs/overview.md`
 
 **Uses:**
-- `internal/gatecli/doc.go`
-- `internal/farmlisten#State.DownReason`
 - `internal/farmlisten#RefusedFarm`
 - `internal/farmlisten_test#connectFarm`
 - `internal/testkit/farmkit#ShortPaths`

@@ -42,13 +42,20 @@
 - `internal/gatecli#TestChoosePeerFarm`
 - `internal/gatecli/farmdoc.go`
 - `docs/gate-farm.md`
+- `internal/gatecli/doc.go`
+- `internal/farmcore#JoinFacts`
+- `internal/farmcore#JoinDue`
+- `docs/overview.md`
+- `internal/gatecli#FarmBarLine`
+- `internal/gatecli#execution.farmThrottle`
+- `internal/peercli#unlinkedHubPeers`
+- `internal/farmlisten#State.DownReason`
 
 **Delete:**
 - `internal/gatecli#farmForwardDestination`
 - `internal/farmlisten#State.ForwardDestination`
 
 **Uses:**
-- `internal/gatecli/doc.go`
 - `internal/farmlisten/doc.go`
 - `internal/hubview/doc.go`
 - `internal/gatecli#joinFarmInBackground`
@@ -99,6 +106,25 @@ A hub whose chosen peer serves as its own user:
   It writes no farm setup script and logs in nowhere, and its line says that the peer connects by itself.
   `joinFarmInBackground` so pairs such a hub too, because a chosen peer makes a pairing due.
 - `otherPeerLine` words a chosen peer that has no destination.
+
+The texts that assume a chosen peer has a destination cover a peer with none:
+`internal/gatecli/doc.go` on every farm path going to the chosen peer's destination, the `JoinFacts` and `JoinDue` comments,
+and `docs/overview.md`'s account of `pair`.
+
+Readers of the farm machine record, which a peer that dials in writes none of:
+
+- `FarmBarLine` also draws its field for a hub whose listener record names a peer, with no throttle part when no farm machine is paired.
+- `execution.farmThrottle` puts a call whose chosen peer serves as its own user under no farm machine's throttle.
+- `lym gate farm throttle` covers no peer that dials in, which is accepted.
+- The hub view lists farm machines from the record alone, so such a peer has no row there, which is accepted too;
+  for a hub with one earlier farm machine it shows under that row, through `connectedRow`.
+
+`lym peer list` keeps its own copy of the `gate.farm.ssh` match rule.
+`unlinkedHubPeers` counts a match only for a peer that does not serve as its own user, or that `gate.farm.peers` names,
+and its line for the skipped peer names `gate.farm.peers` as the key to set.
+
+`State.DownReason`'s no-farm text keeps its present opening, which `TestDownReason` asserts,
+and adds that a peer serving as its own user connects once `lym machine start` runs on it.
 
 `peerCause` for unreachable peers, and `reapprovalSteps`, name the second way in beside the farm user's destination:
 `lym peer serve on --own-user` on the peer, a fresh offer, and the peer's name in `gate.farm.peers`.
