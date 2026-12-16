@@ -57,7 +57,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 4h<br>4h | orch, shuttle |
 | T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 4h<br>3h | dobby, batten |
-| T12 | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light | Code-Bouncer | neve | `B [2]` | 4h<br>4h | gate |
+| T12 | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light | Drift-Recheck | neve | `A [1]` | 4h<br>4h | gate |
 
 ## Layer A (1)
 
