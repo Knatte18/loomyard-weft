@@ -21,5 +21,6 @@
       "title": "F9: an own-user runner serves no sender that also has a farm user",
       "digest": "5452bf912ddece1e1324e6cfbe831bb09fd96758af4c8a06da23db8b8262ce54"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
