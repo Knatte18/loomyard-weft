@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 1, below the hard cap, no BLOCKING finding, live gate not red, scope closed.\nThe one decision finding is F5, which the board entry and decision record do not settle, so I rule it as my rulings let me.\nI keep the diff's form. leftoverKind returns LeftoverHaltedReview for a halted review run (internal/dobbyengine/leftover.go:111).\nhaltedReviewPairStays reads reviewtask.TaskStands in the teardown, at the leftover backoff (internal/beamcli/landedpair.go:41), and keeps the pair while the subject stands.\nThat meets the Goal's behaviour, so F5 leaves no fixer work.\nI continue rather than accept because the judge's CONTINUE stands on F1 (design, MEDIUM, gating).\nThe round-1 fixer only logs result.Warning. It leaves a halted review's batten record standing, which a landed review's teardown never does.\nThe Goal asks for the pair to go \"as a landed review is\", and the fixes to F1-F4 are not yet reviewed.\nAn in-process battencli.Cancel(ctx, prime, slug, remove) exists (internal/battencli/cancelcmd.go:154), so the deferred half of F1 may be reachable for round 2's fixer.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue review-branch-ow-followup-9b92b1 --why \"Arbiter ruling F5: keep the diff's form (option a). leftoverKind gates on a halted review, and the TaskStands read in the teardown at the leftover backoff keeps the pair while the subject stands, which meets the Goal's behaviour; F5 leaves no fixer work. Continue because the judge's CONTINUE stands on F1 (design, MEDIUM): the round-1 fixer only logs the Warning and leaves a halted review's batten record standing, unlike a landed review, and the round-1 fixes to F1-F4 are not yet reviewed.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/review-branch-ow-followup-9b92b1/_lym/shed/review-branch-ow-followup-9b92b1/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/review-branch-ow-followup-9b92b1/_lym/shed/review-branch-ow-followup-9b92b1/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step review-branch-ow-followup-9b92b1 --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Keep the diff's form. Gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown, at the leftover backoff, meets the Goal's subject-gone behaviour; no run-view fact is built."
+    }
+  ]
+}
