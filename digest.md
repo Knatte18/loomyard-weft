@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:08:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:08:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 autonomy-full-module
+
+- 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
+- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
+- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## stall-watch-holes
 
 - 12-16 19:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 19:08 board-write by ly:orch: changed T10 stall-watch-holes: released, status draft → none
 - 12-16 19:08 board-write by ly:orch: created T10 stall-watch-holes (task)
-
-## F1 autonomy-full-module
-
-- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
-- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## triage-full-releases
 
