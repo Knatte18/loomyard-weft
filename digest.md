@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T12:52:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T12:52:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 restart-cut-run-not-resumed
+
+- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
+- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## T13 tent-bashrc-denied
 
@@ -27,11 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
-
-## T3 restart-cut-run-not-resumed
-
-- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## T2 tented-orch-restart-refused
 
