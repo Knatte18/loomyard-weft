@@ -427,6 +427,25 @@
       "created": "2026-12-16T11:59:31Z",
       "revised": "2026-12-16T11:59:31Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2901,
+      "handle": "B6",
+      "slug": "tent-bashrc-denied",
+      "title": "Stop the bashrc warning in a tent",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Every shell command of a tented session prints `/home/knatte/.bashrc: Permission denied`.\n\nIdea: grant a read of the shell rc files in the shipped agent policy, or start the tented shell without them.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
+      "created": "2026-12-16T11:59:34Z",
+      "revised": "2026-12-16T11:59:34Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
