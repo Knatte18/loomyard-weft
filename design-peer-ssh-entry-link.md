@@ -1,6 +1,6 @@
 # Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer
 
-`peer-ssh-entry-link` · Task · feature, farm, gate, testkit, pattern · running · Drift-Await
+`peer-ssh-entry-link` · Task · feature, farm, gate, testkit, pattern · running · Drift-Expect
 
 Decision record: [Sketch](decision-peer-ssh-entry-link.md)
 
