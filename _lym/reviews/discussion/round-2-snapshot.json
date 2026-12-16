@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "4e0d89202a60851be8071bf2bf9fbdc4ab804730bbe1840c664b709c9e4adc3d",
+  "added_decisions": [
+    {
+      "title": "F25: D8 stands; the module promotes and releases through the triage agent",
+      "digest": "bc384e8e5aa7d7b456f69e65cf088f12ede9a0a8e183a7cd16ebe25bfb43bfe2"
+    }
+  ]
+}
