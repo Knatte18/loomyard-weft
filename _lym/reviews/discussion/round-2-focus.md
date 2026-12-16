@@ -1,0 +1,13 @@
+---
+round: 2
+exclude_lenses: []
+focus:
+  - "Relay takeover (D5): follow a question the old module forwarded as AUTONOMY through a reply, a settle and a held mark that arrive after the first tick, and a run's post an older binary still sends there. Check against internal/creelengine reply.go, chase.go and fallback.go, say which part owns each field of the taken-over record, and whether a settle: operator halt reaches Slack once."
+  - "Triage start and conclusion (D4, D8): for `lym board triage start`, what bounds the caller, the cell, the level and the notes, compared with checkTaskCreation in internal/boardengine/taskguard.go and the dobby's filters before today's line? Does the record carry all that concludeTriageAgent and markTriageListed in internal/dobbyengine/triageagent.go read, keep an owed hand-on, carry an agent in flight across the upgrade, and judge the release per note as triageReleases does?"
+  - "Module hand-offs at full and halts (D4, D6, D7, D8): for each of the triage line, a handed-on or failed item, intake (failed and waiting issues), release offers, the tidy report and tidy removals, name who acts, on what facts, through which verb, and what the dobby remembers afterwards. Include an `orch` override at halts, the caller name the module's children run under (internal/boardengine/taskguard.go, internal/hubevents/event.go) and a note changed after the tidy agent read it."
+  - "Level carry-over (D1, D10): trace cell overrides, renamed values and drift keys through the hub base file, each beam's tracked beam.yaml, the profiles and drift module files, local layers including the prime's, and entries' run_settings. Say what runs once and what runs on every walk, and check what a hub carried from off, one that sets no level and one with an unread level newly gets."
+  - "Run machinery without level rows (D2, D3): check each claim of unchanged behaviour at halts against the shipped templates and code, including the knock-off post and its SlackReach read in internal/dobbyengine/knockoff.go, the arbiter's budget rules in internal/arbiterstop/budget.go and internal/shedadapters/bouncer.go, the drift judge's interactive and unanswered-ask rules, the piecer's loom verbs, and what bounds an accept over a held round."
+  - "Criteria and constraints: does each doc statement the change makes true have a Review bullet, does each asked test name its tier and hold under either landing order with stall-watch-fixes, and do the glossary and enforcement labels agree with the Decisions?"
+---
+
+All four lenses ran with findings at MEDIUM or worse, so none is excluded.
