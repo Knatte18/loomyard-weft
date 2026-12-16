@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:12:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:12:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 approve-cs-sbone-git-policies
+
+- 12-16 20:12 board-write by ly:orch: changed U1 approve-cs-sbone-git-policies: body
+- 12-16 20:12 board-write by ly:triage: changed U1 approve-cs-sbone-git-policies: triage_skip, because triage skip of user note approve-cs-sbone-git-policies: it needs the operator's manual input
+- 12-16 20:12 board-write by ly:orch: created U1 approve-cs-sbone-git-policies (note)
 
 ## B1 operator-step-wait-unseen
 
 - 12-16 20:12 board-write by ly:orch: created B1 operator-step-wait-unseen (note)
-
-## U1 approve-cs-sbone-git-policies
-
-- 12-16 20:12 board-write by ly:triage: changed U1 approve-cs-sbone-git-policies: triage_skip, because triage skip of user note approve-cs-sbone-git-policies: it needs the operator's manual input
-- 12-16 20:12 board-write by ly:orch: created U1 approve-cs-sbone-git-policies (note)
 
 ## R2 peer-machines-live-trial
 
