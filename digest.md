@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:04:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:04:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-branch-ow-followup-9b92b1
+
+- 12-16 14:04 landing by ly:DOBBY: review-branch-ow-followup-9b92b1: landed as fc9930212de2
+- 12-16 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 13:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-16 13:53 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F5: keep the diff's form, as the round-1 ruling did; gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown at the leftover backoff meets the Goal's subject-gone behaviour, leaving no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red gate. The open MEDIUM F1 and LOW F4 are answered by the fix in place: daf70a778 and d8e3b004a delete the halted review's batten run record with its pair (Request.DropRunRecord, set in tearDownLeftover) with tests; 4b7bbb8c6 scopes the pattern's running clause to the settlement read from batten's state.
+- 12-16 13:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 13:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 13:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the diff's form (option a). leftoverKind gates on a halted review, and the TaskStands read in the teardown at the leftover backoff keeps the pair while the subject stands, which meets the Goal's behaviour; F5 leaves no fixer work. Continue because the judge's CONTINUE stands on F1 (design, MEDIUM): the round-1 fixer only logs the Warning and leaves a halted review's batten record standing, unlike a landed review, and the round-1 fixes to F1-F4 are not yet reviewed.
+- 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
+- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
+- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
+- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
+- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## T17 weaver-spent-ladder-stop-reason
 
@@ -55,22 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
 - 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
 - 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
-
-## review-branch-ow-followup-9b92b1
-
-- 12-16 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 13:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-16 13:53 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F5: keep the diff's form, as the round-1 ruling did; gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown at the leftover backoff meets the Goal's subject-gone behaviour, leaving no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red gate. The open MEDIUM F1 and LOW F4 are answered by the fix in place: daf70a778 and d8e3b004a delete the halted review's batten run record with its pair (Request.DropRunRecord, set in tearDownLeftover) with tests; 4b7bbb8c6 scopes the pattern's running clause to the settlement read from batten's state.
-- 12-16 13:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 13:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 13:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the diff's form (option a). leftoverKind gates on a halted review, and the TaskStands read in the teardown at the leftover backoff keeps the pair while the subject stands, which meets the Goal's behaviour; F5 leaves no fixer work. Continue because the judge's CONTINUE stands on F1 (design, MEDIUM): the round-1 fixer only logs the Warning and leaves a halted review's batten record standing, unlike a landed review, and the round-1 fixes to F1-F4 are not yet reviewed.
-- 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
-- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
-- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## T4 code-rubric-comments-scribe
 
@@ -581,7 +582,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
 - 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## tent-drop-bolt-git-grants
 
