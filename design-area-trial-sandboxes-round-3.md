@@ -1,6 +1,6 @@
 # Third tenter trial on the sandbox hubs lyt, cs and sbone
 
-`area-trial-sandboxes-round-3` · Task · research, shuttle · draft
+`area-trial-sandboxes-round-3` · Task · research, shuttle
 
 ## Aim
 
