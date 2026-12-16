@@ -1,0 +1,526 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index afc847346..73feeacb0 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -433,7 +433,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/viewcli/             the `lym view` CLI command (`open`, `serve`) and the hubs it hands the hub view
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+-├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks on its board or pause, resume and revive its runs, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks on its board or pause, resume and revive its runs (a piecer excepted for runs), from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the Go caches the policy's env names, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the seam the daemon's broker verbs go to, the dial through which a tented verb reaches reed only through the daemon's strand broker, and the Go client with its reply probe
+@@ -1188,8 +1188,9 @@ User-facing modules each get one `lym <module>` namespace:
+   the prime's orch and an external caller may run it,
+   and a survivor makes it exit non-zero naming the pid and role.
+   An agent may pause, resume or revive only its own pair; the orchestrator and an external caller may do each for the hub or any pair.
++  A piecer may pause, hold, resume or revive only the run it was started for, which the check reads from the state record of the dobby that started it.
+   A beam's orch may pause, resume or revive its beam and every pair under it, but not the whole hub or another pair, and it may not reap.
+-  A run session of another hub whose `creel.sandbox_hubs` lists this hub may pause, resume or revive any pair or the whole hub.
++  A run session of another hub whose `creel.sandbox_hubs` lists this hub may pause, resume or revive any pair or the whole hub, unless it is a piecer.
+   Every lym process in a hub runs its network git and GitHub calls under a gate that waits while a pause covers it,
+   and every reader that reacts to an unexpected stop or to idle time consults the record (`internal/pauserecord`).
+   ✅ Implemented. See the `internal/tenderengine` and `internal/tendercli` package documentation.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index f854df0f3..619ddc612 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -48,7 +48,7 @@ and leaves the rest of the report as it was.
+ - [stop-classes-remeasure](stop-classes-remeasure.md) — halts per landed run after the stop fixes, by class, against the 2026-11-27 count.
+   Outcome: open; nothing has yet acted on the rise in review escalations or on the refused arbiter verbs.
+ - [stall-watch-holes](stall-watch-holes.md) — two weeks of runs that stood still with no one acting on them, and the five causes in the dobby's stall watch.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: cause 5 was fixed: a piecer may pause, hold, resume and revive the run it was started for, and no other (`piecer-hold-own-run`); causes 1 to 4 are still open.
+ 
+ ## board — the rendered board and the policy for keeping it
+ 
+diff --git a/docs/research/stall-watch-holes.md b/docs/research/stall-watch-holes.md
+index 756cd1817..4d427eed5 100644
+--- a/docs/research/stall-watch-holes.md
++++ b/docs/research/stall-watch-holes.md
+@@ -4,9 +4,10 @@
+ date: 2026-12-16
+ commit: e1fe472e8
+ by: stall-watch-holes, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  cause 5 was fixed: a piecer may pause, hold, resume and revive the run it was started for, and no other
++  (`piecer-hold-own-run`); causes 1 to 4 are still open.
+ ```
+ 
+ The dobby should catch a run that stands still:
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 14021d4fc..1533a1ea8 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -278,6 +278,7 @@
+ //   - A stop whose child has moved on is dropped before its piecer starts, and again before the stop goes on.
+ //   - The state record keeps each piecer in flight, so a re-exec settles it.
+ //     A chased stall gets no knock-off post while its piecer works.
++//     The record carries the piecer's strand name, and PiecerRun reads from it the one run that strand may act on.
+ //   - A verdict file that is no YAML, such as one whose unquoted why holds a colon, is read line by line by its keys,
+ //     so a format slip in the piecer's free text never hands its stop on.
+ //   - A settled verdict records a lym-settle event with the piecer as actor and its why,
+diff --git a/internal/dobbyengine/piecer.go b/internal/dobbyengine/piecer.go
+index c41b85478..e2b7b2c08 100644
+--- a/internal/dobbyengine/piecer.go
++++ b/internal/dobbyengine/piecer.go
+@@ -91,8 +91,8 @@ var piecerVerbs = []piecerVerb{
+ // A nil Shuttle, Resolve, Level or KeepWarmCap starts no piecer,
+ // and every run notice and chase goes to the orch as before.
+ type PiecerDeps struct {
+-	// Shuttle starts and stops the piecers.
+-	Shuttle AgentShuttle
++	// Shuttle starts and stops the piecers, naming the strand each start launches.
++	Shuttle NamedAgentShuttle
+ 	// Resolve resolves beam.piecer's model-spec to the model choice a piecer launches with.
+ 	Resolve func(spec string) (shuttleengine.ModelChoice, error)
+ 	// Level reads the beam.autonomy level of the run slug; a failed read is an error, never a level.
+@@ -125,8 +125,10 @@ type PiecerState struct {
+ 	Place StopPlace `json:"place"`
+ 	// Verbs names the verbs the settlement table opened to the piecer.
+ 	Verbs []string `json:"verbs,omitempty"`
+-	// StrandGUID is the piecer's strand.
++	// StrandGUID is the piecer's strand, and Strand its full agent name.
++	// A tender verb the piecer runs finds by that name the one run it may act on.
+ 	StrandGUID string `json:"strand_guid,omitempty"`
++	Strand     string `json:"strand,omitempty"`
+ 	// Dir is the piecer's attempt directory, which holds its verdict.
+ 	Dir string `json:"dir"`
+ 	// Deadline is when the piecer is due to have written its verdict, before its waits at a usage limit move it.
+@@ -354,13 +356,13 @@ func (d *daemon) startPiecer(now time.Time, stop piecerStop, verbs []piecerVerb)
+ 	if err != nil {
+ 		return err
+ 	}
+-	guid, err := seams.Shuttle.Start(PiecerSpec(prompt, verdictPath, engine, choice, timeout))
++	guid, strand, err := seams.Shuttle.StartNamed(PiecerSpec(prompt, verdictPath, engine, choice, timeout))
+ 	if err != nil {
+ 		return fmt.Errorf("start the piecer: %w", err)
+ 	}
+ 	piecer := PiecerState{
+ 		Slug: stop.slug, Key: stop.key, Class: stop.class, Line: stop.line, Place: placeOf(stop.child), Verbs: names,
+-		StrandGUID: guid, Dir: dir, Deadline: now.Add(timeout),
++		StrandGUID: guid, Strand: strand, Dir: dir, Deadline: now.Add(timeout),
+ 	}
+ 	err = UpdateState(d.geom.StatePath, func(s *State) error {
+ 		s.Piecers = append(s.Piecers, piecer)
+@@ -659,6 +661,29 @@ func (d *daemon) piecerInFlight(slug, key string) bool {
+ 	return slices.ContainsFunc(current.Piecers, func(p PiecerState) bool { return p.Slug == slug && p.Key == key })
+ }
+ 
++// PiecerRun returns the run whose stop the piecer named strand works on, read from the state record at path.
++// It lets a verb the piecer runs act on that run alone, whatever run the piecer names.
++// The latest entry carrying the name decides, since an ended piecer's entry can outlive its strand.
++// found is false when no entry carries the name.
++// It is also false when the latest one's piecer has handed its stop on to the orch, and so is no longer at work.
++// An absent record finds nothing.
++func PiecerRun(path, strand string) (slug string, found bool, err error) {
++	current, _, err := ReadState(path)
++	if err != nil {
++		return "", false, err
++	}
++	for _, piecer := range slices.Backward(current.Piecers) {
++		if piecer.Strand != strand {
++			continue
++		}
++		if piecer.OwedLine != "" {
++			break
++		}
++		return piecer.Slug, true, nil
++	}
++	return "", false, nil
++}
++
+ // dropPiecer removes piecer from the state record and returns the error of a failed write, after logging it as a Warn.
+ // The next tick settles the piecer again.
+ func (d *daemon) dropPiecer(piecer PiecerState) error {
+diff --git a/internal/dobbyengine/piecer_test.go b/internal/dobbyengine/piecer_test.go
+index bad53aa2f..3b4d8a160 100644
+--- a/internal/dobbyengine/piecer_test.go
++++ b/internal/dobbyengine/piecer_test.go
+@@ -22,6 +22,19 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// piecerStrand is the full agent name the fake shuttle gives every piecer's strand.
++const piecerStrand = "ly:piecer"
++
++// piecerShuttleFake starts piecers as the tidy fake starts agents, naming each strand piecerStrand.
++type piecerShuttleFake struct {
++	*tidyShuttleFake
++}
++
++func (f piecerShuttleFake) StartNamed(spec shuttleengine.Spec) (string, string, error) {
++	guid, err := f.Start(spec)
++	return guid, piecerStrand, err
++}
++
+ // piecerFake is what the piecer's seams of one test report, and what they were asked.
+ type piecerFake struct {
+ 	shuttle *tidyShuttleFake
+@@ -42,7 +55,7 @@ func wirePiecer(t *testing.T, h *passHarness, level AutonomyLevel) *piecerFake {
+ 	h.d.deps.StencilsDir = stencils
+ 	h.d.geom.PiecerDir = filepath.Join(t.TempDir(), PiecerDirName)
+ 	h.d.deps.Piecer = PiecerDeps{
+-		Shuttle: p.shuttle,
++		Shuttle: piecerShuttleFake{p.shuttle},
+ 		Resolve: func(string) (shuttleengine.ModelChoice, error) {
+ 			return shuttleengine.ModelChoice{Engine: "claude"}, nil
+ 		},
+@@ -327,6 +340,9 @@ func TestPiecer_RunNotice(t *testing.T) {
+ 				if spec.ContextCap != 100000 {
+ 					t.Errorf("piecer spec ContextCap = %d; want 100000", spec.ContextCap)
+ 				}
++				if run, found, err := PiecerRun(h.d.geom.StatePath, piecerStrand); err != nil || !found || run != "task" {
++					t.Errorf("PiecerRun(%q) = %q, %v, %v; want %q, true, nil", piecerStrand, run, found, err, "task")
++				}
+ 				if got := h.runNotices(); len(got) != 0 {
+ 					t.Errorf("run notices while the piecer works = %q; want none", got)
+ 				}
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index 2af712478..50d8e9ce4 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -48,6 +48,14 @@ type AgentShuttle interface {
+ 	UsageLimitWaitWithin(guid string, from, to time.Time) (time.Duration, error)
+ }
+ 
++// NamedAgentShuttle starts and stops the agents whose records carry their strand's full agent name.
++// A reader of such a record compares that name with the name of a session acting under it.
++type NamedAgentShuttle interface {
++	AgentShuttle
++	// StartNamed launches spec in a fresh window and returns the new strand's GUID and full agent name once the agent runs.
++	StartNamed(spec shuttleengine.Spec) (guid, name string, err error)
++}
++
+ // agentDeadline returns deadline moved later by every wait at a usage limit the agent of strand guid recorded up to now.
+ // A wait that cannot be read counts as none, and the read is logged.
+ func (d *daemon) agentDeadline(shuttle AgentShuttle, guid string, deadline, now time.Time) time.Time {
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index dd74386a8..e379e2eb8 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -96,20 +96,13 @@ const triageAgentReleaseWrite = "A release write releases a task you made, once
+ // TriageAgentDeps are the seams of the triage agent, which the hub wiring gives to every dobby.
+ // A nil Shuttle or Resolve starts no triage agent, and every `[dobby triage]` line goes to the orch as before.
+ type TriageAgentDeps struct {
+-	// Shuttle starts and stops the triage agents.
+-	Shuttle TriageAgentShuttle
++	// Shuttle starts and stops the triage agents, naming the strand each start launches.
++	// The triage record carries that name, which the board compares with a writing session's name.
++	Shuttle NamedAgentShuttle
+ 	// Resolve resolves beam.triage_agent's model-spec to the model choice a triage agent launches with.
+ 	Resolve func(spec string) (shuttleengine.ModelChoice, error)
+ }
+ 
+-// TriageAgentShuttle starts and stops the triage agents, naming the strand each start launches.
+-// The triage record carries that name, which the board compares with a writing session's name.
+-type TriageAgentShuttle interface {
+-	AgentShuttle
+-	// StartNamed launches spec in a fresh window and returns the new strand's GUID and full agent name once the agent runs.
+-	StartNamed(spec shuttleengine.Spec) (guid, name string, err error)
+-}
+-
+ // TriageAgentState is the triage agent in flight, or one whose line still owes the orch its hand-on.
+ // The state record keeps it, so a restarted dobby concludes it.
+ type TriageAgentState struct {
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 9a896c8bd..87101e266 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -110,18 +110,39 @@ func IntakeRecordPath(location *lymcwd.Location) (string, error) {
+ // The record lies in the worktree's own `.lym/beam/` directory, beside the dobby's other files.
+ // The board reads it to bound the writes of the triage agent's strand.
+ func TriageRecordPath(location *lymcwd.Location, slug string) (string, error) {
++	beamDir, err := namedDobbyBeamDir(location, slug)
++	if err != nil {
++		return "", err
++	}
++	return filepath.Join(beamDir, lymdirs.TriageRecordName), nil
++}
++
++// DobbyStatePath returns the path of the state record the dobby of one worktree of location's hub keeps.
++// slug names that worktree, a beam's slug, or is empty for the prime.
++// The record lies in the worktree's own `.lym/beam/` directory.
++func DobbyStatePath(location *lymcwd.Location, slug string) (string, error) {
++	beamDir, err := namedDobbyBeamDir(location, slug)
++	if err != nil {
++		return "", err
++	}
++	return filepath.Join(beamDir, dobbyengine.StateFileName), nil
++}
++
++// namedDobbyBeamDir returns the `.lym/beam/` directory of the worktree slug names in location's hub.
++// An empty slug names the prime.
++func namedDobbyBeamDir(location *lymcwd.Location, slug string) (string, error) {
+ 	prime, err := PrimeWithoutGit(location)
+ 	if err != nil {
+ 		return "", err
+ 	}
+ 	if slug == "" {
+-		return filepath.Join(DobbyBeamDir(prime), lymdirs.TriageRecordName), nil
++		return DobbyBeamDir(prime), nil
+ 	}
+ 	worktree, err := lymcwd.NamedWorktree(prime.HubPath, slug)
+ 	if err != nil {
+ 		return "", fmt.Errorf("hubgeom: read the anchor of the worktree %q: %w", slug, err)
+ 	}
+-	return filepath.Join(DobbyBeamDir(worktree), lymdirs.TriageRecordName), nil
++	return DobbyBeamDir(worktree), nil
+ }
+ 
+ // IntakeReportDir returns the directory of the intake agent's reports, in the `.lym/beam/` directory of prime.
+diff --git a/internal/sandboxhub/sandboxhub.go b/internal/sandboxhub/sandboxhub.go
+index 6b6a3b76e..52eb1d009 100644
+--- a/internal/sandboxhub/sandboxhub.go
++++ b/internal/sandboxhub/sandboxhub.go
+@@ -4,6 +4,7 @@
+ // The permit leaves a hub's creel.yaml refused, since its lists would let an owner run reach its own hub.
+ // A hub names the hubs it owns as sandboxes, by shortname, in its creel.sandbox_hubs,
+ // and its run sessions make those writes on the hubs listed there alone, never on their own hub.
++// A piecer is the exception for runs: it pauses, resumes and revives none but the one it was started for.
+ // A run session is a session whose strand name carries a task slug; its shortname names the hub it runs in.
+ // A shortname resolves per machine, so a sandbox hub is one beside the owning hub on the same machine.
+ // The hub written must be the one the machine record holds under its shortname, so another clone of a sandbox is not one.
+diff --git a/internal/tendercli/cli.go b/internal/tendercli/cli.go
+index 7940c9a60..067e46d56 100644
+--- a/internal/tendercli/cli.go
++++ b/internal/tendercli/cli.go
+@@ -14,6 +14,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -38,12 +39,15 @@ type caller struct {
+ 	beam string
+ 	// agent is true for any other strand.
+ 	agent bool
++	// piecer is true for an agent of the piecer role, whose slug names the worktree of the dobby that started it.
++	piecer bool
+ 	// slug is the pair an agent belongs to, empty for an agent with no pair.
+ 	slug string
+ }
+ 
+ // callerOf reads the caller from the strand name.
+ // An empty name is external, the orch role in the prime is the orch, and the orch role of a beam is that beam's orch.
++// A name of the piecer role is a piecer started by the dobby of the slug it carries.
+ // Any other name is an agent of the slug it carries.
+ func callerOf(strand string) caller {
+ 	if strand == "" {
+@@ -59,27 +63,32 @@ func callerOf(strand string) caller {
+ 		}
+ 		return caller{beam: name.Slug}
+ 	}
++	if agentname.MatchesRole(name.Role, agentname.RolePiecer) {
++		return caller{agent: true, piecer: true, slug: name.Slug}
++	}
+ 	return caller{agent: true, slug: name.Slug}
+ }
+ 
+ // refuseCaller refuses a pause, resume or revive of slug, empty for the whole hub, by a caller that may not run it.
+ // The orch and an external caller are never refused, and an agent may act only on its own pair.
++// A piecer may act only on the run piecerRun reads for it, from the records of the dobby that started it.
+ // A beam's orch may act on its beam and on every pair whose beam chain holds the beam.
+ // That reach exists because the beam's orch is the session that settles those runs' halts.
+ // A call outside that reach still passes when sandbox reports the hub a sandbox the caller's own hub owns,
+ // so a run that drives trials there pauses, resumes and revives any pair, or the whole hub, itself.
+-// sandbox is asked only for such a call, and a failure to answer refuses it, naming the cause.
++// A piecer's call never passes that way.
++// sandbox is asked only for a refused call of any other caller, and a failure to answer refuses it, naming the cause.
+ // underBeam reports whether a pair's chain holds the beam.
+-// A call whose chain read and sandbox check both fail is refused naming the chain read's failure.
+-func refuseCaller(c caller, slug string, underBeam func(beam, slug string) (bool, error), sandbox func() (bool, error)) error {
++// A call whose beam chain read and sandbox check both fail is refused naming the chain read's failure.
++func refuseCaller(c caller, slug string, underBeam func(beam, slug string) (bool, error), piecerRun func() (string, bool, error), sandbox func() (bool, error)) error {
+ 	var readErr error
+ 	refusal := refuseOutsideOwnReach(c, slug, func(beam, slug string) (bool, error) {
+ 		under, err := underBeam(beam, slug)
+ 		readErr = err
+ 		return under, err
+-	})
+-	if refusal == nil {
+-		return nil
++	}, piecerRun)
++	if refusal == nil || c.piecer {
++		return refusal
+ 	}
+ 	permitted, err := sandbox()
+ 	if err != nil {
+@@ -97,9 +106,19 @@ func refuseCaller(c caller, slug string, underBeam func(beam, slug string) (bool
+ 
+ // refuseOutsideOwnReach refuses a pause, resume or revive of slug that lies outside the caller's reach in its own hub.
+ // An agent's reach is its own pair, and a beam's orch's is its beam and the pairs under it.
++// A piecer's reach is the one run piecerRun finds for it; with none found it reaches nothing.
+ // The orch and an external caller reach the whole hub.
+-func refuseOutsideOwnReach(c caller, slug string, underBeam func(beam, slug string) (bool, error)) error {
++func refuseOutsideOwnReach(c caller, slug string, underBeam func(beam, slug string) (bool, error), piecerRun func() (string, bool, error)) error {
+ 	switch {
++	case c.piecer:
++		run, found, err := piecerRun()
++		if err != nil {
++			return fmt.Errorf("pause: read the run this piecer was started for: %w; way forward: re-run the verb", err)
++		}
++		if found && slug != "" && slug == run {
++			return nil
++		}
++		return errors.New(`pause: a piecer may pause, resume or revive only the run it was started for; way forward: write an escalate verdict, which hands the stop on to the orch`)
+ 	case c.agent:
+ 		if slug != "" && slug == c.slug {
+ 			return nil
+@@ -140,16 +159,25 @@ func pairUnderBeam(location *lymcwd.Location, beam, slug string) (bool, error) {
+ }
+ 
+ // refuseCallerIn applies refuseCaller to the calling strand for a pause, resume or revive of slug in the hub of location.
++// A piecer's run is read from the state record of the dobby that started it, by the piecer's strand name.
+ // The sandbox check reads the machine's hubs for whether the strand's hub owns the hub of location as a sandbox.
+ func refuseCallerIn(location *lymcwd.Location, slug string) error {
+ 	strandName := os.Getenv(agentname.StrandNameEnv)
++	c := callerOf(strandName)
+ 	underBeam := func(beam, slug string) (bool, error) {
+ 		return pairUnderBeam(location, beam, slug)
+ 	}
++	piecerRun := func() (string, bool, error) {
++		statePath, err := hubgeom.DobbyStatePath(location, c.slug)
++		if err != nil {
++			return "", false, err
++		}
++		return dobbyengine.PiecerRun(statePath, strandName)
++	}
+ 	sandbox := func() (bool, error) {
+ 		return sandboxhub.RunMayWrite(strandName, location.HubPath)
+ 	}
+-	return refuseCaller(callerOf(strandName), slug, underBeam, sandbox)
++	return refuseCaller(c, slug, underBeam, piecerRun, sandbox)
+ }
+ 
+ // refuseReapCaller refuses a reap by any caller but the orch and an external caller.
+diff --git a/internal/tendercli/cli_test.go b/internal/tendercli/cli_test.go
+index 59e1ce54e..4e0979ec4 100644
+--- a/internal/tendercli/cli_test.go
++++ b/internal/tendercli/cli_test.go
+@@ -1,6 +1,6 @@
+ // cli_test.go drives `lym tender pause`, `status`, `resume` and `revive` through the cobra commands.
+ // The commands run over a hubforge hub with one pair and no agents running;
+-// the caller-rules test adds a beam and a member forked from it,
++// the caller-rules test adds a beam and a member forked from it, a prime dobby's record of its piecers,
+ // and a hub that owns the test hub as a sandbox in the machine record of hubs.
+ // The network gate installer runs over the same hub.
+ // No test but TestNewShuttlePair_TellsTheHubsPauseGeometry calls t.Parallel:
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+@@ -471,6 +472,71 @@ func TestPauseAndResume_ApplyTheCallerRules(t *testing.T) {
+ 		t.Fatalf("live entries after the beam orch's resumes = %+v; want none", live)
+ 	}
+ 
++	// The prime's dobby records one piecer at work on the pair and one that handed its stop on to the orch.
++	piecer, err := agentname.Format(hubforge.TestShortname, "", agentname.RolePiecer)
++	if err != nil {
++		t.Fatal(err)
++	}
++	handedOn, err := agentname.Format(hubforge.TestShortname, "", agentname.RolePiecer+"-2")
++	if err != nil {
++		t.Fatal(err)
++	}
++	unrecorded, err := agentname.Format(hubforge.TestShortname, "", agentname.RolePiecer+"-3")
++	if err != nil {
++		t.Fatal(err)
++	}
++	statePath, err := hubgeom.DobbyStatePath(h.Location, "")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := dobbyengine.UpdateState(statePath, func(s *dobbyengine.State) error {
++		s.Piecers = []dobbyengine.PiecerState{
++			// An ended piecer's unsettled entry, whose strand name the next one took.
++			{Slug: memberSlug, Key: "stall-0", Strand: piecer},
++			{Slug: pairSlug, Key: "stall-1", Strand: piecer},
++			{Slug: pairSlug, Key: "stall-2", Strand: handedOn, OwedLine: "[dobby chase] stalled"},
++		}
++		return nil
++	}); err != nil {
++		t.Fatal(err)
++	}
++	for _, tc := range []struct {
++		name   string
++		strand string
++		args   []string
++	}{
++		{"a pause of a pair it was not started for", piecer, []string{"pause", memberSlug, "--hold", "stalled"}},
++		{"a hub-wide pause", piecer, []string{"pause"}},
++		{"a revive of the beam that is the run's parent", piecer, []string{"revive", beamSlug}},
++		{"a pause by a piecer that handed its stop on", handedOn, []string{"pause", pairSlug}},
++		{"a pause by a piecer no record names", unrecorded, []string{"pause", pairSlug}},
++	} {
++		t.Setenv(agentname.StrandNameEnv, tc.strand)
++		env, code := verb(t, Command(), prime, tc.args...)
++		if env.OK || code == 0 || !strings.Contains(env.Error, "write an escalate verdict") {
++			t.Errorf("piecer %s: ok=%v error=%q; want a refusal naming the escalate verdict", tc.name, env.OK, env.Error)
++		}
++	}
++	if live, _ := liveEntries(t, h); len(live) != 0 {
++		t.Fatalf("live entries after the piecers' refusals = %+v; want none", live)
++	}
++	t.Setenv(agentname.StrandNameEnv, piecer)
++	held, code := verb(t, Command(), prime, "pause", pairSlug, "--hold", "stalled")
++	if !held.OK || code != 0 {
++		t.Fatalf("piecer hold of its run: ok=%v error=%q; want it to succeed", held.OK, held.Error)
++	}
++	if live, _ := liveEntries(t, h); len(live) != 1 || live[0].Scope != pairSlug || live[0].Caller != piecer || live[0].HoldReason != "stalled" {
++		t.Errorf("live entries = %+v; want the run's hold with the piecer as caller", live)
++	}
++	for _, args := range [][]string{{"revive", pairSlug}, {"resume", pairSlug}} {
++		if env, code := verb(t, Command(), prime, args...); !env.OK || code != 0 {
++			t.Errorf("piecer %v of its run: ok=%v error=%q; want it to succeed", args, env.OK, env.Error)
++		}
++	}
++	if live, _ := liveEntries(t, h); len(live) != 0 {
++		t.Fatalf("live entries after the piecer's resume = %+v; want none", live)
++	}
++
+ 	t.Setenv(agentname.StrandNameEnv, orch)
+ 	if hubWide, _ := verb(t, Command(), prime, "pause"); !hubWide.OK {
+ 		t.Errorf("orch hub-wide pause: %q", hubWide.Error)
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index e91bd0085..304edf170 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -10,16 +10,23 @@
+ // # Callers
+ //
+ // The caller is read from the strand-name variable reed injects:
+-// empty is an external caller, the prime's orch name is the orch, a beam's orch name is that beam's orch,
+-// and any other name is an agent of the slug it carries.
++// empty is an external caller, the prime's orch name is the orch, and a beam's orch name is that beam's orch.
++// A piecer's name is a piecer, and any other name is an agent of the slug it carries.
+ // The orch and an external caller may run `pause`, `resume` and `revive` with or without a slug.
+ // An agent may pause, resume or revive only its own pair.
++// A piecer may pause, hold, resume or revive only the one run it was started for.
++// That run is read from the state record of the dobby that started it, by the piecer's strand name.
++// The slug the call names never decides it.
++// A piecer the record does not name, or no longer names as at work, reaches no run.
+ // A beam's orch may pause, resume or revive its beam and every pair whose beam chain holds the beam.
+ // That reach exists because the beam's orch settles those runs' halts.
+ // The chain is read from the origin records with no regard to which orch is live.
+ // A hub-wide call, or one naming another slug, is refused with the way forward of asking its parent session.
+-// The exception is a run session of another hub that owns this hub as a sandbox, as `sandboxhub` decides:
+-// it may pause, resume or revive any pair, or the whole hub, so a run driving trials on its sandbox hubs acts itself.
++// A piecer's refusal names writing an escalate verdict instead, which hands its stop on to the orch.
++// The exception is a run session of another hub that owns this hub as a sandbox, as `sandboxhub` decides.
++// It does not cover a piecer.
++// Such a session may pause, resume or revive any pair, or the whole hub,
++// so a run driving trials on its sandbox hubs acts itself.
+ // A failure to settle whether this hub is such a sandbox refuses the call, naming the cause.
+ // When the call's beam-chain read failed too, the refusal names that failure instead.
+ // `status` takes no caller check, since it writes nothing; `reap` takes it with no slug, and refuses a beam's orch.
