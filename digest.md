@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:18:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:18:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 review-branch-own-session
 
+- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: released, status draft → none
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: profile none → solid, recipe none → darn
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: handle F1 → T2, kind note → task, status none → draft
 - 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
