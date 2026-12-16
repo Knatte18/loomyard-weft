@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:09:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:09:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 tent-bashrc-denied
+## tent-bashrc-denied
 
+- 12-16 17:09 landing by ly:DOBBY: tent-bashrc-denied: landed as 13d1b6921bf3
 - 12-16 17:09 board-write by operator: removed T13 tent-bashrc-denied
 - 12-16 12:53 board-write by ly:orch: changed T13 tent-bashrc-denied: released, status draft → none
 - 12-16 12:52 board-write by ly:orch: changed T13 tent-bashrc-denied: depends_on
