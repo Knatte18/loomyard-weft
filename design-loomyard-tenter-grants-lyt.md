@@ -1,6 +1,6 @@
 # Let a tented agent drive its sandbox hubs through lym verbs
 
-`loomyard-tenter-grants-lyt` · Task · sketch, shuttle · starting · Seed-IDE
+`loomyard-tenter-grants-lyt` · Task · sketch, shuttle · starting · Open-IDE
 
 Decision record: [Sketch](decision-loomyard-tenter-grants-lyt.md)
 
