@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | PR-Review | neve | `A [1]` | 40m<br>39m | claude, shuttle |
+| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | landing · Finalize | neve | `A [1]` | 40m<br>39m | claude, shuttle |
 
 ### Ready (1)
 
