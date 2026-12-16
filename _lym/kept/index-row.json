@@ -1,0 +1,16 @@
+{
+  "slug": "tent-bashrc-denied",
+  "handle": "T13",
+  "title": "Stop the bashrc warning in a tent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "13d1b6921bf3ca4114580328867a94eb92b80612",
+  "landing_time": "2026-12-16T17:09:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
