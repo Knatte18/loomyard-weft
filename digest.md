@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:31:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:31:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 step-loops-sigterm-unrecorded
+
+- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: depends_on
+- 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
 
 ## T5 step-loop-idle-stalled-unbounded
 
@@ -29,10 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
 - 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
-
-## T6 step-loops-sigterm-unrecorded
-
-- 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
 
 ## area-trial-sandboxes-round-3
 
