@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:33:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:33:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ls-remote-hang-holds-refs-lock
 
+- 12-16 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 17:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.
 - 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
 - 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
