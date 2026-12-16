@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:04:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:04:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-sender-tented-by-process
+
+- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
+- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
+- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## T15 format-after-gate-csharp-imports
 
@@ -69,12 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T11 config-write-push-lock-wait: released, status draft → none
 - 12-16 12:00 board-write by ly:triage: changed T11 config-write-push-lock-wait: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B4, a group of one for its package (config), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B4 config-write-push-lock-wait (note)
-
-## T7 creel-sender-tented-by-process
-
-- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
-- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## T3 restart-cut-run-not-resumed
 
