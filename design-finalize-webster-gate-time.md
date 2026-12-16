@@ -1,6 +1,6 @@
 # Where finalize and webster gate time goes, and how to cut it
 
-`finalize-webster-gate-time` · Task · research, gate, webster · running · Drift-Expect
+`finalize-webster-gate-time` · Task · research, gate, webster · running · Darn-Write
 
 ## Question
 
