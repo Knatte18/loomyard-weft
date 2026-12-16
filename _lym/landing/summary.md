@@ -1,34 +1,41 @@
-# Give the tenter start check room under load and say when it times out
+# Give the tenter start check two minutes and report its timeouts as such
 
-A session's start inside tenter is preceded by a check start that probes every guarded path from inside the tent.
-On a machine loaded by other test runs that probe ran up to about 30 s, and `runCheck` in `internal/tenting/tenting.go` killed it at its 30 s limit.
-The error then read as an exec failure, `signal: killed`, with the way forward to make the lym binary runnable, though the binary ran fine.
-Starts so failed at random under load, and the error pointed at the wrong fix.
+With `shuttle.tenting` on, the check of a tenter start was killed at 30 s on a busy machine,
+where checks of one worktree took 17 to 32 s.
+The error read `signal: killed` and told the user to make the lym binary runnable, although the binary ran.
 
-## What changes
+The limit, `checkTimeout` in `internal/tenting`, is now two minutes.
+A check start that the limit kills says so and names the limit and the time it ran.
+A wait for the probe's lock that runs out names the lock and the limit.
+The way forward is to try again once the machine is less busy,
+except for a shuttle start in the prime worktree, which keeps the prime refusal's way forward.
 
-- `checkTimeout` rises from 30 s to 2 minutes, which leaves the probe room on a busy machine.
-  The same limit bounds the wait for the probe's lock, as before.
-- A check start killed at its deadline is now told apart from one that could not start.
-  `runCheck` reads the context's deadline, since a killed start's exit error says only that a signal ended it.
-  The error matches the new `tenting.ErrCheckTimedOut` and names the limit and the time the start ran.
-- A probe lock another check held past the limit matches `tenting.ErrCheckTimedOut` too.
-- `checkStart` in `internal/shuttleengine/tenter.go` answers a timed-out check with the way forward to start again once the machine is less busy, in place of the advice to make the binary runnable.
+Closes #473
 
 ## Design decisions
 
-- Of the two remedies the report allowed, more room or a retry as a transient failure, this takes more room.
-  A larger limit fixes the failure where it arises and needs no retry policy across the callers.
-  A retry would have repeated a probe of up to a minute on the machine already too busy to finish it.
-- The limit is an unexported field of `Confinement`, zero taking `checkTimeout`, so a test can shorten it without a package variable.
+- The limit is raised, and a timed-out check is not retried.
+- `tenting.ErrCheckTimedOut` marks a timeout, distinct from `ErrRefused` and from a tenter that cannot be started.
+  It covers both the killed probe and a wait for the probe's lock that runs out.
+- The same limit bounds the lock wait and the start itself, one after the other,
+  so a check can now block for close to four minutes before it fails.
+- Shuttle starts (the write/read probe and the socket probe), the host git open in `internal/fabricengine`
+  and the red-first checkout check in `internal/gatecli` each match the new error and name their own way forward.
 
-## Tests
+## To check by hand
 
-- `TestConfinement_CheckLineEndedByItsLimit` (`internal/tenting/probe_test.go`) runs a line that outlives a 200 ms limit.
-  It asserts the error matches `ErrCheckTimedOut`, not `ErrRefused`, and names the limit.
-- `TestRunner_StartsSessionsInTenter` gains a row: a timed-out check starts no session and names the limit and the less-busy way forward.
+The new tests cover a killed `CheckLine` and a shuttle start whose write/read check times out.
+No test covers a wait for the probe's lock that runs out (`Confinement.Check` in `internal/tenting/tenting.go`),
+or the three callers' timeout paths below:
+
+- Host git, `openHostGitAt` in `internal/fabricengine/hostgit.go`:
+  check that a timeout reports a way forward, to run the same command again once the machine is less busy.
+- Red-first checkout, `checkoutReachRefusal` in `internal/gatecli/redfirstcheckout.go`:
+  check that a timeout is not read as a missing grant, and says to wait until the machine is less busy, then re-run.
+- Socket check, the socket probe in `checkStart` in `internal/shuttleengine/tenter.go`:
+  check that a timeout says to start again once the machine is less busy.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shuttle
+**Blast radius:** tenting
