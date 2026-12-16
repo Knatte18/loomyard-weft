@@ -1,6 +1,6 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-16 19:18 UTC; every age below is as of then.
+Rendered 2026-12-16 19:19 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`peer-machines`](design-peer-machines.md) · Age 1d · Owner `neve`
@@ -20,16 +20,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 47m<br>46m | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 48m<br>47m | farm, deploy |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 11h<br>49m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 11h<br>50m | farm, gate |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | T1 |  | 1m<br>1m | creel, farm |
+| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | T1 |  | 2m<br>2m | creel, farm |
