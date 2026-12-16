@@ -1,20 +1,20 @@
 # Card 2 — peer-setup-script
 
 **Create:**
-- `plan:internal/lymdirs#PeerSetupScriptName` -> `const PeerSetupScriptName = "peer-setup.sh"`
-- `plan:internal/lymdirs#PeerSetupAppliedName` -> `const PeerSetupAppliedName = "setup-applied"`
-- `plan:internal/peerengine#SSHAliveSeconds` -> `const SSHAliveSeconds = 15`
-- `plan:internal/peerengine#SSHAliveCount` -> `const SSHAliveCount = 3`
-- `plan:internal/peerengine#Dirs.SetupScriptPath` -> `func (d Dirs) SetupScriptPath() string`
-- `plan:internal/peerengine#Record.SetupPort` -> `func (r Record) SetupPort() (string, bool)`
-- `plan:internal/peerengine#writeSetupScript` -> `func writeSetupScript(dirs Dirs, record Record, farmUser bool) error`
-- `plan:internal/peerengine#renderSetupScript` -> `func renderSetupScript(dirs Dirs, record Record, port string) (string, error)`
-- `plan:internal/peerengine#authorizedKey` -> `func authorizedKey(publicKey string) (string, error)`
-- `plan:internal/peerengine#dropAppliedRevokes` -> `func dropAppliedRevokes(dirs Dirs, record Record) Record`
-- `plan:internal/peercli#setupNote` -> `func setupNote(dirs peerengine.Dirs, record peerengine.Record) string`
-- `plan:internal/peercli#productionDirs` -> `func productionDirs() (peerengine.Dirs, error)`
+- `internal/lymdirs#PeerSetupScriptName`
+- `internal/lymdirs#PeerSetupAppliedName`
+- `internal/peerengine#SSHAliveSeconds`
+- `internal/peerengine#SSHAliveCount`
+- `internal/peerengine#Dirs.SetupScriptPath`
+- `internal/peerengine#Record.SetupPort`
+- `internal/peerengine#writeSetupScript`
+- `internal/peerengine#renderSetupScript`
+- `internal/peerengine#authorizedKey`
+- `internal/peerengine#dropAppliedRevokes`
+- `internal/peercli#setupNote`
+- `internal/peercli#productionDirs`
 - `internal/peerengine/setup_integration_test.go`
-- `plan:internal/peerengine_test#TestPeerSetupScriptHoldsEachPeerToItsForcedCommandAndPorts` -> `func TestPeerSetupScriptHoldsEachPeerToItsForcedCommandAndPorts(t *testing.T)`
+- `internal/peerengine_test#TestPeerSetupScriptHoldsEachPeerToItsForcedCommandAndPorts`
 
 **Edit:**
 - `internal/peerengine#Dirs`

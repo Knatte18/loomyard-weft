@@ -1,0 +1,16 @@
+status: OK
+head_sha: 8d724a841ae2bcb094cfc7c3187e7f64802c1bb6
+journal: |
+  Card 2 landed; the card gate passed in tier0, tier1 and the guard tests, before and after the commit.
+  Its cold fixer only split comment lines.
+  MakeOffer and every other signature keep their old shape: OfferRequest gained FarmUser, and peercli reads the record again after an offer to see whether the sshd port moved.
+  The setup script writes every file through printf of a shell.Posix().Quote'd literal, and holds nothing else a peer or operator chose unquoted.
+  Dirs.Lym is empty in every kit and engine test, so a farm-user change there writes no script; peercli's productionDirs fills it from selfexec.LymBinary.
+  The farm user's server takes its install through one runuser call that holds the server lock; the script installs lym only when cmp finds it changed.
+reads:
+  - path: internal/peerengine/record.go
+    holds: "Record, RevokedPeer, Approve, Revoke, withRevokedPorts, SetServing: every locked change of the record, where the revision rises and the script is written"
+  - path: internal/peerengine/setup.go
+    holds: "the script's renderer, SetupPort, dropAppliedRevokes and writeSetupScript"
+  - path: internal/peercli/verbs.go
+    holds: "the verbs' notes: setupNote and farmUserNote end each farm-user note with the script's path"
