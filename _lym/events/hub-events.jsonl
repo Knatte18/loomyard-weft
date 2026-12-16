@@ -8443,3 +8443,4 @@
 {"time":"2026-12-16T19:30:18.613823134Z","id":"e34401af9a2440c3","machine":"neve","actor":"ly:DOBBY","slug":"loomyard-tenter-grants-lyt","kind":"landing","what":"loomyard-tenter-grants-lyt: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-16T19:30:18.747652885Z","id":"36f2a3e14025ba9a","machine":"neve","actor":"ly:DOBBY","slug":"triage-full-releases","kind":"landing","what":"triage-full-releases: landed as dffdb7a51a60","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-16T19:30:19.124912682Z","id":"cf0e761e22208545","machine":"neve","actor":"ly:DOBBY","slug":"stall-watch-fixes","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T19:30:19.451323025Z","id":"9b25b965316f12cd","machine":"neve","actor":"ly:DOBBY","slug":"piecer-hold-own-run","kind":"run-start","what":"started the run's first pass","why":""}
