@@ -1,6 +1,6 @@
 # Keep the farm machine copy of the Windows setup script current
 
-`farm-setup-script-stale-copy` · Note · enhancement, farm
+`farm-setup-script-stale-copy` · Task · enhancement, farm · draft
 
 ## Seen
 
