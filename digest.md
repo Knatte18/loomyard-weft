@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:31:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:31:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creelcli-tests-broad
@@ -652,5 +652,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 15:36 board-write by operator: changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; created P1 peer-machines (project); created T6 peer-link-core (task); created T7 peer-own-user-runner (task); created T8 peer-ssh-entry-link (task); created T9 peer-placement-keep-off (task); created T10 peer-watch-release-docs (task)
-- 12-15 15:31 board-write by operator: changed T1 tent-login-outside-session: depends_on; changed E2 tenter-pin-v080-tag: depends_on; removed T11 tent-drop-bolt-git-grants
 
