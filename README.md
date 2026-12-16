@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Own-user farm server: subordinate ids, a home mask and per-peer directories** | [`peer-own-user-runner`](design-peer-own-user-runner.md)<br>[Sketch](decision-peer-own-user-runner.md) | darn · light | Darn-Write | neve |  | 17h<br>17h | farm, cwd |
+| T7 | **Own-user farm server: subordinate ids, a home mask and per-peer directories** | [`peer-own-user-runner`](design-peer-own-user-runner.md)<br>[Sketch](decision-peer-own-user-runner.md) | darn · light | Darn-Write | neve | `A [1]` | 17h<br>17h | farm, cwd |
 
 ### Layer A (1)
 
@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 37m<br>37m | claude, shuttle |
+| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 38m<br>37m | claude, shuttle |
 
 ### Layer C (1)
 
