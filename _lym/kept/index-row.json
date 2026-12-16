@@ -1,0 +1,16 @@
+{
+  "slug": "area-trial-lyt-steps-4-7",
+  "handle": "T3",
+  "title": "Second lyt trial: steps 4 to 7 of the tenter area trial",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "42187c83f9b7f064189c170cbe4ba636e19d51c8",
+  "landing_time": "2026-12-16T11:49:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
