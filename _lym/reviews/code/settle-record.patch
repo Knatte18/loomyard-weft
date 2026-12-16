@@ -329,7 +329,7 @@ index de7d29bb4..0fadad020 100644
 -	return time.Duration(nanoseconds)
  }
 diff --git a/internal/creelcli/smoke_broker_hostruns_test.go b/internal/creelcli/smoke_broker_hostruns_test.go
-index 857573f23..f1c4d8184 100644
+index 857573f23..6be1248e2 100644
 --- a/internal/creelcli/smoke_broker_hostruns_test.go
 +++ b/internal/creelcli/smoke_broker_hostruns_test.go
 @@ -1,4 +1,5 @@
@@ -347,7 +347,7 @@ index 857573f23..f1c4d8184 100644
  	"github.com/Knatte18/loomyard/internal/websterengine"
  )
  
-@@ -204,19 +204,13 @@ func (h *brokerHub) addPair(t *testing.T, slug, parent string) {
+@@ -204,26 +204,20 @@ func (h *brokerHub) addPair(t *testing.T, slug, parent string) {
  	}
  }
  
@@ -366,13 +366,157 @@ index 857573f23..f1c4d8184 100644
 -	hub.loadedCapFor(t, brokerWriterRole, websterengine.MerriamStrandRole)
 -	hub.startBuiltDaemon(t)
 -
++// Each step's corners are held by the host-side tests of the step itself, so this flow holds one call per step:
++// that it crosses the broker and runs on the host, and that the broker refuses a strand of another role.
 +// The subtests run in order, each from the branches the one before left.
 +func checkGatedKindsRunOnTheHost(t *testing.T, hub *brokerHub) {
  	const beam, task, conflicted = "beam", "beam-merge-in", "conflict.txt"
  	hub.addPair(t, beam, "")
  	hub.addPair(t, task, beam)
+ 	prime, code := hub.cwd, hub.hub.PairCodeWorktree(task)
+ 	parent, own := gitkit.CurrentBranch(t, prime), gitkit.CurrentBranch(t, code)
+-	records := hub.hub.PairRecordsSibling(task)
+-	recordPath := filepath.Join(gitkit.Git(t, records, "rev-parse", "--absolute-git-dir"), "fabric-merge.json")
+ 	gitDir := gitkit.Git(t, code, "rev-parse", "--absolute-git-dir")
+ 	writer := hub.tentedStrandIn(t, task, brokerWriterRole)
+ 	other := hub.tentedStrandIn(t, task, "code-fix")
+@@ -267,16 +261,6 @@ func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T) {
+ 		}
+ 	}
+ 
+-	t.Run("AFastForwardMovesTheTaskBranch", func(t *testing.T) {
+-		want := gitkit.CommitFile(t, prime, "forward.txt", "forward\n", "forward")
+-
+-		requireStep(t, mergeIn)
+-
+-		if got := tip(t, own); got != want {
+-			t.Errorf("own tip = %s; want a fast-forward to %s", got, want)
+-		}
+-	})
+-
+ 	t.Run("ACleanMergeConcludesInTheSameRun", func(t *testing.T) {
+ 		gitkit.CommitFile(t, prime, "parent.txt", "parent\n", "parent")
+ 		before := gitkit.CommitFile(t, code, "own.txt", "own\n", "own")
+@@ -310,67 +294,18 @@ func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T) {
+ 		requireMergeCommit(t, before)
+ 	})
+ 
+-	// diverge leaves both branches changing the conflicted path, and answers the own tip.
+-	diverge := func(t *testing.T, round string) string {
+-		t.Helper()
+-		gitkit.CommitFile(t, prime, conflicted, "parent "+round+"\n", "parent "+round)
+-		return gitkit.CommitFile(t, code, conflicted, "own "+round+"\n", "own "+round)
+-	}
+-
+-	t.Run("AnAbortRefusesAnotherStartAndThenRestores", func(t *testing.T) {
+-		before := diverge(t, "two")
++	t.Run("AnAbortRestoresTheStart", func(t *testing.T) {
++		gitkit.CommitFile(t, prime, conflicted, "parent two\n", "parent two")
++		before := gitkit.CommitFile(t, code, conflicted, "own two\n", "own two")
+ 		requireConflict(t)
+-		recorded, err := os.ReadFile(recordPath)
+-		if err != nil {
+-			t.Fatalf("read the merge record = %v", err)
+-		}
+-		// The record names the own tip once, as the start the abort restores.
+-		if count := strings.Count(string(recorded), before); count != 1 {
+-			t.Fatalf("the merge record %s names the own tip %s %d times; want once", recorded, before, count)
+-		}
+-		writeTestFile(t, recordPath, strings.Replace(string(recorded), before, gitkit.RevParse(t, code, before+"^"), 1))
+-
+-		if status, out := step(t, abortMerge); status != 1 || tip(t, own) != before {
+-			t.Errorf("tented abort to another start = %d, %s, own tip %s; want a refusal with the branch at %s", status, out, tip(t, own), before)
+-		}
+ 
+-		writeTestFile(t, recordPath, string(recorded))
+ 		requireStep(t, abortMerge)
++
+ 		if got := gitkit.Git(t, code, "status", "--porcelain", "--untracked-files=no"); got != "" || tip(t, own) != before {
+ 			t.Errorf("after the abort, status = %q and own tip %s; want it clean at %s", got, tip(t, own), before)
+ 		}
+ 	})
+ 
+-	t.Run("AContinueAfterAResetMakesNoCommit", func(t *testing.T) {
+-		before := tip(t, own)
+-		requireConflict(t)
+-		if status, out := writer.run(t, "git", "-C", code, "reset", "-q", "--hard"); status != 0 {
+-			t.Fatalf("tented git reset --hard = %d: %s", status, out)
+-		}
+-
+-		if status, out := step(t, continueMerge); status != 1 || tip(t, own) != before {
+-			t.Errorf("tented continue after a reset = %d, %s, own tip %s; want a refusal with the branch at %s", status, out, tip(t, own), before)
+-		}
+-		requireStep(t, abortMerge)
+-	})
+-
+-	t.Run("AMergeNeverMovesTheBranchHeadNames", func(t *testing.T) {
+-		before := tip(t, own)
+-		bystander := gitkit.CurrentBranch(t, hub.hub.PairCodeWorktree(beam))
+-		// The other branch holds the own tip, so the checkout stays clean against the HEAD it now names.
+-		gitkit.Git(t, code, "update-ref", "refs/heads/"+bystander, before)
+-		gitkit.Git(t, code, "symbolic-ref", "HEAD", "refs/heads/"+bystander)
+-		defer gitkit.Git(t, code, "symbolic-ref", "HEAD", "refs/heads/"+own)
+-
+-		requireConflict(t)
+-		resolveAndContinue(t)
+-
+-		requireMergeCommit(t, before)
+-		if got := tip(t, bystander); got != before {
+-			t.Errorf("the other task's branch = %s; want %s unmoved", got, before)
+-		}
+-	})
+-
+ 	t.Run("AStrandThatIsNotTheWriterRefuses", func(t *testing.T) {
+ 		before, runs := tip(t, own), len(brokerRunDirs(t))
+ 
+@@ -395,17 +330,6 @@ func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T) {
+ 		t.Helper()
+ 		return gitkit.RevParse(t, hub.hub.CodeBare, "refs/heads/"+branch)
+ 	}
+-	requireRefusedReset := func(t *testing.T, part string) {
+-		t.Helper()
+-		local, origin := tip(t, branch), originTip(t)
+-		status, out := master.gated(t, strandbroker.KindWebsterReset, reset...)
+-		if status != 1 || !strings.Contains(out, part) {
+-			t.Errorf("tented reset = %d, %s; want a refusal containing %q", status, out, part)
+-		}
+-		if tip(t, branch) != local || originTip(t) != origin {
+-			t.Errorf("a refused reset left the branch at %s and origin's at %s; want %s and %s", tip(t, branch), originTip(t), local, origin)
+-		}
+-	}
+ 
+ 	t.Run("MasterResetsOriginAndTheTaskBranch", func(t *testing.T) {
+ 		status, out := master.gated(t, strandbroker.KindWebsterReset, reset...)
+@@ -418,27 +342,6 @@ func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AResetRefusesAnOriginBranchWithCommitsOfItsOwn", func(t *testing.T) {
+-		theirs := gitkit.Git(t, checkout, "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "theirs")
+-		gitkit.Git(t, checkout, "push", "-q", "origin", theirs+":refs/heads/"+branch)
+-		defer gitkit.Git(t, checkout, "push", "-q", "--force", "origin", head+":refs/heads/"+branch)
+-
+-		requireRefusedReset(t, theirs)
+-	})
+-
+-	t.Run("AResetNeverMovesTheBranchHeadNames", func(t *testing.T) {
+-		named := gitkit.CurrentBranch(t, code)
+-		before := tip(t, named)
+-		gitkit.Git(t, checkout, "symbolic-ref", "HEAD", "refs/heads/"+named)
+-		defer gitkit.Git(t, checkout, "symbolic-ref", "HEAD", "refs/heads/"+branch)
+-
+-		requireRefusedReset(t, "git switch "+branch)
+-
+-		if got := tip(t, named); got != before {
+-			t.Errorf("the other task's branch = %s; want %s unmoved", got, before)
+-		}
+-	})
+-
+ 	t.Run("AResetFromASessionOtherThanMasterRefuses", func(t *testing.T) {
+ 		before, runs := tip(t, branch), len(brokerRunDirs(t))
+ 
 diff --git a/internal/creelcli/smoke_broker_test.go b/internal/creelcli/smoke_broker_test.go
-index d2425fb27..d19dfe281 100644
+index d2425fb27..f84e60046 100644
 --- a/internal/creelcli/smoke_broker_test.go
 +++ b/internal/creelcli/smoke_broker_test.go
 @@ -1,4 +1,5 @@
@@ -398,12 +542,11 @@ index d2425fb27..d19dfe281 100644
  	"github.com/Knatte18/loomyard/internal/yamlengine"
  )
  
-@@ -50,16 +53,16 @@ const (
+@@ -50,16 +53,15 @@ const (
  	brokerHelperEnv = "LYM_TEST_BROKER_HELPER"
  	// brokerKeepWarmCap is the keep-warm cap a broker hub starts with, the default of every tented call.
  	// It is short so a test whose tented call waits out the cap stays fast.
-+	// Run beside the reed engine's own tmux tests, the flow took 76 s instead of 56 s.
-+	// The host's runner for a brokered start was registered 0.2 s after the call was typed, well inside the 3 s.
++	// Under a load that slowed the flow by over a third, a brokered start's host runner registered 0.2 s after the call.
  	// The built binary is stamped with it as its keep-warm floor, since an unstamped build refuses a cap this short.
 -	brokerKeepWarmCap = 5 * time.Second
 +	brokerKeepWarmCap = 3 * time.Second
@@ -418,7 +561,7 @@ index d2425fb27..d19dfe281 100644
  	// brokerPairSlug is the task pair every tented caller lives in.
  	brokerPairSlug = "tented"
  	// brokerShellCommand is the command of every shell strand the test adds.
-@@ -604,7 +607,7 @@ func awaitCondition(window time.Duration, check func() bool) (time.Duration, boo
+@@ -604,7 +606,7 @@ func awaitCondition(window time.Duration, check func() bool) (time.Duration, boo
  		if time.Since(start) > window {
  			return time.Since(start), false
  		}
@@ -427,16 +570,17 @@ index d2425fb27..d19dfe281 100644
  	}
  }
  
-@@ -635,15 +638,21 @@ func (h *brokerHub) brokerRunnerPIDs(t *testing.T) []int {
+@@ -635,15 +637,21 @@ func (h *brokerHub) brokerRunnerPIDs(t *testing.T) []int {
  	return pids
  }
  
 -// TestSmokeTentedCallerReachesReedOnlyThroughTheBroker holds the tented split end to end.
 -// A shell strand of a task pair runs tented lym verbs and an in-pane broker client against creel's built daemon:
+-// a run is started, joined by its id and by its output files, found ended when its runner dies,
 +// TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker holds the tented split end to end.
 +// It is one flow over one hub, one tenter approval and creel's one built daemon.
 +// A shell strand of a task pair runs tented lym verbs and an in-pane broker client against the daemon:
- // a run is started, joined by its id and by its output files, found ended when its runner dies,
++// a run is started, joined by its output files, found ended by a join of its id when its runner dies,
  // and a gated kind's failure is read from the recorded result.
  // The caller's strand relaunches a child it started, and another strand's pane and records stay out of its reach.
  // A tented post --parent reads no reed, and reed's list, status and remove answer through the broker.
@@ -452,7 +596,26 @@ index d2425fb27..d19dfe281 100644
  	caller := hub.paneOf(t, hub.pairReed, hub.callerGUID)
  	// The broker refuses an output file outside the target worktree.
  	outputDir := filepath.Join(hub.pair.WorktreePath(), "broker-out")
-@@ -909,6 +918,13 @@ func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
+@@ -698,7 +706,7 @@ func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
+ 		t.Errorf("the worker's reed parent = %q; want none", parent)
+ 	}
+ 
+-	// 3. The run never finishes: the call and a join by id exit at the cap naming the run, and a second start joins it.
++	// 3. The run never finishes: the call exits at the cap naming the run, and a second start joins it.
+ 	code, out = call.wait(t)
+ 	if code == 0 || !strings.Contains(out, "lym shuttle join") {
+ 		t.Fatalf("tented shuttle run past its cap = %d, %s; want a failure naming lym shuttle join", code, out)
+@@ -715,9 +723,6 @@ func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
+ 			tentedRunDir = hub.copyRunRecord(t, strand.RunDir)
+ 		}
+ 	}
+-	if code, out = hub.tented(t, caller, hub.lym, "shuttle", "join", run.ID); code == 0 || !strings.Contains(out, run.ID) {
+-		t.Fatalf("tented shuttle join past its cap = %d, %s; want a failure naming %s", code, out, run.ID)
+-	}
+ 	if code, out = hub.tented(t, caller, runVerb(firstOutput)...); code == 0 || !strings.Contains(out, run.ID) {
+ 		t.Fatalf("a second tented shuttle run = %d, %s; want it to join run %s and exit at its cap naming it", code, out, run.ID)
+ 	}
+@@ -909,6 +914,13 @@ func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
  	if code, out = hub.tented(t, caller, hub.lym, "reed", "attach"); code == 0 || !strings.Contains(out, "host shell") {
  		t.Errorf("tented reed attach = %d, %s; want a refusal naming the host shell", code, out)
  	}
