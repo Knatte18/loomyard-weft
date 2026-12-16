@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:50:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:50:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cleanup-remote-weft-only
 
+- 12-16 16:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 16:50 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 ruled: keep the branch. An origin-only branch whose slug has a local set-aside tag on a commit whose origin record carries the review mark is listed as skipped with a reason and never archived or deleted on origin, as PATTERN-pair-remote requires. A set-aside tag without that mark keeps nothing. A pair made by hand on another machine, and a review pair whose slug differs from the branch's, are accepted gaps the pattern text names.
 - 12-16 15:33 run-start by ly:DOBBY: started the run's first pass
 - 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: released, status draft → none
