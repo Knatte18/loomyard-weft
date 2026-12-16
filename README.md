@@ -86,7 +86,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Write | neve | `B [2]` | 27m<br>22m | dobby, orch, arbiter, shed |
-| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Preflight | neve |  | 10m<br>2m | dobby |
+| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Record-Write | neve |  | 10m<br>2m | dobby |
 | T14 | **Let a piecer pause, hold and revive the run it was started for**<br>• The tender reach check refuses every piecer hold and revive; let a piecer reach its own run alone | [`piecer-hold-own-run`](design-piecer-hold-own-run.md) | darn · solid | starting · Open-IDE | neve |  | 10m<br>2m | tender, dobby |
 
 ### Layer A (1)
