@@ -275,7 +275,7 @@
       "isolated": false,
       "brief": "",
       "body": "A config write in lyt blocked for about ten minutes on the records push lock, which the board's pusher held while it waited out a network failure.\n\nIdea: the pusher holds the lock only around the push itself, or a config write commits without it and leaves the push to the pusher.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-16T11:59:29Z",
       "revised": "2026-12-16T12:00:51Z",
       "released": "2026-12-16T12:52:58Z",
