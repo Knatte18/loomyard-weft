@@ -61,13 +61,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | T17 |  |  | 1h<br>0m | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | T17 |  |  | 1h<br>1m | farm, deploy |
 
 ### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | T7<br>T10<br>T11<br>T14<br>T15<br>T16<br>T17 |  |  | 1h<br>0m | creel, farm |
+| T1 | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | T7<br>T10<br>T11<br>T14<br>T15<br>T16<br>T17 |  |  | 1h<br>1m | creel, farm |
 
 ### Research (1)
 
@@ -86,7 +86,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 2h<br>2h | shuttle |
-| T10 | **lym sandbox from a tent: the sandbox broker request, placement and docs** | [`sandbox-verb-broker`](design-sandbox-verb-broker.md)<br>[Sketch](decision-sandbox-verb-broker.md) | darn · solid | Darn-Write | neve | `B [2]` | 54m<br>54m | creel, drift, shuttle, pattern, docs |
+| T10 | **lym sandbox from a tent: the sandbox broker request, placement and docs** | [`sandbox-verb-broker`](design-sandbox-verb-broker.md)<br>[Sketch](decision-sandbox-verb-broker.md) | darn · solid | Darn-Write | neve | `B [2]` | 55m<br>55m | creel, drift, shuttle, pattern, docs |
 
 ### Layer A (1)
 
@@ -108,7 +108,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Triage makes a motif task only for new design, never from a bug or enhancement note** | [`triage-motif-only-new-design`](design-triage-motif-only-new-design.md) | darn · light | starting · Open-IDE | neve |  | 0m<br>0m | dobby, orch, stencil |
+| T4 | **Triage makes a motif task only for new design, never from a bug or enhancement note** | [`triage-motif-only-new-design`](design-triage-motif-only-new-design.md) | darn · light | Preflight | neve |  | 0m<br>0m | dobby, orch, stencil |
 | T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 1h<br>1h | dobby, orch, arbiter, shed |
 | T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>53m | dobby |
 
