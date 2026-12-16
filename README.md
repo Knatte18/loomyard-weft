@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 19:51 UTC; every age below is as of then.
+Rendered 2026-12-16 19:52 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md)<br>[Sketch](decision-farm-own-boundary.md) | raddle | Raddle-Write | neve | `B [2]` | 3h<br>3m | farm |
+| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md)<br>[Sketch](decision-farm-own-boundary.md) | raddle | Raddle-Write | neve | `B [2]` | 3h<br>4m | farm |
 
 ### Layer A (1)
 
@@ -62,7 +62,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle |
-| T4 | **lym sandbox: the closed verb table, its admission and the host runner** | [`sandbox-verb-host`](design-sandbox-verb-host.md)<br>[Sketch](decision-sandbox-verb-host.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 24m<br>24m | creel, shuttle, config, loom |
+| T4 | **lym sandbox: the closed verb table, its admission and the host runner** | [`sandbox-verb-host`](design-sandbox-verb-host.md)<br>[Sketch](decision-sandbox-verb-host.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 24m<br>24m | creel, shuttle, config, loom |
 
 ### Layer A (2)
 
