@@ -395,7 +395,7 @@
       "isolated": false,
       "brief": "Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause",
       "body": "## Seen\n\nThe operator still finds runs that stand stalled with no one acting on them, at `beam.autonomy: full`.\nThe dobby's stall watch (`internal/dobbyengine/runstall.go`) should catch them:\nan agent idle with no recorded wait, a gate hold or verify past its budget, or a row past its usual time.\nA stall that stands goes to the dobby's nudge (`nudge.go`), then a chase, then a piecer at `full`, then a knock-off.\n\n## Idea\n\nFind the stalls the watch missed, and why.\n\n- Read the hub's run records and hub events of the last 14 days, read-only: no run is started, resumed or changed.\n- List each run that stood still past the watch's bound with no nudge, chase, piecer or knock-off recorded,\n  and each stall whose chase or piecer ended with the run still standing.\n- For each, read the code path that should have caught it and name the cause.\n- The report, committed, holds one line per case, grouped by cause, with the run, the row, how long it stood and the cause.\n- File one finding note per cause, not per case.\n  A cause an open entry already covers, such as `step-loop-idle-stalled-unbounded`, goes in the report only, naming that entry.\n- When the records hold no missed stall, the report says so, and no note is filed.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-16T19:08:11Z",
       "revised": "2026-12-16T19:08:11Z",
       "released": "2026-12-16T19:08:14Z",
