@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:03:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:03:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-link-core
+## T6 peer-link-core
 
+- 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
 - 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
 - 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
 - 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
