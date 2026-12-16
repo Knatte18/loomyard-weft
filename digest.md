@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:53:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:05:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt-steps-4-7
 
+- 12-16 10:05 settle by ly:AUTONOMY: dropped the answerer of question #8555, because the question is settled, moved to the orch or gone
 - 12-16 09:53 settle by ly:AUTONOMY: started an answerer for question #8555 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 09:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8543 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
 - 12-16 09:39 settle by ly:AUTONOMY: handed question #8543 on to ly:orch, because the answerer escalated: The run's records do not answer the question. The decision record's Decisions, Constraints and Scope sections are empty, the run has no `_lym/plan`, and the board entry says only to run steps 4 to 7 of the first trial's plan on the lyt sandbox hub, "under the same caps and rules as the first", with a report of its own. I did not find the text of the first trial's plan; `docs/research/area-trial-lyt.md` only summarizes it. (1) Telling lyt:orch not to hold this run's trial tasks is a post to another hub's orch and concerns that hub's state, so it needs a view across runs; the answerer also posts nothing. The first report does record that lyt's orch held a task because an agent of another hub had filed it. (2) Who sets task speed, or whether to file on the default profile, is a choice the records leave open. The first report records both: `glyph-shout-test` was filed on the default profile because the writer's session may not set a profile, and the orch set `speed` on `glyph-farm-gate`. (3) Who restarts the lyt hub, including ending lyt:orch's session, and setting lyt's `landing.deploy` for one landing are not granted by the entry or the record. The report's step 5 line names "a hub restart or a landing with its deploy" as not run, but says nothing on who performs the restart or on changing lyt's config. Both act on another hub, so allowing them from the run's pane would need the orch.
@@ -503,7 +504,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: batched the held-turn notice #8297 of ly:tent-bolt-git-via-broker:fixer, because an answerer works on its question #8294
 - 12-15 10:45 settle by ly:AUTONOMY: started an answerer for question #8294 from ly:tent-bolt-git-via-broker:fixer, because the answerer-start row gives lym the start at the run's level
-- 12-15 10:02 run-start by ly:DOBBY: started the run's first pass
 
 ## T1 parent-align-worth-decisions
 
@@ -525,10 +525,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 10:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap (option a). A background pairing's lacking-package notice stays in the farm directory's join log, which farmdoc.go and docs/gate-farm.md already name as where the detached pairing's output goes; surfacing it in gate calls is a follow-up, outside the per-machine pairing goal. F1 is closed by the round's verification; no BLOCKING finding is open and the live gate is green.
-
-## board-render-commits-at-write
-
-- 12-15 10:03 landing by ly:DOBBY: board-render-commits-at-write: landed as efd4fe71fadb
 
 ## Events with no entry
 
@@ -608,5 +604,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:19 board-write by operator: changed T1 farm-pair-per-ma-followup-3ff309: depends_on; removed T12 farm-pair-per-machine
 - 12-15 10:12 settle by ly:triage: the triage agent settled its line: tasks made: `farm-pair-per-ma-followup-3ff309` (`farm-pair-per-ma-followup-3ff309`); notes skipped: none; notes waiting: none; notes gone: none, because The one listed note carried no depends_on, outsider_text, park or skip, so it became a group of one and a draft darn task with profile light, kept in no project.
 - 12-15 10:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:03 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; removed T7 board-render-commits-at-write
 
