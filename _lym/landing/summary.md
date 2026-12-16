@@ -1,25 +1,27 @@
-# Refuse positional words on `reed attach`
+# Refuse positional words on `lym reed attach`
 
-`reed attach` ignored any positional word.
-A misplaced request for help, as in `reed attach help` or `reed attach -- --help`,
-therefore booted the worktree's session when none was up and handed the terminal to tmux.
+`lym reed attach` now refuses any positional word with an `unknown command` error and exit code 1,
+before it boots a session or hands the terminal to tmux.
+Until now the word was ignored, so `lym reed attach help` and `lym reed attach -- --help` attached.
 
-The verb now declares that it takes no positional arguments.
-A stray word exits 1 with the usual JSON error, `unknown command "help" for ...`,
-before anything is resolved, booted or attached.
-Words added to a shortcut that ends in `reed attach` are passed on to it, so they are refused there too;
-a shortcut's earlier steps have run by then.
+The reported bug, that `lym reed attach --help` boots the session, does not reproduce: that form prints the help.
+The `area-trial-lyt` research report is corrected to say so,
+and names the operator's own client as the most likely source of the attach it saw.
+Its preamble and index entry record the new refusal.
 
-## Design decisions
+## Design notes
 
-- `reed attach --help` needed no fix: it already prints the help and starts nothing.
-  `docs/research/area-trial-lyt.md` reported that it attaches, but the trial's own output of that call is the help text.
-  The report's finding is corrected, and its preamble and index entry say so.
-  The attached client it described was most likely the operator's own; that is not proven.
-- The refusal uses cobra's `NoArgs`, as the package's other verbs without positional arguments do, so its wording matches theirs.
-- The new case is a row in the existing test of unknown commands.
-  Its rows now run from a temporary directory outside any repository,
-  so a verb that wrongly accepts the word fails the test without reaching a real session.
+- The check is `cobra.NoArgs` on the verb, so `--help` still prints help.
+- Positional words added to the `lym a` or `lym s` shortcuts reach `reed attach` and are refused there too.
+  `lym s` runs its earlier steps, `adopt --here --no-orch` and `beam start`, before that refusal.
+- `TestExitCode_UnknownModule` gains a row for `reed attach -- --help`.
+  Its rows now run in a temporary directory, so an attach that accepted the word would reach no session.
+
+## To check by hand
+
+- `tools/sandbox/SANDBOX-WEBSTER-SUITE.md`, scenario W1, passed a word to `lym reed attach`, which is now refused.
+  It now says to run `lym reed attach` from the run's worktree.
+  The scenario was not run.
 
 ## Merge danger
 
