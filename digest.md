@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:08:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:09:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pattern-at-anchor
+
+- 12-16 16:09 landing by ly:DOBBY: pattern-at-anchor: landed as f64ffd1a7c96
+- 12-16 14:04 run-start by ly:DOBBY: started the run's first pass
+- 12-16 14:03 run-start by ly:DOBBY: started the run's first pass
+- 12-16 14:02 board-write by ly:orch: changed T7 pattern-at-anchor: body
+- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: released
+- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: released, status draft → none
+- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: profile none → solid
+- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: handle E2 → T7, kind note → task, status none → draft
+- 12-16 14:01 intake-import by ly:orch: imported issue #476 as note E2 pattern-at-anchor
 
 ## fake-farm-end-read-deadline
 
@@ -82,17 +94,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
 - 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
 - 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
-
-## pattern-at-anchor
-
-- 12-16 14:04 run-start by ly:DOBBY: started the run's first pass
-- 12-16 14:03 run-start by ly:DOBBY: started the run's first pass
-- 12-16 14:02 board-write by ly:orch: changed T7 pattern-at-anchor: body
-- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: released
-- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: released, status draft → none
-- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: profile none → solid
-- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: handle E2 → T7, kind note → task, status none → draft
-- 12-16 14:01 intake-import by ly:orch: imported issue #476 as note E2 pattern-at-anchor
 
 ## review-branch-ow-followup-9b92b1
 
@@ -467,10 +468,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:39 settle by ly:AUTONOMY: started an answerer for question #8451 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 16:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8438 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 16:08 settle by ly:AUTONOMY: handed question #8438 on to ly:orch, because the answerer escalated: The entry and the decision record state neither option. Inspecting lyt:orch's pane and why its answer to #318 did not reach glyph-closed-probe is a view across runs and hubs, and the Plan section names no such check. Cutting steps 4 and 6's in-tent probes from the report as not run changes the run's scope: the Plan lists steps 1-8 and says the writer "stops at the first red step", and the Outcome says the README changes only "once every step is green". The record has no Decisions or Constraints entry for a stalled lyt agent, so this is a choice it leaves open. Cases: a design choice the record leaves open, a scope change, and a cross-run view.
-- 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 16:08 settle by ly:AUTONOMY: batched the held-turn notice #8439 of ly:area-trial-lyt:darn, because an answerer works on its question #8438
 
 ## intake-outsider-before-board
 
