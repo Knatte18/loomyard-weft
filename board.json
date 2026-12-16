@@ -453,31 +453,6 @@
       "profile": "solid"
     },
     {
-      "id": 2908,
-      "handle": "T7",
-      "slug": "pattern-at-anchor",
-      "title": "PATTERN.md must lie at the anchor, not in the repository root",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "webster",
-        "burler",
-        "loom"
-      ],
-      "issues": [
-        476
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #476](https://github.com/Knatte18/loomyard/issues/476).\n\n## What was seen\n\nOn a hub whose anchor is a subfolder, `PATTERN.md` and `pattern/` are read from the repository root only.\n\n- `internal/pattern/pattern.go` joins the worktree root with the file name,\n  and its `doc.go` says that `Directive` and `File` take that root, never the anchor path.\n- `internal/patternlint/lint.go`, the plan checks, webster, weaver and the bouncer read the root too.\n\nEverything else lym keeps in a worktree lies at the anchor: `CLAUDE.local.md`, `AGENTS.override.md`, `.claude/`, `.lym` and `_lym`.\n\n## Expected behaviour\n\n- `PATTERN.md` and `pattern/` lie at the anchor, as everything else does, and lym reads them there.\n- A repository that has them in the root keeps working until they are moved: read the anchor first, then the root.\n- lym never creates a file of its own outside the anchor.\n\n## Sweep\n\nThe operator's rule is that everything lym keeps or reads in a worktree lies at the anchor, never in the repository root.\nBeside `PATTERN.md` and `pattern/`, find every other path lym reads or writes at the worktree root instead of the anchor,\nand move it to the anchor the same way: anchor first, the root as a fallback until the repository has moved.\n\n## Workaround\n\nNone: with the file moved to the anchor today, lym acts as if the repository had no PATTERN entries.\n",
-      "status": "done",
-      "created": "2026-12-16T14:01:22Z",
-      "revised": "2026-12-16T14:02:08Z",
-      "released": "2026-12-15T15:35:59Z",
-      "profile": "solid"
-    },
-    {
       "id": 2909,
       "handle": "T17",
       "slug": "weaver-spent-ladder-stop-reason",
@@ -512,9 +487,7 @@
         "heddle"
       ],
       "issues": [],
-      "depends_on": [
-        "pattern-at-anchor"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules",
       "body": "## Idea\n\nA repository's PATTERN rules are written only for lym's agents, yet a committed `PATTERN.md` and `pattern/` show in the repository that it is developed with LLMs,\nand agents run by colleagues on other machines follow them only by chance.\nLet a repository choose between two forms, both read by lym at the anchor:\n\n- `PATTERN.md` and `pattern/`, committed with the repository, as today.\n- `PATTERN.local.md`, rendered by heddle from the hub's own entries and added to git's `info/exclude`,\n  as heddle's other rendered files such as `CLAUDE.local.md` are, so it never travels with the repository.\n\nWhen both are there, lym reads both.\n\n## Open questions for the Discussion\n\n- How the local form holds what `pattern/` holds today: one rendered file, or a local directory beside it.\n- How heddle stores PATTERN entries with the structure webster, the plan checks, patternlint and the bouncer read: entries, ids and checks.\n- The move of an existing repository's committed PATTERN entries into heddle, loomyard's own `pattern/` included, by script.\n- Which form wins where both define the same entry.\n- How a run adds a PATTERN entry to the local form.\n  Today a Discussion declares PATTERN changes in the decision record, the implementer commits them on the task branch,\n  and Code-Review checks they landed, so a rule lands, is reviewed and reverts with its code.\n  A heddle write lies outside the task branch, so the local form needs a route that keeps that coupling,\n  such as the run's landing writing its declared entries into heddle.\n",
