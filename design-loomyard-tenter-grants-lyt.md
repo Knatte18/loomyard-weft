@@ -1,6 +1,6 @@
 # Let a tented agent drive its sandbox hubs through lym verbs
 
-`loomyard-tenter-grants-lyt` · Task · enhancement, shuttle · starting · Seed-Child
+`loomyard-tenter-grants-lyt` · Task · enhancement, shuttle · starting · Open-Window
 
 ## Seen
 
