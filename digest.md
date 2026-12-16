@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:15:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:18:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sandbox-verb-broker
+
+- 12-16 20:18 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:27 board-write by ly:orch: changed T10 sandbox-verb-broker: profile light → solid
 
 ## autonomy-full-module
 
@@ -184,10 +189,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
 - 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
-
-## T10 sandbox-verb-broker
-
-- 12-16 19:27 board-write by ly:orch: changed T10 sandbox-verb-broker: profile light → solid
 
 ## T4 sandbox-verb-host
 
