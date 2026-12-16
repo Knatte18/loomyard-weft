@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:48:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:48:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 creelcli-tests-broad
 
+- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released
 - 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released, status draft → none
 - 12-16 13:48 board-write by ly:orch: created T5 creelcli-tests-broad (task)
 

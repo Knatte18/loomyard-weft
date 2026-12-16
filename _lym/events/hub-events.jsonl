@@ -8119,3 +8119,4 @@
 {"time":"2026-12-16T13:47:56.541974051Z","id":"c0683d7a57c9228b","machine":"neve","actor":"ly:orch","handle":"T4","slug":"code-rubric-comments-scribe","kind":"board-write","what":"changed T4 code-rubric-comments-scribe: released, status draft → none","why":""}
 {"time":"2026-12-16T13:48:29.331958435Z","id":"879786c42f386d45","machine":"neve","actor":"ly:orch","handle":"T5","slug":"creelcli-tests-broad","kind":"board-write","what":"created T5 creelcli-tests-broad (task)","why":""}
 {"time":"2026-12-16T13:48:38.966407296Z","id":"d61da174d07943ba","machine":"neve","actor":"ly:orch","handle":"T5","slug":"creelcli-tests-broad","kind":"board-write","what":"changed T5 creelcli-tests-broad: released, status draft → none","why":""}
+{"time":"2026-12-16T13:48:42.252901225Z","id":"2c65a60e276e1767","machine":"neve","actor":"ly:orch","handle":"T5","slug":"creelcli-tests-broad","kind":"board-write","what":"changed T5 creelcli-tests-broad: released","why":""}
