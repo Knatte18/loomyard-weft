@@ -1,4 +1,4 @@
-# Grant a tented hub's agents its sandbox hubs from creel.sandbox_hubs
+# Let a tented agent drive its sandbox hubs through lym verbs
 
 `loomyard-tenter-grants-lyt` · Note · enhancement, shuttle
 
@@ -8,16 +8,21 @@ A hub names the hubs of the machine it owns as sandboxes in its `creel.sandbox_h
 and `internal/sandboxhub` lets that hub's run sessions write their hub-wide config and create tasks on their boards.
 loomyard owns `lyt`, `cs` and `sbone` this way, and other hubs of the operator's will own sandboxes too.
 Once the owning hub turns `shuttle.tenting` on, its agents reach only what the tent grants,
-so the writes the permit allows fail inside the tent, and the agents cannot drive runs on their sandboxes.
+so they cannot drive runs on their sandboxes.
+Granting them the sandbox's files would open the tent:
+the sandbox's orch, dobby, gate, IDE and direnv run outside any tent,
+and would run what an agent wrote there, such as a command-valued config key, a Claude hook, a build file or a launcher.
 
 ## Idea
 
-lym grants a tented agent its hub's sandbox hubs itself, for every hub, from `creel.sandbox_hubs`:
-no hub hand-writes these paths into its own `_tenter/` policy.
-The tent grants read and write on each listed sandbox hub's directory,
-and read on the per-user machine record of hubs that `internal/sandboxhub` reads to judge the permit.
-A sandbox's own `_tenter/` stays writable, since a changed sandbox policy still waits for the operator's `lym tenter approve`.
-The git common dirs of every granted repository keep their `config` and `hooks` read-only, as the agent's own worktree does:
-the sandbox's dobby runs git there unconfined, so a planted hook would run on the host.
-The hub's own repository and every hub not listed stay as the tent grants them now.
-The grants follow the list: a hub taken off `creel.sandbox_hubs` is no longer granted at the next start.
+A tented agent drives its hub's sandbox hubs as an operator would, through `lym` verbs alone, for every hub with sandboxes.
+It gets no filesystem grant on a sandbox.
+The broker runs each verb the agent names against a sandbox hub on the host,
+after checking that the agent's hub lists the target in `creel.sandbox_hubs`, as `internal/sandboxhub` judges today.
+The verbs cover what driving a sandbox needs, such as board writes, config writes, starting and resuming runs,
+`lym tender pause`, `resume` and `revive`, `lym drift defer`, and the reads of status and records.
+A config write that sets a key whose value lym runs as a command or a program path is refused,
+as is a write of the sandbox's `creel.yaml`, as `internal/sandboxhub` refuses today.
+Code in a sandbox changes only through tasks on its own board, run by the sandbox's own agents under its own tent.
+A sandbox's `_tenter/` policy changes only through the operator's `lym tenter approve`.
+The verbs the broker admits, and the keys it refuses, are settled in Discussion.
