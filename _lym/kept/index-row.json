@@ -1,0 +1,17 @@
+{
+  "slug": "creel-sender-tented-by-process",
+  "handle": "T7",
+  "title": "Judge a creel sender tented by its process, not its hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "102fecdc8030a19c0aa7860fc5d5e6ff9e027c7b",
+  "landing_time": "2026-12-16T13:57:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
