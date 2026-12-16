@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:28:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:28:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-sandboxes-round-3
 
+- 12-16 18:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 18:28 settle by ly:AUTONOMY: handed question #8705 on to ly:orch, because the answerer escalated: The asker wants someone to run `lym drift defer`, then `lym loom resume`, for cs-quantity-iszero in the cs hub. The record neither grants nor mentions a drift defer. "Who runs what" lets the writer write the sandbox hubs' board, hub-wide config and tasks through `lym` verbs, and the asker reports that drift defer is refused to it, so running it for the asker would grant what the record does not state. It also needs a view of another run's state in the cs hub, and the answerer may not change a run. For the orch's decision: the record says "Run the steps one at a time, and stop a hub's steps at its first red step; the other hubs go on", and "File each finding as a note on loomyard's board". The record does not say whether a drift capture child that records no start makes the cs step red, or whether deferring drift and resuming is allowed within that step. The asker says its post to cs:orch (mail 8703) got no answer. The same message reports sbone: sb-greet-shout ran tented-start to Finalize in 7 min, and sb-closed-reach is running.
 - 12-16 18:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 18:28 settle by ly:AUTONOMY: started an answerer for question #8705 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
