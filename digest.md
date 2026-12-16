@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:31:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:31:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 step-loop-idle-stalled-unbounded
+
+- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
+- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
 
 ## T2 tenter-check-slow-loose-objects
 
@@ -28,10 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T6 step-loops-sigterm-unrecorded
 
 - 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
-
-## T5 step-loop-idle-stalled-unbounded
-
-- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
 
 ## area-trial-sandboxes-round-3
 
