@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:11:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:31:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-sender-tented-by-process
+
+- 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
+- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
+- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## account-ledger-lock-order
 
@@ -44,13 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
 - 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
 - 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
-
-## creel-sender-tented-by-process
-
-- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
-- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
-- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## B4 cleanup-squash-merged-landed
 
@@ -471,10 +472,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 16:31 landing by ly:DOBBY: tent-login-outside-session: landed as 69ac601cd315
 - 12-15 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: released, status draft → none
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
-- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## format-ruff-nested-uv-venv
 
@@ -648,5 +645,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:23 settle by ly:triage: the triage agent settled its line: tasks made: `farm-pair-finds-machine-dest` (`farm-pair-finds-machine-dest`); notes skipped: none; notes waiting: none; notes gone: none, because B1 was the only note, a farm bug in a group of one, so I made it a draft darn task (T2) with profile light.
 - 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 13:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 13:18 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tent-login-outside-session`; notes gone: none, because E2 carries depends_on (tent-drop-bolt-git-grants), so it joins no group and stays a note.
 
