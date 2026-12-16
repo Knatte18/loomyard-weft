@@ -572,7 +572,8 @@
       "brief": "",
       "body": "Run from a host shell:\n\n```\ncd /home/knatte/.local/state/lym/tenter-git/45dd7944 \u0026\u0026 lym tenter approve\ncd /home/knatte/.local/state/lym/tenter-git/d681b0d4 \u0026\u0026 lym tenter approve\n```\n\nThe first is the cs hub, the second the sbone hub.\nThe trial area-trial-sandboxes-round-3 waits on both: its cs and sbone runs stay paused until they pass.\nTell the orch once done.",
       "created": "2026-12-16T20:12:02Z",
-      "revised": "2026-12-16T20:12:02Z"
+      "revised": "2026-12-16T20:12:02Z",
+      "triage_skip": "triage agent 2026-12-16: a user note, a step only the operator can take (lym tenter approve from a host shell); it never runs and is never promoted."
     }
   ],
   "prime_owner": "neve",
