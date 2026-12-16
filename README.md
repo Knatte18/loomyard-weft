@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 10:07 UTC; every age below is as of then.
+Rendered 2026-12-16 10:09 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -61,13 +61,13 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | darn · driver | Darn-Write | neve | `A [1]` | 16h<br>33m | shuttle, gate |
+| T3 | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | darn · driver | Darn-Write | neve | `A [1]` | 16h<br>35m | shuttle, gate |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary** | [`tenter-check-timeout`](design-tenter-check-timeout.md) | darn · light |  | 1 |  | 1m<br>0m | shuttle |
+| T4 | **Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary** | [`tenter-check-timeout`](design-tenter-check-timeout.md) | darn · light |  | 1 |  | 3m<br>2m | shuttle |
 
 ### Enhancements (1)
 
@@ -83,7 +83,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Review an existing branch as a sampler task in its own pair**<br>• A task names an origin branch; its sampler run reviews it in its own session | [`review-branch-own-session`](design-review-branch-own-session.md) | darn · solid | Darn-Write | neve | `A [1]` | 17h<br>48m | fabric, reed, shuttle |
+| T2 | **Review an existing branch as a sampler task in its own pair**<br>• A task names an origin branch; its sampler run reviews it in its own session | [`review-branch-own-session`](design-review-branch-own-session.md) | darn · solid | Drift-Verify | neve | `A [1]` | 17h<br>50m | fabric, reed, shuttle |
 
 ### Layer A (1)
 
