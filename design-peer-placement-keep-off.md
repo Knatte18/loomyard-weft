@@ -1,6 +1,6 @@
 # Placement across connected peers, and keep-off by language row
 
-`peer-placement-keep-off` · Task · feature, farm, gate, process · running · Drift-Expect
+`peer-placement-keep-off` · Task · feature, farm, gate, process · running · Darn-Write
 
 Decision record: [Sketch](decision-peer-placement-keep-off.md)
 
