@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 07:58 UTC; every age below is as of then.
+Rendered 2026-12-16 07:59 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -73,7 +73,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | Preflight | neve |  | 17h<br>43m | tender, creel, darn, loom, reed |
+| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | Record-Write | neve |  | 17h<br>43m | tender, creel, darn, loom, reed |
 
 ### Layer D (1)
 
