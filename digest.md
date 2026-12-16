@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:19:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:19:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-ssh-entry-link
+## T8 peer-ssh-entry-link
 
+- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
 - 12-16 11:19 settle by ly:orch: decision add: F9: an own-user runner serves no sender that also has a farm user, because The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
 - 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
 - 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
