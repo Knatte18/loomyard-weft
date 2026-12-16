@@ -1,0 +1,15 @@
+verdict: resume
+reason: |-
+  Cause decision, round 2, at the hard cap, scope closed, no open BLOCKING finding, live gate not red, every input read; the extra round is closed.
+  The one decision finding is F5, which the board entry and decision record do not settle beyond the round-1 arbiter ruling, so I rule it as my rulings let me: keep the diff's form, which leaves no fixer work.
+  The open non-decision findings are answered by the fix in place after round 2's review.
+  F1 (MEDIUM design): commits daf70a778 and d8e3b004a add Request.DropRunRecord (internal/pairteardown/teardown.go:64), set by tearDownLeftover for a halted review (internal/beamcli/dobbydeps.go:808), so removeRunRecord (internal/pairteardown/followup.go) deletes the batten run record in any state after a successful removal and commits and pushes the deletion as the cancelled case does; the integration test seeds a running record and asserts it is gone.
+  F4 (LOW consistency): commit 4b7bbb8c6 scopes the pattern's running clause to the settlement read from batten's state (pattern/PATTERN-pair-remote.md:160).
+  At the hard cap the round can only be accepted, so I accepted it.
+verbs:
+  - |-
+    lym loom circling accept review-branch-ow-followup-9b92b1 --why "Arbiter ruling F5: keep the diff's form, as the round-1 ruling did; gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown at the leftover backoff meets the Goal's subject-gone behaviour, leaving no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red gate. The open MEDIUM F1 and LOW F4 are answered by the fix in place: daf70a778 and d8e3b004a delete the halted review's batten run record with its pair (Request.DropRunRecord, set in tearDownLeftover) with tests; 4b7bbb8c6 scopes the pattern's running clause to the settlement read from batten's state."
+rulings:
+  - finding: F5
+    call: |-
+      Keep the diff's form. Gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown, at the leftover backoff, meets the Goal's subject-gone behaviour; no run-view fact is built.
