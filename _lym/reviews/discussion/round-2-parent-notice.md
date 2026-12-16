@@ -1,0 +1,1 @@
+Review segment of task `autonomy-full-module` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/autonomy-full-module/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept autonomy-full-module" or "lym loom circling continue autonomy-full-module".
