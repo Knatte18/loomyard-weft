@@ -1,6 +1,6 @@
 # Tented agent gate call and rm guard refused under the tent policy
 
-`tent-gate-refused-account-grant` · Task · bug, gate, shuttle · starting · Open-IDE
+`tent-gate-refused-account-grant` · Task · bug, gate, shuttle · running · Preflight
 
 ## Seen
 
