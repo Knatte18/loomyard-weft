@@ -1,7 +1,36 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:57:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:57:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-own-boundary
+
+- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 19:48 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:48 board-write by ly:orch: changed T1 farm-own-boundary: handle S1 → T1, kind note → task, recipe none → raddle, released
+- 12-16 19:47 landing by ly:DOBBY: farm-own-boundary: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-own-boundary shows it
+- 12-16 19:47 board-write by operator: changed S1 farm-own-boundary: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-16 19:47 board-write by operator: changed T1 farm-own-boundary: discussed, record_body_sha256
+- 12-16 19:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 19:37 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-16 19:37 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-16 19:37 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on F23, F24 and F25, the three round 1 findings that returned. Each was right and the round 2 fixer has now answered each in the decision record: D8 parks a revoked port by boot and by the drop-in's revision, D10 and D12 cite their tool facts or state the bound, and D12 keeps an expired offer's key. The four BLOCKING findings are verified closed. The fixes are converging but are new design text no reviewer has read, and round 2 is below the hard cap.
+- 12-16 19:17 settle by ly:orch: resume
+- 12-16 19:17 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-16 19:17 settle by ly:orch: decision add: F15: later root steps on a farm machine, because Installing an OS package needs root, and PATTERN-gate-farm keeps root out of lym's hands on the farm; a farm lacking a package still serves and names it.
+- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 19:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-16 19:16 settle by arbiter: decision add: creel's machine mail stays on its Slack relay in this task (F14), because The board entry asks for the module and for joining a farm peer, and nowhere asks for creel's mail to change transport; it has the orchs use creel as it is. The record's Scope already lists the move under Out. The parent's decision in creel mail #8728 lists what the module holds, and machine mail is not in that list: it is named as a consumer beside the farm, which D2's named channels allow. Moving it here would widen the task's scope.
+- 12-16 18:38 run-start by ly:DOBBY: started the run's first pass
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: released, status draft → none
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: depends_on, recipe none → motif
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: handle F3 → T1, kind note → task, status none → draft
+- 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
+- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
+- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## autonomy-full-module
 
@@ -58,34 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:08 board-write by ly:orch: changed T3 area-trial-sandboxes-round-3: released, status draft → none
 - 12-16 17:58 board-write by ly:orch: created T3 area-trial-sandboxes-round-3 (task)
-
-## farm-own-boundary
-
-- 12-16 19:48 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:48 board-write by ly:orch: changed T1 farm-own-boundary: handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-16 19:47 landing by ly:DOBBY: farm-own-boundary: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-own-boundary shows it
-- 12-16 19:47 board-write by operator: changed S1 farm-own-boundary: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-16 19:47 board-write by operator: changed T1 farm-own-boundary: discussed, record_body_sha256
-- 12-16 19:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 19:37 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-16 19:37 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-16 19:37 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on F23, F24 and F25, the three round 1 findings that returned. Each was right and the round 2 fixer has now answered each in the decision record: D8 parks a revoked port by boot and by the drop-in's revision, D10 and D12 cite their tool facts or state the bound, and D12 keeps an expired offer's key. The four BLOCKING findings are verified closed. The fixes are converging but are new design text no reviewer has read, and round 2 is below the hard cap.
-- 12-16 19:17 settle by ly:orch: resume
-- 12-16 19:17 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-16 19:17 settle by ly:orch: decision add: F15: later root steps on a farm machine, because Installing an OS package needs root, and PATTERN-gate-farm keeps root out of lym's hands on the farm; a farm lacking a package still serves and names it.
-- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 19:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-16 19:16 settle by arbiter: decision add: creel's machine mail stays on its Slack relay in this task (F14), because The board entry asks for the module and for joining a farm peer, and nowhere asks for creel's mail to change transport; it has the orchs use creel as it is. The record's Scope already lists the move under Out. The parent's decision in creel mail #8728 lists what the module holds, and machine mail is not in that list: it is named as a consumer beside the farm, which D2's named channels allow. Moving it here would widen the task's scope.
-- 12-16 18:38 run-start by ly:DOBBY: started the run's first pass
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: released, status draft → none
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: depends_on, recipe none → motif
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: handle F3 → T1, kind note → task, status none → draft
-- 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
-- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
-- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## stall-watch-fixes
 
