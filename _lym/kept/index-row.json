@@ -1,0 +1,16 @@
+{
+  "slug": "ls-remote-hang-holds-refs-lock",
+  "handle": "T16",
+  "title": "Keep the host wait from stalling every run under the remote-refs lock",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f5d0a5bf20c8ddfb2194c90ece93c84f0facd0e7",
+  "landing_time": "2026-12-16T17:51:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
