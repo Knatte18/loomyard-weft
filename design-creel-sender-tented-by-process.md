@@ -1,6 +1,6 @@
 # Judge a creel sender tented by its process, not its hub
 
-`creel-sender-tented-by-process` · Task · bug, creel · running · Drift-Await
+`creel-sender-tented-by-process` · Task · bug, creel · running · Drift-Expect
 
 `senderTented` in `internal/creelengine/tenting.go` judges a strand sender by its hub's tenting switch alone, so every strand of a tenting hub counts as tented, the unconfined orch included. Mail from lyt's orch to a loomyard writer was dropped as sent from a tent while the orch had no seccomp filter and no `LYM_TENTED`. The refusal's way forward asks to relaunch the receiving orch under tenter, which a prime start refuses.
 
