@@ -7842,3 +7842,4 @@
 {"time":"2026-12-16T07:03:29.363603645Z","id":"37adbbdc2715a3b4","machine":"neve","actor":"operator","handle":"T6","slug":"peer-link-core","kind":"board-write","what":"replaced the decision record of T6 peer-link-core","why":""}
 {"time":"2026-12-16T07:06:24.637605716Z","id":"a04833bed2037131","machine":"neve","actor":"ly:orch","slug":"peer-link-core","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-16T07:06:43.561720883Z","id":"05a41e21f256fac4","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-16T07:06:43.719605764Z","id":"06cdd4bc47bee4c0","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 38fe1695689d76ef, 30ff3df1c7171322, e846fc599ef43dec","why":""}
