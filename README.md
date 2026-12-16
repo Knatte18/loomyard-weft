@@ -94,7 +94,7 @@ Owner `neve`
 | T4 | **Make the code rubric hold comments to scribe** | [`code-rubric-comments-scribe`](design-code-rubric-comments-scribe.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>1h | stencil, burler |
 | T5 | **Cut creelcli tests to few broad flows within budget**<br>• Restructure internal/creelcli tests into fewer, broader tests, the tented smoke rigs as one flow on one hub, within the 60 s budget | [`creelcli-tests-broad`](design-creelcli-tests-broad.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | creel |
 | T7 | **PATTERN.md must lie at the anchor, not in the repository root** | [`pattern-at-anchor`](design-pattern-at-anchor.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | webster, burler, loom |
-| T11 | **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light | starting · Worktree-Create | neve |  | 3h<br>3h | config |
+| T11 | **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light | starting · Seed-Child | neve |  | 3h<br>3h | config |
 
 ### Ready (2)
 
