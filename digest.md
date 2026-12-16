@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:58:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:58:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 creel-sender-tented-by-process
+## creel-sender-tented-by-process
 
+- 12-16 13:58 landing by ly:DOBBY: creel-sender-tented-by-process: landed as 102fecdc8030
 - 12-16 13:58 board-write by operator: removed T7 creel-sender-tented-by-process
 - 12-16 13:44 settle by ly:AUTONOMY: batched the held-turn notice #8646 of ly:creel-sender-tented-by-process:darn, because its last question was answered at 2026-12-16T13:43:36Z and it has posted nothing since
 - 12-16 13:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8640 to ly:creel-sender-tented-by-process:darn, because the orch answered the forward of the question
