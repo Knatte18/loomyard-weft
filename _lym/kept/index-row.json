@@ -1,0 +1,16 @@
+{
+  "slug": "stall-watch-holes",
+  "handle": "T10",
+  "title": "Find the stalls the dobby stall watch missed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9637292a37b657c719fbbcb11d23d4c9ec7cb0cf",
+  "landing_time": "2026-12-16T19:22:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
