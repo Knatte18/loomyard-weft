@@ -1,0 +1,17 @@
+{
+  "slug": "peer-ssh-entry-link",
+  "handle": "T8",
+  "title": "Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "9ef51765f0a3c906ac94cc5212356357e050ae11",
+  "landing_time": "2026-12-16T15:42:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
