@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:35:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:35:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## area-trial-lyt-steps-4-7
+## T3 area-trial-lyt-steps-4-7
 
+- 12-16 09:35 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: released
 - 12-16 09:35 run-start by ly:DOBBY: started the run's first pass
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: released, status draft → none
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: profile none → driver, recipe none → darn
