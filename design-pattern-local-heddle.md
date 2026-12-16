@@ -1,6 +1,6 @@
 # PATTERN.local.md rendered by heddle beside PATTERN.md
 
-`pattern-local-heddle` · Task · feature, pattern, heddle · starting · Seed-IDE
+`pattern-local-heddle` · Task · feature, pattern, heddle · starting · Open-IDE
 
 ## Idea
 
