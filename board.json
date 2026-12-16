@@ -515,7 +515,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #476](https://github.com/Knatte18/loomyard/issues/476).\n\n## What was seen\n\nOn a hub whose anchor is a subfolder, `PATTERN.md` and `pattern/` are read from the repository root only.\n\n- `internal/pattern/pattern.go` joins the worktree root with the file name,\n  and its `doc.go` says that `Directive` and `File` take that root, never the anchor path.\n- `internal/patternlint/lint.go`, the plan checks, webster, weaver and the bouncer read the root too.\n\nEverything else lym keeps in a worktree lies at the anchor: `CLAUDE.local.md`, `AGENTS.override.md`, `.claude/`, `.lym` and `_lym`.\n\n## Expected behaviour\n\n- `PATTERN.md` and `pattern/` lie at the anchor, as everything else does, and lym reads them there.\n- A repository that has them in the root keeps working until they are moved: read the anchor first, then the root.\n- lym never creates a file of its own outside the anchor.\n\n## Sweep\n\nThe operator's rule is that everything lym keeps or reads in a worktree lies at the anchor, never in the repository root.\nBeside `PATTERN.md` and `pattern/`, find every other path lym reads or writes at the worktree root instead of the anchor,\nand move it to the anchor the same way: anchor first, the root as a fallback until the repository has moved.\n\n## Workaround\n\nNone: with the file moved to the anchor today, lym acts as if the repository had no PATTERN entries.\n",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-16T14:01:22Z",
       "revised": "2026-12-16T14:02:08Z",
       "released": "2026-12-15T15:35:59Z",
