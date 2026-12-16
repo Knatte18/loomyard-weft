@@ -1,22 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:26:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:26:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## lymnet-module-base
-
-- 12-16 20:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8807 to ly:lymnet-module-base:plan, because the orch answered the forward of the question
-- 12-16 20:26 board-write by operator: replaced the decision record of T11 lymnet-module-base
-- 12-16 20:26 settle by ly:orch: decision add: Shorter PATTERN-test-speed text, because The plan gate puts PATTERN.md 28 bytes past its headroom line; this cut and its pair bring it under.
-- 12-16 20:26 board-write by operator: replaced the decision record of T11 lymnet-module-base
-- 12-16 20:26 settle by ly:orch: decision add: Shorter PATTERN-file-length text, because The plan gate puts PATTERN.md 28 bytes past its headroom line; this cut and its pair bring it under.
-- 12-16 20:26 settle by ly:AUTONOMY: handed question #8807 on to ly:orch, because the answerer escalated: The question asks for a new record entry that replaces the fixed text of PATTERN-file-length and PATTERN-test-speed (or shortens another entry instead). Recording a decision is not an answerer's to do ("Record a decision, or grant what the entry or the record does not state"), and neither the board entry nor the decision record states shorter wording or allows rewording. The record's "## PATTERN changes" section fixes both texts, and it has no Added after Discussion entry about them. This is the hand-on case "a design choice the record leaves open", so the orch decides. For the orch: the plan agent proposes dropping only the opening words, with `lym loom decision add` (no --amends-plan, since the plan is not approved), for both entries with --pattern-action changes: (1) PATTERN-file-length: "Production Go file under `internal/`, `cmd/` or `lymnet/`: at most 1000 lines; a file the ratchet lists may only shrink. (test)" (2) PATTERN-test-speed: "Tests: via `lym gate test` by key; one `tiergate.Require` tier (`lymnet`: its tier check), lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget. (test)" Compared with the record's two lines, these differ only in the opening words and cut 30 bytes, which matches the agent's figures (15592 to 15562, limit 15564; the sizes themselves were not re-measured). The agent's alternative is a changes decision that shortens another entry by at least 28 bytes. The agent says every other blocking plan-gate finding is fixed, and that it will update cards 24 and 25 and the overview once the record carries the decision.
-- 12-16 20:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 20:26 settle by ly:AUTONOMY: started an answerer for question #8807 from ly:lymnet-module-base:plan, because the answerer-start row gives lym the start at the run's level
-- 12-16 19:59 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-full-module
 
+- 12-16 20:26 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted, because Arbiter: round 3 sits at the hard cap with one open BLOCKING finding, F13 (d2-deferred-red-round-goes-to-parent-false). The fixer disputed it with the arbiter template's ordered budget rules, which do hand a deferred, accept-closed round on before the continue rule; the record is right but reads as a claim about RuleBudget. A recorded arbiter decision names the two clarifying edits to D2 and the D2, D3 criterion, so one fixer round closes F13; F14 was verified closed and round 4 re-checks its text.
 - 12-16 20:26 settle by arbiter: decision add: F13: D2's deferred-round clause states the arbiter prompt's order, not RuleBudget, because The round-3 review read RuleBudget alone; the round-3 fixer disputed F13 with the arbiter template's ordered budget rules, and those rules do hand the deferred, accept-closed round on before the continue rule. The record was right but cited RuleBudget next to the claim, inviting the misreading; naming both the rule's source and RuleBudget's own answer settles F13 without changing behaviour.
 - 12-16 20:15 settle by ly:orch: decision add: Operator-only steps at full reach the operator, never only the orch, because Operator, 2026-12-16: at full the operator is not assumed to be present. Case: area-trial-sandboxes-round-3 waited over two hours for two tenter approvals that surfaced only as a chat line to the orch, while the stall watch, piecer and chase each handed it back to the orch. The board note operator-step-wait-unseen holds the case.
 - 12-16 20:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
@@ -39,6 +28,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
 - 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
 - 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
+
+## lymnet-module-base
+
+- 12-16 20:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8807 to ly:lymnet-module-base:plan, because the orch answered the forward of the question
+- 12-16 20:26 board-write by operator: replaced the decision record of T11 lymnet-module-base
+- 12-16 20:26 settle by ly:orch: decision add: Shorter PATTERN-test-speed text, because The plan gate puts PATTERN.md 28 bytes past its headroom line; this cut and its pair bring it under.
+- 12-16 20:26 board-write by operator: replaced the decision record of T11 lymnet-module-base
+- 12-16 20:26 settle by ly:orch: decision add: Shorter PATTERN-file-length text, because The plan gate puts PATTERN.md 28 bytes past its headroom line; this cut and its pair bring it under.
+- 12-16 20:26 settle by ly:AUTONOMY: handed question #8807 on to ly:orch, because the answerer escalated: The question asks for a new record entry that replaces the fixed text of PATTERN-file-length and PATTERN-test-speed (or shortens another entry instead). Recording a decision is not an answerer's to do ("Record a decision, or grant what the entry or the record does not state"), and neither the board entry nor the decision record states shorter wording or allows rewording. The record's "## PATTERN changes" section fixes both texts, and it has no Added after Discussion entry about them. This is the hand-on case "a design choice the record leaves open", so the orch decides. For the orch: the plan agent proposes dropping only the opening words, with `lym loom decision add` (no --amends-plan, since the plan is not approved), for both entries with --pattern-action changes: (1) PATTERN-file-length: "Production Go file under `internal/`, `cmd/` or `lymnet/`: at most 1000 lines; a file the ratchet lists may only shrink. (test)" (2) PATTERN-test-speed: "Tests: via `lym gate test` by key; one `tiergate.Require` tier (`lymnet`: its tier check), lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget. (test)" Compared with the record's two lines, these differ only in the opening words and cut 30 bytes, which matches the agent's figures (15592 to 15562, limit 15564; the sizes themselves were not re-measured). The agent's alternative is a changes decision that shortens another entry by at least 28 bytes. The agent says every other blocking plan-gate finding is fixed, and that it will update cards 24 and 25 and the overview once the record carries the decision.
+- 12-16 20:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-16 20:26 settle by ly:AUTONOMY: started an answerer for question #8807 from ly:lymnet-module-base:plan, because the answerer-start row gives lym the start at the run's level
+- 12-16 19:59 run-start by ly:DOBBY: started the run's first pass
 
 ## entry-type-rule-set
 
