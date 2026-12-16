@@ -1,6 +1,6 @@
 # Cut creelcli tests to few broad flows within budget
 
-`creelcli-tests-broad` · Task · enhancement, creel · halted · Finalize
+`creelcli-tests-broad` · Task · enhancement, creel · landing · Finalize
 
 ## Problem
 
