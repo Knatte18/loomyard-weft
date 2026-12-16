@@ -1,6 +1,6 @@
 # Tear down a halted review's pair once its branch is gone
 
-`review-branch-ow-followup-9b92b1` · Task · enhancement, dobby, fabric · running · Record-Write
+`review-branch-ow-followup-9b92b1` · Task · enhancement, dobby, fabric · running · Drift-Baseline
 
 Depends on: [`account-ledger-lock-order`](design-account-ledger-lock-order.md)
 
