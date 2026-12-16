@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:40:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:41:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomyard-tenter-grants-lyt
@@ -514,6 +514,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 18:41 board-write by operator: changed T11 loomyard-tenter-grants-lyt: depends_on; removed T4 tender-sandbox-hub-reach
 - 12-16 18:38 board-write by operator: changed R2 peer-machines-live-trial: depends_on; changed T1 farm-own-boundary: depends_on; changed T7 peer-watch-relea-followup-e1f1b8: depends_on; removed T10 peer-watch-release-docs; removed T15 format-after-gate-csharp-imports
 - 12-16 18:31 settle by ly:triage: the triage agent settled its line: tasks made: `peer-watch-relea-followup-e1f1b8` (`peer-watch-relea-followup-e1f1b8`); notes skipped: none; notes waiting: `gitshim-faster-commit`, `tenting-shim-only`; notes gone: none, because E2 and E3 carry depends_on, so they stay notes and wait. E5 needs a design Discussion before any code, so it became a draft motif task of its own, with the deploy label added.
 - 12-16 18:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
