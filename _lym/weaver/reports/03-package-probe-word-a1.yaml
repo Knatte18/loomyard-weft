@@ -1,0 +1,26 @@
+status: OK
+head_sha: 9c263e931235da5e3c9426434cce19b0d63c317f
+journal: |
+  Card 3 landed; the card gate passed in tier0, tier1 and the guard tests, before and after the commit.
+  Its cold fixer only reworded comment line breaks.
+  peerengine.SSHCommand builds every ssh login to a peer; gatecli's sshProgram, sshConnectSeconds, sshAliveSeconds and sshAliveCount now alias peerengine's constants.
+  farmSSHCommand (bash) and farmForwardCommand (old echo program, old -R form) are untouched; later cards replace them and may use SSHCommand.
+  entryFailure words a failed login for every command word: exit 255 to sshRefusal, exit 2 (farmUsageExit) as an older installed lym, a `lym farm:` stderr line as is, any other exit as the peer setup script's run.
+  runFarmPair asks only for a chosen peer with no other --ssh; otherwise probeErr is errFarmUnasked.
+  answeringSSH's stand-in answers any command line holding the word `packages` with its answer file, which lists the lacking names.
+reads:
+  - path: internal/gatecli/farmssh.go
+    lines: 50-100
+    holds: "ssh constants, errFarmKeyRefused and sshTarget, where card 3's constants, peerKeyPath and errFarmUnasked live"
+  - path: internal/gatecli/farmssh.go
+    lines: 394-440
+    holds: "sshRefusal and entryFailure"
+  - path: internal/gatecli/farmmachine.go
+    lines: 225-260
+    holds: "probeFarmPackages"
+  - path: internal/gatecli/pair.go
+    lines: 300-340
+    holds: "runFarmPair's probe and the setup line switch"
+  - path: internal/farmserve/entry.go
+    lines: 27-82
+    holds: "RunEntry: the command words and the packages answer, one lacking name per line"

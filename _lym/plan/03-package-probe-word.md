@@ -1,13 +1,13 @@
 # Card 3 — package-probe-word
 
 **Create:**
-- `plan:internal/peerengine#SSHProgram` -> `const SSHProgram = "ssh"`
-- `plan:internal/peerengine#SSHConnectSeconds` -> `const SSHConnectSeconds = 10`
-- `plan:internal/peerengine#Dirs.KeyPath` -> `func (d Dirs) KeyPath(peer string) string`
-- `plan:internal/peerengine#SSHCommand` -> `func SSHCommand(ctx context.Context, keyPath, destination string, options []string, words ...string) *exec.Cmd`
-- `plan:internal/gatecli#peerKeyPath` -> `func peerKeyPath(peer string) (string, error)`
-- `plan:internal/gatecli#entryFailure` -> `func entryFailure(what, destination string, target sshTarget, err error, printed string) error`
-- `plan:internal/gatecli#errFarmUnasked` -> `var errFarmUnasked = errors.New("this machine has no approved peer at that destination, so it holds no key the farm machine takes")`
+- `internal/peerengine#SSHProgram`
+- `internal/peerengine#SSHConnectSeconds`
+- `internal/peerengine#Dirs.KeyPath`
+- `internal/peerengine#SSHCommand`
+- `internal/gatecli#peerKeyPath`
+- `internal/gatecli#entryFailure`
+- `internal/gatecli#errFarmUnasked`
 
 **Edit:**
 - `internal/gatecli#sshProgram`
