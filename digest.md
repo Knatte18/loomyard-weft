@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:03:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:03:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T17 weaver-spent-ladder-stop-reason
+## pattern-at-anchor
 
-- 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
-
-## T7 pattern-at-anchor
-
+- 12-16 14:03 run-start by ly:DOBBY: started the run's first pass
 - 12-16 14:02 board-write by ly:orch: changed T7 pattern-at-anchor: body
 - 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: released
 - 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: released, status draft → none
 - 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: profile none → solid
 - 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: handle E2 → T7, kind note → task, status none → draft
 - 12-16 14:01 intake-import by ly:orch: imported issue #476 as note E2 pattern-at-anchor
+
+## T17 weaver-spent-ladder-stop-reason
+
+- 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
 
 ## creel-sender-tented-by-process
 
