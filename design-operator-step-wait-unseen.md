@@ -2,6 +2,8 @@
 
 `operator-step-wait-unseen` · Task · bug, dobby, orch · draft
 
+Depends on: [`autonomy-full-module`](design-autonomy-full-module.md), [`stall-watch-fixes`](design-stall-watch-fixes.md)
+
 ## Seen
 
 On 2026-12-16, area-trial-sandboxes-round-3 waited over two hours at Darn-Write for two `lym tenter approve` runs only the operator can make.
