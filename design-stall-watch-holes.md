@@ -1,6 +1,6 @@
 # Find the stalls the dobby stall watch missed
 
-`stall-watch-holes` · Task · research, dobby · running · PR-Review
+`stall-watch-holes` · Task · research, dobby · landing · Finalize
 
 ## Seen
 
