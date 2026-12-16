@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 07:28 UTC; every age below is as of then.
+Rendered 2026-12-16 07:34 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,12 +10,11 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 16h<br>16m | creel, orch |
-| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) | darn · light | landing · Finalize | neve | `A [1]` | 17m<br>17m | board |
+| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 16h<br>22m | creel, orch |
 
 ## Layer B (1)
 
@@ -40,3 +39,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Review any remote branch, PR or not, in its own pair and session** | [`review-branch-own-session`](design-review-branch-own-session.md) |  | 14h<br>14h | fabric, reed, shuttle |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) |  | 22m<br>22m | board |

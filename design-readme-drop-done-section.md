@@ -1,6 +1,6 @@
 # Drop the Done section from the rendered board README
 
-`readme-drop-done-section` · Task · enhancement, board · landing · Finalize
+`readme-drop-done-section` · Task · enhancement, board · done
 
 The board README in the Bolt checkout ends each section list with a `Done` table (`doneHeading` in internal/boardengine/render.go).
 The operator finds the done rows hard to tell apart from the open ones, and does not need them:
