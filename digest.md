@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T10:18:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:18:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 account-ledger-lock-order
 
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
 - 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## area-trial-lyt-steps-4-7
