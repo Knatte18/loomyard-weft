@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:53:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:54:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-ow-followup-9b92b1
 
+- 12-16 13:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-16 13:53 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F5: keep the diff's form, as the round-1 ruling did; gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown at the leftover backoff meets the Goal's subject-gone behaviour, leaving no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red gate. The open MEDIUM F1 and LOW F4 are answered by the fix in place: daf70a778 and d8e3b004a delete the halted review's batten run record with its pair (Request.DropRunRecord, set in tearDownLeftover) with tests; 4b7bbb8c6 scopes the pattern's running clause to the settlement read from batten's state.
 - 12-16 13:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
