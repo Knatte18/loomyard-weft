@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:25:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:26:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stall-watch-holes
+
+- 12-16 19:26 landing by ly:DOBBY: stall-watch-holes: landed as 9637292a37b6
+- 12-16 19:08 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:08 board-write by ly:orch: changed T10 stall-watch-holes: released, status draft → none
+- 12-16 19:08 board-write by ly:orch: created T10 stall-watch-holes (task)
 
 ## autonomy-full-module
 
@@ -85,12 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:48 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:48 board-write by ly:orch: changed T4 triage-full-releases: released, status draft → none
 - 12-16 18:48 board-write by ly:orch: created T4 triage-full-releases (task)
-
-## stall-watch-holes
-
-- 12-16 19:08 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:08 board-write by ly:orch: changed T10 stall-watch-holes: released, status draft → none
-- 12-16 19:08 board-write by ly:orch: created T10 stall-watch-holes (task)
 
 ## T8 gitshim-faster-commit
 
