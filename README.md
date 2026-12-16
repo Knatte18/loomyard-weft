@@ -119,7 +119,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **PATTERN.md must lie at the anchor, not in the repository root** | [`pattern-at-anchor`](design-pattern-at-anchor.md) | darn |  |  |  | 0m<br>0m | webster, burler, loom |
+| T7 | `draft` **PATTERN.md must lie at the anchor, not in the repository root** | [`pattern-at-anchor`](design-pattern-at-anchor.md) | darn · solid |  |  |  | 0m<br>0m | webster, burler, loom |
 
 ### Enhancements (1)
 
