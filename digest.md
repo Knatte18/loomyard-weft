@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:46:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:46:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-setup-script-stale-copy
+
+- 12-16 16:46 board-write by ly:orch: removed T4 farm-setup-script-stale-copy
+- 12-16 16:43 board-write by ly:triage: changed T4 farm-setup-script-stale-copy: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 is the only farm note on the triage line, so it becomes its own draft darn task, profile light
+- 12-16 16:43 board-write by ly:orch: created E2 farm-setup-script-stale-copy (note)
 
 ## creelcli-tests-broad
 
@@ -17,11 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released
 - 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released, status draft → none
 - 12-16 13:48 board-write by ly:orch: created T5 creelcli-tests-broad (task)
-
-## T4 farm-setup-script-stale-copy
-
-- 12-16 16:43 board-write by ly:triage: changed T4 farm-setup-script-stale-copy: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 is the only farm note on the triage line, so it becomes its own draft darn task, profile light
-- 12-16 16:43 board-write by ly:orch: created E2 farm-setup-script-stale-copy (note)
 
 ## restart-cut-run-not-resumed
 
