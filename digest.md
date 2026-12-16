@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:31:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:33:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 one-instruction-per-job
+
+- 12-16 20:33 board-write by ly:orch: created T18 one-instruction-per-job (task)
 
 ## held-back-push-during-landing
 
