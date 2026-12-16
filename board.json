@@ -455,12 +455,14 @@
         "tender"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "stall-watch-holes"
+      ],
       "isolated": false,
       "brief": "The push check paused a run, and it stood 66 and 166 minutes with no nudge, chase or notice",
       "body": "## Seen\n\nThe push check paused `autonomy-executors` on 2026-12-06 at 19:13 UTC.\nIts writer stood 66 minutes, worked on under the pause once the operator typed into its pane, and stood 166 minutes more.\nThe watch recorded nothing.\n\n## Cause\n\n`tendercli.PausePair`, which the pre-push check in `internal/loomcli/prepush.go` calls, writes a plain pause with no reason.\nAny pause that covers a run holds every stall and notice of it (`internal/dobbyengine/knockoff.go`, `runnotice.go`),\nwhether someone chose it or lym set it, and nothing speaks of a pause that stands.\nThe run notices also skip a run whose batten status is not running, so its child goes unread.\n\n## Idea\n\n- A pause lym sets itself carries its reason, and is a stall the watch chases when it stands.\n- A hold the orch or the operator chose stays quiet.\n\nReport: `docs/research/stall-watch-holes.md`, cause 2.\n",
       "created": "2026-12-16T19:20:45Z",
-      "revised": "2026-12-16T19:20:45Z",
+      "revised": "2026-12-16T19:20:53Z",
       "filed_by": "stall-watch-holes"
     },
     {
