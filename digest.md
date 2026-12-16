@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:21:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:37:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-own-user-runner
+
+- 12-16 08:37 run-start by ly:DOBBY: started the run's first pass
 
 ## reed-attach-help-boots
 
@@ -503,9 +507,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
 - 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
 - 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
-- 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
 
 ## hub-view-panel-fixes
 
@@ -575,15 +576,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 codex-engine-parity
 
 - 12-15 08:39 board-write by ly:orch: created E1 codex-engine-parity (note); merged R1 codex-web-hook-probe into codex-engine-parity
-
-## card-gate-deleted-package
-
-- 12-15 08:29 landing by ly:DOBBY: card-gate-deleted-package: landed as 3f71fd290a23
-- 12-15 08:29 board-write by operator: removed T2 card-gate-deleted-package
-
-## closed-area
-
-- 12-15 08:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
@@ -664,5 +656,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:10 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; changed T4 raddle-arras-only-when-needed: depends_on; changed T7 board-render-commits-at-write: depends_on; changed T9 hub-view-panel-fixes: depends_on; removed T18 hub-view-board-cost
 - 12-15 08:59 board-write by operator: changed F1 arras-second-pl-cae873-decisions: depends_on; removed T2 arras-second-plan-review-worth
 - 12-15 08:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 08:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
