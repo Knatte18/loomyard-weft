@@ -1,0 +1,379 @@
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index 92bad48c9..7f94e0d58 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -36,7 +36,8 @@
+ // It reports false on Windows.
+ //
+ // PIDNamespace names the namespace the caller's pids count in, so a caller can tell a recorded pid it cannot look up.
+-// It reports false on Windows.
++// PIDInNamespace translates such a pid into the caller's own, for a process in a namespace below the caller's.
++// Both report false on Windows.
+ //
+ // ReadTaskLimit and ReadMemoryLimit return the cgroup v2 limit closest to being reached.
+ // They look over the calling process's cgroup and its ancestors.
+diff --git a/internal/proc/proc_linux.go b/internal/proc/proc_linux.go
+index cca378d96..c2c2a8873 100644
+--- a/internal/proc/proc_linux.go
++++ b/internal/proc/proc_linux.go
+@@ -3,6 +3,7 @@
+ package proc
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"os/exec"
+@@ -67,13 +68,74 @@ func BootID() (string, bool) {
+ const pidNamespacePath = "/proc/self/ns/pid"
+ 
+ // PIDNamespace returns the name of the calling process's PID namespace, in the form `pid:[<inode>]`.
+-// A pid recorded under another name identifies no process to the caller.
++// A pid recorded under another name cannot be looked up as it stands.
+ // It reports false when the link cannot be read.
+ func PIDNamespace() (string, bool) {
+ 	name, err := os.Readlink(pidNamespacePath)
+ 	return name, err == nil
+ }
+ 
++// PIDInNamespace returns the caller's pid for the process that has pid in the PID namespace named namespace.
++// The name has the form `pid:[<inode>]`, so a pid recorded inside a confinement can be looked up from outside it.
++// It reports false when the caller sees no such process:
++// the process is gone, its namespace is not below the caller's, or the caller may not read its namespace link.
++// A process whose namespace link cannot be read is skipped without an error, since other users' links always refuse it.
++// It returns an error when /proc cannot be listed.
++// It also returns one when it finds no match and could not read the status of a process in namespace that is not gone.
++func PIDInNamespace(namespace string, pid int) (int, bool, error) {
++	entries, err := os.ReadDir("/proc")
++	if err != nil {
++		return 0, false, fmt.Errorf("proc: list /proc: %w", err)
++	}
++	var unreadable error
++	for _, entry := range entries {
++		callerPID, err := strconv.Atoi(entry.Name())
++		if err != nil {
++			continue
++		}
++		name, err := os.Readlink("/proc/" + entry.Name() + "/ns/pid")
++		if err != nil || name != namespace {
++			continue
++		}
++		innermost, ok, err := innermostPID(callerPID)
++		if err != nil {
++			unreadable = err
++			continue
++		}
++		if ok && innermost == pid {
++			return callerPID, true, nil
++		}
++	}
++	return 0, false, unreadable
++}
++
++// innermostPID returns the pid that the process identified by pid has in its own PID namespace.
++// It is the last value of the NSpid line of /proc/<pid>/status.
++// It reports false when the process does not exist or its status holds no such line.
++// A status that cannot be read for any other reason is an error.
++func innermostPID(pid int) (int, bool, error) {
++	status, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/status")
++	if errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ESRCH) {
++		return 0, false, nil
++	}
++	if err != nil {
++		return 0, false, fmt.Errorf("proc: read the status of process %d: %w", pid, err)
++	}
++	for line := range strings.Lines(string(status)) {
++		values, isNSpid := strings.CutPrefix(line, "NSpid:")
++		if !isNSpid {
++			continue
++		}
++		pids := strings.Fields(values)
++		if len(pids) == 0 {
++			return 0, false, nil
++		}
++		innermost, err := strconv.Atoi(pids[len(pids)-1])
++		return innermost, err == nil, nil
++	}
++	return 0, false, nil
++}
++
+ // ParentPID returns the parent process id of the process identified by pid, field 4 of /proc/<pid>/stat.
+ // It reports false for a pid of 0 or below, a process that does not exist and a stat that cannot be parsed.
+ func ParentPID(pid int) (int, bool) {
+diff --git a/internal/proc/proc_windows.go b/internal/proc/proc_windows.go
+index ad8158372..a95d031ab 100644
+--- a/internal/proc/proc_windows.go
++++ b/internal/proc/proc_windows.go
+@@ -87,6 +87,11 @@ func PIDNamespace() (string, bool) {
+ 	return "", false
+ }
+ 
++// PIDInNamespace reports false on Windows, which has no PID namespaces.
++func PIDInNamespace(namespace string, pid int) (int, bool, error) {
++	return 0, false, nil
++}
++
+ // ParentPID reports no parent on Windows, where identity is resolved from process ancestry on Linux only.
+ func ParentPID(pid int) (int, bool) {
+ 	return 0, false
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 25f332cbe..eff93b01f 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -495,15 +495,20 @@
+ // A session with no transcript in the resolved directory's project for the pane cwd is refused.
+ // The refusal wraps `shuttleengine.ErrNoTranscript`.
+ // SessionHolder names the live pid holding a session by the same rule.
+-// Bound: both look the pid up in the reader's own PID namespace,
+-// so a live session registered in another namespace can read as held by no process.
++// When an entry's `pidDomain` names another PID namespace, both look for the process with that pid in that namespace.
++// They name it by the reader's own pid for it.
++// A leftover entry of a confined session that ended, and that records a `procStart`, blocks no resume.
++// It matches no process, or one in a later namespace of the same number, whose start time differs from `procStart`.
++// Bound: a reader sees only the processes of its own PID namespace and those below it.
++// From inside a confinement, a live session registered elsewhere so reads as held by no process.
+ //
+ // The session prober (SessionProber) reads process liveness from the registries of every known config directory.
+ // It treats the registries as one set.
+ // A session is alive when an entry names it and the live pid's start time equals `procStart`.
+ // It is dead only for an entry whose pid is gone and no registry or entry is unreadable;
+ // every other case, including a session Claude Code exited normally, reads unproven.
+-// An entry whose `pidDomain` names another PID namespace proves neither, since its pid means nothing to the reader.
++// An entry whose `pidDomain` names another PID namespace proves neither.
++// The prober does not look for its process in that namespace.
+ // A confined session read from outside its confinement so keeps the state its turns give.
+ // The prober also reads the interrupt marker, the user's `[Request interrupted by user` entry.
+ // The marker is read from the transcript a turn start's `transcript_path` names.
+diff --git a/internal/shuttleengine/claudeengine/resume.go b/internal/shuttleengine/claudeengine/resume.go
+index aae315137..57932280c 100644
+--- a/internal/shuttleengine/claudeengine/resume.go
++++ b/internal/shuttleengine/claudeengine/resume.go
+@@ -15,6 +15,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+@@ -211,7 +212,7 @@ func (c *Claude) registryDirs() []string {
+ }
+ 
+ // registryHoldsLiveEntry reports whether the registry in registryDir holds an entry for sessionID whose process is alive.
+-// An unreadable registry or entry holds none.
++// An unreadable registry or entry holds none, nor does an entry whose process could not be looked up.
+ func registryHoldsLiveEntry(registryDir, sessionID string) bool {
+ 	records, err := readRegistry(registryDir)
+ 	if err != nil {
+@@ -221,7 +222,7 @@ func registryHoldsLiveEntry(registryDir, sessionID string) bool {
+ 		if record.ReadErr != nil || record.DecodeErr != nil || record.Entry.SessionID != sessionID {
+ 			continue
+ 		}
+-		if held, _ := liveHolder(record.Entry, proc.IsAlive, proc.StartTime); held {
++		if _, held, _, _ := liveHolder(record.Entry, proc.IsAlive, proc.StartTime); held {
+ 			return true
+ 		}
+ 	}
+@@ -233,7 +234,7 @@ func registryHoldsLiveEntry(registryDir, sessionID string) bool {
+ // It also refuses while a live process in any of registryDirs holds the session, with a *shuttleengine.SessionHeldError.
+ // A live pid refuses unless its start time differs from the entry's procStart, which proves the pid was reused.
+ // When either start time cannot be read, the pid still refuses, so two processes never drive one session.
+-// An unreadable registry returns a warning and the check proceeds.
++// An unreadable registry or entry, or a process that could not be looked up, returns a warning and the check proceeds.
+ // It kills, signals and edits nothing.
+ func checkResumable(sessionID, projectDir string, registryDirs []string, alive func(pid int) bool, startTime func(pid int) (string, bool)) (warning string, err error) {
+ 	if err := validateSessionID(sessionID); err != nil {
+@@ -267,7 +268,11 @@ func checkResumable(sessionID, projectDir string, registryDirs []string, alive f
+ 			if entry.SessionID != sessionID {
+ 				continue
+ 			}
+-			held, proven := liveHolder(entry, alive, startTime)
++			pid, held, proven, err := liveHolder(entry, alive, startTime)
++			if err != nil {
++				warning = fmt.Sprintf("claudeengine: could not look up the process of session registry entry %s (%v); a live holder of session %s could not be ruled out", record.Path, err, sessionID)
++				continue
++			}
+ 			if !held {
+ 				continue
+ 			}
+@@ -277,8 +282,8 @@ func checkResumable(sessionID, projectDir string, registryDirs []string, alive f
+ 			}
+ 			return "", &shuttleengine.SessionHeldError{
+ 				SessionID: sessionID,
+-				PID:       entry.PID,
+-				Err:       fmt.Errorf("claudeengine: session %s is held by live process %d (%s)%s; exit that session first, then resume", sessionID, entry.PID, record.Path, unproven),
++				PID:       pid,
++				Err:       fmt.Errorf("claudeengine: session %s is held by live process %d (%s)%s; exit that session first, then resume", sessionID, pid, record.Path, unproven),
+ 			}
+ 		}
+ 	}
+@@ -289,8 +294,8 @@ func checkResumable(sessionID, projectDir string, registryDirs []string, alive f
+ // It reads every registry as one set and applies the resume check's rule,
+ // so a pid whose start time differs from the entry's procStart holds nothing.
+ // An unreadable registry is an error.
+-// So is an unreadable or undecodable entry when no live holder is found.
+-// A holder behind such a registry or entry cannot be ruled out.
++// So is an unreadable or undecodable entry, or a process that could not be looked up, when no live holder is found.
++// A holder behind such a registry, entry or process cannot be ruled out.
+ // A live holder found in another entry or registry is still returned.
+ func sessionHolder(sessionID string, registryDirs []string, alive func(pid int) bool, startTime func(pid int) (string, bool)) (int, bool, error) {
+ 	var unreadable error
+@@ -312,8 +317,13 @@ func sessionHolder(sessionID string, registryDirs []string, alive func(pid int)
+ 			if record.Entry.SessionID != sessionID {
+ 				continue
+ 			}
+-			if held, _ := liveHolder(record.Entry, alive, startTime); held {
+-				return record.Entry.PID, true, nil
++			pid, held, _, err := liveHolder(record.Entry, alive, startTime)
++			if err != nil {
++				unreadable = fmt.Errorf("claudeengine: look up the process of session registry entry %s: %w", record.Path, err)
++				continue
++			}
++			if held {
++				return pid, true, nil
+ 			}
+ 		}
+ 	}
+@@ -322,17 +332,30 @@ func sessionHolder(sessionID string, registryDirs []string, alive func(pid int)
+ 
+ // liveHolder reports whether entry's process is alive and may still be the one that registered.
+ // It also reports whether the start time proved it.
++// pid is that process's pid in the caller's PID namespace, which differs from the entry's for a confined session.
++// An entry of another PID namespace whose process the caller does not find there holds nothing.
+ // A start time that differs from the entry's procStart proves the pid reused, which holds nothing.
+ // An unreadable start time, or an entry with no procStart, holds unproven, so two processes never drive one session.
+-func liveHolder(entry registryEntry, alive func(pid int) bool, startTime func(pid int) (string, bool)) (held, proven bool) {
+-	if !alive(entry.PID) {
+-		return false, false
++// It returns an error, and no holder, when the lookup in the other namespace fails.
++func liveHolder(entry registryEntry, alive func(pid int) bool, startTime func(pid int) (string, bool)) (pid int, held, proven bool, err error) {
++	pid = entry.PID
++	ownNamespace, _ := proc.PIDNamespace()
++	namespaceStart := strings.Index(entry.PIDDomain, ":pid:[") + 1
++	if namespaceStart > 0 && writtenInOtherPIDNamespace(entry, ownNamespace) {
++		var found bool
++		pid, found, err = proc.PIDInNamespace(entry.PIDDomain[namespaceStart:], entry.PID)
++		if err != nil || !found {
++			return 0, false, false, err
++		}
++	}
++	if !alive(pid) {
++		return 0, false, false, nil
+ 	}
+-	live, readable := startTime(entry.PID)
++	live, readable := startTime(pid)
+ 	if readable && entry.ProcStart != "" {
+-		return live == entry.ProcStart, true
++		return pid, live == entry.ProcStart, true, nil
+ 	}
+-	return true, false
++	return pid, true, false, nil
+ }
+ 
+ // registryRecord is one session-registry file as read.
+diff --git a/internal/shuttleengine/claudeengine/resume_linux_test.go b/internal/shuttleengine/claudeengine/resume_linux_test.go
+new file mode 100644
+index 000000000..16dcb065c
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/resume_linux_test.go
+@@ -0,0 +1,100 @@
++// resume_linux_test.go pins the resume check and the holder lookup against a process in a real PID namespace.
++// The process is started in a namespace of its own, as a confined session is, and registers the pid it has there.
++
++package claudeengine
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"syscall"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestClaude_HolderInAnotherPIDNamespace(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	confined := exec.Command("sleep", "60")
++	confined.SysProcAttr = &syscall.SysProcAttr{
++		Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWPID,
++		UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
++		GidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getgid(), Size: 1}},
++	}
++	if err := confined.Start(); err != nil {
++		if errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
++			t.Skipf("this host refuses an unprivileged PID namespace, which a confined session needs: %v", err)
++		}
++		t.Fatalf("start a process in a PID namespace of its own: %v", err)
++	}
++	t.Cleanup(func() {
++		_ = confined.Process.Kill()
++		_ = confined.Wait()
++	})
++	hostPID := confined.Process.Pid
++	namespace, err := os.Readlink(fmt.Sprintf("/proc/%d/ns/pid", hostPID))
++	if err != nil {
++		t.Fatal(err)
++	}
++	procStart, ok := proc.StartTime(hostPID)
++	if !ok {
++		t.Fatalf("StartTime(%d) unreadable", hostPID)
++	}
++
++	// The first process of a PID namespace has pid 1 there.
++	const confinedPID = 1
++	tests := []struct {
++		name      string
++		pid       int
++		namespace string
++		procStart string
++		// wantPID is the holder's pid in the test's own namespace, zero for no holder.
++		wantPID int
++	}{
++		{"ALiveSessionIsHeldByItsPIDOutsideTheNamespace", confinedPID, namespace, procStart, hostPID},
++		{"APIDTheNamespaceDoesNotHoldHoldsNothing", confinedPID + 1, namespace, procStart, 0},
++		// The kernel numbers namespaces far above 1, so no process runs in this one.
++		{"ALeftoverEntryOfAGoneNamespaceHoldsNothing", confinedPID, "pid:[1]", procStart, 0},
++		{"AnEntryOfAnEarlierProcessHoldsNothing", confinedPID, namespace, "1", 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			worktree := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask, AccountDir: t.TempDir()}
++			engine, _ := engineWithAccounts(t, "", worktree, registeredOneTwo...)
++			loginAccounts(t, engine.home, 1, 2)
++			if err := engine.SetAccount("B"); err != nil {
++				t.Fatalf("SetAccount(B) error: %v", err)
++			}
++			configDir := numberedConfigDir(engine.home, 2)
++			workdir := filepath.Join(t.TempDir(), "work")
++			writeClaudeLayer(t, filepath.Join(projectDirUnder(filepath.Join(configDir, projectsDirName), workdir), resumeTestID+".jsonl"), "{}\n")
++			writeClaudeLayer(t, filepath.Join(configDir, sessionsDirName, "1.json"), fmt.Sprintf(
++				`{"pid":%d,"sessionId":%q,"procStart":%q,"pidDomain":"linux:0123456789abcdef0123456789abcdef:%s"}`,
++				tt.pid, resumeTestID, tt.procStart, tt.namespace))
++
++			pid, found, err := engine.SessionHolder(resumeTestID)
++			if err != nil || pid != tt.wantPID || found != (tt.wantPID != 0) {
++				t.Errorf("SessionHolder() = %d, %v, %v; want %d, %v, no error", pid, found, err, tt.wantPID, tt.wantPID != 0)
++			}
++
++			_, err = engine.CheckResume(resumeTestID, workdir, "", false)
++			if tt.wantPID == 0 {
++				if err != nil {
++					t.Errorf("CheckResume() error = %v; want the resume let through", err)
++				}
++				return
++			}
++			var held *shuttleengine.SessionHeldError
++			if !errors.As(err, &held) || held.PID != tt.wantPID {
++				t.Errorf("CheckResume() error = %v; want a SessionHeldError naming pid %d", err, tt.wantPID)
++			}
++		})
++	}
++}
