@@ -22,3 +22,13 @@ Idea:
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7a2edc -->
+- Ruled by arbiter on 2026-12-16, on finding F1, at round 1 at Code-Bouncer of run ls-remote-hang-holds-refs-lock: Accept the gap (option a). HoldRemoteRefs keeps its unbounded lock.AcquireWriteLock wait. Because no holder sleeps a host wait under the lock, each holder's time is bounded by remoteDeadline, the stall bound, the one-probe refusal and the reconcile's RetryBound. The change description's design decision stands, and the fixer changes no code for F1.
+<!-- /lym:ruling arbiter-r1-7a2edc -->
+
+<!-- lym:ruling arbiter-r1-45fa13 -->
+- Ruled by arbiter on 2026-12-16, on finding F2, at round 1 at Code-Bouncer of run ls-remote-hang-holds-refs-lock: In scope (option b). Add a tier-1 assertion or row to an existing HoldRemoteRefs test in internal/gitrepo/remoterefslock_integration_test.go. Give origin a network URL with a standing host wait, and use a fake gate whose Sleep records whether the remote-refs lock is free and a fake probe that returns false. Assert that the wait is slept before the lock is taken, with the lock free during the fake Sleep, and that a remote call made under the held lock returns the host-wait *GitError without sleeping. To reach the host-gate and probe setters from internal/gitrepo tests: they set gitexec's own unexported state, so no kit under internal/testkit can hold them. Under PATTERN-test-only-code they become exported test seams in a gitexec production file, like gitrepo's SetRemoteRefsWaitHook, and each takes an allowlist entry in the test-only-code guard that names the tests using it. export_test.go may keep thin wrappers that call them.
+<!-- /lym:ruling arbiter-r1-45fa13 -->
