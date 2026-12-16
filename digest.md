@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:31:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:31:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 peer-watch-relea-followup-e1f1b8
+
+- 12-16 18:31 board-write by ly:triage: changed T7 peer-watch-relea-followup-e1f1b8: handle E5 → T7, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage agent: note E5 alone becomes a motif task, since it needs a design Discussion (a verified-release directory and how the farm server follows it under PATTERN-lym-release) before any code
+- 12-16 18:31 board-write by operator: created E5 peer-watch-relea-followup-e1f1b8 (note)
 
 ## peer-watch-release-docs
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T6 step-loops-sigterm-unrecorded
 
 - 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
-
-## E5 peer-watch-relea-followup-e1f1b8
-
-- 12-16 18:31 board-write by operator: created E5 peer-watch-relea-followup-e1f1b8 (note)
 
 ## T5 step-loop-idle-stalled-unbounded
 
