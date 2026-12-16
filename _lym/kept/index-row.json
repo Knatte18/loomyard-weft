@@ -1,0 +1,16 @@
+{
+  "slug": "restart-cut-run-not-resumed",
+  "handle": "T3",
+  "title": "Take up a run the hub restart cut",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b5e54b505bd2609e17446d6327b3b637c9405361",
+  "landing_time": "2026-12-16T16:54:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
