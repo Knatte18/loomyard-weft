@@ -1,6 +1,6 @@
 # Let a tented agent drive its sandbox hubs through lym verbs
 
-`loomyard-tenter-grants-lyt` · Task · enhancement, shuttle
+`loomyard-tenter-grants-lyt` · Task · enhancement, shuttle · starting · Worktree-Create
 
 Depends on: [`tender-sandbox-hub-reach`](design-tender-sandbox-hub-reach.md)
 
