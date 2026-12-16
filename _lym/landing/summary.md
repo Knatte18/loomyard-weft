@@ -1,50 +1,65 @@
-# Let a piecer pause, hold, resume and revive the run it was started for
+# Let a piecer pause, hold, resume and revive the run it started for
 
-A piecer's prompt names `tender pause <run> --hold` for its `hold` verb and `tender revive <run>` for its `respawn` verb,
-but the tender caller check refused both every time.
-`refuseOutsideOwnReach` in `internal/tendercli/cli.go` read a piecer as an agent of its dobby's worktree and gave it an agent's reach, its own pair,
-and a piecer has no pair of its own.
-Each refused piecer then handed its stop on to the orch.
-This is cause 5 of `docs/research/stall-watch-holes.md`.
+A piecer could not hold a stalled run.
+`refuseOutsideOwnReach` in `internal/tendercli/cli.go` let an agent pause only its own pair, and a piecer has none.
+The settlement table's `piecer-hold` row gives the piecer `lym tender pause <run> --hold`, and its `respawn` verb names `lym tender revive`.
+Both were refused, and the piecers handed their stops to the orch instead.
+Three piecers hit this: two on `heddle-shared-operator-layer` and one on `area-trial-lyt`.
+The cause is cause 5 of `docs/research/stall-watch-holes.md`.
 
 ## What changes
 
-- **The dobby records each piecer's strand name.**
-  It now starts a piecer through `StartNamed`, as it already did for the triage agent,
-  and keeps the strand's full agent name in the piecer's `PiecerState` entry of its state record, under the new `strand` key.
-  The shared shuttle interface that names its strand is now `NamedAgentShuttle` in `internal/dobbyengine/tidy.go`, used by the triage agent and the piecer.
-- **`dobbyengine.PiecerRun` reads a piecer's run from that record.**
-  It returns the run of the one piecer at work whose strand carries the given name.
-  A piecer that has handed its stop on to the orch is no longer at work, and a name that no entry or more than one entry carries finds nothing.
-- **The tender check gives a piecer the reach of that one run.**
-  `callerOf` reads a name of the piecer role, numbered forms included, as a piecer of the dobby whose worktree its slug names.
-  `refuseOutsideOwnReach` lets it pause, hold, resume and revive the run `PiecerRun` finds for its strand name,
-  read from that dobby's state record through the new `hubgeom.DobbyStatePath`; the slug the call names never decides it.
-  Any other slug, a hub-wide call, and a call by a piecer the record does not name are refused,
-  with the way forward of writing an escalate verdict, which hands the stop on to the orch.
-  A failed read of the record refuses the call naming the failure, as a failed beam-chain read does.
-- **Every other caller keeps its reach.**
-  The orch, a beam's orch, an external caller, any other agent and a sandbox-owning run are judged as before.
-
-`hubgeom.TriageRecordPath` and `DobbyStatePath` share one helper for the `.lym/beam/` directory of a named worktree.
-The study's preamble and its index entry now record cause 5 as fixed and causes 1 to 4 as still open.
+- A piecer may `pause` (with or without `--hold`), `resume` and `revive` the one run it was started for, and no other.
+  A call that names another run, or the whole hub, is refused.
+  The refusal says to write an escalate verdict, which hands the stop on to the orch.
+- Every other caller keeps the reach it has today.
+- The piecer's run is read from the state record of the dobby that started it, never from the slug the call names.
+  `callerOf` marks a strand of the piecer role as a piecer, and the slug in its name locates the dobby's worktree.
+  `dobbyengine.PiecerRun(path, strand)` then finds the run recorded for that strand name.
+- A piecer the record does not name reaches no run.
+  The same holds for a piecer whose entry carries an owed hand-on line, which means it has handed its stop to the orch.
+- A run session of another hub that lists this hub in `creel.sandbox_hubs` can pause, resume and revive any pair.
+  That permit never applies to a piecer, so a piecer's refusal is final.
 
 ## Design decisions
 
-- The run comes from the dobby's own record, keyed by the strand name reed injects, never from the call's argument,
-  so a piecer cannot widen its reach by naming another run.
-- A piecer keeps no reach over its dobby's worktree as a pair: its reach is the run it was started for, and no other.
-- An entry with an owed line is skipped, since its strand was stopped and reed may hand its name to a later piecer.
+- `PiecerState` gains a `strand` field (`json:"strand,omitempty"`), the piecer's full agent name.
+  The piecer's strand GUID cannot be compared with the name a session acts under, so the name has to be recorded.
+- `PiecerRun` takes the latest entry carrying the name, since an ended piecer's unsettled entry can outlive its strand.
+- Starting a piecer now goes through `StartNamed`, which returns the strand's full agent name beside its GUID.
+  `PiecerDeps.Shuttle` is a new `NamedAgentShuttle`, the interface the triage agent already used under the name `TriageAgentShuttle`.
+  The interface moved to `internal/dobbyengine/tidy.go` and `TriageAgentDeps.Shuttle` uses it too.
+- `hubgeom.DobbyStatePath` returns the path of a worktree's dobby state record.
+  It shares `namedDobbyBeamDir` with `TriageRecordPath`.
+- A failed read of the record refuses the call with a re-run hint.
+  It never falls back to the slug the caller names.
+- Docs: `docs/overview.md` and the `tendercli`, `dobbyengine` and `sandboxhub` package docs state the piecer's reach.
+  `docs/research/stall-watch-holes.md` is marked `acted-on` for cause 5 and the other four causes stay open.
 
 ## Tests
 
-- `TestPauseAndResume_ApplyTheCallerRules` gains a piecer section over a prime dobby's state record:
-  the recorded piecer holds, revives and resumes its run,
-  and is refused for another pair, a hub-wide pause and the run's parent beam;
-  a piecer that handed its stop on and one no record names are refused for the run.
-- `TestPiecer_RunNotice` checks that a started piecer's record answers `PiecerRun` with its run.
+`TestPauseAndResume_ApplyTheCallerRules` runs a piecer through the real cobra commands over a recorded state.
+The piecer holds, revives and resumes its own run.
+It is refused on another pair, on a hub-wide pause, and on a revive of its run's parent beam.
+It is also refused when its entry has handed its stop on, and when no entry names it.
+`TestPiecer_RunNotice` checks that a started piecer is found by `PiecerRun`.
+
+I ran none of these tests.
+
+## To check by hand
+
+- `docs/overview.md`: its tender caller rules gained one sentence for the piecer's reach and one exception to the sandbox-hub permit.
+  Read that passage again for any other place that lists who may pause, resume or revive.
+- `PiecerRun` in `internal/dobbyengine/piecer.go` decides by strand name alone and takes the latest entry carrying it.
+  A strand name that a later piecer reuses, while an older unsettled entry for the same name remains, resolves to the later run.
+  The test covers one such pair of entries.
+  Check that a reused strand name cannot reach an earlier run.
+- Run a piecer on a stalled run against a live dobby, to see `lym tender pause <run> --hold` and `lym tender revive <run>` succeed end to end.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tender
+**Blast radius:** dobby
+
+A fault in the new start path or the `strand` field would stop piecers from starting or from being recorded.
+A fault in the tender check would wrongly refuse or permit a piecer's pause, resume and revive.
