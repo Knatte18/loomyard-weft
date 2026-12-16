@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:56:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:57:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-placement-keep-off
+
+- 12-16 17:57 landing by ly:DOBBY: peer-placement-keep-off: landed as f1b57e31a04a
+- 12-16 16:46 settle by piecer: the piecer settled the run-notice quiet|running|1797435901000000000 with none, because The dobby notice (no agent activity readable for 1h0m58s since 2026-12-16T15:44:47Z at Darn-Write) no longer holds. At 16:46Z the run is still at Darn-Write (step 6 of 12) but its gate attempt 3 (lym gate test --wait --gate darn-write --stop-on-fail) is live, running 6s then 9s on two checks, so activity is readable again; the run has moved on, so no verb was needed.
+- 12-16 16:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 15:42 run-start by ly:DOBBY: started the run's first pass
 
 ## format-after-gate-csharp-imports
 
@@ -128,12 +135,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
 - 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
 - 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
-
-## peer-placement-keep-off
-
-- 12-16 16:46 settle by piecer: the piecer settled the run-notice quiet|running|1797435901000000000 with none, because The dobby notice (no agent activity readable for 1h0m58s since 2026-12-16T15:44:47Z at Darn-Write) no longer holds. At 16:46Z the run is still at Darn-Write (step 6 of 12) but its gate attempt 3 (lym gate test --wait --gate darn-write --stop-on-fail) is live, running 6s then 9s on two checks, so activity is readable again; the run has moved on, so no verb was needed.
-- 12-16 16:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 15:42 run-start by ly:DOBBY: started the run's first pass
 
 ## T4 farm-setup-script-stale-copy
 
