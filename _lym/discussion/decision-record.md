@@ -46,6 +46,12 @@ Decision: The sampler review task replaces today's review pair: internal/prrevie
 
 Rationale: Operator, 2026-12-16: the new task is general enough to replace lym pr review.
 
+### Added after Discussion (operator, 2026-12-16): The verb is lym review, and lym pr goes
+
+Decision: The verb that files and starts a review task is lym review <branch|pull request number>, since a review needs no pull request. lym pr and its subcommands go. The review task starts at once, ahead of the queue.
+
+Rationale: Operator, 2026-12-16: a verb named pr misnames a review of a branch with no pull request.
+
 ## Constraints
 
 ## Auto-mode assumptions
