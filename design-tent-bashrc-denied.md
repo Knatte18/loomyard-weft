@@ -1,6 +1,6 @@
 # Stop the bashrc warning in a tent
 
-`tent-bashrc-denied` · Task · bug, shuttle · running · Code-Burler-Fix
+`tent-bashrc-denied` · Task · bug, shuttle · running · Code-Bouncer
 
 Every shell command of a tented session prints `/home/knatte/.bashrc: Permission denied`.
 
