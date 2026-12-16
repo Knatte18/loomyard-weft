@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:03:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:06:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 peer-link-core
+## peer-link-core
 
+- 12-16 07:06 settle by ly:orch: resume
 - 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
 - 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
 - 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
@@ -608,7 +609,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:17 landing by ly:DOBBY: dev-lym-static-farm: landed as e17e613783ee
 - 12-15 07:07 settle by ly:AUTONOMY: relayed the answerer's answer to question #8225 to ly:dev-lym-static-farm:darn, because the answerer answered within the run's records
 - 12-15 07:06 settle by ly:AUTONOMY: started an answerer for question #8225 from ly:dev-lym-static-farm:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 07:04 run-start by ly:DOBBY: started the run's first pass
 
 ## tenting-na-without-landlock
 
@@ -630,10 +630,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 hub-view-gate-list-too-long
 
 - 12-15 07:09 board-write by ly:orch: created B1 hub-view-gate-list-too-long (note)
-
-## farm-release-swap
-
-- 12-15 07:05 landing by ly:DOBBY: farm-release-swap: landed as 13b212e4515e
 
 ## Events with no entry
 
@@ -719,5 +715,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`; notes gone: none, because Every listed note carries `depends_on` naming `hub-view-board-cost`, so each is left out of every group and reported `waits`; no write was made.
 - 12-15 07:10 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`; notes gone: none, because B1 carries depends_on (hub-view-board-cost), so it joins no group; reported waits and wrote nothing to the board.
 - 12-15 07:06 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 07:05 board-write by operator: changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T10 farm-release-swap
 
