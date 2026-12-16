@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:47:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:47:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 code-rubric-comments-scribe
 
+- 12-16 13:47 board-write by ly:orch: changed T4 code-rubric-comments-scribe: released, status draft → none
 - 12-16 13:47 board-write by ly:triage: changed T4 code-rubric-comments-scribe: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 code-rubric-comments-scribe: a group of one note becomes a draft darn task with profile light
 - 12-16 12:47 board-write by ly:orch: created B1 code-rubric-comments-scribe (note)
 
