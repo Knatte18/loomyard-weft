@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 19:25 UTC; every age below is as of then.
+Rendered 2026-12-16 19:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -37,13 +37,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 54m<br>53m | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 55m<br>54m | farm, deploy |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 11h<br>56m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 11h<br>57m | farm, gate |
 
 ### Enhancements (1)
 
@@ -62,7 +62,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle |
-| T11 | **Let a tented agent drive its sandbox hubs through lym verbs**<br>• A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md)<br>[Sketch](decision-loomyard-tenter-grants-lyt.md) | raddle | Raddle-Write | neve | `B [2]` | 3d<br>4m | shuttle |
+| T11 | **Let a tented agent drive its sandbox hubs through lym verbs**<br>• A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md)<br>[Sketch](decision-loomyard-tenter-grants-lyt.md) | raddle | Raddle-Write | neve | `B [2]` | 3d<br>5m | shuttle |
 
 ### Layer A (1)
 
@@ -74,7 +74,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Run agents on the git shim without the rest of tenting**<br>• A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement | [`tenting-shim-only`](design-tenting-shim-only.md) | darn · solid | T3<br>T8 |  |  | 1h<br>52m | shuttle, git |
+| T9 | **Run agents on the git shim without the rest of tenting**<br>• A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement | [`tenting-shim-only`](design-tenting-shim-only.md) | darn · solid | T3<br>T8 |  |  | 1h<br>53m | shuttle, git |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
@@ -108,10 +108,10 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **The chase of a halted batten run names no batten verb**<br>• The orch resumed the child, read the chase as settled, and the batten stop stood 808 minutes | [`batten-halt-chase-wrong-verb`](design-batten-halt-chase-wrong-verb.md) |  | 5m<br>4m | dobby, batten |
-| B2 |  | **A pause lym sets itself holds the stall watch off without end**<br>• The push check paused a run, and it stood 66 and 166 minutes with no nudge, chase or notice | [`lym-pause-holds-stall-watch`](design-lym-pause-holds-stall-watch.md) |  | 5m<br>4m | dobby, tender |
-| B3 |  | **A standing stall is told once and then never again**<br>• After one chase and at most one post the dobby is silent however long the run stands | [`stall-told-once-then-silent`](design-stall-told-once-then-silent.md) |  | 5m<br>4m | dobby |
-| B4 |  | **The hold a piecer is given is always refused**<br>• lym tender pause and revive let an agent act only on its own pair, and a piecer has none | [`piecer-hold-always-refused`](design-piecer-hold-always-refused.md) |  | 5m<br>4m | dobby, tender |
+| B1 |  | **The chase of a halted batten run names no batten verb**<br>• The orch resumed the child, read the chase as settled, and the batten stop stood 808 minutes | [`batten-halt-chase-wrong-verb`](design-batten-halt-chase-wrong-verb.md) |  | 5m<br>5m | dobby, batten |
+| B2 |  | **A pause lym sets itself holds the stall watch off without end**<br>• The push check paused a run, and it stood 66 and 166 minutes with no nudge, chase or notice | [`lym-pause-holds-stall-watch`](design-lym-pause-holds-stall-watch.md) |  | 5m<br>5m | dobby, tender |
+| B3 |  | **A standing stall is told once and then never again**<br>• After one chase and at most one post the dobby is silent however long the run stands | [`stall-told-once-then-silent`](design-stall-told-once-then-silent.md) |  | 5m<br>5m | dobby |
+| B4 |  | **The hold a piecer is given is always refused**<br>• lym tender pause and revive let an agent act only on its own pair, and a piecer has none | [`piecer-hold-always-refused`](design-piecer-hold-always-refused.md) |  | 5m<br>5m | dobby, tender |
 
 ### Enhancements (1)
 
@@ -123,4 +123,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide what follows from the stall watch study**<br>• Four findings of the stall watch report ask for a decision | [`stall-watch-holes-decisions`](design-stall-watch-holes-decisions.md) |  | 4m<br>4m | dobby |
+| F1 |  | **Decide what follows from the stall watch study**<br>• Four findings of the stall watch report ask for a decision | [`stall-watch-holes-decisions`](design-stall-watch-holes-decisions.md) |  | 5m<br>5m | dobby |
