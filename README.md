@@ -76,7 +76,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | B2 |  | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) |  | 1m<br>1m | dobby, batten |
 | B3 |  | **Judge a creel sender tented by its process, not its hub** | [`creel-sender-tented-by-process`](design-creel-sender-tented-by-process.md) |  | 1m<br>1m | creel |
 | B5 |  | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) |  | 1m<br>1m | gate |
-| B6 |  | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) |  | 0m<br>0m | shuttle |
+| B6 |  | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) |  | 1m<br>1m | shuttle |
 
 ### Enhancements (1)
 
@@ -98,7 +98,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Account ledger and hub account locks deadlock across processes**<br>• A loom step and a dobby take the ledger and accounts locks in opposite order | [`account-ledger-lock-order`](design-account-ledger-lock-order.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | claude, dobby |
+| T5 | **Account ledger and hub account locks deadlock across processes**<br>• A loom step and a dobby take the ledger and accounts locks in opposite order | [`account-ledger-lock-order`](design-account-ledger-lock-order.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | claude, dobby |
 
 ### Layer A (2)
 
