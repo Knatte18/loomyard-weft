@@ -7,7 +7,7 @@ Depends on: [`peer-watch-release-docs`](design-peer-watch-release-docs.md)
 A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.
 The fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:
 subordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,
-the sshd drop-in with forced commands and `permitlisten`, and one machine's gate tier run served by the other.
+the sshd drop-in, the forced commands and `permitlisten` lines in `authorized_keys`, and one machine's gate tier run served by the other.
 
 The operator runs it from home, where every machine is on one LAN.
 
