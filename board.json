@@ -615,6 +615,30 @@
       "revised": "2026-12-16T20:31:04Z",
       "released": "2026-12-16T20:31:08Z",
       "profile": "light"
+    },
+    {
+      "id": 2945,
+      "handle": "T18",
+      "slug": "one-instruction-per-job",
+      "title": "Find every instruction lym states more than once, and plan one shared text for each",
+      "kind": "task",
+      "labels": [
+        "research",
+        "stencil",
+        "orch",
+        "heddle",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Operator decision (2026-12-16)\n\nEvery instruction for one job exists once in lym, as one text shared by every agent and session that needs it.\nToday the same job is often written in several stencils, orch role files, heddle files and skills, each in its own words, so readers drift apart. Triage was one case: the triage agent prompt, the autonomy module triage text and the orch triage role.\n\n## Work\n\n- Survey `contracts/stencils/`, `contracts/orchrole/`, `internal/heddleengine/` and the shipped skills for instructions that cover the same job in more than one place.\n- For each, list the copies, where they differ, and who reads each.\n- Propose for each one shared text, where it lives (a shipped file, never a skill body), and how each reader loads or renders it.\n- Propose a PATTERN entry and a scan that keeps a job from being written twice again.\n- Commit the report under `docs/research/`; the fixes are filed as tasks from it.\n\n## Bounds\n\nRead only; no code change and no gate or trial run beyond what its own recipe rows run.\nLeave out the triage and entry-type texts that `entry-type-rule-set` merges, and the autonomy texts that `autonomy-full-module` redesigns, beyond noting them.",
+      "status": "draft",
+      "created": "2026-12-16T20:33:15Z",
+      "revised": "2026-12-16T20:33:15Z",
+      "profile": "research"
     }
   ],
   "prime_owner": "neve",
