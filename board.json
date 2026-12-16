@@ -347,7 +347,7 @@
       "isolated": false,
       "brief": "",
       "body": "A tented agent's `lym gate test ./services/api` on a tier with `dir: services/api` ran no test.\nThe call failed in setup on `services/api/services/api: directory not found`\n(docs/research/area-trial-lyt-steps-4-7.md).\nWhether the path given or lym's handling of a package path inside a tier dir is wrong was not established.\n\nIdea: reproduce it with a tier test over a hub whose tier sets `dir`, then fix the side that is wrong.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Preflight",
       "created": "2026-12-16T11:59:31Z",
       "revised": "2026-12-16T12:00:56Z",
       "released": "2026-12-16T12:53:00Z",
