@@ -1,6 +1,6 @@
 # Second lyt trial: steps 4 to 7 of the tenter area trial
 
-`area-trial-lyt-steps-4-7` · Task · research, shuttle, gate · starting · Worktree-Create
+`area-trial-lyt-steps-4-7` · Task · research, shuttle, gate · starting · Seed-Child
 
 Depends on: [`lyt-tenter-approve`](design-lyt-tenter-approve.md)
 
