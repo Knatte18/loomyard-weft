@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:26:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:26:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 lymnet-module-base
+## lymnet-module-base
 
+- 12-16 20:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8807 to ly:lymnet-module-base:plan, because the orch answered the forward of the question
 - 12-16 20:26 board-write by operator: replaced the decision record of T11 lymnet-module-base
 - 12-16 20:26 settle by ly:orch: decision add: Shorter PATTERN-test-speed text, because The plan gate puts PATTERN.md 28 bytes past its headroom line; this cut and its pair bring it under.
 - 12-16 20:26 board-write by operator: replaced the decision record of T11 lymnet-module-base
