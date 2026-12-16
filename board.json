@@ -252,7 +252,7 @@
       "isolated": false,
       "brief": "",
       "body": "Every shell command of a tented session prints `/home/knatte/.bashrc: Permission denied`.\n\nIdea: grant a read of the shell rc files in the shipped agent policy, or start the tented shell without them.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-16T11:59:34Z",
       "revised": "2026-12-16T12:52:48Z",
       "released": "2026-12-16T12:53:03Z",
