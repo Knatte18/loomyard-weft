@@ -1,6 +1,6 @@
 # Let a run pause and resume runs on its sandbox hubs
 
-`tender-sandbox-hub-reach` · Task · enhancement, tender · running · Code-Burler-Fix
+`tender-sandbox-hub-reach` · Task · enhancement, tender · running · Code-Bouncer
 
 ## Seen
 
