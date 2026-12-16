@@ -1,53 +1,57 @@
-# Review someone else's branch as a sampler task in its own session
+# Review a branch origin holds in a pair and a session of its own
 
-`lym review <branch|pull request number>` files a sampler task that reviews a branch origin already holds, and releases it.
-The review runs in a pair of its own, with its agent in that pair's reed session, reached with `lym reed attach`.
-It replaces `lym pr review` and `lym pr remove`, which are gone with `internal/prcli`, `internal/prreview`, the review-pair record and the agent window beside the prime's orch.
+`lym review <branch|pull request number>` replaces `lym pr review` and `lym pr remove`.
+It files and releases a sampler task over a branch origin already holds, with or without a pull request.
+The review agent now runs as the sampler's agent in the pair's own reed session, reached with `lym reed attach` from the pair,
+not as a window beside the prime's orchestrator.
+A branch with no pull request can be reviewed too, which `lym pr review` could not do.
 
 ## What changes
 
-- **Board.** A task carries `origin_branch` and, when there is one, `review_pull_request`.
-  Only a sampler task takes them, or a note until it is promoted. Both count as scope, so a running review keeps its branch.
-- **Filing.** `internal/reviewtask` reads the pull request or takes the branch name.
-  The slug defaults to the branch name's last segment, and `--slug`, `--profile` and `--model` override the defaults.
-  A pull request's title and description go into the task's body, the description as a quote the agent is told is no instruction.
-- **Start.** The dobby starts a ready review ahead of the release queue, past `beam.max_runs` and `beam.hub_max_runs`.
-  A review takes no run slot, since it waits on the operator for as long as the branch stands.
-  An open front task, a pause, the task headroom and the account admission still hold it.
-- **Pair.** The code branch tracks origin's at its tip.
-  The records branch is forked from the hub's own; before, an author's records branch of the same name on origin was adopted.
-  The pair's origin record carries a new `review` mark.
-- **Nothing is pushed.** Both push paths and the pusher start skip a marked pair, and the origin reconcile judges none of its branches.
-  Every removal of it is local, and cancel and cleanup never archive or delete a branch on origin for it, also when the slug is the author's branch name.
-- **Review diff.** The Code-Review perch stays off unless the task's profile or settings turn it on.
-  When on, it diffs from the merge base with origin's default branch, which is fetched as the pair is made.
-- **End.** The recipe's `Describe`, `PR-Review` and `Finalize` rows carry a new gate, `sampler.land`, on by default.
-  A review is always seeded with it off, so the run ends without landing anything.
-  The pair then stands while origin holds the branch or the pull request is open, and the dobby removes it locally after that.
-  A failed read of origin or GitHub keeps the pair.
+- A board task carries two new fields, `origin_branch` and `review_pull_request`.
+  A task with `origin_branch` must run the sampler recipe, and a project may carry neither field.
+  A name that git could read as an option, or that holds whitespace, is refused.
+- `internal/reviewtask` (new, replacing `internal/prreview`) and `internal/reviewcli` (new, replacing `internal/prcli`) file the task.
+  A pull request number is read from GitHub and refused when the pull request is closed, merged or from a fork.
+  A branch is refused when origin lacks it, when the hub holds a local copy of it, or when the slug is taken.
+  The slug defaults to the branch name's last segment, made fit for a slug; `--slug` overrides it.
+  A pull request's title and description go into the task body, quoted and marked as the author's text, not an instruction.
+  A branch whose name is all digits is written `refs/heads/<name>`.
+- The pair is made through `fabricengine.AddOptions.OriginBranch`.
+  Its code branch tracks origin's branch at its tip and forks nothing.
+  Its records branch is forked from the hub's own.
+  The pair's origin record carries a review mark, and nothing of the pair is ever pushed.
+  No run pusher starts for it, and the coalesced push, the owner archive and the handover skip it.
+- Removal of a review pair is local whatever the request asks, with the records kept under a local set-aside tag.
+  A landed or forced removal of one goes over its uncommitted paths, which a local snapshot tag keeps.
+  A review record in the run's durable directory lets `pairteardown.IsReview` still answer once the pair and the board entry are gone.
+- The dobby starts a review ahead of the release queue and counts it against no run slot (`beam.max_runs`, `beam.hub_max_runs`).
+- The dobby keeps the pair while origin holds the branch or the pull request is open, and removes it locally once neither holds.
+  The Sampler-Session row reads this every five minutes, stops its session and ends when the subject is gone.
+  A failed read of origin or GitHub is an error, never a no, so no pair is removed on a guess.
+- `sampler.land` is a new key of `sampler.yaml`, and `Describe`, `PR-Review` and `Finalize` carry it as their entry gate in `sampler-recipe.yaml`.
+  The value a layer writes is never read: lym answers it itself, off in a review pair and on anywhere else.
+  A review run therefore ends at the skipped `Finalize`, and lands nothing on another author's branch.
+- The Code-Review perch stays off by default, and a profile for review tasks may turn it on.
+  With it on, it reviews the diff from the merge base with origin's default branch, fetched fresh, to the branch's tip, against the task body.
+- The review task is a plain pair and no beam.
+- `lym pr` and its subcommands, `internal/prreview` with its pair, its record and its window, and the orphan notice's `lym pr remove` way forward are gone.
+  `PATTERN-pair-remote`, `docs/overview.md` and the glossary follow.
 
-## Design decisions
+## To check by hand
 
-- **What ends a review was open.** `lym loom sampler-done` ends the session and the run, and the pair stays until the branch is gone.
-  If the branch goes while the session is still open, the Sampler-Session row notices within about five minutes and ends itself.
-- **A halted review is not ended that way.** Its pair stays until the run is resumed or cancelled.
-- **The records branch is not pushed either.** It is named after the author's branch, so a push could collide with the author's own records.
-  A review therefore lives on one machine and cannot be adopted by another.
-- **Uncommitted paths** of a pair the dobby removes are kept under a local snapshot tag, and its records under a local set-aside tag.
-- `wire.go` and `dobbydeps.go` each gave up functions to new files, to stay within the file length ratchet.
-
-## Testing
-
-New and changed tests compare the refs of both origins before and after the pushes and removals of a review pair.
-They also cover the filing and its refusals, the start order, the row gates, the seeded settings and the end of a session whose branch is gone.
-The tests compile and vet clean; they had not been run when this was written.
+- No real GitHub run was made of `lym review <number>` end to end; the unit and integration tests read recorded pull-request fixtures.
+  Run `lym review <number>` for an open pull request, attach with `lym reed attach` from the pair, and confirm the pair's origin record and that nothing reaches the author's branch.
+- A review pair made by `lym pr review` before this lands carries no review mark.
+  After this lands, the dobby removes it as an ordinary orphan pair, which pushes owner archive tags of its code and records tips,
+  its uncommitted files committed onto them, and pushes its records branch to origin under the author's records-branch name.
+  Remove each such pair with `lym pr remove <number>` before installing this, since that verb is gone afterwards.
+- A review halted at any row keeps its pair after its branch and pull request are gone, until the operator resumes it, which ends it through the subject-gone check, or cancels it.
+  The teardown of such a pair is left to follow-up work; a halted review is not torn down on its own.
+- `internal/loomcli/samplerwiring.go`: the `land` key is declared as `samplerengine.LandKey` and used from both places; check that no literal `"land"` is left in non-test code.
+- `internal/reviewtask/head_test.go`: the standing read is driven through the real origin read in `file_integration_test.go`; check that no hand-written stand-in of `Standing.OnOrigin` remains.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** fabric
-
-- `board.json` gains two fields and a pair's origin record gains one.
-  An older build does not know the mark, so it would push a review pair's branches under the author's name.
-- Review pairs made by `lym pr review` carry no mark.
-  Remove each with `lym pr remove <number>` before this is installed; afterwards the dobby sees them as ordinary orphan pairs and archives their tips on origin.
+**Blast radius:** pairteardown
