@@ -28,6 +28,11 @@ The board verbs enforce the parts a program can check: a write that leaves a `bu
 
 ## Where
 
-- `internal/heddleengine/board-policy.md` or a new shipped file it and the stencils share, for the set.
-- `internal/boardengine` for the refusal.
-- The triage, autonomy and raddle stencils and `contracts/orchrole/role-triage.md`, to point at the set.
+Operator decision (2026-12-16): the rule set lives in a short shipped file of its own under `contracts/`, the one source.
+No skill is a source: a skill is only a wrapper that loads text into an agent when it needs it.
+`board-policy` and `ly:board` only load or point at the file; the rule set never lives inside a skill body.
+lym prints the file through a board verb, so run agents and stencils can read or render it.
+
+- The new file under `contracts/` for the set; the Recipes and Profiles sections of `internal/heddleengine/board-policy.md` shrink to a pointer.
+- `internal/boardengine` for the refusal and the verb that prints the set.
+- The triage, autonomy and raddle stencils and `contracts/orchrole/role-triage.md`, to point at the set or render it.
