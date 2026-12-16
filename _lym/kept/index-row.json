@@ -1,0 +1,16 @@
+{
+  "slug": "piecer-hold-own-run",
+  "handle": "T14",
+  "title": "Let a piecer pause, hold and revive the run it was started for",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8c88345d9211eb142f8f5484ccbd7e456c6f8cfb",
+  "landing_time": "2026-12-16T19:52:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
