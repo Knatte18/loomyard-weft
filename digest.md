@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:39:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:39:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 tent-gate-refused-account-grant
 
+- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
 - 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released
 - 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
 - 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
