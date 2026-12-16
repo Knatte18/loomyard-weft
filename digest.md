@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:52:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:52:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T16 ls-remote-hang-holds-refs-lock
+## ls-remote-hang-holds-refs-lock
 
+- 12-16 17:52 landing by ly:DOBBY: ls-remote-hang-holds-refs-lock: landed as f5d0a5bf20c8
 - 12-16 17:52 board-write by operator: removed T16 ls-remote-hang-holds-refs-lock
 - 12-16 17:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 17:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -463,7 +464,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:53 settle by ly:AUTONOMY: batched the held-turn notice #8475 of ly:card-gate-names-deleted-package:darn, because an answerer works on its question #8474
-- 12-15 17:52 settle by ly:AUTONOMY: started an answerer for question #8474 from ly:card-gate-names-deleted-package:darn, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
