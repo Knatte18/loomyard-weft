@@ -25,6 +25,11 @@ Closes the finding from the lyt trial in `docs/research/area-trial-lyt-steps-4-7
   Mail to any other untented strand still names the receiver's relaunch under tenter.
   `tentedReceiverWayForward` in `tenting.go` words this for both the cross-hub notice and the machine-inbound drop.
 - `pattern/PATTERN-agent-addressing.md`, the `creelengine` and `creelcli` package docs, and the research index carry the new rule.
+- The `internal/creelcli` tests already run past that package's time budget, through three tented smoke tests.
+  Since its package doc changes here, the package's tests would fail that budget.
+  By the operator's ruling of 2026-12-16, this change edits no `internal/creelcli` test:
+  a fold of two of those smoke tests was made and then reverted.
+  Cutting the package's tests to a few broad flows within its budget is a separate change, which lands first and is merged in before this one.
 
 ## Check by hand
 
