@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 19:08 UTC; every age below is as of then.
+Rendered 2026-12-16 19:09 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Triage at full releases its tasks and takes notes that wait**<br>• At beam.autonomy full the triage agent turns waiting notes into tasks with depends_on and releases each task itself, bar feature | [`triage-full-releases`](design-triage-full-releases.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 20m<br>20m | dobby, orch |
-| T10 | **Find the stalls the dobby stall watch missed**<br>• Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause | [`stall-watch-holes`](design-stall-watch-holes.md) | darn · research | starting · Seed-IDE | neve |  | 0m<br>0m | dobby |
+| T10 | **Find the stalls the dobby stall watch missed**<br>• Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause | [`stall-watch-holes`](design-stall-watch-holes.md) | darn · research | starting · Open-IDE | neve |  | 0m<br>0m | dobby |
 
 ## Layer A (1)
 

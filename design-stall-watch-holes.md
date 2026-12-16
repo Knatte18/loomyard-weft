@@ -1,6 +1,6 @@
 # Find the stalls the dobby stall watch missed
 
-`stall-watch-holes` · Task · research, dobby · starting · Seed-IDE
+`stall-watch-holes` · Task · research, dobby · starting · Open-IDE
 
 ## Seen
 
