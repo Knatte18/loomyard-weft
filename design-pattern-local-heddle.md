@@ -22,3 +22,8 @@ When both are there, lym reads both.
 - How heddle stores PATTERN entries with the structure webster, the plan checks, patternlint and the bouncer read: entries, ids and checks.
 - The move of an existing repository's committed PATTERN entries into heddle, loomyard's own `pattern/` included, by script.
 - Which form wins where both define the same entry.
+- How a run adds a PATTERN entry to the local form.
+  Today a Discussion declares PATTERN changes in the decision record, the implementer commits them on the task branch,
+  and Code-Review checks they landed, so a rule lands, is reviewed and reverts with its code.
+  A heddle write lies outside the task branch, so the local form needs a route that keeps that coupling,
+  such as the run's landing writing its declared entries into heddle.
