@@ -1,6 +1,6 @@
 # Weave verify halt says a verify fixer takes the failure after the fixer ladder is spent
 
-`weaver-spent-ladder-stop-reason` · Note · bug, weaver
+`weaver-spent-ladder-stop-reason` · Task · bug, weaver · draft
 
 Imported from [issue #475](https://github.com/Knatte18/loomyard/issues/475).
 
