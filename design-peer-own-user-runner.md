@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-own-user-runner.md)
 
-Depends on: [`peer-link-core`](design-peer-link-core.md)
-
 Filed from the Sketch `lym-peer-mesh`.
 
 Takes: The decision record's D6 whole, and the `--own-user` serving mode peer-link-core records in the peer record. The server's outbound SSH sessions to its senders are peer-ssh-entry-link's.
