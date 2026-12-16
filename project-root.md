@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 20:12 UTC; every age below is as of then.
+Rendered 2026-12-16 20:13 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -39,13 +39,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | `draft` **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) | darn · light |  |  |  | 0m<br>0m | dobby, orch |
+| T18 | `draft` **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) | darn · light | T12<br>T13 |  |  | 0m<br>0m | dobby, orch |
 
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Approve the host git policies of the cs and sbone hubs** | [`approve-cs-sbone-git-policies`](design-approve-cs-sbone-git-policies.md) |  | 0m<br>0m | tender |
+| U1 |  | **Approve the host git policies of the cs and sbone hubs** | [`approve-cs-sbone-git-policies`](design-approve-cs-sbone-git-policies.md) |  | 1m<br>0m | tender |
 
 ## Enhancements (1)
 
