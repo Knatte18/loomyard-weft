@@ -283,7 +283,7 @@
         "06-listener-link-per-peer"
       ],
       "profile": "dag",
-      "estimate": 308650,
+      "estimate": 308578,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -299,16 +299,16 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 61024,
+        "read_union": 60952,
         "cards": [
           {
             "card": 6,
             "card_text": 1356,
             "reads": {
-              "file:docs/overview.md": 34848,
+              "file:docs/overview.md": 34860,
               "file:internal/farmlisten/doc.go": 2976,
               "file:internal/farmwire/doc.go": 2244,
-              "file:internal/gatecli/farmdoc.go": 3600,
+              "file:internal/gatecli/farmdoc.go": 3516,
               "package:docs": 2000,
               "package:internal/farmlisten": 2000,
               "package:internal/farmwire": 2000,
@@ -329,7 +329,7 @@
         "07-pinned-forward"
       ],
       "profile": "dag",
-      "estimate": 290994,
+      "estimate": 290922,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -345,16 +345,16 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 80448,
+        "read_union": 80376,
         "cards": [
           {
             "card": 7,
             "card_text": 1536,
             "reads": {
               "file:docs/gate-farm.md": 6888,
-              "file:docs/overview.md": 34848,
+              "file:docs/overview.md": 34860,
               "file:internal/farmlisten/doc.go": 2976,
-              "file:internal/gatecli/farmdoc.go": 3600,
+              "file:internal/gatecli/farmdoc.go": 3516,
               "file:internal/lymdirs/doc.go": 612,
               "file:internal/peerengine/doc.go": 384,
               "file:pattern/PATTERN-daemon-wakeups.md": 2820,
@@ -383,7 +383,7 @@
         "08-live-peers"
       ],
       "profile": "dag",
-      "estimate": 349266,
+      "estimate": 349194,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -399,18 +399,18 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 86352,
+        "read_union": 86280,
         "cards": [
           {
             "card": 8,
             "card_text": 1740,
             "reads": {
               "file:docs/gate-farm.md": 6888,
-              "file:docs/overview.md": 34848,
+              "file:docs/overview.md": 34860,
               "file:internal/farmcore/doc.go": 156,
               "file:internal/farmlisten/doc.go": 2976,
               "file:internal/gatecli/doc.go": 11016,
-              "file:internal/gatecli/farmdoc.go": 3600,
+              "file:internal/gatecli/farmdoc.go": 3516,
               "file:internal/hubview/doc.go": 1128,
               "package:docs": 2000,
               "package:internal/farmcore": 2000,
@@ -475,7 +475,7 @@
         "10-peer-link-relay"
       ],
       "profile": "dag",
-      "estimate": 215330,
+      "estimate": 215258,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -491,15 +491,15 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 72344,
+        "read_union": 72272,
         "cards": [
           {
             "card": 10,
             "card_text": 1044,
             "reads": {
-              "file:docs/overview.md": 34848,
+              "file:docs/overview.md": 34860,
               "file:internal/gatecli/doc.go": 11016,
-              "file:internal/gatecli/farmdoc.go": 3600,
+              "file:internal/gatecli/farmdoc.go": 3516,
               "file:internal/peercli/doc.go": 276,
               "file:internal/peerengine/doc.go": 384,
               "file:pattern/PATTERN-cli-cobra.md": 1176,
@@ -573,7 +573,7 @@
         "12-own-user-links"
       ],
       "profile": "dag",
-      "estimate": 258738,
+      "estimate": 258750,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -589,7 +589,7 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 77796,
+        "read_union": 77808,
         "cards": [
           {
             "card": 12,
@@ -597,7 +597,7 @@
             "reads": {
               "file:PATTERN.md": 936,
               "file:docs/gate-farm.md": 6888,
-              "file:docs/overview.md": 34848,
+              "file:docs/overview.md": 34860,
               "file:internal/farmserve/doc.go": 5856,
               "file:pattern/PATTERN-daemon-wakeups.md": 2820,
               "file:pattern/PATTERN-gate-farm.md": 708,
@@ -760,6 +760,21 @@
       "cardShas": [
         "05ba9e6c0bf03db4f18deb1ae7b87e1cb5c2502d"
       ]
+    },
+    "6": {
+      "slug": "listener-link-per-peer",
+      "cards": [
+        "06-listener-link-per-peer"
+      ],
+      "cardHashes": {
+        "06-listener-link-per-peer": "0aece3042fcb9f8db66a6e56f510fc03cdb6c943e3b4e9eb402bc32e5d267456"
+      },
+      "startSha": "05ba9e6c0bf03db4f18deb1ae7b87e1cb5c2502d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-16T12:56:59Z",
+      "begunAt": "2026-12-16T12:56:59Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -812,6 +827,18 @@
       "strandName": "ly:peer-ssh-entry-link:weaver",
       "outcome": "done",
       "beganAt": "2026-12-16T12:50:35Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-ssh-entry-link/_lym/weaver/reports/06-listener-link-per-peer-a1.yaml",
+      "strandGuid": "89e59c9dfe830d412a59dbda2f7bbd9a",
+      "strandName": "ly:peer-ssh-entry-link:weaver",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-16T12:56:59Z"
     }
   ],
   "batchEnds": {
@@ -819,7 +846,8 @@
     "2": "8d724a841ae2bcb094cfc7c3187e7f64802c1bb6",
     "3": "9c263e931235da5e3c9426434cce19b0d63c317f",
     "4": "0e22fdd02cc750e1dfbcf51c5925b6828070270e",
-    "5": "05ba9e6c0bf03db4f18deb1ae7b87e1cb5c2502d"
+    "5": "05ba9e6c0bf03db4f18deb1ae7b87e1cb5c2502d",
+    "6": "05ba9e6c0bf03db4f18deb1ae7b87e1cb5c2502d"
   },
   "lastEnd": "05ba9e6c0bf03db4f18deb1ae7b87e1cb5c2502d"
 }
