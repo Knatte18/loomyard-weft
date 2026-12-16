@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## restart-cut-run-not-resumed
 
+- 12-16 16:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-16 16:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 16:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the cross-module test the record asks for; its Spawn, DriverStrand and SpawnPass stand-ins are accepted for this one test; the fixer removes the two avoidable ones, the hand-written spawn marker and the hand-built child status, which loomshed.Seed and state.ReadJSON replace.
 - 12-16 15:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8670 to ly:restart-cut-run-not-resumed:darn, because the orch answered the forward of the question
