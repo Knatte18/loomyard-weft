@@ -2,6 +2,11 @@ round: 2
 fan: ""
 fix_fan: fix-code
 fans_recorded: true
+fix_lenses:
+    - fix-code-correctness
+    - fix-code-consistency
+    - fix-proposal
+fix_forks: 3
 review:
     engine: claude
     model: opus
@@ -16,4 +21,14 @@ review:
     fork_fresh_tokens: 0
     fork_cache_read_tokens: 0
     fork_fresh_share: 0
+fix:
+    engine: claude
+    model: sonnet
+    effort: medium
+    start: 2026-12-16T11:35:46Z
+    end: 2026-12-16T12:41:57.431429156+01:00
+    wall_seconds: 371.431429156
+    tokens_known: true
+    fresh_tokens: 98493
+    cache_read_tokens: 1607607
 attempt: "2"
