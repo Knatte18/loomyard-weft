@@ -1,4 +1,4 @@
-# Review any remote branch, PR or not, in its own pair and session
+# Review an existing branch as a sampler task in its own pair
 
 `review-branch-own-session` · Note · feature, fabric, reed, shuttle
 
@@ -11,15 +11,27 @@ The operator wants the review in its own worktree and its own session, as any ta
 A colleague also asked the operator to look at a branch that had no pull request.
 lym had no way to do that: `lym pr review` takes only a pull request number.
 
-## Idea
+## Design (operator, 2026-12-16)
 
-Attach any branch origin holds, with or without a pull request, to a review pair of its own in this hub,
-and open a review agent there in the pair's own reed session, never a window of the prime's session.
+A review is a task on the board that runs the `sampler` recipe over a branch origin already holds.
 
-- `lym pr review` takes a pull request number or a remote branch name.
-  A branch with no pull request gets the same pair as a pull request's head branch:
-  its code branch tracks origin's branch, nothing is pushed to the author's branch, and removal is local.
-- The pair is named after the pull request or the branch, so one review pair per reviewed branch.
-- The review agent runs in the pair's own session, reached with `lym reed attach` from the pair, like a task's.
-- No beam: a review pair is a plain pair with a recorded review entry, not a parent of runs.
-- The dobby keeps a branch's pair while origin holds the branch, as it keeps a pull request's pair while the pull request is open.
+- A task carries a field naming an existing branch on origin, with or without a pull request.
+  When its run starts, the pair is made over that branch the way `lym pr review` makes it today,
+  through `fabricengine.AddOptions.OriginBranch`:
+  the code branch tracks origin's branch at its tip, no branch is forked, and the add pushes nothing.
+  The records branch is the hub's own.
+  Nothing is ever pushed to the author's code branch, and removal is local, as `lym pr remove` does.
+- The task's slug is free of the branch's name.
+  A branch name may carry a prefix, such as `hanf/<name>`, and a slash, which a slug cannot hold;
+  the slug defaults to the branch name's last segment.
+- The review agent is the sampler's agent, in the pair's own reed session, reached with `lym reed attach` from the pair.
+  It never opens as a window of the prime's session.
+- `lym pr review` takes a pull request number or a branch name, and files and starts such a task.
+  A pull request's task body carries the pull request's title and description.
+- Sampler's Code-Review perch stays off by default.
+  A profile for review tasks may turn it on.
+  The perch reviews the diff from the merge-base with the default branch to the branch's tip,
+  against the task body: what the operator was asked to review, and the pull request's description when there is one.
+- The dobby keeps the pair while origin holds the branch, or while the pull request is open,
+  and tears it down locally once neither holds.
+- No beam: the review task is a plain pair, not a parent of runs.
