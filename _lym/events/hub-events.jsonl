@@ -7901,3 +7901,4 @@
 {"time":"2026-12-16T08:39:51.233025366Z","id":"615696bcc1c2bbea","machine":"neve","actor":"ly:orch","handle":"T8","slug":"peer-ssh-entry-link","kind":"board-write","what":"changed T8 peer-ssh-entry-link: depends_on","why":""}
 {"time":"2026-12-16T08:42:21.821595016Z","id":"657a588224d9ed07","machine":"neve","actor":"ly:DOBBY","slug":"tent-gate-refused-account-grant","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T08:48:33.933539142Z","id":"feed6ffa35b39cdd","machine":"neve","actor":"operator","kind":"board-write","what":"removed T4 reed-attach-help-boots; removed T2 tented-session-holder-unseen","why":""}
+{"time":"2026-12-16T08:48:43.794643298Z","id":"9bb1b6ec9bff6ffc","machine":"neve","actor":"ly:DOBBY","slug":"reed-attach-help-boots","kind":"landing","what":"reed-attach-help-boots: landed as 058df91edd49","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
