@@ -1,0 +1,1086 @@
+diff --git a/README.md b/README.md
+index 642c5c07b..2844c44df 100644
+--- a/README.md
++++ b/README.md
+@@ -77,10 +77,12 @@ What a level does not hand over, such as a run that keeps stopping at the same s
+ 
+ Each dobby also tells its orch of new notes to triage.
+ Below `full` the orch proposes tasks from them to you;
+-at `full` a triage agent drafts tasks from them, and the orch decides which to release.
++at `full` a triage agent makes tasks from them and releases them where the autonomy table and its rules allow;
++a `feature` task stays yours.
+ At `full` each group of notes on one package becomes one task as soon as a line lists it, a lone note included,
+ and below `full` one proposal.
+-The triage agent leaves a note that depends on another entry out of these groups.
++The triage agent leaves only a note that waits on another note out of these groups,
++and a note waiting on a task becomes a task that carries that wait.
+ These settings decide which notes and when:
+ `beam.triage_cadence` is `immediate`, `batch` (the default) or `off`,
+ `beam.triage_types` names the type labels triage covers, `bug` by default, with enhancement added at `full`,
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index 75d95f1e5..06cd699d1 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -38,7 +38,9 @@ A triage mail from the module carries its instruction, and a line the triage age
+ 
+ A line the triage agent handed on ends with the tasks it made, the notes it removed, and its question or reason.
+ When the module's instruction, or the `darn-from-triage` row, has you make the tasks, settle the line by the rules below.
+-A `[dobby triage-agent]` line, or a line the agent handed on, may ask you to release the agent's tasks in the same step;
++A `[dobby triage-agent]` line asks nothing of you: it reports the tasks the agent made and, where it held the release write,
++the tasks it released, their `depends_on` set.
++A line the agent handed on may ask you to release the agent's tasks still drafts in the same step;
+ release them by the rules below.
+ Every other draft task the agent made comes back to you as the autonomy module's draft offer, whose rules decide its release.
+ So does each of yours that you leave a draft.
+@@ -62,7 +64,8 @@ So does each of yours that you leave a draft.
+   Release only a task that is still a draft: a draft offer may have released one of the agent's already.
+   A task that stays in a project other than a done project, a beam or the project `board.bundled_fixes_project` names
+   is left a draft, with no `depends_on` set here, since the draft offer releases it with its project.
+-  Before a release, set the task's `depends_on` with `lym board set-deps` to every wait its notes' items name,
++  Before a release, set the task's `depends_on` with `lym board set-deps` to every entry its notes' `depends_on` name,
++  every wait its notes' items name,
+   less a task it bundles itself, with each entry its body says must land first,
+   and each still open task you released since the line was sent, from another line or a draft offer,
+   that shares a module label with it.
+@@ -92,6 +95,8 @@ So does each of yours that you leave a draft.
+   unless the module's instruction, or the `project-or-wide` row, has you give it a project or profile `wide`.
+ - A `feature` note is the `feature-note` row's: where it reads `operator`, the note goes into no group,
+   and you propose it to the operator.
++- A note whose `depends_on` names an open note stays a note.
++  A note that waits on any other open entry goes into a group like any other, and its task waits on that entry.
+ - Never make a raddle split from a triage line, and never take a note the line does not list.
+   Make a project, set profile `wide` or make a motif task only when the module's instruction says so,
+   or the `project-or-wide` or `motif-from-note` row gives it to you.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-triage.md b/contracts/stencils/autonomy/autonomy-kind-triage.md
+index 57b508596..36fb8f4c6 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-triage.md
++++ b/contracts/stencils/autonomy/autonomy-kind-triage.md
+@@ -1,6 +1,8 @@
+ A `[dobby triage]` line or sweep line: the board notes the dobby holds for triage, one list item each.
+ Read each note with `lym board get <slug>` first.
+ Skip a note that carries `outsider_text`, a parked note, and a note whose `triage_skip` holds a reason.
++A note whose `depends_on` names an open note stays a note;
++a note that waits on any other open entry is grouped like any other, and its task waits on that entry.
+ Group each other note by the package its work touches, and bundle each group into one draft darn task with `lym board upsert`.
+ A note that needs a Discussion becomes a draft motif task of its own.
+ A note that needs a project or profile `wide` gets it:
+@@ -13,7 +15,7 @@ do so once the task is made, unless its body records an operator hold.
+ Release only a task that is still a draft: a draft offer may have released one of the agent's already.
+ A task that stays in a project other than a done project, a beam or the project `board.bundled_fixes_project` names
+ is left a draft, with no `depends_on` set here, since the draft offer releases it with its project.
+-Before a release, set the task's `depends_on` with `lym board set-deps` to every wait its notes' items name,
++Before a release, set the task's `depends_on` with `lym board set-deps` to every entry its notes' `depends_on` name, every wait its notes' items name,
+ less a task it bundles itself, with each entry its body says must land first,
+ and each still open task you released since the line was sent, from another line or a draft offer,
+ that shares a module label with it.
+diff --git a/contracts/stencils/beam/beam-template-triage-agent.md b/contracts/stencils/beam/beam-template-triage-agent.md
+index 497d2f45c..59a948d6c 100644
+--- a/contracts/stencils/beam/beam-template-triage-agent.md
++++ b/contracts/stencils/beam/beam-template-triage-agent.md
+@@ -14,7 +14,8 @@
+ {{.parent_directive}}
+ {{.edit_directive}}
+ 
+-You are the triage agent: you turn the notes of one `[dobby triage]` line into draft tasks.
++You are the triage agent: you turn the notes of one `[dobby triage]` line into tasks,
++and release them where your writes below open a release write.
+ You start cold: everything you know comes from the notes, the board and the hub's main branch.
+ The board lets you write only the notes below, and only with the writes below.
+ 
+@@ -32,7 +33,10 @@ Bug and enhancement notes are covered whatever the hub's triage types name, and
+ 1. Read each note with `lym board get <slug>` first.
+    Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch,
+    holds a reason in `triage_skip`, or is titled `Decision for <slug>:`.
+-   Leave out of every group a note that carries `depends_on`, and report it `waits`.
++   Leave out of every group a note whose `depends_on` names an open note, and report it `waits`:
++   its task would wait on work no run does.
++   A note whose `depends_on` names only other entries, such as an open task, joins a group like any other,
++   and its task carries those waits.
+ 2. Put each note in one group: the package its work touches, read from its module labels and body.
+    A note joins one group only, whatever its type label.
+    Where your writes below open a motif task, a note whose work needs a Discussion before any code is a group of its own.
+@@ -41,9 +45,9 @@ Bug and enhancement notes are covered whatever the hub's triage types name, and
+    a group of one note as a task of its own, and a group of two or more as one bundle.
+ 4. For a bundle, after the merges and before the promote, read the kept entry again.
+    When it now carries `outsider_text`, leave the bundle a note and report it `waits`.
+-5. Set no `depends_on` and release nothing: every task you make stays draft,
+-   and the orch sets its `depends_on` and judges its release,
+-   from the dobby's line about your report where that line asks for the release, and otherwise from the draft offer.
++5. Where your writes below open a release write, set each task's `depends_on` and release it by that write once it is made.
++   Otherwise set no `depends_on` beyond what a create write carries, and release nothing:
++   every task you make stays draft, and the orch sets its `depends_on` and judges its release from the draft offer.
+ 6. Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
+    or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
+ 7. Give every write a `"why"` naming the notes and the rule that made it.
+@@ -62,7 +66,7 @@ Read-only `lym` commands and reads are always open to you.
+ ## Refusals you settle yourself
+ 
+ - A note the board refuses because it no longer loads as a note: report it `gone`.
+-- A note the board refuses because it carries `outsider_text`: leave it out of the bundle and report it `waits`.
++- A note the board refuses because it carries `outsider_text` or waits on a note: leave it out of the bundle and report it `waits`.
+ 
+ A refusal because a note is parked is one to escalate, whatever way forward it names.
+ Any other refusal is one to escalate.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 3be73346b..23e64b07e 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -757,7 +757,8 @@ var BeamTemplatePiecer []byte
+ 
+ // BeamTemplateTriageAgent is the triage agent's shipped-default opening prompt.
+ // It opens the cold session a worktree's dobby starts under full autonomy for one `[dobby triage]` line or sweep line.
+-// The session bundles the line's notes into draft darn or motif tasks, or skips a note, and hands the rest to the orch.
++// The session bundles the line's notes into darn or motif tasks, or skips a note, and hands the rest to the orch.
++// It releases the tasks it makes where its prompt opens the release write.
+ //
+ //go:embed beam/beam-template-triage-agent.md
+ var BeamTemplateTriageAgent []byte
+diff --git a/docs/overview.md b/docs/overview.md
+index 3f3019347..afc847346 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2551,11 +2551,14 @@ The triage agent is a cold agent, at most one per dobby, counting one whose line
+ while it runs, a further line at `full` waits and its notes stay fresh.
+ Its model is the worktree-wide `beam.triage_agent`, `sonnet` by default, read at each start,
+ and `beam.triage_agent_timeout_min`, 20 by default, bounds its run.
+-The settlement table's triage-agent rows open its two board writes:
++The settlement table's triage-agent rows open its board writes:
+ it makes each package group of the line's notes one draft darn task, profile `light` for a lone note and `solid` for a bundle,
+-or a draft motif task for a note that needs a Discussion,
+-setting no `depends_on` and releasing none, and sets `triage_skip` on a note it leaves out.
+-It leaves a note that carries `depends_on` out of every group.
++or a draft motif task for a note that needs a Discussion, and sets `triage_skip` on a note it leaves out.
++A note that waits on an open task is grouped like any other, and its task carries that wait in `depends_on`;
++a note that waits on an open note stays out of every group.
++Where the `release-draft` row gives the release for the line's notes, a release write opens too:
++the agent sets each task's `depends_on`, the waits its notes name and the chains a write's notice asks for,
++and releases it, bar a `feature` task.
+ While no triage agent is in flight, the dobby also starts one on a sweep line over the notes triage did not take:
+ a note triage does not cover, and a covered note still a note past `beam.triage_wait_h`.
+ A sweep line skips a Sketch, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason,
+@@ -2563,13 +2566,12 @@ a `feature` note the `feature-note` row keeps for the operator,
+ a `research` note the `research-note` row gives the orch, and a note titled `Decision for <slug>:`.
+ It also skips a note that waits for the agent that filed it, one triage does not cover included.
+ A note still a note `beam.triage_wait_h` after a sweep line listed it is listed again.
+-The board's guard holds its strand to those two writes over the notes of its record, `.lym/beam/triage.json`,
++The board's guard holds its strand to those writes over the notes of its record, `.lym/beam/triage.json`,
+ which the dobby writes at the start and removes at the conclusion.
+ A settled line records a `lym-settle` event whose actor is the triage agent, batched as `beam.orch_wake_batched` decides at the line's level,
+ or else posted as a `[dobby triage-agent]` line.
+-Where the `release-draft` row gave the orch the release for the line's notes when the agent started,
+-a settle that made a task posts that line at once, never batched, and asks the orch to release each task;
+-a hand-on asks the same.
++A settle whose agent held the release write names the tasks the board reads as released and asks the orch nothing;
++a hand-on asks the orch to release the agent's tasks still drafts.
+ An escalate, an unreadable report and the deadline hand the line on to the orch, rendered again over the notes still covered,
+ ending with the tasks the agent made, the notes it removed and its question or reason; it is posted until it posts.
+ The agent's board writes reach `digest.md`.
+@@ -2671,7 +2673,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `hold` | hold a run with `lym tender pause --hold` | orch | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `darn-from-triage` | hand triaged notes to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+ | `darn-from-note` | hand a note triage did not take to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+-| `release-draft` | release a draft task the autonomy module offers or a triage line asks to release, when its body records no operator hold and it carries no `feature` label | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
++| `release-draft` | release a draft task the autonomy module offers or a triage line asks to release, when its body records no operator hold and it carries no `feature` label; a triage agent that takes the line releases the tasks it makes itself | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
+ | `file-recurring` | file and release the task a recurring note owes its period | lym | lym | lym | code |
+ | `queue-move` | move a task in the start queue | operator | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `promote-sketch` | promote a motif run's Sketch to its raddle run | operator | orch | orch | text: contracts/orchrole/orch-role.md |
+@@ -2715,7 +2717,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `piecer-goto` | a piecer moves a run back onto a row with `lym loom goto` | none | none | lym | code |
+ | `piecer-hold` | a piecer holds a run with `lym tender pause --hold` | none | none | lym | code |
+ | `triage-agent-start` | start a cold triage agent for a `[dobby triage]` line in place of the orch; what it cannot settle goes on to the orch | none | none | lym | code |
+-| `triage-agent-darn` | a triage agent makes draft darn or motif tasks from its line's notes, releasing none | none | none | lym | code |
++| `triage-agent-darn` | a triage agent makes darn or motif tasks from its line's notes, a note waiting on a task included; where the `release-draft` row gives the release, it sets each task's `depends_on` and releases it, bar a `feature` task | none | none | lym | code |
+ | `triage-agent-skip` | a triage agent sets `triage_skip` with its reason on a note of its line | none | none | lym | code |
+ | `autonomy-route` | route a run's post or a dobby line to the autonomy module of the run's dobby, which mails the orch the item's instruction | none | lym | lym | code |
+ | `tidy-remove-note` | the board-tidy agent removes a note whose work a landed task's commit already did, with a why naming the commit | operator | operator | lym | text: internal/heddleengine/board-policy.md |
+diff --git a/internal/agentname/agentname.go b/internal/agentname/agentname.go
+index 339a6bf02..10c64bc21 100644
+--- a/internal/agentname/agentname.go
++++ b/internal/agentname/agentname.go
+@@ -58,7 +58,7 @@ const (
+ 	RoleTackler = "tackler"
+ 	// RolePiecer is the role of a piecer strand, which settles an operational stop from outside a run's drive.
+ 	RolePiecer = "piecer"
+-	// RoleTriage is the role of a triage strand, which bundles a dobby's listed notes into draft tasks.
++	// RoleTriage is the role of a triage strand, which bundles a dobby's listed notes into tasks.
+ 	RoleTriage = "triage"
+ 	// RoleAnswerer is the role of an answerer strand, which answers a run agent's question within the run's records.
+ 	RoleAnswerer = "answerer"
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 6d2fba3f0..cd711d5c2 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -464,16 +464,21 @@
+ //
+ // # The triage strand
+ //
+-// The triage agent's strand writes the board only within the two writes of its record, a TriageRecord.
++// The triage agent's strand writes the board only within the writes its record, a TriageRecord, opens.
+ // Config.TriageListing reads that record for such a session,
+ // and the write critical section judges the write's net change against it, after the draft rule has run.
+ // A create write makes one note of the listing a draft task of recipe darn and profile light or solid.
+-// That note is not parked and carries no outsider text.
++// That note is not parked, carries no outsider text and waits on no open note;
++// a wait on any other entry stays in the task's depends_on, and the queue holds the task until it lands.
+ // It may change the task's body and labels, clear its priority, and keep its project or take a removed note's.
+ // A create write that folds in other notes may also change the task's title, so a bundle's title covers every note in it.
+-// It may remove other notes of the listing without outsider text, folding them in as a merge does:
+-// their issues join the task's, and a project order naming one of them names the task in its place.
++// It may remove other notes of the listing without outsider text that wait on no open note.
++// It folds them in as a merge does: their issues, and in the write's payload their depends_on, join the task's,
++// and a project order naming one of them names the task in its place.
+ // A skip write sets triage_skip on a note of the listing that carries none, and changes nothing else.
++// A release write is open while the record's Releases is set.
++// It changes only the depends_on of a draft task of the listing and that task's release from draft.
++// A task labelled feature is never released.
+ // Every other change is refused naming its way forward, and so is every write once the record no longer names the strand.
+ // A listed note the board no longer holds as a note is refused with the way forward to report it gone.
+ //
+diff --git a/internal/boardengine/triageguard.go b/internal/boardengine/triageguard.go
+index bdcd2d722..2e6514207 100644
+--- a/internal/boardengine/triageguard.go
++++ b/internal/boardengine/triageguard.go
+@@ -1,4 +1,4 @@
+-// triageguard.go bounds the board writes of the triage agent's strand to its record's two writes.
++// triageguard.go bounds the board writes of the triage agent's strand to the writes its record opens.
+ // It holds the triage record the board reads, and the judgment of the strand's net change against it.
+ 
+ package boardengine
+@@ -23,6 +23,8 @@ type TriageRecord struct {
+ 	Strand string `json:"strand"`
+ 	// Listing holds the slugs of the notes the strand works.
+ 	Listing []string `json:"listing"`
++	// Releases opens the release write: the strand sets the depends_on of a task it made and releases it.
++	Releases bool `json:"releases,omitempty"`
+ }
+ 
+ // ReadTriageRecord reads the triage record at path under its lock, reporting false when none stands.
+@@ -68,19 +70,23 @@ var triageProfiles = []string{"light", "solid"}
+ var triageRecipes = []string{shedrun.RecipeDarn, shedrun.RecipeMotif}
+ 
+ // triageWrites is the way forward of a triage strand's refusal that names no narrower one.
+-const triageWrites = "way forward: make only the triage strand's two writes: " +
++const triageWrites = "way forward: make only the triage strand's writes: " +
+ 	"a create write that makes one note of the listing a draft darn or motif task with profile light or solid, " +
+ 	"with `lym board merge` folding in other notes of the listing and giving the task a title that covers them all, " +
+ 	"or with `lym board upsert` keeping the note's title, " +
+-	"or a skip write that sets \"triage_skip\" on a note of the listing that carries none"
++	"a skip write that sets \"triage_skip\" on a note of the listing that carries none, " +
++	"or, where the strand's prompt opens it, a release write that sets the depends_on of a task it made " +
++	"with `lym board set-deps` and releases it with `lym board set-status`"
+ 
+ // checkTriageStrand refuses a net change from the triage strand that its record does not allow.
+ // A board with no triage record reader judges nothing and returns "", which is every board but a triage strand's.
+ // On a pass it returns the strand the record names, which may create the task its create write makes.
+-// The strand passes only while the record names it, and then only with two writes.
++// The strand passes only while the record names it, and then only with the writes the record opens.
+ // A create write makes one note of the listing a draft darn or motif task.
+ // It may remove other notes of the listing it folds in.
+ // A skip write sets the triage skip of a note of the listing that carries none.
++// A release write is open while the record's Releases is set.
++// It sets the depends_on of a draft task of the listing and releases it.
+ // A project order a merge rewrites to name the created task in place of a removed note passes with the create write.
+ // renamedFrom is the slug a rename moved, empty for a write that renames none.
+ // The net change runs from loaded to after, judged once the draft rule has run,
+@@ -135,7 +141,7 @@ func (b *Board) judgeTriageChange(record TriageRecord, loaded, after []Task) err
+ 		if afterSlugs[task.Slug] {
+ 			continue
+ 		}
+-		if err := b.judgeTriageRemove(record, task, createdSlug); err != nil {
++		if err := b.judgeTriageRemove(record, before, task, createdSlug); err != nil {
+ 			return err
+ 		}
+ 		removed = append(removed, task)
+@@ -153,13 +159,19 @@ func (b *Board) judgeTriageChange(record TriageRecord, loaded, after []Task) err
+ 		if !slices.Contains(record.Listing, task.Slug) {
+ 			return b.triageOutsideRefusal(record, task.Slug)
+ 		}
++		if existed && prior.Kind == KindTask && task.Kind == KindTask {
++			if err := b.judgeTriageRelease(record, prior, task); err != nil {
++				return err
++			}
++			continue
++		}
+ 		if !existed || prior.Kind != KindNote {
+ 			return b.triageGoneRefusal(task.Slug)
+ 		}
+ 		var err error
+ 		switch task.Kind {
+ 		case KindTask:
+-			err = b.judgeTriageCreate(prior, task, removed)
++			err = b.judgeTriageCreate(before, prior, task, removed)
+ 		case KindNote:
+ 			err = b.judgeTriageSkip(prior, task)
+ 		default:
+@@ -173,8 +185,9 @@ func (b *Board) judgeTriageChange(record TriageRecord, loaded, after []Task) err
+ }
+ 
+ // judgeTriageRemove refuses the removal of task unless it is a note of the listing without outsider text.
++// A note that waits on an open note of before, the entries ahead of the write, stays a note.
+ // The write must create the task the note folds into, createdSlug, which is empty for a write that creates none.
+-func (b *Board) judgeTriageRemove(record TriageRecord, task Task, createdSlug string) error {
++func (b *Board) judgeTriageRemove(record TriageRecord, before map[string]Task, task Task, createdSlug string) error {
+ 	switch {
+ 	case !slices.Contains(record.Listing, task.Slug):
+ 		return b.triageOutsideRefusal(record, task.Slug)
+@@ -182,6 +195,8 @@ func (b *Board) judgeTriageRemove(record TriageRecord, task Task, createdSlug st
+ 		return b.triageGoneRefusal(task.Slug)
+ 	case task.OutsiderText:
+ 		return b.triageWaitsRefusal(task.Slug, "carries outsider_text")
++	case waitedNote(before, task.DependsOn) != "":
++		return b.triageWaitsRefusal(task.Slug, fmt.Sprintf("waits on the note %q", waitedNote(before, task.DependsOn)))
+ 	case createdSlug == "":
+ 		return fmt.Errorf("the triage strand %s cannot remove %q with no task made in the same write; %s", b.strandName, task.Slug, triageWrites)
+ 	}
+@@ -189,21 +204,22 @@ func (b *Board) judgeTriageRemove(record TriageRecord, task Task, createdSlug st
+ }
+ 
+ // judgeTriageCreate refuses the create write that makes the listed note prior the task task and folds in removed.
+-// It passes a draft darn or motif task of an allowed profile that changes only what a create write may,
+-// and it keeps out a note that already carries depends_on, since the task would carry it on.
++// It passes a draft darn or motif task of an allowed profile that changes only what a create write may.
++// A note that waits on an open note of before, the entries ahead of the write, stays a note;
++// a wait on any other entry the task carries on, and the queue holds the task until that entry lands.
+ // Its body, labels, kind, recipe, profile and status may change.
+ // Its title may change when the write folds in other notes, so a bundle's title can cover them all.
+-// Its issues may grow by the removed notes' issues, its priority may be cleared,
+-// and its project may stay or take the project of a removed note.
+-func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
++// Its issues may grow by the removed notes' issues, and its depends_on by the removed notes' depends_on.
++// Its priority may be cleared, and its project may stay or take the project of a removed note.
++func (b *Board) judgeTriageCreate(before map[string]Task, prior, task Task, removed []Task) error {
+ 	if prior.Parked != "" {
+ 		return b.triageWaitsRefusal(task.Slug, "is parked")
+ 	}
+ 	if task.OutsiderText {
+ 		return b.triageWaitsRefusal(task.Slug, "carries outsider_text")
+ 	}
+-	if len(prior.DependsOn) > 0 {
+-		return b.triageWaitsRefusal(task.Slug, "carries depends_on")
++	if note := waitedNote(before, prior.DependsOn); note != "" {
++		return b.triageWaitsRefusal(task.Slug, fmt.Sprintf("waits on the note %q", note))
+ 	}
+ 	if !slices.Contains(triageRecipes, task.Recipe) || !slices.Contains(triageProfiles, task.Profile) {
+ 		return fmt.Errorf("the triage strand %s's task %q must take recipe %s and profile %s, not recipe %q and profile %q; %s",
+@@ -214,9 +230,11 @@ func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
+ 			b.strandName, task.Slug, StatusDraft, statusText(task.Status))
+ 	}
+ 	carried := slices.Clone(prior.Issues)
++	waits := slices.Clone(prior.DependsOn)
+ 	projects := []string{prior.Project}
+ 	for _, note := range removed {
+ 		carried = append(carried, note.Issues...)
++		waits = append(waits, note.DependsOn...)
+ 		if note.Project != "" {
+ 			projects = append(projects, note.Project)
+ 		}
+@@ -226,6 +244,7 @@ func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
+ 		case slices.Contains([]string{"kind", "body", "labels", "recipe", "profile", "status"}, field):
+ 		case field == "title" && len(removed) > 0:
+ 		case field == "issues" && sameIssues(task.Issues, carried):
++		case field == "depends_on" && !slices.ContainsFunc(task.DependsOn, func(dep string) bool { return !slices.Contains(waits, dep) }):
+ 		case field == "priority" && task.Priority == "":
+ 		case field == "project" && slices.Contains(projects, task.Project):
+ 		default:
+@@ -235,6 +254,50 @@ func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
+ 	return nil
+ }
+ 
++// judgeTriageRelease refuses a change to prior, a task of the listing, unless it is the release write the record opens.
++// That write changes only a draft task's depends_on and its status, the status from draft to released.
++// It never releases a task labelled feature, whose release stays the operator's.
++func (b *Board) judgeTriageRelease(record TriageRecord, prior, task Task) error {
++	if !record.Releases {
++		return fmt.Errorf("the triage strand %s cannot change the task %q, since the tasks of its line stay drafts; "+
++			"way forward: leave the task as it stands, for the orch to set its depends_on and release it", b.strandName, task.Slug)
++	}
++	for _, field := range changedFields(prior, task) {
++		switch field {
++		case "released":
++		case "depends_on":
++			if !isDraft(prior) {
++				return fmt.Errorf("the triage strand %s cannot change the depends_on of %q, which is no longer a draft; "+
++					"way forward: leave a task that is no longer a draft as it stands", b.strandName, task.Slug)
++			}
++		case "status":
++			if !isDraft(prior) || task.Status != nil {
++				return fmt.Errorf("the triage strand %s cannot set the status of %q from %q to %q; "+
++					"way forward: release a draft task with a null status, and leave any other status as it stands",
++					b.strandName, task.Slug, statusText(prior.Status), statusText(task.Status))
++			}
++			if slices.Contains(task.Labels, LabelFeature) {
++				return fmt.Errorf("the triage strand %s cannot release %q, which carries the %s label, since the operator releases such a task; "+
++					"way forward: leave it a draft", b.strandName, task.Slug, LabelFeature)
++			}
++		default:
++			return fmt.Errorf("the triage strand %s cannot change the %s of the task %q; %s", b.strandName, field, task.Slug, triageWrites)
++		}
++	}
++	return nil
++}
++
++// waitedNote returns the first slug of dependsOn that names an open note of entries, empty when none does.
++// A task made from a note that waits on a note would wait on work no run does.
++func waitedNote(entries map[string]Task, dependsOn []string) string {
++	for _, dep := range dependsOn {
++		if entry, held := entries[dep]; held && entry.Kind == KindNote && !IsDoneStatus(entry.Status) {
++			return dep
++		}
++	}
++	return ""
++}
++
+ // judgeTriageSkip refuses a change to the listed note prior unless it only sets a triage skip.
+ // The note must carry none before the write.
+ func (b *Board) judgeTriageSkip(prior, task Task) error {
+diff --git a/internal/boardengine/triageguard_test.go b/internal/boardengine/triageguard_test.go
+index a9769ae07..fb4a86d9d 100644
+--- a/internal/boardengine/triageguard_test.go
++++ b/internal/boardengine/triageguard_test.go
+@@ -24,12 +24,14 @@ const triageStrand = "ly:some-beam:triage"
+ // The board holds the project proj, whose order names the listed note folded.
+ // The listed notes are plain, kept, urgent with priority high, folded with issue 7 in proj, and member in proj.
+ // So are outsider with outsider text, the parked parked-note, and skipped with a triage skip.
+-// So is dependent, with depends_on naming the task waiting.
++// So is dependent, with depends_on naming the task waiting, and note-dependent, with depends_on naming the note unlisted.
++// So are the draft tasks made and made-feature, labelled feature, which the strand made from notes of its listing.
+ // The unlisted entries are the note unlisted, the draft task waiting and the draft task proj-task in proj.
+ func newTriageBoard(t *testing.T, record *boardengine.TriageRecord) (boardengine.Config, string) {
+ 	t.Helper()
+ 	boardPath := t.TempDir()
+-	config := boardengine.Config{Path: boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: testTypes, Labels: testLabels, SkipGit: true}
++	types := append(slices.Clone(testTypes), boardengine.Label{Name: boardengine.LabelFeature})
++	config := boardengine.Config{Path: boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: types, Labels: testLabels, SkipGit: true}
+ 	// No board write sets the outsider mark, so the marked note is in the board file before the writers run.
+ 	seedBoardJSON(t, boardPath, `{"id":0,"slug":"outsider","title":"Issue","kind":"note","labels":["bug"],"issues":[5],"outsider_text":true}`)
+ 	seeder := boardengine.New(config)
+@@ -50,6 +52,9 @@ func newTriageBoard(t *testing.T, record *boardengine.TriageRecord) (boardengine
+ 		note("unlisted", nil),
+ 		{"slug": "waiting", "title": "Waiting", "kind": "task", "labels": []string{"bug"}},
+ 		note("dependent", map[string]any{"depends_on": []string{"waiting"}}),
++		note("note-dependent", map[string]any{"depends_on": []string{"unlisted"}}),
++		{"slug": "made", "title": "Made", "kind": "task", "labels": []string{"bug"}},
++		{"slug": "made-feature", "title": "Made feature", "kind": "task", "labels": []string{"feature"}},
+ 		{"slug": "proj-task", "title": "Proj task", "kind": "task", "labels": []string{"bug"}, "project": "proj"},
+ 		{"slug": "proj", "order": []string{"folded"}},
+ 	} {
+@@ -77,7 +82,9 @@ func TestTriageStrandGuard(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	listed := &boardengine.TriageRecord{Strand: triageStrand,
+-		Listing: []string{"plain", "kept", "urgent", "folded", "member", "outsider", "parked-note", "skipped", "dependent", "vanished"}}
++		Listing: []string{"plain", "kept", "urgent", "folded", "member", "outsider", "parked-note", "skipped", "dependent", "note-dependent",
++			"made", "made-feature", "vanished"}}
++	releasing := &boardengine.TriageRecord{Strand: triageStrand, Listing: listed.Listing, Releases: true}
+ 	darn := func(slug string, extra map[string]any) map[string]any {
+ 		fields := map[string]any{"slug": slug, "kind": "task", "recipe": "darn", "profile": "light"}
+ 		maps.Copy(fields, extra)
+@@ -147,6 +154,32 @@ func TestTriageStrandGuard(t *testing.T) {
+ 					t.Errorf("kept triage_skip = %q; want %q", got, "waits on the operator")
+ 				}
+ 			}},
++		{name: "PromoteOfANoteWaitingOnATask", act: upsert(darn("dependent", nil)),
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				wantDraftTask(t, entries, "dependent", "")
++				if got := entries["dependent"].DependsOn; !slices.Equal(got, []string{"waiting"}) {
++					t.Errorf("dependent depends_on = %v; want [waiting]", got)
++				}
++			}},
++		{name: "MergeCarryingAFoldedNotesWait", act: merge([]string{"dependent"}, darn("kept", map[string]any{"depends_on": []string{"waiting"}})),
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				wantDraftTask(t, entries, "kept", "")
++				if got := entries["kept"].DependsOn; !slices.Equal(got, []string{"waiting"}) {
++					t.Errorf("kept depends_on = %v; want [waiting]", got)
++				}
++			}},
++		{name: "ReleaseWriteOfATaskItMade", record: releasing,
++			act: func(b *boardengine.Board) error {
++				if _, err := b.SetDeps("made", []string{"waiting"}); err != nil {
++					return err
++				}
++				return b.SetStatus("made", nil)
++			},
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				if task := entries["made"]; task.Status != nil || !slices.Equal(task.DependsOn, []string{"waiting"}) {
++					t.Errorf("made = status %v, depends_on %v; want released and waiting on [waiting]", task.Status, task.DependsOn)
++				}
++			}},
+ 
+ 		{name: "UnlistedNote", act: upsert(map[string]any{"slug": "unlisted", "body": "edited"}), wayForward: "lym board merge"},
+ 		{name: "BareRemove", act: func(b *boardengine.Board) error { return b.RemoveTask("plain") }, wayForward: "with no task made in the same write"},
+@@ -164,7 +197,14 @@ func TestTriageStrandGuard(t *testing.T) {
+ 		{name: "RecipeRaddle", act: upsert(darn("kept", map[string]any{"recipe": "raddle"})), wayForward: `recipe "raddle"`},
+ 		{name: "ProfileWide", act: upsert(darn("kept", map[string]any{"profile": "wide"})), wayForward: `profile "wide"`},
+ 		{name: "PromoteOfAnOutsiderNote", act: upsert(darn("outsider", nil)), wayForward: "report it `waits`"},
+-		{name: "PromoteOfANoteCarryingDependsOn", act: upsert(darn("dependent", nil)), wayForward: "report it `waits`"},
++		{name: "PromoteOfANoteWaitingOnANote", act: upsert(darn("note-dependent", nil)), wayForward: "report it `waits`"},
++		{name: "MergeFoldingANoteWaitingOnANote", act: merge([]string{"note-dependent"}, darn("kept", nil)), wayForward: "report it `waits`"},
++		{name: "ReleaseWithNoReleaseWriteOpen", act: func(b *boardengine.Board) error { return b.SetStatus("made", nil) },
++			wayForward: "for the orch to set its depends_on and release it"},
++		{name: "ReleaseOfAFeatureTask", record: releasing, act: func(b *boardengine.Board) error { return b.SetStatus("made-feature", nil) },
++			wayForward: "leave it a draft"},
++		{name: "ReleaseWriteChangingTheTitle", record: releasing, act: upsert(map[string]any{"slug": "made", "title": "Retitled"}),
++			wayForward: "the title of the task"},
+ 		{name: "PromoteOfAParkedNote", act: upsert(darn("parked-note", nil)), wayForward: "report it `waits`"},
+ 		{name: "SkipOverASetReason", act: upsert(map[string]any{"slug": "skipped", "triage_skip": "another reason"}), wayForward: "as it stands"},
+ 		{name: "ListedNoteGone", act: upsert(darn("vanished", map[string]any{"title": "Vanished", "labels": []string{"bug"}})),
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 9e841b4ff..14021d4fc 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -705,12 +705,6 @@
+ // The tenter policy watch:
+ //
+ //   - Only the dobby wired with Deps.TenterPolicy.Fingerprint, the prime's, runs it, right after the archive tag expiry.
+-//   - It reads a digest of the hub's tenter policy at most once a minute, so a change any pull brought in is seen.
+-//     A read while sessions start outside tenter answers no digest and watches nothing.
+-//   - A digest that differs from the one State.TenterPolicy records posts the change line to the orch through Deps.Notice,
+-//     then is recorded, so each change is posted once.
+-//     The first read records its digest and posts nothing, and a failed post records nothing, so the next read posts again.
+-//     A change made before a machine's first read shows only at the next launch's or restart's refusal, if one comes.
+ //   - Sessions already running keep the policy approved at their start;
+ //     the line names the operator's approval.
+ //     Without it the next launch or restart stops, unless this machine already approved that content.
+@@ -718,19 +712,10 @@
+ // The tenter budget alerts:
+ //
+ //   - Only the dobby wired with Deps.TenterBudget.EventsPath, the prime's, runs them, right after the tenter policy watch.
+-//   - They read the events file the hub's tenter policy names under network.proxy.events at most once every ten seconds.
+-//     A read while sessions start outside tenter, or under a policy that names no events file, alerts on nothing.
+-//   - Each budget event sends one line to the orch through Deps.Notice,
+-//     and one to Slack through Deps.KnockOff.Slack while Deps.KnockOff.Reach reads the orch's slack button on.
+-//     The line names the budget, its limit, the amount, the host when the event has one, whether tenter enforced it,
++//   - They read the events file the hub's tenter policy names under network.proxy.events.
++//   - A line names the budget, its limit, the amount, the host when the event has one, whether tenter enforced it
+ //     and the event's time; the host is text the tented program chose, so it is cut to 253 bytes.
+-//   - A destination gets one line for each session_bytes and daily_bytes event,
+-//     and at most one line of host_bytes and of new_hosts each UTC day.
+-//     It counts the later events of such a kind in the dobby's log, and the kind's next line names that count.
+-//   - State.TenterBudget keeps each destination's offset, advanced only past what it got,
+-//     so a failed send is retried for that destination alone and a restarted dobby sends nothing twice.
+-//     The first read, and one after the events path changes, start at the file's end;
+-//     a file shorter than an offset is read from its start, and a last line without its newline waits.
++//   - A destination gets one line for each session_bytes and daily_bytes event.
+ //
+ // The login keep:
+ //
+@@ -933,6 +918,8 @@
+ //     on the model beam.triage_agent names, read from the dobby's own beam.yaml at each start,
+ //     for beam.triage_agent_timeout_min, with no cap on its context.
+ //     Its prompt names only the board writes whose settlement-table row answers lym at the line's level.
++//   - Its prompt groups a note that waits on an open task like any other, its task carrying that wait,
++//     and leaves out a note that waits on an open note.
+ //   - Its prompt has each package group of the listing become one task on that line, due or not:
+ //     a group of one note with profile `light`, keeping its title,
+ //     and a bundle of two or more with profile `solid`, titled to cover every note in it.
+@@ -946,7 +933,11 @@
+ //     naming each task made with its notes and each note skipped, waiting or gone.
+ //     Its delivery is judged at the line's level: batched while beam.orch_wake_batched lists lym-settle,
+ //     and otherwise posted as a `[dobby triage-agent]` line.
+-//   - Where the orch releases the listing's tasks, a settle that made one posts unbatched and asks it; a hand-on too.
++//   - Where the release-draft row gives the release for the listing, as a line to the orch would ask it,
++//     the prompt opens the release write and words each note's waits, and the triage record opens that write to the board.
++//     The agent then sets each task's depends_on and releases it, bar a feature task.
++//     Its settle names the tasks the board reads as released and asks the orch nothing;
++//     a hand-on asks the orch to release the agent's tasks still drafts.
+ //   - An escalate, a report that does not read and the deadline owe the orch the line,
+ //     rendered again over the listed notes still covered.
+ //     It ends with the tasks the agent made and the notes it removed, read from the board, and its question or reason,
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 4b9e81874..d33a93b9f 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -395,7 +395,7 @@ func sweepCandidates(notes []NoteView, sweptAt map[string]time.Time, wait time.D
+ 
+ // sweepLine is the `[dobby triage]` sweep line listing listed, each note marked due.
+ // It asks for darn or motif tasks.
+-// Where orchReleases answers true for listed, it asks for each task's release in the same step.
++// Where triageReleases answers true for listed, it asks for each task's release in the same step.
+ // Each note's item then words its waits.
+ // Otherwise it asks for drafts and releases none, since each comes back as the autonomy module's draft offer.
+ func sweepLine(listed []NoteView, now time.Time) string {
+@@ -404,7 +404,7 @@ func sweepLine(listed []NoteView, now time.Time) string {
+ 		slugs[i] = note.Slug
+ 	}
+ 	ask := "to bundle into draft darn or motif tasks, releasing none, since each comes back as the autonomy module's draft offer: "
+-	releases := orchReleases(listed)
++	releases := triageReleases(listed)
+ 	if releases {
+ 		ask = "to bundle into darn or motif tasks, " + releaseAsk
+ 	}
+@@ -416,12 +416,13 @@ func sweepLine(listed []NoteView, now time.Time) string {
+ const releaseAsk = "releasing each task in the same step once its depends_on holds what its notes wait on, " +
+ 	"less a task it bundles itself: "
+ 
+-// orchReleases reports whether the orch releases the tasks it makes from listed in the step that makes them.
++// triageReleases reports whether the tasks made from listed are released in the step that makes them:
++// by the orch from a line it gets, or by the triage agent from a line it takes.
+ // It does when the settlement table's release-draft row gives the orch the release at the level of every note of listed.
+ // Each note's cell overrides apply to its own reading of the row.
+ // Two or more notes may be bundled into the project bundled fixes go to, so the row must then give the release there too.
+ // A task made then skips the autonomy module's draft offer, which would only delay the same release.
+-func orchReleases(listed []NoteView) bool {
++func triageReleases(listed []NoteView) bool {
+ 	orchReleasesAt := func(reading stopclass.Reading) bool {
+ 		return stopclass.Decide(stopclass.ActionReleaseDraft, reading) == stopclass.VerdictOrch
+ 	}
+@@ -559,7 +560,7 @@ func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Durati
+ // Each note is worded with its handle, slug, labels less its triage types, age and marks, oldest first.
+ // Where the settlement table does not give bundling triaged notes to lym at level, the line asks for proposals.
+ // Where it does, the line asks the orch to bundle the notes into darn tasks.
+-// Where orchReleases then answers true for listed, it asks for each task's release in the same step.
++// Where triageReleases then answers true for listed, it asks for each task's release in the same step.
+ // Each note's item then words its waits.
+ // Otherwise it asks for drafts and releases none, since each comes back as the autonomy module's draft offer.
+ func triageLine(level AutonomyLevel, listed []NoteView, fresh, due []string, now time.Time) string {
+@@ -567,7 +568,7 @@ func triageLine(level AutonomyLevel, listed []NoteView, fresh, due []string, now
+ 	releases := false
+ 	if stopclass.Decide(stopclass.ActionDarnFromTriage, stopclass.Reading{Level: level, Read: true}) == stopclass.VerdictLym {
+ 		ask = "notes to bundle into draft darn tasks, releasing none, since each comes back as the autonomy module's draft offer: "
+-		if releases = orchReleases(listed); releases {
++		if releases = triageReleases(listed); releases {
+ 			ask = "notes to bundle into darn tasks, " + releaseAsk
+ 		}
+ 	}
+@@ -618,7 +619,8 @@ func noteWaits(listed []NoteView) map[string]string {
+ 	return waits
+ }
+ 
+-// releaseClause asks the orch to release the tasks a triage agent made, which items names with their waits.
++// releaseClause asks the orch to settle the tasks a triage agent made, releasing each task in the same step.
++// items names, with their waits, the agent's tasks still drafts and the notes whose waits the orch still needs.
+ func releaseClause(items []string) string {
+ 	return "; settle the tasks made, " + releaseAsk + strings.Join(items, "; ")
+ }
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index 73de78e6e..dd74386a8 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -72,9 +72,10 @@ var triageAgentWrites = []triageAgentWrite{
+ 	{stopclass.ActionTriageAgentDarn, "A create write turns one group into a draft darn task: " +
+ 		"kind `task` with recipe `darn`, profile `light` for a group of one note or `solid` for a bundle, " +
+ 		"priority `normal`, a body, labels and the project, and naming no status, so the board drafts the task. " +
+-		"A group of one note takes `lym board upsert` of that note with these fields, and keeps its title. " +
++		"A group of one note takes `lym board upsert` of that note with these fields, and keeps its title and its `depends_on`. " +
+ 		"A bundle takes `lym board merge`, which keeps one note and folds the group's other notes into it, " +
+-		"its `upsert` giving the kept note these fields and a `title` that covers every note in the group. " +
++		"its `upsert` giving the kept note these fields, a `title` that covers every note in the group, " +
++		"and a `depends_on` holding every entry the group's notes' `depends_on` name. " +
+ 		"Run `lym board merge --help` for its payload."},
+ 	{stopclass.ActionMotifFromNote, "A note whose work needs a Discussion before any code becomes a draft motif task of its own: " +
+ 		"a create write of that note alone, with recipe `motif` in place of `darn` and the other fields as for a darn task."},
+@@ -82,6 +83,16 @@ var triageAgentWrites = []triageAgentWrite{
+ 		"`lym board upsert '{\"slug\":\"<slug>\",\"triage_skip\":\"<reason>\",\"why\":\"<why>\"}'`, the reason opening as What you do says."},
+ }
+ 
++// triageAgentReleaseWrite is how the prompt words the release write, open where the agent releases the tasks it makes.
++const triageAgentReleaseWrite = "A release write releases a task you made, once it is made, " +
++	"unless it carries the `feature` label or its body records an operator hold. " +
++	"First set the task's `depends_on` with `lym board set-deps '{\"slug\":\"<slug>\",\"depends_on\":[...],\"why\":\"<why>\"}'`: " +
++	"every entry its notes' `depends_on` name and every wait its notes' items above name, " +
++	"less a task it bundles itself and a wait on the task made from a note that became no task, " +
++	"a wait on a note folded into a bundle naming the bundle's task, " +
++	"and the chain each notice of your board writes asks for, less a wait that would close a cycle. " +
++	"Then release it with `lym board set-status '{\"slug\":\"<slug>\",\"status\":null,\"why\":\"<why>\"}'`."
++
+ // TriageAgentDeps are the seams of the triage agent, which the hub wiring gives to every dobby.
+ // A nil Shuttle or Resolve starts no triage agent, and every `[dobby triage]` line goes to the orch as before.
+ type TriageAgentDeps struct {
+@@ -121,9 +132,10 @@ type TriageAgentState struct {
+ 	HandOn string `json:"hand_on,omitempty"`
+ 	// Sweep reports that the agent took a sweep line, whose notes triage did not take, rather than a triage line.
+ 	Sweep bool `json:"sweep,omitempty"`
+-	// Releases reports that the orch releases the tasks the agent makes, in the step that settles them.
++	// Releases reports that the agent releases the tasks it makes, through the release write, in the step that makes them.
+ 	Releases bool `json:"releases,omitempty"`
+-	// Waits words, for each listed note's slug, what its task waits on before that release, as read at the agent's start.
++	// Waits words, for each listed note's slug, what its task waits on before that release, as read at the agent's start;
++	// a hand-on names them to the orch.
+ 	// The notes the agent makes into tasks are no longer read as notes once it ends.
+ 	Waits map[string]string `json:"waits,omitempty"`
+ }
+@@ -212,6 +224,8 @@ func (d *daemon) triageAgentTakes(level AutonomyLevel) bool {
+ // startTriageAgent launches a triage agent on the line of level over listed, fresh and due being its new and due marks.
+ // sweep marks a sweep line, whose notes triage did not take.
+ // It reads beam.triage_agent and beam.triage_agent_timeout_min from the dobby's own beam.yaml at each start.
++// The release write opens where the agent makes tasks and triageReleases answers true for listed.
++// The prompt then opens it and words each note's waits, and the triage record opens it to the board.
+ // It writes the triage record naming the agent's strand under the record's lock, held from before the launch,
+ // so a board write of the agent waits until its record stands.
+ // A failure leaves no agent running and no record standing, and the caller posts the line to the orch.
+@@ -226,6 +240,10 @@ func (d *daemon) startTriageAgent(now time.Time, level AutonomyLevel, listed []N
+ 	if len(writes) == 0 {
+ 		return fmt.Errorf("the settlement table opens no board write to a triage agent at %s", level)
+ 	}
++	releases := lymActs(stopclass.ActionTriageAgentDarn, level) && triageReleases(listed)
++	if releases {
++		writes = append(writes, "- "+triageAgentReleaseWrite)
++	}
+ 	cfg, err := d.deps.LoadConfig()
+ 	if err != nil {
+ 		return fmt.Errorf("load beam.yaml for the triage agent's model: %w", err)
+@@ -254,7 +272,7 @@ func (d *daemon) startTriageAgent(now time.Time, level AutonomyLevel, listed []N
+ 	}
+ 	reportPath := filepath.Join(dir, triageAgentReportFile)
+ 	prompt, err := TriageAgentPrompt(d.deps.StencilsDir, engine, TriageAgentPromptInput{
+-		Notes: "- " + strings.Join(triageItems(listed, fresh, due, now, false), "\n- "), Writes: strings.Join(writes, "\n"),
++		Notes: "- " + strings.Join(triageItems(listed, fresh, due, now, releases), "\n- "), Writes: strings.Join(writes, "\n"),
+ 		Date: now.UTC().Format(time.DateOnly), ReportPath: reportPath, Parent: orch,
+ 	})
+ 	if err != nil {
+@@ -265,7 +283,7 @@ func (d *daemon) startTriageAgent(now time.Time, level AutonomyLevel, listed []N
+ 	for _, note := range listed {
+ 		agent.Listing = append(agent.Listing, note.Slug)
+ 	}
+-	if orchReleases(listed) {
++	if releases {
+ 		agent.Releases, agent.Waits = true, noteWaits(listed)
+ 	}
+ 	// The state record holds no agent, so a record that stands is a crashed or reverted dobby's, or one that does not decode.
+@@ -278,7 +296,7 @@ func (d *daemon) startTriageAgent(now time.Time, level AutonomyLevel, listed []N
+ 			return boardengine.TriageRecord{}, fmt.Errorf("start the triage agent: %w", err)
+ 		}
+ 		agent.StrandGUID, agent.Strand = guid, name
+-		return boardengine.TriageRecord{Strand: name, Listing: agent.Listing}, nil
++		return boardengine.TriageRecord{Strand: name, Listing: agent.Listing, Releases: agent.Releases}, nil
+ 	})
+ 	if err == nil {
+ 		err = UpdateState(d.geom.StatePath, func(s *State) error {
+@@ -382,9 +400,9 @@ func readTriageAgentReport(path string, listing []string) (TriageAgentReport, bo
+ // Its call is then recorded as one lym-settle event with the agent's strand as actor, delivered at the line's level:
+ // to the batched report while the dobby's beam.orch_wake_batched lists lym-settle there.
+ // Otherwise, or when the batched append fails, a `[dobby triage-agent]` line names the call to the orch at once.
+-// Where the orch releases the tasks the agent made, that line goes at once and is never batched.
+-// It asks for each task's release after its notes' waits.
+ // The event then records a wake when that line was sent, and stays batched when it was not.
++// Where the agent releases the tasks it makes, the call also names the tasks the board reads as released.
++// It asks the orch nothing.
+ func (d *daemon) settleTriageAgent(ctx context.Context, now time.Time, agent TriageAgentState, report TriageAgentReport) {
+ 	err := UpdateState(d.geom.StatePath, func(s *State) error {
+ 		markTriageListed(&s.Triage, agent)
+@@ -397,6 +415,13 @@ func (d *daemon) settleTriageAgent(ctx context.Context, now time.Time, agent Tri
+ 	}
+ 	stepFailed(&d.triageAgentFailures, d.geom.WorktreeName, "", nil)
+ 	what := triageSettleText(agent.Listing, report.Notes)
++	if agent.Releases {
++		if released, read := d.triageTasksReleased(agent.Listing, report.Notes); read {
++			what += "; tasks released: " + listOrNone(codeSpans(released))
++		} else {
++			what += "; tasks released: the board did not read"
++		}
++	}
+ 	d.logLine(now, what)
+ 	draft := hubevents.Draft{
+ 		Actor: agent.Strand, Kind: hubevents.KindSettle, What: what, Why: report.Why,
+@@ -404,18 +429,7 @@ func (d *daemon) settleTriageAgent(ctx context.Context, now time.Time, agent Tri
+ 	}
+ 	lineLevel := func() (AutonomyLevel, error) { return agent.Level, nil }
+ 	line := triageAgentLinePrefix + what + ": " + oneLine(report.Why)
+-	tasks, made := triageTasksMade(agent.Listing, report.Notes)
+-	releases := agent.Releases && len(tasks) > 0
+-	if releases {
+-		var items []string
+-		for _, task := range tasks {
+-			for _, slug := range made[task] {
+-				items = append(items, fmt.Sprintf("`%s` from `%s`%s", task, slug, agent.Waits[slug]))
+-			}
+-		}
+-		line += releaseClause(items)
+-	}
+-	if !releases && d.deps.RecordEvents != nil && d.deliversBatchedAt(hubevents.ClassLymSettle, lineLevel) {
++	if d.deps.RecordEvents != nil && d.deliversBatchedAt(hubevents.ClassLymSettle, lineLevel) {
+ 		batched := draft
+ 		batched.Delivery = hubevents.DeliveryBatched
+ 		if d.deps.RecordEvents(batched) == nil {
+@@ -458,6 +472,34 @@ func triageSettleText(listing []string, outcomes map[string]string) string {
+ 		listOrNone(tasks), listOrNone(codeSpans(skipped)), listOrNone(codeSpans(waiting)), listOrNone(codeSpans(gone)))
+ }
+ 
++// triageTasksReleased returns the tasks outcomes puts the notes of listing in that the board reads as released.
++// A task reads as released once its status is no longer draft.
++// read reports whether the board read, which it does not with a nil Deps.Tasks or on a failed read.
++// A failed read is logged.
++func (d *daemon) triageTasksReleased(listing []string, outcomes map[string]string) (released []string, read bool) {
++	if d.deps.Tasks == nil {
++		return nil, false
++	}
++	entries, err := d.deps.Tasks()
++	if err != nil {
++		logger.Warn("dobbyengine: the board did not read for the tasks a triage agent released", "worktree", d.geom.WorktreeName, "error", err)
++		return nil, false
++	}
++	tasks, _ := triageTasksMade(listing, outcomes)
++	for _, task := range tasks {
++		at := slices.IndexFunc(entries, func(entry TaskView) bool { return entry.Slug == task })
++		if at >= 0 && entries[at].Kind == boardengine.KindTask && !readsDraft(entries[at]) {
++			released = append(released, task)
++		}
++	}
++	return released, true
++}
++
++// readsDraft reports whether the board reads entry as a draft.
++func readsDraft(entry TaskView) bool {
++	return entry.Status != nil && *entry.Status == boardengine.StatusDraft
++}
++
+ // triageTasksMade groups the notes of listing by the task outcomes puts each in.
+ // It orders the tasks as their first notes are listed.
+ func triageTasksMade(listing []string, outcomes map[string]string) (order []string, made map[string][]string) {
+@@ -530,9 +572,9 @@ func (d *daemon) postTriageHandOn(ctx context.Context, now time.Time, agent Tria
+ // It is the `[dobby triage]` line of the agent's level over the listed notes still covered, with their new and due marks.
+ // The line of an agent that took a sweep line is that sweep line over the listed notes still notes.
+ // It ends with the tasks the agent made and the notes it removed, read from the board against the listing.
+-// Where the orch releases the tasks the agent made, it asks for each one's release.
++// Where the agent held the release write, it asks for the release of each task the agent left a draft.
+ // It then also names the waits of each listed note still covered.
+-// So it does for each removed note, which a bundle may have folded in.
++// While a task is left a draft, it names those of each removed note too, which a bundle may have folded in.
+ // The agent's question or reason closes it.
+ func (d *daemon) triageHandOnLine(agent TriageAgentState, now time.Time) (string, error) {
+ 	board, err := d.deps.Triage.Notes()
+@@ -545,7 +587,7 @@ func (d *daemon) triageHandOnLine(agent TriageAgentState, now time.Time) (string
+ 			listed = append(listed, note)
+ 		}
+ 	}
+-	made, removed, err := d.triageAgentBoardWrites(agent.Listing)
++	made, drafts, removed, err := d.triageAgentBoardWrites(agent.Listing)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -560,7 +602,7 @@ func (d *daemon) triageHandOnLine(agent TriageAgentState, now time.Time) (string
+ 			line = triageLinePrefix + "no listed note is left to bundle"
+ 		}
+ 		var items []string
+-		for _, slug := range made {
++		for _, slug := range drafts {
+ 			items = append(items, "`"+slug+"`"+agent.Waits[slug])
+ 		}
+ 		// The line's own items no longer word a wait on a task the agent made, so a note still listed repeats its stored waits.
+@@ -570,25 +612,28 @@ func (d *daemon) triageHandOnLine(agent TriageAgentState, now time.Time) (string
+ 			}
+ 		}
+ 		for _, slug := range removed {
+-			if waits := agent.Waits[slug]; waits != "" {
++			if waits := agent.Waits[slug]; waits != "" && len(drafts) > 0 {
+ 				items = append(items, "the removed note `"+slug+"`"+waits)
+ 			}
+ 		}
+-		release = releaseClause(items)
++		if len(items) > 0 {
++			release = releaseClause(items)
++		}
+ 	}
+ 	return fmt.Sprintf("%s; the triage agent made the tasks %s and removed the notes %s%s; %s",
+ 		line, listOrNone(codeSpans(made)), listOrNone(codeSpans(removed)), release, agent.HandOn), nil
+ }
+ 
+ // triageAgentBoardWrites reads from the board which notes of listing are now tasks and which the board no longer holds.
+-// A nil Deps.Tasks reads neither.
+-func (d *daemon) triageAgentBoardWrites(listing []string) (made, removed []string, err error) {
++// drafts holds the tasks of made that are still drafts.
++// A nil Deps.Tasks reads none of them.
++func (d *daemon) triageAgentBoardWrites(listing []string) (made, drafts, removed []string, err error) {
+ 	if d.deps.Tasks == nil {
+-		return nil, nil, nil
++		return nil, nil, nil, nil
+ 	}
+ 	entries, err := d.deps.Tasks()
+ 	if err != nil {
+-		return nil, nil, err
++		return nil, nil, nil, err
+ 	}
+ 	for _, slug := range listing {
+ 		at := slices.IndexFunc(entries, func(entry TaskView) bool { return entry.Slug == slug })
+@@ -597,9 +642,12 @@ func (d *daemon) triageAgentBoardWrites(listing []string) (made, removed []strin
+ 			removed = append(removed, slug)
+ 		case entries[at].Kind == boardengine.KindTask:
+ 			made = append(made, slug)
++			if readsDraft(entries[at]) {
++				drafts = append(drafts, slug)
++			}
+ 		}
+ 	}
+-	return made, removed, nil
++	return made, drafts, removed, nil
+ }
+ 
+ // markTriageListed records the notes the line of agent marked new as seen and no longer held,
+diff --git a/internal/dobbyengine/triageagent_test.go b/internal/dobbyengine/triageagent_test.go
+index 37ab11b93..de6a2756b 100644
+--- a/internal/dobbyengine/triageagent_test.go
++++ b/internal/dobbyengine/triageagent_test.go
+@@ -173,6 +173,10 @@ func TestTriageAgent(t *testing.T) {
+ 		if listing := recordListing(t, h); !slices.Equal(listing, []string{"alpha", "beta"}) {
+ 			t.Errorf("triage record listing = %v; want [alpha beta]", listing)
+ 		}
++		if record, _, err := boardengine.ReadTriageRecord(h.d.geom.TriageRecord); err != nil || !record.Releases ||
++			!strings.Contains(spec.Prompt, triageAgentReleaseWrite) {
++			t.Errorf("triage record %+v (%v), prompt %q; want the release write open in both", record, err, spec.Prompt)
++		}
+ 		if triage := f.eventsOf(hubevents.KindTriage); len(triage) != 1 {
+ 			t.Errorf("triage events = %+v; want one", triage)
+ 		}
+@@ -208,14 +212,18 @@ func TestTriageAgent(t *testing.T) {
+ 		at int
+ 		// prefix and contains describe the one line the orch gets, an empty prefix for none.
+ 		prefix, contains string
+-		// held takes the release of the listed notes from the orch, so the line asks for none.
++		// held takes the release of the listed notes from the orch and the agent alike.
+ 		held bool
++		// released leaves the task the agent made released on the board, which otherwise reads it as a draft.
++		released bool
++		// asks reports that the one line asks the orch to release tasks.
++		asks bool
+ 		// settled is the delivery of the lym-settle event, empty for none.
+ 		settled string
+ 	}{
+ 		{
+ 			name: "ASettledReportPostsItsLymSettle", report: "verdict: settled\nwhy: alpha and beta touch the board\nnotes:\n  alpha: task alpha\n  beta: task alpha\n  gamma: skipped\n",
+-			at: 2, prefix: triageAgentLinePrefix, contains: "tasks made: `alpha` (`alpha`, `beta`); notes skipped: `gamma`; notes waiting: none",
++			at: 2, prefix: triageAgentLinePrefix, contains: "tasks made: `alpha` (`alpha`, `beta`); notes skipped: `gamma`; notes waiting: none; notes gone: none: ",
+ 			held: true, settled: hubevents.DeliveryWake,
+ 		},
+ 		{
+@@ -225,11 +233,12 @@ func TestTriageAgent(t *testing.T) {
+ 			held:   true, settled: hubevents.DeliveryBatched,
+ 		},
+ 		{
+-			name: "ASettledReportWhoseTasksTheOrchReleasesIsNeverBatched", batched: "lym-settle",
++			name:   "ASettledReportNamesTheTasksTheAgentReleasedAndAsksNothing",
+ 			report: "verdict: settled\nwhy: alpha and beta touch the board\nnotes:\n  alpha: task alpha\n  beta: task alpha\n  gamma: skipped\n",
+ 			at:     2, prefix: triageAgentLinePrefix,
+-			contains: releaseAsk + "`alpha` from `alpha`, waits on `running-task`; `alpha` from `beta`, waits on the task made from `alpha`",
++			contains: "tasks made: `alpha` (`alpha`, `beta`); notes skipped: `gamma`; notes waiting: none; notes gone: none; tasks released: `alpha`",
+ 			settled:  hubevents.DeliveryWake,
++			released: true,
+ 		},
+ 		{
+ 			name: "AnEscalateHandsTheLineOnWithItsQuestion", report: "verdict: escalate\nwhy: unsure\nquestion: Keep beta apart? I recommend it.\n",
+@@ -237,14 +246,15 @@ func TestTriageAgent(t *testing.T) {
+ 			contains: "; the triage agent made the tasks `alpha` and removed the notes `beta`; settle the tasks made, " + releaseAsk +
+ 				"`alpha`, waits on `running-task`; the removed note `beta`, waits on the task made from `alpha`; " +
+ 				"the triage agent escalated: Keep beta apart? I recommend it.",
++			asks: true,
+ 		},
+ 		{
+ 			name: "AReportThatDoesNotReadHandsTheLineOnAtTheDeadline", report: "verdict: [settled\n", unreadable: true,
+-			at: 22, prefix: triageLinePrefix, contains: "; the triage agent's report does not read: ",
++			at: 22, prefix: triageLinePrefix, contains: "; the triage agent's report does not read: ", released: true,
+ 		},
+ 		{
+ 			name: "NoReportByTheDeadlineHandsTheLineOn",
+-			at:   22, prefix: triageLinePrefix, contains: "; the triage agent wrote no report by its deadline",
++			at:   22, prefix: triageLinePrefix, contains: "; the triage agent wrote no report by its deadline", asks: true,
+ 		},
+ 	}
+ 	for _, tt := range concluded {
+@@ -264,7 +274,12 @@ func TestTriageAgent(t *testing.T) {
+ 			}
+ 			triageTick(h, triageMinute(1))
+ 			// The agent folds beta into alpha, makes alpha a task and skips gamma.
+-			f.entries = []TaskView{{Slug: "alpha", Kind: boardengine.KindTask}, {Slug: "gamma", Kind: boardengine.KindNote}}
++			alpha := TaskView{Slug: "alpha", Kind: boardengine.KindTask}
++			if !tt.released {
++				draft := boardengine.StatusDraft
++				alpha.Status = &draft
++			}
++			f.entries = []TaskView{alpha, {Slug: "gamma", Kind: boardengine.KindNote}}
+ 			h.notes = []NoteView{skippedNote(immediateNote("gamma"))}
+ 			if tt.report != "" {
+ 				writeTriageReport(h, tt.report)
+@@ -285,8 +300,8 @@ func TestTriageAgent(t *testing.T) {
+ 				!strings.Contains(h.posts[0].line, tt.contains) || strings.Contains(h.posts[0].line, "N-gamma") || h.posts[0].level != AutonomyFull):
+ 				t.Errorf("posts = %+v; want one at full opening %q and holding %q, gamma not listed", h.posts, tt.prefix, tt.contains)
+ 			}
+-			if len(h.posts) == 1 && strings.Contains(h.posts[0].line, releaseAsk) == tt.held {
+-				t.Errorf("posts = %+v; want the release asked: %t", h.posts, !tt.held)
++			if len(h.posts) == 1 && strings.Contains(h.posts[0].line, releaseAsk) != tt.asks {
++				t.Errorf("posts = %+v; want the release asked: %t", h.posts, tt.asks)
+ 			}
+ 			settles := f.eventsOf(hubevents.KindSettle)
+ 			switch {
+@@ -379,7 +394,8 @@ func TestTriageAgent(t *testing.T) {
+ 
+ 		triageTick(h, triageMinute(2))
+ 
+-		want := "; settle the tasks made, " + releaseAsk + "`alpha`; the note `beta`, waits on the task made from `alpha`; "
++		// alpha reads as released, so the hand-on asks no release of it.
++		want := "; settle the tasks made, " + releaseAsk + "the note `beta`, waits on the task made from `alpha`; "
+ 		if len(h.posts) != 1 || !strings.Contains(h.posts[0].line, want) {
+ 			t.Errorf("posts = %+v; want one holding %q", h.posts, want)
+ 		}
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 16b84fb87..c2e4656a9 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -14,7 +14,7 @@ A term in everyday use also has a one-clause line in the core every orch prompt
+ - **note**: an entry that is not work yet, such as an idea, a finding or a Sketch. Never: card, draft.
+ - **project**: an entry that groups tasks under one aim. Never: epic.
+ - **intake agent**: the agent that takes the hub repository's open issues onto the board as notes or folds, or closes them, opened by the dobby under full autonomy or by `lym board intake start`, which the orch runs on the operator's word or where the autonomy table gives it the start. Never: intake fork.
+-- **triage agent**: the cold agent the dobby starts under full autonomy for a `[dobby triage]` line or a sweep line over the notes triage did not take, which bundles the notes into draft darn or motif tasks or marks a note `triage_skip`, and hands the rest to the orch. Never: triage fork, triage bot.
++- **triage agent**: the cold agent the dobby starts under full autonomy for a `[dobby triage]` line or a sweep line over the notes triage did not take, which bundles the notes into darn or motif tasks, releasing them where the `release-draft` row gives the release, or marks a note `triage_skip`, and hands the rest to the orch. Never: triage fork, triage bot.
+ - **autonomy module**: the Go module each dobby runs that takes every item autonomy covers, acting itself, starting a cold agent or mailing the orch, signed `<shortname>:AUTONOMY`. Never: autopilot, autonomy agent.
+ - **answerer**: the cold agent the autonomy module starts at full autonomy for a run agent's question, which answers within the run's records or hands the question on. Never: question agent.
+ - **event record**: the hub's one rolling record, in Bolt, of every event lym, the orch and the operator made, in time order with the reason for each choice, pruned by age. Never: audit log, history, journal.
+diff --git a/internal/retrocli/cli.go b/internal/retrocli/cli.go
+index 6f600bca2..e39711edd 100644
+--- a/internal/retrocli/cli.go
++++ b/internal/retrocli/cli.go
+@@ -7,7 +7,7 @@
+ // It runs from the hub's prime worktree only, in a repository that holds the retro's scripts.
+ // The board write carries the caller's strand name, so a run's agent is refused a new task as on `lym board`.
+ // The intake agent's strand is bounded to its listing, so it files no task through the verb.
+-// The triage agent's strand is bounded to its record's two writes, so it files none either.
++// The triage agent's strand is bounded to the writes its record opens, so it files none either.
+ package retrocli
+ 
+ import (
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index fb62e315f..1361c38d1 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -46,7 +46,8 @@ const (
+ 	ActionDarnFromNote Action = "darn-from-note"
+ 	// ActionReleaseDraft is releasing a draft task.
+ 	// Where the orch takes it, the autonomy module offers it each releasable draft task, and the orch judges the release.
+-	// A triage line there also asks the orch to release each task it makes in the same step.
++	// A triage line there also asks the orch to release each task it makes in the same step,
++	// and a triage agent that takes the line releases the tasks it makes itself.
+ 	// A line of several notes asks so only where the orch takes it for the project bundled fixes go to as well.
+ 	ActionReleaseDraft Action = "release-draft"
+ 	// ActionFileRecurring is filing and releasing the task a recurring note owes its period.
+@@ -145,7 +146,10 @@ const (
+ 	ActionPiecerHold Action = "piecer-hold"
+ 	// ActionTriageAgentStart is the dobby starting a cold triage agent for a `[dobby triage]` line in place of the orch.
+ 	ActionTriageAgentStart Action = "triage-agent-start"
+-	// ActionTriageAgentDarn is a triage agent making draft darn or motif tasks from its line's notes.
++	// ActionTriageAgentDarn is a triage agent making darn or motif tasks from its line's notes.
++	// A note waiting on a task is made a task too.
++	// Where the release-draft row gives the release, the agent also sets each task's depends_on and releases it.
++	// It never releases a feature task.
+ 	ActionTriageAgentDarn Action = "triage-agent-darn"
+ 	// ActionTriageAgentSkip is a triage agent setting `triage_skip` with its reason on a note of its line.
+ 	ActionTriageAgentSkip Action = "triage-agent-skip"
+@@ -323,7 +327,8 @@ var actionTable = map[Action]actionRow{
+ 	},
+ 	ActionReleaseDraft: {
+ 		text: "release a draft task the autonomy module offers or a triage line asks to release, " +
+-			"when its body records no operator hold and it carries no `feature` label",
++			"when its body records no operator hold and it carries no `feature` label; " +
++			"a triage agent that takes the line releases the tasks it makes itself",
+ 		off: VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+ 		enforcedBy: enforcedByBoardPolicy,
+ 	},
+@@ -559,8 +564,9 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByCode,
+ 	},
+ 	ActionTriageAgentDarn: {
+-		text: "a triage agent makes draft darn or motif tasks from its line's notes, releasing none",
+-		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: VerdictNone,
++		text: "a triage agent makes darn or motif tasks from its line's notes, a note waiting on a task included; " +
++			"where the `release-draft` row gives the release, it sets each task's `depends_on` and releases it, bar a `feature` task",
++		off: VerdictNone, halts: VerdictNone, full: VerdictLym, unread: VerdictNone,
+ 		enforcedBy: enforcedByCode,
+ 	},
+ 	ActionTriageAgentSkip: {
