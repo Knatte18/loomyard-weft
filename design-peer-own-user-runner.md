@@ -1,6 +1,6 @@
 # Own-user farm server: subordinate ids, a home mask and per-peer directories
 
-`peer-own-user-runner` · Task · feature, farm, cwd · starting · Open-Window
+`peer-own-user-runner` · Task · feature, farm, cwd · starting · Seed-IDE
 
 Decision record: [Sketch](decision-peer-own-user-runner.md)
 
