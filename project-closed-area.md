@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-16 11:57 UTC; every age below is as of then.
+Rendered 2026-12-16 11:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -57,6 +57,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary** | [`tenter-check-timeout`](design-tenter-check-timeout.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle |
 
+## Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) |  | 0m<br>0m | orch, shuttle |
+
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
@@ -67,4 +73,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 17m<br>17m |  |
+| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 20m<br>20m |  |
