@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:44:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:52:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 ls-remote-hang-holds-refs-lock
+
+- 12-16 17:52 board-write by operator: removed T16 ls-remote-hang-holds-refs-lock
+- 12-16 17:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 17:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 17:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-16 17:41 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at the round-2 decision escalation, at the hard cap: F1 is already settled by ruling arbiter-r1-7a2edc, which accepts the unbounded flock wait, and its premise holds in the code. F2's test is in place since f18b5b663 and 4e978e0d0 and passes at tier 1 with the test-only-code guard. No BLOCKING finding is open and no fixer work is left.
+- 12-16 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 17:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.
+- 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
+- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
+- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
+- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## pattern-local-heddle
 
@@ -21,24 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
 - 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
 - 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
-
-## ls-remote-hang-holds-refs-lock
-
-- 12-16 17:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 17:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 17:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-16 17:41 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at the round-2 decision escalation, at the hard cap: F1 is already settled by ruling arbiter-r1-7a2edc, which accepts the unbounded flock wait, and its premise holds in the code. F2's test is in place since f18b5b663 and 4e978e0d0 and passes at tier 1 with the test-only-code guard. No BLOCKING finding is open and no fixer work is left.
-- 12-16 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 17:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.
-- 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
-- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
-- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
-- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## F1 farm-peer-start-and-go
 
@@ -98,9 +99,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 16:58 landing by ly:DOBBY: fake-farm-end-read-deadline: landed as 0ec9ac12ca2b
 - 12-16 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:50 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: released, status draft → none
-- 12-15 17:49 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: depends_on
-- 12-15 17:48 board-write by ly:triage: changed T1 fake-farm-end-read-deadline: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for fake-farm-end-read-deadline, made a draft darn task by the create-write rule.
 
 ## weaver-spent-ladder-stop-reason
 
@@ -445,9 +443,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 18:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 18:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 18:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: accept the gap. The record asks for a task's merge of its own parent, which the diff handles; a beam's merge task merges its parent's parent, and its body already tells it to fix what the merge broke. No fixer work, no open BLOCKING finding, green gate. The widening goes to a follow-up.
-- 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
-- 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
 
 ## insert-card-validate-plan-clash
 
@@ -455,9 +450,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 18:12 board-write by operator: removed T13 insert-card-validate-plan-clash
 - 12-15 17:53 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:53 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
-- 12-15 17:50 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: released, status draft → none
-- 12-15 17:49 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
-- 12-15 17:49 board-write by ly:triage: changed T13 insert-card-validate-plan-clash: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for insert-card-validate-plan-clash, made a draft darn task by the create-write rule.
 
 ## T12 card-gate-names-deleted-package
 
@@ -472,14 +464,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:53 settle by ly:AUTONOMY: batched the held-turn notice #8475 of ly:card-gate-names-deleted-package:darn, because an answerer works on its question #8474
 - 12-15 17:52 settle by ly:AUTONOMY: started an answerer for question #8474 from ly:card-gate-names-deleted-package:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:50 board-write by ly:orch: changed T12 card-gate-names-deleted-package: released, status draft → none
-- 12-15 17:49 board-write by ly:triage: changed T12 card-gate-names-deleted-package: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for card-gate-names-deleted-package, made a draft darn task by the create-write rule.
-
-## intake-vet-binds-comments
-
-- 12-15 17:46 landing by ly:DOBBY: intake-vet-binds-comments: landed as 16a933a1f863
-- 12-15 17:46 board-write by operator: removed T1 intake-vet-binds-comments
 
 ## Events with no entry
 
@@ -556,8 +540,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 18:17 board-write by operator: changed T12 lint-pattern-hea-followup-cc85c2: depends_on; removed T11 lint-pattern-headroom-merge-base
 - 12-15 18:13 settle by ly:triage: the triage agent settled its line: tasks made: `lint-pattern-hea-followup-cc85c2` (`lint-pattern-hea-followup-cc85c2`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a group of one note, so it became a draft darn task with profile light and its title kept; the project is unchanged.
 - 12-15 18:13 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:49 settle by ly:triage: the triage agent settled its line: tasks made: `fake-farm-end-read-deadline` (`fake-farm-end-read-deadline`), `lint-pattern-headroom-merge-base` (`lint-pattern-headroom-merge-base`), `card-gate-names-deleted-package` (`card-gate-names-deleted-package`), `insert-card-validate-plan-clash` (`insert-card-validate-plan-clash`); notes skipped: none; notes waiting: none; notes gone: none, because The four notes touch different packages (farm testkit, pattern lint, card gate and plan validation, planparser), so each became its own draft darn task with profile light and no project, since bundled_fixes_project is unset.
-- 12-15 17:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:48 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-15 17:47 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
