@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The round escalated on one decision finding, F4: after a review pair's records branch is gone locally, a later `cleanup --apply --remote` can take the reviewed author's branch of the same name on origin.\nPATTERN-pair-remote says no verb archives or deletes a branch on origin for a review pair, so the branch is kept.\nThe board entry's goal stands beside that. A pair that carries the review mark is never pushed, so a branch of its name on origin is not its leftover. The goal's leftover of a pair removed after its review was done had been pushed, so it came from a pair without the mark, and the sweep still takes it.\nThe finding's option (a) as written keeps a branch on any set-aside tag of its slug. A records replay and a snapshot of uncommitted paths write such tags for ordinary runs too, so the ruling asks for the review mark in the tagged commit's origin record.\nThe one BLOCKING finding, F1, is closed in the ledger by the verifier. Round 1 is below the hard cap and the ruling leaves the fixer work, so the segment continues with F4 in scope.\nI read the code and records, ran no tests and changed no file but this one.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue cleanup-remote-weft-only --in-scope F4 --why \"F4 ruled: keep the branch. An origin-only branch whose slug has a local set-aside tag on a commit whose origin record carries the review mark is listed as skipped with a reason and never archived or deleted on origin, as PATTERN-pair-remote requires. A set-aside tag without that mark keeps nothing. A pair made by hand on another machine, and a review pair whose slug differs from the branch's, are accepted gaps the pattern text names.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/cleanup-remote-weft-only/_lym/shed/cleanup-remote-weft-only/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/cleanup-remote-weft-only/_lym/shed/cleanup-remote-weft-only/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step cleanup-remote-weft-only --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F4",
+      "call": "Keep the author's branch. A weft branch only origin holds, whose slug has a local set-aside tag on a commit whose origin record carries the review mark, is listed as skipped with a reason saying a review pair stood here over that name and the branch is its author's, and is never archived or deleted on origin. A set-aside tag whose commit lacks the mark, as a replay makes, keeps nothing, and a tag or record that cannot be read keeps the branch. Cover the kept branch and the unmarked tag with a test, and state the rule in the review-pair section of pattern/PATTERN-pair-remote.md and the cleanup texts. Accept two gaps and name them in that section: a pair made by hand on another machine with no board entry, and a review pair whose slug differs from the slug its branch name gives."
+    }
+  ]
+}
