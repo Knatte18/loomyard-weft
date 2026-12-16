@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:18:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:25:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 gitshim-faster-commit
+
+- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
+- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## tender-sandbox-hub-reach
 
@@ -24,10 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 tenting-shim-only
 
 - 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
-
-## E2 gitshim-faster-commit
-
-- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## peer-placement-keep-off
 
