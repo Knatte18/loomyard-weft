@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 1h<br>1h | dobby, orch, arbiter, shed |
-| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 57m<br>49m | dobby |
+| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 57m<br>50m | dobby |
 
 ## Layer A (2)
 
@@ -28,7 +28,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 1h<br>49m | shuttle, shed |
+| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 1h<br>50m | shuttle, shed |
 
 ## Layer C (1)
 
