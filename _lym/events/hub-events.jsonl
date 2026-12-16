@@ -8179,3 +8179,4 @@
 {"time":"2026-12-16T14:29:26.779698558Z","id":"9b048cadb42346e0","machine":"neve","actor":"ly:orch","slug":"creelcli-tests-broad","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-16T14:29:26.904767747Z","id":"623af1ba4dd4bb92","machine":"neve","actor":"go-rule","slug":"creelcli-tests-broad","kind":"settle","what":"driver opened at paused of Darn-Write: a stop an earlier driver left unrecorded","why":""}
 {"time":"2026-12-16T15:31:30.527342313Z","id":"e8cb9853bbb0b1df","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-16T15:31:31.033594668Z","id":"5b0dc07ce8c78fa8","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}

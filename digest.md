@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:31:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:31:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creelcli-tests-broad
@@ -565,6 +565,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 14:27 settle by ly:triage: the triage agent settled its line: tasks made: `self-driven-beam-orch-down` (`self-driven-beam-orch-down`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is the only note on the line, so it became a light darn draft task of its own (now T6), scoped to naming `lym beam start` when the orch is left down and leaving the one-step create choice out.
 - 12-16 14:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
