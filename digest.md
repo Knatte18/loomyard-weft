@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:15:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:15:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 area-trial-lyt-steps-4-7
+
+- 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
+- 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
 
 ## T3 tent-gate-refused-account-grant
 
@@ -199,10 +204,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-
-## R1 area-trial-lyt-steps-4-7
-
-- 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
 
 ## intake-outsider-before-board
 
