@@ -555,6 +555,24 @@
       "project": "peer-machines",
       "discussed": true,
       "record_body_sha256": "342f69ba7181320dc31e29d4bca0a7025a4c5d5b30839aac5bc3ec4ebbc76af1"
+    },
+    {
+      "id": 2939,
+      "handle": "U1",
+      "slug": "approve-cs-sbone-git-policies",
+      "title": "Approve the host git policies of the cs and sbone hubs",
+      "kind": "note",
+      "labels": [
+        "user",
+        "tender"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Run from a host shell:\n\n```\ncd /home/knatte/.local/state/lym/tenter-git/45dd7944 \u0026\u0026 lym tenter approve\ncd /home/knatte/.local/state/lym/tenter-git/d681b0d4 \u0026\u0026 lym tenter approve\n```\n\nThe first is the cs hub, the second the sbone hub.\nThe trial area-trial-sandboxes-round-3 waits on both: its cs and sbone runs stay paused until they pass.\nTell the orch once done.",
+      "created": "2026-12-16T20:12:02Z",
+      "revised": "2026-12-16T20:12:02Z"
     }
   ],
   "prime_owner": "neve",
