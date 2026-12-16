@@ -1,6 +1,6 @@
 # Let a piecer pause, hold and revive the run it was started for
 
-`piecer-hold-own-run` · Task · bug, tender, dobby · starting · Worktree-Create
+`piecer-hold-own-run` · Task · bug, tender, dobby · starting · Seed-Child
 
 ## Seen
 
