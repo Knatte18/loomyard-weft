@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:28:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:28:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pattern-local-heddle
+
+- 12-16 18:28 landing by ly:DOBBY: pattern-local-heddle: landed as df8702a293e3
+- 12-16 18:28 board-write by operator: removed T2 pattern-local-heddle
+- 12-16 17:44 run-start by ly:DOBBY: started the run's first pass
+- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: released, status draft → none
+- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: profile none → solid, recipe none → darn
+- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: handle F2 → T2, kind note → task, status none → draft
+- 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
+- 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
+- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## area-trial-sandboxes-round-3
 
@@ -14,17 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:08 board-write by ly:orch: changed T3 area-trial-sandboxes-round-3: released, status draft → none
 - 12-16 17:58 board-write by ly:orch: created T3 area-trial-sandboxes-round-3 (task)
-
-## T2 pattern-local-heddle
-
-- 12-16 18:28 board-write by operator: removed T2 pattern-local-heddle
-- 12-16 17:44 run-start by ly:DOBBY: started the run's first pass
-- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: released, status draft → none
-- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: profile none → solid, recipe none → darn
-- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: handle F2 → T2, kind note → task, status none → draft
-- 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
-- 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
-- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## E2 gitshim-faster-commit
 
