@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:03:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:03:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 cleanup-squash-merged-landed
+
+- 12-16 13:03 intake-import by ly:orch: imported issue #472 as note B4 cleanup-squash-merged-landed
 
 ## B3 cleanup-remote-weft-only
 
