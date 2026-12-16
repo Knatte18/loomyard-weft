@@ -1,56 +1,45 @@
-# Let a tented session run worktree code and Claude Code's rm wrapper
+# Fix tests and rm in a tent; hide the account config dir from test code
 
-A session confined by tenter could not run the worktree's tests on its own machine, could not use `rm`,
-and was sent to a host shell, which an agent cannot reach, when it tried `git revert`.
+Under `shuttle.tenting`, a `lym gate test` from a tented agent was refused before any test started,
+and `rm` failed with `/bin/sh: bad interpreter: Permission denied`.
 
 ## What changes
 
-- **Code a session starts inside its tent runs in a nested tenter start that reaches nothing of the session's account.**
-  - `tenting.ForAgent`, called inside a tent, fills the policy's `account_dir` placeholder with an empty directory.
-    That directory lies under the temp root, and the temp root's sweep removes it with its owner.
-  - `shuttleengine.CodeRunConfinement` removes the account's variables, such as `CLAUDE_CONFIG_DIR`, from that code.
-  - The Claude engine no longer makes the account's confined config directory ready when it resolves the account inside a tent.
-    Doing so read the real login file, which no grant there reaches, and so refused the start.
-- **The agent policy lets a session run Claude Code's `rm` wrapper.**
-  - Claude Code writes the wrapper into `rm-guard` in its config directory, where the policy granted read and write alone.
-    The kernel refused to run the script, and the shell reported that as `/bin/sh: bad interpreter`.
-    `/bin/sh` itself was always allowed.
-  - The new grant `claude-rm-guard` gives read and execute on that directory.
-  - Each confined start creates the directory first, since tenter gives a grant on a missing path no rule.
-    It replaces a link or file a session left there, because tenter refuses a start whose grant passes through such a link.
-  - `go.mod` moves tenter to v0.10.0, whose test data holds the same grant.
-- **The refusal of `git revert` names a step the session can take**, `git restore --source=<commit>~ -- <paths>`.
-
-## Design decisions
-
-- `git revert --no-commit` stays refused.
-  It writes merge results into the code store's objects, which no tent may write, so more than the policy's wording stops it.
-- The trial that found the fault reported the `account` grant covering a token file of the `anthropic` route.
-  That cause was gone once the real login moved out of the session's config directory.
-  The start was still refused, at the read of the real login described above.
-- The same policy file serves the nested start, with only a placeholder value changed, so no second policy needs an approval.
-- Code started from outside every tent keeps the account's directory and variables as before.
-- The execute grant opens no new ability: a session already writes and runs files in its worktree and its temp directory.
-
-## Tests
-
-- `TestAgentPolicy_CodeATaskSessionStartsWritesTheWorktreeAndNotTheAccount` nests a real tenter start in another.
-  The nested code writes the worktree and is denied the account's directory.
-- `TestAgentPolicy_ATaskSessionRunsTheRmWrapperClaudeCodeWrites` runs a wrapper from `rm-guard` in a real start.
-  The same script elsewhere in the account's directory is denied.
-- New rows in `TestTentAccountReader`, `TestTentAccount` and the git shim's table cover the account resolution,
-  the replaced link and the refusal's text.
+- **Code an agent starts from inside its tent runs without the account's config directory.**
+  The account grant names a new empty directory, the code gets none of the account's variables,
+  and the Claude engine leaves the confined config directory as the outer start made it.
+  It still reaches the provider through the outer start's proxy, whose trusted route spends the account.
+- **That nested start takes the session's own `TMPDIR`.**
+  The outer policy lets a program run from that directory and from no other under lym's temp root,
+  so `go test` needs it to run the binaries it links.
+- **`lym claude run` refuses to start from inside a tent** while `shuttle.tenting` is on.
+- **The `rm` wrapper runs.**
+  The agent policy grants read and execute on `rm-guard` in the confined config directory,
+  and lym creates that directory before each start made outside a tent, replacing a link or file left there.
+  tenter moves to v0.10.0, whose test copy of the policy carries the same grant.
+- **A refused `git revert` now names `git restore` as the way forward.**
+  The refusal stays, with `--no-commit` too: a revert writes into the code store, which is read-only in the tent.
+  The old way forward was a host shell, which an agent cannot reach.
 
 ## To do after the merge
 
-Each hub that uses tenting must copy the new `internal/tenting/agentpolicy/grants.yaml` over its `_tenter/grants.yaml`
-and approve it with `lym tenter approve` from a host shell.
-Until then `rm` keeps failing in that hub's confined sessions; the nested start needs no new policy.
+Copy `internal/tenting/agentpolicy/grants.yaml` into `_tenter/` in the hub's Bolt checkout
+and approve it with `lym tenter approve`, without `--standing`.
+Without the new grant `rm` keeps failing,
+and tenter refuses every nested start while `_tenter` is approved as a standing directory.
 
 ## To check by hand
 
-Run `lym gate test` from a live confined session.
-The tests cover the nested start and the account resolution each on its own, not the whole command inside a live session.
+- **A real `lym gate test` from a live tented agent has not been run.**
+  The new test drives a nested start in a real hub with a program written to `TMPDIR`,
+  so a later step of a real call could still meet another refusal.
+- **Nested code loses the account's config directory and variables, but can still spend the account through the proxy.**
+  Confirm that `docs/overview.md`, the research entry and its index line, `internal/shuttleengine/doc.go`
+  and `internal/tenting/tenting.go` claim no more protection than that.
+- **`lym claude run` inside a tent is refused**, not started on a config directory its policy does not grant.
+  See `operatorLaunchInTenter` in `internal/claudecli/machine.go`.
+- **The policy's comments require an ordinary approval of `_tenter`** and no longer describe a standing one.
+  See the header and `bolt-tenter` in `internal/tenting/agentpolicy/grants.yaml`.
 
 ## Merge danger
 
