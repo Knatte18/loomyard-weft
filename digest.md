@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:04:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:05:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## self-driven-beam-orch-down
@@ -511,6 +511,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 17:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 16:58 board-write by operator: changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T1 fake-farm-end-read-deadline; removed T3 restart-cut-run-not-resumed; removed T17 weaver-spent-ladder-stop-reason
 - 12-16 16:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 16:45 board-write by operator: changed T13 tent-bashrc-denied: depends_on; changed T6 self-driven-beam-orch-down: depends_on; removed T2 tented-orch-restart-refused; removed T5 creelcli-tests-broad
