@@ -1,0 +1,170 @@
+diff --git a/internal/runplan/verifyreport.go b/internal/runplan/verifyreport.go
+index ffe10c85f..dae29cece 100644
+--- a/internal/runplan/verifyreport.go
++++ b/internal/runplan/verifyreport.go
+@@ -152,8 +152,15 @@ func LogTail(output string) string {
+ 
+ // RenderVerifyGateFindings returns the findings text of r.
+ // The text opens with wayForward, the caller's way forward to the report's fixer.
+-// It continues with the evaluation number and the re-prompt limit.
+-// It then gives the named entry's findings.
++// It continues with the evaluation number and the re-prompt limit, and ends with what failed.
++func RenderVerifyGateFindings(r VerifyGateReport, wayForward string) string {
++	return fmt.Sprintf("%s\nVerify gate failed (evaluation %d; the session may be re-prompted %d time(s)).\n%s",
++		wayForward, r.Attempt, r.Cap, RenderVerifyGateFailure(r))
++}
++
++// RenderVerifyGateFailure returns what failed in r.
++// The text omits the evaluation number, the re-prompt limit and the way forward to a fixer.
++// It gives the named entry's findings.
+ // Otherwise it gives the dirty paths, the timeout sentence, a hang or the failing identities.
+ // A failure that named no test gives the exit code, the log path and the log tail.
+ // It has no identity list and no card hint.
+@@ -162,11 +169,8 @@ func LogTail(output string) string {
+ // Identities carry their output tail, the full log path and the hint.
+ // A timeout or hang says the step was not re-run.
+ // A watchdog quit also names the window and the operator's way forward.
+-func RenderVerifyGateFindings(r VerifyGateReport, wayForward string) string {
++func RenderVerifyGateFailure(r VerifyGateReport) string {
+ 	var b strings.Builder
+-	b.WriteString(wayForward + "\n")
+-	fmt.Fprintf(&b, "Verify gate failed (evaluation %d; the session may be re-prompted %d time(s)).\n", r.Attempt, r.Cap)
+-
+ 	if r.Entry != "" {
+ 		fmt.Fprintf(&b, "The run-level %q entry failed:\n%s\n", r.Entry, r.Findings)
+ 		return b.String()
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index 06b9520c3..4ae92536a 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -62,6 +62,7 @@
+ // A failure that survives goes to one cold verify fixer on the next ladder rung.
+ // Weaver runs the verify again after it.
+ // The fixer carries no gates, since the re-run of the verify judges it.
++// A verify that still fails after the last fixer stops the row with a reason that says how many fixers ran.
+ // Run returns one gate span per run of the verify and one rework span per fixer, which the row records as gate spans.
+ //
+ // Run is the row's producer body, holding `run.lock` in the scratch directory for its whole call.
+diff --git a/internal/weaverengine/reentry_test.go b/internal/weaverengine/reentry_test.go
+index c908c736d..bd5f0c8cf 100644
+--- a/internal/weaverengine/reentry_test.go
++++ b/internal/weaverengine/reentry_test.go
+@@ -349,7 +349,7 @@ func TestRun_Reentry(t *testing.T) {
+ 				fx.verify.scripts = append(fx.verify.scripts, verifyScript{failing: "TestBroken"})
+ 			}
+ 
+-			requireStuck(t, mustRun(t, fx), "plan-level verify")
++			requireSpentFixersStop(t, fx, mustRun(t, fx), "every verify fixer is spent (4 ran)")
+ 
+ 			if len(fx.fixer.specs) != 4 || fx.fixer.specs[3].ModelChoice.Model != "model-c" {
+ 				t.Fatalf("fixers spawned = %d; want one more, on the last rung", len(fx.fixer.specs))
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index efff59f99..652a00c16 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -834,7 +834,14 @@ func finishRun(deps RunDeps, st *State) (result RunResult, err error) {
+ 			rung = len(deps.Ladder) - 1
+ 		}
+ 		if rung >= len(deps.Ladder) {
+-			return verifyStop(len(deps.Ladder)-1, out.Findings), nil
++			// A fixer whose strand never started has no record.
++			ran := 0
++			for _, fixer := range st.Fixers {
++				if fixer.Record != nil {
++					ran++
++				}
++			}
++			return verifyStop(len(deps.Ladder)-1, spentFixersCause(ran, out.Report)), nil
+ 		}
+ 		fixer := &FixerState{Number: len(st.Fixers) + 1, Rung: rung, Findings: out.Findings, Reentry: reentryFixer}
+ 		fixer.ReplyPath = FixerReplyPath(geom.ReportsDir, fixer.Number)
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index 8204ccd2a..1327ef667 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -59,6 +60,19 @@ func requireStuck(t *testing.T, result weaverengine.RunResult, want ...string) {
+ 	}
+ }
+ 
++// requireSpentFixersStop fails the test unless result is the stop of a verify that fails TestBroken after its last fixer.
++// The reason must hold spent, the failing identity and the log of the last verify run, and promise no further repair.
++func requireSpentFixersStop(t *testing.T, fx *runFixture, result weaverengine.RunResult, spent string) {
++	t.Helper()
++	lastLog := filepath.Join(fx.verify.dir, fmt.Sprintf("verify-%d.log", len(fx.verify.calls)-1))
++	requireStuck(t, result, "the plan-level verify stopped: "+spent, "example.test/pkg.TestBroken", "Full log: "+lastLog)
++	for _, promise := range []string{"hands this failure", "runs the verify again", "may be re-prompted"} {
++		if strings.Contains(result.StuckReason, promise) {
++			t.Errorf("stuck reason promises a repair with %q after the last fixer:\n%s", promise, result.StuckReason)
++		}
++	}
++}
++
+ // spanKinds returns the kind of each of result's verify spans, in order.
+ func spanKinds(result weaverengine.RunResult) []shuttleengine.GateSpanKind {
+ 	var kinds []shuttleengine.GateSpanKind
+@@ -903,13 +917,15 @@ func TestRun(t *testing.T) {
+ 		fx := newRunFixture(t, 1, "one")
+ 		fx.deps.Ladder[1].Engine = shuttlefake.EngineName
+ 		stencilkit.SeedEngineBlockCopies(t, fx.deps.Geom.StencilsDir, shuttlefake.EngineName)
++		// The failing test's output is longer than a stop's cause may be, so the reason must leave it out to keep the log path.
++		longOutput := "--- FAIL: TestBroken (0.00s)\n" + strings.Repeat("    a line of the test's output\n", 100) + "FAIL\nFAIL\texample.test/pkg\t0.01s\n"
+ 		for range 8 {
+-			fx.verify.scripts = append(fx.verify.scripts, verifyScript{failing: "TestBroken"})
++			fx.verify.scripts = append(fx.verify.scripts, verifyScript{rawLog: longOutput})
+ 		}
+ 
+ 		result := mustRun(t, fx)
+ 
+-		requireStuck(t, result, "plan-level verify", "TestBroken")
++		requireSpentFixersStop(t, fx, result, "every verify fixer is spent (3 ran)")
+ 		gate, rework := shuttleengine.GateSpanGate, shuttleengine.GateSpanRework
+ 		wantSpans := []shuttleengine.GateSpan{
+ 			spanAt(gate, 0, 1), spanAt(gate, 1, 2), spanAt(rework, 2, 7),
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 411f10070..0076387bc 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -156,6 +156,8 @@ type verifyOutcome struct {
+ 	Flaky []string
+ 	// Findings is the failure rendered for a fixer, or the halt's reason; empty when the verify passed.
+ 	Findings string
++	// Report is the failure's record, and the zero value when the verify passed or halted.
++	Report runplan.VerifyGateReport
+ 	// Halts reports that no fixer can mend the verify, so the row stops on Findings:
+ 	// it judged no code, by a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary,
+ 	// or its only failures are test packages over their time budget.
+@@ -243,7 +245,25 @@ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.G
+ 	if err := runplan.WriteVerifyGateReport(runplan.VerifyGateReportPath(deps.Geom.ReportsDir), report); err != nil {
+ 		return verifyOutcome{}, err
+ 	}
+-	return verifyOutcome{Findings: runplan.RenderVerifyGateFindings(report, verifyFixerWayForward)}, nil
++	return verifyOutcome{Findings: runplan.RenderVerifyGateFindings(report, verifyFixerWayForward), Report: report}, nil
++}
++
++// spentFixersCause words the stop of a verify that still fails as report says after the last fixer the run may start.
++// ran counts the verify fixers whose strand was recorded as started, over every call.
++// It leaves out the output tails and puts the log path last, so that the path outlasts the bound on a stop's cause.
++func spentFixersCause(ran int, report runplan.VerifyGateReport) string {
++	logPath := report.LogPath
++	report.LogPath = ""
++	report.LogTail = ""
++	report.Failures = slices.Clone(report.Failures)
++	for i := range report.Failures {
++		report.Failures[i].Tail = ""
++	}
++	cause := fmt.Sprintf("every verify fixer is spent (%d ran) and the verify still does not pass. %s", ran, runplan.RenderVerifyGateFailure(report))
++	if logPath != "" {
++		cause += "Full log: " + logPath
++	}
++	return cause
+ }
+ 
+ // timedVerify returns verify wrapped to append one gate span to spans per call, measured on clock.
