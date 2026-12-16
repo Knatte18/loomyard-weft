@@ -408,6 +408,25 @@
       "body": "A config write in lyt blocked for about ten minutes on the records push lock, which the board's pusher held while it waited out a network failure.\n\nIdea: the pusher holds the lock only around the push itself, or a config write commits without it and leaves the push to the pusher.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
       "created": "2026-12-16T11:59:29Z",
       "revised": "2026-12-16T11:59:29Z"
+    },
+    {
+      "id": 2900,
+      "handle": "B5",
+      "slug": "tented-gate-subdir-no-test",
+      "title": "A tented gate call on a tier subdir ran no test",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A tented agent's `lym gate test ./services/api` on a tier with `dir: services/api` ran no test. Whether the path given or lym's handling of a package path inside a tier dir is wrong was not established.\n\nIdea: reproduce it with a tier test over a hub whose tier sets `dir`, then fix the side that is wrong.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
+      "created": "2026-12-16T11:59:31Z",
+      "revised": "2026-12-16T11:59:31Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
