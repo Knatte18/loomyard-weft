@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T10:11:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:11:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt-steps-4-7
 
+- 12-16 10:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8567 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
 - 12-16 10:11 settle by ly:AUTONOMY: handed question #8567 on to ly:orch, because the answerer escalated: The records do not answer this. The board entry states only "run steps 4 to 7 of that trial's plan ... under the same caps and rules as the first", and the decision record has nothing under Scope, Decisions or Constraints. Nothing in either says who may pause or resume another pair on the lyt hub. The question asks for an action on another run's state (lift the hold on closed-reach, run lym tender resume and lym loom resume there) and for a standing party to pause and resume daily-greet in step 5. That needs a view across runs and authority the records do not grant, so it is the orch's call. For the orch: the asker says it mailed lyt:orch (mail 8561), which read it at 10:05Z and now reads asking/awaiting-input, and that the hold on closed-reach was still live at 10:10Z (the asker's claims, not checked here).
 - 12-16 10:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 10:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
