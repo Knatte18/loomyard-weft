@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:47:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:47:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 code-rubric-comments-scribe
@@ -580,6 +580,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 13:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:10 board-write by operator: changed T6 review-branch-ow-followup-9b92b1: depends_on; changed T2 tented-orch-restart-refused: depends_on; removed T4 tenter-check-timeout; removed T5 account-ledger-lock-order
 - 12-16 13:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 13:05 settle by ly:triage: the triage agent settled its line: tasks made: `cleanup-remote-weft-only` (`cleanup-remote-weft-only`, `cleanup-squash-merged-landed`), `format-after-gate-csharp-imports` (`format-after-gate-csharp-imports`); notes skipped: none; notes waiting: none; notes gone: none, because Bundled B3 and B4, both faults of `lym fabric cleanup` in `internal/fabricengine`, into one draft darn task with profile solid, and made E2 a draft darn task of its own with profile light and the added module label dotnet.
