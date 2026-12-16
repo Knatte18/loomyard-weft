@@ -1,0 +1,23 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "4713efd1d671f626aa5e56004ea0d572b2492a9d",
+  "added_decisions": [
+    {
+      "title": "OSL46's user-namespace settings stay unchecked; the start probe decides",
+      "digest": "d9c4311578c0c907eed1e9263d5ca00510f0944c948e31355669cfca8888eec2"
+    },
+    {
+      "title": "OSL46 user-namespace check is an accepted gap",
+      "digest": "d8f299925ee157320d349175a8686a47579df69b1c2be7eeb4a9ca3536e88c28"
+    },
+    {
+      "title": "Take main's tenter pin and require tenter at the commit that grants the peer record",
+      "digest": "2449e6eec3452f94fceef83bfc3ca2cce31ce229d1be94b556c462f2a1f5091a"
+    },
+    {
+      "title": "Require tenter v0.9.0 in place of commit 2377db0",
+      "digest": "6fbed6144ed39ee433a7933789bca96144811e5f61a5a07637482e10186df97b"
+    }
+  ]
+}
