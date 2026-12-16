@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:09:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:09:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-link-core
+## T6 peer-link-core
 
+- 12-16 07:09 board-write by operator: replaced the decision record of T6 peer-link-core
 - 12-16 07:09 settle by ly:orch: decision add: Require tenter v0.9.0 in place of commit 2377db0, because The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
 - 12-16 07:06 settle by ly:orch: resume
 - 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
