@@ -336,6 +336,26 @@
       "body": "Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).\n\n## What happened\n\nA run's weaver session read `idle-stalled` with cause `api-error` while its step loop still read `running`, and the loop's reading stood:\n\n```\ntime=2026-12-16T13:34:09.429+01:00 level=WARN msg=\"shuttle: session state disagrees\" loop=running state=idle-stalled cause=api-error stands=loop\n```\n\nThe same halt lists `stopped shuttle runs: ly:peer-ssh-entry-link:weaver`.\nThe loop was still alive at 13:58:54+01:00, about 24 minutes later, when a SIGTERM ended it.\n\n## Why it is abnormal\n\nA session stalled on an API error does no work, yet the only sign in the note is one warning, after which the loop's `running` reading is kept.\nThe note does not show whether the weaver recovered in between.\n\n## What to do\n\nCheck how long `stands=loop` can hold over an `idle-stalled`/`api-error` session.\nBound it: nudge or restart the session, or halt as `transient-stop`, when the session stays stalled.\n\nProvenance: peer-ssh-entry-link/loom-halt.md\n",
       "created": "2026-12-16T18:30:21Z",
       "revised": "2026-12-16T18:30:21Z"
+    },
+    {
+      "id": 2920,
+      "handle": "B3",
+      "slug": "step-loops-sigterm-unrecorded",
+      "title": "Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shed"
+      ],
+      "issues": [
+        477
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #477](https://github.com/Knatte18/loomyard/issues/477).\n\n## What happened\n\nThe step loops of two unrelated runs, in two worktrees, received SIGTERM one millisecond apart, and both runs halted `failed` with anomaly `interrupted-stop`.\n\n```\nlym shed: loop 5710038114deda6c received signal terminated and ends without an envelope\ntime=2026-12-16T13:58:54.837+01:00 level=WARN msg=\"shed: loop received a terminating signal and ends without an envelope\" loop_id=5710038114deda6c signal=terminated\n```\n\n```\nlym shed: loop 3d25d5288f2b3b63 received signal terminated and ends without an envelope\ntime=2026-12-16T13:58:54.838+01:00 level=WARN msg=\"shed: loop received a terminating signal and ends without an envelope\" loop_id=3d25d5288f2b3b63 signal=terminated\n```\n\nOne loop was running `Finalize`; the other had `Drift-Await` in flight with the status file reading `Weave`.\n\n## Why it is abnormal\n\nSomething ended several runs' loops at once, and neither the halt reason nor the quoted loop log names the sender or the cause.\nThe notes do not show whether lym, the operator or the host sent the signal.\n\n## What to do\n\n- Find what signals step loops across worktrees at once (hub or driver restart, update, memory cap, a test reaching live processes).\n- Record the cause where lym itself stops a loop, so the halt names it and a deliberate stop is not reported as a failure.\n\nProvenance: account-ledger-lock-order/loom-halt-2.md, peer-ssh-entry-link/loom-halt.md\n",
+      "created": "2026-12-16T18:30:26Z",
+      "revised": "2026-12-16T18:30:26Z"
     }
   ],
   "prime_owner": "neve",
