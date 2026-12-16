@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 18:29 UTC; every age below is as of then.
+Rendered 2026-12-16 18:30 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,6 +15,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 5h<br>5h | gate, dotnet |
+
+## Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) |  | 0m<br>0m | drift, shuttle |
 
 ## Enhancements (1)
 
