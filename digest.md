@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:50:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:51:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-gate-refused-account-grant
 
+- 12-16 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8520 to ly:tent-gate-refused-account-grant:darn, because the orch answered the forward of the question
 - 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 08:50 settle by ly:AUTONOMY: handed question #8520 on to ly:orch, because the answerer escalated: The run's records do not choose between A and B, and the run has no plan. The decision record's "## Scope" and "## Decisions" sections are empty. These cases of the answerer's brief hold: - Design choice left open: the entry's "## Idea" says "the agent policy grants execute on the interpreter its shebang names, or the wrapper needs none." By darn's own unreproduced reading, the refused file is the wrapper under the account directory, not the interpreter. Neither the entry nor the record says what to do then, or whether a new exec grant on an account subdirectory is acceptable. - View across runs: A needs a change and a release in the tenter repository, which darn may not edit, then an operator approval of each hub's _tenter/grants.yaml. - Scope change: B cuts the rm finding, which the entry's "## Seen" and "## Idea" name as part of this task, and records a loom decision and a board note.
 - 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
