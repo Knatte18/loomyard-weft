@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:10:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:10:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-check-timeout
+
+- 12-16 13:10 landing by ly:DOBBY: tenter-check-timeout: landed as 8d642e8b5b5f
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
+- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released
+- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
+- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
+- 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## review-branch-ow-followup-9b92b1
 
@@ -39,16 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
 - 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
-
-## tenter-check-timeout
-
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
-- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
-- 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## B4 cleanup-squash-merged-landed
 
