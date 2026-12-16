@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T12:00:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T12:00:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 restart-cut-run-not-resumed
+
+- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## T2 tented-orch-restart-refused
 
@@ -25,10 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 creel-sender-tented-by-process
 
 - 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
-
-## B2 restart-cut-run-not-resumed
-
-- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## review-branch-own-session
 
