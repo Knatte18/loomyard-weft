@@ -1,6 +1,6 @@
 # PATTERN.local.md rendered by heddle beside PATTERN.md
 
-`pattern-local-heddle` · Task · feature, pattern, heddle · running · Preflight
+`pattern-local-heddle` · Task · feature, pattern, heddle · running · Record-Write
 
 ## Idea
 
