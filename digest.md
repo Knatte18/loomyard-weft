@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:27:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 self-driven-beam-orch-down
+
+- 12-16 14:27 board-write by ly:triage: changed T6 self-driven-beam-orch-down: body, handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 alone in its group, so one light darn draft task
+- 12-16 14:27 board-write by ly:orch: created E2 self-driven-beam-orch-down (note)
 
 ## F2 pattern-local-heddle
 
 - 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
 - 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
 - 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
-
-## E2 self-driven-beam-orch-down
-
-- 12-16 14:27 board-write by ly:orch: created E2 self-driven-beam-orch-down (note)
 
 ## creelcli-tests-broad
 
