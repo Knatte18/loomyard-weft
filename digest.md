@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:55:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:56:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-branch-own-session
+
+- 12-16 11:56 landing by ly:DOBBY: review-branch-own-session: landed as 508f35a13356
+- 12-16 11:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-16 11:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision: the verifier closed BLOCKING F24 and F25, the live gate is not red and every input reads. F26 is fixed in place: the Merge danger entry now names the records-branch push. Ruling on F27: accept the gap, as the round-1 ruling on F14 did; the work stays with the filed board note review-branch-ow-followup-9b92b1, so no fixer work is left.
+- 12-16 11:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 11:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 11:28 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the decision escalation of round 1, below the hard cap, with every BLOCKING entry verified closed and no red live gate. F13: the record's decision that the review task replaces lym pr review's pair, its review-pair record included, plus the repository's no-compatibility-shim rule, settle it as the manual step: no IsReview fallback on the old pairs.json; the fixer corrects the change description's Merge danger entry to state everything the ordinary orphan removal does on origin to a pair lym pr review made, the records branch push under the author's name included, as the code does it. F14: the board entry's teardown once neither branch nor pull request holds reaches a review run that ended; a halted review waits on the operator, and its resume ends it through the Sampler-Session subject-gone check, so the gap the change description names is accepted with no fixer work and filed as a follow-up note.
+- 12-16 09:23 settle by ly:orch: decision add: The verb is lym review, and lym pr goes, because Operator, 2026-12-16: a verb named pr misnames a review of a branch with no pull request.
+- 12-16 09:21 settle by ly:orch: decision add: The review task replaces lym pr review's pair, because Operator, 2026-12-16: the new task is general enough to replace lym pr review.
+- 12-16 09:18 run-start by ly:DOBBY: started the run's first pass
+- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: released, status draft → none
+- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: profile none → solid, recipe none → darn
+- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: handle F1 → T2, kind note → task, status none → draft
+- 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
+- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
 
 ## area-trial-lyt-steps-4-7
 
@@ -59,24 +78,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 sampler-land-key-constant
 
 - 12-16 11:46 board-write by ly:orch: created E2 sampler-land-key-constant (note)
-
-## review-branch-own-session
-
-- 12-16 11:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-16 11:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision: the verifier closed BLOCKING F24 and F25, the live gate is not red and every input reads. F26 is fixed in place: the Merge danger entry now names the records-branch push. Ruling on F27: accept the gap, as the round-1 ruling on F14 did; the work stays with the filed board note review-branch-ow-followup-9b92b1, so no fixer work is left.
-- 12-16 11:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 11:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 11:28 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the decision escalation of round 1, below the hard cap, with every BLOCKING entry verified closed and no red live gate. F13: the record's decision that the review task replaces lym pr review's pair, its review-pair record included, plus the repository's no-compatibility-shim rule, settle it as the manual step: no IsReview fallback on the old pairs.json; the fixer corrects the change description's Merge danger entry to state everything the ordinary orphan removal does on origin to a pair lym pr review made, the records branch push under the author's name included, as the code does it. F14: the board entry's teardown once neither branch nor pull request holds reaches a review run that ended; a halted review waits on the operator, and its resume ends it through the Sampler-Session subject-gone check, so the gap the change description names is accepted with no fixer work and filed as a follow-up note.
-- 12-16 09:23 settle by ly:orch: decision add: The verb is lym review, and lym pr goes, because Operator, 2026-12-16: a verb named pr misnames a review of a branch with no pull request.
-- 12-16 09:21 settle by ly:orch: decision add: The review task replaces lym pr review's pair, because Operator, 2026-12-16: the new task is general enough to replace lym pr review.
-- 12-16 09:18 run-start by ly:DOBBY: started the run's first pass
-- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: released, status draft → none
-- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: profile none → solid, recipe none → darn
-- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: handle F1 → T2, kind note → task, status none → draft
-- 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
-- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
 
 ## T6 review-branch-ow-followup-9b92b1
 
