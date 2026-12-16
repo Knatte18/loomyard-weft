@@ -1,0 +1,32 @@
+status: OK
+head_sha: 3f1462c97b94c32816b92a295eb237ee7dacf0c2
+signature_changes:
+  - target: "plan:internal/farmserve#server.openLink"
+    declared: "func (s *server) openLink(ctx context.Context, sender Sender, hub string) (net.Conn, farmwire.Pairing, error)"
+    built: "same as declared"
+    reason: "no change; listed only so no later batch looks for one"
+journal: |
+  Card 12 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+  The tier1 pass of TestNextestJUnitContract was skipped for lack of cargo.
+  The cold fixer only split comment lines in doc.go and link.go.
+  Sender is {Name, Destination, Command(ctx, words...)}; OwnUser.Senders is read anew at every use, and Options.HubsRecheck is set by -test-hubs-recheck beside -test-root alone.
+  followSenders rereads the senders once per recheck and starts one followSender loop per new sender; each loop asks `hubs` and starts a dialer with `open` set for each plain-named hub it has none for.
+  server.followed and server.linked (guarded by mu) hold the sender loops and the `<sender>/<hub>` dial loops; link dialers are never in server.dialers, so a handoff never replaces their pairing.
+  dialer.passOpened takes the pairing from open in memory only; errHubUnlisted sets dialer.unlisted, which ends the loop.
+  openHub asks `hubs` again at each redial, so each redial spawns two ssh processes.
+  The acceptance test holds the hub session in the forced command until the pairing has started the listener.
+  The stand-in for sshd starts the forced command inside the runner's user namespace, and a listener the relay started there reads every gate call as tented.
+  The sender's hub listing was found to race the pairing, since the runner asks once a second once gate.farm.peers names it.
+  The acceptance test's gate call needs a Go toolchain sent to the runner, so it takes a few seconds.
+reads:
+  - path: "internal/farmserve/dial.go"
+    lines: "28-80,138-215"
+    holds: "the dialer, its loop and pass, where open and passOpened sit"
+  - path: "internal/farmserve/serve.go"
+    lines: "320-400"
+    holds: "the server struct and serveStored, where followSenders starts"
+  - path: "cmd/lym/farmownuser.go"
+    lines: "96-165"
+    holds: "farmOwnUserOptions and farmOwnUserSenders"
+  - path: "internal/gatecli/farmlink_integration_linux_test.go"
+    holds: "the relay's acceptance test with its requireSubordinateIDs"

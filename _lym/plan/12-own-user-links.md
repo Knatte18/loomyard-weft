@@ -1,17 +1,17 @@
 # Card 12 — own-user-links
 
 **Create:**
-- `plan:internal/farmserve#Sender` -> `type Sender struct`
-- `plan:internal/farmserve#errHubUnlisted` -> `var errHubUnlisted = errors.New("the sender no longer lists the hub")`
-- `plan:internal/farmserve#server.followSenders` -> `func (s *server) followSenders()`
-- `plan:internal/farmserve#server.askHubs` -> `func (s *server) askHubs(ctx context.Context, sender Sender) ([]string, error)`
-- `plan:internal/farmserve#server.openLink` -> `func (s *server) openLink(ctx context.Context, sender Sender, hub string) (net.Conn, farmwire.Pairing, error)`
-- `plan:internal/farmserve#readLinkPairing` -> `func readLinkPairing(r *bufio.Reader, peer, hub string, version int) (farmwire.Pairing, error)`
-- `plan:internal/farmserve#linkFailure` -> `func linkFailure(sender Sender, machine string, err error, printed string) error`
-- `plan:internal/farmserve#TestALinksPairingIsTakenOnlyFromItsOwnPeerAndHub` -> `func TestALinksPairingIsTakenOnlyFromItsOwnPeerAndHub(t *testing.T)`
-- `plan:cmd/lym#farmOwnUserSenders` -> `func farmOwnUserSenders(dirs peerengine.Dirs, home string) func() ([]farmserve.Sender, error)`
+- `internal/farmserve#Sender`
+- `internal/farmserve#errHubUnlisted`
+- `internal/farmserve#server.followSenders`
+- `internal/farmserve#server.askHubs`
+- `internal/farmserve#server.openLink`
+- `internal/farmserve#readLinkPairing`
+- `internal/farmserve#linkFailure`
+- `internal/farmserve#TestALinksPairingIsTakenOnlyFromItsOwnPeerAndHub`
+- `cmd/lym#farmOwnUserSenders`
 - `internal/gatecli/farmlink_integration_linux_test.go`
-- `plan:internal/gatecli#TestAnOwnUserRunnerTakesRunsOverThePeerLink` -> `func TestAnOwnUserRunnerTakesRunsOverThePeerLink(t *testing.T)`
+- `internal/gatecli#TestAnOwnUserRunnerTakesRunsOverThePeerLink`
 
 **Edit:**
 - `internal/farmserve#Options`

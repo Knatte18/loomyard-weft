@@ -186,3 +186,26 @@ Reads:
 - `internal/peerengine/setup.go` lines 123-161: authorizedKey and the farm user's key line text, with peerKeyCommentPrefix
 - `internal/peercli/verbs.go` lines 162-240: runApprove, runRevoke and runServe
 - `internal/peercli/cli_test.go` lines 30-70: newHarness: the harness's Dirs, now with AuthorizedKeys and Path
+
+## Batch 12-own-user-links, attempt 1
+
+Card 12 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+The tier1 pass of TestNextestJUnitContract was skipped for lack of cargo.
+The cold fixer only split comment lines in doc.go and link.go.
+Sender is {Name, Destination, Command(ctx, words...)}; OwnUser.Senders is read anew at every use, and Options.HubsRecheck is set by -test-hubs-recheck beside -test-root alone.
+followSenders rereads the senders once per recheck and starts one followSender loop per new sender; each loop asks `hubs` and starts a dialer with `open` set for each plain-named hub it has none for.
+server.followed and server.linked (guarded by mu) hold the sender loops and the `<sender>/<hub>` dial loops; link dialers are never in server.dialers, so a handoff never replaces their pairing.
+dialer.passOpened takes the pairing from open in memory only; errHubUnlisted sets dialer.unlisted, which ends the loop.
+openHub asks `hubs` again at each redial, so each redial spawns two ssh processes.
+The acceptance test holds the hub session in the forced command until the pairing has started the listener.
+The stand-in for sshd starts the forced command inside the runner's user namespace, and a listener the relay started there reads every gate call as tented.
+The sender's hub listing was found to race the pairing, since the runner asks once a second once gate.farm.peers names it.
+The acceptance test's gate call needs a Go toolchain sent to the runner, so it takes a few seconds.
+
+signature change: plan:internal/farmserve#server.openLink: func (s *server) openLink(ctx context.Context, sender Sender, hub string) (net.Conn, farmwire.Pairing, error) -> same as declared (no change; listed only so no later batch looks for one)
+
+Reads:
+- `internal/farmserve/dial.go` lines 28-80,138-215: the dialer, its loop and pass, where open and passOpened sit
+- `internal/farmserve/serve.go` lines 320-400: the server struct and serveStored, where followSenders starts
+- `cmd/lym/farmownuser.go` lines 96-165: farmOwnUserOptions and farmOwnUserSenders
+- `internal/gatecli/farmlink_integration_linux_test.go`: the relay's acceptance test with its requireSubordinateIDs
