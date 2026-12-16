@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated as circling because three round 1 findings returned after a continue: F23 (from F4), F24 (from F12) and F25 (from F8).\nNone of the three is wrong, and the round 2 fixer has answered each in the decision record, so the loop is converging.\nF23: revokes no longer raise the setup revision, so the stamp that dropAppliedRevokes in internal/peerengine/setup.go compares would have lost its meaning.\nD8 now frees a parked port by the boot it was parked in, the drop-in's revision and the root step's boot, and covers entries an earlier build wrote.\nF24: D12 names the Tags field and its source, and D10 names RestartPreventExitStatus=, which systemd.service(5) on this machine describes as quoted.\nThe promptless port proxy stays unobserved, and D10's Bound now says what the operator sees and does when it fails.\nF25: an expired offer now keeps its key, the same as the cap rule, and the D12 criterion matches.\nThe four BLOCKING findings, F19 to F22, are verified closed, no decision finding is open, and the record validates.\nI chose continue over accept because these fixes, D8's parking rule above all, are new design text that no fresh review has read.\nRound 2 is below the hard cap. I recorded no decision, since the record already holds every answer.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-own-boundary --why …"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-own-boundary/_lym/shed/farm-own-boundary/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-own-boundary/_lym/shed/farm-own-boundary/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step farm-own-boundary --until-stop --arbiter-attempt 2"
+}

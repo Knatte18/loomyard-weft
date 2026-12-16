@@ -1,0 +1,15 @@
+verdict: resume
+reason: |-
+  Round 2 escalated as circling because three round 1 findings returned after a continue: F23 (from F4), F24 (from F12) and F25 (from F8).
+  None of the three is wrong, and the round 2 fixer has answered each in the decision record, so the loop is converging.
+  F23: revokes no longer raise the setup revision, so the stamp that dropAppliedRevokes in internal/peerengine/setup.go compares would have lost its meaning.
+  D8 now frees a parked port by the boot it was parked in, the drop-in's revision and the root step's boot, and covers entries an earlier build wrote.
+  F24: D12 names the Tags field and its source, and D10 names RestartPreventExitStatus=, which systemd.service(5) on this machine describes as quoted.
+  The promptless port proxy stays unobserved, and D10's Bound now says what the operator sees and does when it fails.
+  F25: an expired offer now keeps its key, the same as the cap rule, and the D12 criterion matches.
+  The four BLOCKING findings, F19 to F22, are verified closed, no decision finding is open, and the record validates.
+  I chose continue over accept because these fixes, D8's parking rule above all, are new design text that no fresh review has read.
+  Round 2 is below the hard cap. I recorded no decision, since the record already holds every answer.
+verbs:
+  - |-
+    lym loom circling continue farm-own-boundary --why …
