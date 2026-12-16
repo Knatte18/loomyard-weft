@@ -41,7 +41,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | `draft` **Skills only load shipped rule files; no skill is the source of a rule** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | motif · light | T4 |  |  | 0m<br>0m | heddle, docs |
+| T19 | `draft` **Skills only load shipped rule files; no skill is the source of a rule** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | motif · light | T4<br>T10<br>T11<br>T16<br>T17 |  |  | 0m<br>0m | heddle, docs |
 
 ## Enhancements (1)
 
