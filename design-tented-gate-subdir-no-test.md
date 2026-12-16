@@ -1,6 +1,6 @@
 # A tented gate call on a tier subdir ran no test
 
-`tented-gate-subdir-no-test` · Task · bug, gate · running · Drift-Await
+`tented-gate-subdir-no-test` · Task · bug, gate · running · Drift-Expect
 
 A tented agent's `lym gate test ./services/api` on a tier with `dir: services/api` ran no test.
 The call failed in setup on `services/api/services/api: directory not found`
