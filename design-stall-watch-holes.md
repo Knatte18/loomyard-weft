@@ -1,6 +1,6 @@
 # Find the stalls the dobby stall watch missed
 
-`stall-watch-holes` · Task · research, dobby · running · Drift-Await
+`stall-watch-holes` · Task · research, dobby · running · Drift-Expect
 
 ## Seen
 
