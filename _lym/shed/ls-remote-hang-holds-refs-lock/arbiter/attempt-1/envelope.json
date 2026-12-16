@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision with two MEDIUM decision-class findings, no BLOCKING finding, no refusal and a gate that is not red (live_red false). The task's scope is closed, so decision add refuses; my rulings are open at autonomy full, and the round is below the hard cap.\nF1 (flock queue unbounded): ruled as an accepted gap. The incident's stall came from a holder sleeping the host wait, up to 30 minutes, under the lock. The diff removes that: HoldRemoteRefs waits out origin's host wait before it takes the lock, and HoldHostWaitsUnslept makes every remote call under the lock refuse a standing wait after one probe of at most 20 seconds. Every remote call under the lock runs under remoteDeadline (10 minutes), the stall bound and the low-speed limit, and the reconcile has its RetryBound, so the queue on the flock is bounded by those limits and no caller hangs indefinitely. The board entry's third idea is met for the host wait, which is the wait that hung. A fixed bound on the flock would make a slow but healthy holder fail the callers queued behind it, and picking that bound is a design choice the board entry leaves open.\nF2 (no test of the lock ordering on the incident path): ruled in scope. The board entry's second idea, wait first and then take the lock and never sleep a host wait under it, is the core of the fix. The review shows that dropping or moving AwaitRemoteHost in HoldRemoteRefs would still pass every test. Adding that test keeps the task within its goal, and PATTERN-test-only-code already says where the seam goes. The fixer of the next round takes it.\nI recorded the continue with F2 in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue ls-remote-hang-holds-refs-lock --in-scope F2 --why \"Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ls-remote-hang-holds-refs-lock/_lym/shed/ls-remote-hang-holds-refs-lock/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ls-remote-hang-holds-refs-lock/_lym/shed/ls-remote-hang-holds-refs-lock/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ls-remote-hang-holds-refs-lock --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the gap (option a). HoldRemoteRefs keeps its unbounded lock.AcquireWriteLock wait. Because no holder sleeps a host wait under the lock, each holder's time is bounded by remoteDeadline, the stall bound, the one-probe refusal and the reconcile's RetryBound. The change description's design decision stands, and the fixer changes no code for F1."
+    },
+    {
+      "finding": "F2",
+      "call": "In scope (option b). Add a tier-1 assertion or row to an existing HoldRemoteRefs test in internal/gitrepo/remoterefslock_integration_test.go. Give origin a network URL with a standing host wait, and use a fake gate whose Sleep records whether the remote-refs lock is free and a fake probe that returns false. Assert that the wait is slept before the lock is taken, with the lock free during the fake Sleep, and that a remote call made under the held lock returns the host-wait *GitError without sleeping. To reach the host-gate and probe setters from internal/gitrepo tests: they set gitexec's own unexported state, so no kit under internal/testkit can hold them. Under PATTERN-test-only-code they become exported test seams in a gitexec production file, like gitrepo's SetRemoteRefsWaitHook, and each takes an allowlist entry in the test-only-code guard that names the tests using it. export_test.go may keep thin wrappers that call them."
+    }
+  ]
+}

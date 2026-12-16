@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-16T18:32:25.796224889+01:00",
+  "deadline": "2026-12-16T19:02:25.796224889+01:00",
+  "strand_guid": "369b010f5367bf55309d477fa0ca6e87",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/ls-remote-hang-holds-refs-lock/_lym/shed/ls-remote-hang-holds-refs-lock/drive-reports/drive-envelope-20261216-183225-fb09.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/ls-remote-hang-holds-refs-lock/_lym/shed/ls-remote-hang-holds-refs-lock/drive-reports/drive-report-20261216-183225-9601.md",
+  "snapshot": {
+    "head": "0dc1d0f3a030600773f8ff495465290541244412",
+    "branch": "ls-remote-hang-holds-refs-lock",
+    "dirty": {}
+  }
+}
