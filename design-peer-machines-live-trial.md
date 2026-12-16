@@ -17,7 +17,9 @@ The operator runs it from home, where every machine is on one LAN.
 - **Septim** (Windows 11 desktop, lym under WSL2): the serving machine; it already runs the server farm.
   Today's lym is untested under WSL2, so the trial's first step checks that `lym version`, `lym machine start`
   and an own-user start probe work there before any peer step.
-- **OSL46** (work laptop) stays out of this trial: no LoomYard development there, and it holds work data.
+- **OSL46** (Ubuntu work laptop): reachable over SSH on the LAN, no Tailscale; runs lym with Claude and the Slack bridge.
+  A second sender once Neve and Septim pass; its Cortex XDR holds each new binary about 10 s and scans every file opened,
+  so record its timings apart.
 
 ## Steps
 
