@@ -1,6 +1,6 @@
 # One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks
 
-`entry-type-rule-set` · Task · bug, board, dobby, orch, stencil, heddle · starting · Seed-IDE
+`entry-type-rule-set` · Task · bug, board, dobby, orch, stencil, heddle · starting · Open-IDE
 
 ## Seen
 
