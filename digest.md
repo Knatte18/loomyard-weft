@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:03:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:03:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-check-timeout
+
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
+- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released
+- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
+- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
+- 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## E2 format-after-gate-csharp-imports
 
@@ -14,15 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 cleanup-remote-weft-only
 
 - 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
-
-## tenter-check-timeout
-
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
-- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
-- 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## peer-ssh-entry-link
 
