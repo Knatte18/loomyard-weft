@@ -29,6 +29,18 @@ A farm machine would then need one start step, and from then on:
 - it serves the slots the operator approved, with no second count elsewhere to keep in step.
 
 The root and administrator steps stay the operator's, but at most once per machine.
+A new peer then needs no root step: root sets sshd's `AuthorizedKeysCommand` once,
+and sshd asks lym's peer policy for the keys at each login,
+in place of a peer setup script that rewrites `authorized_keys` after every approval.
+
+## Joining through the orchs
+
+The operator asks the orch for a machine to join, such as OSL46.
+The orchs on both machines do the groundwork over creel: they check what the machine lacks, make the offers,
+pass each other what the pairing needs, and start the farm.
+The one step they never take is the approval itself, which `lym peer approve` refuses under a lym strand:
+a forged or injected message must never be enough to bring a machine in.
+The operator gets one pairing code, shown on both machines, and confirms it with one yes in a plain terminal on each.
 
 ## Trust stays explicit
 
@@ -49,3 +61,8 @@ A machine that cannot join one, such as a managed work laptop, needs one of:
 - one fixed farm for that machine, with no swarm.
 
 Which way a machine takes is the operator's choice, never lym's.
+
+A link sends no code by itself.
+A hub's code goes to a peer only when that hub turns the farm on and names the peer,
+and the peer is approved for that hub's origin.
+Linking a machine whose hubs leave the farm off moves none of their code.
