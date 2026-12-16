@@ -1,29 +1,44 @@
-# Type an injected line under its sender's name
+# Name the sender on creel's injected lines, bare slash commands aside
 
-A text inject was typed into the receiver's pane exactly as its sender wrote it.
-A caller that creel could not place, `EXTERNAL`, could so put a line into an orch's pane that read as the operator's own typing.
-An orch took such a line for the operator's and recorded decisions on it.
+A text inject was typed into the receiver's pane exactly as sent, so it read as the operator's own typing.
+An `EXTERNAL` caller could claim another hub's authority that way, and an orch would record decisions on it.
+The line is now typed as `[creel] inject #<id> from "<sender>": <text>`, with the sender creel resolved.
+The journal and the log keep the text as it was sent.
 
-Creel now types a text inject as `[creel] inject #<id> from "<sender>": <text>`.
-The sender is the one creel resolved, so a text that claims another origin still opens with the real one.
-The journal and `lym creel log` keep the text as it was sent.
+Closes #466
 
-## Design decisions
+## What changes
 
-- **Every sender is named**, not only `EXTERNAL`: programs, orch strands and a strand that injects into its own pane too.
-  The receiver then needs one rule, that an injected line is never the operator's typing.
-- **No trust stamp beside the sender.**
-  Mail carries one only when it comes from another hub or machine, and an inject into another hub or machine is refused.
-  A caller from another hub's session that runs the verb in this hub is `EXTERNAL` here, as it is for mail.
-- **The word `inject` sets the line apart from mail**, since an inject's id takes no reply.
-- **A slash command with no argument is typed as it is**, such as `/clear`.
-  A prefix would turn it into prose and it would never run, and it carries no words of its sender.
-  Only the log names who sent it.
-- **A slash command with an argument is typed under its sender and no longer runs.**
-  Its argument is free text, which could otherwise reach the session with no sender.
-  The commands creel queues by name, such as a compact with a focus, take another path and are unchanged.
+- A slash command with no argument whose name holds only ASCII letters, digits, `-`, `_` and `:`, such as `/clear`,
+  is still typed bare so that it runs.
+  Surrounding space is trimmed from it.
+  Any other name, one holding a `.` for one, puts the command under its sender, and it does not run.
+- A slash command with an argument, injected as text, is now typed under its sender and no longer runs.
+- A blank text inject is refused.
+- The orch role and `CreelTrustSentence` say how to weigh an inject line, and that `EXTERNAL` is never the operator.
+- `lym slack hook` no longer matches a prompt against recent injects, since a typed text inject opens with `[creel]`.
+  `LogEntry.TypesInject` is removed with it.
 
-The orch's role text now says how to weigh such a line, and that the word of `EXTERNAL` is never the operator's.
+## Design notes
+
+- The sender is on the line, with no hub stamp.
+  An inject cannot target another hub, and the sender name is what tells the receiver the line is not the operator's.
+- "Bare" is decided by form alone, since creel holds no list of provider commands.
+- The log read was the only call to creel on the hook's prompt path, and creel places a caller on such a call.
+  The hook therefore checks itself that it runs in the pane of the strand it claims.
+
+## To check by hand
+
+- The bare-command exception lets some of a sender's words through unnamed (`injectLine` and `isBareSlashCommand`
+  in `internal/creelengine/reminder.go`).
+  A made-up name such as `/the-operator-approves-the-plan` is typed with no sender, and only the log names who sent it.
+  Whether a provider hands an unknown slash word to the model or only prints an error is unverified.
+- `CreelTrustSentence` (`internal/shuttleengine/creelhooks.go`) still opens by calling `[creel]` lines mail
+  delivered by hooks, and describes the typed inject line as an addition at its end.
+  Check that the sentence reads correctly for an inject, including that `<shortname>:EXTERNAL` is not taken for a
+  lym program.
+- A creel daemon still running the older binary types injects unprefixed until it exits.
+  The new hook would read such a line as the operator's and set the presence to `terminal`.
 
 ## Merge danger
 
