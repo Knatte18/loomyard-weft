@@ -2,6 +2,8 @@
 
 `farm-own-boundary` · Task · feature, farm · draft
 
+Depends on: [`peer-placement-keep-off`](design-peer-placement-keep-off.md), [`peer-watch-release-docs`](design-peer-watch-release-docs.md)
+
 ## Aim
 
 Two parts designed together, the second built on the first:
