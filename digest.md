@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T10:06:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:07:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 tenter-check-timeout
@@ -533,6 +533,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 10:07 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 10:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 10:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 09:47 board-write by operator: changed T8 peer-ssh-entry-link: depends_on; changed T3 area-trial-lyt-steps-4-7: depends_on; removed T7 peer-own-user-runner; removed U1 lyt-tenter-approve
