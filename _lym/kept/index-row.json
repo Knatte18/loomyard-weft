@@ -1,0 +1,16 @@
+{
+  "slug": "peer-watch-release-docs",
+  "handle": "T10",
+  "title": "The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9c6db8109d33989e7c54dde5079b74627a85433d",
+  "landing_time": "2026-12-16T18:34:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
