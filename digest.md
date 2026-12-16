@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:59:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:59:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B6 tent-bashrc-denied
+
+- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
 
 ## B5 tented-gate-subdir-no-test
 
