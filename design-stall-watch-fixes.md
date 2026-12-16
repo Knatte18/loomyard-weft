@@ -1,6 +1,6 @@
 # Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again
 
-`stall-watch-fixes` · Task · bug, dobby · running · Code-Bouncer
+`stall-watch-fixes` · Task · bug, dobby · running · Drift-Recheck
 
 The study `docs/research/stall-watch-holes.md` found runs that stood stalled with no one acting on them.
 This task fixes three of its causes in the dobby's stall watch, `internal/dobbyengine`.
