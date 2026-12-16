@@ -519,12 +519,14 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "stall-watch-holes"
+      ],
       "isolated": false,
       "brief": "Four findings of the stall watch report ask for a decision",
       "body": "The report `docs/research/stall-watch-holes.md` names five causes for runs that stood with no one acting.\nThese findings ask for a decision:\n\n- **API error in a session's first turn (cause 1):** the dobby never reads it, since the `StopFailure` hook line is dropped.\n  Should `step-loop-idle-stalled-unbounded`, which covers the stall but asks only about the step loop, take this in?\n- **Pauses lym sets itself (cause 2, `lym-pause-holds-stall-watch`):** should the watch chase a run under such a pause, and after how long?\n- **A stall told once (cause 4, `stall-told-once-then-silent`):** how often should a standing stall be told again, and to whom?\n  Should an idle or overrun stall ever reach the operator?\n- **The piecer's hold (cause 5, `piecer-hold-always-refused`):** may a piecer hold and revive the run it was started for, or should it lose those verbs?\n\nCause 3, `batten-halt-chase-wrong-verb`, is a plain bug and needs no decision.\n",
       "created": "2026-12-16T19:20:50Z",
-      "revised": "2026-12-16T19:20:50Z",
+      "revised": "2026-12-16T19:20:57Z",
       "filed_by": "stall-watch-holes"
     }
   ],
