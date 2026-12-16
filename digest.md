@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:44:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:44:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 pattern-local-heddle
+
+- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: handle F2 → T2, kind note → task, status none → draft
+- 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
+- 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
+- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## T1 farm-own-boundary
 
@@ -180,12 +187,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
 - 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
 - 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
-
-## F2 pattern-local-heddle
-
-- 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
-- 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
-- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## review-branch-ow-followup-9b92b1
 
