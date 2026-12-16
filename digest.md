@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:52:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:52:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 tent-account-dir-shared
 
+- 12-16 08:52 board-write by ly:orch: removed B1 tent-account-dir-shared
 - 12-16 08:51 board-write by ly:orch: created B1 tent-account-dir-shared (note)
 
 ## tent-gate-refused-account-grant
