@@ -1,6 +1,6 @@
 # Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed
 
-`cleanup-remote-weft-only` · Task · bug, fabric · draft
+`cleanup-remote-weft-only` · Task · bug, fabric
 
 Depends on: [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md)
 
