@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:15:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:16:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-session-holder-unseen
@@ -579,6 +579,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 08:16 board-write by operator: changed T4 reed-attach-help-boots: depends_on; changed T2 tented-session-holder-unseen: depends_on; removed T5 darn-live-session-read-dead
 - 12-16 08:01 settle by ly:triage: the triage agent settled its line: tasks made: `tented-session-holder-unseen` (`tented-session-holder-unseen`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note about the Claude engine's session-holder lookup, so it became its own draft darn task with profile light; nothing was released and no depends_on was set.
 - 12-16 08:01 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 07:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
