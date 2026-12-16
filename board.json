@@ -515,30 +515,6 @@
       "record_body_sha256": "342f69ba7181320dc31e29d4bca0a7025a4c5d5b30839aac5bc3ec4ebbc76af1"
     },
     {
-      "id": 2940,
-      "handle": "T18",
-      "slug": "operator-step-wait-unseen",
-      "title": "A run waiting on a step only the operator can take shows nowhere the operator looks",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "autonomy-full-module"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn 2026-12-16, area-trial-sandboxes-round-3 waited over two hours at Darn-Write for two `lym tenter approve` runs only the operator can make.\nThe wait reached the operator only as a line in the orch chat. No board entry, status bar sign or Slack knock-off showed it.\nThe stall watch read it as an overrun, and the piecer and chase handed it back to the orch, which only repeated it in chat.\n\n## Idea\n\nWhen a run, a piecer or the orch finds that a run waits on an operator-only step, lym files a `user` note for that step itself, with the exact commands, and names it on the status of the run as the reason it waits.\nThe stall watch then reads such a run as waiting on the operator, not as overrun, and the knock-off on Slack names the note.",
-      "created": "2026-12-16T20:12:18Z",
-      "revised": "2026-12-16T20:15:42Z",
-      "released": "2026-12-16T20:13:11Z",
-      "profile": "light"
-    },
-    {
       "id": 2941,
       "handle": "T4",
       "slug": "entry-type-rule-set",
