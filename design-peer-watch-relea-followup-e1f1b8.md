@@ -1,6 +1,6 @@
 # Farm-user server follows the operator's verified release
 
-`peer-watch-relea-followup-e1f1b8` · Task · enhancement, farm, deploy · draft
+`peer-watch-relea-followup-e1f1b8` · Task · enhancement, farm, deploy
 
 Depends on: [`peer-watch-release-docs`](design-peer-watch-release-docs.md), [`farm-own-boundary`](design-farm-own-boundary.md)
 
