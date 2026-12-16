@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T09:36:04Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/area-trial-lyt-steps-4-7/_lym/landing/summary.md",
+      "at": "2026-12-16T11:41:17Z",
+      "started_at": "2026-12-16T09:36:05Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T11:39:33.342807939Z",
+          "end": "2026-12-16T11:39:33.385334992Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T11:39:33.500429328Z",
+          "end": "2026-12-16T11:41:15.481139403Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T11:41:15.536301767Z",
+          "end": "2026-12-16T11:41:15.543278851Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T11:41:15.616018706Z",
+          "end": "2026-12-16T11:41:15.937563075Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T11:41:15.990830257Z",
+          "end": "2026-12-16T11:41:15.99117992Z"
+        }
+      ]
     }
   ],
   "product": {
