@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T08:43:34Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-gate-refused-account-grant/_lym/landing/summary.md",
+      "at": "2026-12-16T09:07:00Z",
+      "started_at": "2026-12-16T08:43:35Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T09:02:54.160414614Z",
+          "end": "2026-12-16T09:02:54.17990209Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T09:02:54.232429939Z",
+          "end": "2026-12-16T09:06:40.301240587Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T09:06:40.332959072Z",
+          "end": "2026-12-16T09:06:59.382879351Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T09:06:59.414694807Z",
+          "end": "2026-12-16T09:06:59.606117297Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T09:06:59.643255796Z",
+          "end": "2026-12-16T09:06:59.645057485Z"
+        }
+      ]
     }
   ],
   "product": {
