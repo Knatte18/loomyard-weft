@@ -556,6 +556,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 19:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 19:17 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `creel-machine-mail-peer-links`; notes gone: none, because The only listed note, creel-machine-mail-peer-links, carries depends_on farm-own-boundary, so it joins no group and waits; no board write was made.
 - 12-16 18:41 board-write by operator: changed T11 loomyard-tenter-grants-lyt: depends_on; removed T4 tender-sandbox-hub-reach
 - 12-16 18:38 board-write by operator: changed R2 peer-machines-live-trial: depends_on; changed T1 farm-own-boundary: depends_on; changed T7 peer-watch-relea-followup-e1f1b8: depends_on; removed T10 peer-watch-release-docs; removed T15 format-after-gate-csharp-imports
