@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:21:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:21:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-trial-sandboxes-round-3
+
+- 12-16 19:21 settle by ly:AUTONOMY: started an answerer for question #8746 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 18:29 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8705 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
+- 12-16 18:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 18:28 settle by ly:AUTONOMY: handed question #8705 on to ly:orch, because the answerer escalated: The asker wants someone to run `lym drift defer`, then `lym loom resume`, for cs-quantity-iszero in the cs hub. The record neither grants nor mentions a drift defer. "Who runs what" lets the writer write the sandbox hubs' board, hub-wide config and tasks through `lym` verbs, and the asker reports that drift defer is refused to it, so running it for the asker would grant what the record does not state. It also needs a view of another run's state in the cs hub, and the answerer may not change a run. For the orch's decision: the record says "Run the steps one at a time, and stop a hub's steps at its first red step; the other hubs go on", and "File each finding as a note on loomyard's board". The record does not say whether a drift capture child that records no start makes the cs step red, or whether deferring drift and resuming is allowed within that step. The asker says its post to cs:orch (mail 8703) got no answer. The same message reports sbone: sb-greet-shout ran tented-start to Finalize in 7 min, and sb-closed-reach is running.
+- 12-16 18:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-16 18:28 settle by ly:AUTONOMY: started an answerer for question #8705 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 18:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8694 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
+- 12-16 18:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 18:11 settle by ly:AUTONOMY: handed question #8694 on to ly:orch, because the answerer escalated: The run's records do not settle either question. 1. sbone blocked by two hubs reading shortname sbone (/home/knatte/Code/lym-sandbox-onerepo-LYMHUB and /home/knatte/Code/sbone-clone2/lym-sandbox-onerepo-LYMHUB). The entry and the decision record name only the first path and say nothing about the second clone, about removing it, or about leaving sbone out. Removing it reaches outside this run's records, and leaving sbone out changes the run's scope (cases: needs a view across runs; widens or changes scope; design choice left open). "Stop a hub's steps at its first red step" (decision record, Hubs and steps) does not say whether this blocked config write counts as a red step. 2. Who runs pause/resume for lyt step 5 and cs step 5. The entry and the decision record say "The writer runs every step from its own pane, through `lym` verbs on the sandbox hubs" (Who runs what) and name nobody for a verb lym refuses the writer. The earlier trial the entry says it follows records at docs/research/area-trial-lyt-steps-4-7.md line 41: "`lym` refuses an agent a pause or resume of another pair, so the loomyard hub's orch ran each of those in `lyt`." That is what happened last round, not a grant for this one, and it asks the orch to act, so the orch should confirm whether it runs them when the writer asks. The asker says the cs runs go on meanwhile.
+- 12-16 18:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-16 18:10 settle by ly:AUTONOMY: started an answerer for question #8694 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 18:08 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:08 board-write by ly:orch: changed T3 area-trial-sandboxes-round-3: released, status draft → none
+- 12-16 17:58 board-write by ly:orch: created T3 area-trial-sandboxes-round-3 (task)
 
 ## loomyard-tenter-grants-lyt
 
@@ -138,22 +155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: depends_on
 - 12-16 18:30 board-write by ly:triage: changed T2 tenter-check-slow-loose-objects: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note tenter-check-slow-loose-objects alone, its work is in internal/tenting; one note per package makes a draft darn task, profile light
-
-## area-trial-sandboxes-round-3
-
-- 12-16 18:29 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8705 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
-- 12-16 18:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 18:28 settle by ly:AUTONOMY: handed question #8705 on to ly:orch, because the answerer escalated: The asker wants someone to run `lym drift defer`, then `lym loom resume`, for cs-quantity-iszero in the cs hub. The record neither grants nor mentions a drift defer. "Who runs what" lets the writer write the sandbox hubs' board, hub-wide config and tasks through `lym` verbs, and the asker reports that drift defer is refused to it, so running it for the asker would grant what the record does not state. It also needs a view of another run's state in the cs hub, and the answerer may not change a run. For the orch's decision: the record says "Run the steps one at a time, and stop a hub's steps at its first red step; the other hubs go on", and "File each finding as a note on loomyard's board". The record does not say whether a drift capture child that records no start makes the cs step red, or whether deferring drift and resuming is allowed within that step. The asker says its post to cs:orch (mail 8703) got no answer. The same message reports sbone: sb-greet-shout ran tented-start to Finalize in 7 min, and sb-closed-reach is running.
-- 12-16 18:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 18:28 settle by ly:AUTONOMY: started an answerer for question #8705 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 18:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8694 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
-- 12-16 18:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 18:11 settle by ly:AUTONOMY: handed question #8694 on to ly:orch, because the answerer escalated: The run's records do not settle either question. 1. sbone blocked by two hubs reading shortname sbone (/home/knatte/Code/lym-sandbox-onerepo-LYMHUB and /home/knatte/Code/sbone-clone2/lym-sandbox-onerepo-LYMHUB). The entry and the decision record name only the first path and say nothing about the second clone, about removing it, or about leaving sbone out. Removing it reaches outside this run's records, and leaving sbone out changes the run's scope (cases: needs a view across runs; widens or changes scope; design choice left open). "Stop a hub's steps at its first red step" (decision record, Hubs and steps) does not say whether this blocked config write counts as a red step. 2. Who runs pause/resume for lyt step 5 and cs step 5. The entry and the decision record say "The writer runs every step from its own pane, through `lym` verbs on the sandbox hubs" (Who runs what) and name nobody for a verb lym refuses the writer. The earlier trial the entry says it follows records at docs/research/area-trial-lyt-steps-4-7.md line 41: "`lym` refuses an agent a pause or resume of another pair, so the loomyard hub's orch ran each of those in `lyt`." That is what happened last round, not a grant for this one, and it asks the orch to act, so the orch should confirm whether it runs them when the writer asks. The asker says the cs runs go on meanwhile.
-- 12-16 18:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 18:10 settle by ly:AUTONOMY: started an answerer for question #8694 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 18:08 run-start by ly:DOBBY: started the run's first pass
-- 12-16 18:08 board-write by ly:orch: changed T3 area-trial-sandboxes-round-3: released, status draft → none
-- 12-16 17:58 board-write by ly:orch: created T3 area-trial-sandboxes-round-3 (task)
 
 ## pattern-local-heddle
 
