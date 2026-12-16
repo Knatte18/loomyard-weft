@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:15:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:29:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cleanup-remote-weft-only
@@ -300,7 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: profile none → driver, recipe none → darn
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: depends_on, handle R1 → T3, kind note → task, status none → draft
 - 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
-- 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
 
 ## E2 sampler-land-key-constant
 
@@ -331,10 +330,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
 - 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released
 - 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
-- 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
-- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## B1 tent-account-dir-shared
 
@@ -367,10 +362,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:19 settle by ly:AUTONOMY: batched the held-turn notice #8508 of ly:reed-attach-help-boots:darn, because an answerer works on its question #8507
 - 12-16 08:19 settle by ly:AUTONOMY: started an answerer for question #8507 from ly:reed-attach-help-boots:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: released, status draft → none
-- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
-- 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
-- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## peer-link-core
 
@@ -419,7 +410,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 loomyard-tenter-grants-lyt
 
 - 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
-- 12-15 17:27 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
 
 ## lint-pattern-hea-followup-cc85c2
 
@@ -472,35 +462,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 17:46 landing by ly:DOBBY: intake-vet-binds-comments: landed as 16a933a1f863
 - 12-15 17:46 board-write by operator: removed T1 intake-vet-binds-comments
-- 12-15 17:24 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:24 board-write by ly:orch: changed T1 intake-vet-binds-comments: released, status draft → none
-- 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
 
 ## orch-refused-defer-silent
 
 - 12-15 17:34 landing by ly:DOBBY: orch-refused-defer-silent: landed as cad19876175c
 - 12-15 17:34 board-write by operator: removed T14 orch-refused-defer-silent
 
-## F2 area-trial-lyt-decisions
-
-- 12-15 17:27 board-write by ly:orch: removed F2 area-trial-lyt-decisions
-
-## B1 tent-rm-guard-bad-interpreter
-
-- 12-15 17:27 board-write by ly:orch: created B1 tent-rm-guard-bad-interpreter (note)
-
-## area-trial-lyt
-
-- 12-15 17:25 landing by ly:DOBBY: area-trial-lyt: landed as 217e3b05c9e9
-- 12-15 17:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:22 settle by ly:orch: resume
-- 12-15 17:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 17:22 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F5: the board entry's stop rule ends the trial at the first red step; step 3 is red after the verified F2 fix and the six-task cap is used, so steps 4 to 7 stay not run and a second trial is filed as a follow-up. F1 and F2 are closed by the verifier, the live gate is green, and the ruling leaves no fixer work.
-
 ## Events with no entry
 
+- 12-16 17:29 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 17:15 board-write by operator: changed T16 ls-remote-hang-holds-refs-lock: depends_on; removed T14 cleanup-remote-weft-only
 - 12-16 17:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 16:58 board-write by operator: changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T1 fake-farm-end-read-deadline; removed T3 restart-cut-run-not-resumed; removed T17 weaver-spent-ladder-stop-reason
@@ -577,10 +547,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:48 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-15 17:47 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 17:28 settle by ly:triage: the triage agent settled its line: tasks made: `tent-gate-refused-account-grant` (`tent-gate-refused-account-grant`, `tent-rm-guard-bad-interpreter`), `reed-attach-help-boots` (`reed-attach-help-boots`); notes skipped: none; notes waiting: none; notes gone: none, because Bundled the two tent-policy bugs into one draft solid darn task and made the reed bug a draft light darn task of its own; nothing released, no depends_on set.
-- 12-15 17:28 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 17:25 board-write by operator: changed P7 closed-area: order; changed E4 loomyard-tenter-grants-lyt: depends_on; changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; changed F2 area-trial-lyt-decisions: depends_on; changed B2 tent-gate-refused-account-grant: depends_on; changed R1 area-trial-lyt-steps-4-7: depends_on; removed T3 area-trial-lyt
-- 12-15 17:24 settle by ly:triage: the triage agent settled its line: tasks made: `intake-vet-binds-comments` (`intake-vet-binds-comments`); notes skipped: none; notes waiting: `tent-gate-refused-account-grant`; notes gone: none, because B1 became a draft darn task with profile light, a group of one note. B2 carries depends_on on area-trial-lyt, so it waits.
-- 12-15 17:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 

@@ -8247,3 +8247,4 @@
 {"time":"2026-12-16T17:14:24.308311646Z","id":"0998d0eaea0ef4af","machine":"neve","actor":"ly:DOBBY","slug":"ls-remote-hang-holds-refs-lock","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T17:15:09.262285394Z","id":"4090584aeb1feab2","machine":"neve","actor":"operator","kind":"board-write","what":"changed T16 ls-remote-hang-holds-refs-lock: depends_on; removed T14 cleanup-remote-weft-only","why":""}
 {"time":"2026-12-16T17:15:19.226418401Z","id":"c92bd8b70ce8902c","machine":"neve","actor":"ly:DOBBY","slug":"cleanup-remote-weft-only","kind":"landing","what":"cleanup-remote-weft-only: landed as 1b50db25050b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-16T17:29:24.887858373Z","id":"9f71d2b577b32241","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
