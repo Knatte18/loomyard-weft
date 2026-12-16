@@ -1,0 +1,16 @@
+{
+  "slug": "code-rubric-comments-scribe",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "78ab0bac571f8a5d04080b91775c629d2f7f15ca",
+  "landing_time": "2026-12-16T16:14:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
