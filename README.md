@@ -69,7 +69,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) |  | 3d<br>8h | shuttle |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) |  | 3d<br>9h | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 
@@ -84,7 +84,7 @@ Owner `neve`
 | T5 | **Cut creelcli tests to few broad flows within budget**<br>• Restructure internal/creelcli tests into fewer, broader tests, the tented smoke rigs as one flow on one hub, within the 60 s budget | [`creelcli-tests-broad`](design-creelcli-tests-broad.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | creel |
 | T11 | **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light | landing · Finalize | neve | `A [1]` | 4h<br>4h | config |
 | T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 3h<br>3h | fabric |
-| T17 | **Weave verify halt says a verify fixer takes the failure after the fixer ladder is spent** | [`weaver-spent-ladder-stop-reason`](design-weaver-spent-ladder-stop-reason.md) | darn · light | starting · Open-IDE | neve |  | 2h<br>2h | weaver |
+| T17 | **Weave verify halt says a verify fixer takes the failure after the fixer ladder is spent** | [`weaver-spent-ladder-stop-reason`](design-weaver-spent-ladder-stop-reason.md) | darn · light | Preflight | neve |  | 2h<br>2h | weaver |
 
 ### Layer A (3)
 
