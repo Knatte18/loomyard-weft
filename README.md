@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 15:34 UTC; every age below is as of then.
+Rendered 2026-12-16 15:35 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -63,7 +63,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>3h | orch, shuttle |
 | T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>2h | dobby, batten |
-| T12 | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light | Preflight | neve |  | 3h<br>3h | gate |
+| T12 | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light | Record-Write | neve |  | 3h<br>3h | gate |
 
 ### Layer A (1)
 
