@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:48:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:52:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 piecer-hold-own-run
+
+- 12-16 19:52 board-write by operator: removed T14 piecer-hold-own-run
+- 12-16 19:30 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:30 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:28 board-write by ly:orch: changed T14 piecer-hold-own-run: released, status draft → none
+- 12-16 19:28 board-write by ly:orch: created T14 piecer-hold-own-run (task); merged B4 piecer-hold-always-refused into piecer-hold-own-run
 
 ## area-trial-sandboxes-round-3
 
@@ -58,13 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
 - 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
 - 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
-
-## piecer-hold-own-run
-
-- 12-16 19:30 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:30 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:28 board-write by ly:orch: changed T14 piecer-hold-own-run: released, status draft → none
-- 12-16 19:28 board-write by ly:orch: created T14 piecer-hold-own-run (task); merged B4 piecer-hold-always-refused into piecer-hold-own-run
 
 ## stall-watch-fixes
 
