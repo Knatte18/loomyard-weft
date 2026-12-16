@@ -1,0 +1,16 @@
+{
+  "slug": "account-ledger-lock-order",
+  "handle": "T5",
+  "title": "Account ledger and hub account locks deadlock across processes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "534f80fae5c6b87e16a2fb913fc4506520680d30",
+  "landing_time": "2026-12-16T13:03:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
