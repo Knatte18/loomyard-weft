@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision over one decision finding, F3 (farm-user-server-misses-release-follow, MEDIUM). Its two BLOCKING findings, F1 and F2, were fixed in commit 536218952, and the verification closed both. The ledger marks them resolved, and the escalation brief reads live_red false, unreadable false, refusal none.\nThe task's scope is closed and rulings are open at autonomy full, so I ruled on F3. The record's constraint says that PATTERN-lym-release holds unchanged and \"D9 adds no channel\". D9's farm-user paragraph already accepts a manual install where no link reaches the operator's own lym. Option (b) needs a new release directory that the farm user can read, and the record does not ask for one. So the ruling accepts the gap (option a), which keeps the task within the board entry's goal. Releases still go both ways over every link: the sender pushes the release it holds, and the server offers the one it runs. docs/gate-farm.md already states the gap (F6, commit a456b28dc).\nThe ruling leaves no fixer work. No BLOCKING finding is open and the gate is green, so the round is accepted. F7 (LOW, disputed with evidence) does not gate the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept peer-watch-release-docs --why \"Arbiter ruling F3 (farm-user-server-misses-release-follow): accept the gap. A farm user's server takes a new lym only from a caller's push or the next peer setup script run, as docs/gate-farm.md now states (a456b28dc); following the operator's verified release from a farm-user server needs a new release directory the record's 'D9 adds no channel' constraint does not ask for, filed as a follow-up note. F1 and F2 are verified closed, the live gate is green, and the ruling leaves no fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/peer-watch-release-docs/_lym/shed/peer-watch-release-docs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/peer-watch-release-docs/_lym/shed/peer-watch-release-docs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step peer-watch-release-docs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap. A farm user's server takes a new lym only from a caller's push or the next run of the peer setup script, as docs/gate-farm.md states. A farm-user server that follows the operator's verified release is left to a later task.",
+      "follow_up": {
+        "title": "Farm-user server follows the operator's verified release",
+        "body": "In farm-user mode the farm server at /var/lib/lymfarm/lym starts no followInstalled loop (internal/farmserve/serve.go serveStored runs it only when opts.OwnUser != nil). A deploy on a farm-user serving machine therefore reaches a machine that only sends runs to it only after a caller pushes a newer release or the peer setup script runs again. Closing this needs a verified-release directory that the farm user can read, which tools/deploy and the operator's state directory do not provide today, and a design for how the farm user's server follows it under PATTERN-lym-release. The peer-watch-release-docs run accepted the gap (review finding F3) because its record adds no release channel.",
+        "labels": [
+          "farm"
+        ]
+      }
+    }
+  ]
+}
