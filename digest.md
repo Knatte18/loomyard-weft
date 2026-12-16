@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:58:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:59:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## restart-cut-run-not-resumed
+
+- 12-16 16:59 landing by ly:DOBBY: restart-cut-run-not-resumed: landed as b5e54b505bd2
+- 12-16 16:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 16:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 16:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 16:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the cross-module test the record asks for; its Spawn, DriverStrand and SpawnPass stand-ins are accepted for this one test; the fixer removes the two avoidable ones, the hand-written spawn marker and the hand-built child status, which loomshed.Seed and state.ReadJSON replace.
+- 12-16 15:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8670 to ly:restart-cut-run-not-resumed:darn, because the orch answered the forward of the question
+- 12-16 15:42 settle by ly:orch: decision add: No bug fixed; pin the resume with a test, because The lyt logs show the 20-minute stall came from the host wait held under the remote-refs lock, which ls-remote-hang-holds-refs-lock fixes; the trial report saw no driver only during a network outage and did not watch whether the run recovered later.
+- 12-16 15:42 settle by ly:AUTONOMY: handed question #8670 on to ly:orch, because the answerer escalated: The records do not answer which of (a), (b) or (c) to take. The decision record holds only the board entry's text as its Goal, with Scope, Decisions and Acceptance criteria empty. The entry says "Idea: the dobby resumes a cut run at start without the orch, and a test pins it.", and nothing in it or the record allows closing the task as 'No bug fixed' or folding it into T16. Cases that hold: it is a choice the record leaves open; (b) and (c) change the run's scope; (c) needs a view across runs, since T16 (ls-remote-hang-holds-refs-lock) is another task and its board entry lists this one in depends_on; and darn's claims rest on lyt's logs, which I did not check. For the orch: docs/research/area-trial-lyt-steps-4-7.md says the run "had no driver for the five minutes it was watched" and "Whether it would have recovered later was not seen" (lines 101-102), and that the machine's network was down for part of the gap between stop and start (line 106). Both fit darn's reading but do not prove it. The test darn offers under (a) matches the entry's "a test pins it" whichever way the closing is ruled.
+- 12-16 15:41 settle by ly:AUTONOMY: started an answerer for question #8670 from ly:restart-cut-run-not-resumed:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: released, status draft → none
+- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
+- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## fake-farm-end-read-deadline
 
@@ -75,21 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released
 - 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released, status draft → none
 - 12-16 13:48 board-write by ly:orch: created T5 creelcli-tests-broad (task)
-
-## restart-cut-run-not-resumed
-
-- 12-16 16:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 16:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 16:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 16:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the cross-module test the record asks for; its Spawn, DriverStrand and SpawnPass stand-ins are accepted for this one test; the fixer removes the two avoidable ones, the hand-written spawn marker and the hand-built child status, which loomshed.Seed and state.ReadJSON replace.
-- 12-16 15:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8670 to ly:restart-cut-run-not-resumed:darn, because the orch answered the forward of the question
-- 12-16 15:42 settle by ly:orch: decision add: No bug fixed; pin the resume with a test, because The lyt logs show the 20-minute stall came from the host wait held under the remote-refs lock, which ls-remote-hang-holds-refs-lock fixes; the trial report saw no driver only during a network outage and did not watch whether the run recovered later.
-- 12-16 15:42 settle by ly:AUTONOMY: handed question #8670 on to ly:orch, because the answerer escalated: The records do not answer which of (a), (b) or (c) to take. The decision record holds only the board entry's text as its Goal, with Scope, Decisions and Acceptance criteria empty. The entry says "Idea: the dobby resumes a cut run at start without the orch, and a test pins it.", and nothing in it or the record allows closing the task as 'No bug fixed' or folding it into T16. Cases that hold: it is a choice the record leaves open; (b) and (c) change the run's scope; (c) needs a view across runs, since T16 (ls-remote-hang-holds-refs-lock) is another task and its board entry lists this one in depends_on; and darn's claims rest on lyt's logs, which I did not check. For the orch: docs/research/area-trial-lyt-steps-4-7.md says the run "had no driver for the five minutes it was watched" and "Whether it would have recovered later was not seen" (lines 101-102), and that the machine's network was down for part of the gap between stop and start (line 106). Both fit darn's reading but do not prove it. The test darn offers under (a) matches the entry's "a test pins it" whichever way the closing is ruled.
-- 12-16 15:41 settle by ly:AUTONOMY: started an answerer for question #8670 from ly:restart-cut-run-not-resumed:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: released, status draft → none
-- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
-- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## code-rubric-comments-scribe
 
@@ -509,10 +510,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left
 
-## tent-login-replaced-death-retire
-
-- 12-15 16:59 landing by ly:DOBBY: tent-login-replaced-death-retire: landed as 0acd9e852fa4
-
 ## Events with no entry
 
 - 12-16 16:58 board-write by operator: changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T1 fake-farm-end-read-deadline; removed T3 restart-cut-run-not-resumed; removed T17 weaver-spent-ladder-stop-reason
@@ -598,5 +595,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:13 board-write by operator: changed B1 intake-vet-binds-comments: depends_on; removed T1 intake-outsider-before-board
 - 12-15 17:08 board-write by operator: changed T14 orch-refused-defer-silent: depends_on; removed T4 orch-watcher-stale-thresholds
 - 12-15 17:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `intake-vet-binds-comments`; notes gone: none, because B1 carries depends_on on intake-outsider-before-board, so it joins no group; I made no task and changed nothing on the board.
-- 12-15 16:59 board-write by operator: removed T11 tent-login-replaced-death-retire; removed T12 format-ruff-nested-uv-venv
 
