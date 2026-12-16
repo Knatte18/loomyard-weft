@@ -1,6 +1,6 @@
 # Run agents on the git shim without the rest of tenting
 
-`tenting-shim-only` · Note · enhancement, shuttle, git
+`tenting-shim-only` · Task · enhancement, shuttle, git · draft
 
 Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md), [`gitshim-faster-commit`](design-gitshim-faster-commit.md)
 
