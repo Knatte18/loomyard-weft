@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:04:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:04:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 self-driven-beam-orch-down
+## self-driven-beam-orch-down
 
+- 12-16 17:04 landing by ly:DOBBY: self-driven-beam-orch-down: landed as 6450d24ffb2f
 - 12-16 17:04 board-write by operator: removed T6 self-driven-beam-orch-down
 - 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: released, status draft → none
 - 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: depends_on
