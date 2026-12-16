@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:30:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:30:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-webster-gate-time
@@ -722,6 +722,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 20:30 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 20:24 settle by ly:triage: the triage agent settled its line: tasks made: `skills-only-load-sources` (`skills-only-load-sources`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `skills-only-load-sources`, because The one listed note needs a Discussion on how the rules split into shipped files and what is cut, so it became a motif task of its own, released with its depends_on and the triage line's waits. The notice to chain it with peer-start-root-steps is already met through its wait on peer-service-pairing, which waits on it.
 - 12-16 20:19 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T10 sandbox-verb-broker: depends_on; removed T4 sandbox-verb-host; removed U1 approve-cs-sbone-git-policies
 - 12-16 20:13 settle by ly:triage: the triage agent settled its line: tasks made: `creel-machine-mail-peer-links` (`creel-machine-mail-peer-links`), `operator-step-wait-unseen` (`operator-step-wait-unseen`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `creel-machine-mail-peer-links`, `operator-step-wait-unseen`, because Made E2 a released motif task, since moving creel mail onto peer links needs a Discussion first, and B1 a released darn task with profile light, each carrying the waits the line named.
