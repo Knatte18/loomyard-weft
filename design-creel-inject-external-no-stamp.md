@@ -1,6 +1,6 @@
 # An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing
 
-`creel-inject-external-no-stamp` · Task · bug, creel, orch · running · Drift-Baseline
+`creel-inject-external-no-stamp` · Task · bug, creel, orch · running · Drift-Await
 
 Imported from [issue #466](https://github.com/Knatte18/loomyard/issues/466).
 
