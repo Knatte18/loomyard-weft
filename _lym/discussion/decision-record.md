@@ -81,6 +81,21 @@ Rationale: Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - auto-run-waits-for-down-peer (class scope, severity MEDIUM, open in rounds 1)
+  - draining-listener-fails-no-local-run (class design, severity MEDIUM, open in rounds 1)
+  - farm-docs-describe-old-placement (class consistency, severity MEDIUM, open in rounds 1)
+  - farm-setting-comments-promise-fallback (class consistency, severity MEDIUM, open in rounds 1)
+  - further-farm-user-peers-never-get-row (class scope, severity MEDIUM, open in rounds 1)
+  - help-and-package-docs-contradict-placement (class consistency, severity MEDIUM, open in rounds 1)
+  - one-failed-request-rules-peer-out (class design, severity MEDIUM, open in rounds 1)
+  - peer-list-names-wrong-hubs-and-beams (class design, severity MEDIUM, open in rounds 1)
+  - peer-without-history-weighs-zero (class design, severity MEDIUM, open in rounds 1)
+  - throttle-follows-hub-not-peer (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D7: tier0 table rows in `internal/farmcore/` pin placement: peer order on a tie, the next connected peer when the first cannot take a run, no local fallback for a kept-off row,
