@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:03:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:10:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## R2 peer-machines-live-trial
@@ -497,7 +497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
 - 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
 - 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
-- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## hub-view-panel-fixes
 
@@ -669,5 +668,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 08:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-refresh-kills-start` (`tent-login-refresh-kills-start`), `card-gate-deleted-package` (`card-gate-deleted-package`); notes skipped: none; notes waiting: none; notes gone: none, because Two notes in different packages, so two groups. B1 has two competing designs and became a draft motif task; B2 is a plain fix and became a draft darn task with profile light.
 - 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
