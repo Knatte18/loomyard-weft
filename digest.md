@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:34:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:35:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 lyt-tenter-approve
+
+- 12-16 09:35 board-write by ly:orch: changed U1 lyt-tenter-approve: status none → done
+- 12-16 09:34 board-write by ly:triage: changed U1 lyt-tenter-approve: triage_skip, because lyt-tenter-approve has type user: an operator step that never runs and is never promoted (triage rule 8)
+- 12-16 09:33 board-write by ly:orch: created U1 lyt-tenter-approve (note)
 
 ## T3 area-trial-lyt-steps-4-7
 
@@ -10,11 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: depends_on, handle R1 → T3, kind note → task, status none → draft
 - 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
 - 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
-
-## U1 lyt-tenter-approve
-
-- 12-16 09:34 board-write by ly:triage: changed U1 lyt-tenter-approve: triage_skip, because lyt-tenter-approve has type user: an operator step that never runs and is never promoted (triage rule 8)
-- 12-16 09:33 board-write by ly:orch: created U1 lyt-tenter-approve (note)
 
 ## tent-gate-refused-account-grant
 
