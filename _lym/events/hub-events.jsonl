@@ -8133,3 +8133,4 @@
 {"time":"2026-12-16T13:54:21.44152412Z","id":"832101d433f21c60","machine":"neve","actor":"ly:orch","handle":"T16","slug":"ls-remote-hang-holds-refs-lock","kind":"board-write","what":"changed T16 ls-remote-hang-holds-refs-lock: profile light → solid","why":""}
 {"time":"2026-12-16T13:54:26.330199716Z","id":"95d4db9320bf57df","machine":"neve","actor":"ly:orch","handle":"T16","slug":"ls-remote-hang-holds-refs-lock","kind":"board-write","what":"changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none","why":""}
 {"time":"2026-12-16T13:57:33.572257094Z","id":"0b9a1afbc01e2b5b","machine":"neve","actor":"ly:DOBBY","slug":"creelcli-tests-broad","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T13:58:01.346285505Z","id":"73b61235a6d37310","machine":"neve","actor":"operator","handle":"T7","slug":"creel-sender-tented-by-process","kind":"board-write","what":"removed T7 creel-sender-tented-by-process","why":""}
