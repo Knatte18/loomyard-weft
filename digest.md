@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:58:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:58:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weaver-spent-ladder-stop-reason
+
+- 12-16 16:58 landing by ly:DOBBY: weaver-spent-ladder-stop-reason: landed as bc777b6353b5
+- 12-16 16:14 run-start by ly:DOBBY: started the run's first pass
+- 12-16 14:04 board-write by ly:orch: changed T17 weaver-spent-ladder-stop-reason: released, status draft → none
+- 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
 
 ## F1 farm-peer-start-and-go
 
@@ -96,12 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T11 config-write-push-lock-wait: released, status draft → none
 - 12-16 12:00 board-write by ly:triage: changed T11 config-write-push-lock-wait: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B4, a group of one for its package (config), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B4 config-write-push-lock-wait (note)
-
-## weaver-spent-ladder-stop-reason
-
-- 12-16 16:14 run-start by ly:DOBBY: started the run's first pass
-- 12-16 14:04 board-write by ly:orch: changed T17 weaver-spent-ladder-stop-reason: released, status draft → none
-- 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
 
 ## pattern-at-anchor
 
