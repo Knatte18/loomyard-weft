@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:12:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:12:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 operator-step-wait-unseen
@@ -651,6 +651,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 20:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-cs-sbone-git-policies`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, a step only the operator can take from a host shell, so it never becomes a task; I set triage_skip on it.
 - 12-16 20:02 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 19:59 board-write by operator: changed T7 peer-watch-relea-followup-e1f1b8: depends_on; changed E2 creel-machine-mail-peer-links: depends_on; created T11 lymnet-module-base (task); created T14 lymnet-farm-layer (task); created T15 farm-slots-from-approval (task); created T16 peer-start-root-steps (task); created T17 peer-service-pairing (task)
 - 12-16 19:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
