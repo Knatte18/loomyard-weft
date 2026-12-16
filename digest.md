@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:23:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:29:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## config-write-push-lock-wait
@@ -488,11 +488,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left
-- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## tent-login-replaced-death-retire
 
@@ -505,24 +500,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 16:49 landing by ly:DOBBY: root-beam-no-console-window: landed as 34241d0b0b37
 - 12-15 16:48 board-write by operator: removed T13 root-beam-no-console-window
-- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: released, status draft → none
-- 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T13 root-beam-no-console-window: handle B3 → T13, kind note → task, status none → draft
 
 ## tent-login-outside-session
 
 - 12-15 16:31 landing by ly:DOBBY: tent-login-outside-session: landed as 69ac601cd315
 
-## format-ruff-nested-uv-venv
-
-- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: released, status draft → none
-- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: handle B2 → T12, kind note → task, status none → draft
-
 ## Events with no entry
 
+- 12-16 16:29 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 16:23 board-write by operator: removed T11 config-write-push-lock-wait; removed T4 code-rubric-comments-scribe
 - 12-16 16:08 board-write by operator: changed F2 pattern-local-heddle: depends_on; removed T7 pattern-at-anchor
 - 12-16 15:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -607,5 +592,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:33 settle by ly:triage: the triage agent settled its line: tasks made: `intake-outsider-before-board` (`intake-outsider-before-board`); notes skipped: none; notes waiting: none; notes gone: none, because The one note had no depends_on, park or outsider_text, so it became a draft darn task with profile light.
 - 12-15 16:33 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:31 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T1 tent-login-outside-session
-- 12-15 16:24 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 
