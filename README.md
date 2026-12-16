@@ -124,7 +124,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | `draft` **Keep the host wait from stalling every run under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) | darn · light | T6<br>T3<br>T14 |  |  | 1h<br>0m | fabric, batten, git |
+| T16 | `draft` **Keep the host wait from stalling every run under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) | darn · solid | T6<br>T3<br>T14 |  |  | 1h<br>0m | fabric, batten, git |
 
 ### Enhancements (1)
 
