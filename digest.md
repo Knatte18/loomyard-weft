@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:45:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:46:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creelcli-tests-broad
@@ -236,7 +236,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: profile none → solid, recipe none → darn
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: handle F1 → T2, kind note → task, status none → draft
 - 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
-- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
 
 ## area-trial-lyt-steps-4-7
 
