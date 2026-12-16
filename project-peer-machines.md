@@ -1,6 +1,6 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-16 17:52 UTC; every age below is as of then.
+Rendered 2026-12-16 17:56 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`peer-machines`](design-peer-machines.md) · Age 1d · Owner `neve`
@@ -10,23 +10,17 @@ Groups the entries filed from the Sketch `lym-peer-mesh`: peer-link-core, peer-o
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Ready (1)
 
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Placement across connected peers, and keep-off by language row** | [`peer-placement-keep-off`](design-peer-placement-keep-off.md)<br>[Sketch](decision-peer-placement-keep-off.md) | darn · light | landing · Finalize | neve | `A [1]` | 1d<br>1d | farm, gate, process |
+| T10 | **The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs** | [`peer-watch-release-docs`](design-peer-watch-release-docs.md)<br>[Sketch](decision-peer-watch-release-docs.md) | darn · light |  | 1 |  | 1d<br>1d | farm, cwd, docs, heddle |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs** | [`peer-watch-release-docs`](design-peer-watch-release-docs.md)<br>[Sketch](decision-peer-watch-release-docs.md) | darn · light | T9 |  |  | 1d<br>1d | farm, cwd, docs, heddle |
-
-## Layer B (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md) | motif | T9<br>T10 |  |  | 1h<br>8m | farm |
+| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md) | motif | T10 |  |  | 1h<br>12m | farm |
 
 ## Research (1)
 
