@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:50:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:50:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-gate-refused-account-grant
+
+- 12-16 08:50 settle by ly:AUTONOMY: started an answerer for question #8520 from ly:tent-gate-refused-account-grant:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 08:42 run-start by ly:DOBBY: started the run's first pass
+- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
+- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released
+- 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
+- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
+- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
+- 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
+- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## tenting-na-without-landlock
 
@@ -32,17 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
 - 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
-
-## tent-gate-refused-account-grant
-
-- 12-16 08:42 run-start by ly:DOBBY: started the run's first pass
-- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
-- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released
-- 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
-- 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
-- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## T8 peer-ssh-entry-link
 
