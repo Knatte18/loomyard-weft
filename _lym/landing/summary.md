@@ -1,37 +1,38 @@
-# Leave a hub-wide config write's push to the board's pusher
+# Leave the push of a `lym config` hub-wide write to the board's pusher
 
-A hub-wide config write could block for many minutes when the network failed.
-`lym config <module> --set` on a hub-wide module or the default layer, the editor save, `lym config preset` and `lym config reconcile --layer default --apply` committed in the Bolt checkout and then pushed it inline.
-That push queues on the records store's push locks and on the machine's wait on the remote host.
-The board's background pusher holds those while it waits out a network failure, so the write waited with it.
+A hub-wide write by `lym config` committed in the Bolt checkout and then pushed inline.
+That push waits on the records push locks and on the machine's wait on the remote host.
+The board's background pusher can hold them for many minutes while it waits out a network failure,
+and in the lyt trial a config write blocked with it for about ten minutes.
 
-## What changes
+The hub-wide writes of `lym config`, its presets and `lym config reconcile --layer default --apply`
+now commit under the board write lock, start the board's background pusher and return.
+The hub-wide config heal of `lym fabric reconcile` is unchanged:
+it still pushes inline and so still waits on the push locks.
 
-- `newHubCommit` in `internal/configcli/hubwide.go` commits the module file under the board write lock, as before, and then starts the board's background pusher (`boardengine.SpawnSync`) instead of pushing.
-  The write returns once the commit is made.
-- `reconcileDefaultLayer` does the same after its commit.
-- `startBoardPusher` is the one place both paths start the pusher.
-  A pusher that fails to start is logged at Warn, and the commit waits for the next board push.
-- `applyPreset` drops its branch for a failed push after a commit, and the answer drops its `notice` field.
-  The commit seam no longer returns a push error, so that branch could no longer run.
-- The package doc and the reconcile help text now say that the board's pusher pushes the commit.
+## What changes for the caller
+
+- Success means the change is committed in the Bolt checkout, not that it has reached origin.
+- A push failure is no longer part of the command's answer.
+  The default-layer reconcile's "did not push" error is gone, and so is the preset's `notice` field.
+- A pusher that fails to start is logged as a warning, and the commit waits for the next board push.
 
 ## Design decisions
 
-- Of the two ways forward, the write commits and leaves the push to the pusher.
-  The other way was to hold the push lock only around the push itself.
-  That would not help here: a push from the write would still wait on the machine-wide wait on the remote host, which a network failure sets.
-  Keeping the write off the push lets it finish at once in every case.
-- Pushes of the Bolt checkout now come only from the board's background pusher and the board's own sync verbs, so a config write takes no push lock.
-  A hub-wide write already started the pusher through its event record.
-  Starting it explicitly after the commit makes a write that records no event, such as a reconcile, get pushed too.
-- A host wait taken while holding the remote-refs lock is a separate defect, and this change leaves it alone.
+- The write never pushes, rather than the pusher narrowing how long it holds the lock.
+  This takes the config write off the push locks and the remote-host wait altogether.
+- The pusher is started through `boardengine.SpawnSync`, so its exceptions apply.
+  Inside a tent no pusher starts, and the commit waits for the dobby's tick to start one.
+- The pusher is started only when the write produced a commit.
 
-## Tests
+The research study of the trial and its index entry record the outcome.
 
-- `TestConfigOverRealHub`: the hub-wide `--set` rows and the default-layer reconcile apply now assert that origin's board branch, as tracked in the Bolt checkout, does not hold the config commit.
-  A test binary never starts the pusher, so on the old code these assertions fail: the inline push had moved the tracking ref onto the commit.
-- `TestApplyPreset` loses its row for a failed push after a commit, since that path is gone.
+## To check by hand
+
+- Not tried on a live hub: with the remote unreachable and the board's pusher waiting on it,
+  a `lym config <module> --set` on a hub-wide module returns at once.
+- Not covered by the tests: the started pusher carries the config commit to origin.
+  A test binary never starts the pusher, so the integration test asserts only that the commit is still unpushed.
 
 ## Merge danger
 
