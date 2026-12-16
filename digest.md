@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:03:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:03:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-check-timeout
+
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
+- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released
+- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
+- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
+- 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## peer-ssh-entry-link
 
@@ -127,14 +136,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: depends_on, handle R1 → T3, kind note → task, status none → draft
 - 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
 - 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
-
-## tenter-check-timeout
-
-- 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
-- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
-- 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## E2 sampler-land-key-constant
 
