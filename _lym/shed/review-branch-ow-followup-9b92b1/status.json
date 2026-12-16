@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T13:10:42Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/review-branch-ow-followup-9b92b1/_lym/landing/summary.md",
+      "at": "2026-12-16T13:22:21Z",
+      "started_at": "2026-12-16T13:10:43Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T13:15:31.230433598Z",
+          "end": "2026-12-16T13:15:31.245004369Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T13:15:31.295178966Z",
+          "end": "2026-12-16T13:22:20.319982484Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T13:22:20.359715329Z",
+          "end": "2026-12-16T13:22:20.362826075Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T13:22:20.404410532Z",
+          "end": "2026-12-16T13:22:20.590583623Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T13:22:20.633769955Z",
+          "end": "2026-12-16T13:22:20.677187929Z"
+        }
+      ]
     }
   ],
   "product": {
