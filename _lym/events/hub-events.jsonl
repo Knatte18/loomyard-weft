@@ -8369,3 +8369,4 @@
 {"time":"2026-12-16T19:08:15.492257459Z","id":"d53a2a08d84bafe7","machine":"neve","actor":"ly:orch","handle":"T10","slug":"stall-watch-holes","kind":"board-write","what":"changed T10 stall-watch-holes: released, status draft → none","why":""}
 {"time":"2026-12-16T19:08:15.845784419Z","id":"0b3da25b9a91d464","machine":"neve","actor":"ly:DOBBY","slug":"stall-watch-holes","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T19:08:18.076070751Z","id":"26ee472c4f3e887d","machine":"neve","actor":"ly:orch","handle":"F1","slug":"autonomy-full-module","kind":"board-write","what":"changed F1 autonomy-full-module: body, depends_on","why":""}
+{"time":"2026-12-16T19:09:29.486296744Z","id":"d36510f67a0e3174","machine":"neve","actor":"ly:orch","handle":"F1","slug":"autonomy-full-module","kind":"board-write","what":"changed F1 autonomy-full-module: body","why":""}
