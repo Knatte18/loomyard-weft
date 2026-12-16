@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:38:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:38:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-sender-tented-by-process
 
+- 12-16 13:38 settle by ly:orch: resume
 - 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:38 settle by ly:orch: goto Darn-Write, because landing gate budget finding twice: internal/creelcli tier2 over its 60s budget (slowest TestSmokeTentedCallerReachesReedOnlyThroughTheBroker, TestSmokeTentedMergeTaskRunsItsStepsOnTheHost); cut creelcli's tests to a few broad ones under PATTERN-test-speed until it runs within budget; see .lym/verify/verify-8.log
 - 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
