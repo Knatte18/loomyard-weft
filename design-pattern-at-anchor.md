@@ -1,6 +1,6 @@
 # PATTERN.md must lie at the anchor, not in the repository root
 
-`pattern-at-anchor` · Task · enhancement, webster, burler, loom · running · Code-Bouncer
+`pattern-at-anchor` · Task · enhancement, webster, burler, loom · running · Drift-Recheck
 
 Imported from [issue #476](https://github.com/Knatte18/loomyard/issues/476).
 
