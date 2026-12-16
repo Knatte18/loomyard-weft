@@ -1,6 +1,6 @@
 # Account ledger and hub account locks deadlock across processes
 
-`account-ledger-lock-order` · Task · bug, claude, dobby · starting · Seed-IDE
+`account-ledger-lock-order` · Task · bug, claude, dobby · starting · Open-IDE
 
 ## Seen
 
