@@ -336,9 +336,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nCreel mail between machines goes through a Slack relay.\nThe `lymnet` network module, planned by the Sketch `farm-own-boundary`, is to hold the direct peer links between machines,\nand creel is one of its intended consumers.\nThe Sketch kept creel machine mail on the Slack relay to bound its scope.\n\n## Idea\n\nMove creel machine mail onto the network module peer links, and retire the Slack relay for it.\n",
-      "status": "draft",
       "created": "2026-12-16T19:17:26Z",
       "revised": "2026-12-16T20:12:59Z",
+      "released": "2026-12-16T20:13:08Z",
       "profile": "light",
       "project": "peer-machines"
     },

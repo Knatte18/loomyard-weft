@@ -46,11 +46,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T17 |  |  | 1h<br>13m | farm, deploy |
 
-## Draft (1)
+## Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | motif · light | T7<br>T4<br>T10<br>T11<br>T14<br>T15<br>T16<br>T17 |  |  | 55m<br>0m | creel, farm |
+| T1 | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | motif · light | T7<br>T4<br>T10<br>T11<br>T14<br>T15<br>T16<br>T17 |  |  | 55m<br>0m | creel, farm |
 
 ## Research (1)
 
