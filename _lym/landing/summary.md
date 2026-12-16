@@ -1,52 +1,61 @@
-# Show a machine's runs for its peers, and pass releases on over links
+# farm: show peer runs, pass releases over peer links, document peers
 
-A machine that runs other machines' tests gave its operator no view of that work.
-This change adds one in the terminal and one in the browser view.
-It also closes two gaps that kept a signed release from travelling on over a peer link, and completes the farm guide.
+A machine that runs gate tiers for peers now shows what it runs, a deployed release travels both ways over peer links,
+and `docs/gate-farm.md` covers peers.
 
-## What a machine runs for its peers
+## What changes
 
-- The farm server writes a status record, `peer-runs.json`, at every change of the runs that hold its slots.
-  Each run carries the sending machine, its hub, the tier, the slot numbers, the start and the sender's expected duration.
-- The record lies in `/var/lib/lymfarm-status` on a farm-user machine, where the peer setup script makes the directory.
-  In own-user mode it lies in `farm-own-user-status` under the per-user state directory, with mode 0700.
-  Every runner masks the directory.
-- The record names the server's process and that process's start time, so a reader drops what a killed server left behind.
-- `farm watch` renders the record, one row per run.
-  It redraws at most once a second and backs off while nothing changes.
-  Characters a terminal acts on are stripped, since a peer names its hub and tier itself.
-- The `gate-runs` panel shows the same runs on every hub's page, as one group labelled with the sending machine and hub.
-  The farm panel lists the peers of the peer record, also on a machine with no farm machine.
-
-## Releases over the links
-
-Release frames already went both ways. Two cases still stopped a release from going on:
-
-- An own-user server never noticed a release that its own machine installed by another way, such as a deploy there.
-  It kept running the old build and offered nothing.
-  It now follows the machine's release, waits for its runs to end, restarts as the new binary and offers the release.
-- A listener dropped one peer's offer while it fetched another peer's, until the first peer connected again.
-  The latest offer of each peer now waits its turn.
+- The farm server writes a status record, `peer-runs.json`, of the runs holding its slots:
+  sending machine, hub, tier, slot numbers, start and the sender's expected duration.
+- `lym farm watch` shows the record as one row per run with progress against the expected duration,
+  redrawing at most once a second.
+- In the hub view, every hub's `gate-runs` panel shows these runs as one group for peers,
+  and its `farm` panel lists this machine's peers, including on a machine with no farm machine.
+- On a distribution that holds no hub, the farm setup script keeps a `lymfarm watch` window open beside `lymfarm SSH`.
+  Its retry backs off from 5 to 60 seconds.
+- The peer setup script makes the status directory `/var/lib/lymfarm-status`.
+- An own-user server notices a release its machine installed by another way, such as a local deploy,
+  restarts on it once its runs end and offers it to the senders it serves.
+- A listener no longer drops a release offer that arrives while it is taking another.
+  The offer waits, at most one per farm.
+- `docs/gate-farm.md` describes peer approval, offers and keys, serving limits, the forced-command login,
+  the status views and releases over the links.
+  `glossary-core.md` gains a **peer** line.
+- Tests pin that the status record renders as `lym farm watch` rows
+  (`TestTheStatusRecordFollowsTheRunsAndRendersAsWatchRows`)
+  and as `gate-runs` rows labelled with the sending machine and hub
+  (`TestGateRunsPanel_GroupsTheRunsForPeersByMachineAndHub`).
+- `TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes` pins that a release offered over a peer link,
+  in the direction away from the deploying machine, installs on the receiver.
 
 ## Design decisions
 
-- The farm setup script on Windows opens the `lymfarm watch` window, not the peer setup script.
-  The peer setup script runs inside the WSL distribution, where starting Windows programs is turned off, so it cannot open one.
-- A machine counts as one that only serves when no user of its distribution has a hub in the default state directory.
-  A user who moved that directory is not seen, and the machine then gets the window too.
-- The status record is replaced whole through a rename and takes no lock.
-  The server is its one writer, and a reader of another user may make no lock file in that directory.
-- A farm whose peer setup script ran before this change shows no runs until the script runs again.
-  The server's log names that step.
-- The full glossary already held the **peer** and **farm** lines, so only the core glossary gains a **peer** line.
+- The status record lies outside the install directory and the RAM root, and every runner masks it,
+  since it names every peer's hubs and runs.
+- On a farm-user machine the farm user writes it (directory 0755, record 0644) and the operator's user reads it.
+  In own-user mode it is `farm-own-user-status` under the per-user state directory, mode 0700.
+- The record names the server's process, so readers drop the runs a killed server left behind.
+- A farm user's server does not follow a release the operator installs on that machine.
+  It takes a new `lym` only from a caller's push or the next run of the peer setup script.
+  Following the operator's release is left to later work.
+- The setup script decides that a machine only serves by finding no hub record in any `/home/*/.local/state/lym`,
+  so a user who moved the state directory goes unseen.
 
-## Tests
+## To check
 
-New tests cover the record from grant to rendered rows, the panel's group, the mask in both serving modes,
-a waiting offer, and a release that installs on the machine an own-user server serves.
-The Windows window step is checked as script text only; no test runs it on Windows.
+- A farm whose peer setup script ran before this change shows no peer runs until the script runs again.
+- The `lymfarm watch` window and the two setup scripts were changed as generated text.
+  Run them on a real farm machine to check that the window opens, waits for `lym` and then shows runs.
+- `internal/gatecli/farmssh.go`: check that the setup script's hub check takes the state path and the `hub_path` key
+  from the constants in `internal/standalonestate` and `internal/hubregistry`, not from repeated literals.
+- `internal/gatecli/farmssh.go`: check that the watch window's retry backs off,
+  and that `pattern/PATTERN-daemon-wakeups.md` lists the wait.
+- `internal/farmserve/serve.go`: only an own-user server follows its machine's releases.
+  A deploy on a farm-user machine therefore does not reach a peer that only sends runs there
+  directly from that machine's farm server; check that this is acceptable.
+- Check the door below: an own-user server pushes releases outward, and `peer-runs.json` is read by another binary.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** farm
