@@ -63,11 +63,16 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary** | [`tenter-check-timeout`](design-tenter-check-timeout.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle |
 
-### Bugs (5)
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light |  |  |  | 0m<br>0m | orch, shuttle |
+
+### Bugs (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) |  | 0m<br>0m | orch, shuttle |
 | B2 |  | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) |  | 0m<br>0m | dobby, batten |
 | B3 |  | **Judge a creel sender tented by its process, not its hub** | [`creel-sender-tented-by-process`](design-creel-sender-tented-by-process.md) |  | 0m<br>0m | creel |
 | B5 |  | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) |  | 0m<br>0m | gate |
