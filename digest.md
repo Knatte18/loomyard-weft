@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:45:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:45:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-own-session
 
+- 12-16 11:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-16 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-16 11:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision: the verifier closed BLOCKING F24 and F25, the live gate is not red and every input reads. F26 is fixed in place: the Merge danger entry now names the records-branch push. Ruling on F27: accept the gap, as the round-1 ruling on F14 did; the work stays with the filed board note review-branch-ow-followup-9b92b1, so no fixer work is left.
 - 12-16 11:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
