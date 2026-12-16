@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Round 2 escalated at cause decision, at the hard cap, with one decision finding, F1 (LOW). No BLOCKING finding is open, the brief names no refusal, and live_red is false. I accepted the round.
+  F1 (the flock wait in HoldRemoteRefs has no limit of its own): ruling arbiter-r1-7a2edc already accepts this gap, and the reviewer asks for no code change. I checked the ruling's premise against the code and it holds. HoldRemoteRefs waits out origin's host wait before it takes the lock. Under the lock, HoldHostWaitsUnslept sets the host-wait limit to zero, so a remote call is refused after one probe of at most 20 seconds. Each remote call is bounded by remoteDeadline (10 minutes) and stallBound, and the reconcile by its RetryBound.
+  internal/lock does offer a timed acquire, AcquireWriteLockWithin, which round 1 left unverified. That does not change the ruling: a fixed bound would fail callers queued behind a slow but healthy holder.
+  F2 (no test of the lock's host-wait order, MEDIUM, scope) was open in the round's review, and the round's fixer then built the test in f18b5b663 and 4e978e0d0. No reviewer has read those two commits, so I read the test, allowlist and seam changes. They match ruling arbiter-r1-45fa13. I ran the matching tier-1 tests of internal/gitrepo and internal/gitexec, 27 passed with the new order test among them, and the test-only-code guard in cmd/lym, which passed. The two red-checks are the fixer's report; I did not repeat them.
+  No fixer work is left. I changed no file besides this verdict.
+verbs:
+  - |-
+    lym gate test --tier 1 ./internal/gitrepo ./internal/gitexec -- -run 'RemoteRefs|HostWait|RemoteHost'
+  - |-
+    lym gate test --tier 1 ./cmd/lym -- -run 'TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain'
+  - |-
+    lym loom circling accept ls-remote-hang-holds-refs-lock --why "Arbiter at the round-2 decision escalation, at the hard cap: F1 is already settled by ruling arbiter-r1-7a2edc, which accepts the unbounded flock wait, and its premise holds in the code. F2's test is in place since f18b5b663 and 4e978e0d0 and passes at tier 1 with the test-only-code guard. No BLOCKING finding is open and no fixer work is left."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the gap, as ruling arbiter-r1-7a2edc already does: HoldRemoteRefs keeps its unbounded lock.AcquireWriteLock wait, since no holder sleeps a host wait under the lock and each holder's remote calls are bounded by their own deadlines. No code change and no follow-up.
