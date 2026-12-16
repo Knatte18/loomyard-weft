@@ -1,48 +1,36 @@
-# Judge a creel sender tented by its own launch, not its hub's switch
+# Judge a creel sender tented by its process, not its hub
 
-Creel judged every strand of a hub with `shuttle.tenting` on as tented, the hub's orch included.
-The orch starts outside tenter, with no seccomp filter and no `LYM_TENTED`,
-yet its mail to an untented strand of another hub was dropped as sent from a tent.
-`senderTented` in `internal/creelengine/tenting.go` read the hub's switch for a strand sender, and nothing else.
+`senderTented` in `internal/creelengine/tenting.go` judged a strand sender by its hub's tenting switch alone.
+Every strand of a tenting hub counted as tented, the unconfined orch included.
+Mail from an orch with no seccomp filter and no `LYM_TENTED` was dropped as sent from a tent.
+The refusal's way forward asked to relaunch the receiving orch under tenter, which a prime start refuses.
 
-A strand sender is now tented when its own last launch record says so.
-A program or EXTERNAL sender in a strand's pane was already judged that way, so both now share one path:
-the sender's network namespace first, then the launch record of the strand whose pane it runs in.
-A sender in no pane is judged by its namespace alone, as before, and a record that cannot be read still counts as tented.
+Now a strand sender is judged by the launch record of its own session, as a program or EXTERNAL sender in a strand's pane already was.
+A hub's orch, started outside tenter, posts untented while the hub's tenting is on.
+A launch record that cannot be read still counts as tented.
 
-The refusal's way forward is fixed too.
-Mail from a tented sender to another hub's or machine's untented orch asked for that orch's relaunch under tenter,
-and no orch starts under tenter.
-The refusal now names a post to the orch of the sender's own hub, which takes tented mail and can carry the text on.
-When the sender is itself that orch, it names a relaunch of the sender outside tenter.
-Mail to any other untented strand still names the receiver's relaunch under tenter.
-In one hub, an inject into an orch of the hub names a post to that orch for a command as well as for a text.
+Closes the finding from the lyt trial in `docs/research/area-trial-lyt-steps-4-7.md`.
 
 ## Design decisions
 
-- An untented strand sender is still placed by the strand identity records while the hub's tenting is on or cannot be read.
-  A tented session can rename its own strand in reed's state and so take an untented strand's launch record;
-  the identity records, which no tent writes, catch that.
-  The placement check for strand senders is therefore unchanged from before.
-- The hub's tenting switch now places senders and no longer tents them.
-- The way forward is worded in `tentedReceiverWayForward`, used by the returned-message notice across hubs and by the drop across machines.
-  The relaunch wording for a non-orch receiver still comes from the `Tenting` seam.
-- `refuseTentedInject` loses its text-or-command flag:
-  an orch cannot be relaunched under tenter, so a post to it is the way forward for both.
-- The study `docs/research/area-trial-lyt-steps-4-7.md`, which reported both findings, gets its preamble and index outcome updated.
-  `pattern/PATTERN-agent-addressing.md` states the new sender rule and way forward.
+- The hub's tenting switch no longer tents any sender.
+  It still decides whether the identity records place a sender, since a tented session can rewrite its worktree's reed state.
+  `placementChecked` in `server.go` now checks an untented strand sender against the records while the switch is on or cannot be read.
+  A tented session that renames its own strand in reed's state to take an untented strand's launch record is caught there.
+- No orch starts under tenter, so relaunching one under tenter is no way forward.
+  The refusal of an inject into an orch of the sender's hub now names a post to it as mail,
+  for a command inject as well as a text inject; `refuseTentedInject` drops its `isText` parameter.
+- Across hubs and machines, the refusal of a tented sender's mail to an orch names a post to the orch of the sender's hub, which takes tented mail, and asks it to carry the text on.
+  When the sender is that orch, the refusal names its relaunch outside tenter.
+  Mail to any other untented strand still names the receiver's relaunch under tenter.
+  `tentedReceiverWayForward` in `tenting.go` words this for both the cross-hub notice and the machine-inbound drop.
+- `pattern/PATTERN-agent-addressing.md`, the `creelengine` and `creelcli` package docs, and the research index carry the new rule.
 
-## Tests
+## Check by hand
 
-- `TestDaemon_TentedSenderMail` covers the regression row `GuardsTheGoal_AnUntentedOrchOfATentingHubReachesAnUntentedStrand`.
-  It fails without the fix, since the switch alone made the orch tented.
-  Strand rows now take their tenting from the launch record.
-  A strand with an unreadable launch record counts as tented.
-  An untented strand whose hub switch cannot be read, or whose identity records cannot be read, is placed or refused as before.
-- `TestDaemon_CrossHubTentedMail` gains a row for mail to the other hub's orch.
-  Its returned notice must name `lym creel post ly:orch "<text>"`.
-- `TestStore_TentedMachineMail` checks that a tented orch's dropped mail names its relaunch outside tenter.
-- `TestStore_TentedSenderMail` gains a program's command inject into the hub's orch, whose refusal names a post to it.
+- Run the `internal/creelengine` tests: `TestDaemon_TentedSenderMail`, `TestStore_TentedSenderMail`, `TestDaemon_CrossHubTentedMail` and `TestStore_TentedMachineMail`.
+  Their results are not part of this description.
+- On a tenting hub, post from the orch to a strand that runs outside a tent, and confirm the mail is delivered.
 
 ## Merge danger
 
