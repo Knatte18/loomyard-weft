@@ -7,5 +7,6 @@
       "title": "No bug fixed; pin the resume with a test",
       "digest": "a70b01d3ea4ebd97c5442c863986e7811d5ffd8538e7502769bfb56c86106e9f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
