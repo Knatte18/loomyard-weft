@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:13:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:14:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-full-module
+
+- 12-16 20:14 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Arbiter: round 2 circling escalation is converging below the hard cap. Findings fell from 31 to 12, the verifier closed all three round-2 BLOCKING findings (F1-F3), and the round-2 fixer reports F4-F12 fixed in the decision record with nothing deferred or disputed; the recurring MEDIUM keys carry narrower residues each round, not a returned design. One more round checks those fixes.
+- 12-16 19:57 settle by ly:orch: resume
+- 12-16 19:57 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-16 19:57 settle by ly:orch: decision add: F25: D8 stands; the module promotes and releases through the triage agent, because The operator's list of verbs names what the full path does, not which actor runs each verb. A draft can be held by prose in its body, and a Go test cannot read that prose, so a mechanical release could start work the operator is holding. Starting the triage agent and offering drafts keeps the whole path in lym verbs.
+- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 19:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-16 19:28 board-write by ly:orch: merged F1 stall-watch-holes-decisions into autonomy-full-module
+- 12-16 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: released, status draft → none
+- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: handle F1 → T12, kind note → task, status none → draft
+- 12-16 19:09 board-write by ly:orch: changed F1 autonomy-full-module: body
+- 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
+- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
+- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## T18 operator-step-wait-unseen
 
@@ -100,25 +120,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:08 board-write by ly:orch: changed T3 area-trial-sandboxes-round-3: released, status draft → none
 - 12-16 17:58 board-write by ly:orch: created T3 area-trial-sandboxes-round-3 (task)
-
-## autonomy-full-module
-
-- 12-16 19:57 settle by ly:orch: resume
-- 12-16 19:57 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-16 19:57 settle by ly:orch: decision add: F25: D8 stands; the module promotes and releases through the triage agent, because The operator's list of verbs names what the full path does, not which actor runs each verb. A draft can be held by prose in its body, and a Go test cannot read that prose, so a mechanical release could start work the operator is holding. Starting the triage agent and offering drafts keeps the whole path in lym verbs.
-- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 19:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-16 19:28 board-write by ly:orch: merged F1 stall-watch-holes-decisions into autonomy-full-module
-- 12-16 19:25 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: released, status draft → none
-- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: handle F1 → T12, kind note → task, status none → draft
-- 12-16 19:09 board-write by ly:orch: changed F1 autonomy-full-module: body
-- 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
-- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
-- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## piecer-hold-own-run
 
