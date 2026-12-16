@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:38:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:39:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-watch-release-docs
+
+- 12-16 18:39 landing by ly:DOBBY: peer-watch-release-docs: landed as 9c6db8109d33
+- 12-16 18:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 18:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 18:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3 (farm-user-server-misses-release-follow): accept the gap. A farm user's server takes a new lym only from a caller's push or the next peer setup script run, as docs/gate-farm.md now states (a456b28dc); following the operator's verified release from a farm-user server needs a new release directory the record's 'D9 adds no channel' constraint does not ask for, filed as a follow-up note. F1 and F2 are verified closed, the live gate is green, and the ruling leaves no fixer work.
+- 12-16 17:56 run-start by ly:DOBBY: started the run's first pass
 
 ## format-after-gate-csharp-imports
 
@@ -77,13 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: depends_on
 - 12-16 18:30 board-write by ly:triage: changed T2 tenter-check-slow-loose-objects: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note tenter-check-slow-loose-objects alone, its work is in internal/tenting; one note per package makes a draft darn task, profile light
-
-## peer-watch-release-docs
-
-- 12-16 18:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 18:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 18:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3 (farm-user-server-misses-release-follow): accept the gap. A farm user's server takes a new lym only from a caller's push or the next peer setup script run, as docs/gate-farm.md now states (a456b28dc); following the operator's verified release from a farm-user server needs a new release directory the record's 'D9 adds no channel' constraint does not ask for, filed as a follow-up note. F1 and F2 are verified closed, the live gate is green, and the ruling leaves no fixer work.
-- 12-16 17:56 run-start by ly:DOBBY: started the run's first pass
 
 ## area-trial-sandboxes-round-3
 
