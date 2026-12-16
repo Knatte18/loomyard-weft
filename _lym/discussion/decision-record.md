@@ -57,10 +57,17 @@ Every mechanism below runs at every level, decided by its own facts and settings
 - The arbiter: `budget-accept`, `blocking-escalate`, `hard-cap-extend`, `arbiter-ruling` and `tackler-hand-back`.
   The Bouncer itself accepts a clean round past its budget, at every level, as today;
   a budget escalation reaches the arbiter only over an open BLOCKING finding, a red gate or an unreadable input.
-  There the arbiter may accept a round with a green gate and readable inputs whose every open BLOCKING finding the current fixer report defers,
-  as at `full` today, and hands every other such round to the run's parent.
-  At `halts` this opens an accept that today goes to the parent.
-  The segment's one continue past a spent budget stays.
+  There the arbiter may accept a round with a green gate and readable inputs whose every open BLOCKING finding the current fixer report defers.
+  Today `budget-accept` reads `lym` at `halts` and `none` at `full` in `internal/stopclass/actions.go`,
+  and `RuleBudget` in `internal/arbiterstop/budget.go` closes the accept on any other verdict;
+  so the accept stays as it is at `halts` and opens at `full`.
+  The segment's one continue past a spent budget stays, and the arbiter's budget rules keep their order:
+  a round with an unreadable input, and one whose every open BLOCKING finding is deferred while the accept is closed, go to the run's parent at once;
+  any other round goes there only once that continue is spent or refused.
+  What is new at `halts` is the escalation: `blocking-escalate` reads `none` there today,
+  so on a Bouncer row that does not set `blocking_escalates`,
+  the Bouncer's soft-cap rule settles a round past its budget with an open BLOCKING finding;
+  after the change such a round escalates to the arbiter.
   The hard cap grants its one extra round, the arbiter rules decision findings,
   and it takes a tackler's hand-back before the parent, all as at `full` today.
 - `landing-rerun`: a landing halted on transient failures only is re-run.
@@ -87,14 +94,16 @@ Every mechanism below runs at every level, decided by its own facts and settings
 and answers at every level as it answers at `halts` and `full` today; its own verdicts are no table cells.
 Rationale: the operator decided that run machinery is core and stays outside any autonomy module,
 so core runs both budget rules: the arbiter's accept of a round whose open BLOCKING findings are all deferred,
-and the hand-on of every other escalated round.
+and the hand-on of every other escalated round once the budget rules leave it no continue.
 A hub at `halts` that sets none of the keys sees these changes:
 
 - Landings and lym settles go to the batched report instead of waking the orch at once, since `beam.orch_wake_batched` ships as `landing,lym-settle`.
-- The answerer, the nudge, the piecer, the knock-off post, the landing re-run, the arbiter's rulings, its accept of a deferred round,
+- The answerer, the nudge, the piecer, the knock-off post, the landing re-run, the arbiter's rulings,
+  the escalation to the arbiter of a round past its budget with an open BLOCKING finding,
   the hard cap's extra round, the tackler's hand-back and the hold on a `settle: operator` halt now run there.
 
-D10's notice names them.
+A hub at `full` gets the arbiter's accept of a round whose open BLOCKING findings are all deferred as new.
+D10's notice names both.
 
 ### D3 — The orch settles a run's stops as one rule
 
@@ -143,7 +152,12 @@ the module starts the triage agent over a triage line's notes, the agent bundles
 and skips notes with a reason, and the module mails the orch what the agent hands on.
 Each such mail, and each mail of a failed triage step, carries the instruction that gives the orch the step for that line's notes:
 make the tasks the hand-on names, or put the notes to the operator where the hand-on says so.
-At `full` the orch bundles, promotes or skips a note only on such a mail; a note no mail hands it waits for the module's next line.
+At `full` the orch bundles, promotes or skips a note of a step `note-to-task` covers only on such a mail;
+a note no mail hands it waits for the module's next line.
+Two rows give the orch the step on its own at `full`:
+`research-note`, for promoting a research note that waits on no open entry, and `note-remove-merge`, for removing or merging notes.
+Triage and sweep lines go on leaving out a research note that row gives the orch,
+as `orchPromotesResearch` in `internal/dobbyengine/triage.go` decides today, so the orch finds it on its own reads of the board.
 The triage agent releases the tasks it makes only where `release-draft` answers `orch` for every listed note, read at that note's own level and cell overrides,
 and, for a line of several notes, for the project bundled fixes go to, as `triageReleases` in `internal/dobbyengine/triage.go` decides today;
 so an `operator` cell on `release-draft` keeps every release with the operator.
@@ -153,6 +167,9 @@ the new row's is `code`.
 so an override can take a step from the module and give it to the operator, never give the module a step.
 It allows no `orch` on the `halts` cell of `note-to-task`, `release-draft`, `intake` or `tidy-remove-note`:
 the module runs only at `full`, so no one would hand the orch the item there.
+The rows closed to overrides today stay closed at both levels:
+`feature-note`, `profile-or-project`, `set-autonomy`, `end-review` and `vet-issue`, the rows `internal/stopclass/actions.go` marks `noOverride`.
+`end-review` stays closed since PATTERN-landing ends a pull request's review only on the operator's word, whatever the run's autonomy.
 Rationale: the five note rows describe one path, and the new row says who carries it end to end.
 
 ### D5 — The run relay is core
@@ -169,14 +186,27 @@ On a `settle: operator` halt the run relay holds the run and posts nothing, sinc
 and straight to the orch when it is stale; creel's fallback sweep and its tended mark follow the run relay.
 At its first tick after the upgrade, the run relay takes over the relay record from the old module directory,
 with its forwarded questions, answerers in flight and held halts.
-The record's `Offered` and `Pending` maps go to the autonomy module's cache, so it offers no standing draft again.
+The record's `Offered` and `Pending` maps go to the autonomy module's cache, converted to the comparison D8 gives an offer:
+at the takeover each slug of `Offered` is recorded as offered at the `revised` values the first `release-offers` read gives it,
+and each `Pending` entry keeps its wait's start with those values.
+So the module offers no standing draft again.
+Bound: a draft changed between the old module's last tick and that first read is not offered again until its next change.
+The run relay moves the maps at its first tick at every level, while that first read waits until the module runs,
+so on a hub at `halts` at the upgrade the bound lasts until the module first runs.
+At the takeover the run relay removes the old `autonomy/tick.json`,
+since `orchroute` reads it as fresh until `StaleAfter` has passed and an older binary would route a post there meanwhile.
 Creel sends a reply to the original's sender, and lets only the holder answer, settle or mark a message,
 so the run relay keeps a creel client signed `AUTONOMY` beside its own while the taken-over record holds an entry.
-On every tick until then, it reads from that mailbox the replies to the taken-over originals and the run posts already waiting there,
-handles each as its own, and answers, settles and marks the taken-over originals under that name.
-It reads no other message there and marks only the taken-over originals, so the module's own mail under that name is left as creel holds it.
+It reads the `AUTONOMY` mailbox once at the takeover, even when the taken-over record holds no entry, so a post already waiting is handled then,
+and on every tick after that while an entry stands.
+It reads the whole mailbox, since `GoClient.ReadAll` in `internal/creelcli/goclient.go` acknowledges all unread mail together.
+It acts only on replies to taken-over originals and on run posts:
+it handles each as its own, and answers, settles and marks the taken-over originals under that name.
+It logs and drops the rest, which the module never reads.
+A taken-over held halt that rests on an escalated round and still owes its hold or line is sent to the orch unrelayed, as a stale run relay sends its items,
+since D3 removes the held-round reading it would be judged by and makes it a stop the orch settles.
 The autonomy module writes no tick record at the old path `autonomy/tick.json`, since an older binary's `orchroute` reads it as a live relay;
-with none written, an older binary sends a run's post straight to the orch, and no new run post reaches the mailbox after the upgrade.
+with none written, an older binary sends a run's post straight to the orch, and no new run post reaches the mailbox after the takeover.
 Bound: the run relay acts only on the item kinds it takes today; a stale run relay sends every item to the orch unrelayed.
 Rationale: the answerer and the hold are run machinery, so they run at every level,
 and the run relay is what lets a question reach the answerer before the orch.
@@ -201,9 +231,11 @@ It asks `stopclass.Decide` per item, at the level of the item's entry, and acts 
 - `module`: it takes the step through its verbs.
 - `orch`: on `release-draft` it offers the orch the draft (D8); on any other row it mails the orch the item to take.
 - `operator`: it mails the orch the item with the instruction to put it to the operator.
+  The intake timer is the exception: on `operator` it does nothing and mails no one (D7).
 
 A verb that refuses because the same work already runs, such as a triage record whose strand is live, drops the item;
 its notes stay fresh and the dobby lines them again on a later tick (D7).
+A triage start that leaves out every note of the line drops it too and mails nothing (D7, D8).
 Any other failed verb mails the orch the item with the verb's refusal quoted.
 Bound: the module writes the board only through the verbs D8 names, each with its `why`.
 Those verbs admit the module's name only for the steps D8 gives it, and refuse it every write the board keeps for the operator or an orch.
@@ -215,18 +247,32 @@ Rationale: the operator decided that `full` is one plain Go module that works on
 The dobby hands the module, in-process, each line it would post the orch for a step a module row covers:
 a triage or sweep line, a triage agent's conclusion with its hand-ons, a board-tidy report, and an intake conclusion.
 While the module does not run, the dobby sends those lines to the orch through the run relay, as today.
+A triage line whose notes' `note-to-task` cell answers `module` while the module does not run gets from the run relay
+the instruction to put it to the operator, since D6's bound has such steps wait for the operator.
 The hand-over is a call within the dobby's tick that returns one outcome, and each outcome sets the dobby's triage memory:
 
 - started: the triage agent runs, and the dobby marks the notes when it concludes the agent (D8);
 - mailed to the orch: the dobby marks the notes at once;
-- dropped because an agent runs, or a mail to the orch that failed: the notes stay fresh and the dobby lines them again on a later tick.
+- dropped because an agent runs, or a mail to the orch that failed: the notes stay fresh and the dobby lines them again on a later tick;
+- dropped because the triage start left out every note: the notes stay fresh, the dobby logs the drop once per episode,
+  and a later line takes only those its own filters still cover.
 
 A dobby that restarts between the hand-over and its outcome has marked nothing, and lines the notes again.
-The dobby makes a sweep line only where `note-to-task` answers `module`, so no sweep line goes out at `halts`, as today.
+A tidy report whose mail failed is handed over again on a later tick (D8).
+The dobby makes a sweep line only while the module runs and `note-to-task` answers `module` for the note,
+so no sweep line goes out at `halts`, as today.
+Where `note-to-task` answers `module`, the dobby leaves a note titled `Decision for <slug>:` out of a triage line as it does out of a sweep line;
+`covered` in `internal/dobbyengine/triage.go` has no title check today, only `sweepCandidates` has.
+The dobby splits each level's notes by the verdict `note-to-task` gives each note under its own cell overrides,
+where `postTriage` groups by level alone today,
+so notes whose cell reads `operator` go on a line of their own with the instruction to put them to the operator.
 The dobby also calls the module once a probe tick, for its own timers: the intake interval and the release offers.
 For the release offers it reads `lym board release-offers` (D8) at most once a minute, and only while the module runs,
 plus one `lym board get` of each draft just before it mails that draft's offer.
 The dobby's own timed intake step goes; the module's timer replaces it.
+The dobby runs the intake timer only while it schedules, with no anchor change, adopt hold or owed catch-up,
+as `internal/dobbyengine/loop.go` does for `intakeStep` today.
+With `intake@full: operator` the timer does nothing and mails no one, as the timer does today where the cell gives lym no step.
 The module keeps its state in a never-tracked cache under its directory, as today's module does.
 Rationale: the dobby already decides when each line is due, from the triage cadence and its counters,
 so the module keeps no second copy of those rules and reads the board only for the one step no line announces.
@@ -240,36 +286,66 @@ so the module keeps no second copy of those rules and reads the board only for t
   The verb's payload carries the notes with their new and due marks, the sweep flag and the line's level.
   It writes a triage record, as `lym board intake start` writes the intake record, which carries those,
   the strand's GUID and name, the start time, the deadline, the attempt directory, the release flag, each note's waits,
-  and the owed hand-on once the agent ended.
+  the owed hand-on once the agent ended, the mark that the hand-on was mailed and the mark that the record ended.
   It refuses while any triage record stands unconcluded, not only while its strand is live, so an owed hand-on is never overwritten,
   and on any machine but the worktree's owner machine.
   Only a refusal over a record whose strand is live drops the line (D6);
   one over a record whose strand has ended is a failed verb, and its line goes to the orch with the refusal quoted.
-  A record the dobby fails to conclude, or one past its deadline, goes to the orch as a failed triage step on each conclusion attempt,
-  so triage never stalls unseen.
+  The record has an end:
+  - Past its deadline, moved out by usage-limit waits as today, the dobby ends the agent, owes the line's hand-on and has it mailed once:
+    by the module's hand-over while the module runs, by the run relay while it does not.
+    Once the hand-over answers mailed to the orch, or the run relay's mail is out,
+    the notes enter the triage memory and the record is removed, so the next line starts an agent.
+  - A conclusion step that fails is tried again on later ticks and logged once per episode.
+    A hand-on already mailed is marked on the record, so no retry or restart mails it twice.
+    A report that does not read waits for the deadline, since it may be caught mid-write.
+  - An agent an older build left in the state record's triage-agent entry is concluded from that entry alone,
+    and the bare record beside it goes with it.
+    A record with no such entry that does not decode, or lacks the deadline or the attempt directory, is removed with no mail;
+    a crash of an older build can leave one, and its notes were never marked and stay fresh.
+    Today `startTriageAgent` in `internal/dobbyengine/triageagent.go` removes such a record at the next start.
+  - The dobby marks the record ended before it stops the strand,
+    and `checkTriageStrand` in `internal/boardengine/triageguard.go` refuses the strand's writes from then on.
+    Today `endTriageAgent` removes the record for the same end, so a strand whose stop failed can write nothing.
+
   Its bound:
   it refuses a run agent's session, as `boardengine.IsRunAgentSession` judges it;
-  it refuses unless `note-to-task` answers `module` at each listed note's level,
-  so an orch or the operator who calls it at `halts` gets a refusal whose way forward is to take the notes to tasks by hand;
-  and it reads each listed note again and refuses one that is no open note under the worktree's beam, is a Sketch, is parked,
+  it refuses where the worktree's own level does not run the module,
+  so an orch at `halts` cannot start the agent over the notes of a project at `full`,
+  and its way forward is to put the notes to the operator, as D7's run relay instruction says;
+  and it reads each listed note again and leaves out each one whose `note-to-task` cell, at the note's own level and cell overrides,
+  answers no `module`, or that is no open note under the worktree's beam, is a Sketch, is parked,
   carries outsider text or `triage_skip`, is a feature note the operator keeps, or is titled `Decision for <slug>:`.
+  It names the notes it left out in its output, writes only the others into the triage record and starts the agent over them.
+  It refuses only when no note is left, as under a worktree at `full` where every listed note's own cell fails, such as a project at `halts`;
+  that refusal's way forward is for the operator to take the notes to tasks by hand, and for an orch to put them to the operator.
+  A module line with no note left is dropped and not mailed to the orch, since the next board read no longer covers those notes.
   Within that bound, a caller can start the agent over notes the dobby's own line would have left out, such as notes a live run already covers;
   the agent's prompt and the board's refusals bound what it writes from them.
   The dobby concludes the agent from that record, moves the line's notes into its triage memory and keeps them off later lines while the agent lives,
   and keeps no triage agent entry of its own.
-  It also concludes an agent an older build left in the state record's triage-agent entry.
   At `halts` the line goes to the orch with the instruction the `note-to-task` cell gives, which is to put it to the operator.
 - Release: the triage agent releases the tasks it makes (D4).
   The module offers the orch every other releasable draft, as today's module does, and the orch releases or leaves it.
   The module learns the drafts from `lym board release-offers` (new), a read-only verb that writes nothing.
   It prints each draft today's `planOffers` and `offerDrafts` in `internal/autonomyengine/release.go` would offer:
-  from the drafts the raddle store lists as filed, the type and module labels, the project bundled fixes go to and the wait graph,
-  each with its `revised`, which stands in for today's digest of the whole entry as the change that offers a draft again.
+  from the drafts the raddle store lists as filed, the type and module labels, the project bundled fixes go to and the wait graph.
+  An offer compares `revised`, which stands in for today's digest as the change that offers a draft again:
+  the `revised` of the draft, and for a project's offer the `revised` of the project and of each draft member,
+  since `offerFingerprint` in `internal/autonomyengine/release.go` digests all of them.
+  `lym board release-offers` prints each of those.
 - Intake: once each `beam.intake_interval_min`, the prime's module runs `lym board intake start`,
   and mails the orch the intake conclusion's line.
   The dobby's memory of failed issues and of waiting issues already named moves to the module's cache.
-  The verb takes a list of issues to leave out, and the module passes it each issue an earlier agent reported failed,
-  until a listing no longer shows that issue open.
+  The verb takes a list of issues to leave out.
+  The module passes it each issue an earlier agent reported failed, and each waiting issue already named;
+  the verb keeps a named waiting issue out only while the listing shows it untrusted.
+  It keeps those out of the agent's record, so a conclusion's line names each once, as `listIntake` in `internal/dobbyengine/intake.go` does.
+  The verb also prints the left-out issues a fresh listing still shows open, each marked untrusted where it is,
+  since `intakeStart` in `internal/boardcli/intakestart.go` prints only the issues it takes and those waiting today.
+  The module drops a failed issue from its memory only when that list lacks it,
+  and a named waiting issue once that list no longer shows it untrusted.
+  The conclusion handed over carries the failed and waiting issue numbers.
   When no agent starts, the module mails the orch each `waiting` issue the verb prints, once.
   The module returns to the dobby, with the hand-over's outcome, whether an intake conclusion or a listing that started no agent owes triage its line,
   and the dobby sets its owed line as today.
@@ -281,6 +357,8 @@ so the module keeps no second copy of those rules and reads the board only for t
   The agent's reading alone stands behind the commit, and that is the bound: no check sees that the commit landed,
   and the board's history is the way back from a wrong removal.
   The agent's prompt keeps the rule that a partly done note is not listed.
+  The module keeps in its cache, per report path, what it removed and what it skipped with why, written as each removal succeeds,
+  and a report handed over again is mailed from that memory; the memory goes once the mail is out.
   After the removals the module mails the orch the report's path with what it removed, and what its re-check skipped and why;
   the orch takes the rest of the report, its scope changes, partly done notes and filed notes, as the table gives it.
   A tidy that timed out, and a report whose list does not read, go to the orch as their line,
@@ -320,15 +398,24 @@ which leaves no stall step for the module to decide.
   A cell of a removed row, of the level `off`, or with a verdict D4 no longer allows, that a file still holds,
   a local layer included, is skipped and blocks no config write,
   as `removedAutonomyRows` in `internal/dobbyengine/autonomycells.go` does for a dropped row.
-- An explicit `drift.judge_ask_parent: false` goes from every place that holds one, since only `off` read it:
-  a reinterpretation registered on the drift module for the hub base file,
-  one on the profiles module for drift settings in its blocks,
-  and a carry for worktree files, local layers and entries' `run_settings`.
-  Each runs once, behind a marker, since the key is live at both levels afterwards and a `false` set later is a choice to keep.
+- An explicit `drift.judge_ask_parent: false` goes from every place that holds one, since only `off` read it.
+  Each place is carried once, since the key is live at both levels afterwards and a `false` set later is a choice to keep:
+  - the hub base file, by a reinterpretation registered on the drift module, behind one marker per change;
+  - the profile blocks, by one registered on the profiles module, behind one marker per change;
+  - entries' `run_settings`, by a carry behind one marker per change;
+  - each worktree's tracked drift.yaml, by a carry with a marker of its own per worktree:
+    the walk drops the key from that file once and commits the drop together with a tracked marker in that worktree's records,
+    so a worktree skipped mid-merge is carried on a later walk, another machine's walk drops no `false` set since,
+    and a pair forked later inherits the marker;
+    a worktree made after the change is made with the marker in its records, so a `false` set there before its first walk stays;
+  - each worktree's local layer, once per machine, behind a marker beside the build stamp,
+    as `carryAutonomyLevels` in `internal/hubreconcile/reinterpret.go` does.
+
+  PATTERN-lym-files decides the worktree marker's file name and its place under `_lym`.
 - It mails the prime orch one reconcile notice naming every change it made, and also:
   - every layer that sets `motif.discussion.interactive`, `loom.raddle.auto_approve` or `drift.judge_interactive` to `true`,
     since each now applies at every level;
-  - the changes a hub at `halts` gets with no key set (D2);
+  - the changes a hub at `halts` gets with no key set, and the arbiter's accept of a deferred round a hub at `full` gets (D2);
   - the widening of `queue-move`, `set-other-key` and `set-capacity` (D1),
     also for a hub whose beam.yaml sets no `beam.autonomy`, where the template default moves from `off` to `halts` and no value is rewritten;
   - under the heading of steps the operator had kept that the orch now takes, each dropped `operator` or `held` cell of a run-stop row,
@@ -361,7 +448,6 @@ Rationale: PATTERN-autonomy-table has every overview rendered from the resolved 
 - **answerer**: the cold agent the run relay starts for a run agent's question, which answers within the run's records or hands the question on. Never: question agent.
 - **task**: an entry a run works; only the operator makes or promotes one, or, under full autonomy, the triage agent the autonomy module starts, from the notes it can build on its own. Never: card, job.
 
-The `task` line holds while D8 leaves promote and release with the triage agent; should the parent give them to the module, the line stays as it is.
 The triage agent's and the intake agent's lines name the autonomy module as their starter under full autonomy.
 Rationale: the change gives `autonomy module` a new meaning and adds the run relay, which the glossary must carry.
 
@@ -370,6 +456,12 @@ Rationale: the change gives `autonomy module` a new meaning and adds the run rel
 Decision: D8 holds. The module promotes and releases no entry itself. The triage agent it starts promotes notes and releases the tasks it makes, where release-draft allows it. The module offers every other draft to the orch, which releases it or leaves it. The promote and release line under Open risks goes, and D12's task line stays as the record has it.
 
 Rationale: The operator's list of verbs names what the full path does, not which actor runs each verb. A draft can be held by prose in its body, and a Go test cannot read that prose, so a mechanical release could start work the operator is holding. Starting the triage agent and offering drafts keeps the whole path in lym verbs.
+
+### Added after Discussion (parent, 2026-12-16): Operator-only steps at full reach the operator, never only the orch
+
+Decision: At full, a step only the operator can take, such as lym tenter approve, reaches the operator at once by Slack and as a user note on the board, both naming the exact commands. The run that waits on it is held with that step as its reason, so the stall watch, piecer and chase leave it alone, and other work goes on. Telling the orch in chat never counts as telling the operator.
+
+Rationale: Operator, 2026-12-16: at full the operator is not assumed to be present. Case: area-trial-sandboxes-round-3 waited over two hours for two tenter approvals that surfaced only as a chat line to the orch, while the stall watch, piecer and chase each handed it back to the orch. The board note operator-step-wait-unseen holds the case.
 
 ## Constraints
 
@@ -409,28 +501,30 @@ Rationale: The operator's list of verbs names what the full path does, not which
 
 ## Open risks
 
-- The entry names promote and release among the module's verbs; D8 leaves both with the triage agent the module starts,
-  and the release of every other draft with the orch.
-  The parent may say the module should release drafts that pass a mechanical test itself.
+None is open.
 
 ## Acceptance criteria
 
 - D1, D4: a tier0 test in `internal/stopclass` pins the level set as `halts` and `full`, the verdict set as `operator`, `orch` and `module`,
   that no removed row reads, that an unread level answers the `halts` cell, that no `orch` override is allowed on a `halts` cell of a module row,
+  that `feature-note`, `profile-or-project`, `set-autonomy`, `end-review` and `vet-issue` take no override,
   and that `stopclass.Settle` takes no level.
 - D1, D10: a broad tier1 `internal/dobbyengine` reinterpretation test takes a beam layer, a profile, a local layer and a task's `run_settings` holding `off`,
   a `task-from-note@full: operator` cell in the hub base file and in a beam worktree's beam.yaml, a cell on a removed row, an `@off` cell,
   a `module` cell set to `orch`, a `release-draft@halts: orch` cell in a local layer,
-  and `drift.judge_ask_parent: false` in the hub base drift file, a profile block, a layer and `run_settings`.
+  `drift.judge_ask_parent: false` in the hub base drift file, a profile block, a layer and `run_settings`,
+  and a worktree that is mid-merge at the first walk.
   It checks the rewritten layers and settings, the folded `note-to-task@full: operator` cell in both files,
   that the drift drop runs once behind its marker and keeps a `false` set after it,
+  that the mid-merge worktree's `false` is dropped on a later walk,
   and the one notice naming each change and each `true` interactive or auto-approve key.
   A stored `off` stamp reads as `halts`.
 - D2, D9: one broad tier1 `internal/dobbyengine` flow test at `halts` takes an idle stall through nudge, piecer and chase,
   checks a knock-off on a gate or dead-driver stall, and checks the piecer's prompt names every verb.
   The idle stall's knock-off is checked once `stall-watch-fixes` has landed.
 - D2, D3: one broad tier1 arbiter test at `halts` and at `full` checks that a round past its budget whose every open BLOCKING finding the fixer report defers is accepted,
-  that one with an undeferred BLOCKING finding or a red gate goes to the parent,
+  that one with an undeferred BLOCKING finding goes to the parent once the segment's one continue is spent or refused,
+  that a red-gate round whose open BLOCKING findings are all deferred goes to the parent at once,
   and that the hard cap grants its extra round and then hands a held round to the parent.
 - D2: a tier0 loom config test checks that `motif.discussion.interactive`, `loom.raddle.auto_approve`, `drift.judge_ask_parent`
   and `drift.judge_interactive` apply at both levels, with the defaults giving today's `halts` behaviour.
@@ -439,18 +533,24 @@ Rationale: The operator's list of verbs names what the full path does, not which
   a stale tick record sends a post straight to the orch,
   and a relay record and an `AUTONOMY` mailbox post left by the old module are taken over,
   with a reply to a taken-over forward that arrives after the first tick answered under `AUTONOMY`.
+  The D6, D7, D8 module flow test takes over a draft the old module had already offered, and offers it no second time.
 - D6, D7, D8: one tier1 module flow test at `full` hands a triage line, an intake tick, a tidy report with a removal list and a releasable draft.
   It checks that the module ran `lym board triage start`, `lym board intake start`, `lym board release-offers`, `lym board get`
   and `lym board remove` as children,
   skipped a listed Sketch, a parked note and a note whose `revised` changed, offered the draft to the orch, and mailed the hand-ons signed as the module.
   A second triage line while the agent lives is dropped, and its notes are lined again once the agent ends.
-  An intake issue an earlier agent reported failed is left out, and a waiting issue is mailed once.
-  With `note-to-task@full: operator` the line reaches the orch with the operator instruction.
+  An intake issue an earlier agent reported failed is left out, and so again in a second interval in which it is still open;
+  a waiting issue is mailed once.
+  A triage line holding a decision-titled note starts the agent over its other notes,
+  and a note under `note-to-task@full: operator` reaches the orch on a line of its own with the operator instruction.
   At `halts` the same lines reach the orch and no child runs.
 - D6: a tier0 test pins the module package's import set.
 - D8: a tier1 `boardcli` test checks `lym board triage start` writes the triage record, refuses while any record stands unconcluded,
-  refuses off the owner machine, refuses a run agent's session, and refuses where `note-to-task` answers no `module`;
-  a tier1 `dobbyengine` test checks the dobby concludes an agent the verb started, and one an older build left in the state record.
+  refuses off the owner machine, refuses a run agent's session, refuses where the worktree's own level does not run the module,
+  leaves out and names a note whose `note-to-task` cell answers no `module`, and refuses when no note is left;
+  a tier1 `dobbyengine` test checks the dobby concludes an agent the verb started, and one an older build left in the state record,
+  mails the line of an agent past its deadline once and then removes its record,
+  and that the board refuses a write of a strand whose record is marked ended.
 - D11: `TestOverviewAutonomyTable_MatchesTheRenderer` and `TestAutonomyLevels_ComparedOnlyInStopclass` pass on the new table and levels.
 - Review: D3: `contracts/orchrole/orch-role.md` states the one rule for a run's stops and what the orch reports, and names no removed row.
 - Review: D11: the role files and the board-policy skill name `note-to-task`, the run relay's mail and no removed row, and restate no cell.

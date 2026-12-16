@@ -76,6 +76,7 @@ Every lens returned a report. Duplicates are merged and named under each lens th
 ## Review rounds
 
 - Round 1: the review raised 31 findings; the fixer fixed every one but F25, a decision for the parent on promote and release.
+  The parent answered F25 with the added entry `F25: D8 stands; the module promotes and releases through the triage agent`.
 
 ## Question ledger
 
@@ -83,11 +84,11 @@ Every lens returned a report. Duplicates are merged and named under each lens th
 - Q2 (resolved, auto-pick): which rows remain? The who-takes rows of D4, with `note-to-task` new; every run mechanism and run stop goes (D2, D3).
 - Q3 (resolved, auto-pick): how does the module learn when to act? The dobby's lines in-process and a probe-tick call for timers (D7).
 - Q4 (resolved, auto-pick): how are hubs at `off` or `halts` carried? One reinterpretation, `off` read as `halts` everywhere (D10).
-- Q5 (resolved, auto-pick): what does core do with a round past its budget? The Bouncer accepts a clean round; the arbiter accepts one whose open BLOCKING findings are all deferred and hands every other to the parent (D2).
+- Q5 (resolved, auto-pick): what does core do with a round past its budget? The Bouncer accepts a clean round; the arbiter accepts one whose open BLOCKING findings are all deferred and hands every other to the parent once the budget rules leave it no continue (D2).
 - Q6 (resolved, auto-pick): how do the three `setting:` rows behave at every level? Their keys decide; `drift.judge_ask_parent` defaults to `true` (D2).
 - Q7 (resolved, auto-pick): where does today's module code go? The relay core keeps its relay parts; the module keeps release offers and takes the board path (D5, D6).
 - Q8 (resolved, auto-pick): how does the module mail the orch with no program-sender verb? An in-process creel client scoped to its program (D6).
 - Q9 (resolved, parent mail #8767): the stall study's causes are other tasks' work.
 - Q10 (resolved, by the entry): the entry's Idea gives the module the choice after a standing stall, but its `Decided by the operator` section makes the piecer core at every level, which D9 follows.
-- Q11 (open, for the parent): the entry names promote and release as module verbs; D8 leaves them with the triage agent and the orch (Open risks).
+- Q11 (resolved, by the parent's added entry on F25): the entry names promote and release as module verbs; D8 leaves them with the triage agent and the orch.
 - Q12 (resolved, auto-pick): what is the core relay called? "Run relay", since "relay" alone names the Slack relay (D12).
