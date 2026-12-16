@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:57:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:57:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-full-module
 
+- 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 19:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 19:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-16 19:28 board-write by ly:orch: merged F1 stall-watch-holes-decisions into autonomy-full-module
