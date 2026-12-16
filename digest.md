@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:41:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:41:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ls-remote-hang-holds-refs-lock
+
+- 12-16 17:41 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at the round-2 decision escalation, at the hard cap: F1 is already settled by ruling arbiter-r1-7a2edc, which accepts the unbounded flock wait, and its premise holds in the code. F2's test is in place since f18b5b663 and 4e978e0d0 and passes at tier 1 with the test-only-code guard. No BLOCKING finding is open and no fixer work is left.
+- 12-16 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 17:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.
+- 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
+- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
+- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
+- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## F3 farm-own-boundary
 
@@ -14,20 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 16:52 board-write by ly:orch: changed F1 farm-peer-start-and-go: body
 - 12-16 16:52 board-write by ly:orch: changed F1 farm-peer-start-and-go: depends_on
 - 12-16 16:47 board-write by ly:orch: created F1 farm-peer-start-and-go (note)
-
-## ls-remote-hang-holds-refs-lock
-
-- 12-16 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 17:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.
-- 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
-- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
-- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
-- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## cleanup-remote-weft-only
 
