@@ -1,6 +1,6 @@
 # The lymnet module: its base counterparts, test harness and gate, with the network-layer packages moved in
 
-`lymnet-module-base` · Task · enhancement, farm, gate, testkit, deploy, pattern, docs · running · Ahead-Await
+`lymnet-module-base` · Task · enhancement, farm, gate, testkit, deploy, pattern, docs · running · Drift-Baseline
 
 Decision record: [Sketch](decision-lymnet-module-base.md)
 
