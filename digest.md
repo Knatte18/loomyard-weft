@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:11:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:15:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 tent-gate-refused-account-grant
+
+- 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
+- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
+- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
+- 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
+- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## T5 darn-live-session-read-dead
 
@@ -116,13 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
 - 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
-
-## T3 tent-gate-refused-account-grant
-
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
-- 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
-- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## E4 loomyard-tenter-grants-lyt
 
@@ -420,7 +421,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: released, status draft → none
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: profile none → light, recipe none → darn
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
-- 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
 
 ## T1 parent-align-worth-decisions
 
@@ -458,10 +458,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
 - 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: released, status draft → none
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
-- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
-- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## raddle-arras-only-when-needed
 
@@ -604,16 +600,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 07:29 landing by ly:DOBBY: tenter-harden-bump: landed as 80c38e671582
 - 12-15 07:29 board-write by operator: removed T8 tenter-harden-bump
-- 12-15 07:12 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:12 board-write by ly:orch: changed T8 tenter-harden-bump: released, status draft → none
 
 ## dev-lym-static-farm
 
 - 12-15 07:17 landing by ly:DOBBY: dev-lym-static-farm: landed as e17e613783ee
-
-## tenting-na-without-landlock
-
-- 12-15 07:12 knock-off by ly:DOBBY: knock-off tenting-na-without-landlock Run-Shed/20261215T065032.999751023Z-1: failed at Run-Shed with settle: orch for 21 minutes; nothing settled it since its chase fell due at 2026-12-15T07:02:21Z; way forward: reply here with how to settle it
 
 ## Events with no entry
 
@@ -694,7 +684,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:48 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; changed T7 board-render-commits-at-write: depends_on; removed T2 tent-records-git-via-broker
 - 12-15 07:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 07:16 board-write by operator: changed T2 tent-records-git-via-broker: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T1 tenting-na-without-landlock; removed T5 dev-lym-static-farm
-- 12-15 07:12 settle by ly:triage: the triage agent settled its line: tasks made: `board-render-commits-at-write` (`board-render-commits-at-write`); notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`, `tent-bolt-git-via-broker`, `tent-drop-bolt-git-grants`; notes gone: none, because B5 had no depends_on and became its own draft darn task (profile light); the other six notes carry depends_on, so they are left out and wait.
-- 12-15 07:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 07:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`, `tent-bolt-git-via-broker`, `tent-drop-bolt-git-grants`; notes gone: none, because Every listed note carries `depends_on` (B1-B4 on `hub-view-board-cost`, E2 on `tent-records-git-via-broker`, E3 on `tent-bolt-git-via-broker`), so each is left out of every group and reported `waits`; no board write was made.
 
