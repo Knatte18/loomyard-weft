@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:21:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:21:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 peer-watch-relea-followup-e1f1b8
+
+- 12-16 20:21 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: profile light → solid, recipe motif → darn
+- 12-16 18:31 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: depends_on
+- 12-16 18:31 board-write by ly:triage: changed T7 peer-watch-relea-followup-e1f1b8: handle E5 → T7, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage agent: note E5 alone becomes a motif task, since it needs a design Discussion (a verified-release directory and how the farm server follows it under PATTERN-lym-release) before any code
+- 12-16 18:31 board-write by operator: created E5 peer-watch-relea-followup-e1f1b8 (note)
 
 ## T1 creel-machine-mail-peer-links
 
@@ -249,13 +257,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: handle E3 → T9, kind note → task, status none → draft
 - 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
 - 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
-
-## T7 peer-watch-relea-followup-e1f1b8
-
-- 12-16 18:31 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: released, status draft → none
-- 12-16 18:31 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: depends_on
-- 12-16 18:31 board-write by ly:triage: changed T7 peer-watch-relea-followup-e1f1b8: handle E5 → T7, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage agent: note E5 alone becomes a motif task, since it needs a design Discussion (a verified-release directory and how the farm server follows it under PATTERN-lym-release) before any code
-- 12-16 18:31 board-write by operator: created E5 peer-watch-relea-followup-e1f1b8 (note)
 
 ## T6 step-loops-sigterm-unrecorded
 
