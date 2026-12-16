@@ -1,0 +1,16 @@
+{
+  "slug": "tented-orch-restart-refused",
+  "handle": "T2",
+  "title": "Restart a tenting hub's orch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6c412d41270e2916d9ba85951eba46237c07d3a4",
+  "landing_time": "2026-12-16T16:33:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
