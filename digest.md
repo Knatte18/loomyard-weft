@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:53:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:57:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-gate-refused-account-grant
 
+- 12-16 08:57 settle by ly:AUTONOMY: batched the held-turn notice #8536 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
 - 12-16 08:53 settle by ly:AUTONOMY: batched the held-turn notice #8533 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
 - 12-16 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8520 to ly:tent-gate-refused-account-grant:darn, because the orch answered the forward of the question
 - 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -577,17 +578,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hub-view-board-cost
 
 - 12-15 09:10 landing by ly:DOBBY: hub-view-board-cost: landed as fe5b84287770
-- 12-15 08:56 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 08:56 settle by arbiter: driver restep at blocked of Parent-Align: arbiter resume, to Parent-Align
-- 12-15 08:56 settle by arbiter: driver spawn at blocked of Parent-Align: arbiter spawned, to attempt-2
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-research-preamble drops its list of preamble fields, because The background file's Rule section lists the preamble's fields (date, commit, by, status and outcome, and no other), so the overview loses no rule; the cut frees 40 bytes, bringing the four cuts to 173.
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-test-speed drops its pointer to the markers, because The clause only points at the background file, whose marker rules stand there unchanged and which the entry links anyway; the cut frees 28 bytes.
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-test-only-code drops its list of test-support packages, because The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge, because The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
 
 ## arras-second-plan-review-worth
 
