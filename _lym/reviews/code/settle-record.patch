@@ -1,0 +1,2603 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 11ec3dccc..f21a307db 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -37,10 +37,10 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabricengine/destroy.go":        2822,
+ 	"internal/fabricengine/pushclassified.go": 1041,
+ 	"internal/gateslot/runlog.go":             1038,
+-	"internal/landingshed/finalize.go":        1615,
++	"internal/landingshed/finalize.go":        1594,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2154,
+-	"internal/loomcli/landingdeps.go":         1254,
++	"internal/loomcli/landingdeps.go":         1193,
+ 	"internal/loomcli/wiring.go":              1661,
+ 	"internal/orchcli/start.go":               1040,
+ 	"internal/orchengine/watcher.go":          1153,
+diff --git a/contracts/specs/loom-discussion-spec.md b/contracts/specs/loom-discussion-spec.md
+index aae073277..72ed5ef57 100644
+--- a/contracts/specs/loom-discussion-spec.md
++++ b/contracts/specs/loom-discussion-spec.md
+@@ -29,6 +29,10 @@ No frontmatter: no `format:` field, no `approved:` field.
+ 
+ The designer lists here every PATTERN entry its design adds, changes or removes.
+ The PATTERN edit itself lands in a Webster card, never in the discussion.
++A local entry has no card: one `PATTERN.local.md` holds and `PATTERN.md` lacks, or any entry where only `PATTERN.local.md` exists.
++Finalize writes its declared change into the hub's heddle store once the task's code has landed on its parent branch.
++A changed entry keeps its topic and background there, and an added one starts with neither.
++A revert of the landing commit leaves the store as it is, so the entry is set back with `lym heddle set`.
+ Each entry is one bullet, with `<id>` matching `[a-z0-9-]+`:
+ 
+ - `` - `PATTERN-<id>` — adds: <new entry text> ``
+diff --git a/contracts/specs/loom-plan-checks-spec.md b/contracts/specs/loom-plan-checks-spec.md
+index 0354d57bf..516553471 100644
+--- a/contracts/specs/loom-plan-checks-spec.md
++++ b/contracts/specs/loom-plan-checks-spec.md
+@@ -253,6 +253,7 @@ The overview is read at the task branch's merge base with its parent, or at `HEA
+   Way forward: `pattern-headroom`'s, with the shortening on the growing card or before it.
+ - `pattern-line-unprescribed` — tapestry runs only:
+   an `adds` or `changes` entry no card fences a line for, whose overview bullet still equals the base's.
++  An entry `PATTERN.local.md` holds and `PATTERN.md` lacks is never flagged, since no commit carries its line.
+   Way forward: prescribe the entry's whole overview line in a fenced block.
+   Put the block on a pending card that edits `PATTERN.md`, or on a card inserted with `lym loom insert-card`.
+ 
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index e07cfab30..0ac029bdc 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -101,7 +101,7 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `pattern-uncarried`, `pattern-shared` — a PATTERN change of the record that no part carries, or that two parts carry.
+ - `pattern-unknown` — a PATTERN id a part carries that the record's PATTERN changes do not hold.
+ - `pattern-cluster-invalid` — a `pattern_clusters` mapping of an id its part does not carry, a second mapping of one id, or a `text` that is empty, spans lines or runs past the PATTERN rule-text cap.
+-- `pattern-cluster-unknown` — a mapping whose `entry` the worktree's `PATTERN.md` does not hold.
++- `pattern-cluster-unknown` — a mapping whose `entry` neither the worktree's `PATTERN.md` nor its `PATTERN.local.md` holds.
+ - `pattern-cluster-shared` — a mapping whose `entry` another mapping or another declared change claims.
+ - `criteria-miss-decision` — a part whose carried criteria do not name every decision id it builds, so its record would fail the discussion check.
+ - `carried-decision-unbuilt` — a carried criterion or risk that names a decision id neither the part nor a part on its `depends_on` path builds.
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 43cbd94dd..6bc52b5e9 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -93,7 +93,9 @@
+ 4. Update, in the same commits as the code, the docs the change makes stale: the package doc of each package whose behavior changes, `doc.go` for a Go package;
+    the repository's overview doc when a module table or execution stack it shows changes;
+    and, when the repository has a `PATTERN.md`, its entry for a cross-cutting invariant the change adds or changes.
++   An entry of `PATTERN.local.md` takes no commit: ask your parent to record its change in the decision record, and with no parent give the entry's new text in the change description, for the operator to write with `lym heddle set` once the task has landed.
+ 5. Apply each bullet of the record's `## PATTERN changes` section to `PATTERN.md` in your own commits.
++   Leave out a bullet whose entry `PATTERN.local.md` holds and `PATTERN.md` lacks, and every bullet where only `PATTERN.local.md` exists: the landing writes those.
+ 6. Commit on the task branch after each coherent step, as soon as its edits are made, in small commits.
+    Before each commit, check the comments you changed with `lym loom lint-comments --base <the merge base of HEAD with the parent tip>`,
+    which lints the working tree from the commit the verify gate lints comments from.
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index dc6b57e65..bea01e45e 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -57,8 +57,10 @@
+ 4. Update, in the same commits as the code, the docs the change makes stale: the package doc of each package whose behavior changes, `doc.go` for a Go package;
+    the repository's overview doc when a module table or execution stack it shows changes;
+    and, when the repository has a `PATTERN.md`, its entry for a cross-cutting invariant the change adds or changes.
++   An entry of `PATTERN.local.md` takes no commit: ask your parent to record its change in the decision record, and with no parent give the entry's new text in the change description, for the operator to write with `lym heddle set` once the task has landed.
+    A figure a doc or comment quotes as measured on a case the change alters is measured again from the current code, or dropped.
+ 5. Apply each bullet of the record's `## PATTERN changes` section to `PATTERN.md` in your own commits.
++   Leave out a bullet whose entry `PATTERN.local.md` holds and `PATTERN.md` lacks, and every bullet where only `PATTERN.local.md` exists: the landing writes those.
+ 6. Commit on the task branch after each coherent step, as soon as its gate passes, in small commits that each leave the tree green.
+    Before each commit, check the comments you changed with `lym loom lint-comments --base <the merge base of HEAD with the parent tip>`,
+    which lints the working tree from the commit the verify gate lints comments from.
+diff --git a/contracts/stencils/loom/loom-block-plan-format.md b/contracts/stencils/loom/loom-block-plan-format.md
+index 507fe5f63..9bf6b914a 100644
+--- a/contracts/stencils/loom/loom-block-plan-format.md
++++ b/contracts/stencils/loom/loom-block-plan-format.md
+@@ -28,6 +28,7 @@ The plan gate also refuses a card for `test-tier-unstated`, `seam-test-unlisted`
+ 
+ A card that prescribes an addition to a `PATTERN.md` entry line leaves the line's rule text under the cap, `pattern-entry-line-cap` in the same spec: the gate fails a fenced verbatim entry line whose rule text is over it.
+ A declared `adds` or `changes` entry is prescribed verbatim as its whole overview line in a fenced block on a card that edits `PATTERN.md`.
++No card carries the change of a local entry, one `PATTERN.local.md` holds and `PATTERN.md` lacks or any entry where only `PATTERN.local.md` exists: the landing writes it.
+ A card fences only the new line, never the old one or an example, since the gate reads every fenced line that opens like an entry.
+ The plan gate measures the overview those lines project against the headroom line, so a line that grows `PATTERN.md` past it is refused.
+ It also measures each card's own step in plan order, `pattern-card-headroom` in the same spec, so a later card that shortens the overview never covers an earlier card's growth: the shortening goes on the growing card or before it.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index f7d2f6d1f..085174241 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -128,6 +128,7 @@ Do not flag any of the following as a finding:
+   and so is one whose command took another path, such as a read of a cached or saved record in place of the work it times.
+ - **Declared PATTERN changes landed.**
+   Check that the branch's `PATTERN.md` and `pattern/` diff carries each entry the constraints section's declared changes list, its add, change or remove with the declared text, and raise a BLOCKING finding for each declared entry the diff does not land.
++  A local entry, as the declared changes section defines it, is never in the diff: check instead that the code fits its declared text, and raise a BLOCKING finding when the diff edits `PATTERN.md` for it.
+   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.
+   Raise nothing when every declared entry lands, or when your directive declares none.
+ - **The change description.**
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 224c893e8..5dd20c9b0 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -129,10 +129,10 @@ Do not flag any of the following as a finding:
+   It escapes only those two: `bare-symbol-target` and `directory-target` bind a card's flat `Targets`/`Uses` with no group scoping at all, so this round's own gate already blocks a `Custom` card carrying either — do not hunt for one here.
+   A `Custom` card whose targets could instead be expressed as a multi-label combination of the other seven is a finding — the format's one-or-more-labels grammar means `Custom` is never the only way to name a mixed target list.
+ - **PATTERN fit.**
+-  When the repository has a `PATTERN.md`, each card is checked against its entries and against the `pattern/` background files of the entries that govern the paths the card touches,
++  When the repository has a `PATTERN.md` or a `PATTERN.local.md`, each card is checked against their entries and against the backgrounds of the entries that govern the paths the card touches,
+   whether or not the plan names them;
+   a card that breaks one of their rules, or one of the named exceptions they allow, is a finding, and the finding names the entry.
+-  In a repository without a `PATTERN.md` this check does not apply.
++  In a repository with neither file this check does not apply.
+ - **Fidelity to the answer key.**
+   Every Decision and every Constraint in `_lym/discussion/decision-record.md` is carried by some card, and no card introduces scope the answer key does not license.
+   A Decision step no card carries is accepted only when the step changes this task's own board entry's body or scope and the decision record carries an `Added after Discussion` entry recording its drop;
+diff --git a/contracts/stencils/loom/loom-template-discussion-advisor.md b/contracts/stencils/loom/loom-template-discussion-advisor.md
+index aa514fc55..57f11414f 100644
+--- a/contracts/stencils/loom/loom-template-discussion-advisor.md
++++ b/contracts/stencils/loom/loom-template-discussion-advisor.md
+@@ -35,7 +35,7 @@ lym board list
+ lym board get '{"slug":"<other-slug>"}'
+ ```
+ 
+-Read `PATTERN.md` and the background files that touch the task.
++Read `PATTERN.md` and `PATTERN.local.md`, where the repository has them, and the backgrounds that touch the task.
+ Read the code at module-boundary altitude: which modules the task falls under and how they border each other, not exact signatures or `file:line` citations.
+ 
+ ## Step 2 — Write your notes file
+diff --git a/contracts/stencils/pattern/pattern-directive-designer.md b/contracts/stencils/pattern/pattern-directive-designer.md
+index 9ed62a5c5..79d10d288 100644
+--- a/contracts/stencils/pattern/pattern-directive-designer.md
++++ b/contracts/stencils/pattern/pattern-directive-designer.md
+@@ -2,7 +2,7 @@
+      that designs a task before any plan exists.
+      internal/pattern.Directive reads this file through stencilstore.Read and strips this banner with stencil.StripLeadingComment.
+      It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
+-     or at its root when the anchor holds none.
++     or at its root when the anchor holds none, then the entries PATTERN.local.md adds to it.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The rendered text is injected as a producer template's optional pattern_directive marker value,
+      so it is never itself passed through stencil.Fill again.
+@@ -15,8 +15,8 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches a decision you are making. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
++- Read every background file under pattern/ that the entries above link to and that touches a decision you are making. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`. A background link that opens with `#` names a heading of `PATTERN.local.md` in your working directory, where that entry's background stands.
+ - Every decision must comply with these entries, or name the entry it changes and say why.
+-- List in the decision record's `## PATTERN changes` every entry your design adds, changes or removes, in the shape `loom-discussion-spec.md` defines, and make no PATTERN edit yourself: the edit lands in a Webster card.
++- List in the decision record's `## PATTERN changes` every entry your design adds, changes or removes, in the shape `loom-discussion-spec.md` defines, and make no PATTERN edit yourself: the edit lands in a Webster card, or, for an entry of `PATTERN.local.md`, is written by the task's landing from that section.
+ - An entry cannot be waived silently: a design that departs from one without saying so is wrong, however well it fits the rest of the task.
+ - If an entry conflicts with anything else in this prompt, the entry wins — say so in the decision record instead of silently picking one.
+diff --git a/contracts/stencils/pattern/pattern-directive-fixer.md b/contracts/stencils/pattern/pattern-directive-fixer.md
+index a18f318ba..e7c542cb9 100644
+--- a/contracts/stencils/pattern/pattern-directive-fixer.md
++++ b/contracts/stencils/pattern/pattern-directive-fixer.md
+@@ -10,9 +10,9 @@
+ 
+ ## Constraints — check a fix that goes beyond a failure against these
+ 
+-- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it.
++- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it, and those `PATTERN.local.md` in your working directory adds, each with its background under its own heading there. Either file may be absent.
+ {{.pattern_changes}}
+ 
+-- Before a fix that changes more than the lines a failure names, read the entries of `PATTERN.md` and the background files under pattern/ that touch what it changes.
++- Before a fix that changes more than the lines a failure names, read the entries of both files and the backgrounds that touch what it changes.
+ - These constraints are BINDING: a fix that violates one is wrong even if the gate passes after it.
+ - If a constraint conflicts with anything else in this prompt, the constraint wins — say so in your reply instead of silently picking one.
+diff --git a/contracts/stencils/pattern/pattern-directive-implementer.md b/contracts/stencils/pattern/pattern-directive-implementer.md
+index 7e54c0c77..3e7927d0d 100644
+--- a/contracts/stencils/pattern/pattern-directive-implementer.md
++++ b/contracts/stencils/pattern/pattern-directive-implementer.md
+@@ -2,7 +2,7 @@
+      agent that edits code.
+      internal/pattern.Directive reads this file through stencilstore.Read and strips this banner with stencil.StripLeadingComment.
+      It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
+-     or at its root when the anchor holds none.
++     or at its root when the anchor holds none, then the entries PATTERN.local.md adds to it.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The rendered text is injected as a producer template's optional pattern_directive marker value,
+      so it is never itself passed through stencil.Fill again.
+@@ -15,6 +15,6 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches what you are about to change. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
++- Read every background file under pattern/ that the entries above link to and that touches what you are about to change. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`. A background link that opens with `#` names a heading of `PATTERN.local.md` in your working directory, where that entry's background stands.
+ - These constraints are BINDING: a change that violates one is wrong even if the verify command passes.
+ - If a constraint conflicts with anything else in this prompt, the constraint wins — state the conflict and the entry where your output records its reasons instead of silently picking one: a `Pattern-Departure:` trailer for a commit you make (see `loom-plan-spec.md`'s `## Pattern-Departure trailer`) and `## Shared Decisions` for a plan.
+diff --git a/contracts/stencils/pattern/pattern-directive-judge.md b/contracts/stencils/pattern/pattern-directive-judge.md
+index d8cd06a15..7612a019a 100644
+--- a/contracts/stencils/pattern/pattern-directive-judge.md
++++ b/contracts/stencils/pattern/pattern-directive-judge.md
+@@ -10,10 +10,10 @@
+ 
+ ## Constraints — weigh every finding against these
+ 
+-- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it.
++- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it, and those `PATTERN.local.md` in your working directory adds, each with its background under its own heading there. Either file may be absent.
+ {{.pattern_changes}}
+ 
+ - A finding that cites a violation of one of these entries, an entry the declared changes list judged by its declared text, is gating: you never downgrade it below BLOCKING on your own say-so, and you never relabel its class to a non-gating one.
+-- You still never open the reviewed artifacts. Read `PATTERN.md` and a background file under pattern/ only to weigh an entry a finding cites, never to look for violations of your own.
+-- A finding that cites an entry `PATTERN.md` does not list is an ordinary finding and gets no special weight from the citation.
++- You still never open the reviewed artifacts. Read `PATTERN.md`, `PATTERN.local.md` and a background file under pattern/ only to weigh an entry a finding cites, never to look for violations of your own.
++- A finding that cites an entry neither file lists is an ordinary finding and gets no special weight from the citation.
+ - If an entry conflicts with anything else in this prompt, the entry wins — say so in your verdict rationale instead of silently picking one.
+diff --git a/contracts/stencils/pattern/pattern-directive-orchestrator.md b/contracts/stencils/pattern/pattern-directive-orchestrator.md
+index fa2daeb4c..70968d30c 100644
+--- a/contracts/stencils/pattern/pattern-directive-orchestrator.md
++++ b/contracts/stencils/pattern/pattern-directive-orchestrator.md
+@@ -2,7 +2,7 @@
+      webster's Master session, which only forks and never edits code itself.
+      internal/pattern.Directive reads this file through stencilstore.Read and strips this banner with stencil.StripLeadingComment.
+      It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
+-     or at its root when the anchor holds none.
++     or at its root when the anchor holds none, then the entries PATTERN.local.md adds to it.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The rendered text is injected as a producer template's optional pattern_directive marker value,
+      so it is never itself passed through stencil.Fill again.
+@@ -15,7 +15,7 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches what the forks you are about to spawn will do. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
++- Read every background file under pattern/ that the entries above link to and that touches what the forks you are about to spawn will do. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`. A background link that opens with `#` names a heading of `PATTERN.local.md` in your working directory, where that entry's background stands.
+ - Every fork inherits its context, so reading this once here is what puts the constraints in front of all of them; it must not be skipped on the grounds of not editing code.
+ - The constraints are BINDING on the forks it spawns: a batch report trading a constraint for a passing verify is a failed batch, not a success.
+ - A fork that departs from its card because an entry forbids the card's way records it as a `Pattern-Departure:` trailer in its commit, as `loom-plan-spec.md` defines, and the digest's `departures` carries it.
+diff --git a/contracts/stencils/pattern/pattern-directive-review-fix.md b/contracts/stencils/pattern/pattern-directive-review-fix.md
+index a2a80c511..66551e82f 100644
+--- a/contracts/stencils/pattern/pattern-directive-review-fix.md
++++ b/contracts/stencils/pattern/pattern-directive-review-fix.md
+@@ -4,7 +4,7 @@
+      internal/pattern.Directive reads this file through stencilstore.Read.
+      It strips this banner with stencil.StripLeadingComment.
+      It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
+-     or at its root when the anchor holds none.
++     or at its root when the anchor holds none, then the entries PATTERN.local.md adds to it.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The result is injected as a producer template's optional pattern_directive marker value;
+      it is never passed through stencil.Fill again.
+@@ -17,6 +17,6 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches what you are about to judge. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
++- Read every background file under pattern/ that the entries above link to and that touches what you are about to judge. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`. A background link that opens with `#` names a heading of `PATTERN.local.md` in your working directory, where that entry's background stands.
+ - Every violation of a listed constraint, an entry the declared changes list judged by its declared text, is a BLOCKING finding: record it no matter how small it looks, and never wave it through because the code works or the tests pass.
+ - If a constraint conflicts with anything else in this prompt, the constraint wins — say so in your report instead of silently picking one.
+diff --git a/contracts/stencils/pattern/pattern-fragment-changes.md b/contracts/stencils/pattern/pattern-fragment-changes.md
+index 1f09072f5..b29e76277 100644
+--- a/contracts/stencils/pattern/pattern-fragment-changes.md
++++ b/contracts/stencils/pattern/pattern-fragment-changes.md
+@@ -6,10 +6,11 @@
+ 
+ ### Declared PATTERN changes
+ 
+-This task declares these changes to PATTERN entries, and its own diff makes them:
++This task declares these changes to PATTERN entries, and its own diff makes them, bar those of local entries:
+ 
+ {{.pattern_change_list}}
+ 
++- A local entry is one `PATTERN.local.md` holds and `PATTERN.md` lacks, and any entry of a repository that has `PATTERN.local.md` and no `PATTERN.md`. No card and no commit makes its change: the task's landing writes the declared text.
+ - An entry listed here is followed and judged by its listed new text, never by the overview's current text.
+ - An entry listed as `removes` no longer binds.
+ - A departure from a listed entry cites the listed text.
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 56d41c1a5..17605f7f8 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -136,7 +136,7 @@ Put no design question to the operator before the proposal passes the spec's che
+ - Give each part, beside its type, the module labels of the modules its own packages fall in, never the Sketch's whole set copied onto every part.
+   A part that changes a module the Sketch's labels missed carries that module's label too.
+   `lym board labels` lists the board's module labels.
+-- When a live `PATTERN.md` entry absorbs a PATTERN change the Sketch declares, map the change with the part's `pattern_clusters`, so the part's record declares the live entry; a contract line that folds it in is not enough.
++- When a live entry of `PATTERN.md` or `PATTERN.local.md` absorbs a PATTERN change the Sketch declares, map the change with the part's `pattern_clusters`, so the part's record declares the live entry; a contract line that folds it in is not enough.
+ - Weigh the next-best split too, since the proposal states its cost beside the chosen one.
+ - Write each cost line so it says when a cell it rests on reads "too few runs", and never guess a figure for such a cell.
+ - A `cost_line` states the sum of that part's package sizes as `<N> changed lines`, which the checks compare with the sum.
+diff --git a/docs/overview.md b/docs/overview.md
+index b5f612422..dad3ab04f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -377,7 +377,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/kwinplace/           the KWin and kscreen boundary, the plan that opens a terminal window straight on its KDE Plasma desktop, the flow that puts it into a free tile of the tiling the operator set there, the retile that puts a hub's windows back in their places, and the timed read that homes a window moved by hand where it stands
+ ├── internal/desktoplauncher/     the desktop launchers that run `lym machine start`, one per hub and one for every hub, and one per registered Claude account that runs `lym claude login <n>`: a `.desktop` file on Linux, a `.cmd` file on the Windows desktop, through `wsl.exe` under WSL, and the sole namer of where they live
+ ├── internal/samplerengine/       the sampler recipe's hub-wide `sampler.yaml` config
+-├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary and the repository's `heddle.json`, each entry's condition on the files the repository tracks, lym's rules for where an instruction lives, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill and a session's system prompt, the Bolt checkout's files of what each kind of target receives, `ORCH.md` of what an orch session reads at its launch among them, indexed by `HEDDLE.md`, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
++├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary and the repository's `heddle.json`, each entry's condition on the files the repository tracks, lym's rules for where an instruction lives, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill, its `PATTERN.local.md` and a session's system prompt, the Bolt checkout's files of what each kind of target receives, `ORCH.md` of what an orch session reads at its launch among them, indexed by `HEDDLE.md`, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
+ ├── internal/driftengine/         regression around a task: the hub-wide `drift.yaml` config, the drift paths and records, the capture and compare runs and the Drift rows' producers
+ ├── internal/driftcli/            the `lym drift` commands (`check`, `amend`, `capture`, `defer`, `status` and the hidden `capture-child`) and their worktree wiring over `internal/driftengine`
+ ├── internal/envconfig/           the hub-wide `env.yaml` config: the environment variables lym exports to gate tiers and the shared build, Drift capture and compare, and agent sessions, with a machine layer that wins name by name
+@@ -444,7 +444,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/output/              shared JSON output
+ ├── internal/modelspec/           model-spec parser + models.yaml registry leaf
+ ├── internal/runprofile/          the hub's named run profiles in profiles.yaml: template, layered-load spec, loader and lookup
+-├── internal/pattern/             PATTERN directive leaf (anchor PATTERN.md inlined per role) + format checker
++├── internal/pattern/             PATTERN directive leaf (anchor PATTERN.md and the rendered PATTERN.local.md inlined per role) + format checker
+ ├── internal/friction/            the Tier 2 friction-note directive leaf, consumed by webster, burler, and loom
+ ├── internal/shell/               provider-invariant pane-shell mechanics leaf (pwsh + posix)
+ ├── internal/shellguard/          the one neutral table of the guards lym installs against shell commands, rendered by each engine
+@@ -2421,6 +2421,10 @@ See the [Execution stack](#execution-stack-orchestration-layers) section below f
+ The user-facing modules sit on a thin layer of shared infrastructure, defined in [shared-libs/README.md](shared-libs/README.md).
+ `internal/pattern` is the leaf that inlines the `PATTERN.md` overview into the prompts of the agents that design, plan, edit or judge.
+ It reads the overview at the worktree's anchor, and at the worktree root for a repository that has not moved it there yet.
++A repository that keeps its rules out of git holds them as heddle entries aimed at `pattern-file` instead,
++which render into a git-excluded `PATTERN.local.md` at the anchor.
++With both there, both are inlined, and the committed text wins for an entry both hold.
++`lym heddle import-pattern` copies a committed PATTERN into heddle.
+ The roles are listed in its own doc, and it also ships a format checker for `PATTERN.md`.
+ `internal/friction` is the leaf that returns the role-appropriate friction-note directive.
+ The directive is injected into the agent prompts when Tier 2 is enabled.
+diff --git a/internal/fabricengine/reinterpret.go b/internal/fabricengine/reinterpret.go
+index 3e08636bc..12a8ae2b7 100644
+--- a/internal/fabricengine/reinterpret.go
++++ b/internal/fabricengine/reinterpret.go
+@@ -13,8 +13,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ )
+ 
+-// TemplateExcludePathsReinterpretationID names the change that added a skill's file to the template's exclude list.
+-const TemplateExcludePathsReinterpretationID = "fabric-warp-exclude-template-paths"
++// TemplateExcludePathsReinterpretationID names the change that last added a path to the template's exclude list.
++// A hub runs each ID once, so a change that adds a path gives it a new value.
++const TemplateExcludePathsReinterpretationID = "fabric-warp-exclude-pattern-local"
+ 
+ // AddTemplateExcludePaths appends to a hub's own fabric.warp_exclude each path of the template's list that it lacks.
+ // The rewrite line names the added paths.
+diff --git a/internal/fabricengine/reinterpret_test.go b/internal/fabricengine/reinterpret_test.go
+index dced5e2f7..d824fc524 100644
+--- a/internal/fabricengine/reinterpret_test.go
++++ b/internal/fabricengine/reinterpret_test.go
+@@ -24,25 +24,25 @@ func TestAddTemplateExcludePaths(t *testing.T) {
+ 		{
+ 			name:        "OwnListLacksPaths",
+ 			input:       "# hub fabric config\npathspec: _lym-extra\nwarp_exclude: CLAUDE.local.md mine.txt # keep mine\npush_interval_s: 30\n",
+-			want:        "# hub fabric config\npathspec: _lym-extra\nwarp_exclude: CLAUDE.local.md mine.txt AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md # keep mine\npush_interval_s: 30\n",
+-			wantRewrote: "AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md",
++			want:        "# hub fabric config\npathspec: _lym-extra\nwarp_exclude: CLAUDE.local.md mine.txt AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md # keep mine\npush_interval_s: 30\n",
++			wantRewrote: "AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md",
+ 		},
+ 		{
+ 			name:        "OwnListIsNull",
+ 			input:       "warp_exclude:\n",
+-			want:        "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
+-			wantRewrote: "CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md",
++			want:        "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md\n",
++			wantRewrote: "CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md",
+ 		},
+ 		{
+ 			name:        "OwnListIsTilde",
+ 			input:       "warp_exclude: ~\n",
+-			want:        "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
+-			wantRewrote: "CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md",
++			want:        "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md\n",
++			wantRewrote: "CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md",
+ 		},
+ 		{
+ 			name:  "OwnListHoldsEveryPath",
+-			input: "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
+-			want:  "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
++			input: "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md\n",
++			want:  "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md\n",
+ 		},
+ 		{name: "NoOwnList", input: "pathspec: _lym\n", want: "pathspec: _lym\n"},
+ 	}
+diff --git a/internal/fabricengine/template.yaml b/internal/fabricengine/template.yaml
+index f1622ecb2..35df36661 100644
+--- a/internal/fabricengine/template.yaml
++++ b/internal/fabricengine/template.yaml
+@@ -1,6 +1,6 @@
+ branch_prefix: ${env:LYM_BRANCH_PREFIX:-}  # prefix prepended to the slug of each new pair (e.g. "hanf/"); a pair keeps the branch name it was made with, so the value can change while pairs are live; a machine key, so each machine may set its own with "lym config fabric --layer machine"; empty = branch == slug
+ pathspec: ""  # OPTIONAL per-repo directory path(s) relative to worktree root, whitespace-separated; _lym and .lym are structural and injected in code by internal/fabricengine, never read from here
+-warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md  # OPTIONAL paths relative to a warp worktree's anchor, whitespace-separated, excluded through the warp repository's info/exclude; separate from fabric.pathspec and never wired as a junction
++warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md  # OPTIONAL paths relative to a warp worktree's anchor, whitespace-separated, excluded through the warp repository's info/exclude; separate from fabric.pathspec and never wired as a junction
+ secret_paths: ""  # OPTIONAL secret-file patterns, whitespace-separated, that fabric's commits and webster's record-batch refuse to add, on top of the patterns lym ships; a pattern holding a slash matches the whole repository-relative path, any other the file's base name
+ push_interval_s: 60  # the least seconds between two pushes of one branch lym owns; a value below 1 is floored to 1; a machine key
+ push_ceiling_s: 300  # the most seconds the interval of a refused or otherwise owed push grows to, and the longest a driven run waits before it re-steps a network failure; a value below fabric.push_interval_s is raised to it; a machine key
+diff --git a/internal/heddlecli/cli.go b/internal/heddlecli/cli.go
+index 8a079f7df..5c175b23f 100644
+--- a/internal/heddlecli/cli.go
++++ b/internal/heddlecli/cli.go
+@@ -81,7 +81,7 @@ code worktree of a hub.`,
+ 		RunE:              clihelp.GroupRunE,
+ 		PersistentPreRunE: c.resolvePersistentPreRun,
+ 	}
+-	heddle.AddCommand(c.listCmd(), c.getCmd(), c.setCmd(), c.removeCmd(), c.showCmd(), c.renderCmd(), glossaryCmd())
++	heddle.AddCommand(c.listCmd(), c.getCmd(), c.setCmd(), c.removeCmd(), c.importPatternCmd(), c.showCmd(), c.renderCmd(), glossaryCmd())
+ 	return heddle
+ }
+ 
+@@ -173,6 +173,33 @@ func (c *heddleCLI) changeStore(cwd string, change func(*heddleengine.Store) err
+ 	return c.syncAfterSave(file), nil
+ }
+ 
++// ChangeStoreAndRender applies change to the repository store of cwd's hub and saves it under the Bolt write lock.
++// A refused change saves nothing and is returned.
++// It then renders every file target into each live worktree of the hub before it starts the sync.
++// Each worktree that failed to render, each render warning and a sync that did not start is one warning, with no error.
++func ChangeStoreAndRender(cwd string, change func(*heddleengine.Store) error) (warnings []string, err error) {
++	return (&heddleCLI{}).changeStoreAndRender(cwd, change)
++}
++
++// changeStoreAndRender applies and renders the change through c's seams, so a test can replace the save and the sync.
++func (c *heddleCLI) changeStoreAndRender(cwd string, change func(*heddleengine.Store) error) (warnings []string, err error) {
++	if err := c.wire(cwd); err != nil {
++		return nil, err
++	}
++	file := c.repositoryFile()
++	if err := c.saveLocked(file, change); err != nil {
++		return nil, err
++	}
++	_, failed, warnings := c.renderEveryWorktree()
++	for _, failure := range failed {
++		warnings = append(warnings, failure.Worktree+": "+failure.Error)
++	}
++	if warning := c.syncAfterSave(file); warning != "" {
++		warnings = append(warnings, warning)
++	}
++	return warnings, nil
++}
++
+ // saveStore writes the store through c's save seam, or heddleengine.Save when none is set.
+ func (c *heddleCLI) saveStore(store heddleengine.Store) error {
+ 	if c.save != nil {
+diff --git a/internal/heddlecli/cli_integration_test.go b/internal/heddlecli/cli_integration_test.go
+index 2533276ff..e9200f7f5 100644
+--- a/internal/heddlecli/cli_integration_test.go
++++ b/internal/heddlecli/cli_integration_test.go
+@@ -278,6 +278,7 @@ func TestHeddleCLI(t *testing.T) {
+ 			map[string]any{"target": "agents-file", "files": []any{"CLAUDE.local.md", "AGENTS.override.md"}},
+ 			map[string]any{"target": "claude-settings", "files": []any{heddleengine.ClaudeSettingsFile}},
+ 			map[string]any{"target": "board-policy-skill", "files": []any{heddleengine.BoardPolicySkillFile}},
++			map[string]any{"target": "pattern-file", "files": []any{"PATTERN.local.md"}},
+ 		}
+ 		if got := listed.Raw["file_targets"]; !reflect.DeepEqual(got, wantFileTargets) {
+ 			t.Errorf("list file_targets = %v; want %v", got, wantFileTargets)
+@@ -540,6 +541,46 @@ func TestHeddleCLI(t *testing.T) {
+ 		}
+ 	})
+ 
++	// The flow moves a committed PATTERN into the store, then changes one entry as a landing does.
++	t.Run("ImportPatternMovesTheCommittedEntries", func(t *testing.T) {
++		t.Parallel()
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		cwd := primeCwd(h)
++		rec := &recorder{}
++		c := rec.cli()
++		requireRefusal(t, runVerb(c, cwd, "", "import-pattern"), "PATTERN.md", "way forward")
++
++		writeFile(t, filepath.Join(cwd, "PATTERN.md"), "# PATTERN\n\n## Code\n\n- `PATTERN-a` — Rule a. — [background](pattern/PATTERN-a.md)\n- `PATTERN-b` — Rule b.\n")
++		if err := os.Mkdir(filepath.Join(cwd, "pattern"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		writeFile(t, filepath.Join(cwd, "pattern", "PATTERN-a.md"), "# PATTERN-a\n\nWhy a.\n")
++		env := requireOK(t, runVerb(c, cwd, "", "import-pattern"))
++		if got := env.Raw["imported"]; !reflect.DeepEqual(got, []any{"PATTERN-a", "PATTERN-b"}) {
++			t.Errorf("imported = %v; want both entries", got)
++		}
++		if _, err := os.Stat(filepath.Join(cwd, heddleengine.PatternLocalFile)); err != nil {
++			t.Fatalf("stat the rendered file: %v", err)
++		}
++		if status := git(t, cwd, "status", "--porcelain", "--", heddleengine.PatternLocalFile); status != "" {
++			t.Errorf("git status of the rendered file = %q; want it excluded", status)
++		}
++
++		warnings, err := c.changeStoreAndRender(cwd, func(store *heddleengine.Store) error {
++			_, err := store.ApplyPatternChanges([]heddleengine.PatternChange{{ID: "PATTERN-b", Rule: "New rule b."}}, true)
++			return err
++		})
++		if err != nil || len(warnings) != 0 {
++			t.Fatalf("changeStoreAndRender() = %v, %v; want no warning and no error", warnings, err)
++		}
++		if rendered, err := os.ReadFile(filepath.Join(cwd, heddleengine.PatternLocalFile)); err != nil || !strings.Contains(string(rendered), "- `PATTERN-b` — New rule b.\n") {
++			t.Errorf("%s after the change = %q, %v; want the new rule rendered", heddleengine.PatternLocalFile, rendered, err)
++		}
++		if rec.saves != 2 || len(rec.syncs) != 2 {
++			t.Errorf("saves = %d, syncs = %d; want one of each per write", rec.saves, len(rec.syncs))
++		}
++	})
++
+ 	t.Run("WriteHoldsTheBoltLockAndCommitsNothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+diff --git a/internal/heddlecli/doc.go b/internal/heddlecli/doc.go
+index 2e580887d..853586752 100644
+--- a/internal/heddlecli/doc.go
++++ b/internal/heddlecli/doc.go
+@@ -1,4 +1,5 @@
+-// Package heddlecli is the heddle module: `lym heddle list`, `get`, `set`, `remove`, `show`, `render` and `glossary`.
++// Package heddlecli is the heddle module:
++// `lym heddle list`, `get`, `set`, `remove`, `import-pattern`, `show`, `render` and `glossary`.
+ // They are the only way an operator writes or renders heddle's instruction entries.
+ // The repository's entries live in `heddle.json` in the hub's Bolt checkout.
+ // Every verb but `glossary` runs from a code worktree of a hub and resolves the hub through lymcwd.
+@@ -49,6 +50,11 @@
+ // Neither verb pulls or commits in the foreground.
+ // ChangeStore exposes the same write to another module's verb that keeps a heddle entry of its own;
+ // it renders no worktree.
++// ChangeStoreAndRender renders them too, for a change the hub's running worktrees must read at once.
++//
++// `import-pattern` copies the entries of the current worktree's committed PATTERN into the store in one write.
++// They are aimed at `pattern-file`, each with its topic and background file.
++// It renders and syncs as `set` does and changes no file of the repository.
+ //
+ // `show <target>` prints what the target renders to now for the current worktree and writes nothing.
+ // It refuses the shared targets `agents-file` and `agents-prompt`, which have no text of their own.
+diff --git a/internal/heddlecli/importpattern.go b/internal/heddlecli/importpattern.go
+new file mode 100644
+index 000000000..2f871ec8f
+--- /dev/null
++++ b/internal/heddlecli/importpattern.go
+@@ -0,0 +1,57 @@
++// importpattern.go holds the import-pattern verb, which copies a committed PATTERN's entries into the store.
++
++package heddlecli
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/heddleengine"
++	"github.com/Knatte18/loomyard/internal/pattern"
++	"github.com/spf13/cobra"
++)
++
++// errNoCommittedPattern refuses an import from a worktree that holds no committed PATTERN entry.
++var errNoCommittedPattern = errors.New("heddle: the worktree holds no PATTERN.md with an entry to import; way forward: run the verb in a worktree that holds one, or add an entry with `lym heddle set <slug> --targets " + heddleengine.PatternFileTarget + "`")
++
++// importPatternCmd returns the `heddle import-pattern` verb.
++func (c *heddleCLI) importPatternCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         "import-pattern",
++		Short:       "copy PATTERN.md and its background files into heddle, for a PATTERN kept out of git",
++		Annotations: operatorAnnotation,
++		Long: `Copies every entry of the current worktree's PATTERN.md, with its topic and its
++background file under pattern/, into the repository's store, aimed at
++` + heddleengine.PatternFileTarget + `. The entries render into ` + heddleengine.PatternLocalFile + ` at every worktree's anchor,
++which git excludes. An entry heddle already holds takes the imported text.
++Prose outside the entry lines is not copied.
++
++The verb changes no file of the repository. Remove PATTERN.md and pattern/ in a
++commit of your own afterwards; until a worktree holds that commit, its
++committed entries are the ones agents read.
++
++Example:
++  lym heddle import-pattern`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			entries, err := pattern.CommittedEntries(c.location.AnchorPath(), c.location.WorktreePath())
++			if err != nil {
++				return c.fail(cmd, fmt.Errorf("heddle: %w", err))
++			}
++			if len(entries) == 0 {
++				return c.fail(cmd, errNoCommittedPattern)
++			}
++			ids := make([]string, 0, len(entries))
++			for _, entry := range entries {
++				ids = append(ids, entry.ID)
++			}
++			return c.finishWrite(cmd, map[string]any{"imported": ids}, c.repositoryFile(), true, func(store *heddleengine.Store) error {
++				return store.ImportPatternEntries(entries)
++			})
++		},
++	}
++}
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index a499a78e8..ef62a90c9 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -239,6 +239,9 @@ none may take a slug lym ships.
+ claude-file reaches Claude sessions alone, codex-file Codex sessions alone, and
+ agents-file both. An entry aimed at claude-settings holds one JSON object and no
+ other target. board-policy-skill adds a hub rule to the board-policy skill.
++An entry aimed at ` + heddleengine.PatternFileTarget + ` holds one PATTERN entry and no other target: an
++optional "## <topic>" line, the entry line, then its background. Its slug is the
++entry's ID in lower case, such as pattern-error-handling.
+ 
+ The change is saved, then rendered into every live worktree of the hub. A
+ refused change saves and renders nothing.
+@@ -279,7 +282,7 @@ Examples:
+ 			if cmd.Flags().Changed(whenTracksFlag) {
+ 				patch.Tracks = &whenTracks
+ 			}
+-			return c.finishWrite(cmd, slug, c.repositoryFile(), !noRender, func(store *heddleengine.Store) error { return store.Set(slug, patch) })
++			return c.finishWrite(cmd, slugField(slug), c.repositoryFile(), !noRender, func(store *heddleengine.Store) error { return store.Set(slug, patch) })
+ 		},
+ 	}
+ 	cmd.Flags().StringVar(&textFile, "text-file", "", "read the entry's text from this file, or from stdin for -")
+@@ -309,7 +312,7 @@ func (c *heddleCLI) setOverride(cmd *cobra.Command, slug, textFile string, rende
+ 	if err != nil {
+ 		return c.fail(cmd, err)
+ 	}
+-	return c.finishWrite(cmd, slug, c.overrideFile(), render, func(overrides *heddleengine.Store) error { return overrides.SetOverride(slug, text) })
++	return c.finishWrite(cmd, slugField(slug), c.overrideFile(), render, func(overrides *heddleengine.Store) error { return overrides.SetOverride(slug, text) })
+ }
+ 
+ // removeCmd returns the `heddle remove` verb.
+@@ -342,9 +345,9 @@ Examples:
+ 			}
+ 			slug := args[0]
+ 			if layer == heddleengine.OverrideLayer {
+-				return c.finishWrite(cmd, slug, c.overrideFile(), !noRender, func(overrides *heddleengine.Store) error { return overrides.RemoveOverride(slug) })
++				return c.finishWrite(cmd, slugField(slug), c.overrideFile(), !noRender, func(overrides *heddleengine.Store) error { return overrides.RemoveOverride(slug) })
+ 			}
+-			return c.finishWrite(cmd, slug, c.repositoryFile(), !noRender, func(store *heddleengine.Store) error { return store.Remove(slug) })
++			return c.finishWrite(cmd, slugField(slug), c.repositoryFile(), !noRender, func(store *heddleengine.Store) error { return store.Remove(slug) })
+ 		},
+ 	}
+ 	cmd.Flags().StringVar(&layer, "layer", "", layerFlagUsage)
+@@ -478,18 +481,20 @@ func (c *heddleCLI) overrideFile() storeFile {
+ 	}
+ }
+ 
+-// finishWrite applies change to file under the Bolt write lock and prints the result for slug.
++// slugField returns the result fields of a write to the one entry slug.
++func slugField(slug string) map[string]any { return map[string]any{"slug": slug} }
++
++// finishWrite applies change to file under the Bolt write lock and prints the result, which opens with fields.
+ // With render set it then renders every file target into every live worktree of the hub.
+ // It prints the worktrees rendered and failed and the warnings of the rendered ones.
+ // It starts the board's detached Bolt sync last, so no render waits behind the sync's hold of the lock.
+ // A refusal prints as the verb's error and renders and syncs nothing.
+ // A sync that did not start prints beside the result.
+ // It pulls and commits nothing in the foreground.
+-func (c *heddleCLI) finishWrite(cmd *cobra.Command, slug string, file storeFile, render bool, change func(*heddleengine.Store) error) error {
++func (c *heddleCLI) finishWrite(cmd *cobra.Command, fields map[string]any, file storeFile, render bool, change func(*heddleengine.Store) error) error {
+ 	if err := c.saveLocked(file, change); err != nil {
+ 		return c.fail(cmd, err)
+ 	}
+-	fields := map[string]any{"slug": slug}
+ 	if render {
+ 		rendered, failed, warnings := c.renderEveryWorktree()
+ 		if failed == nil {
+diff --git a/internal/heddleengine/doc.go b/internal/heddleengine/doc.go
+index 1f4c5e148..2ca520f74 100644
+--- a/internal/heddleengine/doc.go
++++ b/internal/heddleengine/doc.go
+@@ -46,9 +46,16 @@
+ // The shipped `lym-board-policy` entry, embedded from board-policy.md, holds lym's board policy.
+ // A repository entry aimed at the target adds a rule of the hub's own.
+ //
++// The pattern-file target holds the repository's PATTERN rules, for a repository that keeps them out of git.
++// It renders into PATTERN.local.md, which the pattern package reads beside a committed PATTERN.md.
++// Each of its entries is one PATTERN entry, under the lower-cased ID as its slug and aimed at no other target.
++// Its text is an optional `## <topic>` line, the one-line entry bullet, and the entry's background.
++// ImportPatternEntries stores a committed PATTERN's entries.
++// ApplyPatternChanges applies the changes a landed task declared.
++//
+ // Heddle renders files at the Bolt checkout's root, beside heddle.json, one per thing a reader looks for;
+ // BoltFiles lists them.
+-// AGENT-FILES.md shows what a worktree's CLAUDE.local.md and AGENTS.override.md receive.
++// AGENT-FILES.md shows what a worktree's CLAUDE.local.md, AGENTS.override.md and PATTERN.local.md receive.
+ // SESSION-PROMPTS.md shows what every Claude and Codex session's prompt carries.
+ // BOARD-POLICY.md shows the board-policy skill as a worktree receives it, and CLAUDE-SETTINGS.md the Claude settings.
+ // ORCH.md shows what an orch session reads at its launch:
+diff --git a/internal/heddleengine/overview.go b/internal/heddleengine/overview.go
+index 1c75c4ad0..08ef5f264 100644
+--- a/internal/heddleengine/overview.go
++++ b/internal/heddleengine/overview.go
+@@ -298,8 +298,12 @@ func plainSource(entry LayeredEntry) string {
+ 
+ // entrySummary returns one line saying what entry does.
+ // An entry holding a JSON object, as object says, is summed up by the keys it sets.
+-// A text entry is summed up by its first heading, or its first line when it has no heading.
++// A PATTERN entry is summed up by its rule text.
++// Any other text entry is summed up by its first heading, or its first line when it has no heading.
+ func entrySummary(object bool, entry LayeredEntry) string {
++	if parsed := appendPatternEntry(nil, entry.Entry); len(parsed) > 0 {
++		return parsed[0].Rule
++	}
+ 	if object {
+ 		object, ok := decodeObject(entry.Text)
+ 		if !ok {
+diff --git a/internal/heddleengine/patterntarget.go b/internal/heddleengine/patterntarget.go
+new file mode 100644
+index 000000000..c76288b40
+--- /dev/null
++++ b/internal/heddleengine/patterntarget.go
+@@ -0,0 +1,187 @@
++// patterntarget.go holds the pattern-file target: the repository's PATTERN entries kept in the store.
++// It holds their validation, their render into one file, and the store edits that import and change them.
++
++package heddleengine
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pattern"
++)
++
++// PatternFileTarget is the file target rendered into PatternLocalFile, one entry per PATTERN entry.
++const PatternFileTarget = "pattern-file"
++
++// PatternLocalFile is the anchor-relative file the pattern-file target renders into:
++// the repository's PATTERN rules, read beside a committed PATTERN.md.
++const PatternLocalFile = pattern.LocalFileName
++
++// patternOrderStep is the distance between the render orders given to PATTERN entries.
++// It leaves room to place an entry between two others.
++const patternOrderStep = 10
++
++// PatternChange is one declared change of a PATTERN entry.
++// Rule is the entry's new rule text, unused when Remove drops the entry.
++type PatternChange struct {
++	ID     string
++	Rule   string
++	Remove bool
++}
++
++// patternSlug returns the slug of the store entry that holds the PATTERN entry id.
++func patternSlug(id string) string { return strings.ToLower(id) }
++
++// validatePatternEntry refuses an entry aimed at the pattern-file target that the target cannot render.
++// The target must stand alone, the text must be one PATTERN entry, and the slug must be its lower-cased ID.
++func validatePatternEntry(e Entry) error {
++	if !slices.Contains(e.Targets, PatternFileTarget) {
++		return nil
++	}
++	if len(e.Targets) > 1 {
++		return fmt.Errorf("entry %q names %s beside another target; way forward: aim a PATTERN entry at %s alone", e.Slug, PatternFileTarget, PatternFileTarget)
++	}
++	parsed, err := pattern.ParseLocalEntry(e.Text)
++	if err != nil {
++		return fmt.Errorf("entry %q: %w", e.Slug, err)
++	}
++	if want := patternSlug(parsed.ID); e.Slug != want {
++		return fmt.Errorf("entry %q holds %s; way forward: use the slug %s", e.Slug, parsed.ID, want)
++	}
++	return nil
++}
++
++// checkPatternOverviewSize refuses entries whose PATTERN overview is over the cap every PATTERN overview answers to.
++func checkPatternOverviewSize(entries []Entry) error {
++	store := Store{Entries: entries}
++	if size := len(pattern.LocalOverview(store.patternEntries())); size > pattern.MaxOverviewBytes {
++		return fmt.Errorf("the overview of the PATTERN entries would be %d bytes, over the %d cap; way forward: move rule detail into the entries' backgrounds", size, pattern.MaxOverviewBytes)
++	}
++	return nil
++}
++
++// patternEntries returns the store's PATTERN entries in render order, leaving out one whose text does not parse.
++func (s Store) patternEntries() []pattern.LocalEntry {
++	var parsed []pattern.LocalEntry
++	for _, entry := range s.Ordered() {
++		parsed = appendPatternEntry(parsed, entry)
++	}
++	return parsed
++}
++
++// appendPatternEntry appends the PATTERN entry that entry holds to parsed.
++// An entry aimed elsewhere adds nothing, and so does one whose text does not parse, which is logged.
++func appendPatternEntry(parsed []pattern.LocalEntry, entry Entry) []pattern.LocalEntry {
++	if !slices.Contains(entry.Targets, PatternFileTarget) {
++		return parsed
++	}
++	local, err := pattern.ParseLocalEntry(entry.Text)
++	if err != nil {
++		logger.Warn("heddleengine: a PATTERN entry does not parse and is left out", "slug", entry.Slug, "error", err)
++		return parsed
++	}
++	return append(parsed, local)
++}
++
++// patternFileText builds the text of the pattern-file target from the layered entries that name it.
++// It reports false when none does.
++func patternFileText(entries []LayeredEntry) (text string, held bool) {
++	var parsed []pattern.LocalEntry
++	for _, entry := range entries {
++		parsed = appendPatternEntry(parsed, entry.Entry)
++	}
++	if len(parsed) == 0 {
++		return "", false
++	}
++	return Marker + "\n\n" + pattern.RenderLocal(parsed), true
++}
++
++// slugHeldByAnotherEntryError refuses PATTERN entry id, whose slug the store gives to an entry of another target.
++func slugHeldByAnotherEntryError(slug, id string) error {
++	return fmt.Errorf("entry %q is no PATTERN entry and holds the slug of %s; way forward: remove it with `lym heddle remove %s`, or set it again under another slug", slug, id, slug)
++}
++
++// ImportPatternEntries stores each of entries as a PATTERN entry, in their order.
++// An entry the store already holds takes the imported text and place.
++// An imported slug held by an entry aimed at no PATTERN target refuses the whole import.
++func (s *Store) ImportPatternEntries(entries []pattern.LocalEntry) error {
++	for _, entry := range entries {
++		if held, found := s.Get(patternSlug(entry.ID)); found && !slices.Contains(held.Targets, PatternFileTarget) {
++			return slugHeldByAnotherEntryError(held.Slug, entry.ID)
++		}
++	}
++	for i, entry := range entries {
++		text, order := entry.Text(), (i+1)*patternOrderStep
++		if err := s.Set(patternSlug(entry.ID), Patch{Text: &text, Order: &order, Targets: []string{PatternFileTarget}}); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// ApplyPatternChanges applies a task's declared PATTERN changes to the store's PATTERN entries.
++// It reports whether the store changed, so a repeated call reports false.
++// A changed entry keeps its topic and background.
++// An entry the store does not hold belongs to the committed form and is passed over.
++// The exception is a repository with no committed form, as committed says, whose store holds PATTERN entries:
++// there the entry is added after them.
++// An entry aimed at no PATTERN target is no PATTERN entry.
++// A change for its slug is passed over where it removes, or where the store would pass any change over.
++// A change that would add an entry over it is refused.
++func (s *Store) ApplyPatternChanges(changes []PatternChange, committed bool) (changed bool, err error) {
++	adds := !committed && len(s.patternEntries()) > 0
++	for _, change := range changes {
++		slug := patternSlug(change.ID)
++		held, found := s.Get(slug)
++		if found && !slices.Contains(held.Targets, PatternFileTarget) {
++			if change.Remove || !adds {
++				continue
++			}
++			return false, slugHeldByAnotherEntryError(slug, change.ID)
++		}
++		switch {
++		case !found && (change.Remove || !adds):
++			continue
++		case change.Remove:
++			if err := s.Remove(slug); err != nil {
++				return false, err
++			}
++			changed = true
++			continue
++		}
++		local := pattern.LocalEntry{ID: change.ID}
++		patch := Patch{}
++		if found {
++			if local, err = pattern.ParseLocalEntry(held.Text); err != nil {
++				return false, fmt.Errorf("entry %q: %w", slug, err)
++			}
++		} else {
++			order := s.lastPatternOrder() + patternOrderStep
++			patch.Order, patch.Targets = &order, []string{PatternFileTarget}
++		}
++		updated := local.WithRule(change.Rule)
++		if found && updated == local {
++			continue
++		}
++		text := updated.Text()
++		patch.Text = &text
++		if err := s.Set(slug, patch); err != nil {
++			return false, err
++		}
++		changed = true
++	}
++	return changed, nil
++}
++
++// lastPatternOrder returns the highest render order of the store's PATTERN entries.
++func (s Store) lastPatternOrder() int {
++	last := 0
++	for _, entry := range s.Entries {
++		if slices.Contains(entry.Targets, PatternFileTarget) {
++			last = max(last, entry.Order)
++		}
++	}
++	return last
++}
+diff --git a/internal/heddleengine/patterntarget_test.go b/internal/heddleengine/patterntarget_test.go
+new file mode 100644
+index 000000000..bb11f0d5a
+--- /dev/null
++++ b/internal/heddleengine/patterntarget_test.go
+@@ -0,0 +1,189 @@
++// patterntarget_test.go covers the pattern-file target: its refusals, its rendered file and the declared changes.
++
++package heddleengine
++
++import (
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/pattern"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestPatternEntryRefusals(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name    string
++		slug    string
++		text    string
++		targets []string
++		want    string
++	}{
++		{"BesideAnotherTarget", "pattern-a", "- `PATTERN-a` — a.", []string{PatternFileTarget, claudeFileTarget}, "alone"},
++		{"NoEntryLine", "pattern-a", "just prose", []string{PatternFileTarget}, "no PATTERN entry line"},
++		{"SlugOfAnotherEntry", "pattern-b", "- `PATTERN-a` — a.", []string{PatternFileTarget}, "use the slug pattern-a"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var store Store
++			err := store.Set(tt.slug, Patch{Text: &tt.text, Order: orderOf(1), Targets: tt.targets})
++			if err == nil || !strings.Contains(err.Error(), tt.want) {
++				t.Errorf("Set(%s) = %v; want an error naming %q", tt.slug, err, tt.want)
++			}
++		})
++	}
++
++	t.Run("OverviewOverTheCap", func(t *testing.T) {
++		t.Parallel()
++		var entries []pattern.LocalEntry
++		for size := 0; size <= pattern.MaxOverviewBytes; size += pattern.MaxEntryTextChars {
++			id := "PATTERN-" + strings.Repeat("n", len(entries)+1)
++			entries = append(entries, pattern.LocalEntry{ID: id, Rule: strings.Repeat("x", pattern.MaxEntryTextChars)})
++		}
++		var store Store
++		if err := store.ImportPatternEntries(entries); err == nil || !strings.Contains(err.Error(), "over the 16384 cap") {
++			t.Errorf("ImportPatternEntries() = %v; want the overview cap refused", err)
++		}
++	})
++
++	t.Run("ImportOverAnEntryOfAnotherTarget", func(t *testing.T) {
++		t.Parallel()
++		store := Store{Entries: []Entry{entryFor("pattern-b", "Claude text.", 1, claudeFileTarget)}}
++		err := store.ImportPatternEntries([]pattern.LocalEntry{{ID: "PATTERN-a", Rule: "a."}, {ID: "PATTERN-b", Rule: "b."}})
++		if err == nil || !strings.Contains(err.Error(), "lym heddle remove pattern-b") {
++			t.Errorf("ImportPatternEntries() = %v; want the slug held by another entry refused", err)
++		}
++		if _, found := store.Get("pattern-a"); found {
++			t.Errorf("the import stored pattern-a before it refused pattern-b; want nothing stored")
++		}
++	})
++}
++
++// TestPatternFileRender pins the rendered file, and that the rules read back from the anchor are its overview.
++func TestPatternFileRender(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	var store Store
++	if err := store.ImportPatternEntries([]pattern.LocalEntry{
++		{ID: "PATTERN-b", Topic: "Code", Rule: "Rule b.", Background: "Why b."},
++		{ID: "PATTERN-a", Topic: "Code", Rule: "Rule a."},
++	}); err != nil {
++		t.Fatal(err)
++	}
++	// A broken entry written into the store by hand costs only itself.
++	store.Entries = append(store.Entries, entryFor("pattern-broken", "no entry line", 99, PatternFileTarget))
++	f := newRenderFixture(t, store)
++	f.excluded = append(f.excluded, PatternLocalFile)
++
++	report := mustRender(t, f, PatternFileTarget)
++	if !slices.Equal(report.Written, []string{PatternLocalFile}) {
++		t.Errorf("written = %v; want %s alone", report.Written, PatternLocalFile)
++	}
++	const overview = "# Local PATTERN entries\n\n## Code\n\n- `PATTERN-b` — Rule b. — [background](#pattern-b)\n- `PATTERN-a` — Rule a.\n"
++	if got, want := f.readAnchor(t, PatternLocalFile), Marker+"\n\n"+overview+"\n# PATTERN-b\n\nWhy b.\n"; got != want {
++		t.Errorf("%s = %q; want %q", PatternLocalFile, got, want)
++	}
++	if rules, err := pattern.ReadRules(f.anchor, f.anchor); err != nil || string(rules) != overview {
++		t.Errorf("ReadRules() = %q, %v; want %q", rules, err, overview)
++	}
++
++	saveStore(t, f.bolt, Store{})
++	if report := mustRender(t, f, PatternFileTarget); !slices.Equal(report.Removed, []string{PatternLocalFile}) {
++		t.Errorf("removed = %v; want %s once the store holds no PATTERN entry", report.Removed, PatternLocalFile)
++	}
++}
++
++func TestApplyPatternChanges(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	held := pattern.LocalEntry{ID: "PATTERN-a", Topic: "Code", Rule: "Old.", Background: "Why a."}
++	tests := []struct {
++		name      string
++		entries   []pattern.LocalEntry
++		changes   []PatternChange
++		committed bool
++		want      []pattern.LocalEntry
++		// foreign is the slug of a claude-file entry the store holds beside the PATTERN entries, empty for none.
++		foreign string
++		wantErr string
++	}{
++		{
++			name:    "ChangeKeepsTopicAndBackground",
++			entries: []pattern.LocalEntry{held},
++			changes: []PatternChange{{ID: "PATTERN-a", Rule: "New. (test) — [background](pattern/PATTERN-a.md)"}},
++			want:    []pattern.LocalEntry{{ID: "PATTERN-a", Topic: "Code", Rule: "New. (test)", Background: "Why a."}},
++		},
++		{
++			name:    "AddWithNoCommittedFormIsStored",
++			entries: []pattern.LocalEntry{held},
++			changes: []PatternChange{{ID: "PATTERN-new", Rule: "Added."}},
++			want:    []pattern.LocalEntry{held, {ID: "PATTERN-new", Rule: "Added."}},
++		},
++		{
++			name:      "AddBesideACommittedFormIsLeftToIt",
++			entries:   []pattern.LocalEntry{held},
++			changes:   []PatternChange{{ID: "PATTERN-new", Rule: "Added."}},
++			committed: true,
++			want:      []pattern.LocalEntry{held},
++		},
++		{
++			name:      "HeldEntryChangesBesideACommittedForm",
++			entries:   []pattern.LocalEntry{held},
++			changes:   []PatternChange{{ID: "PATTERN-a", Remove: true}},
++			committed: true,
++		},
++		{name: "RepositoryWithoutTheLocalFormStoresNothing", changes: []PatternChange{{ID: "PATTERN-new", Rule: "Added."}}},
++		{
++			name:      "RemovalLeavesAnEntryOfAnotherTarget",
++			entries:   []pattern.LocalEntry{held},
++			changes:   []PatternChange{{ID: "PATTERN-x", Remove: true}},
++			committed: true,
++			want:      []pattern.LocalEntry{held},
++			foreign:   "pattern-x",
++		},
++		{
++			name:    "AddOverAnEntryOfAnotherTargetIsRefused",
++			entries: []pattern.LocalEntry{held},
++			changes: []PatternChange{{ID: "PATTERN-x", Rule: "Added."}},
++			foreign: "pattern-x",
++			wantErr: "lym heddle remove pattern-x",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var store Store
++			if err := store.ImportPatternEntries(tt.entries); err != nil {
++				t.Fatal(err)
++			}
++			if tt.foreign != "" {
++				store.Entries = append(store.Entries, entryFor(tt.foreign, "Claude text.", 99, claudeFileTarget))
++			}
++			changed, err := store.ApplyPatternChanges(tt.changes, tt.committed)
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("ApplyPatternChanges(%+v) = %v; want an error naming %q", tt.changes, err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("ApplyPatternChanges(%+v) = %v", tt.changes, err)
++			}
++			if _, found := store.Get(tt.foreign); tt.foreign != "" && !found {
++				t.Errorf("ApplyPatternChanges(%+v) dropped the entry %s of another target", tt.changes, tt.foreign)
++			}
++			if got := store.patternEntries(); !slices.Equal(got, tt.want) {
++				t.Errorf("entries after ApplyPatternChanges(%+v) = %+v; want %+v", tt.changes, got, tt.want)
++			}
++			if want := !slices.Equal(tt.entries, tt.want); changed != want {
++				t.Errorf("ApplyPatternChanges(%+v) changed = %v; want %v", tt.changes, changed, want)
++			}
++			if again, err := store.ApplyPatternChanges(tt.changes, tt.committed); err != nil || again {
++				t.Errorf("a repeated ApplyPatternChanges(%+v) = %v, %v; want no change", tt.changes, again, err)
++			}
++		})
++	}
++}
+diff --git a/internal/heddleengine/placement-rules.md b/internal/heddleengine/placement-rules.md
+index e49440a52..38d5ad8fb 100644
+--- a/internal/heddleengine/placement-rules.md
++++ b/internal/heddleengine/placement-rules.md
+@@ -18,6 +18,8 @@ Apply them when you add an instruction, and when you move one that sits in the w
+ - The orch at one kind of mail: that kind's autonomy stencil under `contracts/stencils/autonomy/`.
+ - One role at one row: that role's stencil.
+ - Every role that picks an entry's recipe, profile or bundle: the `board-policy` skill, which each of those roles loads.
++- A structural rule of the repository's code: an entry of its committed `PATTERN.md`,
++  or, in a repository that keeps its rules out of git, an entry aimed at `pattern-file`, which renders into `PATTERN.local.md`.
+ - How a command is used: its skill, such as `ly:board`, or its `--help`.
+ 
+ An entry that fits only some repositories carries a condition, so it reaches only those:
+diff --git a/internal/heddleengine/render.go b/internal/heddleengine/render.go
+index 31bfda76a..781324380 100644
+--- a/internal/heddleengine/render.go
++++ b/internal/heddleengine/render.go
+@@ -300,8 +300,13 @@ func skillFrontmatter(target Target) string {
+ // The claude-file target imports the AGENTS.md files the anchor holds when the anchor holds no CLAUDE.md.
+ // The codex-file target opens with the anchor's AGENTS.md when it exists.
+ // It never carries the anchor's CLAUDE.md, which is written for Claude Code alone.
++// The pattern-file target has no such headings: it renders its PATTERN entries as one overview and their backgrounds.
+ // An entry reaches the target when it names it, or names a shared target that renders into it.
+ func fileText(target Target, anchor string, entries []LayeredEntry) (text string, held bool, err error) {
++	if target.Name == PatternFileTarget {
++		text, held = patternFileText(entries)
++		return text, held, nil
++	}
+ 	var shipped, repository []string
+ 	for _, entry := range entries {
+ 		if !reachesFileTarget(target.Name, entry.Targets) {
+diff --git a/internal/heddleengine/store.go b/internal/heddleengine/store.go
+index ad0a8f014..e0d9799bb 100644
+--- a/internal/heddleengine/store.go
++++ b/internal/heddleengine/store.go
+@@ -301,6 +301,11 @@ func (s *Store) Set(slug string, p Patch) error {
+ 	} else {
+ 		entries = append(entries, candidate)
+ 	}
++	if slices.Contains(candidate.Targets, PatternFileTarget) {
++		if err := checkPatternOverviewSize(entries); err != nil {
++			return err
++		}
++	}
+ 	s.Entries = entries
+ 	return nil
+ }
+@@ -338,6 +343,7 @@ func (s *Store) Remove(slug string) error {
+ // It refuses a slug off the slug rule, an empty text, no target, or a target the table does not hold.
+ // It also refuses an entry aimed at a JSON-object target beside a text target, or one whose text is no JSON object,
+ // and a condition that names nothing or whose glob is no plain pattern.
++// An entry aimed at the pattern-file target must hold one PATTERN entry under the slug of its ID, and no other target.
+ // Each message names the way forward.
+ func ValidateEntry(e Entry) error {
+ 	if !slugRule.MatchString(e.Slug) {
+@@ -357,5 +363,8 @@ func ValidateEntry(e Entry) error {
+ 	if err := validateCondition(e.Slug, e.When); err != nil {
+ 		return err
+ 	}
++	if err := validatePatternEntry(e); err != nil {
++		return err
++	}
+ 	return validateObjectEntry(e.Slug, e.Targets, e.Text)
+ }
+diff --git a/internal/heddleengine/target.go b/internal/heddleengine/target.go
+index c70301dd9..787e5927b 100644
+--- a/internal/heddleengine/target.go
++++ b/internal/heddleengine/target.go
+@@ -102,6 +102,7 @@ var targetTable = []Target{
+ 	{Name: agentsFileTarget, Delivery: DeliveryFile, RendersInto: []string{claudeFileTarget, codexFileTarget}},
+ 	{Name: claudeSettingsTarget, Delivery: DeliveryFile, File: ClaudeSettingsFile, JSONObject: true},
+ 	{Name: boardPolicySkillTarget, Delivery: DeliveryFile, File: BoardPolicySkillFile, Skill: agentconfig.BoardPolicySkill, SkillDescription: boardPolicySkillDescription},
++	{Name: PatternFileTarget, Delivery: DeliveryFile, File: PatternLocalFile},
+ 	{Name: claudePromptTarget, Delivery: DeliveryPrompt, Engine: claudeEngine},
+ 	{Name: codexPromptTarget, Delivery: DeliveryPrompt, Engine: codexEngine},
+ 	{Name: OrchPromptTarget, Delivery: DeliveryPrompt, Role: agentname.RoleOrch},
+diff --git a/internal/heddleengine/targetviews.go b/internal/heddleengine/targetviews.go
+index 4fbcca79f..86b31e673 100644
+--- a/internal/heddleengine/targetviews.go
++++ b/internal/heddleengine/targetviews.go
+@@ -48,8 +48,8 @@ var targetViews = []targetView{
+ 	{
+ 		name:    AgentFilesFileName,
+ 		title:   "Agent files",
+-		about:   "What a worktree's `" + ClaudeLocalInstructionsFile + "` and `" + CodexOverrideInstructionsFile + "` receive.",
+-		targets: []string{claudeFileTarget, codexFileTarget},
++		about:   "What a worktree's `" + ClaudeLocalInstructionsFile + "`, `" + CodexOverrideInstructionsFile + "` and `" + PatternLocalFile + "` receive.",
++		targets: []string{claudeFileTarget, codexFileTarget, PatternFileTarget},
+ 		body:    placesBody,
+ 	},
+ 	{
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 33ba7f69a..ca242ed66 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -355,8 +355,16 @@ type Deps struct {
+ 	// `internal/loomcli`'s `landingDeps` fills it, and its drift guard keeps it filled.
+ 	ConfigChanges func() (fabriclayout.ConfigChanges, error)
+ 
++	// ApplyLocalPattern writes the changes of local PATTERN entries the task declared, the entries no commit carries.
++	// The finalize step calls it after the parent-side merge and before it hands the push on, on every pass that lands,
++	// so a second call must leave what the first wrote.
++	// A returned error is logged and reported as a notice, never a stop: the code has landed.
++	//
++	// Nil means "no local PATTERN entries to write".
++	ApplyLocalPattern func() error
++
+ 	// Notify queues one single-line notice for the hub's orchestrator.
+-	// The finalize step calls it once, at Done, when the config changes produced a line.
++	// The finalize step calls it once, at Done, when the config changes or the local PATTERN write produced a line.
+ 	// It only logs a failure: the landing has happened whatever the notice delivery says.
+ 	// landingshed names no orchestrator path, so the delivery wiring lives in the closure.
+ 	//
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index d34979c6e..4bee39c9e 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -138,6 +138,8 @@
+ // It pushes nothing: it records the landing, and the parent branch's pusher pushes it and marks the board entry done.
+ // It lands only on the machine that owns the run and its parent; any other owner halts behind OwnerHaltPrefix.
+ // An origin it cannot reach to judge that is a transient error.
++// A landed run applies the changes its task declared to PATTERN entries kept out of git, which no commit carries.
++// A failure there is a notice to the orchestrator and never holds the landing.
+ // A parent that already holds the task's work makes Finalize idempotent:
+ // it takes the already-landed path rather than merging again.
+ // The parent-side merge squashes by default, except a landing the resolver marks TrueMerge.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 57bccb00e..2c3afcd19 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -967,29 +967,6 @@ func (fz *Finalize) configChangeNotice() string {
+ 	return strings.Join(strings.Fields("loom: "+strings.Join(parts, "; also, ")), " ")
+ }
+ 
+-// markTaskDone writes the task's board entry done for a landing with pushes off, which no later push follows.
+-// A failed write is returned, so the driver re-steps the landing and the write is made again.
+-func (fz *Finalize) markTaskDone() error {
+-	if fz.deps.MarkTaskDone == nil {
+-		return nil
+-	}
+-	if err := fz.deps.MarkTaskDone(); err != nil {
+-		return fmt.Errorf("landingshed: %s: mark the board task done: %w", finalizeName, err)
+-	}
+-	return nil
+-}
+-
+-// pushRecords commits the run's status file and pushes nothing.
+-// It returns nil when the landing may go on.
+-func (fz *Finalize) pushRecords() *ending {
+-	if fz.deps.CommitStatus != nil {
+-		if err := fz.deps.CommitStatus(); err != nil {
+-			return &ending{err: fmt.Errorf("landingshed: %s: commit status file: %w", finalizeName, err)}
+-		}
+-	}
+-	return nil
+-}
+-
+ // recordLanding hands commit, the landing commit on the parent, to `Deps.RecordLanding`.
+ // base is the commit the landed diff is read from, empty when none is known.
+ // With the commit goes whether the landed diff is empty.
+@@ -1069,6 +1046,7 @@ func (fz *Finalize) keepParentHead(parentHandle parentMerger) {
+ // With no `Deps.LandLocally` or under `Deps.PushSkipped` it records no landing and commits the run's records;
+ // the latter also writes `done`.
+ // The hand-off is the same whether the landing went through a pull request merged on GitHub or not.
++// The declared changes of local PATTERN entries are applied before the hand-off, so a re-stepped landing repeats them.
+ // On its Done return only, the run's queue entry is removed and a non-empty notice is queued through `Deps.Notify`;
+ // a failure of either is a logged warning that never changes the verdict.
+ func (fz *Finalize) pushParent(ctx context.Context, landed string, headErr error, notice string) *ending {
+@@ -1079,6 +1057,7 @@ func (fz *Finalize) pushParent(ctx context.Context, landed string, headErr error
+ 	if err := fz.writeIndexRow(); err != nil {
+ 		return fz.keptRecordFailure(ctx, "write the index row", err)
+ 	}
++	notice = joinNotices(notice, fz.applyLocalPattern())
+ 	handOff := decideHandOff(fz.deps.PushSkipped, fz.deps.LandLocally != nil)
+ 	if !handOff.ledger {
+ 		if end := fz.pushRecords(); end != nil {
+diff --git a/internal/landingshed/finalize_handoff.go b/internal/landingshed/finalize_handoff.go
+index cf9b2e7e1..8cd50c3ea 100644
+--- a/internal/landingshed/finalize_handoff.go
++++ b/internal/landingshed/finalize_handoff.go
+@@ -1,8 +1,16 @@
+ // finalize_handoff.go decides how a landed run hands its landing on:
+ // through the parent's push ledger, or by committing its records itself.
++// It also holds the writes a landed run makes outside the parent branch.
+ 
+ package landingshed
+ 
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
+ // landingHandOff is what a landed run writes so its landing reaches origin and its task is marked done.
+ type landingHandOff struct {
+ 	// ledger records the landing in the parent's push ledger, whose pusher pushes it and writes the board's done.
+@@ -20,3 +28,53 @@ type landingHandOff struct {
+ func decideHandOff(pushSkipped, ledgerWired bool) landingHandOff {
+ 	return landingHandOff{ledger: ledgerWired && !pushSkipped, writesDone: pushSkipped}
+ }
++
++// markTaskDone writes the task's board entry done for a landing with pushes off, which no later push follows.
++// A failed write is returned, so the driver re-steps the landing and the write is made again.
++func (fz *Finalize) markTaskDone() error {
++	if fz.deps.MarkTaskDone == nil {
++		return nil
++	}
++	if err := fz.deps.MarkTaskDone(); err != nil {
++		return fmt.Errorf("landingshed: %s: mark the board task done: %w", finalizeName, err)
++	}
++	return nil
++}
++
++// pushRecords commits the run's status file and pushes nothing.
++// It returns nil when the landing may go on.
++func (fz *Finalize) pushRecords() *ending {
++	if fz.deps.CommitStatus != nil {
++		if err := fz.deps.CommitStatus(); err != nil {
++			return &ending{err: fmt.Errorf("landingshed: %s: commit status file: %w", finalizeName, err)}
++		}
++	}
++	return nil
++}
++
++// applyLocalPattern writes the task's declared changes of local PATTERN entries through `Deps.ApplyLocalPattern`.
++// The code has landed by then, so a failure changes no verdict:
++// it is logged and returned as the one-line notice that tells the orchestrator to write the entries by hand.
++// It returns "" when nothing failed.
++func (fz *Finalize) applyLocalPattern() string {
++	if fz.deps.ApplyLocalPattern == nil {
++		return ""
++	}
++	err := fz.deps.ApplyLocalPattern()
++	if err == nil {
++		return ""
++	}
++	logger.Warn("landingshed: apply the declared local PATTERN changes failed", "producer", finalizeName, "cause", err)
++	return strings.Join(strings.Fields(fmt.Sprintf("loom: task branch %q landed, but the changes of local PATTERN entries its decision record declares were not written: %v; way forward: write each declared entry with `lym heddle set`, or drop it with `lym heddle remove`", fz.deps.TaskBranch, err)), " ")
++}
++
++// joinNotices joins the notices that are not empty into one line.
++func joinNotices(notices ...string) string {
++	var held []string
++	for _, notice := range notices {
++		if notice != "" {
++			held = append(held, notice)
++		}
++	}
++	return strings.Join(held, "; also, ")
++}
+diff --git a/internal/landingshed/finalize_handoff_test.go b/internal/landingshed/finalize_handoff_test.go
+new file mode 100644
+index 000000000..e899b34da
+--- /dev/null
++++ b/internal/landingshed/finalize_handoff_test.go
+@@ -0,0 +1,62 @@
++// finalize_handoff_test.go covers what a landed run writes outside the parent branch.
++
++package landingshed
++
++import (
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/mergeresolve"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestFinalize_AppliesLocalPatternBeforeTheHandOff pins that a landing writes the declared local PATTERN changes.
++// It does so after the parent-side merge and before the landing is recorded.
++// A failed write keeps the landing Done and reaches the orchestrator as one line with a way forward.
++func TestFinalize_AppliesLocalPatternBeforeTheHandOff(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name       string
++		applyErr   error
++		wantNotice []string
++	}{
++		{"Applied", nil, nil},
++		{"Failed", errors.New("the store\nis locked"), []string{"the store is locked", "lym heddle set"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var order, notices []string
++			deps := newTestDeps(t)
++			deps.ApplyLocalPattern = func() error { order = append(order, "pattern"); return tt.applyErr }
++			deps.LandLocally = func(string) error { order = append(order, "land"); return nil }
++			deps.Notify = func(line string) error { notices = append(notices, line); return nil }
++			merger := &recordingParentMerger{results: []mergeCallResult{{result: fabriclayout.MergeResult{Committed: true}}}, order: &order, headSHA: "landed1"}
++			fz := &Finalize{deps: deps, resolver: &recordingResolver{result: mergeresolve.Result{Outcome: mergeresolve.OutcomeResolved}}, guard: newParentGuard(deps), parentOpener: func() (parentMerger, error) { return merger, nil }}
++
++			shedfake.RequireOutcome(t, fz, shedengine.Done)
++			if got, want := strings.Join(order, ","), "merge,pattern,land"; got != want {
++				t.Errorf("call order = %q; want %q", got, want)
++			}
++			if len(tt.wantNotice) == 0 {
++				if len(notices) != 0 {
++					t.Errorf("notices = %q; want none", notices)
++				}
++				return
++			}
++			if len(notices) != 1 {
++				t.Fatalf("notices = %q; want one", notices)
++			}
++			for _, want := range tt.wantNotice {
++				if !strings.Contains(notices[0], want) {
++					t.Errorf("notice = %q; want it to contain %q", notices[0], want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 7292163c5..ca55f481e 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -12,7 +12,6 @@ import (
+ 	"sync"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+@@ -35,7 +34,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+-	"github.com/Knatte18/loomyard/internal/mergeresolve"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+@@ -46,7 +44,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+-	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -316,7 +313,8 @@ func landingDeps(
+ 			}
+ 			return f.CommitTime(sha)
+ 		},
+-		IndexRowBase: indexRowBase(l, recipe),
++		IndexRowBase:      indexRowBase(l, recipe),
++		ApplyLocalPattern: localPatternApplier(l, recipe),
+ 		// ConfigChanges reads the task's changes to its per-worktree config files since its fork point.
+ 		// A hub-wide module's file is never read: its worktree copy is not the one in force.
+ 		ConfigChanges: func() (fabriclayout.ConfigChanges, error) {
+@@ -1183,65 +1181,6 @@ func failingTestsOf(log string) []verifytree.FailedTest {
+ 	return tests
+ }
+ 
+-// driverWaitMark returns the callback landingshed marks the verify wait through.
+-// It is built over two seams, so a test needs no tmux:
+-// status reads reed's strand table and setMark sets or clears a strand's pane wait mark.
+-// The table is read at call time,
+-// and the mark goes on the driver strand only while that strand is live and not retiring;
+-// a strand that is gone, dead or replaced makes the call a logged no-op returning nil.
+-// A failure of either seam is returned for the gate to log.
+-func driverWaitMark(
+-	status func() (reedengine.StatusResult, error),
+-	setMark func(guid, label string, start time.Time) error,
+-) func(label string, start time.Time) error {
+-	return func(label string, start time.Time) error {
+-		result, err := status()
+-		if err != nil {
+-			return err
+-		}
+-		strand, found := findDriverStrand(result.Strands)
+-		if !found || !strand.Live || strand.Retiring {
+-			logger.Info("loomcli: no live driver strand to carry the verify wait mark", "label", label)
+-			return nil
+-		}
+-		return setMark(strand.GUID, label, start)
+-	}
+-}
+-
+-// conflictSessionStopper returns the seam landingshed stops the run's conflict sessions through.
+-// It is built over two seams, so a test needs no tmux:
+-// status reads reed's strand table and stop ends one strand by guid.
+-// The table is read at call time.
+-// A strand is stopped when it is not retiring and its role is the conflict role or a numbered form of it,
+-// and it is either live or an own-window strand whose pane is present, such as one whose engine exited to its shell.
+-// The first stop that fails ends the pass and is returned with that strand's guid;
+-// a failed table read is returned with an empty guid,
+-// and a pass that stops every match, or finds none, returns an empty guid and nil.
+-func conflictSessionStopper(
+-	status func() (reedengine.StatusResult, error),
+-	stop func(guid string) error,
+-) func() (string, error) {
+-	return func() (string, error) {
+-		result, err := status()
+-		if err != nil {
+-			return "", err
+-		}
+-		for _, strand := range result.Strands {
+-			if !(strand.Live || strand.OwnWindow && strand.Present) || strand.Retiring {
+-				continue
+-			}
+-			name, err := agentname.Parse(strand.Name)
+-			if err != nil || !agentname.MatchesRole(name.Role, mergeresolve.ConflictRole) {
+-				continue
+-			}
+-			if err := stop(strand.GUID); err != nil {
+-				return strand.GUID, err
+-			}
+-		}
+-		return "", nil
+-	}
+-}
+-
+ // perWorktreeConfigRels returns the anchor-relative config file of every module that is not hub-wide.
+ func perWorktreeConfigRels() []string {
+ 	var rels []string
+diff --git a/internal/loomcli/landingstrands.go b/internal/loomcli/landingstrands.go
+new file mode 100644
+index 000000000..5c44349f9
+--- /dev/null
++++ b/internal/loomcli/landingstrands.go
+@@ -0,0 +1,72 @@
++// landingstrands.go holds the landing seams that act on the run's strands.
++// They are the verify wait mark and the conflict session stop.
++
++package loomcli
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/mergeresolve"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++)
++
++// driverWaitMark returns the callback landingshed marks the verify wait through.
++// It is built over two seams, so a test needs no tmux:
++// status reads reed's strand table and setMark sets or clears a strand's pane wait mark.
++// The table is read at call time,
++// and the mark goes on the driver strand only while that strand is live and not retiring;
++// a strand that is gone, dead or replaced makes the call a logged no-op returning nil.
++// A failure of either seam is returned for the gate to log.
++func driverWaitMark(
++	status func() (reedengine.StatusResult, error),
++	setMark func(guid, label string, start time.Time) error,
++) func(label string, start time.Time) error {
++	return func(label string, start time.Time) error {
++		result, err := status()
++		if err != nil {
++			return err
++		}
++		strand, found := findDriverStrand(result.Strands)
++		if !found || !strand.Live || strand.Retiring {
++			logger.Info("loomcli: no live driver strand to carry the verify wait mark", "label", label)
++			return nil
++		}
++		return setMark(strand.GUID, label, start)
++	}
++}
++
++// conflictSessionStopper returns the seam landingshed stops the run's conflict sessions through.
++// It is built over two seams, so a test needs no tmux:
++// status reads reed's strand table and stop ends one strand by guid.
++// The table is read at call time.
++// A strand is stopped when it is not retiring and its role is the conflict role or a numbered form of it,
++// and it is either live or an own-window strand whose pane is present, such as one whose engine exited to its shell.
++// The first stop that fails ends the pass and is returned with that strand's guid;
++// a failed table read is returned with an empty guid,
++// and a pass that stops every match, or finds none, returns an empty guid and nil.
++func conflictSessionStopper(
++	status func() (reedengine.StatusResult, error),
++	stop func(guid string) error,
++) func() (string, error) {
++	return func() (string, error) {
++		result, err := status()
++		if err != nil {
++			return "", err
++		}
++		for _, strand := range result.Strands {
++			if !(strand.Live || strand.OwnWindow && strand.Present) || strand.Retiring {
++				continue
++			}
++			name, err := agentname.Parse(strand.Name)
++			if err != nil || !agentname.MatchesRole(name.Role, mergeresolve.ConflictRole) {
++				continue
++			}
++			if err := stop(strand.GUID); err != nil {
++				return strand.GUID, err
++			}
++		}
++		return "", nil
++	}
++}
+diff --git a/internal/loomcli/localpattern.go b/internal/loomcli/localpattern.go
+new file mode 100644
+index 000000000..0cde0d32b
+--- /dev/null
++++ b/internal/loomcli/localpattern.go
+@@ -0,0 +1,93 @@
++// localpattern.go applies a landed run's declared changes of PATTERN entries kept in heddle.
++
++package loomcli
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/discussionparser"
++	"github.com/Knatte18/loomyard/internal/heddlecli"
++	"github.com/Knatte18/loomyard/internal/heddleengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pattern"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// errLocalPatternUnchanged ends a store write that would change no PATTERN entry, so nothing is saved or rendered.
++var errLocalPatternUnchanged = errors.New("loomcli: no local PATTERN entry changes")
++
++// localPatternApplier returns the seam that writes the local PATTERN changes the run of l declared.
++// A pawl run writes none: each member's own landing wrote those of its record.
++// The store takes only the changes of entries it holds, and new entries where the worktree of l commits no PATTERN.
++// A failed render or sync start after the save is logged, since the entries are saved.
++func localPatternApplier(l *lymcwd.Location, recipe string) func() error {
++	return func() error {
++		if recipe == shedrun.RecipePawl {
++			return nil
++		}
++		changes, committed, err := declaredLocalPatternChanges(l, runRecordOf(l, recipe).path)
++		if err != nil || len(changes) == 0 {
++			return err
++		}
++		warnings, err := heddlecli.ChangeStoreAndRender(l.AnchorPath(), func(store *heddleengine.Store) error {
++			changed, err := store.ApplyPatternChanges(changes, committed)
++			if err == nil && !changed {
++				return errLocalPatternUnchanged
++			}
++			return err
++		})
++		if errors.Is(err, errLocalPatternUnchanged) {
++			return nil
++		}
++		for _, warning := range warnings {
++			logger.Warn("loomcli: the landed local PATTERN entries are saved, but a later step failed", "worktree", l.WorktreeName, "warning", warning)
++		}
++		return err
++	}
++}
++
++// declaredLocalPatternChanges returns the PATTERN changes the decision record at recordPath declares for the store.
++// It also reports whether the worktree of l commits a PATTERN overview.
++// It returns no change for an absent record and for a record that declares none.
++// A worktree that commits a PATTERN overview and holds no local form declares none either.
++// No declared change can then reach the store.
++// A malformed PATTERN changes section is an error.
++func declaredLocalPatternChanges(l *lymcwd.Location, recordPath string) (changes []heddleengine.PatternChange, committed bool, err error) {
++	record, err := os.ReadFile(recordPath)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil, false, nil
++	}
++	if err != nil {
++		return nil, false, err
++	}
++	declared, findings := discussionparser.ParsePatternChanges(record)
++	if len(findings) > 0 {
++		return nil, false, fmt.Errorf("%w: %s", discussionparser.ErrPatternChangesInvalid, findings[0].Detail)
++	}
++	if len(declared) == 0 {
++		return nil, false, nil
++	}
++	overview, err := pattern.ReadOverview(l.AnchorPath(), l.WorktreePath())
++	if err != nil {
++		return nil, false, err
++	}
++	committed = strings.TrimSpace(string(overview)) != ""
++	if committed {
++		local, err := pattern.ReadLocalOverview(l.AnchorPath(), l.WorktreePath())
++		if err != nil {
++			return nil, false, err
++		}
++		if local == nil {
++			return nil, true, nil
++		}
++	}
++	changes = make([]heddleengine.PatternChange, 0, len(declared))
++	for _, change := range declared {
++		changes = append(changes, heddleengine.PatternChange{ID: change.ID, Rule: change.Text, Remove: change.Text == ""})
++	}
++	return changes, committed, nil
++}
+diff --git a/internal/loomcli/localpattern_test.go b/internal/loomcli/localpattern_test.go
+new file mode 100644
+index 000000000..444af2c49
+--- /dev/null
++++ b/internal/loomcli/localpattern_test.go
+@@ -0,0 +1,99 @@
++// localpattern_test.go covers which PATTERN changes a decision record declares for the heddle store.
++
++package loomcli
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/heddleengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pattern"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDeclaredLocalPatternChanges(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const section = "# Record\n\n## PATTERN changes\n\n"
++	tests := []struct {
++		name string
++		// record is the decision record's text, empty for none.
++		record string
++		// committed is the worktree's PATTERN.md, empty for none.
++		committed string
++		// local is the worktree's PATTERN.local.md, empty for none.
++		local         string
++		want          []heddleengine.PatternChange
++		wantCommitted bool
++		wantErr       string
++	}{
++		{name: "NoRecord"},
++		{name: "NoDeclaredChange", record: "# Record\n"},
++		{
++			name:   "ChangedAndAddedEntries",
++			record: section + "- `PATTERN-a` — changes: New a.\n- `PATTERN-new` — adds: Added. — added after Discussion (parent, 2026-12-16)\n",
++			want:   []heddleengine.PatternChange{{ID: "PATTERN-a", Rule: "New a."}, {ID: "PATTERN-new", Rule: "Added."}},
++		},
++		{
++			name:   "RemovedEntry",
++			record: section + "- `PATTERN-a` — removes\n",
++			want:   []heddleengine.PatternChange{{ID: "PATTERN-a", Remove: true}},
++		},
++		{
++			name:          "CommittedFormBesideTheLocalFormKeepsTheChanges",
++			record:        section + "- `PATTERN-b` — changes: New b.\n",
++			committed:     "- `PATTERN-a` — Old a.\n",
++			local:         "# Local PATTERN entries\n\n- `PATTERN-b` — Old b.\n",
++			want:          []heddleengine.PatternChange{{ID: "PATTERN-b", Rule: "New b."}},
++			wantCommitted: true,
++		},
++		{
++			name:          "CommittedFormAloneDeclaresNothing",
++			record:        section + "- `PATTERN-a` — changes: New a.\n",
++			committed:     "- `PATTERN-a` — Old a.\n",
++			wantCommitted: true,
++		},
++		{name: "MalformedSection", record: section + "- nonsense\n", wantErr: "malformed"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			l := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "pair", AnchorRel: "."}
++			if err := os.MkdirAll(l.AnchorPath(), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			recordPath := filepath.Join(t.TempDir(), "decision-record.md")
++			files := map[string]string{
++				recordPath:                   tt.record,
++				pattern.File(l.AnchorPath()): tt.committed,
++				filepath.Join(l.AnchorPath(), pattern.LocalFileName): tt.local,
++			}
++			for path, content := range files {
++				if content == "" {
++					continue
++				}
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++
++			got, committed, err := declaredLocalPatternChanges(l, recordPath)
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Fatalf("declaredLocalPatternChanges() error = %v; want one naming %q", err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("declaredLocalPatternChanges() error = %v; want nil", err)
++			}
++			if !slices.Equal(got, tt.want) || committed != tt.wantCommitted {
++				t.Errorf("declaredLocalPatternChanges() = %+v, %v; want %+v, %v", got, committed, tt.want, tt.wantCommitted)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/raddlecontext.go b/internal/loomcli/raddlecontext.go
+index 76715c7ae..2d0ee1129 100644
+--- a/internal/loomcli/raddlecontext.go
++++ b/internal/loomcli/raddlecontext.go
+@@ -35,7 +35,7 @@ import (
+ // Profiles names the profiles that hold a block for each recipe a part may name.
+ // SketchProfile is the light profile every part takes.
+ // BoundaryProfile is the solid one an arras part crossing a trust or process boundary takes instead.
+-// LivePattern answers from the PATTERN.md at the worktree's anchor, or at its root when the anchor holds none.
++// LivePattern answers from the committed and local PATTERN overviews at the anchor, or at the root if it holds none.
+ // A worktree with neither holds no live entry.
+ // ValidateSlug applies the board's length and root rules and the pair slug rule with the hub's junction names.
+ // The pair rule is the one that `lym board` writes and pair creation refuse a slug by.
+@@ -64,9 +64,9 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 	if err != nil {
+ 		return raddleparser.BoardContext{}, err
+ 	}
+-	overview, err := pattern.ReadOverview(location.AnchorPath(), location.WorktreePath())
++	overview, err := pattern.ReadRules(location.AnchorPath(), location.WorktreePath())
+ 	if err != nil {
+-		return raddleparser.BoardContext{}, fmt.Errorf("read PATTERN.md: %w", err)
++		return raddleparser.BoardContext{}, fmt.Errorf("read the PATTERN rules: %w", err)
+ 	}
+ 
+ 	vocabulary := boardConfig.Vocabulary()
+diff --git a/internal/loomshed/gates_test.go b/internal/loomshed/gates_test.go
+index 9d3a2cd98..9f9960fa1 100644
+--- a/internal/loomshed/gates_test.go
++++ b/internal/loomshed/gates_test.go
+@@ -931,6 +931,8 @@ func TestNewPlanGate(t *testing.T) {
+ 		patternOverview string
+ 		patternBase     string
+ 		patternBaseErr  bool
++		// patternLocal is the worktree's rendered local PATTERN file, absent when empty.
++		patternLocal string
+ 		// patternMerged is the size the closure says merges of the parent left the overview at.
+ 		patternMerged int
+ 		// cardFence is fenced text on the sole card, secondFence the Text of a second card added to the parsed plan, and noRecordPath clears the context's decision record path.
+@@ -965,6 +967,7 @@ func TestNewPlanGate(t *testing.T) {
+ 		{name: "DeclaredEntryWithNoFencedLineAndAnUnchangedBulletIsFlagged", planSection: bullet, recordSection: bullet, patternOverview: smallOverview, patternBase: smallOverview, wantUnprescribed: 1, wantDetail: unprescribedWayForward},
+ 		{name: "DeclaredEntryWithAFencedLinePasses", planSection: bullet, recordSection: bullet, patternOverview: smallOverview, patternBase: smallOverview, cardFence: fenceOf("- `PATTERN-cwd-resolution` — the new text")},
+ 		{name: "DeclaredEntryAnEarlierGenerationBuiltPasses", planSection: bullet, recordSection: bullet, patternOverview: smallOverview + "- `PATTERN-cwd-resolution` — built.\n", patternBase: smallOverview},
++		{name: "DeclaredEntryOnlyTheLocalFormHoldsPasses", planSection: bullet, recordSection: bullet, patternOverview: smallOverview, patternBase: smallOverview, patternLocal: "# L\n\n- `PATTERN-cwd-resolution` — local.\n"},
+ 		{name: "DeclaredEntryWithNoDecisionRecordPathPasses", planSection: bullet, noRecordPath: true, patternOverview: smallOverview, patternBase: smallOverview},
+ 		{name: "NoWorktreePatternSkipsTheBaseRead", recordSection: "absent", patternBaseErr: true, cardFence: fenceOf(longEntryA)},
+ 		{name: "PatternBaseErrorIsReturned", recordSection: "absent", patternOverview: underLine, patternBaseErr: true, wantErr: true},
+@@ -1007,6 +1010,11 @@ func TestNewPlanGate(t *testing.T) {
+ 					t.Fatalf("write PATTERN.md: %v", err)
+ 				}
+ 			}
++			if tt.patternLocal != "" {
++				if err := os.WriteFile(filepath.Join(worktreeRoot, pattern.LocalFileName), []byte(tt.patternLocal), 0o644); err != nil {
++					t.Fatalf("write %s: %v", pattern.LocalFileName, err)
++				}
++			}
+ 			if tt.patternOverview != "" || tt.patternBaseErr {
+ 				base := patternlint.Base{MergedBytes: tt.patternMerged}
+ 				if tt.patternBase != "" {
+diff --git a/internal/loomshed/patternplan.go b/internal/loomshed/patternplan.go
+index aa9bdaa4c..23f1dfa8d 100644
+--- a/internal/loomshed/patternplan.go
++++ b/internal/loomshed/patternplan.go
+@@ -36,6 +36,7 @@ const patternLineUnprescribedCheck = "pattern-line-unprescribed"
+ // Then one pattern-card-headroom per card in cards whose own step grows the projected overview past the line.
+ // Last, only with pc.DecisionRecordPath set, one pattern-line-unprescribed per added or changed entry.
+ // No card may fence a line for the entry, and its bullet must be the same at the base and in the worktree overview.
++// An entry only the worktree's local form holds is never one, since no commit carries its line.
+ // The worktree overview is read at pc.AnchorPath, and at worktreeRoot when the anchor holds none.
+ // It reads nothing more and returns nil when pc.PatternBase is nil or neither holds a PATTERN.md;
+ // a read error of either overview is returned.
+@@ -96,6 +97,10 @@ func patternPlanFindings(plan *planparser.Plan, cards []planparser.Card, worktre
+ 	if pc.DecisionRecordPath == "" {
+ 		return findings, nil
+ 	}
++	local, err := pattern.ReadLocalOverview(pc.AnchorPath, worktreeRoot)
++	if err != nil {
++		return nil, err
++	}
+ 	for _, change := range plan.PatternChanges {
+ 		if change.ID == "" || (change.Action != "adds" && change.Action != "changes") {
+ 			continue
+@@ -108,6 +113,9 @@ func patternPlanFindings(plan *planparser.Plan, cards []planparser.Card, worktre
+ 		if inBase != inWorktree || baseBullet != worktreeBullet {
+ 			continue
+ 		}
++		if _, inLocal := pattern.EntryBullet(local, change.ID); inLocal && !inWorktree {
++			continue
++		}
+ 		findings = append(findings, planindex.Finding{
+ 			Check:    patternLineUnprescribedCheck,
+ 			Detail:   fmt.Sprintf("the plan declares %s and no card fences its overview line; way forward: prescribe the entry's whole overview line in a fenced block on a pending card that edits PATTERN.md, or, when that card is done, on a card inserted with `lym loom insert-card` after the last begun batch", planBullet(change)),
+diff --git a/internal/pattern/check.go b/internal/pattern/check.go
+index d4cf165dc..74b29d586 100644
+--- a/internal/pattern/check.go
++++ b/internal/pattern/check.go
+@@ -34,8 +34,8 @@ const (
+ var (
+ 	// entryHeadRe matches a bullet opening with a backticked name.
+ 	entryHeadRe = regexp.MustCompile("^- `([^`]*)`")
+-	// entryLinkTailRe matches the background link closing an entry line, with its separator.
+-	entryLinkTailRe = regexp.MustCompile(` — \[background\]\([^)]*\)$`)
++	// entryLinkTailRe matches the background link closing an entry line, with its separator, capturing the link target.
++	entryLinkTailRe = regexp.MustCompile(` — \[background\]\(([^)]*)\)$`)
+ )
+ 
+ // entryTestMarker closes the rule text of an entry a test enforces.
+diff --git a/internal/pattern/doc.go b/internal/pattern/doc.go
+index 439fc6b69..18c36094e 100644
+--- a/internal/pattern/doc.go
++++ b/internal/pattern/doc.go
+@@ -20,6 +20,17 @@
+ // Any other stat or read error is an error rather than an inactive PATTERN,
+ // since silently disabling the constraints is worse than a visible failure.
+ //
++// # The local form
++//
++// A repository can keep its rules out of git instead: `PATTERN.local.md` at the anchor, rendered and git-excluded.
++// It is one file: an overview of entry lines like the committed one's, then each background under a heading of its ID.
++// An entry's background link names that heading, so it opens with `#`.
++// The file is read at the anchor alone, and only its overview part is inlined.
++// When both forms are there, both are read, the committed overview first.
++// An ID both hold is read from the committed form, since that text travels, is reviewed and reverts with the code.
++// The growth checks of the overview read the committed form alone, since a branch never holds the local one.
++// ParseLocalEntry and RenderLocal hold the local form's shape, and CommittedEntries turns the committed form into it.
++//
+ // # Why the roles differ
+ //
+ // Directive's Role parameter selects the directive-text variant worded for what that agent shape does.
+diff --git a/internal/pattern/local.go b/internal/pattern/local.go
+new file mode 100644
+index 000000000..f92c0e0ea
+--- /dev/null
++++ b/internal/pattern/local.go
+@@ -0,0 +1,307 @@
++// local.go holds PATTERN's local form: the rendered, git-excluded file beside a worktree's own files.
++// It holds the form's entry text, its render and read, and the merge with the committed overview.
++
++package pattern
++
++import (
++	"fmt"
++	"os"
++	"path"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/stencil"
++)
++
++// LocalFileName is the file name of PATTERN's local form at a worktree's anchor.
++const LocalFileName = "PATTERN.local.md"
++
++const (
++	// localTitle opens the overview part of the local form.
++	localTitle = "# Local PATTERN entries"
++	// topicPrefix opens a topic heading of an overview, and the optional topic line of a local entry's text.
++	topicPrefix = "## "
++	// localBackgroundPrefix opens the heading of an entry's background in the local form.
++	// The first line opening with it ends the overview part.
++	localBackgroundPrefix = "# PATTERN-"
++)
++
++// localEntryLineRe matches a well-formed entry line, capturing the entry ID and what follows the separator.
++var localEntryLineRe = regexp.MustCompile("^- `(PATTERN-[a-z0-9-]+)` — (.+)$")
++
++// LocalEntry is one entry of PATTERN's local form.
++type LocalEntry struct {
++	// ID is the entry ID with its `PATTERN-` prefix.
++	ID string
++	// Topic is the overview heading the entry stands under, empty for none.
++	Topic string
++	// Rule is what follows the ID on the entry line: the rule text and an optional " (test)" marker, with no link.
++	Rule string
++	// Background is the entry's background markdown, empty for none.
++	Background string
++}
++
++// ParseLocalEntry parses the text of one local entry:
++// an optional `## <topic>` line, the one-line entry bullet, and the background markdown after it.
++// A background link on the entry line is dropped, since the render writes its own.
++// A text of another shape, or one whose rule text is over MaxEntryTextChars, is refused with a way forward.
++func ParseLocalEntry(text string) (LocalEntry, error) {
++	var entry LocalEntry
++	lines, _ := splitOverviewLines([]byte(strings.TrimSpace(text)))
++	if len(lines) > 0 && strings.HasPrefix(lines[0], topicPrefix) {
++		entry.Topic = strings.TrimSpace(strings.TrimPrefix(lines[0], topicPrefix))
++		lines = lines[1:]
++		for len(lines) > 0 && strings.TrimSpace(lines[0]) == "" {
++			lines = lines[1:]
++		}
++	}
++	const shape = "way forward: write an optional `## <topic>` line, then \"- `PATTERN-<id>` — <rule text>\" on one line, then a blank line and the background"
++	if len(lines) == 0 {
++		return LocalEntry{}, fmt.Errorf("the PATTERN entry text holds no entry line; %s", shape)
++	}
++	head := localEntryLineRe.FindStringSubmatch(lines[0])
++	if head == nil {
++		return LocalEntry{}, fmt.Errorf("%q is no PATTERN entry line; %s", lines[0], shape)
++	}
++	if len(lines) > 1 && continues(lines[1]) {
++		return LocalEntry{}, fmt.Errorf("the entry line of %s continues onto the next line; %s", head[1], shape)
++	}
++	entry.ID = head[1]
++	entry.Rule = entryLinkTailRe.ReplaceAllString(head[2], "")
++	entry.Background = strings.TrimSpace(strings.Join(lines[1:], "\n"))
++	if length := len([]rune(EntryRuleText(lines[0]))); length > MaxEntryTextChars {
++		return LocalEntry{}, fmt.Errorf("the rule text of %s is %d characters, over the %d cap; way forward: shorten it or move its detail to the background", entry.ID, length, MaxEntryTextChars)
++	}
++	return entry, nil
++}
++
++// Text renders the entry in the shape ParseLocalEntry reads.
++func (e LocalEntry) Text() string {
++	var parts []string
++	if e.Topic != "" {
++		parts = append(parts, topicPrefix+e.Topic)
++	}
++	parts = append(parts, "- `"+e.ID+"` — "+e.Rule)
++	if e.Background != "" {
++		parts = append(parts, e.Background)
++	}
++	return strings.Join(parts, "\n\n") + "\n"
++}
++
++// WithRule returns the entry with rule as its rule text, a background link in rule dropped.
++func (e LocalEntry) WithRule(rule string) LocalEntry {
++	e.Rule = entryLinkTailRe.ReplaceAllString(strings.TrimSpace(rule), "")
++	return e
++}
++
++// LocalOverview renders the overview part of the local form from entries in their order.
++// The entries stand grouped by topic, the topics in the order they first appear and the entries without one first.
++// The link of an entry with a background names the heading of that background in the same file.
++func LocalOverview(entries []LocalEntry) string {
++	topics := []string{""}
++	lines := map[string][]string{}
++	for _, entry := range entries {
++		if !slices.Contains(topics, entry.Topic) {
++			topics = append(topics, entry.Topic)
++		}
++		line := "- `" + entry.ID + "` — " + entry.Rule
++		if entry.Background != "" {
++			line += " — [background](#" + strings.ToLower(entry.ID) + ")"
++		}
++		lines[entry.Topic] = append(lines[entry.Topic], line)
++	}
++	sections := []string{localTitle}
++	for _, topic := range topics {
++		if len(lines[topic]) == 0 {
++			continue
++		}
++		if topic != "" {
++			sections = append(sections, topicPrefix+topic)
++		}
++		sections = append(sections, strings.Join(lines[topic], "\n"))
++	}
++	return strings.Join(sections, "\n\n") + "\n"
++}
++
++// RenderLocal renders the local form's text from entries in their order:
++// the overview, then each background under a heading that is its entry's ID.
++func RenderLocal(entries []LocalEntry) string {
++	sections := []string{strings.TrimSuffix(LocalOverview(entries), "\n")}
++	for _, entry := range entries {
++		if entry.Background == "" {
++			continue
++		}
++		heading := "# " + entry.ID
++		if first, _, _ := strings.Cut(entry.Background, "\n"); strings.TrimSpace(first) != heading {
++			sections = append(sections, heading)
++		}
++		sections = append(sections, entry.Background)
++	}
++	return strings.Join(sections, "\n\n") + "\n"
++}
++
++// ReadLocalOverview returns the overview part of the local form of the worktree at worktreeRoot, without backgrounds.
++// The file is read at the anchor anchorPath alone, and an empty anchorPath reads the worktree root.
++// It returns nil when the anchor holds no local form.
++func ReadLocalOverview(anchorPath, worktreeRoot string) ([]byte, error) {
++	dir := filepath.Join(worktreeRoot, filepath.FromSlash(TreeDirs(anchorPath, worktreeRoot)[0]))
++	data, present, err := readFileAt(filepath.Join(dir, LocalFileName))
++	if err != nil || !present {
++		return nil, err
++	}
++	text := stencil.StripLeadingComment(strings.ReplaceAll(string(data), "\r\n", "\n"))
++	if overview, _, found := strings.Cut(text, "\n"+localBackgroundPrefix); found {
++		text = strings.TrimRight(overview, "\n") + "\n"
++	}
++	return []byte(text), nil
++}
++
++// ReadRules returns the rules in force in the worktree at worktreeRoot: the committed overview, then the local one.
++// A local entry whose ID the committed overview holds is left out, since the committed text travels with the code.
++// It returns the committed overview unchanged when no local entry is left, and nil when neither form is there.
++func ReadRules(anchorPath, worktreeRoot string) ([]byte, error) {
++	committed, err := ReadOverview(anchorPath, worktreeRoot)
++	if err != nil {
++		return nil, err
++	}
++	local, err := ReadLocalOverview(anchorPath, worktreeRoot)
++	if err != nil {
++		return nil, err
++	}
++	var shadowed []string
++	kept := 0
++	for _, id := range entryIDs(local) {
++		if _, held := EntryBullet(committed, id); held {
++			shadowed = append(shadowed, id)
++		} else {
++			kept++
++		}
++	}
++	if kept == 0 {
++		return committed, nil
++	}
++	local = ProjectOverview(local, nil, shadowed)
++	if strings.TrimSpace(string(committed)) == "" {
++		return local, nil
++	}
++	return []byte(strings.TrimRight(string(committed), "\r\n") + "\n\n" + string(local)), nil
++}
++
++// CommittedEntries returns the entries of the committed form as local entries, in overview order.
++// Each carries its topic and the content of the background file its line links to.
++// An entry line wrapped onto continuation lines is joined into one line with single spaces.
++// A relative link in a background is rewritten to resolve from the anchor of the local form:
++// a link to another entry's background becomes a link to its heading, and any other is rebased onto the anchor.
++// It returns nil when the worktree holds no committed overview.
++// A line that is no well-formed entry, and a linked background file that cannot be read, are errors.
++// Text outside the topic headings and entry lines is left out.
++func CommittedEntries(anchorPath, worktreeRoot string) ([]LocalEntry, error) {
++	for _, rel := range TreeDirs(anchorPath, worktreeRoot) {
++		dir := filepath.Join(worktreeRoot, filepath.FromSlash(rel))
++		overview, present, err := readFileAt(File(dir))
++		if err != nil {
++			return nil, err
++		}
++		if present {
++			return committedEntriesIn(dir, overview)
++		}
++	}
++	return nil, nil
++}
++
++// committedEntriesIn parses the entries of overview, whose background files lie under dir.
++func committedEntriesIn(dir string, overview []byte) ([]LocalEntry, error) {
++	var entries []LocalEntry
++	topic := ""
++	lines, _ := splitOverviewLines(overview)
++	for i, line := range lines {
++		if strings.HasPrefix(line, topicPrefix) {
++			topic = strings.TrimSpace(strings.TrimPrefix(line, topicPrefix))
++		}
++		if !strings.HasPrefix(line, entryBulletPrefix) {
++			continue
++		}
++		var parts []string
++		for _, part := range lines[i:bulletEnd(lines, i)] {
++			parts = append(parts, strings.TrimSpace(part))
++		}
++		bullet := strings.Join(parts, " ")
++		entry, err := ParseLocalEntry(bullet)
++		if err != nil {
++			return nil, fmt.Errorf("%s line %d: %w", patternFileName, i+1, err)
++		}
++		entry.Topic = topic
++		if link := entryLinkTailRe.FindStringSubmatch(bullet); link != nil {
++			background, err := readFile(filepath.Join(dir, filepath.FromSlash(link[1])))
++			if err != nil {
++				return nil, fmt.Errorf("read the background of %s: %w", entry.ID, err)
++			}
++			text := strings.TrimSpace(strings.ReplaceAll(string(background), "\r\n", "\n"))
++			entry.Background = rebaseBackgroundLinks(text, path.Dir(link[1]))
++		}
++		entries = append(entries, entry)
++	}
++	return entries, nil
++}
++
++var (
++	// markdownLinkTargetRe matches a markdown link or image in a background, capturing its target and an optional title.
++	markdownLinkTargetRe = regexp.MustCompile(`\]\(([^)\s]+)(\s[^)]*)?\)`)
++	// entryBackgroundFileRe matches the file name of an entry's background, capturing the entry ID.
++	entryBackgroundFileRe = regexp.MustCompile(`^PATTERN-([a-z0-9-]+)\.md$`)
++)
++
++// rebaseBackgroundLinks rewrites the relative links of a background file so they resolve from the anchor.
++// The file lies in backgroundDir, a slash path below the anchor.
++// A link to another entry's background file becomes a link to that entry's heading.
++// Any other relative target is joined under backgroundDir.
++// A fragment-only, absolute or schemed target is left as it is.
++func rebaseBackgroundLinks(background, backgroundDir string) string {
++	return markdownLinkTargetRe.ReplaceAllStringFunc(background, func(match string) string {
++		link := markdownLinkTargetRe.FindStringSubmatch(match)
++		target, title := link[1], link[2]
++		if strings.HasPrefix(target, "#") || strings.HasPrefix(target, "/") || strings.Contains(target, ":") {
++			return match
++		}
++		file, _, _ := strings.Cut(target, "#")
++		if entry := entryBackgroundFileRe.FindStringSubmatch(path.Base(file)); entry != nil {
++			return "](#pattern-" + entry[1] + title + ")"
++		}
++		return "](" + path.Join(backgroundDir, target) + title + ")"
++	})
++}
++
++// entryIDs returns the ID of each entry line of overview, in order.
++func entryIDs(overview []byte) []string {
++	var ids []string
++	lines, _ := splitOverviewLines(overview)
++	for _, line := range lines {
++		if head := entryHeadRe.FindStringSubmatch(line); head != nil {
++			ids = append(ids, head[1])
++		}
++	}
++	return ids
++}
++
++// readFileAt returns the content of the file at path and reports whether there is one.
++// An absent path and a directory in the file's place hold none.
++// A stat error other than not-existing, or a read error on an existing file, is returned.
++func readFileAt(path string) ([]byte, bool, error) {
++	info, err := statFile(path)
++	if err != nil {
++		if os.IsNotExist(err) {
++			return nil, false, nil
++		}
++		return nil, false, fmt.Errorf("pattern: stat %s: %w", path, err)
++	}
++	if info.IsDir() {
++		return nil, false, nil
++	}
++	data, err := readFile(path)
++	if err != nil {
++		return nil, false, fmt.Errorf("pattern: read %s: %w", path, err)
++	}
++	return data, true, nil
++}
+diff --git a/internal/pattern/local_test.go b/internal/pattern/local_test.go
+new file mode 100644
+index 000000000..3f83bda7b
+--- /dev/null
++++ b/internal/pattern/local_test.go
+@@ -0,0 +1,193 @@
++// local_test.go covers the local form: its entry text, its render and read, and the merge with the committed overview.
++
++package pattern
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestParseLocalEntry(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		text string
++		want LocalEntry
++		// wantErr is a fragment of the refusal; empty means the text parses.
++		wantErr string
++	}{
++		{
++			name: "EveryPart",
++			text: "## Code\n\n- `PATTERN-a` — When: the rule. (test) — [background](pattern/PATTERN-a.md)\n\n# PATTERN-a\n\n## Why\n\nBecause.\n",
++			want: LocalEntry{ID: "PATTERN-a", Topic: "Code", Rule: "When: the rule. (test)", Background: "# PATTERN-a\n\n## Why\n\nBecause."},
++		},
++		{name: "EntryLineAlone", text: "- `PATTERN-a` — A rule.", want: LocalEntry{ID: "PATTERN-a", Rule: "A rule."}},
++		{name: "TopicAlone", text: "## Code\n", wantErr: "no entry line"},
++		{name: "BadID", text: "- `PATTERN-Bad_Name` — A rule.", wantErr: "no PATTERN entry line"},
++		{name: "ContinuedLine", text: "- `PATTERN-a` — A rule\n  that goes on.", wantErr: "continues onto the next line"},
++		{name: "RuleOverTheCap", text: "- `PATTERN-a` — " + strings.Repeat("x", MaxEntryTextChars+1), wantErr: "over the 280 cap"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := ParseLocalEntry(tt.text)
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Fatalf("ParseLocalEntry(%q) error = %v; want one naming %q", tt.text, err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil || got != tt.want {
++				t.Fatalf("ParseLocalEntry(%q) = %+v, %v; want %+v", tt.text, got, err, tt.want)
++			}
++			if again, err := ParseLocalEntry(got.Text()); err != nil || again != got {
++				t.Errorf("ParseLocalEntry(%q) = %+v, %v; want the entry its Text came from, %+v", got.Text(), again, err, got)
++			}
++		})
++	}
++}
++
++func TestRenderLocal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	got := RenderLocal([]LocalEntry{
++		{ID: "PATTERN-a", Topic: "Code", Rule: "Rule a.", Background: "# PATTERN-a\n\nWhy a."},
++		{ID: "PATTERN-b", Topic: "Docs", Rule: "Rule b. (test)", Background: "Why b."},
++		{ID: "PATTERN-c", Topic: "Code", Rule: "Rule c."},
++		{ID: "PATTERN-d", Rule: "Rule d."},
++	})
++	want := "# Local PATTERN entries\n\n" +
++		"- `PATTERN-d` — Rule d.\n\n" +
++		"## Code\n\n- `PATTERN-a` — Rule a. — [background](#pattern-a)\n- `PATTERN-c` — Rule c.\n\n" +
++		"## Docs\n\n- `PATTERN-b` — Rule b. (test) — [background](#pattern-b)\n\n" +
++		"# PATTERN-a\n\nWhy a.\n\n# PATTERN-b\n\nWhy b.\n"
++	if got != want {
++		t.Errorf("RenderLocal() = %q; want %q", got, want)
++	}
++}
++
++func TestReadRules(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const marker = "<!-- rendered -->\n\n"
++	tests := []struct {
++		name string
++		// files maps a path below the worktree root to its content; the anchor is the directory sub.
++		files map[string]string
++		want  string
++	}{
++		{"Neither", nil, ""},
++		{"CommittedAlone", map[string]string{"PATTERN.md": "committed, unread format\n"}, "committed, unread format\n"},
++		{
++			"LocalAloneLeavesTheBackgroundsOut",
++			map[string]string{"sub/PATTERN.local.md": marker + "# L\n\n- `PATTERN-a` — a.\n\n# PATTERN-a\n\nWhy.\n"},
++			"# L\n\n- `PATTERN-a` — a.\n",
++		},
++		{
++			"BothWithTheCommittedTextWinning",
++			map[string]string{
++				"PATTERN.md":           "# PATTERN\n\n- `PATTERN-a` — committed.\n",
++				"sub/PATTERN.local.md": marker + "# L\n\n- `PATTERN-a` — local.\n- `PATTERN-b` — b.\n",
++			},
++			"# PATTERN\n\n- `PATTERN-a` — committed.\n\n# L\n\n- `PATTERN-b` — b.\n",
++		},
++		{
++			"LocalHoldingOnlyCommittedEntriesAddsNothing",
++			map[string]string{
++				"PATTERN.md":           "- `PATTERN-a` — committed.\n",
++				"sub/PATTERN.local.md": marker + "# L\n\n- `PATTERN-a` — local.\n",
++			},
++			"- `PATTERN-a` — committed.\n",
++		},
++		{"LocalAtTheRootIsNotRead", map[string]string{"PATTERN.local.md": marker + "- `PATTERN-a` — a.\n"}, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			writeTree(t, root, tt.files)
++			got, err := ReadRules(filepath.Join(root, "sub"), root)
++			if err != nil || string(got) != tt.want {
++				t.Errorf("ReadRules() = %q, %v; want %q", got, err, tt.want)
++			}
++		})
++	}
++}
++
++func TestCommittedEntries(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const overview = "# PATTERN\n\nIntro.\n\n## Code\n\n- `PATTERN-a` — Rule a. (test) — [background](pattern/PATTERN-a.md)\n- `PATTERN-b` — Rule b.\n"
++	tests := []struct {
++		name    string
++		files   map[string]string
++		want    []LocalEntry
++		wantErr string
++	}{
++		{name: "NoCommittedForm"},
++		{
++			name:  "TopicsAndBackgrounds",
++			files: map[string]string{"PATTERN.md": overview, "pattern/PATTERN-a.md": "# PATTERN-a\n\nWhy a.\n"},
++			want: []LocalEntry{
++				{ID: "PATTERN-a", Topic: "Code", Rule: "Rule a. (test)", Background: "# PATTERN-a\n\nWhy a."},
++				{ID: "PATTERN-b", Topic: "Code", Rule: "Rule b."},
++			},
++		},
++		{name: "MissingBackground", files: map[string]string{"PATTERN.md": overview}, wantErr: "background of PATTERN-a"},
++		{
++			name:  "WrappedEntryIsJoined",
++			files: map[string]string{"PATTERN.md": "- `PATTERN-a` — Rule\n  a wrapped.\n"},
++			want:  []LocalEntry{{ID: "PATTERN-a", Rule: "Rule a wrapped."}},
++		},
++		{name: "MalformedEntryLine", files: map[string]string{"PATTERN.md": "- not an entry\n"}, wantErr: "PATTERN.md line 1"},
++		{
++			name: "BackgroundFollowsItsLinkAndItsRelativeLinksResolveFromTheAnchor",
++			files: map[string]string{
++				"PATTERN.md":     "- `PATTERN-a` — Rule a. — [background](notes/why-a.md)\n",
++				"notes/why-a.md": "Why a. See [PATTERN-b](PATTERN-b.md#top), [research](../docs/research/x.md \"Research\"), [site](https://example.com/y) and [below](#below).\n",
++			},
++			want: []LocalEntry{{
++				ID:         "PATTERN-a",
++				Rule:       "Rule a.",
++				Background: "Why a. See [PATTERN-b](#pattern-b), [research](docs/research/x.md \"Research\"), [site](https://example.com/y) and [below](#below).",
++			}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			writeTree(t, root, tt.files)
++			got, err := CommittedEntries(root, root)
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Fatalf("CommittedEntries() error = %v; want one naming %q", err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("CommittedEntries() = %+v, %v; want %+v", got, err, tt.want)
++			}
++		})
++	}
++}
++
++// writeTree writes each file of files, keyed by its slash path below root.
++func writeTree(t *testing.T, root string, files map[string]string) {
++	t.Helper()
++	for rel, content := range files {
++		path := filepath.Join(root, filepath.FromSlash(rel))
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
+diff --git a/internal/pattern/pattern.go b/internal/pattern/pattern.go
+index 06f75a0cc..9d742014a 100644
+--- a/internal/pattern/pattern.go
++++ b/internal/pattern/pattern.go
+@@ -25,7 +25,7 @@ const patternDirName = "pattern"
+ const worktreeRootDir = "."
+ 
+ // overviewMarker is the marker a directive stencil that inlines the PATTERN overview carries, filled with that overview.
+-// The judge's and the fixer's stencils carry none and point at PATTERN.md instead.
++// The judge's and the fixer's stencils carry none and point at PATTERN's files instead.
+ const overviewMarker = "pattern_overview"
+ 
+ // changesMarker is the optional marker every directive stencil carries, filled with the rendered declared changes.
+@@ -66,13 +66,14 @@ func InTree(repoPath string, dirs []string) bool {
+ 	return false
+ }
+ 
+-// ReadOverview returns the PATTERN overview of the worktree at worktreeRoot whose anchor is anchorPath.
++// ReadOverview returns the committed PATTERN overview of the worktree at worktreeRoot whose anchor is anchorPath.
++// The local form is left out, so a check of what a branch commits reads this one.
+ // It reads the overview at the anchor and, when the anchor holds none, at the worktree root.
+ // It returns nil when neither holds one; an absent path and a directory in the overview's place hold none.
+ // A stat error other than not-existing, or a read error of an existing overview, is returned.
+ func ReadOverview(anchorPath, worktreeRoot string) ([]byte, error) {
+ 	for _, dir := range TreeDirs(anchorPath, worktreeRoot) {
+-		data, present, err := readOverviewIn(filepath.Join(worktreeRoot, filepath.FromSlash(dir)))
++		data, present, err := readFileAt(File(filepath.Join(worktreeRoot, filepath.FromSlash(dir))))
+ 		if err != nil || present {
+ 			return data, err
+ 		}
+@@ -125,8 +126,10 @@ var (
+ // Directive returns the role's directive text to inject into the agent's prompt.
+ // It is read from stencilsDir and stripped of its leading banner.
+ // It carries the PATTERN overview inlined at its marker;
+-// the text of RoleJudge and RoleFixer carries no overview and points at PATTERN.md.
+-// The overview is read at anchorPath and, when the anchor holds none, at worktreeRoot.
++// the text of RoleJudge and RoleFixer carries no overview and points at PATTERN's files.
++// The overview holds the committed rules, then the local ones.
++// The committed overview is read at anchorPath and, when the anchor holds none, at worktreeRoot;
++// the local form is read at the anchor alone.
+ // declared is the task's declared PATTERN changes as rendered bullet lines;
+ // a non-empty declared adds the declared-changes fragment after the overview, and nil or empty adds nothing.
+ // It returns ("", nil) with no read attempted for an empty worktreeRoot, and for an inactive PATTERN:
+@@ -159,7 +162,7 @@ func Directive(anchorPath, worktreeRoot, stencilsDir string, role Role, declared
+ 		return "", nil
+ 	}
+ 
+-	overview, err := ReadOverview(anchorPath, worktreeRoot)
++	overview, err := ReadRules(anchorPath, worktreeRoot)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -220,26 +223,3 @@ func renderChanges(stencilsDir string, declared []string) (string, error) {
+ 	}
+ 	return string(filled), nil
+ }
+-
+-// readOverviewIn returns the content of the overview in dir and reports whether dir holds one.
+-// An absent path or a directory in the overview's place holds none.
+-// A stat error other than not-existing, or a read error on an existing file, is returned.
+-func readOverviewIn(dir string) ([]byte, bool, error) {
+-	overviewPath := File(dir)
+-	info, err := statFile(overviewPath)
+-	if err != nil {
+-		if os.IsNotExist(err) {
+-			return nil, false, nil
+-		}
+-		return nil, false, fmt.Errorf("pattern: stat %s: %w", overviewPath, err)
+-	}
+-	// A directory named PATTERN.md is not an overview, so it is treated as absent.
+-	if info.IsDir() {
+-		return nil, false, nil
+-	}
+-	data, err := readFile(overviewPath)
+-	if err != nil {
+-		return nil, false, fmt.Errorf("pattern: read %s: %w", overviewPath, err)
+-	}
+-	return data, true, nil
+-}
+diff --git a/internal/pattern/projection.go b/internal/pattern/projection.go
+index 203008920..57764e4dd 100644
+--- a/internal/pattern/projection.go
++++ b/internal/pattern/projection.go
+@@ -82,11 +82,16 @@ func findBullet(lines []string, id string) (start, end int, found bool) {
+ 		if head == nil || head[1] != id {
+ 			continue
+ 		}
+-		end = i + 1
+-		for end < len(lines) && continues(lines[end]) {
+-			end++
+-		}
+-		return i, end, true
++		return i, bulletEnd(lines, i), true
+ 	}
+ 	return 0, 0, false
+ }
++
++// bulletEnd returns the exclusive end of the bullet opening at lines[start]: its entry line and continuation lines.
++func bulletEnd(lines []string, start int) int {
++	end := start + 1
++	for end < len(lines) && continues(lines[end]) {
++		end++
++	}
++	return end
++}
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index 48358b5c2..a6a902a7c 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -135,7 +135,7 @@ type BoardEntry struct {
+ // A filing run skips the edge checks, the cost-line sum and run count checks and the parts bound check.
+ // It also skips the checks of the parts' profiles and arras reasons.
+ // The approval already weighed them.
+-// LivePattern reports whether the run's PATTERN.md holds the entry id.
++// LivePattern reports whether the run's committed or local PATTERN overview holds the entry id.
+ // ValidateSlug returns the refusal of a filed slug by the board's slug rules and the pair slug rule.
+ // It returns nil for a slug they admit, and a nil ValidateSlug checks nothing.
+ type BoardContext struct {
+@@ -361,7 +361,7 @@ func (c *checker) patternClusters(changes []discussionparser.PatternChange) []Fi
+ 			mapped[cluster.SketchID] = true
+ 
+ 			if !c.board.LivePattern(cluster.Entry) {
+-				findings = append(findings, Finding{Check: CheckPatternClusterUnknown, Part: part.Slug, Detail: fmt.Sprintf("maps %s onto %s, which PATTERN.md does not hold; way forward: name a live entry, or keep the change under its own id", cluster.SketchID, cluster.Entry)})
++				findings = append(findings, Finding{Check: CheckPatternClusterUnknown, Part: part.Slug, Detail: fmt.Sprintf("maps %s onto %s, which neither PATTERN.md nor PATTERN.local.md holds; way forward: name a live entry, or keep the change under its own id", cluster.SketchID, cluster.Entry)})
+ 			}
+ 			if claimant, claimed := claimedBy[cluster.Entry]; claimed && claimant != cluster.SketchID {
+ 				findings = append(findings, Finding{Check: CheckPatternClusterShared, Part: part.Slug, Detail: fmt.Sprintf("maps %s onto %s, which %s already claims; way forward: fold both changes into one mapping's text, since a record declares an entry once", cluster.SketchID, cluster.Entry, claimant)})
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index e0a7ba21b..9934b90f8 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -91,6 +91,7 @@ var nilLegal = map[string]bool{
+ 	"Landing.FindLanding":                 true,
+ 	"Landing.CommitTime":                  true,
+ 	"Landing.IndexRowBase":                true,
++	"Landing.ApplyLocalPattern":           true,
+ 	"Landing.ConfigChanges":               true,
+ 	"Landing.Notify":                      true,
+ 	"Landing.Reconcile":                   true,
+diff --git a/pattern/PATTERN-heddle-instructions.md b/pattern/PATTERN-heddle-instructions.md
+index 105cbe7a6..f8ed02408 100644
+--- a/pattern/PATTERN-heddle-instructions.md
++++ b/pattern/PATTERN-heddle-instructions.md
+@@ -26,7 +26,8 @@ Heddle's instruction text is stored once per layer and rendered from those store
+ - `internal/heddleengine` is the only package that reads the layers and renders them.
+ - It renders file targets at a worktree's anchor, beside the repository's own CLAUDE and AGENTS files.
+   It does so through fabric's worktree seam, `lym heddle render`,
+-  `lym heddle set` and `remove`, which render into every live worktree of the hub after a save,
++  `lym heddle set`, `remove` and `import-pattern`, and a run's landing write of its local PATTERN changes,
++  which render into every live worktree of the hub after a save,
+   and the hub config reconcile, which renders into every walked worktree once per lym build.
+ - It renders a session's appended system prompt through shuttle's prompt seam.
+ - Fabric hands heddle paths and events and names no heddle file.
+@@ -41,6 +42,12 @@ Heddle's instruction text is stored once per layer and rendered from those store
+ - A skill target renders a project skill's `SKILL.md` under the anchor's `.claude/skills`, its frontmatter first.
+   The `board-policy` skill is one: lym's board policy is its shipped entry, and a hub adds or tunes board rules there,
+   never in a plugin skill, which changes only with a release and holds for every hub.
++- The `pattern-file` target renders a repository's PATTERN rules into `PATTERN.local.md`, for a repository that keeps them out of git.
++  Each entry is one PATTERN entry, under its lower-cased ID as the slug and aimed at no other target.
++  `internal/pattern` holds the entry text's shape and the file's, and `heddleengine` only stores, orders and renders the entries.
++  An ID a committed `PATTERN.md` holds too is read from the committed file.
++  A run writes such an entry only at its landing: Finalize applies the changes the decision record declares,
++  through the write path the `lym heddle` verbs share, once the code is on the parent branch.
+ - Heddle shows its shipped and repository layers in files at the Bolt checkout's root, one per thing a reader looks for.
+   `heddleengine.BoltFiles` lists them, and only their render functions write them:
+   the `lym heddle` write path after each save, heddle's Bolt replayer after each replay,
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index f7a9e36cc..fc9329885 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -27,6 +27,8 @@ Each on-disk format has one parser; consumers read only its model.
+ - A run's index row: `internal/shedrun`, through `ParseIndexRow`, with `WriteIndexRow` its one writer; the landing record through `ReadLandingRecord` and `WriteLandingRecord`.
+ - The hub's event record: `internal/hubevents`, through `ReadSpan`, with its `Recorder` the one writer and its `Replayer` the one merge.
+   The web log beside it has the same writer and merge, `Recorder.AppendWeb` its one append.
++- A heddle-held PATTERN entry's text and the rendered `PATTERN.local.md`: `internal/pattern`,
++  through `ParseLocalEntry` and `ReadLocalOverview`, with `RenderLocal` the one render.
+ - The language table file: `internal/langtable`, through `Parse`.
+ - The placeholders a tenter grants file declares, and whether it holds a `git_check` section:
+   `internal/tenting`, through `ForAgent`;
