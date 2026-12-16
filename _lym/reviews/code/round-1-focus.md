@@ -1,0 +1,18 @@
+---
+round: 1
+focus:
+  - "Server admission (internal/farmserve connection.go, scheduler.go, serve.go): trace every path to a granted lease (immediate, queued then granted, rejoined or reused connection, restart, swapped start) and settle whether each rereads the policy, so none starts after a revoke, serve off, or a missing or unreadable policy."
+  - "Per-peer cap and queue report (internal/farmserve scheduler.go, peers.go): settle whether the cap holds across several hubs and connections of one peer, whether grantHeads and measure pick the same request without starving or spinning, and whether any report carries another peer's holders, queued entries or an uncapped slot count."
+  - "Sender routing (internal/gatecli farmpeer.go, farmroute.go, farmssh.go, pair.go, run.go, farm.go): list every path that starts, pairs, joins, listens to or sends code to a farm, and settle whether each passes the peer choice and the hub switch, so no hub code reaches a machine outside the choice, including when the record is unreadable or a config is reread."
+  - "Pairing identity end to end: settle whether the peer name and hub origin gatecli writes into a pairing match what peerengine records and the server's policy compares (machine-name source, origin URL form), and which test, if any, covers a gatecli-written pairing being admitted by a server."
+  - "Record and policy writers (internal/peerengine record.go, policy.go, offer.go): check against D1 and D4 the locking and atomicity of record plus policy rewrite, the file modes and ownership of keys, record and policy, port pinning against revoked entries across revoke and re-approve, and what each PolicyWrite outcome leaves a farm-user or own-user machine serving."
+  - "Untrusted names and values: settle whether machine names, hub names, origins and SSH destinations from an offer token or a pairing are validated before they become file paths, scheduler keys, ssh arguments, script text or printed commands (peerengine offer.go, farmserve pairings.go, buildstore.go, treestore.go, gatecli farmssh.go)."
+  - "Granting boundary (internal/peercli, internal/shellguard rows.go, internal/tenting/agentpolicy/grants.yaml, cmd/lym farm serve flags): settle whether each command form that grants is refused as D1 says, whether the -test-policy flags stay bounded by -test-root, and whether the new grant exposes only what a tented gate call needs."
+  - "Refusals and ways forward across the diff, including farmlisten's mirrored cause and peer list: settle whether every new refusal or down cause names a way forward that works when followed, and never gives an agent a denied verb as its own step."
+  - "Acceptance criteria of D1 to D4 (farmpeerlink_integration_linux_test.go, peerengine tests): settle whether each clause of the two criteria is asserted by a step that would fail if the behaviour were absent."
+  - "Edited existing tests, goldens and mechanical-gate counts (settings-golden.json, settings_test.go, sandbox_coverage_test.go, configreg_test.go, farmroute_test.go, farm_test.go, pair_integration_linux_test.go and the fix commits after card 10): settle whether any check was loosened or no longer checks what it says."
+---
+
+Seed pass; no round has been judged. The entries come from the decision record, plan cards 1, 3, 7, 9 and 10, the plan overview, the commit list and the diff stat. The diff itself was not read, so no entry states a finding.
+
+The heaviest weight is on the two sides of the link (server admission and sender routing), since together they decide which machine receives a hub's code and whose runs a server takes. The record's own bounds (D4's forced command, D5) belong to later parts and are not something for this round to ask of this diff.
