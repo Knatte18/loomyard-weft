@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:17:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:17:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-own-boundary
 
+- 12-16 19:17 settle by ly:orch: resume
 - 12-16 19:17 settle by ly:orch: circling continue: Discussion-Bouncer round 1
 - 12-16 19:17 settle by ly:orch: decision add: F15: later root steps on a farm machine, because Installing an OS package needs root, and PATTERN-gate-farm keeps root out of lym's hands on the farm; a farm lacking a package still serves and names it.
 - 12-16 19:17 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
