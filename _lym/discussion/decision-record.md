@@ -90,6 +90,15 @@ Rationale: Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a
 - D6 rests on OSL46 allowing unprivileged user namespaces, which cannot be checked from Neve; the start probe refuses own-user mode where they are off, and OSL46 then serves no peer.
 - D6 also rests on OSL46 giving the operator subordinate id ranges and the uidmap package, which cannot be checked from Neve either; adding either is a root step.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - gate-farm-guide-shared-caches-layout (class consistency, severity MEDIUM, open in rounds 1)
+  - one-unusable-peer-dir-stops-every-trim (class design, severity MEDIUM, open in rounds 1)
+  - ram-root-not-mounted-over-host-tmpfs (class design, severity MEDIUM, open in rounds 1)
+  - unrecorded-current-release-refuses-runs (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D6: a tier1 test pins that a run in own-user mode cannot read a file under the serving user's home, nor an operator's file of mode 0600 outside it,
