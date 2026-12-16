@@ -1,14 +1,31 @@
 {
-  "current_producer": "Discussion-Write",
+  "current_producer": "Discussion-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Write",
-    "last": "",
+    "now": "Discussion-Bouncer",
+    "last": "Discussion-Write → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Discussion-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/loomyard-tenter-grants-lyt/_lym/discussion/decision-record.md",
+      "at": "2026-12-16T18:51:27Z",
+      "started_at": "2026-12-16T18:41:52Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-12-16T18:51:26.336425886Z",
+          "end": "2026-12-16T18:51:26.768179091Z"
+        }
+      ]
+    }
+  ],
   "product": {
     "slug": "loomyard-tenter-grants-lyt",
     "parent": "main",
