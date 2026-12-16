@@ -7,5 +7,6 @@
       "title": "No bug fixed for --help; attach refuses positional words instead",
       "digest": "3e5a7d352f8062517f066c667a8a6213ce175f206dde851519df61108e4a715e"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
