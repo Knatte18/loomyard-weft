@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:38:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:39:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 tent-gate-refused-account-grant
+
+- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released
+- 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
+- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
+- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
+- 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
+- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## peer-link-core
 
@@ -90,14 +99,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
 - 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
-
-## T3 tent-gate-refused-account-grant
-
-- 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released, status draft → none
-- 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
-- 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
-- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## lint-pattern-hea-followup-cc85c2
 
@@ -573,10 +574,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 08:50 board-write by ly:orch: changed T2 arras-second-plan-review-worth: released, status draft → none
 - 12-15 08:50 board-write by ly:orch: created T2 arras-second-plan-review-worth (task)
-
-## E1 codex-engine-parity
-
-- 12-15 08:39 board-write by ly:orch: created E1 codex-engine-parity (note); merged R1 codex-web-hook-probe into codex-engine-parity
 
 ## Events with no entry
 
