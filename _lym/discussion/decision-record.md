@@ -60,4 +60,18 @@ An open post is repeated only while the operator's presence says Slack (`remindO
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - chase-stencils-know-no-repeat-or-wait (class scope, severity MEDIUM, open in rounds 1)
+  - gate-stall-key-pipe-unquoted-in-wait-command (class design, severity MEDIUM, open in rounds 1)
+  - loosened-chase-count-tests-hide-repeats (class consistency, severity MEDIUM, open in rounds 1)
+  - lym-pause-stall-keeps-heldat-after-other-pause (class design, severity MEDIUM, open in rounds 1)
+  - paused-batten-run-child-unread (class scope, severity MEDIUM, open in rounds 1)
+  - plain-pause-leaves-lym-reason-on-live-entry (class design, severity MEDIUM, open in rounds 1)
+  - template-halt-chase-min-text-stale (class consistency, severity MEDIUM, open in rounds 1)
+  - wait-silences-other-stalls-at-same-place (class design, severity MEDIUM, open in rounds 1)
+  - wake-hold-pause-carries-no-lym-reason (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
