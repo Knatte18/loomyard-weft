@@ -65,7 +65,7 @@ Every lens returned a report. Duplicates are merged and named under each lens th
 - **Keep `off` as a level.** Once run machinery is core and the orch settles every stop, `off` equals `halts`; keeping it keeps a column that says nothing.
 - **Drop `halts` and keep `off` as the base.** The base level is the one where the orch settles stops, which is `halts`' meaning in the glossary; renaming adds churn on every hub and in the status bar.
 - **Keep the run-stop rows in the table with `orch` at both levels.** Rows whose cells never differ say nothing per level, and the entry asks for one rule.
-- **Keep `budget-accept` off at `full`.** The clean-round accept and the held-round hand-on never meet, so core runs both.
+- **Keep `budget-accept` off at `full`.** The arbiter's accept of a round whose open BLOCKING findings are all deferred is run machinery, so core runs it beside the hand-on of every other escalated round; the Bouncer accepts a clean round itself.
 - **Keep the module in charge of the answerer and the relay.** The answerer is run machinery the operator made core, so the relay must run at every level and cannot sit in a module wired only at `full`.
 - **Let the module read its input from a creel mailbox through a verb.** No verb reads a program's mailbox, and the dobby already decides when each line is due; an in-process hand keeps one copy of those rules.
 - **Give `lym creel post` a flag to sign as a program.** Any caller could then sign as a lym program, which breaks creel's sender trust.
@@ -75,7 +75,7 @@ Every lens returned a report. Duplicates are merged and named under each lens th
 
 ## Review rounds
 
-_No rounds yet._
+- Round 1: the review raised 31 findings; the fixer fixed every one but F25, a decision for the parent on promote and release.
 
 ## Question ledger
 
@@ -83,11 +83,11 @@ _No rounds yet._
 - Q2 (resolved, auto-pick): which rows remain? The who-takes rows of D4, with `note-to-task` new; every run mechanism and run stop goes (D2, D3).
 - Q3 (resolved, auto-pick): how does the module learn when to act? The dobby's lines in-process and a probe-tick call for timers (D7).
 - Q4 (resolved, auto-pick): how are hubs at `off` or `halts` carried? One reinterpretation, `off` read as `halts` everywhere (D10).
-- Q5 (resolved, auto-pick): what does core do with a round past its budget? Accept the clean, hand the held to the parent (D2).
+- Q5 (resolved, auto-pick): what does core do with a round past its budget? The Bouncer accepts a clean round; the arbiter accepts one whose open BLOCKING findings are all deferred and hands every other to the parent (D2).
 - Q6 (resolved, auto-pick): how do the three `setting:` rows behave at every level? Their keys decide; `drift.judge_ask_parent` defaults to `true` (D2).
 - Q7 (resolved, auto-pick): where does today's module code go? The relay core keeps its relay parts; the module keeps release offers and takes the board path (D5, D6).
 - Q8 (resolved, auto-pick): how does the module mail the orch with no program-sender verb? An in-process creel client scoped to its program (D6).
 - Q9 (resolved, parent mail #8767): the stall study's causes are other tasks' work.
-- Q10 (open, for the parent): the entry's Idea gives the module the choice after a standing stall; D9 follows the operator decisions instead (Open risks).
+- Q10 (resolved, by the entry): the entry's Idea gives the module the choice after a standing stall, but its `Decided by the operator` section makes the piecer core at every level, which D9 follows.
 - Q11 (open, for the parent): the entry names promote and release as module verbs; D8 leaves them with the triage agent and the orch (Open risks).
 - Q12 (resolved, auto-pick): what is the core relay called? "Run relay", since "relay" alone names the Slack relay (D12).
