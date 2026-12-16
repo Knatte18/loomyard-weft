@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:59:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:04:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 self-driven-beam-orch-down
+
+- 12-16 17:04 board-write by operator: removed T6 self-driven-beam-orch-down
+- 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: released, status draft → none
+- 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: depends_on
+- 12-16 14:27 board-write by ly:triage: changed T6 self-driven-beam-orch-down: body, handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 alone in its group, so one light darn draft task
+- 12-16 14:27 board-write by ly:orch: created E2 self-driven-beam-orch-down (note)
 
 ## restart-cut-run-not-resumed
 
@@ -139,13 +147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
 - 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
 - 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
-
-## T6 self-driven-beam-orch-down
-
-- 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: released, status draft → none
-- 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: depends_on
-- 12-16 14:27 board-write by ly:triage: changed T6 self-driven-beam-orch-down: body, handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 alone in its group, so one light darn draft task
-- 12-16 14:27 board-write by ly:orch: created E2 self-driven-beam-orch-down (note)
 
 ## F2 pattern-local-heddle
 
@@ -506,9 +507,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-watcher-stale-thresholds
 
 - 12-15 17:08 landing by ly:DOBBY: orch-watcher-stale-thresholds: landed as aceed60344a1
-- 12-15 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left
 
 ## Events with no entry
 
