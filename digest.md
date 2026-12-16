@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:57:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:57:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## darn-live-session-read-dead
@@ -582,6 +582,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 07:57 board-write by operator: changed T5 darn-live-session-read-dead: depends_on; removed T2 creel-inject-external-no-stamp
 - 12-16 07:06 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 18:27 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 18:17 board-write by operator: changed T12 lint-pattern-hea-followup-cc85c2: depends_on; removed T11 lint-pattern-headroom-merge-base
