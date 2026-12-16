@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:40:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:46:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-ssh-entry-link
+
+- 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
+- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
+- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## area-trial-lyt-steps-4-7
 
@@ -90,12 +97,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
 - 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
-
-## T8 peer-ssh-entry-link
-
-- 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
-- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## peer-link-core
 
@@ -522,8 +523,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 10:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap (option a). A background pairing's lacking-package notice stays in the farm directory's join log, which farmdoc.go and docs/gate-farm.md already name as where the detached pairing's output goes; surfacing it in gate calls is a follow-up, outside the per-machine pairing goal. F1 is closed by the round's verification; no BLOCKING finding is open and the live gate is green.
-- 12-15 09:43 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:42 run-start by ly:DOBBY: started the run's first pass
 
 ## board-render-commits-at-write
 
@@ -536,10 +535,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-login-refresh-kills-start
 
 - 12-15 09:48 landing by ly:DOBBY: tent-login-refresh-kills-start: landed as 2fc0433bbe9d
-
-## hub-view-panel-fixes
-
-- 12-15 09:43 landing by ly:DOBBY: hub-view-panel-fixes: landed as cbe73df48f59
 
 ## Events with no entry
 
@@ -621,6 +616,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:03 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; removed T7 board-render-commits-at-write
 - 12-15 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 09:48 board-write by operator: removed T4 raddle-arras-only-when-needed; removed T1 tent-login-refresh-kills-start
-- 12-15 09:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 09:43 board-write by operator: changed T12 farm-pair-per-machine: depends_on; removed T9 hub-view-panel-fixes
 
