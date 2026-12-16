@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:50:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:50:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-inject-external-no-stamp
+
+- 12-16 07:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
+- 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
+- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
+- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
+- 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
 ## R2 peer-machines-live-trial
 
@@ -41,14 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
 - 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
-
-## creel-inject-external-no-stamp
-
-- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
-- 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
-- 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
 ## T6 peer-link-core
 
