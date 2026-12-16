@@ -19,3 +19,10 @@ Found in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling operator-aba32a -->
+- Ruled by operator on 2026-12-16: Revert fd7cc436d and change no creelcli test; the creelcli restructure is its own task, and this run lands once it has landed and been merged in
+  Follow-up work outside the run, filed as the board note creelcli-tests-broad Cut creelcli tests to few broad flows within budget.
+<!-- /lym:ruling operator-aba32a -->
