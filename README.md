@@ -85,7 +85,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 2d<br>1m | shuttle |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 2d<br>2m | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
@@ -96,7 +96,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | Darn-Write | neve | `A [1]` | 16h<br>5m | creel, orch |
-| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) | darn · light | Drift-Verify | neve | `A [1]` | 5m<br>5m | board |
+| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) | darn · light | Code-Bouncer | neve | `A [1]` | 5m<br>5m | board |
 
 ### Layer B (1)
 
