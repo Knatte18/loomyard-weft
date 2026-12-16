@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:16:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:17:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## darn-live-session-read-dead
+
+- 12-16 08:17 landing by ly:DOBBY: darn-live-session-read-dead: landed as 29fe13af810e
+- 12-16 07:57 run-start by ly:DOBBY: started the run's first pass
+- 12-16 07:15 board-write by ly:orch: changed T5 darn-live-session-read-dead: project none → closed-area
+- 12-16 07:11 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
+- 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: released, status draft → none
+- 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
+- 12-15 14:47 board-write by ly:triage: changed T5 darn-live-session-read-dead: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone in its group (tender liveness read); group-of-one rule makes it a draft darn task.
 
 ## tented-session-holder-unseen
 
@@ -35,15 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
 - 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
 - 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
-
-## darn-live-session-read-dead
-
-- 12-16 07:57 run-start by ly:DOBBY: started the run's first pass
-- 12-16 07:15 board-write by ly:orch: changed T5 darn-live-session-read-dead: project none → closed-area
-- 12-16 07:11 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
-- 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: released, status draft → none
-- 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
-- 12-15 14:47 board-write by ly:triage: changed T5 darn-live-session-read-dead: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone in its group (tender liveness read); group-of-one rule makes it a draft darn task.
 
 ## readme-drop-done-section
 
