@@ -1,6 +1,6 @@
 # Say when adopt leaves a self-driven beam without its orch
 
-`self-driven-beam-orch-down` · Task · enhancement, orch · starting · Seed-IDE
+`self-driven-beam-orch-down` · Task · enhancement, orch · starting · Open-IDE
 
 ## What was seen
 
