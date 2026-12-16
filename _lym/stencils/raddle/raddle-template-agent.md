@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=7912444062f167634b2af7db952ed503132f8cf11ad25efe7e773ee6fb2cf4a5 build=237aa6dae39a950b5b1032958561d8ecd95d8bad time=2026-12-15T09:42:41Z -->
+lym-stencil: sha256=e1454d2631c4ee85d63901d4ca3e2765bc3a930a9f66fdbd8dd53520715bcd60 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -137,7 +137,7 @@ Put no design question to the operator before the proposal passes the spec's che
 - Give each part, beside its type, the module labels of the modules its own packages fall in, never the Sketch's whole set copied onto every part.
   A part that changes a module the Sketch's labels missed carries that module's label too.
   `lym board labels` lists the board's module labels.
-- When a live `PATTERN.md` entry absorbs a PATTERN change the Sketch declares, map the change with the part's `pattern_clusters`, so the part's record declares the live entry; a contract line that folds it in is not enough.
+- When a live entry of `PATTERN.md` or `PATTERN.local.md` absorbs a PATTERN change the Sketch declares, map the change with the part's `pattern_clusters`, so the part's record declares the live entry; a contract line that folds it in is not enough.
 - Weigh the next-best split too, since the proposal states its cost beside the chosen one.
 - Write each cost line so it says when a cell it rests on reads "too few runs", and never guess a figure for such a cell.
 - A `cost_line` states the sum of that part's package sizes as `<N> changed lines`, which the checks compare with the sum.
