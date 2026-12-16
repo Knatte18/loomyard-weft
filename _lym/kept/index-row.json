@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-check-timeout",
+  "handle": "T4",
+  "title": "Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8d642e8b5b5f4b7e3d3dab623c6ed83a4b868b8e",
+  "landing_time": "2026-12-16T13:03:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
