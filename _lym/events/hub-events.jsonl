@@ -8295,3 +8295,4 @@
 {"time":"2026-12-16T18:18:27.893745011Z","id":"b58e26b9ef2838ce","machine":"neve","actor":"ly:orch","handle":"T4","slug":"tender-sandbox-hub-reach","kind":"board-write","what":"changed T4 tender-sandbox-hub-reach: released, status draft → none","why":""}
 {"time":"2026-12-16T18:18:28.340130641Z","id":"f4c14fee9daf2af4","machine":"neve","actor":"ly:DOBBY","slug":"tender-sandbox-hub-reach","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T18:25:29.65444913Z","id":"dc92a92108c00a32","machine":"neve","actor":"ly:orch","handle":"E2","slug":"gitshim-faster-commit","kind":"board-write","what":"changed E2 gitshim-faster-commit: body","why":""}
+{"time":"2026-12-16T18:28:06.980084633Z","id":"cab785ea7f3cba20","machine":"neve","actor":"operator","handle":"T2","slug":"pattern-local-heddle","kind":"board-write","what":"removed T2 pattern-local-heddle","why":""}
