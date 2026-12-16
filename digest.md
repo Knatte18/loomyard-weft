@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:41:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:42:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ls-remote-hang-holds-refs-lock
 
+- 12-16 17:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-16 17:41 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at the round-2 decision escalation, at the hard cap: F1 is already settled by ruling arbiter-r1-7a2edc, which accepts the unbounded flock wait, and its premise holds in the code. F2's test is in place since f18b5b663 and 4e978e0d0 and passes at tier 1 with the test-only-code guard. No BLOCKING finding is open and no fixer work is left.
 - 12-16 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
