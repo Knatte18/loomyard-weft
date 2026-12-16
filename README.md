@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Placement across connected peers, and keep-off by language row** | [`peer-placement-keep-off`](design-peer-placement-keep-off.md)<br>[Sketch](decision-peer-placement-keep-off.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1d<br>1d | farm, gate, process |
+| T9 | **Placement across connected peers, and keep-off by language row** | [`peer-placement-keep-off`](design-peer-placement-keep-off.md)<br>[Sketch](decision-peer-placement-keep-off.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1d<br>1d | farm, gate, process |
 
 ### Layer A (1)
 
@@ -84,5 +84,5 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Join a farm peer by starting it, like a torrent client**<br>• Replace the many hand steps of setting up a farm peer with one start that joins and stays joined | [`farm-peer-start-and-go`](design-farm-peer-start-and-go.md) | F3 |  | 53m<br>5m | farm |
-| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  |  | 3h<br>54m | pattern, heddle |
-| F3 |  | **Give the farm code its own boundary and test suite**<br>• Gather farm, peer and transport code behind a narrow job interface, testable without the rest of lym | [`farm-own-boundary`](design-farm-own-boundary.md) |  |  | 48m<br>48m | farm |
+| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  |  | 3h<br>55m | pattern, heddle |
+| F3 |  | **Give the farm code its own boundary and test suite**<br>• Gather farm, peer and transport code behind a narrow job interface, testable without the rest of lym | [`farm-own-boundary`](design-farm-own-boundary.md) |  |  | 49m<br>49m | farm |
