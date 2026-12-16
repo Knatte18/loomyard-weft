@@ -609,7 +609,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Question\n\nThe finalize gate takes about 92 s per tier run on Neve and 106 s on Septim, and runs about 44,000 tests per call. The webster gate takes about 189 s on Neve and 75 s on Septim (`lym gate report --since 2026-12-15`). The operator finds both far too slow.\n\n## Work\n\n- From records already kept, find which packages and tiers take the time in finalize and webster, per host, and why webster is so much slower on Neve.\n- Weigh two ways to cut finalize: run only the packages the change reaches, or split one call across Neve and Septim. Name what each costs in risk and time, and recommend one, with any further step for webster.\n- Commit the report under `docs/research/`.\n\n## Bounds\n\n- Read only: `lym gate report`, `lym report timing`, the gate records and logs in the hub and archived runs, and the code. Run no gate, test tier or trial: this task makes no `lym gate test` call beyond what its own recipe rows run.\n- One report, no code change.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-16T20:29:48Z",
       "revised": "2026-12-16T20:29:48Z",
       "released": "2026-12-16T20:29:51Z",
