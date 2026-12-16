@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:43:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:43:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 farm-setup-script-stale-copy
+## T4 farm-setup-script-stale-copy
 
+- 12-16 16:43 board-write by ly:triage: changed T4 farm-setup-script-stale-copy: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 is the only farm note on the triage line, so it becomes its own draft darn task, profile light
 - 12-16 16:43 board-write by ly:orch: created E2 farm-setup-script-stale-copy (note)
 
 ## restart-cut-run-not-resumed
