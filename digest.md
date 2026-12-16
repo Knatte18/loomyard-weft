@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:31:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:31:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## held-back-push-during-landing
@@ -730,6 +730,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 20:31 settle by ly:triage: the triage agent settled its line: tasks made: `held-back-push-during-landing` (`held-back-push-during-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `held-back-push-during-landing`, because B1 is the only listed note and one bug in the landing package, so it became a draft darn task of its own (profile light, root project, no waits) and was released.
 - 12-16 20:30 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 20:30 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 20:24 settle by ly:triage: the triage agent settled its line: tasks made: `skills-only-load-sources` (`skills-only-load-sources`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `skills-only-load-sources`, because The one listed note needs a Discussion on how the rules split into shipped files and what is cut, so it became a motif task of its own, released with its depends_on and the triage line's waits. The notice to chain it with peer-start-root-steps is already met through its wait on peer-service-pairing, which waits on it.
