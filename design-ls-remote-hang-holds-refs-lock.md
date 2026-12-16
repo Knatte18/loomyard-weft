@@ -1,7 +1,12 @@
-# Bound the ls-remote a run step makes under the remote-refs lock
+# Keep the host wait from stalling every run under the remote-refs lock
 
 `ls-remote-hang-holds-refs-lock` · Note · bug, fabric, batten
 
-A `lym batten step` for a run hung 18 minutes in `fabricengine.lsRemoteOnce`, waiting on a WaitGroup with no git child left, under `battencli.reconcileRun` → `fabricengine.ReconcileOrigin` → `readOriginHeads`. It held the common `.git/lym-remote-refs.lock` the whole time, so every other run step, every pusher and the dobby's Bolt pull (`dobbyengine` loop → `pullBolt` → `Bolt.Fetch` → `HoldRemoteRefs`) waited behind it: the dobby's loop stood for about 50 minutes and read no triage report. Seen on 2026-12-16 after a network drop.
+After a network drop on 2026-12-16 every run step, every pusher, sync, the dobby's Bolt pull and `lym beam start` stood for up to an hour.
 
-Idea: give the ls-remote a deadline that kills the git child and returns an error, and never wait on the WaitGroup past it; pin it with a test whose remote never answers.
+Cause: `hostwait.Gate.Wait` (internal/hostwait/hostwait.go) sleeps out the machine-wide wait on github.com, which each network failure doubles up to `LongestWait`, 30 minutes. `fabricengine.lsRemoteOnce` reaches it through `gitrepo.Repo.ListRemote` → `gitexec.awaitHost` with a nil limit, while its caller (`battencli.reconcileRun` → `ReconcileOrigin`) holds the common `.git/lym-remote-refs.lock`; every other caller of `HoldRemoteRefs` queues behind that flock with no limit. Once the network was back no call reached the host while all slept, so nothing cleared the wait, and the machine waited out a full 30 minutes of a network that worked.
+
+Idea:
+- Probe the host with one short call before sleeping a standing wait, and clear the wait when the probe succeeds.
+- Never sleep a host wait while holding the remote-refs lock: wait first, then take the lock.
+- Give every wait a limit, so a call returns an error the caller can report instead of hanging.
