@@ -43,7 +43,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 7h<br>3m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 7h<br>4m | farm, gate |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (5)
 
@@ -56,7 +56,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3h<br>3h | orch, shuttle |
-| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Bouncer | neve | `B [2]` | 3h<br>2h | dobby, batten |
+| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3h<br>2h | dobby, batten |
 | T12 | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 3h<br>3h | gate |
 
 ### Layer A (1)
