@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1401adb4226083789100739138ff462803d91794",
+  "added_decisions": [
+    {
+      "title": "No bug fixed; pin the resume with a test",
+      "digest": "a70b01d3ea4ebd97c5442c863986e7811d5ffd8538e7502769bfb56c86106e9f"
+    }
+  ]
+}
