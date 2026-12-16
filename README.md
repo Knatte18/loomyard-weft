@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 13:38 UTC; every age below is as of then.
+Rendered 2026-12-16 13:42 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 14d 6h left, until Dec 30 19:48 UTC; `B [2]` 11d 20h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 14d 6h left, until Dec 30 19:48 UTC; `B [2]` 11d 19h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 22h<br>4h | farm, gate, testkit, pattern |
+| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 22h<br>5h | farm, gate, testkit, pattern |
 
 ### Layer A (1)
 
@@ -74,8 +74,8 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | T6 |  |  | 1h<br>46m | dobby, batten |
-| T13 | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) | darn · light | T2 |  |  | 1h<br>46m | shuttle |
+| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | T6 |  |  | 1h<br>49m | dobby, batten |
+| T13 | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) | darn · light | T2 |  |  | 1h<br>49m | shuttle |
 
 ### Enhancements (1)
 
@@ -87,7 +87,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 1h<br>1h |  |
+| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 2h<br>2h |  |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
@@ -97,7 +97,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | dobby, fabric |
+| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | dobby, fabric |
 
 ### Ready (1)
 
@@ -110,20 +110,20 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | T8 |  |  | 19h<br>19h | farm, testkit, gate |
-| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | T6 |  |  | 35m<br>33m | fabric |
+| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | T6 |  |  | 38m<br>37m | fabric |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T8<br>T9<br>T1<br>T12 |  |  | 35m<br>33m | gate, dotnet |
+| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T8<br>T9<br>T1<br>T12 |  |  | 38m<br>36m | gate, dotnet |
 
 ### Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Make the code rubric hold comments to scribe** | [`code-rubric-comments-scribe`](design-code-rubric-comments-scribe.md) |  | 51m<br>51m | stencil, burler |
-| B2 |  | **Keep the host wait from stalling every run under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) |  | 45m<br>37m | fabric, batten |
+| B1 |  | **Make the code rubric hold comments to scribe** | [`code-rubric-comments-scribe`](design-code-rubric-comments-scribe.md) |  | 55m<br>55m | stencil, burler |
+| B2 |  | **Keep the host wait from stalling every run under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) |  | 49m<br>40m | fabric, batten |
 
 ### Enhancements (1)
 
