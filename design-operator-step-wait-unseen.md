@@ -2,7 +2,7 @@
 
 `operator-step-wait-unseen` · Task · bug, dobby, orch
 
-Depends on: [`autonomy-full-module`](design-autonomy-full-module.md), [`stall-watch-fixes`](design-stall-watch-fixes.md)
+Depends on: [`autonomy-full-module`](design-autonomy-full-module.md)
 
 ## Seen
 
