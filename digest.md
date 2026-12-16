@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:29:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:31:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creelcli-tests-broad
@@ -333,9 +333,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:57 run-start by ly:DOBBY: started the run's first pass
 - 12-16 07:15 board-write by ly:orch: changed T5 darn-live-session-read-dead: project none → closed-area
 - 12-16 07:11 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
-- 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: released, status draft → none
-- 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
-- 12-15 14:47 board-write by ly:triage: changed T5 darn-live-session-read-dead: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone in its group (tender liveness read); group-of-one rule makes it a draft darn task.
 
 ## R2 peer-machines-live-trial
 
@@ -350,9 +347,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
 - 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
-- 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
 ## readme-drop-done-section
 
@@ -467,11 +461,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:08 settle by ly:AUTONOMY: started an answerer for question #8438 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:30 settle by piecer: the piecer settled the chase overrun-Darn-Write-6 with none, because The stop is Darn-Write running 81 minutes past its 60-minute bound, and the dobby's nudge reply (creel
-- 12-15 15:06 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8400 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 15:05 settle by ly:AUTONOMY: handed question #8400 on to ly:orch, because the answerer escalated: The question asks for a resume of a task held by lyt:orch, which is another run's state, and for a decision on whether to accept file names in a public change description or have lyt:orch narrow the agent's recording. That needs a view across runs and a design choice the run's own records do not settle. Resuming a hold is also a `lym` verb that changes a run, which an answerer never runs. Hand it to the orch, which can ask lyt:orch to lift the hold and to decide how the agent records results.
-- 12-15 15:05 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:05 settle by ly:AUTONOMY: started an answerer for question #8400 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 
 ## intake-outsider-before-board
 
@@ -520,7 +509,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-login-outside-session
 
 - 12-15 16:31 landing by ly:DOBBY: tent-login-outside-session: landed as 69ac601cd315
-- 12-15 15:31 run-start by ly:DOBBY: started the run's first pass
 
 ## format-ruff-nested-uv-venv
 
@@ -558,7 +546,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
 - 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
 - 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
-- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## lym-peer-mesh
 
@@ -571,41 +558,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:35 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:35 settle by ly:AUTONOMY: started an answerer for question #8413 from ly:lym-peer-mesh:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-15 15:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:27 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:27 board-write by ly:orch: changed T4 lym-peer-mesh: handle S1 → T4, kind note → task, recipe none → raddle, released
-- 12-15 15:26 landing by ly:DOBBY: lym-peer-mesh: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get lym-peer-mesh shows it
-- 12-15 15:26 board-write by operator: changed S1 lym-peer-mesh: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-15 15:26 board-write by operator: changed T4 lym-peer-mesh: discussed, record_body_sha256
-- 12-15 15:03 settle by ly:orch: decision add: OSL46 user-namespace check is an accepted gap, because Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a later decision and need not be settled now; the Open risks line already records the doubt.
-- 12-15 15:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 15:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-15 15:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-15 15:02 settle by arbiter: circling continue: Discussion-Bouncer round 1
-- 12-15 15:02 settle by arbiter: decision add: OSL46's user-namespace settings stay unchecked; the start probe decides, because The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve. No run agent can read OSL46's settings from Neve. A probe that refuses safely keeps every bound of D6 true whatever those settings are, so the only cost of the gap is that OSL46 may serve no peer until its operator changes them, which the Open risks lines already state. Ruling finding F14 (osl46-userns-settings-unchecked).
-- 12-15 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
 
 ## tent-drop-bolt-git-grants
 
 - 12-15 15:31 landing by ly:DOBBY: tent-drop-bolt-git-grants: landed as f71ae30170d9
-- 12-15 15:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 15:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the tenter pseudo-version pin; it is the version the orch mailed the run (creel #8404: pin tenter to 37bce16, a later task moves it to v0.8.0), so the record's bump-to-the-mailed-version decision is met; tent-login-outside-session already carries the v0.8.0 bump. No fixer work, no BLOCKING finding, gate green.
-- 12-15 15:07 settle by ly:orch: hold lift
-
-## farm-pair-finds-machine-dest
-
-- 12-15 14:38 landing by ly:DOBBY: farm-pair-finds-machine-dest: landed as 2826f0930557
-- 12-15 14:38 board-write by operator: removed T2 farm-pair-finds-machine-dest
-- 12-15 14:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 14:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 14:32 settle by arbiter: circling accept: Code-Bouncer round 1
 
 ## Events with no entry
 
+- 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 14:27 settle by ly:triage: the triage agent settled its line: tasks made: `self-driven-beam-orch-down` (`self-driven-beam-orch-down`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is the only note on the line, so it became a light darn draft task of its own (now T6), scoped to naming `lym beam start` when the orch is left down and leaving the one-step create choice out.
 - 12-16 14:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 14:04 board-write by operator: changed T3 restart-cut-run-not-resumed: depends_on; changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T14 cleanup-remote-weft-only: depends_on; removed T6 review-branch-ow-followup-9b92b1
@@ -692,11 +652,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 15:36 board-write by operator: changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; created P1 peer-machines (project); created T6 peer-link-core (task); created T7 peer-own-user-runner (task); created T8 peer-ssh-entry-link (task); created T9 peer-placement-keep-off (task); created T10 peer-watch-release-docs (task)
 - 12-15 15:31 board-write by operator: changed T1 tent-login-outside-session: depends_on; changed E2 tenter-pin-v080-tag: depends_on; removed T11 tent-drop-bolt-git-grants
-- 12-15 15:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 15:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 15:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-pin-v080-tag`; notes gone: none, because E2 tenter-pin-v080-tag carries depends_on on tent-drop-bolt-git-grants, so it joins no group and stays a note; no board writes were made.
-- 12-15 14:47 settle by ly:triage: the triage agent settled its line: tasks made: `creel-inject-external-no-stamp` (`creel-inject-external-no-stamp`), `darn-live-session-read-dead` (`darn-live-session-read-dead`); notes skipped: none; notes waiting: none; notes gone: none, because Made each note a draft darn task of its own, profile light, because they are separate bugs (creel inject stamping; tender liveness read).
-- 12-15 14:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:46 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-15 14:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
