@@ -1,6 +1,6 @@
 # Move creel machine mail from the Slack relay onto peer links
 
-`creel-machine-mail-peer-links` · Note · enhancement, creel, farm
+`creel-machine-mail-peer-links` · Task · enhancement, creel, farm · draft
 
 Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 
