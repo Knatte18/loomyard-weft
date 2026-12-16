@@ -1,7 +1,28 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:57:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:58:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 creel-sender-tented-by-process
+
+- 12-16 13:58 board-write by operator: removed T7 creel-sender-tented-by-process
+- 12-16 13:44 settle by ly:AUTONOMY: batched the held-turn notice #8646 of ly:creel-sender-tented-by-process:darn, because its last question was answered at 2026-12-16T13:43:36Z and it has posted nothing since
+- 12-16 13:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8640 to ly:creel-sender-tented-by-process:darn, because the orch answered the forward of the question
+- 12-16 13:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 13:42 settle by ly:AUTONOMY: handed question #8640 on to ly:orch, because the answerer escalated: The records do not answer it. The board entry covers only how senderTented judges a creel sender, and says nothing about test budgets or smoke coverage. The decision record's Scope, Decisions, Constraints, Auto-mode assumptions, Open risks and Acceptance criteria are all empty, with no "Added after Discussion" entry, and the run has no plan. The asker's options leave a design choice open (which smoke coverage may be dropped, or whether to close the scope over budget), and option (a) needs a guard key the asker says only the operator sets, which would widen the run's scope.
+- 12-16 13:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-16 13:42 settle by ly:AUTONOMY: started an answerer for question #8640 from ly:creel-sender-tented-by-process:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 13:38 settle by ly:orch: resume
+- 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:38 settle by ly:orch: goto Darn-Write, because landing gate budget finding twice: internal/creelcli tier2 over its 60s budget (slowest TestSmokeTentedCallerReachesReedOnlyThroughTheBroker, TestSmokeTentedMergeTaskRunsItsStepsOnTheHost); cut creelcli's tests to a few broad ones under PATTERN-test-speed until it runs within budget; see .lym/verify/verify-8.log
+- 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
+- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
+- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## creelcli-tests-broad
 
@@ -40,26 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:47 board-write by ly:orch: changed T4 code-rubric-comments-scribe: released, status draft → none
 - 12-16 13:47 board-write by ly:triage: changed T4 code-rubric-comments-scribe: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 code-rubric-comments-scribe: a group of one note becomes a draft darn task with profile light
 - 12-16 12:47 board-write by ly:orch: created B1 code-rubric-comments-scribe (note)
-
-## creel-sender-tented-by-process
-
-- 12-16 13:44 settle by ly:AUTONOMY: batched the held-turn notice #8646 of ly:creel-sender-tented-by-process:darn, because its last question was answered at 2026-12-16T13:43:36Z and it has posted nothing since
-- 12-16 13:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8640 to ly:creel-sender-tented-by-process:darn, because the orch answered the forward of the question
-- 12-16 13:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 13:42 settle by ly:AUTONOMY: handed question #8640 on to ly:orch, because the answerer escalated: The records do not answer it. The board entry covers only how senderTented judges a creel sender, and says nothing about test budgets or smoke coverage. The decision record's Scope, Decisions, Constraints, Auto-mode assumptions, Open risks and Acceptance criteria are all empty, with no "Added after Discussion" entry, and the run has no plan. The asker's options leave a design choice open (which smoke coverage may be dropped, or whether to close the scope over budget), and option (a) needs a guard key the asker says only the operator sets, which would widen the run's scope.
-- 12-16 13:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 13:42 settle by ly:AUTONOMY: started an answerer for question #8640 from ly:creel-sender-tented-by-process:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 13:38 settle by ly:orch: resume
-- 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:38 settle by ly:orch: goto Darn-Write, because landing gate budget finding twice: internal/creelcli tier2 over its 60s budget (slowest TestSmokeTentedCallerReachesReedOnlyThroughTheBroker, TestSmokeTentedMergeTaskRunsItsStepsOnTheHost); cut creelcli's tests to a few broad ones under PATTERN-test-speed until it runs within budget; see .lym/verify/verify-8.log
-- 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
-- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
-- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## account-ledger-lock-order
 
