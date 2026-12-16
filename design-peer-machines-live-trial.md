@@ -1,0 +1,35 @@
+# Live trial of peer machines: Neve sends a gate run to Septim under WSL2
+
+`peer-machines-live-trial` · Note · research, farm, gate
+
+Depends on: [`peer-watch-release-docs`](design-peer-watch-release-docs.md)
+
+A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.
+The fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:
+subordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,
+the sshd drop-in with forced commands and `permitlisten`, and one machine's gate tier run served by the other.
+
+The operator runs it from home, where every machine is on one LAN.
+
+## Machines
+
+- **Neve** (Kubuntu laptop): the sending hub. Runs lym with Claude, has SSH in and out, Tailscale and the Slack bridge.
+- **Septim** (Windows 11 desktop, lym under WSL2): the serving machine; it already runs the server farm.
+  Today's lym is untested under WSL2, so the trial's first step checks that `lym version`, `lym machine start`
+  and an own-user start probe work there before any peer step.
+- **OSL46** (work laptop) stays out of this trial: no LoomYard development there, and it holds work data.
+
+## Steps
+
+1. On Septim under WSL2: install the release, run the own-user start probe, and record each of its named checks.
+   The operator sets up subuid and subgid and the sshd drop-in by hand where the peer setup script asks for it.
+2. Approve the peers on both sides (`lym peer approve`), and record the offer and the peer record each side holds.
+3. From Neve, run one tier 1 `lym gate test` on a named package with Septim as its farm peer,
+   and record where it ran, its time and its result.
+4. Revoke the peer on Septim and check that Neve's next gate call is refused with its way forward.
+
+## Cap
+
+One pair of machines, one package, one gate call per step, no repeats.
+The operator runs the steps on Septim from a host shell; the run's writer runs the Neve steps from its pane
+and commits a report of what ran and what it recorded.
