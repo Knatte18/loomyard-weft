@@ -1,0 +1,16 @@
+{
+  "slug": "tented-session-holder-unseen",
+  "handle": "T2",
+  "title": "The resume check finds no holder for a live tented session",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "68282835ad158df558f7eb09840e9b7d61693766",
+  "landing_time": "2026-12-16T08:42:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
