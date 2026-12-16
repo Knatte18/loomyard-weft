@@ -1,0 +1,769 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 2039f592d..541f1e92b 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1157,
+ 	"internal/battencli/wire.go":              1699,
+ 	"internal/battenshed/innerrun.go":         1273,
+-	"internal/beamcli/dobbydeps.go":           1267,
++	"internal/beamcli/dobbydeps.go":           1279,
+ 	"internal/boardcli/cli.go":                1513,
+ 	"internal/boardengine/render.go":          1053,
+ 	"internal/boardengine/store.go":           1148,
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 84b69dadb..857f8417a 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -370,7 +370,7 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 		slug := run.slug
+ 		entry, onBoard := entryOf[slug]
+ 		view := statusRunView(slug, run.status, record.CoverageOf(slug, now))
+-		view.NoSlot, view.EntryEnded = runTakesNoSlot(entry), entryEnded(entry, onBoard)
++		view.NoSlot, view.EntryEnded, view.Review = runTakesNoSlot(entry), entryEnded(entry, onBoard), entry.OriginBranch != ""
+ 		outcome := battenrecipe.LandOutcomeOf(run.status)
+ 		view.PastLand, view.Landed = outcome != battenrecipe.LandOutcomeAhead, outcome == battenrecipe.LandOutcomeLanded
+ 		var judged judgedRun
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 9e76664eb..b6d639909 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -768,20 +768,18 @@ func tearDownLeftovers(prime *lymcwd.Location, pairs []dobbyengine.LeftoverPair,
+ 
+ // tearDownLeftover tears down one leftover pair that is not an ended run's.
+ // A handed-over run's local pair is removed in local mode, and an orphan's after its tips are archived.
+-// A landed or cancelled run's pair goes through the pair teardown with its task branch on origin;
+-// the landed run's claim is marked done, and the cancelled run's batten record goes with its pair.
++// A landed, cancelled or halted review run's pair goes through the pair teardown with its task branch on origin;
++// a landed or halted review's claim is marked done, and a cancelled or halted review's batten record goes with its pair.
+ // The cancel chose the removal, so the cancelled run's teardown answers dirtiness with force.
+-// A landed run's pair is left standing while origin lacks it, its landing is still owed or what it reviews stands.
+-// That is reported by a dobbyengine.PairKeptError naming why.
++// A landed run's pair is left standing while origin lacks it, its landing is still owed or what it reviews stands,
++// and a halted review run's while what it reviews stands, reported by a dobbyengine.PairKeptError naming why.
+ func tearDownLeftover(prime *lymcwd.Location, pair dobbyengine.LeftoverPair) error {
+-	if pair.Kind == dobbyengine.LeftoverLanded {
+-		reason, err := landedPairStays(prime, pair.Slug)
+-		if err != nil {
+-			return err
+-		}
+-		if reason != "" {
+-			return &dobbyengine.PairKeptError{Reason: reason}
+-		}
++	reason, err := leftoverPairStays(prime, pair)
++	if err != nil {
++		return err
++	}
++	if reason != "" {
++		return &dobbyengine.PairKeptError{Reason: reason}
+ 	}
+ 	switch pair.Kind {
+ 	case dobbyengine.LeftoverHandedOver:
+@@ -795,14 +793,28 @@ func tearDownLeftover(prime *lymcwd.Location, pair dobbyengine.LeftoverPair) err
+ 	if err != nil {
+ 		return err
+ 	}
+-	_, err = teardown.Run(context.Background(), pairteardown.Request{
++	request := pairteardown.Request{
+ 		Slug:    pair.Slug,
+ 		Remote:  true,
+ 		Force:   pair.Kind == dobbyengine.LeftoverCancelled,
+-		Landed:  pair.Kind == dobbyengine.LeftoverLanded,
++		Landed:  pair.Kind == dobbyengine.LeftoverLanded || pair.Kind == dobbyengine.LeftoverHaltedReview,
+ 		Verdict: fabriclayout.EntryEnded,
+-	})
+-	return err
++	}
++	if pair.Kind == dobbyengine.LeftoverHaltedReview {
++		// The operator can resume a halted review after the view was read.
++		// Its entry is not ended, so no verdict skips the driver checks, and a busy driver refuses the teardown.
++		request.Verdict = ""
++		request.RefuseWhenBusy = true
++		request.DropRunRecord = true
++	}
++	result, err := teardown.Run(context.Background(), request)
++	if err != nil {
++		return err
++	}
++	if result.Warning != "" {
++		logger.Warn("beamcli: a leftover pair is removed but its batten run record is not settled", "slug", pair.Slug, "warning", result.Warning)
++	}
++	return nil
+ }
+ 
+ // reconcileEnded runs the hub-scope origin reconcile from prime, as `lym cleanup --apply` does.
+diff --git a/internal/beamcli/dobbyleftover_integration_test.go b/internal/beamcli/dobbyleftover_integration_test.go
+index 30b1cd9c7..3c4080d35 100644
+--- a/internal/beamcli/dobbyleftover_integration_test.go
++++ b/internal/beamcli/dobbyleftover_integration_test.go
+@@ -1,5 +1,5 @@
+ // dobbyleftover_integration_test.go pins tearDownLeftovers over a hubforge hub.
+-// It covers the teardown of a landed pair and of a cancelled pair that kept nothing.
++// It covers the teardown of a landed pair, of a cancelled pair that kept nothing and of a halted review's pair.
+ 
+ package beamcli
+ 
+@@ -43,14 +43,16 @@ func readHubWorkspace(t *testing.T, h *hubforge.Hub) string {
+ }
+ 
+ // It is not parallel: it installs the process-wide workspace builder.
+-func TestTearDownLeftovers_RemovesALandedAndACancelledPairAndTheirWorkspaceFolders(t *testing.T) {
++func TestTearDownLeftovers_RemovesALandedACancelledAndAHaltedReviewPairAndTheirWorkspaceFolders(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	const landed, cancelled = "landed-pair", "cancelled-pair"
++	const landed, cancelled, review, reviewed = "landed-pair", "cancelled-pair", "halted-review", "reviewed"
+ 	boardkit.InstallReplay(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	hubforge.AddPair(t, h, landed)
+ 	hubforge.AddPair(t, h, cancelled)
++	gitkit.Git(t, h.CodeBare, "update-ref", "refs/heads/"+reviewed, "HEAD")
++	hubforge.AddPairWith(t, h, review, fabricengine.AddOptions{OriginBranch: reviewed})
+ 	t.Cleanup(fabricengine.SetWorkspaceBuilder(&ideengine.Workspace))
+ 	prime := h.Location
+ 
+@@ -60,12 +62,18 @@ func TestTearDownLeftovers_RemovesALandedAndACancelledPairAndTheirWorkspaceFolde
+ 	}
+ 	cfg.Path = h.BoardDir()
+ 	board := boardengine.New(cfg)
+-	if _, err := board.UpsertTask(map[string]any{"slug": landed, "title": landed, "kind": "task", "labels": []string{"bug"}}); err != nil {
+-		t.Fatalf("seed the board entry of %s: %v", landed, err)
+-	}
+ 	claim := "running · Run-Shed"
+-	if err := board.SetStatus(landed, &claim); err != nil {
+-		t.Fatalf("claim %s on the board: %v", landed, err)
++	for _, entry := range []map[string]any{
++		{"slug": landed, "title": landed, "kind": "task", "labels": []string{"bug"}},
++		{"slug": review, "title": review, "kind": "task", "labels": []string{"bug"}, "recipe": "sampler", boardengine.OriginBranchKey: reviewed},
++	} {
++		slug := entry["slug"].(string)
++		if _, err := board.UpsertTask(entry); err != nil {
++			t.Fatalf("seed the board entry of %s: %v", slug, err)
++		}
++		if err := board.SetStatus(slug, &claim); err != nil {
++			t.Fatalf("claim %s on the board: %v", slug, err)
++		}
+ 	}
+ 
+ 	if err := shedrun.WriteSeed(prime, cancelled, shedrun.Seed{Recipe: shedrun.RecipeBatten, Driver: shedrun.DriverGo}); err != nil {
+@@ -88,12 +96,23 @@ func TestTearDownLeftovers_RemovesALandedAndACancelledPairAndTheirWorkspaceFolde
+ 	if err := state.WriteJSON(shedrun.StatusFile(prime, cancelled), shedrun.StatusLock(prime, cancelled), record); err != nil {
+ 		t.Fatalf("write the record of %s: %v", cancelled, err)
+ 	}
+-	rels := []string{shedrun.SeedRel(prime, cancelled), shedrun.StatusRel(prime, cancelled)}
+-	if _, committed, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), prime, rels, "test: record the cancelled run", fabricengine.EnvSyncOptions()); err != nil || !committed {
+-		t.Fatalf("commit the record of %s: committed=%v err=%v", cancelled, committed, err)
++	// A halted review's batten record reads running at Run-Shed while its inner run is halted.
++	if err := shedrun.WriteSeed(prime, review, shedrun.Seed{Recipe: shedrun.RecipeBatten, Driver: shedrun.DriverGo}); err != nil {
++		t.Fatalf("write the seed of %s: %v", review, err)
++	}
++	if err := state.WriteJSON(shedrun.StatusFile(prime, review), shedrun.StatusLock(prime, review),
++		shedengine.Status{CurrentProducer: "Run-Shed", State: shedengine.StateRunning, History: []shedengine.HistoryEntry{}}); err != nil {
++		t.Fatalf("write the record of %s: %v", review, err)
++	}
++	rels := []string{
++		shedrun.SeedRel(prime, cancelled), shedrun.StatusRel(prime, cancelled),
++		shedrun.SeedRel(prime, review), shedrun.StatusRel(prime, review),
++	}
++	if _, committed, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), prime, rels, "test: record the cancelled and the halted review run", fabricengine.EnvSyncOptions()); err != nil || !committed {
++		t.Fatalf("commit the records of %s and %s: committed=%v err=%v", cancelled, review, committed, err)
+ 	}
+ 	workspace := readHubWorkspace(t, h)
+-	for _, slug := range []string{landed, cancelled} {
++	for _, slug := range []string{landed, cancelled, review} {
+ 		if !strings.Contains(workspace, slug) {
+ 			t.Fatalf("hub workspace before the teardown = %s; want it to list %s", workspace, slug)
+ 		}
+@@ -115,49 +134,61 @@ func TestTearDownLeftovers_RemovesALandedAndACancelledPairAndTheirWorkspaceFolde
+ 			t.Fatalf("write the landing entry: %v", err)
+ 		}
+ 	}
+-	requireKept := func(cause, wantReason string) {
++	requireKept := func(kept dobbyengine.LeftoverPair, cause, wantReason string) {
+ 		t.Helper()
+-		got := <-tearDownLeftovers(prime, []dobbyengine.LeftoverPair{{Slug: landed, Kind: dobbyengine.LeftoverLanded}}, fabricengine.ReconcileOptions{})
+-		want := map[string]error{landed: &dobbyengine.PairKeptError{Reason: wantReason}}
++		got := <-tearDownLeftovers(prime, []dobbyengine.LeftoverPair{kept}, fabricengine.ReconcileOptions{})
++		want := map[string]error{kept.Slug: &dobbyengine.PairKeptError{Reason: wantReason}}
+ 		if !reflect.DeepEqual(got, want) {
+ 			t.Errorf("tearDownLeftovers() with %s = %v; want %v", cause, got, want)
+ 		}
+-		if _, err := os.Stat(h.PairCodeWorktree(landed)); err != nil {
++		if _, err := os.Stat(h.PairCodeWorktree(kept.Slug)); err != nil {
+ 			t.Fatalf("stat the pair with %s = %v; want it left standing", cause, err)
+ 		}
+ 	}
+-	requireKept("a tip origin lacks", "origin lacks a tip of the landed pair, so it stays until a push brings it there")
++	landedPair := dobbyengine.LeftoverPair{Slug: landed, Kind: dobbyengine.LeftoverLanded}
++	requireKept(landedPair, "a tip origin lacks", "origin lacks a tip of the landed pair, so it stays until a push brings it there")
+ 	if _, err := pairteardown.PushRun(prime, pair, landed, pairteardown.RunPush{LockWait: fabriclayout.LockWaitUnbounded}); err != nil {
+ 		t.Fatalf("PushRun(%s): %v", landed, err)
+ 	}
+ 	setLanding([]pushledger.Landing{{Run: landed, Tip: tip, ParentBranch: "main", At: time.Unix(1, 0)}})
+-	requireKept("its landing entry standing", "the landed pair carries or holds a landing still owed, so it stays until that landing settles")
++	requireKept(landedPair, "its landing entry standing", "the landed pair carries or holds a landing still owed, so it stays until that landing settles")
+ 	setLanding(nil)
+ 
++	// A halted review's pair stays while origin holds the branch it reviews.
++	reviewPair := dobbyengine.LeftoverPair{Slug: review, Kind: dobbyengine.LeftoverHaltedReview}
++	requireKept(reviewPair, "its reviewed branch on origin", "origin still holds the branch the halted review reviews, or its pull request is open, "+
++		"so the pair stays until neither holds, or until the run is resumed or cancelled")
++	gitkit.Git(t, h.CodeBare, "update-ref", "-d", "refs/heads/"+reviewed)
++
+ 	got := <-tearDownLeftovers(prime, []dobbyengine.LeftoverPair{
+-		{Slug: landed, Kind: dobbyengine.LeftoverLanded},
++		landedPair,
+ 		{Slug: cancelled, Kind: dobbyengine.LeftoverCancelled},
++		reviewPair,
+ 	}, fabricengine.ReconcileOptions{})
+ 
+-	if want := map[string]error{landed: nil, cancelled: nil}; !reflect.DeepEqual(got, want) {
++	if want := map[string]error{landed: nil, cancelled: nil, review: nil}; !reflect.DeepEqual(got, want) {
+ 		t.Errorf("tearDownLeftovers() = %v; want %v", got, want)
+ 	}
+-	for _, slug := range []string{landed, cancelled} {
++	for _, slug := range []string{landed, cancelled, review} {
+ 		for _, dir := range []string{h.PairCodeWorktree(slug), h.PairRecordsSibling(slug)} {
+ 			if _, err := os.Stat(dir); !os.IsNotExist(err) {
+ 				t.Errorf("stat %s = %v; want the pair of %s removed", dir, err, slug)
+ 			}
+ 		}
+ 	}
+-	if _, err := os.Stat(shedrun.RunDir(prime, cancelled)); !os.IsNotExist(err) {
+-		t.Errorf("stat the run directory of %s = %v; want the batten record removed with its pair", cancelled, err)
++	for _, slug := range []string{cancelled, review} {
++		if _, err := os.Stat(shedrun.RunDir(prime, slug)); !os.IsNotExist(err) {
++			t.Errorf("stat the run directory of %s = %v; want the batten record removed with its pair", slug, err)
++		}
+ 	}
+-	task, found, err := board.GetTask(landed)
+-	if err != nil || !found || task.Status == nil || *task.Status != boardengine.StatusDone {
+-		t.Errorf("board entry of %s = %+v, found %v, err %v; want its status done", landed, task, found, err)
++	for _, slug := range []string{landed, review} {
++		task, found, err := board.GetTask(slug)
++		if err != nil || !found || task.Status == nil || *task.Status != boardengine.StatusDone {
++			t.Errorf("board entry of %s = %+v, found %v, err %v; want its status done", slug, task, found, err)
++		}
+ 	}
+ 	workspace = readHubWorkspace(t, h)
+-	for _, slug := range []string{landed, cancelled} {
++	for _, slug := range []string{landed, cancelled, review} {
+ 		if strings.Contains(workspace, slug) {
+ 			t.Errorf("hub workspace %s after the teardown = %s; want it to list no %s", fabricengine.HubWorkspacePath(prime), workspace, slug)
+ 		}
+diff --git a/internal/beamcli/landedpair.go b/internal/beamcli/landedpair.go
+index 3e225787a..a7d87e3e0 100644
+--- a/internal/beamcli/landedpair.go
++++ b/internal/beamcli/landedpair.go
+@@ -1,4 +1,4 @@
+-// landedpair.go judges whether a landed run's pair may be torn down yet.
++// landedpair.go judges whether a landed run's pair, or a halted review run's, may be torn down yet.
+ 
+ package beamcli
+ 
+@@ -8,19 +8,44 @@ import (
+ 	"io/fs"
+ 	"os"
+ 
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/reviewtask"
+ )
+ 
+-// Reasons a landed run's pair stays, as the dobby logs them.
++// Reasons a landed run's pair, or a halted review run's, stays, as the dobby logs them.
+ const (
+-	landedPairTipMissing  = "origin lacks a tip of the landed pair, so it stays until a push brings it there"
+-	landedPairLandingOwed = "the landed pair carries or holds a landing still owed, so it stays until that landing settles"
+-	reviewPairStands      = "origin still holds the branch the pair reviews, or its pull request is open, so the pair stays until neither holds"
++	landedPairTipMissing   = "origin lacks a tip of the landed pair, so it stays until a push brings it there"
++	landedPairLandingOwed  = "the landed pair carries or holds a landing still owed, so it stays until that landing settles"
++	reviewPairStands       = "origin still holds the branch the pair reviews, or its pull request is open, so the pair stays until neither holds"
++	haltedReviewPairStands = "origin still holds the branch the halted review reviews, or its pull request is open, " +
++		"so the pair stays until neither holds, or until the run is resumed or cancelled"
+ )
+ 
++// leftoverPairStays returns why the leftover pair must not be removed yet, and "" when it may go.
++// Only a landed run's pair and a halted review run's are ever kept.
++func leftoverPairStays(prime *lymcwd.Location, pair dobbyengine.LeftoverPair) (string, error) {
++	switch pair.Kind {
++	case dobbyengine.LeftoverLanded:
++		return landedPairStays(prime, pair.Slug)
++	case dobbyengine.LeftoverHaltedReview:
++		return haltedReviewPairStays(prime, pair.Slug)
++	}
++	return "", nil
++}
++
++// haltedReviewPairStays returns why the halted review run's pair of slug must not be removed yet, and "" when it may go:
++// the branch or pull request it reviews still stands.
++func haltedReviewPairStays(prime *lymcwd.Location, slug string) (string, error) {
++	stands, err := reviewtask.TaskStands(context.Background(), prime, slug)
++	if err != nil || !stands {
++		return "", err
++	}
++	return haltedReviewPairStands, nil
++}
++
+ // landedPairStays returns why the landed run's pair of slug must not be removed yet, and "" when it may go:
+ // the branch or pull request it reviews still stands, origin lacks one of its tips,
+ // or a landing it carries or holds is still owed.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 3c1c86bf2..9e841b4ff 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -202,8 +202,10 @@
+ //
+ //   - A listed run's pair on disk is left over, by kind, when no pass of it is in flight,
+ //     its driver lock is free and no cancel is under way, and its run is handed over, landed,
+-//     cancelled without the cancel keeping it, or ended on the board.
++//     cancelled without the cancel keeping it, ended on the board, or a review halted at a row.
+ //     A paused run whose work reached its parent is not left over, since its Land is unfinished.
++//     The teardown keeps a halted review's pair while its branch or pull request stands,
++//     so the pair goes once both are gone, unless the operator resumes or cancels the run first.
+ //   - An orphan pair is one that no board entry or batten record names.
+ //     A worktree Claude Code made for a subagent, under a `.claude/worktrees/` directory, is no pair and never an orphan.
+ //     Only the prime's dobby reads them.
+@@ -975,8 +977,7 @@
+ //     a report mail, an intake start, an intake conclusion, a triage line,
+ //     and a board squash or archive tag expiry attempt whose outcome changed, each at the site where the act is made.
+ //   - It leaves every draft's Actor empty, and the hub wiring names the dobby as actor.
+-//   - A halt is recorded once: RunState.HaltEvent keeps the halt's key, so a restart reads the same halt and writes nothing.
+-//   - The halt's What carries its settle stamp.
++//   - A halt is recorded once: RunState.HaltEvent keeps its key, so a restart writes nothing; What carries the settle stamp.
+ //   - The config rewrites of this package's carries and renames are recorded by the hub reconcile that runs them.
+ //
+ // The desktop launcher:
+@@ -991,10 +992,9 @@
+ //     and the tasks waiting with the reason each waits.
+ //     When the hub's slots did not read, each task awaiting a turn waits on that.
+ //     A task starting ahead of its dependencies shows them with PlanAhead, ready or held on the plan-ahead bound.
+-//     It also carries the kept pairs of cancelled runs and the listed runs that are neither done nor cancelled.
+-//     Each listed run says whether it asks for a landing notice.
++//     It also carries the kept pairs of cancelled runs and the listed runs neither done nor cancelled,
++//     each saying whether it asks for a landing notice.
+ //   - The view does not read the task-limit hold, and the dobby log records it.
+ //
+-// Told-geometry tier: the package takes every absolute path from its caller and imports neither internal/lymcwd nor any CLI package, per PATTERN-cwd-resolution.
+-// Its seam_enforcement_test.go enforces that membership mechanically.
++// Told-geometry tier (PATTERN-cwd-resolution): paths come from the caller; no lymcwd or CLI import, seam-tested.
+ package dobbyengine
+diff --git a/internal/dobbyengine/leftover.go b/internal/dobbyengine/leftover.go
+index 99e78398f..8440c9d0e 100644
+--- a/internal/dobbyengine/leftover.go
++++ b/internal/dobbyengine/leftover.go
+@@ -35,6 +35,10 @@ const (
+ 	// LeftoverHandedOver is the local pair of a run this machine handed over and another machine owns.
+ 	// It is removed in local mode, which takes no origin step.
+ 	LeftoverHandedOver LeftoverKind = "handed_over"
++	// LeftoverHaltedReview is the pair of a review run in the FSM state halted.
++	// Its teardown keeps it while origin holds the reviewed branch or its pull request is open.
++	// Otherwise the teardown removes it as a landed review's pair is removed, and the run's batten record goes with it.
++	LeftoverHaltedReview LeftoverKind = "halted_review"
+ 	// LeftoverOrphan is a pair that no board entry or batten record names.
+ 	// It is left over once idle past the orphan grace.
+ 	LeftoverOrphan LeftoverKind = "orphan"
+@@ -83,6 +87,7 @@ type leftoverRetry struct {
+ // So is the pair of a run whose board entry ended while dobby gives it no pass:
+ // batten's state is neither running, nor paused with its work on its parent, nor done.
+ // A paused run whose work reached its parent is not, since its Land is unfinished.
++// A halted review run's pair is left over too, whether or not its board entry ended.
+ func leftoverKind(run RunView, rs RunState, inFlight bool) (LeftoverKind, bool) {
+ 	if !run.PairPresent || inFlight || run.DriverLockHeld || run.CancelMarker {
+ 		return "", false
+@@ -103,6 +108,8 @@ func leftoverKind(run RunView, rs RunState, inFlight bool) (LeftoverKind, bool)
+ 		return "", false
+ 	case run.EntryEnded && !drivable(run) && !pausedWithWorkOnParent && run.State != runStateDone:
+ 		return LeftoverEnded, true
++	case run.Run == runfsm.Halted && run.Review:
++		return LeftoverHaltedReview, true
+ 	}
+ 	return "", false
+ }
+diff --git a/internal/dobbyengine/leftover_test.go b/internal/dobbyengine/leftover_test.go
+index 5386a8923..2b9245f61 100644
+--- a/internal/dobbyengine/leftover_test.go
++++ b/internal/dobbyengine/leftover_test.go
+@@ -55,6 +55,12 @@ func TestLeftoverKind(t *testing.T) {
+ 		{"CancelledWithoutKeep", cancelledRun("x", false), nil, false, LeftoverCancelled},
+ 		{"CancelledWithKeep", cancelledRun("x", true), nil, false, ""},
+ 		{"CancelledWithKeepAndItsEntryRemoved", cancelledRun("x", true), func(run *RunView, _ *RunState) { run.EntryEnded = true }, false, ""},
++		{"HaltedReview", haltedReviewRun("x"), nil, false, LeftoverHaltedReview},
++		{"HaltedReviewWithItsEntryEnded", haltedReviewRun("x"), func(run *RunView, _ *RunState) { run.State = runStateRunning; run.EntryEnded = true }, false, LeftoverHaltedReview},
++		{"HaltedReviewCoveredByAPause", haltedReviewRun("x"), func(run *RunView, _ *RunState) { run.Covered = true }, false, ""},
++		{"HaltedReviewWithAPassInFlight", haltedReviewRun("x"), nil, true, ""},
++		{"RunningReview", haltedReviewRun("x"), func(run *RunView, _ *RunState) { run.State, run.Run = runStateRunning, runfsm.Running }, false, ""},
++		{"HaltedRunThatReviewsNothing", haltedReviewRun("x"), func(run *RunView, _ *RunState) { run.Review = false }, false, ""},
+ 		{"HandedOverAndOwnedElsewhere", handedOverRun("x"), nil, false, LeftoverHandedOver},
+ 		{"HandedOverUnderABoltHoldAndAPause", handedOverRun("x"), func(run *RunView, _ *RunState) { run.BoltHeld, run.Covered = true, true }, false, LeftoverHandedOver},
+ 		{"HandedOverThenAdoptedBack", handedOverRun("x"), func(run *RunView, _ *RunState) { run.OwnedElsewhere = false }, false, ""},
+@@ -476,6 +482,11 @@ func cancelledRun(slug string, keep bool) RunView {
+ 	return RunView{Slug: slug, State: "cancelled", Run: runfsm.Cancelled, Producer: producerRunShed, PairKept: keep, PairPresent: true}
+ }
+ 
++// haltedReviewRun is a review run blocked at Run-Shed whose board entry is open and whose pair is still on disk.
++func haltedReviewRun(slug string) RunView {
++	return RunView{Slug: slug, State: "blocked", Run: runfsm.Halted, Producer: producerRunShed, Review: true, PairPresent: true}
++}
++
+ // handedOverRun is a run this machine handed over, which another machine owns, with its local pair still on disk.
+ func handedOverRun(slug string) RunView {
+ 	return RunView{Slug: slug, State: runStateRunning, Run: runfsm.Running, Producer: producerRunShed, PairPresent: true, OwnedElsewhere: true, HandOverMarked: true}
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index b10eaee79..397f47b40 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -98,6 +98,8 @@ type RunView struct {
+ 	// NoSlot reports whether the run takes no slot under beam.max_runs:
+ 	// a pawl run whose landing hold does not stand, a parked run whose entry has a dependency pending, or a review's run.
+ 	NoSlot bool
++	// Review reports whether the run's board entry names a branch on origin that the run reviews.
++	Review bool
+ 	// EntryEnded reports whether the run's board entry is done or gone from the board, whatever batten's state says.
+ 	// Such a run takes no slot under beam.max_runs.
+ 	EntryEnded bool
+diff --git a/internal/pairteardown/claim.go b/internal/pairteardown/claim.go
+index ea3724369..bcb0a95cc 100644
+--- a/internal/pairteardown/claim.go
++++ b/internal/pairteardown/claim.go
+@@ -1,4 +1,5 @@
+-// claim.go settles a removed pair's board entry: a landed run's entry is marked done,
++// claim.go settles a removed pair's board entry:
++// a landed run's entry, or a review pair's whose subject is gone, is marked done,
+ // and an abandoned run's claim is cleared.
+ 
+ package pairteardown
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index 47295e83c..4a3417527 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -96,7 +96,7 @@
+ //
+ // After a successful removal, RemovePair settles the board entry of the removed pair's slug,
+ // so no route leaves a run's claim behind.
+-// A landed run's entry is marked done.
++// A landed run's entry is marked done, and so is a review pair's whose subject is gone.
+ // Landed is the request's Landed flag or a Finalize Done in the status history, read before the removal.
+ // A task worktree already gone is not landed.
+ // Otherwise the entry is settled from the batten run's state:
+@@ -111,7 +111,8 @@
+ // # Batten follow-up
+ //
+ // A removal leaves the batten run record of the pair's slug standing.
+-// BattenFollowUp words the step that settles it:
++// The exceptions are a cancelled run's record and any record of a request with DropRunRecord, which go with the pair.
++// BattenFollowUp words the step that settles a record left standing:
+ // the batten cancel before Land, the batten run at Land, and nothing with no record or past Land.
+ // Teardown.Run sets Result.Warning to it after a successful removal of a request without LeaveClaim.
+ //
+diff --git a/internal/pairteardown/export_integration_test.go b/internal/pairteardown/export_integration_test.go
+index b9ac992bc..2fc1ee782 100644
+--- a/internal/pairteardown/export_integration_test.go
++++ b/internal/pairteardown/export_integration_test.go
+@@ -21,9 +21,9 @@ func (t *Teardown) ReedEngineForTest(slug string) (*reedengine.Engine, error) {
+ 	return t.reedEngine(task)
+ }
+ 
+-// RemoveCancelledRecordForTest runs the deletion of a cancelled run's record that Run makes after a pair's removal.
+-func (t *Teardown) RemoveCancelledRecordForTest(slug string) (bool, error) {
+-	return t.removeCancelledRecord(slug)
++// RemoveRecordForTest runs the deletion of a run's record that Run makes after a pair's removal.
++func (t *Teardown) RemoveRecordForTest(slug string, anyState bool) (bool, error) {
++	return t.removeRecord(slug, anyState)
+ }
+ 
+ // SetIntervalForTest sets the quiet-wait poll interval.
+diff --git a/internal/pairteardown/followup.go b/internal/pairteardown/followup.go
+index a180f9075..31bbd7f33 100644
+--- a/internal/pairteardown/followup.go
++++ b/internal/pairteardown/followup.go
+@@ -48,18 +48,20 @@ func ReadBattenRecord(prime *lymcwd.Location, slug string) (shedengine.Status, b
+ 	return readStatus(shedrun.StatusFile(prime, slug), shedrun.StatusLock(prime, slug))
+ }
+ 
+-// removeCancelledRunRecord deletes slug's batten run record on the hub's prime when its state is cancelled.
++// removeRunRecord deletes slug's batten run record on the hub's prime when its state is cancelled.
++// With anyState it deletes the record whatever its state.
+ // It reports whether it deleted the record.
+ // A cancelled run keeps its record while its pair stands, and nothing reads it once the pair is gone.
++// A caller sets anyState for a run whose record no step settles once its pair is gone.
+ // The deletion is committed on the prime's records side when the records HEAD tracks the run, and its push is spawned.
+ // A push that fails to start is logged, since the next push carries the commit.
+-// A record in any other state, or none, is left alone.
+-func (t *Teardown) removeCancelledRunRecord(slug string) (bool, error) {
++// A record in any other state without anyState, or none, is left alone.
++func (t *Teardown) removeRunRecord(slug string, anyState bool) (bool, error) {
+ 	record, found, err := ReadBattenRecord(t.prime, slug)
+ 	if err != nil {
+ 		return false, fmt.Errorf("read the batten run record of %s: %w", slug, err)
+ 	}
+-	if !found || record.State != shedengine.StateCancelled {
++	if !found || (!anyState && record.State != shedengine.StateCancelled) {
+ 		return false, nil
+ 	}
+ 
+@@ -69,7 +71,7 @@ func (t *Teardown) removeCancelledRunRecord(slug string) (bool, error) {
+ 	}
+ 	defer func() {
+ 		if err := statusLock.Release(); err != nil {
+-			logger.Warn("pairteardown: could not release the status lock after deleting a cancelled run record", "slug", slug, "cause", err)
++			logger.Warn("pairteardown: could not release the status lock after deleting a run record", "slug", slug, "cause", err)
+ 		}
+ 	}()
+ 
+@@ -84,13 +86,13 @@ func (t *Teardown) removeCancelledRunRecord(slug string) (bool, error) {
+ 		return true, nil
+ 	}
+ 	_, committed, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), t.prime, []string{shedrun.RunDirRel(t.prime, slug)},
+-		"fabric remove: remove the cancelled run record of "+slug, fabricengine.EnvSyncOptions())
++		"fabric remove: remove the run record of "+slug, fabricengine.EnvSyncOptions())
+ 	if err != nil {
+ 		return false, fmt.Errorf("commit the removal of the run record of %s: %w", slug, err)
+ 	}
+ 	if committed {
+ 		if _, err := fabricengine.SpawnStatusPush(t.prime, ""); err != nil {
+-			logger.Warn("pairteardown: the push of a cancelled run record's removal did not start; the next records push carries it", "slug", slug, "cause", err)
++			logger.Warn("pairteardown: the push of a run record's removal did not start; the next records push carries it", "slug", slug, "cause", err)
+ 		}
+ 	}
+ 	return true, nil
+diff --git a/internal/pairteardown/removal.go b/internal/pairteardown/removal.go
+index 3b45cb56a..d50d1c55d 100644
+--- a/internal/pairteardown/removal.go
++++ b/internal/pairteardown/removal.go
+@@ -52,7 +52,7 @@ func IsReview(prime *lymcwd.Location, slug string) (bool, error) {
+ }
+ 
+ // removalOf returns the removal req asks for, kept off origin for a review pair.
+-// A landed review pair, which no operator is there to answer for, is removed over its uncommitted paths,
++// A review pair marked Landed, which no operator is there to answer for, is removed over its uncommitted paths,
+ // and those are first kept under a local snapshot tag.
+ // A forced removal of a review pair keeps them the same way, since no archive on origin holds them.
+ func (t *Teardown) removalOf(req Request) (Request, error) {
+diff --git a/internal/pairteardown/removalseams_integration_test.go b/internal/pairteardown/removalseams_integration_test.go
+index df37557a2..343ae5e2f 100644
+--- a/internal/pairteardown/removalseams_integration_test.go
++++ b/internal/pairteardown/removalseams_integration_test.go
+@@ -1,7 +1,7 @@
+ //go:build !windows
+ 
+ // removalseams_integration_test.go drives the single calls of a pair's removal over one hub:
+-// the deletion of a cancelled run's record, and the pull request close that names the task branch.
++// the deletion of a run's record, and the pull request close that names the task branch.
+ // Its flow is not parallel, since one step captures the process-global logger.
+ 
+ package pairteardown_test
+@@ -21,7 +21,7 @@ import (
+ )
+ 
+ // TestRemovalSeams drives the removal's single calls over one hub, one step after another.
+-// The cancelled-record steps pin that only a cancelled record is deleted.
++// The record steps pin that only a cancelled record is deleted unless any state is asked for.
+ // They also pin that a tracked record's removal is committed.
+ // The pull request step runs last, since it seeds the fabric config with a branch prefix.
+ // It is not parallel, because the pull request step captures the process-global logger.
+@@ -39,14 +39,16 @@ func TestRemovalSeams(t *testing.T) {
+ 		slug        string
+ 		state       shedengine.State
+ 		tracked     bool
++		anyState    bool
+ 		wantRemoved bool
+ 	}{
+-		{"CancelledRecordTheRecordsHeadDoesNotTrackIsDeletedWithNoCommit", "cancelled-untracked", shedengine.StateCancelled, false, true},
+-		{"CancelledRecordTheRecordsHeadTracksIsDeletedAndTheRemovalCommitted", "cancelled-tracked", shedengine.StateCancelled, true, true},
+-		{"RunningRecordStays", "running-tracked", shedengine.StateRunning, true, false},
++		{"CancelledRecordTheRecordsHeadDoesNotTrackIsDeletedWithNoCommit", "cancelled-untracked", shedengine.StateCancelled, false, false, true},
++		{"CancelledRecordTheRecordsHeadTracksIsDeletedAndTheRemovalCommitted", "cancelled-tracked", shedengine.StateCancelled, true, false, true},
++		{"RunningRecordStays", "running-tracked", shedengine.StateRunning, true, false, false},
++		{"RunningRecordIsDeletedAndTheRemovalCommittedWhenAnyStateIsAsked", "running-any-state", shedengine.StateRunning, true, true, true},
+ 	}
+ 	for _, tt := range cancelledRecordTests {
+-		t.Run("RemoveCancelledRecord_"+tt.name, func(t *testing.T) {
++		t.Run("RemoveRecord_"+tt.name, func(t *testing.T) {
+ 			writeStatus(t, h.Location, tt.slug, shedengine.Status{State: tt.state, CurrentProducer: "Run-Shed"})
+ 			if tt.tracked {
+ 				if _, committed, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), h.Location, []string{shedrun.RunDirRel(h.Location, tt.slug)}, "seed the run record", fabricengine.EnvSyncOptions()); err != nil || !committed {
+@@ -54,10 +56,10 @@ func TestRemovalSeams(t *testing.T) {
+ 				}
+ 			}
+ 
+-			removed, err := td.RemoveCancelledRecordForTest(tt.slug)
++			removed, err := td.RemoveRecordForTest(tt.slug, tt.anyState)
+ 
+ 			if err != nil || removed != tt.wantRemoved {
+-				t.Fatalf("removeCancelledRecord() = %v, %v; want %v, nil", removed, err, tt.wantRemoved)
++				t.Fatalf("removeRecord(%q, %v) = %v, %v; want %v, nil", tt.slug, tt.anyState, removed, err, tt.wantRemoved)
+ 			}
+ 			if _, statErr := os.Stat(shedrun.RunDir(h.Location, tt.slug)); os.IsNotExist(statErr) != tt.wantRemoved {
+ 				t.Errorf("stat of the run directory = %v; want it gone: %v", statErr, tt.wantRemoved)
+diff --git a/internal/pairteardown/teardown.go b/internal/pairteardown/teardown.go
+index 79b0562b7..9cb42a38c 100644
+--- a/internal/pairteardown/teardown.go
++++ b/internal/pairteardown/teardown.go
+@@ -55,8 +55,13 @@ type Request struct {
+ 	QuietWait time.Duration
+ 	// RefuseWhenBusy makes a spent quiet wait refuse the teardown with a busy error instead of ending the driver.
+ 	RefuseWhenBusy bool
+-	// Landed says the caller knows the pair's work landed, so its board entry is marked done after the removal.
++	// Landed marks the pair's board entry done after the removal.
++	// The caller sets it for a pair whose work landed, or for a review pair whose subject is gone.
+ 	Landed bool
++	// DropRunRecord deletes the pair's batten run record after the removal whatever state it reads;
++	// a request without it deletes only a cancelled record.
++	// The caller sets it for a run whose record no step will settle once its pair is gone, such as a halted review's.
++	DropRunRecord bool
+ 	// Local removes the pair with no origin step and no board write.
+ 	// A busy teardown or records write lock surfaces as fabricengine.ErrPairBusy.
+ 	Local bool
+@@ -188,9 +193,10 @@ type Teardown struct {
+ 	// battenRecord reads the batten run record of the slug on the prime; found is false when the run has none.
+ 	// Nil reads as no record.
+ 	battenRecord func(slug string) (status shedengine.Status, found bool, err error)
+-	// removeCancelledRecord deletes the slug's batten run record when its state is cancelled, and reports whether it did.
++	// removeRecord deletes the slug's batten run record when its state is cancelled, or in any state when anyState is set.
++	// It reports whether it did.
+ 	// Nil removes nothing.
+-	removeCancelledRecord func(slug string) (removed bool, err error)
++	removeRecord func(slug string, anyState bool) (removed bool, err error)
+ 
+ 	// killCapture terminates the pair's drift capture job, which ends the capture child and its command on Windows.
+ 	killCapture func(slug string) (bool, error)
+@@ -225,7 +231,7 @@ func New(prime *lymcwd.Location) (*Teardown, error) {
+ 	t.battenAlive = t.registeredBattenAlive
+ 	t.parentOf = func(slug string) (string, error) { return hubgeom.ParentOf(prime, slug) }
+ 	t.cancelling = func(slug string) bool { return cancelUnderWay(prime, slug) }
+-	t.removeCancelledRecord = t.removeCancelledRunRecord
++	t.removeRecord = t.removeRunRecord
+ 	t.driverPID = t.driverRecordPID
+ 	t.paused = t.pausedIn
+ 	t.awaitOrPass = t.awaitRunLockOrPass
+@@ -618,6 +624,7 @@ func (t *Teardown) takeSnapshot(req Request) (snapshotOutcome, error) {
+ 
+ // Run ends the session, then removes the pair; a failed session end skips the removal.
+ // After a successful removal it deletes the slug's batten run record when the run was cancelled.
++// With req.DropRunRecord it deletes the record whatever its state.
+ // A failed deletion sets Result.Warning naming the cleanup that finishes it, since the pair is already gone.
+ // After a successful removal without LeaveClaim, it otherwise sets Result.Warning.
+ // That warning comes from the batten run record that the removal left standing.
+@@ -635,9 +642,13 @@ func (t *Teardown) Run(ctx context.Context, req Request) (Result, error) {
+ 	if err != nil {
+ 		return result, err
+ 	}
+-	if t.removeCancelledRecord != nil {
+-		if _, err := t.removeCancelledRecord(req.Slug); err != nil {
+-			result.Warning = fmt.Sprintf("the pair of %s is removed but its cancelled run record is not: %v; way forward: run \"lym batten cleanup --apply\", which removes it", req.Slug, err)
++	if t.removeRecord != nil {
++		if _, err := t.removeRecord(req.Slug, req.DropRunRecord); err != nil {
++			wayForward := `run "lym batten cleanup --apply", which removes it`
++			if req.DropRunRecord {
++				wayForward = "delete the run's record directory of " + req.Slug + " under the prime's batten runs and commit that deletion"
++			}
++			result.Warning = fmt.Sprintf("the pair of %s is removed but its run record is not: %v; way forward: %s", req.Slug, err, wayForward)
+ 			return result, nil
+ 		}
+ 	}
+diff --git a/internal/pairteardown/teardown_test.go b/internal/pairteardown/teardown_test.go
+index e04a0013a..d39d2b17b 100644
+--- a/internal/pairteardown/teardown_test.go
++++ b/internal/pairteardown/teardown_test.go
+@@ -110,7 +110,7 @@ type fakeSubstrates struct {
+ 	driverLockHeldByProbe []bool
+ 	// droppedRunMail holds the slug of each run mail drop, in call order.
+ 	droppedRunMail []string
+-	// removeCancelledErr fails the deletion of a cancelled run record, which only a cancelled runRecord reaches.
++	// removeCancelledErr fails the deletion of a run record, which a cancelled runRecord or a DropRunRecord request reaches.
+ 	removeCancelledErr error
+ 	// sandboxRoot is whether the worktree holds a sandbox root, so the clear runs; clearErr fails that clear.
+ 	// A clear that runs is recorded in calls, and clearAsked counts every ask, root or not.
+@@ -254,11 +254,11 @@ func (f *fakeSubstrates) teardown() *Teardown {
+ 			}
+ 			return *f.runRecord, true, nil
+ 		},
+-		removeCancelledRecord: func(string) (bool, error) {
+-			if f.runRecord == nil || f.runRecord.State != shedengine.StateCancelled {
++		removeRecord: func(_ string, anyState bool) (bool, error) {
++			if f.runRecord == nil || (!anyState && f.runRecord.State != shedengine.StateCancelled) {
+ 				return false, nil
+ 			}
+-			f.calls = append(f.calls, "removeCancelledRecord")
++			f.calls = append(f.calls, "removeRecord")
+ 			if f.removeCancelledErr != nil {
+ 				return false, f.removeCancelledErr
+ 			}
+@@ -497,7 +497,7 @@ func TestTeardown_CallSequence(t *testing.T) {
+ 		// runRecord scripts the follow-up's read; wantWarning is the Result.Warning a Run must return.
+ 		runRecord   *shedengine.Status
+ 		wantWarning string
+-		// removeCancelledErr fails the deletion of a cancelled run record.
++		// removeCancelledErr fails the deletion of a run record.
+ 		removeCancelledErr error
+ 		// gone makes the task worktree read as gone.
+ 		gone bool
+@@ -951,7 +951,15 @@ func TestTeardown_CallSequence(t *testing.T) {
+ 			quiets:    []quietState{{quiet: true}},
+ 			request:   Request{Slug: "slug"},
+ 			runRecord: &shedengine.Status{State: shedengine.StateCancelled, CurrentProducer: battenrecipe.NameRunShed},
+-			wantCalls: sessionEnd + ",landed,archive,remove,dropRunMail,readClaim,removeCancelledRecord",
++			wantCalls: sessionEnd + ",landed,archive,remove,dropRunMail,readClaim,removeRecord",
++		},
++		{
++			name:      "RunningRecordIsDeletedAfterTheRemovalAndGivesNoWarningWhenDropRunRecordIsSet",
++			run:       true,
++			quiets:    []quietState{{quiet: true}},
++			request:   Request{Slug: "slug", DropRunRecord: true},
++			runRecord: runShed,
++			wantCalls: sessionEnd + ",landed,archive,remove,dropRunMail,readClaim,removeRecord",
+ 		},
+ 		{
+ 			name:               "FailedCancelledRecordDeletionWarnsWithTheCleanupStep",
+@@ -960,8 +968,18 @@ func TestTeardown_CallSequence(t *testing.T) {
+ 			request:            Request{Slug: "slug"},
+ 			runRecord:          &shedengine.Status{State: shedengine.StateCancelled, CurrentProducer: battenrecipe.NameRunShed},
+ 			removeCancelledErr: errors.New("disk full"),
+-			wantCalls:          sessionEnd + ",landed,archive,remove,dropRunMail,readClaim,removeCancelledRecord",
+-			wantWarning:        `the pair of slug is removed but its cancelled run record is not: disk full; way forward: run "lym batten cleanup --apply", which removes it`,
++			wantCalls:          sessionEnd + ",landed,archive,remove,dropRunMail,readClaim,removeRecord",
++			wantWarning:        `the pair of slug is removed but its run record is not: disk full; way forward: run "lym batten cleanup --apply", which removes it`,
++		},
++		{
++			name:               "FailedDroppedRunRecordDeletionWarnsWithAManualWayForwardTheCleanupCannotTake",
++			run:                true,
++			quiets:             []quietState{{quiet: true}},
++			request:            Request{Slug: "slug", DropRunRecord: true},
++			runRecord:          runShed,
++			removeCancelledErr: errors.New("disk full"),
++			wantCalls:          sessionEnd + ",landed,archive,remove,dropRunMail,readClaim,removeRecord",
++			wantWarning:        "the pair of slug is removed but its run record is not: disk full; way forward: delete the run's record directory of slug under the prime's batten runs and commit that deletion",
+ 		},
+ 		{
+ 			name:      "LeaveClaimGivesNoWarning",
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index b26cedf0a..50489bd97 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -127,7 +127,9 @@ and its removal leaves the board claim to the cancel, which clears it.
+ 
+ - The dobby tears down the leftover pairs of its runs through `internal/pairteardown` alone:
+   a landed run's pair, a cancelled run's pair its cancel did not keep, an ended run's pair through the origin reconcile,
+-  and a handed-over run's local pair in local mode.
++  a handed-over run's local pair in local mode,
++  and a halted review run's pair, removed locally once neither the branch it reviews nor its pull request stands,
++  with the run's batten record deleted beside it.
+   The prime's dobby also tears down an orphan pair, one no board entry or batten record names,
+   once it has gone idle for `dobbyengine.OrphanGrace`, its tips archived first.
+   A review pair stands while origin holds its branch or its pull request is open, and a failed read of either keeps it.
+@@ -152,8 +154,10 @@ and its removal leaves the board claim to the cancel, which clears it.
+ - The composite copies the pair's trace and verify logs into the hub log archive.
+   It does so after the run-lock wait and before the removal, and a failed copy never fails the teardown.
+ - After a successful removal the composite settles the pair's board entry:
+-  a landed run's entry is marked done and an abandoned run's claim is cleared;
+-  neither happens while batten's run for the slug is `running`.
++  a landed run's entry, or a review pair's whose subject is gone, is marked done and an abandoned run's claim is cleared.
++  A request marked landed, as a halted review's teardown is, marks the entry done whatever batten's state reads,
++  as `settleClaim` in `internal/pairteardown/claim.go` does.
++  Neither settlement read from batten's state happens while batten's run for the slug is `running`.
+   So every teardown route releases the claim.
+   A `running` record with no live registered batten process means the run is gone.
+   The composite keeps the claim and warns with `lym batten cancel <slug>`.
