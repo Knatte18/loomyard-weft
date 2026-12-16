@@ -1,0 +1,32 @@
+{
+  "session_id": "58af732e-f77d-48c7-86a0-72d0b0142b26",
+  "row": "Code-Bouncer",
+  "role": "code-bouncer-judge",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 4,
+  "cache_write_tokens": 13951,
+  "cache_read_tokens": 21213,
+  "output_tokens": 309,
+  "cost_usd": 0.042218099999999995,
+  "started": "2026-12-16T12:00:55Z",
+  "ended": "2026-12-16T12:30:55Z",
+  "models": [
+    {
+      "model": "\u003csynthetic\u003e",
+      "input_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4,
+      "cache_write_tokens": 13951,
+      "cache_read_tokens": 21213,
+      "output_tokens": 309,
+      "cost_usd": 0.042218099999999995
+    }
+  ]
+}
