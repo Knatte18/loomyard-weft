@@ -1,6 +1,6 @@
 # Find the stalls the dobby stall watch missed
 
-`stall-watch-holes` · Task · research, dobby · draft
+`stall-watch-holes` · Task · research, dobby
 
 ## Seen
 
