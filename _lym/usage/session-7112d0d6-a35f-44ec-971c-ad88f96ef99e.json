@@ -1,0 +1,14 @@
+{
+  "session_id": "7112d0d6-a35f-44ec-971c-ad88f96ef99e",
+  "row": "Code-Bouncer",
+  "role": "code-bouncer-seed",
+  "model": "\u003csynthetic\u003e",
+  "engine": "claude",
+  "input_tokens": 0,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "output_tokens": 0,
+  "cost_usd": 0,
+  "started": "2026-12-16T12:01:36Z",
+  "ended": "2026-12-16T12:31:37Z"
+}
