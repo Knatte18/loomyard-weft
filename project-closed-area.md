@@ -56,7 +56,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>4h | orch, shuttle |
-| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 4h<br>3h | dobby, batten |
+| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Bouncer | neve | `A [1]` | 4h<br>3h | dobby, batten |
 
 ## Layer A (1)
 
