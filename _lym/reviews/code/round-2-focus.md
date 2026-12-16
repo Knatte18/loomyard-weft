@@ -1,0 +1,10 @@
+---
+round: 2
+focus:
+  - "internal/farmserve (connection.go beginProvision, finishProvision, queueLease, reportQueue; peers.go admit): after a keep-off is removed, or a fresh pairing names the row, does a held connection serve leases again, and does each way forward named in a refusal work, including when both the row and all are kept off?"
+  - "internal/gatecli/farmroute.go (placeRun, runFarm, rerunAfterFarm, rerunOnFarm, rerunOnLocalSlots): for a kept-off row, follow each path after a lease grant (fallback, no verdict, shortage, crash, budget re-run) and settle whether any takes local slots for work that could leave this machine."
+  - "internal/gatecli/farmchoice.go (placeTier, decideRoute, awaitPeers, weighMachines) and the listener leaser in farmroute.go, with internal/farmcore/route.go DecideRoute: with no local candidate, how do a brief refusal, a redial, a draining or absent listener and an unreadable local pool end, and is every wait bounded? With this machine a candidate, does a down peer cost any dial wait, against D7 of the decision record?"
+  - "Per-peer handling where several live peers exist: the throttle in internal/gatecli/farmthrottle.go and placeRun, the run-time estimate in internal/gateslot/chooser.go ChooseMachine, the pairing sent by farmssh.go and pair.go, the SSH start stamp read by awaitedDial, and the status readers including internal/hubview/farm.go. Does each answer for the peer in question?"
+  - "internal/peercli (list.go keptOffStays, link.go, verbs.go runKeepOff and refuseGrant) and internal/shellguard/rows.go: does `lym peer list` name exactly the hubs and beams that keep-off does not move, and are the printed notes and refusals true for keep-off?"
+  - "docs/gate-farm.md, docs/overview.md, internal/dobbyengine/template.yaml, internal/beamsetting/beamsetting.go, the farm listen help, internal/gatecli doc.go, farmdoc.go and run.go, and _lym/landing/summary.md: does each sentence about placement, fallback to this machine and keep-off match the code in the diff `git diff 9ef51765f0a3c906ac94cc5212356357e050ae11..HEAD`?"
+---
