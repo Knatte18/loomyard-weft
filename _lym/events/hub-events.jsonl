@@ -8266,3 +8266,4 @@
 {"time":"2026-12-16T17:44:14.354023755Z","id":"69decb41207438c7","machine":"neve","actor":"ly:orch","handle":"T2","slug":"pattern-local-heddle","kind":"board-write","what":"changed T2 pattern-local-heddle: profile none → solid, recipe none → darn","why":""}
 {"time":"2026-12-16T17:44:19.504078981Z","id":"57f27e26e48e7ee7","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-own-boundary","kind":"board-write","what":"changed T1 farm-own-boundary: released, status draft → none","why":""}
 {"time":"2026-12-16T17:44:21.713866705Z","id":"cc72f55d8b43e604","machine":"neve","actor":"ly:orch","handle":"T2","slug":"pattern-local-heddle","kind":"board-write","what":"changed T2 pattern-local-heddle: released, status draft → none","why":""}
+{"time":"2026-12-16T17:44:22.061103623Z","id":"c53f4ee6b622a8cf","machine":"neve","actor":"ly:DOBBY","slug":"pattern-local-heddle","kind":"run-start","what":"started the run's first pass","why":""}
