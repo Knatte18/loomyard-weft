@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-placement-keep-off.md)
 
-Depends on: [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)
-
 Filed from the Sketch `lym-peer-mesh`.
 
 Takes: The decision record's D7 whole, on peer-ssh-entry-link's listener holding one connection per peer and peer-link-core's refusal cause with the time it was first reported.

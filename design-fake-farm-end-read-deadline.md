@@ -2,8 +2,6 @@
 
 `fake-farm-end-read-deadline` · Task · bug, farm, testkit, gate
 
-Depends on: [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)
-
 Imported from [issue #470](https://github.com/Knatte18/loomyard/issues/470).
 
 A hung test row ran to the test binary's 20 minute timeout, twice, before the card fixer saw any failure.
