@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:27:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:03:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-link-core
+
+- 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
+- 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
+- 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
+- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## lint-pattern-hea-followup-cc85c2
 
@@ -22,16 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
 - 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
-
-## peer-link-core
-
-- 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
-- 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
-- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## insert-card-validate-plan-clash
 
@@ -457,12 +458,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:11 settle by ly:orch: decision add: Sketch parts crossing a trust or process boundary keep solid, because Operator, 2026-12-15, after docs/research/arras-second-plan-review-worth.md: all eight high-impact catches of a second plan round came from tent, broker, release and farm runs.
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
 - 12-15 08:45 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 20:01 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: released, status draft → none
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: depends_on
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
-- 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
 
 ## tent-login-refresh-kills-start
 
@@ -555,20 +550,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:20 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 07:20 settle by ly:orch: decision add: internal/hubboard holds a hub's board-config wiring, because boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
 - 12-15 07:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8211 to ly:hub-view-board-cost:plan, because the orch answered the forward of the question
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: internal/viewcli joins the run's packages, because The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: PATTERN-test-isolation names lymbin alone, because Second half of the 102 bytes the headroom needs.
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: Shorten two PATTERN entries to make room for PATTERN-hub-view, because PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
-- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:54 settle by ly:AUTONOMY: handed question #8211 on to ly:orch, because the answerer escalated: The record does not answer this, and the answer would widen the run's scope. Its `## PATTERN changes` section lists one entry, an `adds` for `PATTERN-hub-view`, and no change to `PATTERN-test-stand-ins` or `PATTERN-test-isolation`. The record has no `Added after Discussion` entry. Recording two `changes` to those entries would add PATTERN edits the record does not declare. Which text to cut to make room is also a design choice the record leaves open. The record states that the adds text is fixed, so the answer cannot be to shorten it. The record's scope lists no `internal/viewcli`, and its `Exports` and `Delivers` lines do not name it. Adding that package to the run is likewise a scope decision for the orch. Cases: the question asks a design choice the record leaves open, and the answer would widen the run's scope.
-- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:53 settle by ly:AUTONOMY: started an answerer for question #8211 from ly:hub-view-board-cost:plan, because the answerer-start row gives lym the start at the run's level
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
-- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## arras-second-plan-review-worth
 
@@ -593,7 +574,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## closed-area
 
 - 12-15 08:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## tent-records-git-via-broker
 
@@ -604,7 +584,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:11 settle by ly:AUTONOMY: started an answerer for question #8229 from ly:tent-records-git-via-broker:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 07:08 run-start by ly:DOBBY: started the run's first pass
-- 12-14 19:53 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile solid → light
 
 ## E1 tented-codex-route
 
@@ -615,10 +594,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:43 landing by ly:DOBBY: farm-git-off-tenter-freeze: landed as 5dfac824088a
 - 12-15 07:43 board-write by operator: removed T3 farm-git-off-tenter-freeze
 - 12-15 07:16 run-start by ly:DOBBY: started the run's first pass
-- 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: released, status draft → none
-- 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: depends_on
-- 12-14 19:34 board-write by ly:triage: changed T3 farm-git-off-tenter-freeze: handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 farm-git-off-tenter-freeze is alone in its group (farm), so it becomes a draft darn task with profile light
-- 12-14 19:34 board-write by ly:orch: created B1 farm-git-off-tenter-freeze (note)
 
 ## tenter-harden-bump
 
@@ -626,8 +601,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:29 board-write by operator: removed T8 tenter-harden-bump
 - 12-15 07:12 run-start by ly:DOBBY: started the run's first pass
 - 12-15 07:12 board-write by ly:orch: changed T8 tenter-harden-bump: released, status draft → none
-- 12-14 20:10 board-write by ly:triage: changed T8 tenter-harden-bump: handle E2 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note E2 is a group of one, so it becomes a draft darn task with profile light
-- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## dev-lym-static-farm
 
@@ -640,16 +613,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 07:12 knock-off by ly:DOBBY: knock-off tenting-na-without-landlock Run-Shed/20261215T065032.999751023Z-1: failed at Run-Shed with settle: orch for 21 minutes; nothing settled it since its chase fell due at 2026-12-15T07:02:21Z; way forward: reply here with how to settle it
 - 12-15 07:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 07:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:53 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 06:52 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 06:51 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
-- 12-15 06:51 settle by ly:orch: resume
-- 12-15 06:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 06:50 settle by ly:orch: circling accept: Code-Bouncer round 1, the arbiter's attempt 1 ended
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
 
 ## B4 hub-view-farm-down-listener-idle
 
@@ -670,40 +633,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-release-swap
 
 - 12-15 07:05 landing by ly:DOBBY: farm-release-swap: landed as 13b212e4515e
-
-## hub-view-runs
-
-- 12-15 06:52 landing by ly:DOBBY: hub-view-runs: landed as 0e22b765c0a9
-- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
-
-## harness-cost-bench
-
-- 12-15 06:51 landing by ly:DOBBY: harness-cost-bench: landed as 90a3bca41b12
-- 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 20:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 20:10 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8184 to ly:harness-cost-bench:darn, because the orch answered the forward of the question
-- 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 20:10 settle by ly:orch: decision add: The plain arm's bench pairs, brief and gate calls, because Bench worktrees by lym fabric add are the hub's route for benches, and their branches are lym's own and removed after. The standing lines match how a plain Claude session runs on this machine, with skills loaded, and no-gate is the body's no-gate-before-done. Six calls covers each package the two inputs touched.
-- 12-14 20:10 settle by ly:AUTONOMY: handed question #8184 on to ly:orch, because the answerer escalated: Handed on for (a) and (b): the record conflicts with itself or is silent, and settling either is a design choice or a grant it does not state. "Record" is harness-cost-bench/_lym/discussion/decision-record.md, which has no "Added after Discussion" entry. (a) Worktrees. Line 20 states that the writer "Creates a bench worktree from the task's worktree with `lym fabric add`, reset to the input's parent commit on `main`." Line 27 states "it lifts no standing rule", and the writer's standing rule bars creating a worktree unless the parent or operator says so for that case. The record says nothing about pushing the bench branches to origin or about removing the pairs afterwards. Both need the orch's say. For the removal verb: contracts/stencils/shed/shed-template-driver-guide.md line 24 gives `lym fabric remove [--force] [--remote] <slug>`. (b) Brief. Line 21 says "with the input's board body as its only brief", and line 27 says no standing rule is lifted. The standing rule would add a skills list and a no-cd/no-gate line to that brief. The record does not say which wins, and the choice changes what the plain arm measures. (c) The record answers this one, for the orch to pass on. Line 24: "Runs `lym gate test ./internal/<pkg>` for each package the plain arm changed, naming each package". Line 26: "two inputs, one plain run each, one model and effort as above, no repeats." The writer's plan (foreground, one at a time, no --tier, no repeats, at most 6 calls) stays within those lines. The figure 6 is the writer's own; the record states no call count.
-- 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 20:09 settle by ly:AUTONOMY: started an answerer for question #8184 from ly:harness-cost-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 20:06 board-write by ly:orch: changed T7 harness-cost-bench: body
-- 12-14 20:06 run-start by ly:DOBBY: started the run's first pass
-- 12-14 20:06 board-write by ly:orch: changed T7 harness-cost-bench: released, status draft → none
-- 12-14 20:06 board-write by ly:orch: created T7 harness-cost-bench (task)
-
-## F1 harness-cost-bench-decisions
-
-- 12-14 20:23 board-write by ly:orch: removed F1 harness-cost-bench-decisions
-
-## U1 release-trust-hand-steps
-
-- 12-14 19:46 board-write by ly:orch: changed U1 release-trust-hand-steps: status none → done
-
-## hub-view-actions
-
-- 12-14 19:38 landing by ly:DOBBY: hub-view-actions: landed as 87eb9563362c
-- 12-14 19:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
@@ -790,15 +719,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:10 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`; notes gone: none, because B1 carries depends_on (hub-view-board-cost), so it joins no group; reported waits and wrote nothing to the board.
 - 12-15 07:06 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 07:05 board-write by operator: changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T10 farm-release-swap
-- 12-15 06:51 board-write by operator: changed T18 hub-view-board-cost: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T11 hub-view-runs; removed U1 release-trust-hand-steps; removed T7 harness-cost-bench
-- 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 20:10 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-harden-bump` (`tenter-harden-bump`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a group of one, so it is now draft darn task tenter-harden-bump (T8, profile light, project closed-area). Do not release it yet: it needs a tenter release holding 9dd6a60, the newest tag read is v0.6.0, and tenter's board lists no entry that makes the release, so the orch needs one to set depends_on on.
-- 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 19:58 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-arras-only-when-needed` (`raddle-arras-only-when-needed`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was the only listed note; it needs no Discussion, so it became the draft darn task T4 with profile light, with the profiles label added because it changes a default profile.
-- 12-14 19:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 19:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 19:38 board-write by operator: changed T1 tenting-na-without-landlock: depends_on; changed T11 hub-view-runs: depends_on; changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T7 hub-view-actions
-- 12-14 19:35 settle by ly:triage: the triage agent settled its line: tasks made: `farm-git-off-tenter-freeze` (`farm-git-off-tenter-freeze`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is alone in its group, so it became the draft darn task farm-git-off-tenter-freeze with profile light; no depends_on set and nothing released.
-- 12-14 19:35 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
