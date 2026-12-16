@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:31:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:31:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 tenting-shim-only
+
+- 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
+- 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
 
 ## T6 step-loops-sigterm-unrecorded
 
@@ -64,10 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:18 board-write by ly:orch: changed T4 tender-sandbox-hub-reach: released, status draft → none
 - 12-16 18:18 board-write by ly:triage: changed T4 tender-sandbox-hub-reach: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E5 alone in its group (tender package), one task per group, profile light
 - 12-16 18:17 board-write by ly:orch: created E5 tender-sandbox-hub-reach (note)
-
-## E3 tenting-shim-only
-
-- 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
 
 ## peer-placement-keep-off
 
