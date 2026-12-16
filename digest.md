@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:23:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:25:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-full-module
+
+- 12-16 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: released, status draft → none
+- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: handle F1 → T12, kind note → task, status none → draft
+- 12-16 19:09 board-write by ly:orch: changed F1 autonomy-full-module: body
+- 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
+- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
+- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## area-trial-sandboxes-round-3
 
@@ -75,15 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:48 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:48 board-write by ly:orch: changed T4 triage-full-releases: released, status draft → none
 - 12-16 18:48 board-write by ly:orch: created T4 triage-full-releases (task)
-
-## T12 autonomy-full-module
-
-- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: released, status draft → none
-- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: handle F1 → T12, kind note → task, status none → draft
-- 12-16 19:09 board-write by ly:orch: changed F1 autonomy-full-module: body
-- 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
-- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
-- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## stall-watch-holes
 
