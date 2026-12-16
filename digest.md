@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:04:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:23:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creelcli-tests-broad
+
+- 12-16 14:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:57 run-start by ly:DOBBY: started the run's first pass
+- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released
+- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released, status draft → none
+- 12-16 13:48 board-write by ly:orch: created T5 creelcli-tests-broad (task)
 
 ## pattern-at-anchor
 
@@ -57,13 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
 - 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
-
-## creelcli-tests-broad
-
-- 12-16 13:57 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released
-- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released, status draft → none
-- 12-16 13:48 board-write by ly:orch: created T5 creelcli-tests-broad (task)
 
 ## T16 ls-remote-hang-holds-refs-lock
 
@@ -452,22 +453,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:05 settle by ly:AUTONOMY: handed question #8400 on to ly:orch, because the answerer escalated: The question asks for a resume of a task held by lyt:orch, which is another run's state, and for a decision on whether to accept file names in a public change description or have lyt:orch narrow the agent's recording. That needs a view across runs and a design choice the run's own records do not settle. Resuming a hold is also a `lym` verb that changes a run, which an answerer never runs. Hand it to the orch, which can ask lyt:orch to lift the hold and to decide how the agent records results.
 - 12-15 15:05 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:05 settle by ly:AUTONOMY: started an answerer for question #8400 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:16 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8380 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 14:15 settle by ly:AUTONOMY: handed question #8380 on to ly:orch, because the answerer escalated: The entry and decision record say only that step 3 includes "one whose gate uses the farm and a gate test" (entry Plan, step 3). They name no farm machine, say nothing about lyt's pairing, and do not allow the writer to pair one. Pairing is an SSH pairing the asker calls the operator's call, and which machine to use is a design choice the record leaves open. The record's six-task cap and "one task at a time" also bear on the 4th task, but they do not settle the farm question. Cases: the question asks a design choice the record leaves open; granting the pairing would go beyond what the record states; lyt's pairing state is a view across hubs that this answerer cannot read.
-- 12-15 14:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:15 settle by ly:AUTONOMY: started an answerer for question #8380 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 14:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8374 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 14:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:12 settle by ly:AUTONOMY: handed question #8374 on to ly:orch, because the answerer escalated: The question needs a view across runs. It asks why the run glyph-rename-format sits in Finalize, asks lyt:orch to settle it, and asks whether a fourth farm-gate task may be filed while glyph-demo-greet and r4-crash-hub are still running. Those are other runs' states and a start-queue and concurrency decision. The run's own entry and decision record cannot answer them, so the orch decides.
-- 12-15 14:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:11 settle by ly:AUTONOMY: started an answerer for question #8374 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 14:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8368 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 14:10 settle by ly:AUTONOMY: handed question #8368 on to ly:orch, because the answerer escalated: The question asks the operator to run two `lym tenter approve` steps and asks whether they are already done. The entry's Plan says "A step only the operator can take, such as `lym tenter approve`, goes to the parent orch by creel, and the writer waits for it." The entry and record neither say these approvals are done nor give a way to confirm it. Whether lyt's `_bolt/_tenter` and its `tenter-git` directory are approved is state outside this run's records, so it needs a view across runs and the operator. Cap counting: the Plan says "Cap: at most six `lyt` tasks in all", which fits counting the three filed tasks. The record does not say whether in-flight tasks count, so the answerer will not settle it; the orch can confirm. Cases that hold: the answer needs a view across runs and operator state, and the cap reading is in doubt.
-- 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:10 settle by ly:AUTONOMY: batched the held-turn notice #8369 of ly:area-trial-lyt:darn, because an answerer works on its question #8368
-- 12-15 14:09 settle by ly:AUTONOMY: started an answerer for question #8368 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 
 ## intake-outsider-before-board
 
@@ -582,7 +567,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
-- 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## tent-drop-bolt-git-grants
 
@@ -600,10 +584,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 14:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 14:32 settle by arbiter: circling accept: Code-Bouncer round 1
-- 12-15 14:23 run-start by ly:DOBBY: started the run's first pass
-- 12-15 14:23 board-write by ly:orch: changed T2 farm-pair-finds-machine-dest: released, status draft → none
-- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
-- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## Events with no entry
 
@@ -698,6 +678,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 14:46 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-15 14:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 14:23 settle by ly:triage: the triage agent settled its line: tasks made: `farm-pair-finds-machine-dest` (`farm-pair-finds-machine-dest`); notes skipped: none; notes waiting: none; notes gone: none, because B1 was the only note, a farm bug in a group of one, so I made it a draft darn task (T2) with profile light.
-- 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
