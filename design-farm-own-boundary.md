@@ -1,6 +1,6 @@
 # Give the farm its own module, and join a peer by starting it
 
-`farm-own-boundary` · Task · feature, farm · running · Discussion-Burler-Review
+`farm-own-boundary` · Task · feature, farm · running · Discussion-Burler-Fix
 
 ## Aim
 
