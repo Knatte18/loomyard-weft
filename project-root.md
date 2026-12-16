@@ -28,4 +28,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
-| E2 |  | **Name the sampler land key once** | [`sampler-land-key-constant`](design-sampler-land-key-constant.md) |  | 9m<br>9m | loom |
+| E2 |  | **Name the sampler land key once** | [`sampler-land-key-constant`](design-sampler-land-key-constant.md) |  | 10m<br>10m | loom |
