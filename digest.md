@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:17:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:17:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 creel-machine-mail-peer-links
+
+- 12-16 19:17 board-write by ly:orch: created E2 creel-machine-mail-peer-links (note)
 
 ## farm-own-boundary
 
