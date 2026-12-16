@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T17:15:31Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/ls-remote-hang-holds-refs-lock/_lym/landing/summary.md",
+      "at": "2026-12-16T17:23:09Z",
+      "started_at": "2026-12-16T17:15:32Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T17:21:46.407009635Z",
+          "end": "2026-12-16T17:21:46.421597345Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T17:21:46.473428141Z",
+          "end": "2026-12-16T17:23:07.947766553Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T17:23:07.995562909Z",
+          "end": "2026-12-16T17:23:08.707590041Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T17:23:08.749943081Z",
+          "end": "2026-12-16T17:23:08.877007089Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T17:23:08.934171867Z",
+          "end": "2026-12-16T17:23:08.934293224Z"
+        }
+      ]
     }
   ],
   "product": {
