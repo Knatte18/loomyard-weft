@@ -1,6 +1,6 @@
 # A run waiting on a step only the operator can take shows nowhere the operator looks
 
-`operator-step-wait-unseen` · Task · bug, dobby, orch · draft
+`operator-step-wait-unseen` · Task · bug, dobby, orch
 
 Depends on: [`autonomy-full-module`](design-autonomy-full-module.md), [`stall-watch-fixes`](design-stall-watch-fixes.md)
 
