@@ -258,7 +258,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nBoth findings come from the lyt sandbox trial `area-trial-lyt` (report `docs/research/area-trial-lyt.md`).\n\n- A tented agent ran `lym gate test --gate darn-write ./services/api` once, and the gate refused before any test started.\n  The refusal said the start is nested in another tenter start,\n  and that the `account` grant covers a token file of the trusted route `anthropic`, `.credentials.json`, with write,\n  so lym runs no code of the worktree under it.\n  No local gate tier has yet been seen running tests under the tent policy.\n- `rm` of two files in `glyph-demo-greet`'s tented session failed with `/bin/sh: bad interpreter: Permission denied` from the rm guard wrapper,\n  and `git revert --no-commit` was refused in the same session.\n  The source is that run's friction note, `_lym/loom/friction/Darn-Write-2.md` in its weft worktree.\n\n## Idea\n\n- A gate tier a tented agent starts runs the worktree's code under a policy without the agent's `account` write grant,\n  so tenter's guard against worktree code beside a writable token file holds and the tier still runs.\n  The run finds whether the fix lies in how lym nests the gate's tenter start or in the grants the agent fixture gives.\n- Inside the tent, the rm guard wrapper runs: the agent policy grants execute on the interpreter its shebang names,\n  or the wrapper needs none.\n  The run also finds why `git revert --no-commit` was refused, and grants it when nothing but the tent's policy stops it.\n",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-15T17:23:24Z",
       "revised": "2026-12-16T08:39:44Z",
       "released": "2026-12-15T15:35:59Z",
