@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-16T19:20:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 loomyard-tenter-grants-lyt
+## loomyard-tenter-grants-lyt
 
+- 12-16 19:20 landing by ly:DOBBY: loomyard-tenter-grants-lyt: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get loomyard-tenter-grants-lyt shows it
 - 12-16 19:19 board-write by operator: changed S1 loomyard-tenter-grants-lyt: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-16 19:19 board-write by operator: changed T11 loomyard-tenter-grants-lyt: discussed, record_body_sha256
 - 12-16 18:40 run-start by ly:DOBBY: started the run's first pass
