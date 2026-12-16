@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:17:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:19:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-attach-help-boots
+
+- 12-16 08:19 settle by ly:AUTONOMY: started an answerer for question #8507 from ly:reed-attach-help-boots:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: released, status draft → none
+- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
+- 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
+- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## darn-live-session-read-dead
 
@@ -20,14 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: depends_on
 - 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: project none → closed-area
 - 12-16 08:01 board-write by ly:triage: changed T2 tented-session-holder-unseen: handle B1 → T2, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage: B1 tented-session-holder-unseen is a single bug note in internal/shuttleengine/claudeengine, so it becomes its own draft darn task
-
-## reed-attach-help-boots
-
-- 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: released, status draft → none
-- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
-- 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
-- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## R2 peer-machines-live-trial
 
