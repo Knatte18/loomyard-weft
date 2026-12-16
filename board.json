@@ -82,31 +82,6 @@
       "parked": "Codex is disabled; not now (operator, 2026-12-11)"
     },
     {
-      "id": 2868,
-      "handle": "T2",
-      "slug": "creel-inject-external-no-stamp",
-      "title": "An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "creel",
-        "orch"
-      ],
-      "issues": [
-        466
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #466](https://github.com/Knatte18/loomyard/issues/466).\n\n**Seen:** `lym creel inject` from an `EXTERNAL` caller typed a line into an orch's pane that claimed to come from another hub's orch, standing in for the operator. Mail from that hub is stamped untrusted, but the injected line carried no `[creel]` stamp. At autonomy `off`, the orch took it for the operator's input and recorded decisions on three runs before it found the sender in `lym creel log`.\n\n**Workaround:** look up an unexpected pane line in `lym creel log` before acting on it.\n\n**Expected:** an injected line carries its sender and trust stamp, as mail does, so an orch can tell it from the operator's own typing.",
-      "status": "done",
-      "created": "2026-12-15T14:46:20Z",
-      "revised": "2026-12-16T07:11:49Z",
-      "released": "2026-12-15T14:48:01Z",
-      "profile": "light"
-    },
-    {
       "id": 2869,
       "handle": "T5",
       "slug": "darn-live-session-read-dead",
@@ -124,9 +99,7 @@
         465
       ],
       "recipe": "darn",
-      "depends_on": [
-        "creel-inject-external-no-stamp"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #465](https://github.com/Knatte18/loomyard/issues/465).\n\n**Seen:** A tented darn session waited idle at Darn-Write for an answer from its orch. `lym tender status` read it as state `dead`, cause `process-gone`, while `ps` showed its `claude` process and its `lym claude statusline` ran every minute. `lym reed list` read the strand as live. Two creel messages to it stayed posted and unread, `lym creel inject --wait` gave no outcome within 60 s, `lym tender revive` skipped it as dead, and `lym loom resume` answered that the run is already running. The run therefore had no way to take the answer.\n\n**Workaround:** let the session reach its writer time limit, then resume the run. Not yet confirmed to work.\n\n**Expected:** a session whose process lives reads as idle and gets its mail, or a session read as dead makes `lym loom resume` start a fresh one.",

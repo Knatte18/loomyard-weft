@@ -2,8 +2,6 @@
 
 `darn-live-session-read-dead` · Task · bug, tender, creel, darn, loom, reed · starting · Worktree-Create
 
-Depends on: [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md)
-
 Imported from [issue #465](https://github.com/Knatte18/loomyard/issues/465).
 
 **Seen:** A tented darn session waited idle at Darn-Write for an answer from its orch. `lym tender status` read it as state `dead`, cause `process-gone`, while `ps` showed its `claude` process and its `lym claude statusline` ran every minute. `lym reed list` read the strand as live. Two creel messages to it stayed posted and unread, `lym creel inject --wait` gave no outcome within 60 s, `lym tender revive` skipped it as dead, and `lym loom resume` answered that the run is already running. The run therefore had no way to take the answer.
