@@ -102,10 +102,18 @@ Every lens returned a report; each is saved beside this log.
 - A pool sized by the hub's `gate.farm.slots`: it is the second count that capped the farm below the approval.
 - A Windows task at boot with a stored password: it stores the operator's credentials for a convenience.
 - A rendezvous server: more to run and more to attack, and two of the entry's three ways already exist.
+- A root-owned keys wrapper that rebuilds each printed line: it needs a JSON reader in a root-owned script,
+  and the farm user can already replace its own `.ssh`.
+- A short pairing code with a commit-and-reveal exchange: the token flow has no exchange to commit in.
+- Pending offers keyed by source address: a WSL farm sees every connection from its Windows host's address.
+- Registering the logon task with `schtasks /create`: its documentation says it prompts for a password unless given one.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review's design and consistency findings are fixed in the decision record; its two parent questions, F14 and F15, stay with the parent.
+`reviews/discussion/round-1-fixer-report.md` holds each finding's disposition.
 
 ## Question ledger
 
