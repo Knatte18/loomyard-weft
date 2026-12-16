@@ -36,6 +36,8 @@ and run repair such as the piecer, the answerer, `arbiter-ruling` and `tackler-h
 - The dobby's stall watch (`dobbyengine/runstall.go`) and its nudge are core and fire at every level:
   an agent idle with no recorded wait, a gate hold or verify past budget, a row past its usual time.
   The full module decides only what follows a stall that stands: a piecer, or a creel post to the orch.
+- Discussion reads the report `stall-watch-holes` landed, and the finding notes it filed,
+  and takes the stall-watch holes into the design.
 - Discussion settles:
   - whether `off` stays as a level;
   - which rows remain, and which become core settings;
