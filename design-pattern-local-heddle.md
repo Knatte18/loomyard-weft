@@ -1,6 +1,6 @@
 # PATTERN.local.md rendered by heddle beside PATTERN.md
 
-`pattern-local-heddle` · Note · feature, pattern, heddle
+`pattern-local-heddle` · Task · feature, pattern, heddle · draft
 
 ## Idea
 
