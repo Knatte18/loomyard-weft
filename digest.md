@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:05:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:09:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 tent-bashrc-denied
+
+- 12-16 17:09 board-write by operator: removed T13 tent-bashrc-denied
+- 12-16 12:53 board-write by ly:orch: changed T13 tent-bashrc-denied: released, status draft → none
+- 12-16 12:52 board-write by ly:orch: changed T13 tent-bashrc-denied: depends_on
+- 12-16 12:01 board-write by ly:triage: changed T13 tent-bashrc-denied: handle B6 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B6, a group of one for its package (shuttle), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
 
 ## self-driven-beam-orch-down
 
@@ -234,13 +242,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 13:03 intake-import by ly:orch: imported issue #472 as note B4 cleanup-squash-merged-landed
 
-## T13 tent-bashrc-denied
-
-- 12-16 12:53 board-write by ly:orch: changed T13 tent-bashrc-denied: released, status draft → none
-- 12-16 12:52 board-write by ly:orch: changed T13 tent-bashrc-denied: depends_on
-- 12-16 12:01 board-write by ly:triage: changed T13 tent-bashrc-denied: handle B6 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B6, a group of one for its package (shuttle), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
-
 ## review-branch-own-session
 
 - 12-16 11:56 landing by ly:DOBBY: review-branch-own-session: landed as 508f35a13356
@@ -471,13 +472,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:24 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:24 board-write by ly:orch: changed T1 intake-vet-binds-comments: released, status draft → none
 - 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
-- 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
 
 ## orch-refused-defer-silent
 
 - 12-15 17:34 landing by ly:DOBBY: orch-refused-defer-silent: landed as cad19876175c
 - 12-15 17:34 board-write by operator: removed T14 orch-refused-defer-silent
-- 12-15 17:07 run-start by ly:DOBBY: started the run's first pass
 
 ## F2 area-trial-lyt-decisions
 
@@ -500,14 +499,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## intake-outsider-before-board
 
 - 12-15 17:13 landing by ly:DOBBY: intake-outsider-before-board: landed as 8b1a16716313
-- 12-15 17:06 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 17:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 17:05 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accept the gap, the operator's vetting covers the issue as the import reads it, as the change description states; F6 accept the gap, entries an older build marked outsider_text keep the mark, since the board entry changes intake of new issues. Neither leaves fixer work; F1, the one BLOCKING finding, is verified fixed and no gate is red.
-
-## orch-watcher-stale-thresholds
-
-- 12-15 17:08 landing by ly:DOBBY: orch-watcher-stale-thresholds: landed as aceed60344a1
 
 ## Events with no entry
 
@@ -593,6 +584,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:24 settle by ly:triage: the triage agent settled its line: tasks made: `intake-vet-binds-comments` (`intake-vet-binds-comments`); notes skipped: none; notes waiting: `tent-gate-refused-account-grant`; notes gone: none, because B1 became a draft darn task with profile light, a group of one note. B2 carries depends_on on area-trial-lyt, so it waits.
 - 12-15 17:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:13 board-write by operator: changed B1 intake-vet-binds-comments: depends_on; removed T1 intake-outsider-before-board
-- 12-15 17:08 board-write by operator: changed T14 orch-refused-defer-silent: depends_on; removed T4 orch-watcher-stale-thresholds
-- 12-15 17:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `intake-vet-binds-comments`; notes gone: none, because B1 carries depends_on on intake-outsider-before-board, so it joins no group; I made no task and changed nothing on the board.
 
