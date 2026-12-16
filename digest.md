@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:31:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:31:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-orch-restart-refused
+
+- 12-16 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: released, status draft → none
+- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
+- 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
+- 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
 
 ## creelcli-tests-broad
 
@@ -175,13 +183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
 - 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
-
-## T2 tented-orch-restart-refused
-
-- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: released, status draft → none
-- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
-- 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
-- 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
 
 ## review-branch-own-session
 
