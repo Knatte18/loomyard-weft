@@ -1,6 +1,6 @@
 # One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks
 
-`entry-type-rule-set` · Task · bug, board, dobby, orch, stencil, heddle · running · Record-Write
+`entry-type-rule-set` · Task · bug, board, dobby, orch, stencil, heddle · running · Drift-Baseline
 
 ## Seen
 
