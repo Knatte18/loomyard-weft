@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:50:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:52:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 farm-own-boundary
+
+- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## cleanup-remote-weft-only
 
