@@ -311,9 +311,9 @@
       "isolated": false,
       "brief": "lym tender takes the creel.sandbox_hubs permit, so a driver run pauses, resumes and revives runs on its sandbox hubs itself",
       "body": "## Seen\n\nA driver run on loomyard's hub drives trials on the sandbox hubs `lyt`, `cs` and `sbone`.\nIts steps pause and resume runs there, and `lym tender` refuses it:\n`refuseCaller` in `internal/tendercli/cli.go` lets an agent pause, resume or revive only its own pair.\nThe writer then asks loomyard's orch to run each pause and resume for it,\nas in `docs/research/area-trial-lyt-steps-4-7.md` and again in the third sandbox trial.\n\n## Idea\n\nGive `lym tender pause`, `resume` and `revive` the same sandbox permit\nthat hub-wide config writes and task creation already have through `internal/sandboxhub`:\na run session may act on any pair, or the whole hub, of a hub its own hub lists in `creel.sandbox_hubs`.\nIts own hub stays as now, its own pair only.\nThe check stays a guard against a mistaken call, as `sandboxhub` states for the writes it permits.\n",
-      "status": "draft",
       "created": "2026-12-16T18:17:49Z",
       "revised": "2026-12-16T18:18:08Z",
+      "released": "2026-12-16T18:18:26Z",
       "profile": "light",
       "project": "closed-area"
     }
