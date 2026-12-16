@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## triage-full-releases
 
+- 12-16 19:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 19:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-16 19:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 19:14 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 ruled in scope: the board entry has the triage agent release each task it makes at full unless the task carries the feature label, so the project exception in triageAgentReleaseWrite (internal/dobbyengine/triageagent.go) goes; the operator-hold exception stays, and so do the orch-side project rules in role-triage.md and autonomy-kind-triage.md.
