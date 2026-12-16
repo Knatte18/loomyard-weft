@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:38:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:38:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-sender-tented-by-process
+
+- 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
+- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
+- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## review-branch-ow-followup-9b92b1
 
@@ -14,15 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
 - 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
 - 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
-
-## creel-sender-tented-by-process
-
-- 12-16 13:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
-- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
-- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## account-ledger-lock-order
 
