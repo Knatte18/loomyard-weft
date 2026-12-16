@@ -2,7 +2,7 @@
 
 `skills-only-load-sources` · Task · enhancement, heddle, docs · draft
 
-Depends on: [`entry-type-rule-set`](design-entry-type-rule-set.md)
+Depends on: [`entry-type-rule-set`](design-entry-type-rule-set.md), [`sandbox-verb-broker`](design-sandbox-verb-broker.md), [`lymnet-module-base`](design-lymnet-module-base.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md)
 
 ## Seen
 
