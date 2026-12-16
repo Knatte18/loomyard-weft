@@ -370,12 +370,14 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "area-trial-lyt-steps-4-7"
+      ],
       "isolated": false,
       "brief": "",
       "body": "The report of the second `lyt` trial is `docs/research/area-trial-lyt-steps-4-7.md`.\nSteps 4 and 6 are green, step 5 is red and step 7 was not run.\n\nFindings that ask for a decision:\n\n- With tenting on, a hub cannot restart its orch: the prime start under tenter is refused.\n- A run cut by the restart was not taken up again while the orch was down.\n- Creel counts every strand of a tenting hub as tented, the unconfined orch included, so its cross-hub mail is dropped.\n- The cross-hub refusal's way forward (relaunch the receiving orch under tenter) cannot work in the prime.\n- A config write blocked about ten minutes on the records push lock while the board pusher waited out a network failure.\n- A tented agent's gate call on `./services/api` ran no test on a tier with `dir: services/api`; cause not established.\n- Every shell command of a tented session prints `~/.bashrc: Permission denied`.\n\nAlready filed: `tenter-check-timeout` and `account-ledger-lock-order`.\n",
       "created": "2026-12-16T11:39:17Z",
-      "revised": "2026-12-16T11:39:17Z",
+      "revised": "2026-12-16T11:39:20Z",
       "project": "closed-area",
       "filed_by": "area-trial-lyt-steps-4-7"
     }
