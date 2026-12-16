@@ -49,12 +49,13 @@
         "shuttle"
       ],
       "issues": [],
+      "priority": "low",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nloomyard owns its sandbox hubs `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), `cs` (`/home/knatte/Code/lym-csharp-LYMHUB`) and `sbone` (`/home/knatte/Code/lym-sandbox-onerepo-LYMHUB`),\nlisted in loomyard's `creel.sandbox_hubs`.\nIts agents should change `lyt`'s code, config and `_tenter/` policy without the operator (operator, 2026-12-13).\nOnce loomyard turns `shuttle.tenting` on, its agents reach only what loomyard's `_tenter/` policy grants,\nso the config and board writes `creel.sandbox_hubs` permits fail inside the tent until the policy grants their paths.\n\n## Idea\n\nloomyard's `_tenter/grants.yaml` grants read and write on the whole `lyt` hub directory, `_bolt/_tenter/` included,\nsince a changed `lyt` policy still waits for the operator's `lym tenter approve`.\nIt grants read and write on the Bolt checkouts of `cs` and `sbone`,\nand read on the per-user machine record of hubs that `internal/sandboxhub` reads to judge the permit.\nThe git common dirs of every granted repository keep their `config` and `hooks` read-only, as the agent's own worktree does:\nthe sandbox's dobby runs git there unconfined, so a planted hook would run on the host.\nThe operator approves the changed policy with `lym tenter approve`.\n",
       "created": "2026-12-13T14:57:47Z",
-      "revised": "2026-12-16T07:15:29Z",
+      "revised": "2026-12-16T18:34:40Z",
       "project": "closed-area",
       "triage_skip": "triage agent 2026-12-13: not for now and needs the operator; it waits on area-trial-lyt, and it edits the hub _tenter/ policy, not the repository, which the operator approves with lym tenter approve."
     },
