@@ -8445,3 +8445,4 @@
 {"time":"2026-12-16T19:30:19.124912682Z","id":"cf0e761e22208545","machine":"neve","actor":"ly:DOBBY","slug":"stall-watch-fixes","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T19:30:19.451323025Z","id":"9b25b965316f12cd","machine":"neve","actor":"ly:DOBBY","slug":"piecer-hold-own-run","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T19:30:28.156715281Z","id":"9b2107e3bb0a4ba4","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 9 batched events to the orch: c2c14fd088b3567a, cf36981ed11f1b69, 026fb5224d876138, dcb3c48ce46b01e1, 9d8dd5e826304d90, 0ea21e9b58fc123b, 27192109d0491e3f, e34401af9a2440c3, 36f2a3e14025ba9a","why":""}
+{"time":"2026-12-16T19:30:34.432162447Z","id":"5f21aae995b22fdb","machine":"neve","actor":"ly:DOBBY","slug":"stall-watch-fixes","kind":"run-start","what":"started the run's first pass","why":""}
