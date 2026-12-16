@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:03:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:03:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B2 ls-remote-hang-holds-refs-lock
@@ -539,6 +539,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 12:00 settle by ly:triage: the triage agent settled its line: tasks made: `tented-orch-restart-refused` (`tented-orch-restart-refused`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a bug with no depends_on, park or skip, and the closed-area design already runs the orch unconfined, so I made it a draft darn task with profile light in its project.
 - 12-16 12:00 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
