@@ -390,6 +390,24 @@
       "created": "2026-12-16T11:59:26Z",
       "revised": "2026-12-16T11:59:26Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2899,
+      "handle": "B4",
+      "slug": "config-write-push-lock-wait",
+      "title": "Keep a config write off the records push lock",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A config write in lyt blocked for about ten minutes on the records push lock, which the board's pusher held while it waited out a network failure.\n\nIdea: the pusher holds the lock only around the push itself, or a config write commits without it and leaves the push to the pusher.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
+      "created": "2026-12-16T11:59:29Z",
+      "revised": "2026-12-16T11:59:29Z"
     }
   ],
   "prime_owner": "neve",
