@@ -1,0 +1,16 @@
+{
+  "slug": "readme-drop-done-section",
+  "handle": "T11",
+  "title": "Drop the Done section from the rendered board README",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c5e685f77a35257f4bf186dfb2daf180bc51ca63",
+  "landing_time": "2026-12-16T07:33:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
