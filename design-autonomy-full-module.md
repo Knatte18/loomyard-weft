@@ -33,6 +33,12 @@ and run repair such as the piecer, the answerer, `arbiter-ruling` and `tackler-h
 - The orch settles a run's stops in the operator's place as one rule, in place of the run-level rows.
 - The full module owns the board path from note to released task, intake and board tidying, end to end.
   With the module off, those steps wait for the operator.
+- The dobby's stall watch (`dobbyengine/runstall.go`) and its nudge are core and fire at every level:
+  an agent idle with no recorded wait, a gate hold or verify past budget, a row past its usual time.
+  The full module decides only what follows a stall that stands: a piecer, or a creel post to the orch.
+- Runs still stand stalled with no one acting on them, so the stall watch has holes.
+  The run reads the hub's events for runs that stood still past the watch's bound with no nudge, chase or piecer,
+  and closes the holes it finds as part of this change.
 - Discussion settles:
   - whether `off` stays as a level;
   - which rows remain, and which become core settings;
