@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:43:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:43:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-sender-tented-by-process
 
+- 12-16 13:43 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8640 to ly:creel-sender-tented-by-process:darn, because the orch answered the forward of the question
 - 12-16 13:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:42 settle by ly:AUTONOMY: handed question #8640 on to ly:orch, because the answerer escalated: The records do not answer it. The board entry covers only how senderTented judges a creel sender, and says nothing about test budgets or smoke coverage. The decision record's Scope, Decisions, Constraints, Auto-mode assumptions, Open risks and Acceptance criteria are all empty, with no "Added after Discussion" entry, and the run has no plan. The asker's options leave a design choice open (which smoke coverage may be dropped, or whether to close the scope over budget), and option (a) needs a guard key the asker says only the operator sets, which would widen the run's scope.
 - 12-16 13:42 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
