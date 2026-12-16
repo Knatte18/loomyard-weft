@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-16T19:59:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## lymnet-module-base
+
+- 12-16 19:59 run-start by ly:DOBBY: started the run's first pass
+
 ## T1 farm-own-boundary
 
 - 12-16 19:59 board-write by operator: changed T1 farm-own-boundary: status running · Raddle-File → done
