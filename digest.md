@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T10:06:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:06:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 tenter-check-timeout
+## T4 tenter-check-timeout
 
+- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
 - 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## area-trial-lyt-steps-4-7
