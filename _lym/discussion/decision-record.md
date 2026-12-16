@@ -40,6 +40,12 @@ A review is a task on the board that runs the `sampler` recipe over a branch ori
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-16): The review task replaces lym pr review's pair
+
+Decision: The sampler review task replaces today's review pair: internal/prreview's own pair, its review-pair record and its agent window go. lym pr review stays only as the way to file and start such a task, taking a pull request number or a branch name; a pull request is optional.
+
+Rationale: Operator, 2026-12-16: the new task is general enough to replace lym pr review.
+
 ## Constraints
 
 ## Auto-mode assumptions
