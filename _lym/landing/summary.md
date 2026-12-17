@@ -1,63 +1,55 @@
 # Refuse _lym and .lym at a worktree root that is not the anchor
 
-In a hub whose anchor is a subdirectory of the repository, `_lym` and `.lym` belong under the anchor alone.
-An agent working from the repository root wrote the change description to `<root>/_lym/landing/summary.md` and committed it, and nothing stopped the write or the commit.
-This change adds two guards for that layout.
-Each one acts only when the worktree root differs from the anchor.
+`_lym` and `.lym` belong under the anchor alone.
+In a hub whose anchor is a subdirectory, a session working from the repository root could write and commit
+`<root>/_lym/landing/summary.md` instead of the file under the anchor.
+Two guards now stop this, and both do nothing when the anchor is the worktree root.
 
-## Shell guard row
+## Shell guard
 
-`shellguard.Rows` takes a new `StrayLymDirs{Root, Anchor}` argument.
-When `Root` is set, the table gains a `lym-dir-outside-anchor` row (`internal/shellguard/straylymdirs.go`).
-It refuses a shell command that writes, creates or moves into `<root>/_lym` or `<root>/.lym`:
+A new `shellguard` row, `lym-dir-outside-anchor`, refuses a shell write, create or move into `<root>/_lym`
+or `<root>/.lym`, and names the same path under the anchor as the way forward.
+It applies to Claude and Codex sessions, with no config key.
+Removing such a path, or moving it out, is allowed.
 
-- a redirect into either directory;
-- `tee`, `mkdir`, `touch` or `truncate` with such a path among its words;
-- `cp`, `mv`, `ln`, `install` or `rsync` with such a path as the destination, or as the value of `-t`/`--target-directory`;
-- `dd of=` with such a path.
+`shuttleengine.NewRunner` fills the new `Config.StrayLymDirs` from the anchor and worktree root it is told.
+The caller supplies the directory names, so `shellguard` keeps its closed import set.
+`shellguard.Rows` takes the value as a new argument, and the zero value adds no row.
 
-The steer names the same path under the anchor as the way forward.
-A remove, and a move or copy out of the misplaced directory, are allowed, since either one clears it.
-Directory names come from `lymdirs`.
+The row is a guardrail that reads static command text.
+It matches only a redirect, `tee`, `mkdir`, `touch`, `truncate`, `cp`, `mv`, `git mv`, `ln`, `install`, `rsync`
+and `dd of=`.
+A write by any other command passes, such as `curl -o`, `tar -C` or `sort -o` into those directories.
+A relative path, a path spelled through a variable, a write from a script file, `eval` or `find -exec`,
+a copy into the root itself that creates the directory, and a destination followed by another word all pass.
+A root or anchor path holding a quote or a backslash leaves the row out with a warning.
 
-`shuttleengine.NewRunner` fills the new `Config.StrayLymDirs` when the anchor path and worktree root differ.
-Both engines pass it to `shellguard.Rows` wherever they already pass the refuse-raw list:
-Claude through `standingDeniesFor`, `shellGuardDenies` and the manifest's `guardCandidates`, and Codex through `guardInputs` and `launchFacts`.
-The installed hooks, the deny notice and the launch manifest therefore carry the row on both engines.
-A hub whose anchor is its root renders the same table as before.
+## Landing halt
 
-## Landing check
+`Finalize` halts when the change adds a path under `<root>/_lym` or `<root>/.lym`:
+the task head's tree holds it and the branch point's tree does not.
+What the worktree holds does not matter.
+The way forward is to `git rm` the path, commit, and run `lym loom resume`.
+The new `Deps.PathsAt` seam, backed by `fabricengine.Fabric.PathsAt`, answers which paths a commit holds.
 
-Finalize now runs `changeStop`, which calls a new `strayLymStop` before the existing autorun check, at both places the autorun check ran (`internal/landingshed/straylymdirs.go`).
-It reads the paths that differ from the branch point to the branch head.
-For each one whose first segment is `_lym` or `.lym` and that still exists in the worktree, it halts the landing.
-The halt names each such path and, as the way forward, removing it with `git rm` (or moving it to the same path under the anchor) and then `lym loom resume`.
-As with the autorun check, a parent that already holds the work skips the check.
-This catches writes the shell guard cannot see, such as one made by an edit tool.
+The halt is the commit guard for writes the shell guard cannot see.
+It covers every commit route at the point of landing.
+No commit-time refusal is added beside `fabriccore.CommitGuard`, so such a commit can exist on the task branch until then.
+The halt is tested in `internal/landingshed/autorun_test.go`.
 
-## Design decisions
+## To check by hand
 
-- The commit guard is a landing-time check in Finalize, not a commit hook.
-  Agent commits reach the branch by several routes: the real git, the git shim, or the broker.
-  Every route passes through Finalize before anything lands, and so does a write made by any tool.
-- The check reads the net change, like the autorun check.
-  A path added and then removed again on the branch does not halt the landing, since nothing at the root would land.
-- The shell row matches the root's directories by absolute path only.
-  A relative path is read against the session's working directory, which the guard cannot know statically.
-  Sessions start at the anchor, where a relative `_lym/...` is correct.
-
-## Tests
-
-- `TestRows_PatternsDenyAndAllow` now builds the table with a root and a subdirectory anchor.
-  It gains deny rows for a redirect, a quoted redirect, `mkdir`, `tee`, an `mv` destination, `cp -t`, and a `bash -c` script.
-  It gains allow rows for a write under the anchor, a move out to the anchor, `rm -r`, a read, and a sibling `_lymx`.
-  It also checks that the description field never trips the row, that no row renders without a root, and that the steer names the anchor's directories.
-- `TestCheckTexts`, `TestRows_EngineTexts` and `TestRows_SteersOpenWithWholeCommandRefusal` now cover the new row's texts.
-- `TestFinalize_LymDirsOutsideTheAnchor` (in `autorun_test.go`) halts on `_lym/landing/summary.md` and on `.lym/x` at the root, and checks that no parent merge runs.
-  It lands a `_lym` path under the anchor, a path the worktree no longer holds, and a `_lym` path when the anchor is the root.
-- The other callers of `shellguard.Rows` pass the zero `StrayLymDirs`.
+- Imports, `internal/shellguard/straylymdirs.go`: the package must not import `internal/lymdirs`,
+  which is outside the set `PATTERN-leaf-packages` allows it; the directory names come in through `StrayLymDirs.DirNames`.
+- Halt input, `strayLymStop` in `internal/landingshed/straylymdirs.go`: it must judge from the two commits' trees,
+  not from which files exist in the worktree.
+- Commit refusal, the same function: a commit adding such a path is stopped at landing, not when it is made.
+  Check that this is enough.
+- The comment on `strayLymDirsPattern` lists the reads the row falsely denies, but omits
+  `touch -r <root>/_lym/x f`, which by the pattern is denied too.
+- Case variants such as `_LYM` pass the landing halt, also on a filesystem that ignores case.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** landing
+**Blast radius:** hub
