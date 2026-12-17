@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:09:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:09:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-package-weight-study
+
+- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
+- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
+- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
+- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## P2 gate-speed
 
@@ -38,12 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
 - 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
-
-## T20 gate-package-weight-study
-
-- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
-- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
-- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## tenting-git-policy-missing
 
