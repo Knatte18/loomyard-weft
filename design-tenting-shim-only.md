@@ -1,6 +1,6 @@
 # Run agents on the git shim without the rest of tenting
 
-`tenting-shim-only` · Task · enhancement, shuttle, git · landing · Finalize
+`tenting-shim-only` · Task · enhancement, shuttle, git · done
 
 ## Seen
 
