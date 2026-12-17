@@ -1,6 +1,6 @@
 # Find which test packages make the gates heavy, and how to cut them
 
-`gate-package-weight-study` · Task · research, gate · starting · Seed-IDE
+`gate-package-weight-study` · Task · research, gate · starting · Open-IDE
 
 The operator finds the gates far too heavy, heavier than a while ago, and suspects `internal/fabricengine` has grown again after the cut that brought it down.
 `gate.yaml` still exempts `internal/fabricengine` with a budget of 345 s against the default `package_budget_sec` of 60.
