@@ -1,0 +1,16 @@
+{
+  "slug": "tenting-shim-only",
+  "handle": "T9",
+  "title": "Run agents on the git shim without the rest of tenting",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2761c65396a39876aeeaf028c344a7c327c89adb",
+  "landing_time": "2026-12-17T09:15:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
