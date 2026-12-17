@@ -1,6 +1,6 @@
 # Refuse _lym and .lym at a worktree root that is not the anchor
 
-`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · starting · Worktree-Create
+`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · starting · Seed-Child
 
 ## What happened
 
