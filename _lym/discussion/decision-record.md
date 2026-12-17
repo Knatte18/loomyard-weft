@@ -36,6 +36,12 @@ Provenance: account-ledger-lock-order/loom-halt-2.md, peer-ssh-entry-link/loom-h
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-17): A loop lym ended on purpose halts as deliberate-stop
+
+Decision: Keep the run state failed, so no driver restarts a loop lym meant to end. Classify such a halt as a new anomaly kind, deliberate-stop, instead of interrupted-stop, through a flag on the dead-loop envelope and a ClassifyHalt case. A signal from outside lym's process ends stays interrupted-stop, its halt naming that the sender was outside lym.
+
+Rationale: It meets the entry's ask that a deliberate stop is not reported as a failure, with the smallest change and no risk of a re-step; leaving the status unwritten risks a restarted loop.
+
 ## Constraints
 
 ## Auto-mode assumptions
