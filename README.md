@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 13:17 UTC; every age below is as of then.
+Rendered 2026-12-17 13:18 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,8 +49,8 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Cut the git calls of loomcli tests through a pure loom core and in-process reads**<br>• Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests | [`loomcli-test-restructure`](design-loomcli-test-restructure.md) | motif |  | 7 |  | 8m<br>8m | loom, testkit, gate |
-| T9 | **Measure how much of the heaviest test packages git calls come from fixtures**<br>• Split the git calls of seven git-heavy test packages into fixture building and code under test, and recommend where to restructure | [`test-git-call-sources`](design-test-git-call-sources.md) | darn · research |  | 8 |  | 5m<br>5m | testkit, gate |
+| T5 | **Cut the git calls of loomcli tests through a pure loom core and in-process reads**<br>• Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests | [`loomcli-test-restructure`](design-loomcli-test-restructure.md) | motif |  | 7 |  | 9m<br>9m | loom, testkit, gate |
+| T9 | **Measure how much of the heaviest test packages git calls come from fixtures**<br>• Split the git calls of seven git-heavy test packages into fixture building and code under test, and recommend where to restructure | [`test-git-call-sources`](design-test-git-call-sources.md) | darn · research |  | 8 |  | 6m<br>6m | testkit, gate |
 
 ### Layer A (1)
 
@@ -75,7 +75,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | **The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts** | [`lymnet-farm-layer`](design-lymnet-farm-layer.md)<br>[Sketch](decision-lymnet-farm-layer.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 17h<br>3h | farm, gate, testkit, pattern |
-| T21 | **A drift config left holding {skip_file} halts Preflight after a reinterpretation**<br>• The repair is a hub-wide write only the hub prime or a sandbox writer can make | [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md) | darn · light | Describe | neve | `A [1]` | 6h<br>3h | drift, reconcile, config |
+| T21 | **A drift config left holding {skip_file} halts Preflight after a reinterpretation**<br>• The repair is a hub-wide write only the hub prime or a sandbox writer can make | [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md) | darn · light | PR-Review | neve | `A [1]` | 6h<br>3h | drift, reconcile, config |
 | T33 | **A Windows farm comes back after a reboot with no window open**<br>• The farm setup script registers a startup task that keeps WSL up and re-points the port proxy, in place of the keeper window | [`farm-boot-restart`](design-farm-boot-restart.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 3h<br>3h | farm, deploy, docs |
 
 ### Ready (1)
@@ -136,7 +136,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Check on a Windows farm machine that the farm comes back after a reboot with no one logged on** | [`farm-boot-restar-followup-f717e5`](design-farm-boot-restar-followup-f717e5.md) |  | 0m<br>0m | farm, deploy |
+| E2 |  | **Check on a Windows farm machine that the farm comes back after a reboot with no one logged on** | [`farm-boot-restar-followup-f717e5`](design-farm-boot-restar-followup-f717e5.md) |  | 1m<br>1m | farm, deploy |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
