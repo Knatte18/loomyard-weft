@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:19:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:19:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-package-ratchet
+
+- 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
 
 ## T20 gate-package-weight-study
 
