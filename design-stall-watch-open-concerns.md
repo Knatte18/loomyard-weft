@@ -1,6 +1,6 @@
 # Check the open concerns the stall watch landing left
 
-`stall-watch-open-concerns` · Task · bug, dobby, orch, tender, hibernate · draft
+`stall-watch-open-concerns` · Task · bug, dobby, orch, tender, hibernate
 
 Depends on: [`autonomy-full-module`](design-autonomy-full-module.md), [`entry-type-rule-set`](design-entry-type-rule-set.md)
 
