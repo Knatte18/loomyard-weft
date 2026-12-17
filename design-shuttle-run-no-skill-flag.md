@@ -1,6 +1,6 @@
 # lym shuttle run has no --skill, so a hand-started session loses every plugin
 
-`shuttle-run-no-skill-flag` · Task · bug, shuttle · draft
+`shuttle-run-no-skill-flag` · Task · bug, shuttle
 
 Depends on: [`tenting-shim-only`](design-tenting-shim-only.md), [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md), [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md), [`run-machinery-core`](design-run-machinery-core.md)
 
