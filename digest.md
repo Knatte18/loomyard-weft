@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:22:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:22:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## held-back-push-during-landing
+
+- 12-17 07:22 landing by ly:DOBBY: held-back-push-during-landing: landed as d7cefe33a7ea
+- 12-17 07:22 board-write by operator: removed T13 held-back-push-during-landing
+- 12-16 20:31 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:31 board-write by ly:triage: changed T13 held-back-push-during-landing: released, status draft → none, because triage of B1: release the task made from it; the note names no waits and carries no operator hold
+- 12-16 20:31 board-write by ly:triage: changed T13 held-back-push-during-landing: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in the landing package becomes its own draft darn task, profile light
 
 ## T23 tented-stuck-writer-no-revive
 
@@ -9,13 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
 - 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
 - 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
-
-## T13 held-back-push-during-landing
-
-- 12-17 07:22 board-write by operator: removed T13 held-back-push-during-landing
-- 12-16 20:31 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:31 board-write by ly:triage: changed T13 held-back-push-during-landing: released, status draft → none, because triage of B1: release the task made from it; the note names no waits and carries no operator hold
-- 12-16 20:31 board-write by ly:triage: changed T13 held-back-push-during-landing: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in the landing package becomes its own draft darn task, profile light
 
 ## E4 trial-writer-task-profile
 
