@@ -1,0 +1,27 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Review stopped with cause decision. Its only decision finding is F11, and the escalation names no refusal.
+  The verification closed all five BLOCKING findings (F1-F5), and the escalation reads live_red false and unreadable false.
+  The round therefore holds no open BLOCKING finding, no red gate and no unreadable input.
+  The task's scope is closed and the decision record holds no decisions, so I ruled on F11 as my open rulings allow, by accepting a gap.
+  The ruling keeps the task within the board entry's goal, a ratchet on measures that do not depend on the machine or its load.
+  The counts cover git calls, the kits' own processes, tmux servers and time.Sleep.
+  The per-machine CPU time of the test binary and of every child it waited for already covers the work of the processes that go uncounted.
+  Building the rest means routing about 277 direct exec.Command lines in test files across more than 20 packages through a counted start, and the polls through a counted wait helper.
+  That would multiply the diff after scope closed, and even then the processes production code starts would stay uncounted.
+  That work is filed as a follow-up.
+  The ruling leaves the fixer no work, so I accepted the round below the hard cap rather than spend a review round.
+verbs:
+  - |-
+    lym loom circling accept gate-package-ratchet --why "Arbiter: F1-F5 verified closed, live gate green. Ruling on F11: the gap is accepted for this run. Counts cover git, the kits' own processes, tmux servers and time.Sleep, and CPU time covers the rest. A follow-up board note routes direct process starts and timer waits through internal/testkit."
+rulings:
+  - finding: F11
+    call: |-
+      Accept the gap for this run. The cost counts cover git processes, the kits' own processes, tmux servers and time.Sleep, and CPU time is the measure of processes a test starts directly and of timer waits in a select or channel receive. The costkit package doc already states this gap.
+    follow_up:
+      title: Count direct process starts and timer waits in tests
+      body: |-
+        The board entry asks every test to count the processes it starts and its waits on a deadline or poll through internal/testkit. The ratchet as landed leaves out two things. A process a test starts with exec.Command outside git and tmux goes uncounted, about 277 lines in test files across more than 20 packages, most in cmd/lym, internal/reedcli and internal/proc. A timer wait inside a select or a channel receive goes uncounted too. The work is a counted process start in internal/testkit that those tests switch to, a counted wait helper for polls, and moving the existing polls onto it. A process that production code starts stays out of reach of a test kit either way.
+      labels:
+        - testkit
+        - gate
