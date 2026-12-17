@@ -8923,3 +8923,4 @@
 {"time":"2026-12-17T10:24:56.621727086Z","id":"0b7e9e35b683174f","machine":"neve","actor":"ly:orch","handle":"T34","slug":"farm-release-swap-back","kind":"board-write","what":"changed T34 farm-release-swap-back: body, brief, labels, title","why":""}
 {"time":"2026-12-17T10:25:01.377970816Z","id":"427be850f4d01536","machine":"neve","actor":"ly:orch","handle":"P3","slug":"unattended-nights","kind":"board-write","what":"changed P3 unattended-nights: order","why":""}
 {"time":"2026-12-17T10:25:05.804453984Z","id":"34f4f7a6011b2246","machine":"neve","actor":"ly:orch","handle":"T33","slug":"farm-boot-restart","kind":"board-write","what":"changed T33 farm-boot-restart: released","why":""}
+{"time":"2026-12-17T10:25:09.883105005Z","id":"581076a4f4a37c72","machine":"neve","actor":"ly:orch","handle":"T34","slug":"farm-release-swap-back","kind":"board-write","what":"changed T34 farm-release-swap-back: released","why":""}
