@@ -1,0 +1,7 @@
+status: OK
+head_sha: 677893382d1d6da36e000538093b30762da00258
+journal: |
+  The installed-plugins contract test now lives in internal/farmlisten; it is tier3, so no gate ran it, only go vet compiled it.
+reads:
+  - path: internal/farmlisten/installed_contract_test.go
+    holds: "the tier3 Claude Code contract test of the installed-plugins recording; it imports releasekit, which a kit move must retarget"

@@ -106,3 +106,10 @@ Reads:
 - `internal/testkit/releasekit/releasekit.go` lines 30-52: the test Machine builder, with its TempDir
 - `cmd/lym/farmownuser.go` lines 100-135: farmOwnUserOptions, which builds the own-user install machine
 - `internal/gatecli/farm.go` lines 219-245: farmReleaseMachine, which builds the caller's install machine
+
+## Batch 12-contract-test-home, attempt 1
+
+The installed-plugins contract test now lives in internal/farmlisten; it is tier3, so no gate ran it, only go vet compiled it.
+
+Reads:
+- `internal/farmlisten/installed_contract_test.go`: the tier3 Claude Code contract test of the installed-plugins recording; it imports releasekit, which a kit move must retarget

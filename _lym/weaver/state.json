@@ -496,7 +496,7 @@
         "13-farmcore-move"
       ],
       "profile": "dag",
-      "estimate": 239366,
+      "estimate": 239378,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -512,13 +512,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 89468,
+        "read_union": 89480,
         "cards": [
           {
             "card": 13,
             "card_text": 504,
             "reads": {
-              "file:docs/overview.md": 35196,
+              "file:docs/overview.md": 35208,
               "file:internal/farmcore/attempt.go": 852,
               "file:internal/farmcore/attempt_test.go": 696,
               "file:internal/farmcore/doc.go": 240,
@@ -560,7 +560,7 @@
         "14-lymrelease-move"
       ],
       "profile": "dag",
-      "estimate": 370336,
+      "estimate": 370396,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -576,19 +576,19 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 134200,
+        "read_union": 134260,
         "cards": [
           {
             "card": 14,
             "card_text": 1044,
             "reads": {
-              "file:docs/overview.md": 35196,
+              "file:docs/overview.md": 35208,
               "file:internal/lymrelease/decide.go": 984,
-              "file:internal/lymrelease/dirs.go": 456,
-              "file:internal/lymrelease/doc.go": 516,
-              "file:internal/lymrelease/holds.go": 756,
+              "file:internal/lymrelease/dirs.go": 384,
+              "file:internal/lymrelease/doc.go": 528,
+              "file:internal/lymrelease/holds.go": 792,
               "file:internal/lymrelease/holds_test.go": 1848,
-              "file:internal/lymrelease/install.go": 2796,
+              "file:internal/lymrelease/install.go": 2832,
               "file:internal/lymrelease/install_test.go": 4884,
               "file:internal/lymrelease/installed.go": 648,
               "file:internal/lymrelease/key.go": 1260,
@@ -607,9 +607,9 @@
               "file:internal/lymrelease/tree_test.go": 600,
               "file:internal/lymrelease/trust.go": 456,
               "file:internal/lymrelease/trust_test.go": 1296,
-              "file:internal/testkit/releasekit/doc.go": 120,
+              "file:internal/testkit/releasekit/doc.go": 132,
               "file:internal/testkit/releasekit/installed_plugins.json": 168,
-              "file:internal/testkit/releasekit/releasekit.go": 1944,
+              "file:internal/testkit/releasekit/releasekit.go": 1968,
               "file:pattern/PATTERN-cli-cobra.md": 1176,
               "file:pattern/PATTERN-lym-files.md": 2952,
               "package:cmd/lym": 2000,
@@ -656,7 +656,7 @@
         "15-peerengine-move"
       ],
       "profile": "dag",
-      "estimate": 313512,
+      "estimate": 313500,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -672,20 +672,20 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 122220,
+        "read_union": 122208,
         "cards": [
           {
             "card": 15,
             "card_text": 912,
             "reads": {
               "file:cmd/lym/farm.go": 5856,
-              "file:cmd/lym/farmownuser.go": 2544,
+              "file:cmd/lym/farmownuser.go": 2580,
               "file:cmd/lym/farmwatch.go": 540,
-              "file:docs/overview.md": 35196,
+              "file:docs/overview.md": 35208,
               "file:internal/peerengine/claim.go": 744,
               "file:internal/peerengine/claim_test.go": 456,
-              "file:internal/peerengine/dirs.go": 972,
-              "file:internal/peerengine/doc.go": 540,
+              "file:internal/peerengine/dirs.go": 900,
+              "file:internal/peerengine/doc.go": 552,
               "file:internal/peerengine/linkline.go": 1896,
               "file:internal/peerengine/offer.go": 2616,
               "file:internal/peerengine/peerengine_test.go": 5112,
@@ -959,7 +959,7 @@
         "25-test-speed-names-the-module"
       ],
       "profile": "dag",
-      "estimate": 163078,
+      "estimate": 163090,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -975,7 +975,7 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 57700,
+        "read_union": 57712,
         "cards": [
           {
             "card": 24,
@@ -998,7 +998,7 @@
             "card_text": 360,
             "reads": {
               "file:PATTERN.md": 936,
-              "file:docs/overview.md": 35196,
+              "file:docs/overview.md": 35208,
               "file:pattern/PATTERN-test-speed.md": 4608,
               "package:.": 2000,
               "package:docs": 2000,
@@ -1089,6 +1089,30 @@
       },
       "cardShas": [
         "6035c2a31ffcc5c37eceac2704ca41bd4dbd22b3"
+      ]
+    },
+    "12": {
+      "slug": "contract-test-home",
+      "cards": [
+        "12-contract-test-home"
+      ],
+      "cardHashes": {
+        "12-contract-test-home": "8bddaa2e1e76490c1852540bfb2f263fc38241d4f5ffb0d0913b44ae8109cbe8"
+      },
+      "startSha": "6035c2a31ffcc5c37eceac2704ca41bd4dbd22b3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T08:32:30Z",
+      "begunAt": "2026-12-17T08:32:30Z",
+      "endedAt": "2026-12-17T08:33:30Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "12-contract-test-home",
+        "status": "done",
+        "head_sha": "677893382d1d6da36e000538093b30762da00258"
+      },
+      "cardShas": [
+        "677893382d1d6da36e000538093b30762da00258"
       ]
     },
     "2": {
@@ -1327,17 +1351,28 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T08:28:08Z"
+    },
+    {
+      "batch": 12,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/12-contract-test-home-a1.yaml",
+      "strandGuid": "df50ef3ef3bb47df5e0bdf0f4ec58da4",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T08:32:30Z"
     }
   ],
   "batchEnds": {
     "1": "855d498929f6acb6ec9e069cb39ff06b7aeebe5f",
     "10": "6a74ff6a93d717bcd9c925a3639212148c279ae0",
     "11": "6035c2a31ffcc5c37eceac2704ca41bd4dbd22b3",
+    "12": "677893382d1d6da36e000538093b30762da00258",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "6035c2a31ffcc5c37eceac2704ca41bd4dbd22b3"
+  "lastEnd": "677893382d1d6da36e000538093b30762da00258"
 }
