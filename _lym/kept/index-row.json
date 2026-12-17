@@ -1,0 +1,16 @@
+{
+  "slug": "drift-config-stale-reinterpret",
+  "handle": "T21",
+  "title": "A drift config left holding {skip_file} halts Preflight after a reinterpretation",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "42fdabfadb85954e92a57ab8985037716d92e95b",
+  "landing_time": "2026-12-17T13:23:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
