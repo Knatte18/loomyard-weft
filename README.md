@@ -85,7 +85,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Find which test packages make the gates heavy, and how to cut them**<br>• Per-package gate time now against before, fabricengine first, with ranked cuts | [`gate-package-weight-study`](design-gate-package-weight-study.md) | darn · research | starting · Seed-Child | neve |  | 18m<br>7m | gate |
+| T20 | **Find which test packages make the gates heavy, and how to cut them**<br>• Per-package gate time now against before, fabricengine first, with ranked cuts | [`gate-package-weight-study`](design-gate-package-weight-study.md) | darn · research | starting · Open-Window | neve |  | 18m<br>7m | gate |
 
 ### Ready (1)
 
@@ -163,7 +163,7 @@ Owner `neve`
 | T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T4<br>T10 |  |  | 1h<br>1h | loom |
 | T24 | **lym board triage start and lym board release-offers, with the triage record the dobby concludes from** | [`board-triage-start-verb`](design-board-triage-start-verb.md)<br>[Sketch](decision-board-triage-start-verb.md) | darn · light | T10 |  |  | 1h<br>1h | board, dobby, batten, pattern, docs |
 | T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T11<br>T14<br>T15<br>T5<br>T6<br>T4<br>T10 |  |  | 1h<br>1h | gate, burler, shed |
-| T31 | **Resume a StopFailure usage-limit stall at the limit's reset** | [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md) | darn · solid | T9<br>T5<br>T3<br>T4<br>T8 |  |  | 13m<br>12m | shuttle, claude |
+| T31 | **Resume a StopFailure usage-limit stall at the limit's reset** | [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md) | darn · solid | T9<br>T5<br>T3<br>T4<br>T8 |  |  | 13m<br>13m | shuttle, claude |
 
 ### Layer E (2)
 
@@ -177,7 +177,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T26 | **The autonomy module carries triage, intake and tidy removals through lym verbs** | [`autonomy-board-module`](design-autonomy-board-module.md)<br>[Sketch](decision-autonomy-board-module.md) | darn · light | T25 |  |  | 1h<br>1h | dobby, board, orch, stencil, heddle, pattern, docs |
-| T34 | **A farm swaps back to its previous release when a new one breaks it**<br>• After a swap the farm checks its server serves again, and returns to the kept release when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid | T17<br>T7 |  |  | 4m<br>4m | farm |
+| T34 | **A farm swaps back to its previous release when a new one breaks it**<br>• After a swap the farm checks its server serves again, and returns to the kept release when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid | T17<br>T7 |  |  | 5m<br>4m | farm |
 
 ### Layer G (2)
 
