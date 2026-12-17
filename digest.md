@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:12:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:12:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 finalize-webste-bac171-decisions
+
+- 12-17 15:12 board-write by ly:orch: removed F2 finalize-webste-bac171-decisions
 
 ## T35 tmuxkit-closure-cut
 
