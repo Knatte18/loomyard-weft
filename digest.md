@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:20:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:20:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 trial-writer-task-profile
+
+- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
+- 12-17 07:21 board-write by ly:triage: changed E4 trial-writer-task-profile: triage_skip, because triage agent: note asks to widen what a task session may do
 
 ## E3 drift-defer-parent-only
 
@@ -707,10 +712,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:31 run-start by ly:DOBBY: started the run's first pass
 - 12-16 20:31 board-write by ly:triage: changed T13 held-back-push-during-landing: released, status draft → none, because triage of B1: release the task made from it; the note names no waits and carries no operator hold
 - 12-16 20:31 board-write by ly:triage: changed T13 held-back-push-during-landing: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in the landing package becomes its own draft darn task, profile light
-
-## E4 trial-writer-task-profile
-
-- 12-17 07:21 board-write by ly:triage: changed E4 trial-writer-task-profile: triage_skip, because triage agent: note asks to widen what a task session may do
 
 ## T19 skills-only-load-sources
 
