@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:17:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:17:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 farm-boot-restar-followup-f717e5
+
+- 12-17 13:17 board-write by operator: created E2 farm-boot-restar-followup-f717e5 (note)
 
 ## farm-boot-restart
 
