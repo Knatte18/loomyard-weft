@@ -571,29 +571,6 @@
       "profile": "solid"
     },
     {
-      "id": 2943,
-      "handle": "T20",
-      "slug": "finalize-webster-gate-time",
-      "title": "Where finalize and webster gate time goes, and how to cut it",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate",
-        "webster"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Question\n\nThe finalize gate takes about 92 s per tier run on Neve and 106 s on Septim, and runs about 44,000 tests per call. The webster gate takes about 189 s on Neve and 75 s on Septim (`lym gate report --since 2026-12-15`). The operator finds both far too slow.\n\n## Work\n\n- From records already kept, find which packages and tiers take the time in finalize and webster, per host, and why webster is so much slower on Neve.\n- Weigh two ways to cut finalize: run only the packages the change reaches, or split one call across Neve and Septim. Name what each costs in risk and time, and recommend one, with any further step for webster.\n- Commit the report under `docs/research/`.\n\n## Bounds\n\n- Read only: `lym gate report`, `lym report timing`, the gate records and logs in the hub and archived runs, and the code. Run no gate, test tier or trial: this task makes no `lym gate test` call beyond what its own recipe rows run.\n- One report, no code change.",
-      "status": "done",
-      "created": "2026-12-16T20:29:48Z",
-      "revised": "2026-12-16T20:29:48Z",
-      "released": "2026-12-16T20:29:51Z",
-      "profile": "research"
-    },
-    {
       "id": 2944,
       "handle": "T13",
       "slug": "held-back-push-during-landing",
@@ -764,9 +741,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "finalize-webster-gate-time"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Placement on Septim, the two-machine split, the Septim coverage gap, Neve parallelism and the tmuxkit closure",
       "body": "The study `docs/research/finalize-webster-gate-time.md` landed with `finalize-webster-gate-time`.\nThese findings ask for a decision:\n\n1. **Keep finalize and webster on Septim.**\n   Whole-tree tier2 takes a median of 272 s on Neve (`-p=4`) and 101 s on Septim (`-p=16`).\n   Every Neve run since 2026-12-15 was a fallback from an unreachable farm or a machine that approved no peer;\n   on 2026-12-16 from about 08:00 to 17:00 UTC every finalize run was on Neve.\n   Keeping the farm connected and its peer approved is worth about 170 s per call that now falls back.\n2. **Of the two ways to cut finalize, the study recommends splitting one call across Neve and Septim.**\n   Estimated saving about 15 to 25 s a call on Septim's 101 s, unmeasured, and only with both machines up.\n   Running only the reached packages saved about 19 s a call on Septim on record,\n   and was reverted on 2026-12-11 for missing breaks the import graph cannot see.\n   Decide whether to build the split, after the placement step.\n3. **Coverage gap on Septim.**\n   A finalize call on Septim skips 32 tests that Neve runs (Landlock, subordinate id mapping, toolchains), about 195 s of Neve's package time.\n   Nothing runs them before a landing unless the call falls back to Neve. Decide whether they need a run of their own.\n4. **Neve's fallback parallelism.**\n   Neve has 12 threads and runs each tier at `-p=4` and `GOMAXPROCS=4`; a higher value is unmeasured and costs agent CPU.\n5. **The `tmuxkit` closure makes diff scopes whole.**\n   273 of 274 tested packages import `internal/testkit/tmuxkit`, so a change to any of 13 low-level packages (`lymdirs`, `fsx`, `logger`, `lymcwd` and others) reaches the whole tree.\n   110 of 698 landings since 2026-12-01 did so, and 24 of the 25 webster runs since 2026-12-14 ran 262 to 271 packages.\n   Cutting that closure would narrow webster, with the reach risk of finding 2.\n",
