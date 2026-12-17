@@ -51,5 +51,6 @@
       "title": "Farm lease client moves into the module",
       "digest": "7e70650a94305be4053396245a2ce3ea4d3bbfef422aa2dfa117c19735ec03c9"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
