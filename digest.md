@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## loomcli-test-restructure
 
+- 12-17 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 13:54 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-17 13:54 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-17 13:53 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 and F11 are answered by two arbiter decisions from the board entry and the record; the next round applies their edits and checks the fixes of F1 and F2
