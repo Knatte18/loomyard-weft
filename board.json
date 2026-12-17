@@ -714,6 +714,24 @@
       "created": "2026-12-17T07:05:46Z",
       "revised": "2026-12-17T07:05:46Z",
       "filed_by": "area-trial-sandboxes-round-3"
+    },
+    {
+      "id": 2950,
+      "handle": "E3",
+      "slug": "drift-defer-parent-only",
+      "title": "lym drift defer is refused to every caller but the run orch",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A stale drift config and a slow tented capture needed mail to the sandbox hub orch for one defer",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md: the writer and the loomyard orch were both refused, so the step waited on a mail chain.",
+      "created": "2026-12-17T07:05:48Z",
+      "revised": "2026-12-17T07:05:48Z",
+      "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
   "prime_owner": "neve",
