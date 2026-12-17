@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:14:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:15:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 creel-machine-mail-peer-links
+
+- 12-17 07:15 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: body, title
+- 12-16 20:21 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: profile light → solid, recipe motif → darn
+- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: released, status draft → none, because dobby triage: release the motif task made from note creel-machine-mail-peer-links
+- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: depends_on, because dobby triage: the waits the line names for note creel-machine-mail-peer-links
+- 12-16 20:12 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: handle E2 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because dobby triage: note creel-machine-mail-peer-links needs a Discussion on the transport and the relay retirement before any code, so it is a motif task of its own
+- 12-16 19:17 board-write by ly:orch: created E2 creel-machine-mail-peer-links (note)
 
 ## finalize-webster-gate-time
 
@@ -174,14 +183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:triage: changed T7 peer-watch-relea-followup-e1f1b8: handle E5 → T7, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage agent: note E5 alone becomes a motif task, since it needs a design Discussion (a verified-release directory and how the farm server follows it under PATTERN-lym-release) before any code
 - 12-16 18:31 board-write by operator: created E5 peer-watch-relea-followup-e1f1b8 (note)
 
-## T1 creel-machine-mail-peer-links
-
-- 12-16 20:21 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: profile light → solid, recipe motif → darn
-- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: released, status draft → none, because dobby triage: release the motif task made from note creel-machine-mail-peer-links
-- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: depends_on, because dobby triage: the waits the line names for note creel-machine-mail-peer-links
-- 12-16 20:12 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: handle E2 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because dobby triage: note creel-machine-mail-peer-links needs a Discussion on the transport and the relay retirement before any code, so it is a motif task of its own
-- 12-16 19:17 board-write by ly:orch: created E2 creel-machine-mail-peer-links (note)
-
 ## sandbox-verb-host
 
 - 12-16 20:19 landing by ly:DOBBY: sandbox-verb-host: landed as f42e5fb542b4
@@ -288,7 +289,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:37 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, priority, title
 - 12-16 18:35 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, title
 - 12-16 18:34 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: priority
-- 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
 
 ## T5 step-loop-idle-stalled-unbounded
 
@@ -662,7 +662,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: released, status draft → none
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: profile none → driver, recipe none → darn
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: depends_on, handle R1 → T3, kind note → task, status none → draft
-- 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
 
 ## E2 sampler-land-key-constant
 
@@ -692,7 +691,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:42 run-start by ly:DOBBY: started the run's first pass
 - 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
 - 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released
-- 12-16 07:15 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: project none → closed-area
 
 ## B1 tent-account-dir-shared
 
@@ -734,7 +732,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 08:17 landing by ly:DOBBY: darn-live-session-read-dead: landed as 29fe13af810e
 - 12-16 07:57 run-start by ly:DOBBY: started the run's first pass
-- 12-16 07:15 board-write by ly:orch: changed T5 darn-live-session-read-dead: project none → closed-area
 
 ## creel-inject-external-no-stamp
 
