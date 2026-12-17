@@ -3,7 +3,7 @@
 Rendered 2026-12-17 09:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`unattended-nights` · Age 0m · Owner `neve`
+`unattended-nights` · Age 0m · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings
 
