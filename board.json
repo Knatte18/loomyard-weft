@@ -1107,6 +1107,27 @@
       "body": "The rule that a repository keeps few broad tests, and that a new test function covers only behaviour no existing test covers, is written four times:\n`pattern/PATTERN-test-speed.md`, `loom-block-plan-cards.md`, `loom-rubric-plan-review.md` and `loom-rubric-code-review.md`.\nThe darn writer reaches it only through the PATTERN index line, and `darn-fragment-bug-entry.md` asks for a new test with no word on extending an existing one.\nThe rule holds for every repository, so it belongs in shipped lym, not in loomyard's PATTERN.\n\nIdea: one shipped stencil fragment holds the rule.\nThe plan cards, the plan review, the code review, the darn writer, the bug fragment and the burler fixer include it by reference, never restating it.\nThe bug fragment says a failing test goes into an existing test of that behaviour where one exists.\n`PATTERN-test-speed.md` keeps only loomyard's own parts, such as tiers and `tiergate`, and points at the fragment.\n\nOperator, 2026-12-17: the rule must stand in one place that every reader links to, never duplicated.",
       "created": "2026-12-17T09:07:05Z",
       "revised": "2026-12-17T09:07:05Z"
+    },
+    {
+      "id": 2975,
+      "handle": "E5",
+      "slug": "test-prune-heavy-packages",
+      "title": "Merge or drop redundant tests in the heaviest packages",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "gate-package-weight-study"
+      ],
+      "isolated": false,
+      "brief": "Every test rule judges only the diff, so old tests never get revised; prune the heaviest packages in the order the gate weight study ranks",
+      "body": "Every test rule judges only the tests a diff adds or changes, so tests already in the tree are never revised, and the gates have grown heavy again.\n`internal/fabricengine` ran its full suite in under 20 s after the restructuring, down from about 2.5 min, and now runs over 60 s in a whole-tree finalize call on Neve.\n\nIdea: take the packages in the order `gate-package-weight-study` ranks them, and in each merge narrow tests into broad ones,\ndrop tests whose coverage another test already holds, and move slow tests to a later tier, as `PATTERN-test-speed` asks.",
+      "created": "2026-12-17T09:07:08Z",
+      "revised": "2026-12-17T09:07:08Z"
     }
   ],
   "prime_owner": "neve",
