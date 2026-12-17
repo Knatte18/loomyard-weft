@@ -9003,3 +9003,4 @@
 {"time":"2026-12-17T12:45:47.880011902Z","id":"ef3a6695c0893621","machine":"neve","actor":"arbiter","slug":"host-step-one-confinement","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-17T12:45:48.219968826Z","id":"cf882796e329d2c1","machine":"neve","actor":"ly:AUTONOMY","slug":"host-step-one-confinement","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-17T12:55:00.046462978Z","id":"0a7241828fa47d44","machine":"neve","actor":"ly:DOBBY","slug":"farm-boot-restart","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-17T12:55:39.54377254Z","id":"2768de9b655361e4","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T9 host-step-one-confinement","why":""}
