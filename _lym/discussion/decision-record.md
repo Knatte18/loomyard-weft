@@ -64,3 +64,7 @@ Rationale: The approved after run failed on two bugs since fixed, so it gives no
 <!-- lym:ruling parent-5b246e -->
 - Ruled by parent on 2026-12-17, on finding F2: Take the first path: map a refused runner start under the freeze verb to tenting.HostGitRefusal in openHostGitAt and asRefusal, keyed on tenter's actual refusal text; no extra tenter start.
 <!-- /lym:ruling parent-5b246e -->
+
+<!-- lym:ruling parent-f751db -->
+- Ruled by parent on 2026-12-17, on finding F3: Allow one foreground lym gate test --host local --tier 2 ./internal/fabricengine on the final head as the after figure, run once the review rounds are done; no other repeats.
+<!-- /lym:ruling parent-f751db -->
