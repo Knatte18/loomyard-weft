@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:25:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:31:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-release-swap-back
+
+- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
+- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
+- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
+- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
+- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## tented-stuck-writer-no-revive
 
@@ -120,18 +133,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
 - 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
 - 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
-
-## T34 farm-release-swap-back
-
-- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
-- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
-- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
-- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
-- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
