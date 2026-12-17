@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:22:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:22:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-package-ratchet
@@ -902,6 +902,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:22 board-write by operator: changed T6 step-loops-sigterm-unrecorded: depends_on; changed T23 tented-stuck-writer-no-revive: depends_on; changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; removed T9 tenting-shim-only; removed T5 step-loop-idle-stalled-unbounded
 - 12-17 09:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:16 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-unattended-setup`; notes waiting: none; notes gone: none; tasks released: none, because septim-unattended-setup is a user note, which never becomes a task, so I set a triage_skip on it; the triage line lists it as waiting on eight entries, but its depends_on is empty.
 - 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T33 test-prune-heavy-packages: released
