@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## lym-dir-outside-anchor
 
+- 12-17 11:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 11:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-17 11:58 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F3 (carries round 1 F2, ruling arbiter-r1-7770d5): accept the gap as ruled. The Finalize landing halt in internal/landingshed/straylymdirs.go stays the entry's second guard and its rows stay in the existing autorun_test.go; fabriccore.CommitGuard and TestCommitGuard stay untouched, since that guard decides only which merge state refuses lym's own commits. No fixer work is left. BLOCKING F1 and F2 are closed in the round 2 ledger, and both fixes were checked in the tree.
 - 12-17 11:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
