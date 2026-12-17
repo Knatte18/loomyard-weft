@@ -8807,3 +8807,4 @@
 {"time":"2026-12-17T09:09:10.708944735Z","id":"74399426bd19fd2a","machine":"neve","actor":"ly:orch","handle":"T32","slug":"test-rule-one-place","kind":"board-write","what":"changed T32 test-rule-one-place: project none → gate-speed","why":""}
 {"time":"2026-12-17T09:09:15.244970543Z","id":"14655a3f0e68bd0e","machine":"neve","actor":"ly:orch","handle":"T33","slug":"test-prune-heavy-packages","kind":"board-write","what":"changed T33 test-prune-heavy-packages: project none → gate-speed","why":""}
 {"time":"2026-12-17T09:09:19.887888983Z","id":"c2f3148fed7caf8d","machine":"neve","actor":"ly:orch","handle":"P2","slug":"gate-speed","kind":"board-write","what":"changed P2 gate-speed: lane, order","why":""}
+{"time":"2026-12-17T09:11:14.549136681Z","id":"84184b268e7b8225","machine":"neve","actor":"ly:orch","handle":"T32","slug":"test-rule-one-place","kind":"board-write","what":"changed T32 test-rule-one-place: depends_on","why":""}

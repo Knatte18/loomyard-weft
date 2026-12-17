@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:09:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:11:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T32 test-rule-one-place
+
+- 12-17 09:11 board-write by ly:orch: changed T32 test-rule-one-place: depends_on
+- 12-17 09:09 board-write by ly:orch: changed T32 test-rule-one-place: project none → gate-speed
+- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: released, status draft → none, because E2 as a darn task: no feature label and no operator hold, waits set
+- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
+- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
+- 12-17 09:07 board-write by ly:orch: created E2 test-rule-one-place (note)
 
 ## P2 gate-speed
 
@@ -15,14 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
 - 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
-
-## T32 test-rule-one-place
-
-- 12-17 09:09 board-write by ly:orch: changed T32 test-rule-one-place: project none → gate-speed
-- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: released, status draft → none, because E2 as a darn task: no feature label and no operator hold, waits set
-- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
-- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
-- 12-17 09:07 board-write by ly:orch: created E2 test-rule-one-place (note)
 
 ## T20 gate-package-weight-study
 
