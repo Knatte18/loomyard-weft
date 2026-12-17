@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:00:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:05:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-sandboxes-round-3
@@ -721,8 +721,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:09 board-write by operator: replaced the decision record of T6 peer-link-core
 - 12-16 07:09 settle by ly:orch: decision add: Require tenter v0.9.0 in place of commit 2377db0, because The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
 - 12-16 07:06 settle by ly:orch: resume
-- 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
-- 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
 
 ## darn-live-session-read-dead
 
