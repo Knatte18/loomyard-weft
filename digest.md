@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:04:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:04:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T31 step-loop-idle-s-followup-bb9e53
@@ -850,6 +850,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `step-loop-idle-s-followup-bb9e53` (`step-loop-idle-s-followup-bb9e53`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `step-loop-idle-s-followup-bb9e53`, because Made the lone enhancement note a darn task of profile solid, since it widens the usage-limit wait machinery, and released it behind its note's waits; the notice about account-cap-after-quota-reset needed no chain, as that task changes account session admission, not the stall wait.
 - 12-17 08:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 08:25 settle by ly:triage: the triage agent settled its line: tasks made: `shuttle-run-no-skill-flag` (`shuttle-run-no-skill-flag`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `shuttle-run-no-skill-flag`, because Made the lone bug note a darn task with profile light, since run already handles spec skills and their load check, and released it behind the four waits the line names; the set-deps chain notice is met by its wait on run-machinery-core.
 - 12-17 08:25 board-write by operator: changed T4 run-machinery-core: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T20 tenting-git-policy-missing
