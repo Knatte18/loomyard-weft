@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:57:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:59:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-stuck-writer-no-revive
+
+- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
+- 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
 
 ## test-git-call-sources
 
@@ -33,16 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
-
-## tented-stuck-writer-no-revive
-
-- 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
-- 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
 
 ## T22 tenting-approved-followup-6eea60
 
