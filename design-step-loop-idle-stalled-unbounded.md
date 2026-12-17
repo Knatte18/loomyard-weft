@@ -1,6 +1,6 @@
 # Step loop keeps reading running over a weaver session idle-stalled on an API error
 
-`step-loop-idle-stalled-unbounded` · Task · bug, shuttle, shed · starting · Worktree-Create
+`step-loop-idle-stalled-unbounded` · Task · bug, shuttle, shed · starting · Seed-Child
 
 Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).
 
