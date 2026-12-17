@@ -40,7 +40,7 @@
 - `internal/testkit/farmkit#`
 - `tools/deploy#`
 - `cmd/lym#farmOwnUserOptions`
-- `plan:internal/netstate#ReleaseDirs`
+- `internal/netstate#ReleaseDirs`
 - `internal/fslink_test#allowedLinkCalls`
 - `docs/overview.md`
 - `pattern/PATTERN-cli-cobra.md`

@@ -32,7 +32,7 @@
 - `cmd/lym/farmownuser.go`
 - `cmd/lym/farmwatch.go`
 - `cmd/lym#spawnObservabilityAllowedSpawners`
-- `plan:internal/netstate#PeerDirs`
+- `internal/netstate#PeerDirs`
 - `docs/overview.md`
 - `pattern/PATTERN-cli-cobra.md`
 

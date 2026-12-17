@@ -1,0 +1,27 @@
+status: OK
+head_sha: 6035c2a31ffcc5c37eceac2704ca41bd4dbd22b3
+journal: |
+  `lymrelease.UserDirs(state)` and `peerengine.UserDirs(state)` now return no error; lym code gets the current user's dirs from
+  `netstate.ReleaseDirs` and `netstate.PeerDirs` in internal/netstate.
+  `lymrelease.Machine.TempDir` must be set on every machine that installs, or `Install` panics on the nil func.
+  The card gate's comment lint cold fixer rewrapped the `Machine` doc comment in releasekit.go.
+  The cmd/lym tier0 guard tests the card gate names as left out were run separately and passed.
+reads:
+  - path: "internal/netstate/netstate.go"
+    holds: "ReleaseDirs and PeerDirs, lym's resolvers of the state directory handed to the release and peer packages"
+  - path: "internal/lymrelease/holds.go"
+    lines: 12-30
+    holds: "the Machine struct, TempDir included"
+  - path: "internal/lymrelease/dirs.go"
+    holds: "Dirs, UserDirs(state), ReleaseDir and PinDir"
+  - path: "internal/peerengine/dirs.go"
+    holds: "peer Dirs, UserDirs(state) and the path methods"
+  - path: "internal/testkit/releasekit/releasekit.go"
+    lines: 30-52
+    holds: "the test Machine builder, with its TempDir"
+  - path: "cmd/lym/farmownuser.go"
+    lines: 100-135
+    holds: "farmOwnUserOptions, which builds the own-user install machine"
+  - path: "internal/gatecli/farm.go"
+    lines: 219-245
+    holds: "farmReleaseMachine, which builds the caller's install machine"

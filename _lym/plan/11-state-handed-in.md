@@ -1,8 +1,8 @@
 # Card 11 — state-handed-in
 
 **Create:**
-- `plan:internal/netstate#ReleaseDirs` -> `func ReleaseDirs() (lymrelease.Dirs, error)`
-- `plan:internal/netstate#PeerDirs` -> `func PeerDirs() (peerengine.Dirs, error)`
+- `internal/netstate#ReleaseDirs`
+- `internal/netstate#PeerDirs`
 - `internal/netstate/doc.go`
 
 **Edit:**
