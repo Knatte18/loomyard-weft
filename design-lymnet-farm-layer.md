@@ -1,6 +1,6 @@
 # The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts
 
-`lymnet-farm-layer` · Task · enhancement, farm, gate, testkit, pattern · running · Drift-Recheck
+`lymnet-farm-layer` · Task · enhancement, farm, gate, testkit, pattern · running · Describe
 
 Decision record: [Sketch](decision-lymnet-farm-layer.md)
 
