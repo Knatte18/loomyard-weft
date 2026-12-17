@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:10:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:17:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## step-loop-idle-stalled-unbounded
+
+- 12-17 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:28 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: body
+- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
+- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
 
 ## T18 arras-hint-lacks-motif-reason
 
@@ -446,13 +454,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:35 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, title
 - 12-16 18:34 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: priority
 
-## T5 step-loop-idle-stalled-unbounded
-
-- 12-16 19:28 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: body
-- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
-- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
-- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
-
 ## stall-watch-holes
 
 - 12-16 19:26 landing by ly:DOBBY: stall-watch-holes: landed as 9637292a37b6
@@ -847,7 +848,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tented-session-holder-unseen
 
 - 12-16 08:49 landing by ly:DOBBY: tented-session-holder-unseen: landed as 68282835ad15
-- 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
 
 ## reed-attach-help-boots
 
@@ -859,15 +859,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 08:19 settle by ly:AUTONOMY: batched the held-turn notice #8508 of ly:reed-attach-help-boots:darn, because an answerer works on its question #8507
 - 12-16 08:19 settle by ly:AUTONOMY: started an answerer for question #8507 from ly:reed-attach-help-boots:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-link-core
 
 - 12-16 08:38 landing by ly:DOBBY: peer-link-core: landed as b461454afad3
-
-## darn-live-session-read-dead
-
-- 12-16 08:17 landing by ly:DOBBY: darn-live-session-read-dead: landed as 29fe13af810e
 
 ## Events with no entry
 
@@ -985,5 +980,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:48 board-write by operator: removed T4 reed-attach-help-boots; removed T2 tented-session-holder-unseen
 - 12-16 08:38 board-write by operator: changed T7 peer-own-user-runner: depends_on; changed T3 tent-gate-refused-account-grant: depends_on; removed T6 peer-link-core
 - 12-16 08:21 settle by ly:AUTONOMY: dropped ly:reed-attach-help-boots:darn's reply #8514, because its forward has no entry in the relay record
-- 12-16 08:16 board-write by operator: changed T4 reed-attach-help-boots: depends_on; changed T2 tented-session-holder-unseen: depends_on; removed T5 darn-live-session-read-dead
 
