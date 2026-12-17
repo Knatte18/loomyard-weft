@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:33:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:33:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-prune-heavy-packages
 
+- 12-17 09:33 settle by ly:orch: decision add: Prune only; the host confinement change is its own task, because The serial tenter chain (HostMerge, HostGitRequest, HostGit) sets a floor of about 60 s that pruning cannot pass; parallelising it is fragile under process-wide HOME, XDG_STATE_HOME, PATH and gitexec.StopReflogs. The operator judged this task too big for one darn: the cuts go as a series of smaller tasks.
 - 12-17 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 09:32 settle by ly:AUTONOMY: handed question #8898 on to ly:orch, because the answerer escalated: The asker wants a design choice the record leaves open: (a) restructure the fabricengine host tests to run in parallel, or (b) file a production change as a board note and stop after measuring. The board entry asks to "merge narrow tests into broad ones, drop tests whose coverage another test already holds, and move slow tests to a later tier", and says "The run stops once `internal/fabricengine` runs within 30 s on Neve and the next two heaviest packages within the 60 s budget." It names neither (a) nor (b), and stopping short of 30 s would change the run's stop condition. The decision record's Scope, Decisions and Acceptance criteria sections are empty. For the orch: the entry's third lever, moving slow tests to a later tier, is not addressed in the question. PATTERN-test-speed says `finalize` runs scope `all` and lists `tier4` on that key, so whether such a move lowers the Neve whole-tree figure depends on the tiers the hub's gate.yaml lists there, which I did not check. The question also asks leave for three one-at-a-time foreground `lym gate test --host local --tier 2` calls (fabricengine, creelcli, gatecli). Neither the entry nor the decision record states a measurement limit, so that leave is handed on with the scope call. The asker asked for the answer to be recorded with `lym loom decision add`; I record nothing.
 - 12-17 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -914,10 +915,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:34 board-write by ly:triage: changed U1 lyt-tenter-approve: triage_skip, because lyt-tenter-approve has type user: an operator step that never runs and is never promoted (triage rule 8)
 - 12-16 09:33 board-write by ly:orch: created U1 lyt-tenter-approve (note)
 
-## tent-gate-refused-account-grant
-
-- 12-16 09:33 landing by ly:DOBBY: tent-gate-refused-account-grant: landed as ec61c79ff40f
-
 ## Events with no entry
 
 - 12-17 09:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1041,5 +1038,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 09:47 board-write by operator: changed T8 peer-ssh-entry-link: depends_on; changed T3 area-trial-lyt-steps-4-7: depends_on; removed T7 peer-own-user-runner; removed U1 lyt-tenter-approve
 - 12-16 09:34 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lyt-tenter-approve`; notes waiting: none; notes gone: none, because lyt-tenter-approve has type user, an operator step that never runs and is never promoted, so I made no task and set triage_skip on it.
-- 12-16 09:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
