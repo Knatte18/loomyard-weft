@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T12:57:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:00:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## drift-config-stale-reinterpret
+
+- 12-17 13:00 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
+- 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
+- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## host-step-one-confinement
 
@@ -247,12 +254,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 autonomy-two-levels
 
 - 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
-
-## T21 drift-config-stale-reinterpret
-
-- 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
-- 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
-- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## T4 run-machinery-core
 
