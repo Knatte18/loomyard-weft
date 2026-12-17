@@ -1,6 +1,6 @@
 # An approved host git policy still refused a tented commit
 
-`tenting-approved-policy-refused` · Task · bug, shuttle, git · running · Code-Burler-Review
+`tenting-approved-policy-refused` · Task · bug, shuttle, git · running · Code-Burler-Fix
 
 ## Seen
 
