@@ -1,0 +1,36 @@
+## Goal
+
+```markdown
+## Seen
+
+Found in `docs/research/area-trial-sandboxes-round-3.md`.
+On the one-repository hub `sbone` the operator approved the host git policy at 20:12:49 UTC,
+and the writer's `git commit` at 20:18:56 was still refused at 20:18:58:
+`lym tenter: namespaces was enforced when config /home/knatte/.local/state/lym/tenter-git/d681b0d4 was approved and is missing now; run tenter approve`,
+under the headline that the policy `is missing or not approved`.
+A no-op start under the same policy from the orch's pane passed at 20:19:16.
+Why the namespaces layer was missing for the commit is not established.
+The headline also points at the wrong repair for this case, since the policy was installed and approved.
+
+## What to build
+
+Establish why the host git start of a brokered commit found the namespaces layer missing
+while a start from a pane under the same policy had it, and fix that cause.
+The refusal for a layer that is missing now under an approved policy names that case and its repair,
+and does not say the policy is missing or not approved.
+
+The shipped policy is not widened and no layer the approval enforced is dropped to make the commit pass.
+`lym` installs and approves no policy itself; the approval stays the operator's.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
