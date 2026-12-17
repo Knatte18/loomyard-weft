@@ -27,6 +27,12 @@ The confinement's policy and what it allows stay as they are.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-17): One runner per host step, with leftovers ended after each git
+
+Decision: Run every confined git of a host step through one long-lived sh runner under tenter with the same host git policy. After each git the runner sends SIGKILL to -1 when it is PID 2 in tenter's own PID namespace, so no process a git leaves behind outlives that git, as today. Without the namespaces layer behaviour is unchanged. A test shows a leftover process started by one confined git is gone before the next git runs. The two foreground fabricengine measurement calls, before and after, are allowed.
+
+Rationale: The entry keeps the confinement's policy and what it allows as they are; ending leftovers after each git keeps today's per-git lifetime, which is the narrower reading, while still starting tenter once per step.
+
 ## Constraints
 
 ## Auto-mode assumptions
