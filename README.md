@@ -146,7 +146,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 8m<br>8m |  |
+| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the first commit | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 8m<br>0m |  |
 | B2 |  | **dotnet restore and build fail inside a tent: no NuGet cache grant**<br>• A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) |  | 8m<br>8m |  |
 | B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 8m<br>8m |  |
 | B4 |  | **A drift config left holding {skip_file} halts Preflight after a reinterpretation**<br>• The repair is a hub-wide write only the hub prime or a sandbox writer can make | [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md) |  | 0m<br>0m |  |
