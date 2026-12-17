@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:04:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:09:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 loomcli-test-restructure
+
+- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
 
 ## drift-config-stale-reinterpret
 
@@ -772,9 +776,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 18:32 settle by arbiter: circling accept: Code-Bouncer round 1, because F4 ruled: --severity hidden and the project argument stand. The entry's goal is a step that removes unused C# imports, it marks its own command as never run, and info removes nothing at IDE0005's default severity. No fixer work is left, every BLOCKING entry is closed and the round's gate is not red.
 - 12-16 17:56 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: released, status draft → none
-- 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: depends_on
-- 12-16 13:04 board-write by ly:triage: changed T15 format-after-gate-csharp-imports: handle E2 → T15, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note format-after-gate-csharp-imports (E2) is the only note of the format step, so it is a task of its own
 
 ## pattern-local-heddle
 
@@ -828,9 +829,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 16:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 16:50 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 ruled: keep the branch. An origin-only branch whose slug has a local set-aside tag on a commit whose origin record carries the review mark is listed as skipped with a reason and never archived or deleted on origin, as PATTERN-pair-remote requires. A set-aside tag without that mark keeps nothing. A pair made by hand on another machine, and a review pair whose slug differs from the branch's, are accepted gaps the pattern text names.
 - 12-16 15:33 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: released, status draft → none
-- 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
-- 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
 
 ## tent-bashrc-denied
 
@@ -941,7 +939,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-16 13:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 13:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the diff's form (option a). leftoverKind gates on a halted review, and the TaskStands read in the teardown at the leftover backoff keeps the pair while the subject stands, which meets the Goal's behaviour; F5 leaves no fixer work. Continue because the judge's CONTINUE stands on F1 (design, MEDIUM): the round-1 fixer only logs the Warning and leaves a halted review's batten record standing, unlike a landed review, and the round-1 fixes to F1-F4 are not yet reviewed.
-- 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
 
 ## creel-sender-tented-by-process
 
@@ -960,12 +957,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
 
 ## account-ledger-lock-order
 
 - 12-16 13:11 landing by ly:DOBBY: account-ledger-lock-order: landed as 534f80fae5c6
-- 12-16 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## tenter-check-timeout
 
@@ -1090,7 +1085,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:47 settle by ly:triage: the triage agent settled its line: tasks made: `code-rubric-comments-scribe` (`code-rubric-comments-scribe`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note that a darn run can build, so it became a draft darn task with profile light; the rubric sentences it quotes are still in the stencil.
 - 12-16 13:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:10 board-write by operator: changed T6 review-branch-ow-followup-9b92b1: depends_on; changed T2 tented-orch-restart-refused: depends_on; removed T4 tenter-check-timeout; removed T5 account-ledger-lock-order
-- 12-16 13:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-16 13:05 settle by ly:triage: the triage agent settled its line: tasks made: `cleanup-remote-weft-only` (`cleanup-remote-weft-only`, `cleanup-squash-merged-landed`), `format-after-gate-csharp-imports` (`format-after-gate-csharp-imports`); notes skipped: none; notes waiting: none; notes gone: none, because Bundled B3 and B4, both faults of `lym fabric cleanup` in `internal/fabricengine`, into one draft darn task with profile solid, and made E2 a draft darn task of its own with profile light and the added module label dotnet.
-- 12-16 13:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
