@@ -1350,6 +1350,32 @@
         "5ee4b2285980912871468f7750d377445e76896e"
       ]
     },
+    "24": {
+      "slug": "file-length-over-the-module",
+      "cards": [
+        "24-file-length-over-the-module",
+        "25-test-speed-names-the-module"
+      ],
+      "cardHashes": {
+        "24-file-length-over-the-module": "a48196135bd36b504c5ecf3b9316c35b63f064ab3125e801534a1436ec577c21",
+        "25-test-speed-names-the-module": "7b0110b5b56d8d4917e5c02ba9e66f767239ddb18c76750f71f0a2b6dba4c4fc"
+      },
+      "startSha": "5ee4b2285980912871468f7750d377445e76896e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T09:40:58Z",
+      "begunAt": "2026-12-17T09:40:58Z",
+      "endedAt": "2026-12-17T09:44:01Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "24-file-length-over-the-module",
+        "status": "done",
+        "head_sha": "0dcbdeabf87d4d396a409a8bece1b064237b010c"
+      },
+      "cardShas": [
+        "0dcbdeabf87d4d396a409a8bece1b064237b010c"
+      ]
+    },
     "4": {
       "slug": "module-test-main",
       "cards": [
@@ -1645,6 +1671,16 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T09:36:15Z"
+    },
+    {
+      "batch": 24,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/24-file-length-over-the-module-a1.yaml",
+      "strandGuid": "ef44fb000f3e04c9bc0a75193a3ac11d",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T09:40:58Z"
     }
   ],
   "batchEnds": {
@@ -1660,10 +1696,11 @@
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
     "20": "dc6008b51e6498a539e06a30e42d17df45068f87",
     "21": "5ee4b2285980912871468f7750d377445e76896e",
+    "24": "0dcbdeabf87d4d396a409a8bece1b064237b010c",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "5ee4b2285980912871468f7750d377445e76896e"
+  "lastEnd": "0dcbdeabf87d4d396a409a8bece1b064237b010c"
 }

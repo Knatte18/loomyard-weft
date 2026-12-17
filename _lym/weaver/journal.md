@@ -223,3 +223,15 @@ Reads:
 - `internal/testkit/enforcement_test.go`: testkit import rules for both modules, the farmkit exemption and testkitFindings
 - `internal/testkit/scankit/scankit.go` lines 30-50: NetworkModuleDir, NetworkModulePath and SourceRoots
 - `cmd/lym/tierpurity_test.go` lines 67-103: bannedTokens, with the module's spawn and gitstore names
+
+## Batch 24-file-length-over-the-module, attempt 1
+
+The file-length guard now walks scankit.SourceRoots(), and PATTERN-file-length and PATTERN-test-speed name lymnet/.
+The card gate skips the file-length guard; `lym gate test --tier 0 ./cmd/lym` was run separately and passed.
+The two tier1 cmd/lym tests the gate names as not run (TestCrossCompileLinux, TestTestOnlyCode_...) were not run here.
+The card gate's comment lint cold fixer rewrapped the file-length test's doc comment.
+
+Reads:
+- `cmd/lym/filelength_test.go`: the file-length guard, its roots and its ratchet
+- `pattern/PATTERN-test-speed.md`: the test rules, the network module's side included
+- `docs/overview.md` lines 2862-2906: the Tests section: test kits of lym and of the network module

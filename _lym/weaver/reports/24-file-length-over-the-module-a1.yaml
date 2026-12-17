@@ -1,0 +1,15 @@
+status: OK
+head_sha: 0dcbdeabf87d4d396a409a8bece1b064237b010c
+journal: |
+  The file-length guard now walks scankit.SourceRoots(), and PATTERN-file-length and PATTERN-test-speed name lymnet/.
+  The card gate skips the file-length guard; `lym gate test --tier 0 ./cmd/lym` was run separately and passed.
+  The two tier1 cmd/lym tests the gate names as not run (TestCrossCompileLinux, TestTestOnlyCode_...) were not run here.
+  The card gate's comment lint cold fixer rewrapped the file-length test's doc comment.
+reads:
+  - path: "cmd/lym/filelength_test.go"
+    holds: "the file-length guard, its roots and its ratchet"
+  - path: "pattern/PATTERN-test-speed.md"
+    holds: "the test rules, the network module's side included"
+  - path: "docs/overview.md"
+    lines: 2862-2906
+    holds: "the Tests section: test kits of lym and of the network module"
