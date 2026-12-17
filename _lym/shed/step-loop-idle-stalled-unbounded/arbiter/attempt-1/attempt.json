@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-17T10:01:54.116283406+01:00",
+  "deadline": "2026-12-17T10:31:54.116283406+01:00",
+  "strand_guid": "51479ed4757fd28d0ed54d56798c9fb9",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/step-loop-idle-stalled-unbounded/_lym/shed/step-loop-idle-stalled-unbounded/drive-reports/drive-envelope-20261217-100153-033e.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/step-loop-idle-stalled-unbounded/_lym/shed/step-loop-idle-stalled-unbounded/drive-reports/drive-report-20261217-100153-455a.md",
+  "snapshot": {
+    "head": "82daef7a389ef4d53495188d4921d2b399778290",
+    "branch": "step-loop-idle-stalled-unbounded",
+    "dirty": {}
+  }
+}

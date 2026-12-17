@@ -1,0 +1,26 @@
+verdict: resume
+reason: |-
+  The escalation's cause is decision, with one decision finding, F9 (LOW): whether a usage-limit stall stays out of the new stall bound.
+  Neither the board entry nor the decision record settles it, and the task's scope is closed, so I ruled it under open rulings.
+  Ruling: the exclusion is accepted as a gap within the entry's goal. A re-send before the limit's reset cannot get past the limit, and ending the run would halt a session that has nothing wrong with it except the limit.
+  The run deadline still bounds such a stall, and the issue's reported case (a server error) and the study's first-turn hole are both bounded by the change.
+  Resuming a StopFailure usage-limit stall at the reset (Wait's usage-limit wait starts only from a held turn end today) is wider work, filed as a follow-up.
+  The ruling leaves no fixer work, and the round has no open BLOCKING finding: the verifier closed F1, and the escalation reads live_red false.
+  I still continued rather than accepted. The round's judge verdict is CONTINUE on seven gating design findings.
+  The fixer's three commits for F2-F8 and F10-F12 (83c39ec43, 18672ae4f, 82daef7a3) add a RunState field and change the stall timing, and no reviewer has read them yet.
+  An accept would end the segment unconverged over that unreviewed code. Round 1 is below the hard cap, and round 2's focus already targets exactly those fixes.
+verbs:
+  - |-
+    lym loom circling continue step-loop-idle-stalled-unbounded --why "Arbiter ruling F9: the usage-limit stall exclusion is accepted as a gap (no re-send or end mends a limit before its reset; the run deadline still bounds it), with a follow-up note to resume such a stall at the reset. The ruling leaves no fixer work, but round 1's judge verdict is CONTINUE: the fixer's three commits for F2-F8, F10-F12 are unreviewed, and round 2's focus re-reviews them."
+rulings:
+  - finding: F9
+    call: |-
+      Accept the gap. A usage-limit stall stays out of the API-error stall bound, since no re-send or end before the limit's reset mends it, and the run deadline still bounds it. Keep the code as it is.
+    follow_up:
+      title: Resume a StopFailure usage-limit stall at the limit's reset
+      body: |-
+        A session whose turn ends on the provider's usage limit reads as idle-stalled with cause api-error. Claude's event parser yields no held turn end from a StopFailure line, so Wait never starts its usage-limit wait for such a stall. The session then stands until the run deadline, and nothing gives it the resume line at the reset.
+        Start the usage-limit wait from the API-error session signal when the transcript shows a usage limit, so the stall is held until the reset and then re-sent once, as a held turn end's limit already is.
+        The ruling on finding F9 left this out of the stall-bound change because it widens that change into the usage-limit wait machinery.
+      labels:
+        - shuttle
