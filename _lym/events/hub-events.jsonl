@@ -8928,3 +8928,4 @@
 {"time":"2026-12-17T10:25:35.422139688Z","id":"54dcd4110cde7018","machine":"neve","actor":"ly:orch","handle":"T15","slug":"farm-slots-from-approval","kind":"board-write","what":"changed T15 farm-slots-from-approval: depends_on","why":""}
 {"time":"2026-12-17T10:35:59.855407079Z","id":"3faa4a8472348cc5","machine":"neve","actor":"ly:orch","handle":"T11","slug":"lym-dir-outside-anchor","kind":"board-write","what":"created T11 lym-dir-outside-anchor (task)","why":""}
 {"time":"2026-12-17T10:36:02.231929026Z","id":"0f47fe61ed604cc1","machine":"neve","actor":"ly:orch","handle":"T11","slug":"lym-dir-outside-anchor","kind":"board-write","what":"changed T11 lym-dir-outside-anchor: released, status draft → none","why":""}
+{"time":"2026-12-17T10:36:04.565667704Z","id":"324655702b48cab3","machine":"neve","actor":"ly:orch","handle":"T11","slug":"lym-dir-outside-anchor","kind":"board-write","what":"changed T11 lym-dir-outside-anchor: released","why":""}
