@@ -1,7 +1,7 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "38ea075eb62c5d48eabe29b73dd2be0f60c1c378a99356d4b3551fca3213a97b",
+  "planFingerprint": "700401502d1d35481da7f07b2e510642d3605f55d4ebd14e2a55edbf173d9bba",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
@@ -19,7 +19,7 @@
     "13-farm-modes.md": "5edbc2eb24a4ea189fe8fe4b8c7e835154f2161c5cb60d34dfe81539a256e5c1",
     "14-live-farm-tests.md": "80666750f9537a176677c414e17ccc416a52568f3af5582ec2a60c4f66e24c88",
     "15-tests-onto-the-starter.md": "c8c8e9a5e4d3e95a46db39f4b55cf49cc002cc7fdfe8964f19dedd1795da3cf3",
-    "16-farm-packages-move.md": "b127abce61cb0a4b917847967e1892b38464e56156a900d7dbd6fdf9c1031653",
+    "16-farm-packages-move.md": "cca7807ebbb4290e56abc439da8633237a72c2d13346b88ea7e5eefac1a3b7d4",
     "17-retire-root-copies.md": "35742d7369169a3c5b7e541d7472988ed40486f1a06b9151fc0a631e2dca5bac",
     "18-sshd-container.md": "fc67d36ff58e0e4a0f8d5f6a9c46a31662dacb0968dd5885c103cea32d4987a8",
     "19-module-layer-guard.md": "e437fc7320a6c07835fc8edfdbfd230108eb6f27a50e25f81d17907f36a8b268"
@@ -1391,14 +1391,64 @@
         "16-farm-packages-move"
       ],
       "cardHashes": {
-        "16-farm-packages-move": "b127abce61cb0a4b917847967e1892b38464e56156a900d7dbd6fdf9c1031653"
+        "16-farm-packages-move": "cca7807ebbb4290e56abc439da8633237a72c2d13346b88ea7e5eefac1a3b7d4"
       },
       "startSha": "e33abd388f137e65f24836abcf2c095494de8782",
       "kind": "strand",
       "spawnedAt": "2026-12-17T13:24:20Z",
       "begunAt": "2026-12-17T13:24:20Z",
-      "terminal": false,
-      "status": "",
+      "endedAt": "2026-12-17T13:55:47Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "16-farm-packages-move",
+        "status": "done",
+        "head_sha": "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/farmlive/commands_integration_linux_test.go",
+          "internal/farmlive/ownuser_integration_linux_test.go",
+          "internal/farmlive/releaseprobe_integration_linux_test.go",
+          "internal/farmlive/support_test.go",
+          "internal/farmlive/testmain_test.go",
+          "internal/farmlive/update_integration_linux_test.go",
+          "internal/farmserve/starthost_other_test.go",
+          "internal/farmserve/testdata/dpkg/neve-status",
+          "internal/farmserve/testdata/probes/neve-mounts",
+          "internal/farmserve/testdata/probes/neve-swaps",
+          "internal/farmserve/testdata/probes/septim-mounts",
+          "internal/farmserve/trim_unix_test.go",
+          "internal/gatecli/farm_integration_linux_test.go",
+          "internal/gatecli/farm_test.go",
+          "internal/gatecli/farmattempt_integration_linux_test.go",
+          "internal/gatecli/farmattempt_test.go",
+          "internal/gatecli/farmdotnet_integration_linux_test.go",
+          "internal/gatecli/farmlink_integration_linux_test.go",
+          "internal/gatecli/farmmodules_integration_linux_test.go",
+          "internal/gatecli/farmpeerlink_integration_linux_test.go",
+          "internal/gatecli/farmroute_integration_linux_test.go",
+          "internal/gatecli/farmrun_integration_linux_test.go",
+          "internal/gatecli/pair_integration_linux_test.go",
+          "internal/hubview/gateruns_integration_linux_test.go",
+          "internal/hubview/gateruns_test.go",
+          "internal/testkit/farmkit/releases.go",
+          "lymnet/farmserve/starthost_other_test.go",
+          "lymnet/farmserve/testdata/dpkg/neve-status",
+          "lymnet/farmserve/trim_unix_test.go",
+          "lymnet/testkit/farmkit/probes/neve-mounts",
+          "lymnet/testkit/farmkit/probes/neve-swaps",
+          "lymnet/testkit/farmkit/probes/septim-mounts",
+          "lymnet/testkit/farmkit/releases.go",
+          "pattern/PATTERN-cli-cobra.md",
+          "tools/deploy/release_test.go"
+        ],
+        "departures": [
+          "16: farm-packages-move (fix): PATTERN-test-only-code — lymdirs.FarmToolchainDirName stays with no production caller until the next step of the change deletes it, since that step names it as its own deletion"
+        ]
+      },
+      "cardShas": [
+        "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3"
+      ],
       "laterTargetsReturned": true
     },
     "2": {
@@ -1773,10 +1823,19 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/16-farm-packages-move-a1.yaml",
       "strandGuid": "5bcbfd40eac5bce5493b769e4a4005e6",
       "strandName": "ly:lymnet-farm-layer:weaver",
-      "inFlight": true,
       "outcome": "failed",
       "cause": "runplan: the batch removed a symbol a later card names: batch 16-farm-packages-move: later-target-removed/17-retire-root-copies[blocking]: card 17 names \"internal/lymdirs#FarmToolchainDirName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; way forward: the next attempt of this batch is told this finding: restore the removed symbol or report its rename",
       "beganAt": "2026-12-17T13:24:20Z"
+    },
+    {
+      "batch": 16,
+      "number": 2,
+      "rung": 1,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/16-farm-packages-move-a2.yaml",
+      "strandGuid": "0a32d9be789ca38fb7a73e03eadd947a",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T13:53:21Z"
     }
   ],
   "batchEnds": {
@@ -1787,7 +1846,7 @@
     "13": "c4e7590b41ecb47a758063d6ed729f63a289337a",
     "14": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155",
     "15": "e33abd388f137e65f24836abcf2c095494de8782",
-    "16": "9b5d950a187799e638d88f22506a963f2276d86b",
+    "16": "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1795,5 +1854,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "9b5d950a187799e638d88f22506a963f2276d86b"
+  "lastEnd": "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3"
 }

@@ -217,3 +217,18 @@ Reads:
 - `lymnet/testkit/farmkit/probes.go`: the embedded probe recordings, Probes and ProbeFlags
 - `internal/gateslot/farmfacts.go`: FarmRunEnvNames and FarmFacts
 - `internal/planparser/targetdirs.go` lines 88-200: CardPackages, which turns a card's targets into the gate's go test packages
+
+## Batch 16-farm-packages-move, attempt 2
+
+Attempt 2 kept attempt 1's card 16 commit and restored `internal/lymdirs#FarmToolchainDirName`, which card 17 deletes.
+It has no caller left, so `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (tier1, not part of the card gate)
+FAILS at this head on that one function. No allowlist entry was added, since it would go stale when card 17 deletes the function.
+Card 17's deletion must turn the guard green; run it by name then. An empty commit carries the Pattern-Departure trailer.
+The card gate, which is also the batch gate, passed: tier0 and tier1, 0 failed. Only that guard was run beyond it in this attempt;
+attempt 1 recorded passes of tier1 and tier2 of internal/farmlive and tier2 of lymnet/farmserve.
+Differences from card 16, from attempt 1: lymnet/go.mod also requires github.com/BurntSushi/toml;
+moved farmcaller files keep their "farmlisten:" error prefixes; lymnet/farmserve/link.go still starts its ssh runs itself.
+
+Reads:
+- `internal/lymdirs/dirs.go` lines 554-567: FarmUserName, FarmToolchainDirName (no caller left, for card 17 to delete) and FarmToolchainIncomingPattern
+- `cmd/lym/testonlycode_linux_test.go` lines 54-84: testOnlyCodeAllowed and the rules for an entry; a stale entry fails the guard
