@@ -1,0 +1,16 @@
+{
+  "slug": "area-trial-sandboxes-round-3",
+  "handle": "T3",
+  "title": "Third tenter trial on the sandbox hubs lyt, cs and sbone",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "df6bc1fb6dffd1208caeb60c0cc870a638981058",
+  "landing_time": "2026-12-17T07:33:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
