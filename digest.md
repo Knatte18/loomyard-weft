@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:58:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:58:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 raddle-approval-twice-to-orch
+
+- 12-17 07:58 board-write by ly:orch: created B1 raddle-approval-twice-to-orch (note)
 
 ## T12 raddle-filed-line-false-park
 
