@@ -17,7 +17,7 @@
 - `internal/testkit/scankit#Walk`
 - `cmd/lym#TestNetworkModule_GoModKeepsItsBounds`
 - `cmd/lym#TestNetworkModule_EachConcernHasItsOwner`
-- `plan:cmd/lym#TestFarmLanguageFacts_MatchTheShippedTable`
+- `cmd/lym#TestFarmLanguageFacts_MatchTheShippedTable`
 - `plan:cmd/lym#TestFarmJobs_TheStandInAnswersAsTheGateDoes`
 
 **After:**

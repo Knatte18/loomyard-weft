@@ -72,9 +72,9 @@
 - `internal/buildvcs#StampFlags`
 - `internal/toolfloor#CheckGit`
 - `internal/durfmt#FormatSeconds`
-- `plan:internal/gateslot#FarmFacts`
+- `internal/gateslot#FarmFacts`
 - `plan:lymnet/testkit/farmstart#Jobs`
-- `plan:lymnet/testkit/netkit#ShippedFarmLanguages`
+- `lymnet/testkit/netkit#ShippedFarmLanguages`
 
 **After:**
 - `7-farm-language-facts`

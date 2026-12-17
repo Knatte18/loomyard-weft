@@ -89,9 +89,9 @@
 
 **Uses:**
 - `internal/gatecli/doc.go`
-- `plan:internal/gateslot#FarmFacts`
-- `plan:lymnet/testkit/netkit#ShippedFarmLanguages`
-- `plan:lymnet/testkit/netkit#NodeFarmLanguage`
+- `internal/gateslot#FarmFacts`
+- `lymnet/testkit/netkit#ShippedFarmLanguages`
+- `lymnet/testkit/netkit#NodeFarmLanguage`
 
 **After:**
 - `7-farm-language-facts`

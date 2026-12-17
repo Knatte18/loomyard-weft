@@ -42,3 +42,18 @@ Reads:
 - `lymnet/netdirs/farmnames.go`: The farm's names as netdirs declares them
 - `lymnet/netdirs/netdirs.go`: Release, peer and already-shared farm names such as FarmInstallDir, FarmStatusDir and FarmServerName
 - `internal/lymdirs/dirs.go` lines 401-714: Farm aliases of netdirs names and the hub-only farm names
+
+## Batch 07-farm-language-facts, attempt 1
+
+`gateslot.FarmFacts(langtable.Shipped())` is the farm's facts; module tests take `netkit.ShippedFarmLanguages` or `netkit.NodeFarmLanguage`.
+The tier1 guard `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (not part of the card gate) FAILS at this head.
+From this card: `farmlang.Facts.Settings`, `farmlang.Table.Of` and `gateslot.FarmFacts`, which have no production caller until a later card adds one.
+From earlier batches: functions of lymnet/spawn, lymnet/netlog, lymnet/internal/filelock and lymnet/internal/gitstore.
+No allowlist entry was added for any of these; the guard must be green once the callers land, so check it then.
+
+Reads:
+- `internal/gateslot/farmfacts.go`: FarmFacts, the one builder of farmlang.Table from the language table
+- `lymnet/farmlang/farmlang.go`: the kind names, Facts, Facts.Settings, Table and Table.Of
+- `lymnet/testkit/netkit/languages.go`: FarmLanguageSets, ShippedFarmLanguages and NodeFarmLanguage
+- `internal/langtable/langtable.go` lines 326-372: the Farm block and Farm.Settings
+- `cmd/lym/testonlycode_linux_test.go` lines 62-95: testOnlyCodeAllowed and the rules for an entry

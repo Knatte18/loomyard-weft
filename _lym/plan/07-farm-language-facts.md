@@ -2,22 +2,22 @@
 
 **Create:**
 - `lymnet/farmlang/farmlang.go`
-- `plan:lymnet/farmlang#ToolchainKind` -> `type ToolchainKind string`
-- `plan:lymnet/farmlang#DependencyKind` -> `type DependencyKind string`
-- `plan:lymnet/farmlang#ToolchainKinds` -> `func ToolchainKinds() []ToolchainKind`
-- `plan:lymnet/farmlang#DependencyKinds` -> `func DependencyKinds() []DependencyKind`
-- `plan:lymnet/farmlang#Facts` -> `type Facts struct`
-- `plan:lymnet/farmlang#Facts.Settings` -> `func (f Facts) Settings(home, temp, root, toolchain string) []string`
-- `plan:lymnet/farmlang#Table` -> `type Table []Facts`
-- `plan:lymnet/farmlang#Table.Of` -> `func (t Table) Of(language string) (Facts, bool)`
+- `lymnet/farmlang#ToolchainKind`
+- `lymnet/farmlang#DependencyKind`
+- `lymnet/farmlang#ToolchainKinds`
+- `lymnet/farmlang#DependencyKinds`
+- `lymnet/farmlang#Facts`
+- `lymnet/farmlang#Facts.Settings`
+- `lymnet/farmlang#Table`
+- `lymnet/farmlang#Table.Of`
 - `lymnet/testkit/netkit/languages.go`
-- `plan:lymnet/testkit/netkit#FarmLanguageSets` -> `func FarmLanguageSets() map[string]farmlang.Table`
-- `plan:lymnet/testkit/netkit#ShippedFarmLanguages` -> `func ShippedFarmLanguages() farmlang.Table`
-- `plan:lymnet/testkit/netkit#NodeFarmLanguage` -> `func NodeFarmLanguage() farmlang.Table`
+- `lymnet/testkit/netkit#FarmLanguageSets`
+- `lymnet/testkit/netkit#ShippedFarmLanguages`
+- `lymnet/testkit/netkit#NodeFarmLanguage`
 - `internal/gateslot/farmfacts.go`
-- `plan:internal/gateslot#FarmFacts` -> `func FarmFacts(table langtable.Table) farmlang.Table`
+- `internal/gateslot#FarmFacts`
 - `cmd/lym/farmcontract_test.go`
-- `plan:cmd/lym#TestFarmLanguageFacts_MatchTheShippedTable` -> `func TestFarmLanguageFacts_MatchTheShippedTable(t *testing.T)`
+- `cmd/lym#TestFarmLanguageFacts_MatchTheShippedTable`
 
 **Edit:**
 - `lymnet/testkit/netkit/doc.go`

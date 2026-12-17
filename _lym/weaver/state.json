@@ -1,7 +1,7 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "f38e58ee121f0273ab9595b15ec06a0de7ecd076905de06ed414b0acdc890cf8",
+  "planFingerprint": "d8f8ace9b36f785feac176fc843f83fd5658014e476c780ecb51d5ca71a4cdca",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
@@ -10,19 +10,19 @@
     "04-store-git.md": "f69bb9073a03e75ce769eaa8e55bb810e9eb7ea14ded6d91cac272fb9facf51b",
     "05-module-log.md": "17f78d3c72a94b5dd3f3556b561c0bc53b83646253858cacb8fd873aa8bb7a9e",
     "06-farm-names.md": "09c2f55b2f5d9e0fe8a78b6ab8dab26002e01e5ff42be2a5ec6eaf84faf73a00",
-    "07-farm-language-facts.md": "fd00ba2ad8477a828c9d9fdf9073aa2d1f3db7eb2b63a85b0768cc338acfef56",
+    "07-farm-language-facts.md": "12497ae252059dc1cfd62c5fbcde68988bc33a921ec9827359fcda3d7c93b290",
     "08-farmwire-move.md": "6a1c7b010e2b3769a0dde963e4af2e3882f2125ae0d8f8f2188024392f48eaed",
-    "09-link-channels.md": "952b15b164e0128c12caaa0a736944a451bfd34acc99a31106a2944749641190",
+    "09-link-channels.md": "4fd6edbde2fa42f98b65be3419e4d2af5580fa58a7d1d4d02ae109329380675f",
     "10-job-interface.md": "c60eae3bf88fc101d535988ca23271b24a1ff553cfdedd488ec09b0d6bfad0a4",
     "11-farm-starter.md": "64042adcf6fd34f19f9afdc0f7091136646b219fc05e55dedf40d0014ae4a150",
-    "12-farm-server-seams.md": "bbd84485497d59e2e8c0cb97fb82f7c8461748fe6c9d776cfc95a154ad847fd1",
+    "12-farm-server-seams.md": "91e2f4f0a4b5fcb50953a0e2df2d399f5658bab23cc807177a4560ef5e0b305e",
     "13-farm-modes.md": "b20382b3f8c627b0bd67770371e6bfb98793d68931e480f5eac55e3fc1ce2748",
-    "14-live-farm-tests.md": "92e3c6fc09cc02e951c05a80a9ce20fbfe981c3c8f75f83d21851dbbb49466e1",
+    "14-live-farm-tests.md": "043764ed0e6ae83b60832c05360bfde62346725b0b86ce0e18694d04542d64ba",
     "15-tests-onto-the-starter.md": "89640224c7380563f85d7d97a4bbc386f4a5d1d3295cb51da66031229b0676e0",
     "16-farm-packages-move.md": "3ad3aff7fb6a77ac2468c6f1128f27eef8628bc6273974f77758e5da1b0e5e57",
     "17-retire-root-copies.md": "35742d7369169a3c5b7e541d7472988ed40486f1a06b9151fc0a631e2dca5bac",
     "18-sshd-container.md": "fc67d36ff58e0e4a0f8d5f6a9c46a31662dacb0968dd5885c103cea32d4987a8",
-    "19-module-layer-guard.md": "fdeac31a7cb65d4fffe6da4858e36adcb38fb1242d6d988a980a84837e522fd2"
+    "19-module-layer-guard.md": "e8a0b0764a978513748248a3650f4918499637bb6f23ca22b51a436a7a442540"
   },
   "planOverviewFrameHash": "c60d1e873aa6de2587e338491b222287b94161a214cc60199d00ce918bf142e2",
   "partition": [
@@ -1051,7 +1051,7 @@
         "17-retire-root-copies"
       ],
       "profile": "dag",
-      "estimate": 132012,
+      "estimate": 132024,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1067,7 +1067,7 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 15588,
+        "read_union": 15600,
         "cards": [
           {
             "card": 17,
@@ -1075,7 +1075,7 @@
             "reads": {
               "file:internal/gitrepo/doc.go": 2208,
               "file:internal/langtable/doc.go": 228,
-              "file:internal/lymdirs/doc.go": 588,
+              "file:internal/lymdirs/doc.go": 600,
               "package:internal/gitrepo": 2000,
               "package:internal/langtable": 2000,
               "package:internal/lymdirs": 2000,
@@ -1290,6 +1290,30 @@
       "cardShas": [
         "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075"
       ]
+    },
+    "7": {
+      "slug": "farm-language-facts",
+      "cards": [
+        "07-farm-language-facts"
+      ],
+      "cardHashes": {
+        "07-farm-language-facts": "12497ae252059dc1cfd62c5fbcde68988bc33a921ec9827359fcda3d7c93b290"
+      },
+      "startSha": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T11:39:49Z",
+      "begunAt": "2026-12-17T11:39:49Z",
+      "endedAt": "2026-12-17T11:44:02Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-farm-language-facts",
+        "status": "done",
+        "head_sha": "65a9c94c42ea05d99a97de5b5a2c5a7c56539d5f"
+      },
+      "cardShas": [
+        "65a9c94c42ea05d99a97de5b5a2c5a7c56539d5f"
+      ]
     }
   },
   "attempts": [
@@ -1332,13 +1356,24 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T11:34:19Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/07-farm-language-facts-a1.yaml",
+      "strandGuid": "6fa2ca26be05c8375627200c9ed8cb5f",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T11:39:49Z"
     }
   ],
   "batchEnds": {
     "1": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
-    "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075"
+    "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
+    "7": "65a9c94c42ea05d99a97de5b5a2c5a7c56539d5f"
   },
-  "lastEnd": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075"
+  "lastEnd": "65a9c94c42ea05d99a97de5b5a2c5a7c56539d5f"
 }

@@ -83,7 +83,7 @@
 - `lymnet/lymrelease#ReadPin`
 - `plan:internal/farmserve#UseLanguages`
 - `plan:internal/farmserve#ToolFloors`
-- `plan:internal/gateslot#FarmFacts`
+- `internal/gateslot#FarmFacts`
 - `internal/lymtemp#Dir`
 
 **After:**
