@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:52:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:52:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dup-shortname-refusal-no-verb
@@ -977,6 +977,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 13:52 settle by ly:AUTONOMY: dropped ly:lymnet-farm-layer:weaver's reply #8980, because its forward has no entry in the relay record
 - 12-17 13:49 settle by ly:AUTONOMY: dropped ly:lymnet-farm-layer:weaver's reply #8975, because its forward has no entry in the relay record
 - 12-17 13:47 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-extensionless-targets` (`planparser-extensionless-targets`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-extensionless-targets`, because The lone bug note B1 became the darn task planparser-extensionless-targets (T11) with profile light, released behind the waits its triage item names, which also chain it after every task the board notices named.
 - 12-17 13:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
