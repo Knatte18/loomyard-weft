@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T12:55:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T12:55:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## farm-boot-restart
-
-- 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
-- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
-- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## host-step-one-confinement
 
+- 12-17 12:55 landing by ly:DOBBY: host-step-one-confinement: landed as 617043b77226
 - 12-17 12:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 12:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 12:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -37,6 +31,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:23 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
 - 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
+
+## farm-boot-restart
+
+- 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
+- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
+- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## lym-dir-outside-anchor
 
