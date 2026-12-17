@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Review escalated with cause decision for one decision finding, F2: does the single triage instruction stay in this change? That covers contracts/specs/beam-triage-spec.md, the verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule. The task's scope is closed, so I ruled on F2 instead of recording a decision.\nRuling: keep it. The run's parent widened the task to it by message during Darn-Write. The darn session's turn of 2026-12-16 21:33 in the run trace says so, and the session then built option A as it had proposed. The board entry names the triage agent's stencil, the autonomy triage mail and role-triage.md as texts that restate the rules in differing words. It asks that every text other than the set point at it and never restate it. A single triage instruction that those three texts point at serves that goal directly, so keeping it stays inside the entry's goal. The work is built and reviewed, and the ruling leaves no fixer work.\nThe ledger holds no open BLOCKING entry: the verifier closed F1. The live gate is not red. I still recorded a continue rather than an accept, because the round's judge verdict is CONTINUE. The fixer reports F3-F14 fixed, but only F1 was verified. The fixes for the gating MEDIUM design findings F3, F4, F5 and F6 touch the board guards, and they need the round-2 review that round-2-focus.md already lays out. Round 1 is below the hard cap.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue entry-type-rule-set --why \"Arbiter ruling F2: keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule; the run's parent widened the task to it mid-run, and it serves the goal that the triage texts point at the rule set and never restate it. No fixer work from the ruling. Continue because the judge's verdict is CONTINUE: the fixes for the open MEDIUM design findings F3-F6 and the rest still need a review round.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/entry-type-rule-set/_lym/shed/entry-type-rule-set/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/entry-type-rule-set/_lym/shed/entry-type-rule-set/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step entry-type-rule-set --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule. The run's parent ordered them during the run, and they serve the goal that the triage texts point at the one rule set and never restate it. No fixer work."
+    }
+  ]
+}
