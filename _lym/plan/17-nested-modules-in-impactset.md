@@ -35,7 +35,8 @@ so a changed `lymnet` package brings in the lym packages that import it, and the
 each with package arguments relative to its own module.
 A change of the `go.mod` or `go.sum` of any module of the graph falls back to whole, naming the file.
 A nested module that cannot be listed falls back as the root does.
-So does a root `go.mod` that does not parse: `deriveTargetSet` turns the error of `NestedModules` into a whole fallback naming the cause,
+So does a root `go.mod` that does not parse: `deriveTargetSet` calls `NestedModules` before it lists any module,
+and turns its error into a whole fallback naming the cause,
 never into an error, whose refusal would tell the caller to re-run a command that cannot succeed.
 
 `//lym:guard` tests are looked for in the root module alone, since the guard step runs there.

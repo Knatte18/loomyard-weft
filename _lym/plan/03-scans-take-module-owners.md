@@ -1,12 +1,10 @@
 # Card 3 — scans-take-module-owners
 
 **Create:**
-- `plan:internal/testkit/scankit#NetworkModuleDir` -> `const NetworkModuleDir = "lymnet"`
-- `plan:internal/testkit/scankit#NetworkModulePath` -> `const NetworkModulePath = "github.com/Knatte18/lymnet"`
 - `plan:cmd/lym#testMainKitOf` -> `func testMainKitOf(dir string) (importPath, kitDir string)`
 - `plan:cmd/lym#moduleHermeticToken` -> `const moduleHermeticToken = "testmain.Main("`
-- `plan:cmd/lym#moduleTempDir` -> `const moduleTempDir = "lymnet/internal/tempdir/"`
-- `plan:internal/fslink_test#moduleLinkDir` -> `const moduleLinkDir = "lymnet/internal/links/"`
+- `plan:cmd/lym#moduleTempDir` -> `const moduleTempDir = scankit.NetworkModuleDir + "/internal/tempdir/"`
+- `plan:internal/fslink_test#moduleLinkDir` -> `const moduleLinkDir = scankit.NetworkModuleDir + "/internal/links/"`
 
 **Edit:**
 - `cmd/lym#kitImportName` -> `func kitImportName(file *ast.File, importPath string) string`
@@ -21,6 +19,9 @@
 - `internal/fslink_test#TestFslinkOnly_FixtureTrees`
 - `pattern/PATTERN-lym-files.md`
 
+**After:**
+- `2-module-go-mod-guard`
+
 **Intent:** The scans that walk the whole repository already see `lymnet/`, so they apply the module's owners there before it holds its first test package.
 
 - **Test main.** `testMainKitOf` returns the kit a package directory must run through:
@@ -30,8 +31,11 @@
 - **Hermetic git.** A package under `lymnet` counts as hermetic when a test file of it contains `moduleHermeticToken`,
   since the module's test main sets the hermetic git environment itself.
   A lym package still needs `hermeticPresenceToken`.
+  The failure line for a package under `lymnet` names `testmain.Main` as the fix.
 - **Temp directories.** `bareTempFailures` also passes over `moduleTempDir`, and for a file under `lymnet` its line names `tempdir.Make` as the fix.
 - **Links.** `linkCallFailures` also passes over `moduleLinkDir`, and for a file under `lymnet` its line names the module's `links` package.
+
+Every directory or import path of the module here is built from `scankit.NetworkModuleDir` or `scankit.NetworkModulePath`.
 
 What the change lets through is bounded to the two named owner directories and, for the test main, to directories under `lymnet`.
 The "Temp root" and "Filesystem links" sections of `pattern/PATTERN-lym-files.md` name the module's owner beside lym's where they describe the two scans.

@@ -14,10 +14,28 @@
 - `internal/testkit/tiergate_test#TestRequire_RunsOnlySelectedTiers`
 - `internal/tierlint_test#TestFileFailure_FixtureSources`
 - `internal/tierlint#WayForward`
+- `internal/impactset#RequireImportPath`
+- `cmd/lym#TestTierTags_OneTierPerTestFile`
+- `cmd/lym#TestTierPurity_UntaggedTestsSpawnNothing`
+- `internal/impactset#GuardTest`
+- `internal/impactset#OnlyTest`
+- `internal/impactset#FileTier`
+- `internal/impactset#HoldsTierTest`
+- `internal/loomcli#loomCLI.lintTiersCmd`
+- `internal/loomshed#testTierWayForward`
+- `internal/gatecli#parsedTestTiers`
+- `internal/gatecli#testFileTiers`
+- `docs/overview.md`
 
 **Extends:**
 - `internal/impactset/doc.go`
 - `internal/tierlint/doc.go`
+- `internal/gatecli/doc.go`
+- `internal/gatecli/stepsdoc.go`
+
+**Uses:**
+- `internal/loomcli/doc.go`
+- `internal/loomshed/doc.go`
 
 **Intent:** Create the network module and its tier check, and make every reader of a test's tier read both checks.
 
@@ -35,6 +53,10 @@ The package comment says why the module has a check of its own, since it cannot 
 under whatever name the file imports the kit as, so `FileTier`, `HoldsTierTest`, the tier lint and the tier purity scan follow.
 A file that imports both matches either name.
 The `internal/impactset` and `internal/tierlint` package docs add that a test of the network module names its tier through `tiercheck.Require`.
+The comments of `RequireImportPath`, `TestTierTags_OneTierPerTestFile` and `TestTierPurity_UntaggedTestsSpawnNothing`
+name `tiercheck.Require` as the network module's form.
+So does every other comment, help text, message and `docs/overview.md` line under this card
+that names `tiergate.Require` as how a test names its tier.
 `tierlint.WayForward`, which closes every tier finding, adds that such a test opens with `tiercheck.Require` instead;
 the per-file lines keep their text, and the one test that reads the constant reads it by name.
 

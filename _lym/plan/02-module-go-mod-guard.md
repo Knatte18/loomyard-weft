@@ -1,6 +1,8 @@
 # Card 2 — module-go-mod-guard
 
 **Create:**
+- `plan:internal/testkit/scankit#NetworkModuleDir` -> `const NetworkModuleDir = "lymnet"`
+- `plan:internal/testkit/scankit#NetworkModulePath` -> `const NetworkModulePath = "github.com/Knatte18/lymnet"`
 - `plan:cmd/lym#networkModuleFailures` -> `func networkModuleFailures(lym, module *modfile.File) []string`
 - `plan:cmd/lym#TestNetworkModule_GoModKeepsItsBounds` -> `func TestNetworkModule_GoModKeepsItsBounds(t *testing.T)`
 
@@ -17,6 +19,9 @@ the module requires `github.com/Knatte18/quarry` or a module under `github.com/t
 the module's `go` line differs from lym's;
 lym's `go.mod` does not require the module at `v0.0.0` or does not replace it with `./lymnet`.
 The version break's fix is a `go get` in `lymnet` of that module at lym's version.
+`scankit.NetworkModuleDir` and `scankit.NetworkModulePath` are declared here as the module's directory and path for lym's test code.
+The function compares the module path with `scankit.NetworkModulePath`
+and the replace target with `"./" + scankit.NetworkModuleDir`, never with a literal.
 The bound "under" is the path followed by a slash, so `github.com/Knatte18/loomyard2` is not under lym's path.
 The quarry and tree-sitter row holds the tree-sitter link rule of `PATTERN-test-speed` for the module:
 the link guard lists the root's test binaries alone, and a module that requires neither can link no grammar.

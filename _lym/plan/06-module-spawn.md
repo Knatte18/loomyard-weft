@@ -18,6 +18,7 @@
 
 `Command` returns an unstarted command bound to ctx.
 A caller outside the module that starts it itself logs the start and the end, as callers of `peerengine.SSHCommand` do today.
+Its doc comment says that a caller inside the module starts the command only through `spawn.Run`.
 `Run` logs the start, runs the command, logs the end with its error, and returns the error `cmd.Run` gave unwrapped;
 `what` names the process in both lines.
 `SetLog` hands in the function the lines go to, held atomically; until it is called they go nowhere.

@@ -9,6 +9,7 @@
 - `cmd/lym#allowedSpawners`
 
 **After:**
+- `2-module-go-mod-guard`
 - `4-module-test-main`
 - `5-module-records`
 - `6-module-spawn`
@@ -20,6 +21,7 @@
 
 `networkOwnerFindings` reads one production file of the module and returns a line per break, with its position and the owner to use.
 It matches a package under the name the file imports it as.
+Each owner directory and admitted file, and the walk's root, are built from `scankit.NetworkModuleDir`, never spelled as a literal.
 
 | Concern | Owner | What fails elsewhere in the module |
 |---|---|---|
@@ -39,6 +41,7 @@ Encoding is `Marshal`, `MarshalIndent` or `NewEncoder`; a file that only decodes
 
 The file comment states the bound: the scan sees the static shape in one file,
 so JSON encoded in one file and written by another passes, as does a program name held in a variable.
+So does a file that takes `spawn.Command`'s unstarted command and runs it itself, unlogged.
 
 The test is `tier0` and adds under 1 second to one `tier0` run.
 One subtest is a table of parsed sources: one failing source per kind of break, the same source inside its owner, and a file that decodes JSON and writes a tar.

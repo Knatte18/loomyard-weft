@@ -3,6 +3,7 @@
 **Create:**
 - `plan:internal/netstate#ReleaseDirs` -> `func ReleaseDirs() (lymrelease.Dirs, error)`
 - `plan:internal/netstate#PeerDirs` -> `func PeerDirs() (peerengine.Dirs, error)`
+- `internal/netstate/doc.go`
 
 **Edit:**
 - `internal/lymrelease#UserDirs` -> `func UserDirs(state string) Dirs`
@@ -29,6 +30,7 @@
 - `cmd/lym#farmOwnUserOptions`
 - `cmd/lym#farmWatchCommand`
 - `tools/deploy#run`
+- `docs/overview.md`
 
 **Extends:**
 - `internal/lymrelease/doc.go`
@@ -48,6 +50,8 @@
   `PeerDirs` keeps the wrap "resolve peer directories".
   Every lym caller of the two old functions, all listed above, calls the matching `netstate` function and treats its error as it does now.
   `machinecli`'s `productionDeps` hands `netstate.ReleaseDirs` in as the `releaseDirs` seam.
+  The new package's doc names it as lym's resolver of the state directory it hands to the release and peer packages,
+  and `docs/overview.md`'s package tree gains its line.
 - **Temp directory.** `lymrelease.Machine` gains the field `TempDir func() (string, error)`, which names the directory an install unpacks into.
   Its comment says an install needs it, as `Probe`'s does, and that another use may leave it nil.
   `installParts` makes its extraction directory under what it returns, with the pattern it uses now, and removes it as now.

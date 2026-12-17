@@ -24,9 +24,13 @@
 - `cmd/lym#TestShuttleStop_RemoveStrandOnlyInAllowedPackages`
 - `cmd/lym#TestGlyphConversionChokepoint_NoLocalConversion`
 - `cmd/lym#bannedTokens`
+- `cmd/lym#TestTolerantRecords_NoStrictJSONDecode`
+- `cmd/lym#tierPurityFailures`
+- `cmd/lym#TestTierTags_OneTierPerTestFile`
 - `pattern/PATTERN-test-isolation.md`
 
 **After:**
+- `2-module-go-mod-guard`
 - `14-lymrelease-move`
 - `15-peerengine-move`
 
@@ -45,6 +49,22 @@ Four kinds stay as they are, since no file of the module can break them:
 - the plan-verify site check, which reads a named list of lym files.
 
 The file-length ratchet takes the roots together with its PATTERN entry.
+
+A walk that names no roots already reads the module.
+`grep -rn 'scankit.Walk(' --include=*_test.go internal cmd tools` finds every walk;
+the roots each call is given, inline or through a variable, tell whether it names any.
+For a file under `scankit.NetworkModuleDir`, a failure line that names a lym owner the module has a counterpart for names that counterpart:
+
+- `TestTolerantRecords_NoStrictJSONDecode` names `records` in place of `internal/state`;
+- both lines of `tierPurityFailures` that name `tiergate.Require` name `tiercheck.Require`;
+- `TestTierTags_OneTierPerTestFile` adds to the line of such a file that it opens its tests with `tiercheck.Require`,
+  since the tier lint's own line names `tiergate.Require`.
+
+The hermetic git, temp directory, link and test main lines take the module's owners where those scans gain them.
+Every other such walk keeps its lines:
+its rule reads lym packages or files a module file is not among, or its line names no lym owner that has a module counterpart.
+
+Every directory or import path of the module in these scans is built from `scankit.NetworkModuleDir` or `scankit.NetworkModulePath`.
 
 The spawn scan admits `lymnet/spawn/spawn.go` with the reason that it is the module's spawn owner and logs through the function lym hands in.
 `bannedTokens` gains `spawn.Command`, `spawn.Run` and `gitstore.Run`, so a module test that starts a process is no `tier0` test.
