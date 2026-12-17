@@ -51,3 +51,10 @@ and one whose CPU time rises on one machine and not on another.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6a6f0c -->
+- Ruled by arbiter on 2026-12-17, on finding F11, at round 1 at Code-Bouncer of run gate-package-ratchet: Accept the gap for this run. The cost counts cover git processes, the kits' own processes, tmux servers and time.Sleep, and CPU time is the measure of processes a test starts directly and of timer waits in a select or channel receive. The costkit package doc already states this gap.
+  Follow-up work outside the run, filed as the board note gate-package-rat-followup-6a6f0c (Count direct process starts and timer waits in tests).
+<!-- /lym:ruling arbiter-r1-6a6f0c -->
