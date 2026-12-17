@@ -1026,7 +1026,7 @@
       "id": 2981,
       "handle": "T32",
       "slug": "test-prune-heavy-followup-e53fa5",
-      "title": "Prune internal/gatecli to within 60 s",
+      "title": "Cut internal/gatecli test cost in git calls, processes and sleep",
       "kind": "task",
       "labels": [
         "enhancement",
@@ -1040,9 +1040,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "The run test-prune-heavy-packages left internal/gatecli unchanged at 70.6 s in a single-package run on Neve, over the 60 s budget its goal set for the next heaviest packages, because the package's farm tests were to move with the lymnet farm layer (T14 lymnet-farm-layer). Once that move lands, measure internal/gatecli again and, if it is still over 60 s, merge, drop or move to a later tier the tests that repeat coverage, as PATTERN-test-speed asks.\n\nThe arbiter of run test-prune-heavy-packages left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept internal/gatecli over the 60 s bar for this run; the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks) reaches that bar as well as the 30 s bar of internal/fabricengine.\n",
+      "body": "`internal/gatecli`'s tests cost about 4 100 git calls, 4 200 processes and 23 s of sleep at tier 2,\nby `lym gate report`'s `package_costs` on 2026-12-17.\nPart of that is the package's farm tests, which move out with the lymnet farm layer.\n\nOnce that move lands, read the package's counts again,\nand cut the tests that repeat coverage by merging, dropping or moving them to a later tier, as PATTERN-test-speed asks.\nThe sleep goes first: a test that waits on a timer waits on the event instead.\n\nState the aim and the result in git calls, processes and sleep seconds, never in wall seconds.\nNo test is replaced by a recording, snapshot or replay of git, a hub or a repository (PATTERN-test-stand-ins).\n",
       "created": "2026-12-17T09:56:15Z",
-      "revised": "2026-12-17T10:15:45Z",
+      "revised": "2026-12-17T13:21:28Z",
       "released": "2026-12-17T10:15:50Z",
       "profile": "light",
       "project": "gate-speed"
