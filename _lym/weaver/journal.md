@@ -241,3 +241,18 @@ Card 17 also edited `cmd/lym/gitrepoboundary_test.go`, not among its targets: it
 Reads:
 - `cmd/lym/gitrepoboundary_test.go` lines 22-160: gitrepoPinnedRunBoundMethods, the exact set of Repo methods that call a git runner
 - `internal/gitrepo/treepack_integration_test.go` lines 22-45: checkOutInto and storePack, which act on a store through gitkit
+
+## Batch 18-sshd-container, attempt 1
+
+farmstart.StartSSHD runs the real sshd; helper roles past "farm" register in farmstart's helperRoles map from a linux file.
+The sshd flow test is tier1 in lymnet/farmserve and ran (not skipped) on this host.
+The card gate does not run TestNetworkModule_EachConcernHasItsOwner: JSON written by module code goes through lymnet/internal/records.
+Its cold fixer also made the container's symlinks go through lymnet/internal/links (TestFslinkOnly_NoRawLinkCalls).
+The container's shadow is written into its own /etc rather than bound in.
+At this head the named tier0 guards of cmd/lym and TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain pass.
+
+Reads:
+- `lymnet/testkit/farmstart/sshd_linux.go`: SSHD, SSHServer, StartSSHD, id mapping and sshdLacks
+- `lymnet/testkit/farmstart/sshdinit_linux.go`: the sshd-init and sshd-connect roles and the container's root
+- `lymnet/farmserve/sshd_integration_linux_test.go`: the flow test of a peer's login over the container
+- `pattern/PATTERN-gate-farm.md` lines 50-57: the forced-command login clause and the tests that hold it

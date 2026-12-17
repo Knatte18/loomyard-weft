@@ -6,15 +6,15 @@
 - `lymnet/testkit/farmstart/sshdskip_linux_test.go`
 - `lymnet/testkit/farmstart/testmain_test.go`
 - `lymnet/farmserve/sshd_integration_linux_test.go`
-- `plan:lymnet/testkit/farmstart#SSHD` -> `type SSHD struct`
-- `plan:lymnet/testkit/farmstart#SSHServer` -> `type SSHServer struct`
-- `plan:lymnet/testkit/farmstart#StartSSHD` -> `func StartSSHD(tb testing.TB, config SSHD) *SSHServer`
-- `plan:lymnet/testkit/farmstart#SSHServer.Dial` -> `func (s *SSHServer) Dial(address string) (net.Conn, error)`
-- `plan:lymnet/testkit/farmstart#SSHServer.ProxyCommand` -> `func (s *SSHServer) ProxyCommand() string`
-- `plan:lymnet/testkit/farmstart#sshdLacks` -> `func sshdLacks() string`
-- `plan:lymnet/testkit/farmstart#TestTheSSHDTestsSkipWithAReasonTheFarmReruns` -> `func TestTheSSHDTestsSkipWithAReasonTheFarmReruns(t *testing.T)`
-- `plan:lymnet/testkit/farmkit#SetupSSHD` -> `func SetupSSHD(t testing.TB, dirs peerengine.Dirs) (authorizedKeys, settings string)`
-- `plan:lymnet/farmserve_test#TestAPeersLoginIsHeldToItsForcedCommandAndPorts` -> `func TestAPeersLoginIsHeldToItsForcedCommandAndPorts(t *testing.T)`
+- `lymnet/testkit/farmstart#SSHD`
+- `lymnet/testkit/farmstart#SSHServer`
+- `lymnet/testkit/farmstart#StartSSHD`
+- `lymnet/testkit/farmstart#SSHServer.Dial`
+- `lymnet/testkit/farmstart#SSHServer.ProxyCommand`
+- `lymnet/testkit/farmstart#sshdLacks`
+- `lymnet/testkit/farmstart#TestTheSSHDTestsSkipWithAReasonTheFarmReruns`
+- `lymnet/testkit/farmkit#SetupSSHD`
+- `lymnet/farmserve_test#TestAPeersLoginIsHeldToItsForcedCommandAndPorts`
 
 **Edit:**
 - `lymnet/testkit/farmstart/role.go`
