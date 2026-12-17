@@ -2,8 +2,6 @@
 
 `gitshim-faster-c-followup-2ceaf8` · Task · research, git
 
-Depends on: [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md)
-
 Measure the whole brokered `git commit -m` of one changed file, split step by step, so the next cut targets the largest remaining step.
 
 ## Background
