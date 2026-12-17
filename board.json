@@ -1117,7 +1117,8 @@
       "brief": "On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB",
       "body": "On Septim:\n\n1. Settings → Windows Update → Pause updates, for as long as Septim stands on overnight, so no update restarts it at night.\n2. Task Scheduler → Create Task, trigger At startup, with Run whether user is logged on or not,\n   running `wsl.exe` so WSL and the farm server start after a restart, before anyone logs in.\n   This helps only when the password asked at boot is the Windows sign-in; a BitLocker PIN before Windows starts holds every start.\n3. In `%UserProfile%\\.wslconfig`, under `[wsl2]`, set `memory=48GB`; WSL takes half the 64 GB by default, and swap is 0.\n\nWith Septim down, every gate call falls back to Neve, slower but still running.",
       "created": "2026-12-17T09:16:06Z",
-      "revised": "2026-12-17T09:16:06Z",
+      "revised": "2026-12-17T09:56:47Z",
+      "project": "unattended-nights",
       "triage_skip": "triage agent 2026-12-17: a user step only the operator can take on Septim; a user note is never a task."
     },
     {
