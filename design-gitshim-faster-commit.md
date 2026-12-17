@@ -2,8 +2,6 @@
 
 `gitshim-faster-commit` · Task · enhancement, git
 
-Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md)
-
 ## Seen
 
 A `git commit -m` of one changed file takes about 201 ms through the git shim and the broker, against 5 ms with the real git
