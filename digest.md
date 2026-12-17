@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:11:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:11:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-package-weight-study
+
+- 12-17 09:11 board-write by ly:orch: changed T20 gate-package-weight-study: released
+- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
+- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
+- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
+- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## T33 test-prune-heavy-packages
 
@@ -25,13 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
 - 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
-
-## T20 gate-package-weight-study
-
-- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
-- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
-- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
-- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## T31 step-loop-idle-s-followup-bb9e53
 
