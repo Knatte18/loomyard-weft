@@ -1,6 +1,6 @@
 # Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects
 
-`tenter-check-slow-loose-objects` · Task · bug, drift, shuttle · running · Drift-Await
+`tenter-check-slow-loose-objects` · Task · bug, drift, shuttle · running · Drift-Expect
 
 Imported from [issue #479](https://github.com/Knatte18/loomyard/issues/479).
 
