@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:33:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:33:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 host-step-one-confinement
 
+- 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
 - 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
 
 ## test-prune-heavy-packages
