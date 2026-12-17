@@ -19,7 +19,7 @@ in the root's file for the root and in a beam's own file for that beam.
 | `hold` | hold a run with `lym tender pause --hold` | orch | orch | orch | text: contracts/orchrole/orch-role.md |
 | `darn-from-triage` | hand triaged notes to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
 | `darn-from-note` | hand a note triage did not take to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
-| `release-draft` | release a draft task the autonomy module offers or a triage line asks to release, when its body records no operator hold and it carries no `feature` label; a triage agent that takes the line releases the tasks it makes itself | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
+| `release-draft` | release a draft task the autonomy module offers or a triage line asks to release, when its body records no operator hold and it carries no `feature` label | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
 | `file-recurring` | file and release the task a recurring note owes its period | lym | lym | lym | code |
 | `queue-move` | move a task in the start queue | operator | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
 | `promote-sketch` | promote a motif run's Sketch to its raddle run | operator | orch | orch | text: contracts/orchrole/orch-role.md |
@@ -44,7 +44,7 @@ in the root's file for the root and in a beam's own file for that beam.
 | `other-hub` | set up another hub, write its board, or ask its orch by mail to start work | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `orch-choice` | pick among the options the orch would put to the operator, such as the design of a fix for a finding of its own or the task to file for it, where an option another row covers keeps that row's cell, and take a step no other row covers; never a step that needs the operator's terminal or hands, such as `lym tenter approve`, the release of a task that runs in the operator's own pane, or a choice that widens what an agent may reach, such as a grant or a weaker start guard | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `chase` | chase the orch over an unsettled stall | none | lym | lym | code |
-| `knock-off` | post a stall still standing after its second chase to Slack as a knock-off | none | none | lym | code |
+| `knock-off` | post a stall still standing after its chase to Slack as a knock-off | none | none | lym | code |
 | `intake` | list the hub's open issues and start the intake agent on a timer | none | none | lym | code |
 | `intake-by-orch` | the orch starts the intake agent over the hub's open issues | operator | operator | orch, reports | text: contracts/orchrole/role-intake.md |
 | `vet-issue` | vet an issue an account other than the hub's own wrote to, which lets intake import it | operator | operator | operator | text: contracts/orchrole/role-intake.md |
@@ -63,7 +63,7 @@ in the root's file for the root and in a beam's own file for that beam.
 | `piecer-goto` | a piecer moves a run back onto a row with `lym loom goto` | none | none | lym | code |
 | `piecer-hold` | a piecer holds a run with `lym tender pause --hold` | none | none | lym | code |
 | `triage-agent-start` | start a cold triage agent for a `[dobby triage]` line in place of the orch; what it cannot settle goes on to the orch | none | none | lym | code |
-| `triage-agent-darn` | a triage agent makes darn or motif tasks from its line's notes, a note waiting on a task included; where the `release-draft` row gives the release, it sets each task's `depends_on` and releases it, bar a `feature` task | none | none | lym | code |
+| `triage-agent-darn` | a triage agent makes draft darn or motif tasks from its line's notes, releasing none | none | none | lym | code |
 | `triage-agent-skip` | a triage agent sets `triage_skip` with its reason on a note of its line | none | none | lym | code |
 | `autonomy-route` | route a run's post or a dobby line to the autonomy module of the run's dobby, which mails the orch the item's instruction | none | lym | lym | code |
 | `tidy-remove-note` | the board-tidy agent removes a note whose work a landed task's commit already did, with a why naming the commit | operator | operator | lym | text: internal/heddleengine/board-policy.md |
