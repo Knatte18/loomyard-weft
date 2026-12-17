@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:03:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:04:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T31 step-loop-idle-s-followup-bb9e53
 
+- 12-17 09:04 board-write by ly:triage: changed T31 step-loop-idle-s-followup-bb9e53: released, status draft → none, because triage: release the task made from note step-loop-idle-s-followup-bb9e53; no feature label and no operator hold
 - 12-17 09:03 board-write by ly:triage: changed T31 step-loop-idle-s-followup-bb9e53: depends_on, because triage: the waits of note step-loop-idle-s-followup-bb9e53, all open tasks
 - 12-17 09:03 board-write by ly:triage: changed T31 step-loop-idle-s-followup-bb9e53: handle E2 → T31, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because triage: lone note step-loop-idle-s-followup-bb9e53, enhancement, so a darn task; solid because it widens the usage-limit wait machinery beside the API-error re-send and account switch
 - 12-17 09:03 board-write by operator: created E2 step-loop-idle-s-followup-bb9e53 (note)
