@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:57:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:58:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 raddle-filed-line-false-park
 
+- 12-17 07:58 board-write by ly:triage: changed T12 raddle-filed-line-false-park: released, status draft → none, because release of triage task raddle-filed-line-false-park: bug note, no hold, waits set
 - 12-17 07:57 board-write by ly:triage: changed T12 raddle-filed-line-false-park: depends_on, because waits the triage line names for raddle-filed-line-false-park
 - 12-17 07:57 board-write by ly:triage: changed T12 raddle-filed-line-false-park: handle B1 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of raddle-filed-line-false-park: a lone bug note becomes a darn light task under the entry-types rule
 - 12-17 07:57 board-write by ly:orch: created B1 raddle-filed-line-false-park (note)
@@ -820,10 +821,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## darn-live-session-read-dead
 
 - 12-16 08:17 landing by ly:DOBBY: darn-live-session-read-dead: landed as 29fe13af810e
-
-## creel-inject-external-no-stamp
-
-- 12-16 07:58 landing by ly:DOBBY: creel-inject-external-no-stamp: landed as cef0d227abca
 
 ## Events with no entry
 
