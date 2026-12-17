@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:52:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:52:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T22 dup-shortname-refusal-no-verb
+## dup-shortname-refusal-no-verb
 
+- 12-17 13:52 landing by ly:DOBBY: dup-shortname-refusal-no-verb: landed as e5fc0e183ff6
 - 12-17 13:52 board-write by operator: removed T22 dup-shortname-refusal-no-verb
 - 12-17 13:30 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:30 run-start by ly:DOBBY: started the run's first pass
