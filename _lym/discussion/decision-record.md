@@ -34,3 +34,10 @@ The shipped policy is not widened and no layer the approval enforced is dropped 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6eea60 -->
+- Ruled by arbiter on 2026-12-17, on finding F1, at round 1 at Code-Bouncer of run tenting-approved-policy-refused: The gap is accepted. Starting tenter again in the starts lym waits on, when its binary was replaced during the start, meets the Goal's "fix that cause" for the brokered commit within this repository. The probe's dependence on the binary's path, which also exposes pane launches and revivals, is left to the follow-up.
+  Follow-up work outside the run, filed as the board note tenting-approved-followup-6eea60 (tenter namespaces probe survives a replaced binary).
+<!-- /lym:ruling arbiter-r1-6eea60 -->
