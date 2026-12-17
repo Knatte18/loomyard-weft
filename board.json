@@ -1163,8 +1163,10 @@
       "brief": "A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings",
       "body": "",
       "created": "2026-12-17T09:56:29Z",
-      "revised": "2026-12-17T09:57:18Z",
+      "revised": "2026-12-17T10:24:59Z",
       "order": [
+        "farm-release-swap-back",
+        "farm-boot-restart",
         "step-loops-sigterm-unrecorded",
         "run-machinery-core",
         "drift-config-stale-reinterpret",
@@ -1180,7 +1182,6 @@
         "peer-start-root-steps",
         "peer-service-pairing",
         "peer-watch-relea-followup-e1f1b8",
-        "farm-release-swap-back",
         "septim-unattended-setup"
       ],
       "lane": "fast"
