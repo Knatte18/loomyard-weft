@@ -1,6 +1,6 @@
 # Let a run session set the profile of a task it files on a sandbox hub
 
-`trial-writer-task-profile` · Note · enhancement, board
+`trial-writer-task-profile` · Task · enhancement, board · draft
 
 ## Seen
 
