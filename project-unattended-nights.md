@@ -29,13 +29,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light | T4<br>T21 |  |  | 3h<br>1h | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
-| T34 | **The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails**<br>• A deploy copies the verified lym to the farm through a login path that runs no lym, starts the server, checks it serves, and restores the previous lym when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid | T14 |  |  | 1h<br>31m | farm, deploy, docs |
+| T34 | **The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails**<br>• A deploy copies the verified lym to the farm through a login path that runs no lym, starts the server, checks it serves, and restores the previous lym when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid | T14 |  |  | 1h<br>32m | farm, deploy, docs |
 
 ## Layer B (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light | T14<br>T34 |  |  | 14h<br>31m | farm, gate, config |
+| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light | T14<br>T34 |  |  | 14h<br>32m | farm, gate, config |
 | T24 | **lym board triage start and lym board release-offers, with the triage record the dobby concludes from** | [`board-triage-start-verb`](design-board-triage-start-verb.md)<br>[Sketch](decision-board-triage-start-verb.md) | darn · light | T10 |  |  | 3h<br>1h | board, dobby, batten, pattern, docs |
 | T31 | **Resume a StopFailure usage-limit stall at the limit's reset** | [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md) | darn · solid | T3<br>T4<br>T8 |  |  | 1h<br>1h | shuttle, claude |
 
