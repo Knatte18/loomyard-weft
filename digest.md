@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:34:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:39:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## host-step-one-confinement
+
+- 12-17 11:39 settle by ly:AUTONOMY: started an answerer for question #8938 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8933 to ly:host-step-one-confinement:darn, because the orch answered the forward of the question
+- 12-17 11:28 settle by ly:orch: decision add: One runner per host step, with leftovers ended after each git, because The entry keeps the confinement's policy and what it allows as they are; ending leftovers after each git keeps today's per-git lifetime, which is the narrower reading, while still starting tenter once per step.
+- 12-17 11:28 settle by ly:AUTONOMY: handed question #8933 on to ly:orch, because the answerer escalated: Ask (2) is a design and security choice the records leave open, and it asks for a decision to be recorded, which an answerer may not do. The decision record's "Decisions", "Constraints" and "Open risks" sections are empty, there is no plan, and support-log.md says "The decision record was written from the board entry, with no interview." The entry says "The confinement's policy and what it allows stay as they are." but nothing settles whether one long-lived runner per step, with processes a confined git leaves behind outliving it, or the proposed SIGKILL-to--1 mitigation, keeps to that line. Darn asks: accept the tradeoff, settle it differently (drop the mitigation), or stop, and record it with `lym loom decision add`. The full plan is in darn's message. Ask (1) is answered by the entry, so the orch can pass it on unchanged. The two planned calls are allowed by the acceptance line "`internal/fabricengine` runs within 30 s on Neve, measured with one foreground `lym gate test --host local --tier 2 ./internal/fabricengine` before and one after; no repeats."
+- 12-17 11:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-17 11:27 settle by ly:AUTONOMY: started an answerer for question #8933 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 11:23 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
+- 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
 
 ## T5 lens-test-rule-pointer
 
@@ -14,17 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 11:34 board-write by ly:orch: changed T20 beam-to-root-driven: released, status draft → none
 - 12-17 11:33 board-write by ly:orch: created T20 beam-to-root-driven (task)
-
-## host-step-one-confinement
-
-- 12-17 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8933 to ly:host-step-one-confinement:darn, because the orch answered the forward of the question
-- 12-17 11:28 settle by ly:orch: decision add: One runner per host step, with leftovers ended after each git, because The entry keeps the confinement's policy and what it allows as they are; ending leftovers after each git keeps today's per-git lifetime, which is the narrower reading, while still starting tenter once per step.
-- 12-17 11:28 settle by ly:AUTONOMY: handed question #8933 on to ly:orch, because the answerer escalated: Ask (2) is a design and security choice the records leave open, and it asks for a decision to be recorded, which an answerer may not do. The decision record's "Decisions", "Constraints" and "Open risks" sections are empty, there is no plan, and support-log.md says "The decision record was written from the board entry, with no interview." The entry says "The confinement's policy and what it allows stay as they are." but nothing settles whether one long-lived runner per step, with processes a confined git leaves behind outliving it, or the proposed SIGKILL-to--1 mitigation, keeps to that line. Darn asks: accept the tradeoff, settle it differently (drop the mitigation), or stop, and record it with `lym loom decision add`. The full plan is in darn's message. Ask (1) is answered by the entry, so the orch can pass it on unchanged. The two planned calls are allowed by the acceptance line "`internal/fabricengine` runs within 30 s on Neve, measured with one foreground `lym gate test --host local --tier 2 ./internal/fabricengine` before and one after; no repeats."
-- 12-17 11:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 11:27 settle by ly:AUTONOMY: started an answerer for question #8933 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 11:23 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
-- 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
 
 ## lym-dir-outside-anchor
 
