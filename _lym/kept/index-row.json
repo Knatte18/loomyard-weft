@@ -1,0 +1,18 @@
+{
+  "slug": "row-output-paths-from-lym",
+  "handle": "T35",
+  "title": "Agents get their output paths from lym, never from memory or a handoff",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "28a7f514a37af0e384524146f780501a5cc21e29",
+  "landing_time": "2026-12-17T13:00:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
