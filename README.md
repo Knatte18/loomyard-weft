@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 12:39 UTC; every age below is as of then.
+Rendered 2026-12-17 12:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 13d 7h left, until Dec 30 19:48 UTC; `B [2]` 10d 21h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 13d 7h left, until Dec 30 19:48 UTC; `B [2]` 10d 20h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -151,7 +151,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T35 | **Agents get their output paths from lym, never from memory or a handoff**<br>• A lym loom verb prints the current row output paths; stencils tell agents to ask it before writing and keep paths out of handoffs | [`row-output-paths-from-lym`](design-row-output-paths-from-lym.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 2h<br>2h | stencil, loom, darn, cli |
+| T35 | **Agents get their output paths from lym, never from memory or a handoff**<br>• A lym loom verb prints the current row output paths; stencils tell agents to ask it before writing and keep paths out of handoffs | [`row-output-paths-from-lym`](design-row-output-paths-from-lym.md) | darn · solid | Drift-Recheck | neve | `B [2]` | 2h<br>2h | stencil, loom, darn, cli |
 
 ### Ready (5)
 
