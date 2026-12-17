@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:06:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:12:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 farm-skipped-tests-run-local
+
+- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## lymnet-farm-layer
 
