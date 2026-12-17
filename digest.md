@@ -740,6 +740,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 20:31 settle by ly:triage: the triage agent settled its line: tasks made: `held-back-push-during-landing` (`held-back-push-during-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `held-back-push-during-landing`, because B1 is the only listed note and one bug in the landing package, so it became a draft darn task of its own (profile light, root project, no waits) and was released.
 - 12-16 20:30 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 20:30 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
