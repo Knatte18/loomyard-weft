@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Cut the git calls of loomcli tests through a pure loom core and in-process reads**<br>• Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests | [`loomcli-test-restructure`](design-loomcli-test-restructure.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 37m<br>25m | loom, testkit, gate |
+| T5 | **Cut the git calls of loomcli tests through a pure loom core and in-process reads**<br>• Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests | [`loomcli-test-restructure`](design-loomcli-test-restructure.md) | motif | Discussion-Burler-Fix | neve | `A [1]` | 37m<br>25m | loom, testkit, gate |
 
 ## Ready (1)
 
