@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:22:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:22:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T36 trial-writer-task-profile
+
+- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
+- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
+- 12-17 07:21 board-write by ly:triage: changed E4 trial-writer-task-profile: triage_skip, because triage agent: note asks to widen what a task session may do
 
 ## T14 drift-defer-parent-only
 
@@ -63,12 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R1 trial-step3-rerun-cs-sbone
 
 - 12-17 15:20 board-write by ly:orch: created R1 trial-step3-rerun-cs-sbone (note)
-
-## T36 trial-writer-task-profile
-
-- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
-- 12-17 07:21 board-write by ly:triage: changed E4 trial-writer-task-profile: triage_skip, because triage agent: note asks to widen what a task session may do
 
 ## U1 septim-unattended-setup
 
