@@ -1220,7 +1220,27 @@
       "brief": "A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings",
       "body": "",
       "created": "2026-12-17T09:56:29Z",
-      "revised": "2026-12-17T09:56:29Z"
+      "revised": "2026-12-17T09:57:18Z",
+      "order": [
+        "step-loops-sigterm-unrecorded",
+        "run-machinery-core",
+        "drift-config-stale-reinterpret",
+        "autonomy-two-levels",
+        "board-triage-start-verb",
+        "run-relay-split",
+        "autonomy-board-module",
+        "stall-watch-open-concerns",
+        "account-cap-after-quota-reset",
+        "step-loop-idle-s-followup-bb9e53",
+        "lymnet-farm-layer",
+        "farm-slots-from-approval",
+        "peer-start-root-steps",
+        "peer-service-pairing",
+        "peer-watch-relea-followup-e1f1b8",
+        "farm-release-swap-back",
+        "septim-unattended-setup"
+      ],
+      "lane": "fast"
     }
   ],
   "prime_owner": "neve",
