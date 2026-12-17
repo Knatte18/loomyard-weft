@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:23:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:23:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## step-loop-idle-stalled-unbounded
+
+- 12-17 09:23 landing by ly:DOBBY: step-loop-idle-stalled-unbounded: landed as af59246311bc
+- 12-17 09:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-17 09:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-17 09:13 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (carries F9): accept the gap, as round 1's ruling did; a usage-limit stall stays out of the API-error stall bound, the run deadline still bounds it, and the follow-up board note step-loop-idle-s-followup-bb9e53 already holds the reset-resume work. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and live_red false; the one open MEDIUM, F1, has the fixer's red-checked fix in 453e93a27, so the segment is accepted.
+- 12-17 09:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-17 09:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-17 09:03 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F9: the usage-limit stall exclusion is accepted as a gap (no re-send or end mends a limit before its reset; the run deadline still bounds it), with a follow-up note to resume such a stall at the reset. The ruling leaves no fixer work, but round 1's judge verdict is CONTINUE: the fixer's three commits for F2-F8, F10-F12 are unreviewed, and round 2's focus re-reviews them.
+- 12-17 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:28 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: body
+- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
+- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
 
 ## tenting-shim-only
 
@@ -61,21 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
 - 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
-
-## step-loop-idle-stalled-unbounded
-
-- 12-17 09:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 09:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-17 09:13 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (carries F9): accept the gap, as round 1's ruling did; a usage-limit stall stays out of the API-error stall bound, the run deadline still bounds it, and the follow-up board note step-loop-idle-s-followup-bb9e53 already holds the reset-resume work. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and live_red false; the one open MEDIUM, F1, has the fixer's red-checked fix in 453e93a27, so the segment is accepted.
-- 12-17 09:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 09:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 09:03 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F9: the usage-limit stall exclusion is accepted as a gap (no re-send or end mends a limit before its reset; the run deadline still bounds it), with a follow-up note to resume such a stall at the reset. The ruling leaves no fixer work, but round 1's judge verdict is CONTINUE: the fixer's three commits for F2-F8, F10-F12 are unreviewed, and round 2's focus re-reviews them.
-- 12-17 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:28 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: body
-- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
-- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
-- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
 
 ## T34 farm-release-swap-back
 
