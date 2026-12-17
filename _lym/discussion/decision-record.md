@@ -215,6 +215,12 @@ Decision: Task A `loomcli-shared-templates` depends on the board task `autonomy-
 
 Rationale: The entry asks for `depends_on` set so no two parallel tasks change the same files. `run-machinery-core` removes the accept-held branches and the beam-drained row, which `internal/loomcli/wiring.go` and `pawlwiring.go` read, both files of D. The rows that test them, and the level off that `autonomy-two-levels` removes, sit in `wiringfamily_autonomy_test.go` and `wiringfamily_pairhub_test.go`, which A edits for its copy helper and D cuts. So the overlap starts at A, not at D, and one edge on A covers D, E and F. The edge goes on this split because those two tasks are filed and released already, while the tasks of this split are not filed yet. The files of F use nothing of the settlement table, so F needs no edge of its own.
 
+### Added after Discussion (parent, 2026-12-17): Aim 2 answered by D8; engine reads stay out
+
+Decision: D8 answers aim 2: loomcli's own reads are go-git already or IsAncestor, which stays in git. The git reads in fabricengine and landingshed beneath the verbs stay out of this task's scope.
+
+Rationale: Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
+
 ## Constraints
 
 - Measured on 2026-12-17 in this Discussion, on neve, at this worktree's base, through `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<family pattern>'`;
