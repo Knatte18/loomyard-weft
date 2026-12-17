@@ -9067,3 +9067,4 @@
 {"time":"2026-12-17T13:57:26.42111871Z","id":"b6578220d607eaae","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-17T13:57:26.60853819Z","id":"d0f5dd9075efa66c","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 6 batched events to the orch: 543156f180b5c141, 6b8f9f7613fea3ca, 64e5dc7149569486, fdd1df235f83a79e, 1593c3a19562450d, 96a2eefb1879af6f","why":""}
 {"time":"2026-12-17T14:01:53.671340223Z","id":"4d143e57d1bae272","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 3 → 4 in the default layer","why":""}
+{"time":"2026-12-17T14:01:55.473496976Z","id":"b5d5c7ef2bab903d","machine":"neve","actor":"ly:DOBBY","slug":"tenting-approved-policy-refused","kind":"run-start","what":"started the run's first pass","why":""}
