@@ -63,3 +63,17 @@ Reads:
 - `lymnet/internal/links/links.go`: Create and Copy, symbolic links only
 - `lymnet/internal/watch/watch.go`: Watch, Watcher, Event: the module's file watch over fsnotify
 - `cmd/lym/main.go` lines 82-105: main: tenter dispatch, spawn.SetLog, farm modes, then the cobra root
+
+## Batch 09-module-tree-store-git, attempt 1
+
+lymnet/internal/gitstore.Run is in, with no production caller and no test-only guard entry.
+A card gate over a lymnet card runs no tier1 test of the module; `lym gate test --tier 1 --card 9-module-tree-store-git` ran its test.
+internal/impactset now derives over the root and each module NestedModules returns, and ModuleTargets can name `lymnet`.
+Guard markers are scanned in the root module alone; watch markers are still scanned in every module of the graph.
+
+Reads:
+- `internal/impactset/modulepath.go`: ModulePath, NestedModules and HubModulePath
+- `internal/impactset/targets.go`: Targets, ModuleTargets, deriveTargetSet over every module, and the pure core targetsFor
+- `internal/impactset/derive.go`: listPackages per module, impactedFor with the go.mod and go.sum fallbacks, packageOfPath
+- `internal/impactset/graph.go`: pkg with ModuleDir, moduleGraph, impactedSet and moduleTargets
+- `lymnet/internal/gitstore/gitstore.go`: Run and environ: git on the farm's tree store

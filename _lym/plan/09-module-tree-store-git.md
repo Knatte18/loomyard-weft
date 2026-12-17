@@ -1,10 +1,10 @@
 # Card 9 — module-tree-store-git
 
 **Create:**
-- `plan:lymnet/internal/gitstore#Run` -> `func Run(ctx context.Context, dir string, stdin io.Reader, args ...string) (string, error)`
-- `plan:lymnet/internal/gitstore#environ` -> `func environ(inherited []string) []string`
-- `plan:lymnet/internal/gitstore_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/internal/gitstore_test#TestGitActsOnTheStoreAlone` -> `func TestGitActsOnTheStoreAlone(t *testing.T)`
+- `lymnet/internal/gitstore#Run`
+- `lymnet/internal/gitstore#environ`
+- `lymnet/internal/gitstore_test#TestMain`
+- `lymnet/internal/gitstore_test#TestGitActsOnTheStoreAlone`
 
 **After:**
 - `4-module-test-main`

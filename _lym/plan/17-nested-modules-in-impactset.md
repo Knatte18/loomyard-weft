@@ -1,9 +1,9 @@
 # Card 17 — nested-modules-in-impactset
 
 **Create:**
-- `plan:internal/impactset#NestedModules` -> `func NestedModules(moduleDir string) ([]string, error)`
-- `plan:internal/impactset#moduleGraph.moduleTargets` -> `func (g moduleGraph) moduleTargets(importPaths map[string]bool) []ModuleTargets`
-- `plan:internal/impactset_test#TestNestedModules` -> `func TestNestedModules(t *testing.T)`
+- `internal/impactset#NestedModules`
+- `internal/impactset#moduleGraph.moduleTargets`
+- `internal/impactset_test#TestNestedModules`
 
 **Edit:**
 - `internal/impactset#listPackages` -> `func listPackages(ctx context.Context, worktree, module string) ([]pkg, error)`
