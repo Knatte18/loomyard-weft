@@ -1,6 +1,6 @@
 # Run agents on the git shim without the rest of tenting
 
-`tenting-shim-only` · Task · enhancement, shuttle, git · running · Drift-Expect
+`tenting-shim-only` · Task · enhancement, shuttle, git · running · Darn-Write
 
 ## Seen
 
