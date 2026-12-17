@@ -1,6 +1,6 @@
 # The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails
 
-`farm-release-swap-back` · Task · enhancement, farm, deploy, docs · starting · Worktree-Create
+`farm-release-swap-back` · Task · enhancement, farm, deploy, docs · starting · Seed-Child
 
 ## Aim
 
