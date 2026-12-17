@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:25:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:25:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T33 farm-boot-restart
+
+- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
+- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
+- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## P3 unattended-nights
 
@@ -52,11 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:15 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
 - 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
-
-## T33 farm-boot-restart
-
-- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
-- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## T16 peer-start-root-steps
 
