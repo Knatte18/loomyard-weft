@@ -21,5 +21,6 @@
       "title": "Shorter PATTERN-test-speed text",
       "digest": "8e333712f4c2ed7dbc2f7a0193c35683f0af4e1cb44fc1e30c2b4f4de3180f05"
     }
-  ]
+  ],
+  "decisions_routed": true
 }

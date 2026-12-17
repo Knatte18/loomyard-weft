@@ -1,0 +1,74 @@
+{
+  "session_id": "94b1a5b6-3a4d-42b7-b7de-e108209b376f",
+  "row": "Plan-Burler-Fix",
+  "role": "plan-burler-fix",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 78,
+  "cache_write_tokens": 294685,
+  "cache_read_tokens": 3481569,
+  "output_tokens": 49045,
+  "cost_usd": 1.9236323000000002,
+  "started": "2026-12-17T06:59:43Z",
+  "ended": "2026-12-17T07:46:52Z",
+  "models": [
+    {
+      "model": "\u003csynthetic\u003e",
+      "input_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 78,
+      "cache_write_tokens": 294685,
+      "cache_read_tokens": 3481569,
+      "output_tokens": 49045,
+      "cost_usd": 1.9236323000000002
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a13d82dd8888aa64d.jsonl",
+      "role": "plan-burler-fix-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 6153,
+      "cache_read_tokens": 429256,
+      "output_tokens": 3645,
+      "cost_usd": 0.1376997
+    },
+    {
+      "id": "agent-a234decade70c4bbc.jsonl",
+      "role": "plan-burler-fix-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4,
+      "cache_write_tokens": 3139,
+      "cache_read_tokens": 140217,
+      "output_tokens": 3195,
+      "cost_usd": 0.06784889999999999
+    },
+    {
+      "id": "agent-a8b040a9f3dc710f7.jsonl",
+      "role": "plan-burler-fix-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 6502,
+      "cache_read_tokens": 283509,
+      "output_tokens": 3654,
+      "cost_usd": 0.1095088
+    },
+    {
+      "id": "agent-ad28e2d027efd7012.jsonl",
+      "role": "plan-burler-fix-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 14206,
+      "cache_read_tokens": 283586,
+      "output_tokens": 4243,
+      "cost_usd": 0.13467420000000002
+    }
+  ]
+}
