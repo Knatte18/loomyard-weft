@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 10:23 UTC; every age below is as of then.
+Rendered 2026-12-17 10:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1h<br>59m | gate, testkit |
+| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 1h<br>59m | gate, testkit |
 
 ### Ready (1)
 
@@ -82,7 +82,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T21 | **A drift config left holding {skip_file} halts Preflight after a reinterpretation**<br>• The repair is a hub-wide write only the hub prime or a sandbox writer can make | [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md) | darn · light |  | 1 |  | 3h<br>27m | drift, reconcile, config |
 | T33 | **A Windows farm comes back after a reboot with no window open**<br>• The farm setup script registers a startup task that keeps WSL up and re-points the port proxy, in place of the keeper window | [`farm-boot-restart`](design-farm-boot-restart.md) | darn · solid |  | 9 |  | 9m<br>9m | farm, deploy, docs |
-| T34 | **A farm swaps back to its previous release when a new one breaks it**<br>• After a swap the farm checks its server serves again, and returns to the kept release when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid |  | 6 |  | 1h<br>8m | farm |
+| T34 | **A farm swaps back to its previous release when a new one breaks it**<br>• After a swap the farm checks its server serves again, and returns to the kept release when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid |  | 6 |  | 1h<br>9m | farm |
 
 ### Layer A (2)
 
@@ -95,15 +95,15 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light | T4<br>T21 |  |  | 2h<br>26m | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
-| T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | T15<br>T33 |  |  | 14h<br>8m | farm, cwd, docs |
+| T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light | T4<br>T21 |  |  | 2h<br>27m | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
+| T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | T15<br>T33 |  |  | 14h<br>9m | farm, cwd, docs |
 
 ### Layer C (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | T16 |  |  | 14h<br>27m | farm, docs, heddle, pattern |
-| T24 | **lym board triage start and lym board release-offers, with the triage record the dobby concludes from** | [`board-triage-start-verb`](design-board-triage-start-verb.md)<br>[Sketch](decision-board-triage-start-verb.md) | darn · light | T10 |  |  | 2h<br>26m | board, dobby, batten, pattern, docs |
+| T24 | **lym board triage start and lym board release-offers, with the triage record the dobby concludes from** | [`board-triage-start-verb`](design-board-triage-start-verb.md)<br>[Sketch](decision-board-triage-start-verb.md) | darn · light | T10 |  |  | 2h<br>27m | board, dobby, batten, pattern, docs |
 | T31 | **Resume a StopFailure usage-limit stall at the limit's reset** | [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md) | darn · solid | T3<br>T4<br>T8 |  |  | 1h<br>26m | shuttle, claude |
 
 ### Layer D (2)
@@ -158,7 +158,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **An approved host git policy still refused a tented commit**<br>• On sbone the commit was refused for a missing namespaces layer after the policy was approved | [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md) | darn · light |  | 4 |  | 2h<br>2h | shuttle, git |
-| T5 | **Point the review lenses at the shipped test-economy rule instead of restating it** | [`lens-test-rule-pointer`](design-lens-test-rule-pointer.md) | darn · light |  | 7 |  | 59m<br>58m | lenses |
+| T5 | **Point the review lenses at the shipped test-economy rule instead of restating it** | [`lens-test-rule-pointer`](design-lens-test-rule-pointer.md) | darn · light |  | 7 |  | 59m<br>59m | lenses |
 | T22 | **A shortname clash refuses hub-wide writes and names no verb to clear it**<br>• The refusal names the leftover clone but only the operator can remove it | [`dup-shortname-refusal-no-verb`](design-dup-shortname-refusal-no-verb.md) | darn · light |  | 2 |  | 3h<br>3h | creel, fabric |
 | T23 | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) | darn · light |  | 3 |  | 3h<br>2h |  |
 | T28 | **Intake trusts the operator's other GitHub accounts listed in hub config**<br>• `beam: land_notice on` | [`intake-trusted-logins`](design-intake-trusted-logins.md) | darn · light |  | 5 |  | 2h<br>2h | board, config |
