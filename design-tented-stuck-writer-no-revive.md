@@ -1,6 +1,6 @@
 # A stuck tented writer or gate fixer is not recovered by a revive
 
-`tented-stuck-writer-no-revive` · Task · bug · landing · Finalize
+`tented-stuck-writer-no-revive` · Task · bug · halted · Finalize
 
 ## Seen
 
