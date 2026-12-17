@@ -1,20 +1,14 @@
 {
   "stop": {
-    "id": "20261217T145916.327652727Z-2",
+    "id": "20261217T145931.955419396Z-3",
     "stop_key": {
-      "current_producer": "Finalize",
-      "history_length": 15,
-      "state": "blocked"
+      "current_producer": "Darn-Write",
+      "history_length": 16,
+      "state": "paused"
     },
-    "history_index": 14,
-    "class": "landing",
-    "facts": {
-      "class": "landing",
-      "settle": "orch",
-      "halts_at_row": 2,
-      "halt": "Finalize/20261217T145916.327652727Z-2"
-    }
+    "class": "pause",
+    "facts": {}
   },
-  "open": true,
-  "opened": 2
+  "open": false,
+  "opened": 3
 }
