@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:25:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:25:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 shuttle-run-no-skill-flag
 
+- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: depends_on, because waits the triage line names for the note
 - 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: body, handle B1 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of lone bug note shuttle-run-no-skill-flag: entry-types makes a bug a darn task, profile light for an ordinary change
 - 12-17 08:25 board-write by ly:orch: created B1 shuttle-run-no-skill-flag (note)
 
