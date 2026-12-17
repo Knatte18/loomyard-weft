@@ -1,27 +1,28 @@
-# Find which test packages make the gates heavy, and how to cut them
+# Hold each test package to its own speed per machine, so gates cannot grow slow again
 
-`gate-package-weight-study` · Task · research, gate · draft
+`gate-package-weight-study` · Task · enhancement, gate · draft
 
-The operator finds the gates far too heavy, heavier than a while ago, and suspects `internal/fabricengine` has grown again after the cut that brought it down.
-`gate.yaml` still exempts `internal/fabricengine` with a budget of 345 s against the default `package_budget_sec` of 60.
-After the restructuring, the full `fabricengine` suite ran in under 20 s, down from about 2.5 min for weeks (operator, 2026-12-17).
-`lym gate report --since 2026-12-17` lists the `fabriccli`, `gatecli` and `loomcli` exemptions as droppable, measured within 60 s by a whole-tree finalize call on Neve, but not `fabricengine`.
-So `fabricengine` ran over 60 s in that call: find whether it has grown back, and since which change.
+The gates grow slow again weeks after each cut, since nothing holds a package to the speed it reached.
+`internal/fabricengine` went from about 2.5 min to under 20 s after the restructuring, and now runs over 60 s in a whole-tree finalize call on Neve;
+its `gate.package_budget_exempt` entry of 345 s let it grow back unnoticed.
+A fixed budget in seconds also means different things per machine: Septim runs about three times as fast as Neve,
+so a test that takes 180 s on Neve passes a 60 s budget on Septim, where most gate calls run.
 
-## What to find
+Operator decision (2026-12-17): build a per-machine ratchet in place of another study.
 
-- Each Go test package's test time per tier, from the tier run records this machine holds, now and at the time of the earlier `fabricengine` cut, so growth shows package by package.
-- For the heaviest packages, `internal/fabricengine` first, the slowest top-level tests and what each spends its time on: process starts, git calls, tmux servers, sleeps or waits.
-- Which tests could move to a later tier, share a fixture, or drop a wait, with the estimated saving of each.
+## What to build
 
-## Caps and who runs it
+- lym keeps a baseline of each Go test package's time per tier on each machine, from the tier run records.
+  A machine's baseline follows the package down when it runs faster, and never rises by itself.
+- A gate call fails when a package the change touches runs more than a set factor over its own baseline on the same machine, 1.5 by default.
+  The check re-runs such a package once alone with the test cache off before it fails the call, as the budget check does today.
+  A package the change does not touch, over its factor, gets a notice, as today.
+- A package with no baseline on the machine, or a machine with too few records for one, is judged by the fixed budget alone.
+- `package_budget_sec` stays as an upper bound on every machine.
+  `package_budget_exempt` goes away once the ratchet holds every package.
+- A change that must make a package slower, such as a new broad test, raises the baseline only through a stated step the run records, never silently.
+- `lym gate report` shows each package's baseline per machine and its latest time.
 
-- The writer reads existing tier run records and `lym gate report` output; that is the main input.
-- Beyond that, at most 2 `lym gate test` calls, each naming one package, from the writer's pane in the task's worktree.
-- No whole-tree call, no trial against a hub, and no model calls as part of the measurement.
-- The writer keeps scratch files under the worktree's `.scratch/`, and keeps every other rule and shell guard.
+## Tests
 
-## Report
-
-A report under `docs/research/` with a table of the heaviest packages, their time now and before, the slowest tests in each, and a ranked list of cuts with estimated savings.
-The run changes no code; each cut becomes a note of its own.
+Extend the existing budget tests in `internal/gateslot` and `internal/gatecli` with a package over its baseline on one machine and within it on another.
