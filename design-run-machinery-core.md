@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-run-machinery-core.md)
 
-Depends on: [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md)
-
 Filed from the Sketch `autonomy-full-module`.
 
 Takes: The Sketch's decision record, and main with stall-watch-fixes (bb0b3edff) and piecer-hold-own-run (8c88345d9) landed: this part carries both onto D2, so a stall standing after its second chase is posted as a knock-off at every level. Where the code differs from the record's file names: persistFailed is in internal/shedengine/persist.go, knockOffHaltLine in internal/dobbyengine/chaseline.go and runNoticeErrorMax in internal/dobbyengine/runnotice.go. The two Bouncer predicates that read the rows are SpentBudgetEscalates and HardCapOperatorAlone in internal/shedrecipe, wired at internal/loomcli/wiring.go:941. tenting-git-policy-missing adds a refusal of a tented start while the hub's host git policy is not approved; that refusal needs the operator's approval too, so it takes the RefusalOperatorApproval mark as well.
