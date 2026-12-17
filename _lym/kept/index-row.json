@@ -1,0 +1,16 @@
+{
+  "slug": "test-prune-heavy-packages",
+  "handle": "T33",
+  "title": "Merge or drop redundant tests in the heaviest packages",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4bdfda73c555507e86f677f0f7394d64318f8f5c",
+  "landing_time": "2026-12-17T10:03:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
