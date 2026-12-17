@@ -2,6 +2,8 @@
 
 `farm-release-swap-back` · Task · enhancement, farm, deploy, docs
 
+Depends on: [`lymnet-farm-layer`](design-lymnet-farm-layer.md)
+
 ## Aim
 
 A farm machine and the machines linked to it run overnight under full autonomy with no one watching.
