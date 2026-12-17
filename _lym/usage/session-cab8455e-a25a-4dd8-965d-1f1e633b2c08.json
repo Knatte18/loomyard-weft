@@ -1,0 +1,26 @@
+{
+  "session_id": "cab8455e-a25a-4dd8-965d-1f1e633b2c08",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 186,
+  "cache_write_tokens": 387592,
+  "cache_read_tokens": 21148138,
+  "output_tokens": 106345,
+  "cost_usd": 8.295231600000001,
+  "started": "2026-12-16T20:19:38Z",
+  "ended": "2026-12-17T06:57:09Z",
+  "forks": [
+    {
+      "id": "agent-ad74171e36641dbfd.jsonl",
+      "role": "darn-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 80,
+      "cache_write_tokens": 121267,
+      "cache_read_tokens": 12192946,
+      "output_tokens": 36909,
+      "cost_usd": 3.7834242000000002
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T20:19:35Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/sandbox-verb-broker/_lym/landing/summary.md",
+      "at": "2026-12-17T06:57:10Z",
+      "started_at": "2026-12-16T20:19:37Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T20:33:43.849692247Z",
+          "end": "2026-12-16T20:33:43.861887437Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T20:33:43.929170336Z",
+          "end": "2026-12-17T06:57:08.837616136Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-17T06:57:08.884095604Z",
+          "end": "2026-12-17T06:57:08.890660613Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-17T06:57:08.939974662Z",
+          "end": "2026-12-17T06:57:09.201399633Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-17T06:57:09.246544894Z",
+          "end": "2026-12-17T06:57:09.248282424Z"
+        }
+      ]
     }
   ],
   "product": {
