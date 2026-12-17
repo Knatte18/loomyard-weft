@@ -8828,3 +8828,4 @@
 {"time":"2026-12-17T09:18:52.532778945Z","id":"c158003f91f9365d","machine":"neve","actor":"operator","handle":"T20","slug":"gate-package-weight-study","kind":"board-write","what":"changed T20 gate-package-weight-study: status running · Darn-Write → draft","why":""}
 {"time":"2026-12-17T09:18:53.495567721Z","id":"4034df34b029619a","machine":"neve","actor":"ly:DOBBY","slug":"test-rule-one-place","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-17T09:18:59.723296614Z","id":"b1ec8754e0b25ced","machine":"neve","actor":"ly:orch","slug":"gate-package-weight-study","kind":"settle","what":"cancel --remove","why":""}
+{"time":"2026-12-17T09:18:59.989223045Z","id":"39885a4c7f5e6762","machine":"neve","actor":"ly:AUTONOMY","slug":"gate-package-weight-study","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}

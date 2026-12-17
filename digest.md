@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gate-package-weight-study
 
+- 12-17 09:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 09:18 settle by ly:orch: cancel --remove
 - 12-17 09:18 board-write by operator: changed T20 gate-package-weight-study: status running · Darn-Write → draft
 - 12-17 09:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
