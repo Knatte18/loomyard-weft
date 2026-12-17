@@ -1185,6 +1185,27 @@
       "created": "2026-12-17T09:56:15Z",
       "revised": "2026-12-17T09:56:15Z",
       "project": "gate-speed"
+    },
+    {
+      "id": 2982,
+      "handle": "P3",
+      "slug": "unattended-nights",
+      "title": "Neve and Septim run full auto overnight with no one watching",
+      "kind": "project",
+      "labels": [
+        "feature",
+        "farm",
+        "deploy",
+        "dobby",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings",
+      "body": "",
+      "created": "2026-12-17T09:56:29Z",
+      "revised": "2026-12-17T09:56:29Z"
     }
   ],
   "prime_owner": "neve",
