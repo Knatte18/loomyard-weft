@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:24:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:24:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T5 lens-test-rule-pointer
-
-- 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
 
 ## T20 gate-package-ratchet
 
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released
 - 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
 - 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: body, labels
 - 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -20,6 +17,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released
 - 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
 - 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
+
+## T5 lens-test-rule-pointer
+
+- 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
 
 ## test-prune-heavy-packages
 
