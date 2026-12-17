@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:39:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:40:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## host-step-one-confinement
 
+- 12-17 11:40 settle by ly:AUTONOMY: batched the held-turn notice #8939 of ly:host-step-one-confinement:darn, because an answerer works on its question #8938
 - 12-17 11:39 settle by ly:AUTONOMY: started an answerer for question #8938 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8933 to ly:host-step-one-confinement:darn, because the orch answered the forward of the question
 - 12-17 11:28 settle by ly:orch: decision add: One runner per host step, with leftovers ended after each git, because The entry keeps the confinement's policy and what it allows as they are; ending leftovers after each git keeps today's per-git lifetime, which is the narrower reading, while still starting tenter once per step.
