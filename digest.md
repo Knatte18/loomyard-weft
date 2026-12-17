@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tented-stuck-writer-no-revive
 
+- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:59 settle by ly:orch: goto Darn-Write, because landing gate twice: internal/tendercli rose past its cost baseline (CPU 6.6 s over 3.8, 5.7 allowed) through the new stopped_integration_test.go; fold its cases into one broad test or an existing test under PATTERN-test-speed until the package holds to its baseline
 - 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
