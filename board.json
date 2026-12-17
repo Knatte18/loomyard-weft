@@ -1234,22 +1234,25 @@
     },
     {
       "id": 2986,
-      "handle": "E2",
+      "handle": "T6",
       "slug": "gate-package-rat-followup-6a6f0c",
       "title": "Count direct process starts and timer waits in tests",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "testkit",
         "gate"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The board entry asks every test to count the processes it starts and its waits on a deadline or poll through internal/testkit. The ratchet as landed leaves out two things. A process a test starts with exec.Command outside git and tmux goes uncounted, about 277 lines in test files across more than 20 packages, most in cmd/lym, internal/reedcli and internal/proc. A timer wait inside a select or a channel receive goes uncounted too. The work is a counted process start in internal/testkit that those tests switch to, a counted wait helper for polls, and moving the existing polls onto it. A process that production code starts stays out of reach of a test kit either way.\n\nThe arbiter of run gate-package-ratchet left this work outside the run when it ruled finding F11 of round 1 at Code-Bouncer: Accept the gap for this run. The cost counts cover git processes, the kits' own processes, tmux servers and time.Sleep, and CPU time is the measure of processes a test starts directly and of timer waits in a select or channel receive. The costkit package doc already states this gap.\n",
+      "body": "The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:\n\n- A process a test starts with `exec.Command` outside git and tmux goes uncounted: about 277 lines in test files across more than 20 packages, most in `cmd/lym`, `internal/reedcli` and `internal/proc`.\n- A timer wait inside a `select` or a channel receive goes uncounted.\n\nThe arbiter of that run accepted the gap for the run (finding F11 of round 1 at Code-Bouncer), leaving CPU time as the measure of both.\nThe `costkit` package doc states the gap.\n\n## Work\n\n- Add a counted process start to `internal/testkit` and switch those tests to it.\n- Add a counted wait helper for polls and move the existing polls onto it.\n- Update the package doc that states the gap.\n- Newly counted operations raise package counts over their ratchet baselines; raise those baselines through the stated step the ratchet provides.\n\nA process that production code starts stays out of reach of a test kit.\n",
+      "status": "draft",
       "created": "2026-12-17T11:02:08Z",
-      "revised": "2026-12-17T11:02:08Z",
+      "revised": "2026-12-17T11:02:33Z",
+      "profile": "solid",
       "project": "gate-speed"
     }
   ],
