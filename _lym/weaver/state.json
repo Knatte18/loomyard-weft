@@ -1,7 +1,7 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "9788900dc24e322d776fa1a7d7068f5809f3ee287bccfac62661137fdd7f7914",
+  "planFingerprint": "72229c45e7ba6a7c68196a74a3fad0392aa49918858f2f54cedcf3258661e4ff",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
@@ -14,11 +14,11 @@
     "08-farmwire-move.md": "478bb82ba29b94e3419d8c95d33632c014d82d71b6b7308638d076a960ee9de0",
     "09-link-channels.md": "d241d59e49f156fb996a85f5d92656b768af9da9cdf4628f29b5b89b28261804",
     "10-job-interface.md": "cfb4aca077710a9403693f1708a3041da017e3659a62c6c558a3bd7b451566d7",
-    "11-farm-starter.md": "f417ab2c700815f32b4bf70613233a102c20bb8a374274ec9fa3c8d208cdfab4",
-    "12-farm-server-seams.md": "91e2f4f0a4b5fcb50953a0e2df2d399f5658bab23cc807177a4560ef5e0b305e",
+    "11-farm-starter.md": "2253ae6f6a00c7796a1fd3d5d3743e150b22a3b77d176060bd2ddd26db45cb2f",
+    "12-farm-server-seams.md": "c5a38d554e33297d2127cf5945766ebf01cc2b063b854dea48b70a4bf10edb18",
     "13-farm-modes.md": "b20382b3f8c627b0bd67770371e6bfb98793d68931e480f5eac55e3fc1ce2748",
     "14-live-farm-tests.md": "043764ed0e6ae83b60832c05360bfde62346725b0b86ce0e18694d04542d64ba",
-    "15-tests-onto-the-starter.md": "89640224c7380563f85d7d97a4bbc386f4a5d1d3295cb51da66031229b0676e0",
+    "15-tests-onto-the-starter.md": "ed07c762defaa7d7af679a4ecc3c55c2f4c79b3bf226d67f4fe1943376f383b9",
     "16-farm-packages-move.md": "b127abce61cb0a4b917847967e1892b38464e56156a900d7dbd6fdf9c1031653",
     "17-retire-root-copies.md": "35742d7369169a3c5b7e541d7472988ed40486f1a06b9151fc0a631e2dca5bac",
     "18-sshd-container.md": "fc67d36ff58e0e4a0f8d5f6a9c46a31662dacb0968dd5885c103cea32d4987a8",
@@ -525,7 +525,7 @@
         "11-farm-starter"
       ],
       "profile": "dag",
-      "estimate": 226124,
+      "estimate": 226136,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -541,13 +541,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 64412,
+        "read_union": 64424,
         "cards": [
           {
             "card": 11,
             "card_text": 1140,
             "reads": {
-              "file:docs/overview.md": 35520,
+              "file:docs/overview.md": 35532,
               "file:internal/testkit/doc.go": 204,
               "file:pattern/PATTERN-test-isolation.md": 3072,
               "file:pattern/PATTERN-test-speed.md": 4476,
@@ -612,7 +612,7 @@
         "13-farm-modes"
       ],
       "profile": "dag",
-      "estimate": 204646,
+      "estimate": 204658,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -628,7 +628,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 69424,
+        "read_union": 69436,
         "cards": [
           {
             "card": 13,
@@ -640,7 +640,7 @@
               "file:cmd/lym/farm_test.go": 444,
               "file:cmd/lym/farmownuser.go": 2580,
               "file:cmd/lym/farmwatch.go": 540,
-              "file:docs/overview.md": 35520,
+              "file:docs/overview.md": 35532,
               "file:internal/farmserve/doc.go": 6348,
               "file:pattern/PATTERN-cli-cobra.md": 1188,
               "package:cmd/lym": 2000,
@@ -663,7 +663,7 @@
         "14-live-farm-tests"
       ],
       "profile": "dag",
-      "estimate": 393292,
+      "estimate": 393304,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -679,13 +679,13 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 74404,
+        "read_union": 74416,
         "cards": [
           {
             "card": 14,
             "card_text": 1824,
             "reads": {
-              "file:docs/overview.md": 35520,
+              "file:docs/overview.md": 35532,
               "file:internal/farmlisten/installed_contract_test.go": 672,
               "file:internal/farmlisten/release_probe_test.go": 1644,
               "file:internal/farmserve/crashreport_integration_linux_test.go": 912,
@@ -758,7 +758,7 @@
         "16-farm-packages-move"
       ],
       "profile": "dag",
-      "estimate": 1643252,
+      "estimate": 1643264,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -774,7 +774,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 703688,
+        "read_union": 703700,
         "cards": [
           {
             "card": 16,
@@ -783,7 +783,7 @@
               "file:cmd/lym/farm.go": 5856,
               "file:cmd/lym/farmwatch.go": 540,
               "file:docs/languages.md": 2892,
-              "file:docs/overview.md": 35520,
+              "file:docs/overview.md": 35532,
               "file:internal/farmlisten/accept.go": 4860,
               "file:internal/farmlisten/bootstrap.go": 1008,
               "file:internal/farmlisten/cargolock.go": 3900,
@@ -1145,7 +1145,7 @@
         "19-module-layer-guard"
       ],
       "profile": "dag",
-      "estimate": 173614,
+      "estimate": 173626,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1161,14 +1161,14 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 60388,
+        "read_union": 60400,
         "cards": [
           {
             "card": 19,
             "card_text": 1092,
             "reads": {
               "file:PATTERN.md": 936,
-              "file:docs/overview.md": 35520,
+              "file:docs/overview.md": 35532,
               "file:pattern/PATTERN-leaf-packages.md": 2628,
               "file:pattern/PATTERN-test-isolation.md": 3072,
               "file:pattern/PATTERN-test-stand-ins.md": 1140,
@@ -1235,6 +1235,34 @@
       },
       "cardShas": [
         "9e84cbff5b3569a64d02508b1e1c866e7aee921d"
+      ]
+    },
+    "11": {
+      "slug": "farm-starter",
+      "cards": [
+        "11-farm-starter"
+      ],
+      "cardHashes": {
+        "11-farm-starter": "2253ae6f6a00c7796a1fd3d5d3743e150b22a3b77d176060bd2ddd26db45cb2f"
+      },
+      "startSha": "9e84cbff5b3569a64d02508b1e1c866e7aee921d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T12:37:14Z",
+      "begunAt": "2026-12-17T12:37:14Z",
+      "endedAt": "2026-12-17T12:42:19Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-farm-starter",
+        "status": "done",
+        "head_sha": "3da21769826c984fbe483daec61bd0c8acd7a2fb",
+        "deviations": [
+          "internal/testkit/enforcement_test.go",
+          "lymnet/go.mod"
+        ]
+      },
+      "cardShas": [
+        "3da21769826c984fbe483daec61bd0c8acd7a2fb"
       ]
     },
     "2": {
@@ -1542,11 +1570,22 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T12:34:03Z"
+    },
+    {
+      "batch": 11,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/11-farm-starter-a1.yaml",
+      "strandGuid": "fc250f907bed325e47d6f2141aa85833",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T12:37:14Z"
     }
   ],
   "batchEnds": {
     "1": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb",
     "10": "9e84cbff5b3569a64d02508b1e1c866e7aee921d",
+    "11": "3da21769826c984fbe483daec61bd0c8acd7a2fb",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1554,5 +1593,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "9e84cbff5b3569a64d02508b1e1c866e7aee921d"
+  "lastEnd": "3da21769826c984fbe483daec61bd0c8acd7a2fb"
 }

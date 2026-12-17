@@ -6,14 +6,14 @@
 - `lymnet/testkit/farmstart/role.go`
 - `lymnet/testkit/farmstart/jobs.go`
 - `lymnet/testkit/farmstart/start_linux.go`
-- `plan:lymnet/testkit/farmstart#Install` -> `func Install(tb testing.TB) string`
-- `plan:lymnet/testkit/farmstart#CopyExecutable` -> `func CopyExecutable(tb testing.TB, src, dst string)`
-- `plan:lymnet/testkit/farmstart#Run` -> `func Run(bin, dir string, extraEnv []string, timeout time.Duration, args ...string) (stdout, stderr string, exitCode int, err error)`
-- `plan:lymnet/testkit/farmstart#StartFarm` -> `func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd`
-- `plan:lymnet/testkit/farmstart#StartUnprivilegedFarm` -> `func StartUnprivilegedFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd`
-- `plan:lymnet/testkit/farmstart#RoleEnv` -> `const RoleEnv = "LYMNET_TEST_ROLE"`
-- `plan:lymnet/testkit/farmstart#ServeRole` -> `func ServeRole(farm func(args []string) (code int, served bool))`
-- `plan:lymnet/testkit/farmstart#Jobs` -> `type Jobs struct`
+- `lymnet/testkit/farmstart#Install`
+- `lymnet/testkit/farmstart#CopyExecutable`
+- `lymnet/testkit/farmstart#Run`
+- `lymnet/testkit/farmstart#StartFarm`
+- `lymnet/testkit/farmstart#StartUnprivilegedFarm`
+- `lymnet/testkit/farmstart#RoleEnv`
+- `lymnet/testkit/farmstart#ServeRole`
+- `lymnet/testkit/farmstart#Jobs`
 
 **Edit:**
 - `internal/testkit#kitDeniedImports`

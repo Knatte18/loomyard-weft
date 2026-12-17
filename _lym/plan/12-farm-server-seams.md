@@ -73,7 +73,7 @@
 - `internal/toolfloor#CheckGit`
 - `internal/durfmt#FormatSeconds`
 - `internal/gateslot#FarmFacts`
-- `plan:lymnet/testkit/farmstart#Jobs`
+- `lymnet/testkit/farmstart#Jobs`
 - `lymnet/testkit/netkit#ShippedFarmLanguages`
 
 **After:**

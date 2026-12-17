@@ -114,3 +114,19 @@ Reads:
 - `internal/farmserve/runner.go` lines 104-259: runRequest, which builds the environment, final overrides, guards, prebuild and first-pass hook of a farm run today
 - `lymnet/farmwire/runmessages.go` lines 90-234: TierCommand, RunRequest and RunResult
 - `cmd/lym/farmroute_enforcement_test.go`: TestFarmRunRoute and the directory allowlist of farmwire importers
+
+## Batch 11-farm-starter, attempt 1
+
+`lymnet/testkit/farmstart` holds Install, CopyExecutable, Run, StartFarm, StartUnprivilegedFarm, RoleEnv, ServeRole and Jobs.
+A TestMain calls `farmstart.ServeRole(farm)` ahead of `testmain.Main`; farm receives os.Args[1:] whole, the leading `farm` word included.
+`install.go` and `jobs.go` build on unix only, `start_linux.go` on linux only. `golang.org/x/sys` is now a direct requirement of `lymnet/go.mod`.
+Nothing has run farmstart yet: the package has no test, so the job contract test and the first farm tests are its first run.
+The tier1 guard `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` still FAILS at this head,
+on `farmlang.Facts.Settings` and on functions of lymnet/spawn, netlog, internal/filelock and internal/gitstore from earlier batches; none is from card 11.
+
+Reads:
+- `lymnet/testkit/farmstart/role.go`: RoleEnv, ServeRole and the log handover of a helper role
+- `lymnet/testkit/farmstart/jobs.go`: Jobs, the job interface's stand-in, with its refusal, overrides, exit codes and prebuilt hold
+- `lymnet/testkit/farmstart/install.go`: Install, CopyExecutable and Run
+- `lymnet/testkit/farmstart/start_linux.go`: StartFarm and StartUnprivilegedFarm
+- `internal/testkit/enforcement_test.go` lines 13-125: the testkit import rules, the starter's exemption and testkitFindings
