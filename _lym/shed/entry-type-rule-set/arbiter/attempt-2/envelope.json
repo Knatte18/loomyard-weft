@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 of Code-Review escalated with cause decision. It is at the hard cap. It has one decision finding, F1 (MEDIUM), which carries round-1 F2. The question is whether the single triage instruction stays in the change: contracts/specs/beam-triage-spec.md, the verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule. The task's scope is closed, so I ruled on the finding instead of recording a decision.\nRuling: the round-1 arbiter ruling arbiter-r1-ff2a9f in the decision record's Rulings section settles F1. It keeps that work because it serves the board entry's goal that the triage texts point at the one rule set and never restate it. The review confirms the code matches the ruling, and no fixer work follows. The finding stayed open only because the reviewer's prior-findings rule wants an added entry's title, and no added entry can be recorded now that the scope is closed.\nRound 2 has no open BLOCKING finding. The live gate is not red (live_red false), and the judge's verdict is CONVERGED. At the hard cap, accept is the one option, and the accept verb answered ok.\nNot ruled, for the parent to file as a board note if wanted: the review's Rejected section notes that internal/boardengine/arrasrelease.go#checkArrasReleases still offers a recipe-motif upsert that checkMotifReasons refuses for a bug or enhancement task. It is a MEDIUM gap of the same kind as round-1 F6, outside this round's diff.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept entry-type-rule-set --why \"Arbiter ruling F1 (carries round-1 F2): the arbiter's round-1 ruling arbiter-r1-ff2a9f, recorded in the decision record's Rulings section, keeps the single triage instruction (contracts/specs/beam-triage-spec.md), lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule, and it settles the finding; the code matches it and no fixer work follows. Round 2 is at the hard cap with no open BLOCKING finding, a green live gate and verdict CONVERGED, so accept.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/entry-type-rule-set/_lym/shed/entry-type-rule-set/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/entry-type-rule-set/_lym/shed/entry-type-rule-set/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step entry-type-rule-set --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "The round-1 ruling arbiter-r1-ff2a9f settles this finding. Keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule. The code matches the ruling and no fixer work follows."
+    }
+  ]
+}
