@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:22:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:22:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T37 hubforge-pair-templates
+
+- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## T36 trial-writer-task-profile
 
@@ -58,10 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T38 git-lookups-in-process
 
 - 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
-
-## T37 hubforge-pair-templates
-
-- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## F1 area-trial-sand-a8d11e-decisions
 
