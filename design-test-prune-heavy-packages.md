@@ -1,6 +1,6 @@
 # Merge or drop redundant tests in the heaviest packages
 
-`test-prune-heavy-packages` · Task · enhancement, testkit, gate · draft
+`test-prune-heavy-packages` · Task · enhancement, testkit, gate
 
 Depends on: [`lymnet-module-base`](design-lymnet-module-base.md), [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gate-package-weight-study`](design-gate-package-weight-study.md)
 
