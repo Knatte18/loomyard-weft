@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## host-step-one-confinement
 
+- 12-17 12:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 12:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-17 12:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision. F1 (BLOCKING) is closed: the verifier confirmed bdae58307 and 7f61793e1 build both rulings. F2 ruled: the parent's later ruling parent-f751db governs over the arbiter's round-1 ruling; the one after measurement on the final head is made once the review rounds are done, outside this segment, so the round leaves no fixer work.
 - 12-17 12:20 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
