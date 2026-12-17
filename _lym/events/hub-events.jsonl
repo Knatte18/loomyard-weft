@@ -9033,3 +9033,4 @@
 {"time":"2026-12-17T13:30:42.553873358Z","id":"e44b3d10cce34423","machine":"neve","actor":"operator","kind":"board-write","what":"changed T16 peer-start-root-steps: depends_on; changed P3 unattended-nights: order; removed T33 farm-boot-restart","why":""}
 {"time":"2026-12-17T13:30:49.261966727Z","id":"fdd1df235f83a79e","machine":"neve","actor":"ly:DOBBY","slug":"farm-boot-restart","kind":"landing","what":"farm-boot-restart: landed as f0ded52f7042","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-17T13:30:58.17152486Z","id":"0f599ad3cdbd043b","machine":"neve","actor":"ly:DOBBY","slug":"dup-shortname-refusal-no-verb","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-17T13:31:40.540958464Z","id":"8c02e07a46cce472","machine":"neve","actor":"ly:board-tidy","handle":"U1","slug":"septim-unattended-setup","kind":"board-write","what":"changed U1 septim-unattended-setup: body","why":""}
