@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:13:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:13:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 gate-package-rat-followup-6a6f0c
 
+- 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: released, status draft → none
 - 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: depends_on
 - 12-17 11:02 board-write by ly:triage: changed T6 gate-package-rat-followup-6a6f0c: body, handle E2 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of the single note gate-package-rat-followup-6a6f0c: enhancement becomes a darn task, profile solid for a wide change across many test packages
 - 12-17 11:02 board-write by operator: created E2 gate-package-rat-followup-6a6f0c (note)
