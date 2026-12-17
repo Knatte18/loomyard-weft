@@ -58,3 +58,7 @@ Extend the existing shell-guard and commit-guard tests with a hub whose anchor i
 <!-- lym:ruling arbiter-r2-b81548 -->
 - Ruled by arbiter on 2026-12-17, on finding F3, at round 2 at Code-Bouncer of run lym-dir-outside-anchor: Accept the gap, as ruling arbiter-r1-7770d5 already states for round 1's F2. The Finalize landing halt in internal/landingshed/straylymdirs.go is the entry's second guard, tested in the existing autorun_test.go, and fabriccore.CommitGuard and TestCommitGuard stay untouched. No commit-time refusal is added.
 <!-- /lym:ruling arbiter-r2-b81548 -->
+
+<!-- lym:ruling parent-074b46 -->
+- Ruled by parent on 2026-12-17, on finding F3: Keep the Finalize landing halt in straylymdirs.go as the commit guard, tested in autorun_test.go; no commit-time refusal beside fabriccore.CommitGuard.
+<!-- /lym:ruling parent-074b46 -->
