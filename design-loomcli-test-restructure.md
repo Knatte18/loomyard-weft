@@ -2,7 +2,7 @@
 
 `loomcli-test-restructure` · Task · enhancement, loom, testkit, gate
 
-`internal/loomcli`'s tests run about 21 700 git calls at tier 2 and 19 400 at tier 1, with 123 s and 88 s of CPU time,
+`internal/loomcli`'s tests run about 21 700 git calls at tier 2 and 19 400 at tier 1,
 by the package costs `lym gate report` prints.
 Folding its tier1 tests into broad family tests over hub templates (2e40ce8b3) left those counts high.
 Earlier single-run cuts of test packages have not held.
@@ -21,12 +21,15 @@ Cut the git calls of `internal/loomcli`'s tests by restructuring the package, th
    and a test that asserts a rule a core row decides is deleted.
    The builder call-site cap in `internal/loomcli/builderbudget_test.go` drops to the count left.
 
+No test is replaced by a recording, snapshot or replay of git, a hub or a repository (PATTERN-test-stand-ins).
+
 ## Discussion settles
 
 - Which rules, read or decided in `internal/loomcli` today, move into `internal/loomcore`, grouped into tasks of one family each.
 - Which git reads move in process, and which must stay git processes.
 - Where the git calls come from now: a count per test family, taken through the package's cost line, decides the order of the tasks.
-- The target in git calls and CPU time for the package at each tier, held by the cost ratchet once reached.
+- The target for the package at each tier in git calls, processes and sleep seconds, never in wall seconds,
+  held by the cost ratchet once reached.
 - What the split's tasks are, with their `depends_on`, so no two parallel tasks change the same files.
 
 ## Done when
