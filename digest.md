@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## lymnet-farm-layer
 
+- 12-17 13:51 settle by ly:AUTONOMY: handed question #8976 on to ly:orch, because the answerer escalated: The Weaver waits for card 16 to be amended (its report cites the orch's ruling, creel #8974, and its message cites #8975), so that the card's package targets drop four extensionless data files and the card gate is rerun. The run's board entry and decision record say nothing about this gate failure or the amendment, and plan/16-farm-packages-move.md still lists the four files under Rename (farmserve/testdata/dpkg/neve-status# and the three farmkit probe recordings). Amending the plan is not something the records grant an answerer, and the ruling the Weaver rests on is the orch's, so this is the in-doubt case: the orch needs to make the amendment or say how the card gate is to pass. Time matters: the Weaver reports verify gate evaluation 2 failed at HEAD 9b5d950a1 and the session has a limited number of re-prompts left.
 - 12-17 13:51 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 13:50 settle by ly:AUTONOMY: started an answerer for question #8976 from ly:lymnet-farm-layer:weaver, because the answerer-start row gives lym the start at the run's level
 - 12-17 13:46 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8971 to ly:lymnet-farm-layer:weaver, because the orch answered the forward of the question
