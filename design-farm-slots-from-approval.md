@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-slots-from-approval.md)
 
-Depends on: [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`farm-release-swap-back`](design-farm-release-swap-back.md)
+Depends on: [`farm-release-swap-back`](design-farm-release-swap-back.md)
 
 Filed from the Sketch `farm-own-boundary`.
 
