@@ -1,0 +1,208 @@
+diff --git a/internal/fabricengine/broadhostgit_linux_test.go b/internal/fabricengine/broadhostgit_linux_test.go
+index 38eaabbf9..b16141f9b 100644
+--- a/internal/fabricengine/broadhostgit_linux_test.go
++++ b/internal/fabricengine/broadhostgit_linux_test.go
+@@ -133,6 +133,28 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 		hostrunkit.InstallHostGitPolicy(t, l.HubPath)
+ 		requireRefusal(t, "not approved")
+ 
++		// A commit's opener starts no check, so its confined write-tree is what refuses.
++		host, err := fabricengine.OpenHostGitFor(l, fabricengine.HostGitCommit)
++		if err != nil {
++			t.Fatalf("OpenHostGitFor(commit) with the policy not approved = %v; want nil", err)
++		}
++		commit := fabricengine.HostGitOp{Kind: fabricengine.HostGitCommit, Message: "refused", AllowEmpty: true}
++		facts, err := fabricengine.ReadHostGitFacts(host, l, commit)
++		if err != nil {
++			t.Fatalf("ReadHostGitFacts(commit) = %v; want nil", err)
++		}
++		tipBefore := branchTip(t)
++		got := fabricengine.RunHostGitOperation(host, l, commit, facts)
++		if err := host.Close(); err != nil {
++			t.Errorf("Close() = %v; want nil", err)
++		}
++		if got.ExitCode != 1 || !strings.Contains(got.Stderr, "hostgitpolicy/grants.yaml") || !strings.Contains(got.Stderr, "tenter approve") {
++			t.Errorf("RunHostGitOperation(commit) with the policy not approved = %+v; want exit 1 naming the policy to copy and the approve line", got)
++		}
++		if tip := branchTip(t); tip != tipBefore {
++			t.Errorf("the own branch after the refused commit = %s; want %s", tip, tipBefore)
++		}
++
+ 		if after := readIndex(t); after != before {
+ 			t.Error("a refused open changed the index")
+ 		}
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index eacdbf99b..405ea5b11 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -86,6 +86,9 @@
+ //
+ // `ReadHostGitFacts` reads what an admission rule judges one such stage, commit or reset by, running no filter.
+ // `RunHostGitOperation` runs the admitted operation and answers as git would, with an exit status and two streams.
++// Each confined git run starts tenter, which costs far more than the git it runs,
++// so `OpenHostGitFor` lets a stage or a commit skip the policy check whose refusal its first confined run already gives,
++// and a commit writes its tree once.
+ //
+ // `OpenHostRecordsGit` and `ReadHostRecordsFacts` do the same for the pair's records worktree.
+ // Its own branch is the records branch of the own code branch.
+diff --git a/internal/fabricengine/hostgit.go b/internal/fabricengine/hostgit.go
+index e04b1fb85..1da83519f 100644
+--- a/internal/fabricengine/hostgit.go
++++ b/internal/fabricengine/hostgit.go
+@@ -100,11 +100,13 @@ type HostGit struct {
+ // It refuses the prime worktree.
+ // It refuses with nothing changed while the hub's host git policy is missing or not approved.
+ func OpenHostGit(l *lymcwd.Location) (*HostGit, error) {
+-	return openHostGitAt(l.HubPath, l.WorktreePath())
++	return openHostGitAt(l.HubPath, l.WorktreePath(), true)
+ }
+ 
+ // openHostGitAt prepares a HostGit for the worktree at worktree, which belongs to the hub at hubPath.
+-func openHostGitAt(hubPath, worktree string) (*HostGit, error) {
++// With checkStart set, it starts tenter once under the policy, so a policy tenter refuses is refused here.
++// That start costs about as much as one confined git run.
++func openHostGitAt(hubPath, worktree string, checkStart bool) (*HostGit, error) {
+ 	geometry, err := dotgit.Read(worktree)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: find the git data of %s: %w", worktree, err)
+@@ -132,19 +134,26 @@ func openHostGitAt(hubPath, worktree string) (*HostGit, error) {
+ 	if err != nil {
+ 		return nil, errors.Join(err, h.Close())
+ 	}
+-	// A start before any wrapped git makes an unapproved policy refuse here, with nothing changed.
+-	_, err = h.confinement.CheckLine(worktree, "true")
++	if checkStart {
++		if err := checkHostGitStart(h.confinement, worktree, configDir); err != nil {
++			return nil, errors.Join(err, h.Close())
++		}
++	}
++	h.confined = gitrepo.NewConfined(worktree, h.confinement.Wrap)
++	return h, nil
++}
++
++// checkHostGitStart starts tenter once under confinement from worktree, before any wrapped git,
++// so an unapproved policy in configDir refuses with nothing changed.
++func checkHostGitStart(confinement tenting.Confinement, worktree, configDir string) error {
++	_, err := confinement.CheckLine(worktree, "true")
+ 	if errors.Is(err, tenting.ErrRefused) {
+-		err = fmt.Errorf("%w: %w", tenting.HostGitRefusal(configDir), err)
++		return fmt.Errorf("%w: %w", tenting.HostGitRefusal(configDir), err)
+ 	}
+ 	if errors.Is(err, tenting.ErrCheckTimedOut) {
+-		err = fmt.Errorf("fabricengine: check the host git start, with nothing changed: %w; way forward: run the same command again once the machine is less busy", err)
++		return fmt.Errorf("fabricengine: check the host git start, with nothing changed: %w; way forward: run the same command again once the machine is less busy", err)
+ 	}
+-	if err != nil {
+-		return nil, errors.Join(err, h.Close())
+-	}
+-	h.confined = gitrepo.NewConfined(worktree, h.confinement.Wrap)
+-	return h, nil
++	return err
+ }
+ 
+ // hostStageRoot returns the host-private directory holding the stage directories of the hub at hubPath.
+@@ -211,6 +220,12 @@ func (h *HostGit) Commit(rec *Mutations, own OwnBranch, extraParents []string, m
+ 	if err != nil {
+ 		return "", h.asRefusal(err)
+ 	}
++	return h.commitTree(rec, own, tree, extraParents, message)
++}
++
++// commitTree commits tree on the own branch, with own's tip and then extraParents as its parents, and returns the commit.
++// A branch that no longer holds own's tip is gitrepo.ErrRefMoved, with the branch unmoved.
++func (h *HostGit) commitTree(rec *Mutations, own OwnBranch, tree string, extraParents []string, message string) (string, error) {
+ 	sha, err := h.store.WriteCommitTree(tree, append([]string{own.Tip}, extraParents...), message)
+ 	if err != nil {
+ 		return "", err
+diff --git a/internal/fabricengine/hostgitrequest.go b/internal/fabricengine/hostgitrequest.go
+index ef2475dda..435c7087f 100644
+--- a/internal/fabricengine/hostgitrequest.go
++++ b/internal/fabricengine/hostgitrequest.go
+@@ -136,6 +136,15 @@ func ReadUnfinishedOperations(gitDir string) (HostGitFacts, error) {
+ 	return facts, nil
+ }
+ 
++// OpenHostGitFor prepares a HostGit for running an operation of kind in the worktree of l.
++// It refuses the prime worktree and a missing host git policy with nothing changed.
++// A stage or a commit starts no tenter before its first confined git run, which changes nothing:
++// a policy tenter refuses is refused at that run, with the same refusal.
++// Every other kind first starts tenter once to check the policy, which costs about as much as a confined git run.
++func OpenHostGitFor(l *lymcwd.Location, kind HostGitOpKind) (*HostGit, error) {
++	return openHostGitAt(l.HubPath, l.WorktreePath(), kind != HostGitStage && kind != HostGitCommit)
++}
++
+ // ReadHostGitFacts reads what judging op in the worktree of l takes, with host open on that worktree.
+ // The own branch is found by the worktree's name, never by following HEAD.
+ // No read runs a filter of the worktree or of a repository nested in it.
+@@ -494,7 +503,7 @@ func runHostCommit(rec *Mutations, host *HostGit, own OwnBranch, op HostGitOp) (
+ 	if tree == tipTree && !op.AllowEmpty {
+ 		return "", errors.New("nothing to commit; way forward: stage a change first, or pass --allow-empty")
+ 	}
+-	sha, err := host.Commit(rec, own, nil, op.Message)
++	sha, err := host.commitTree(rec, own, tree, nil, op.Message)
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/internal/fabricengine/hostrecords.go b/internal/fabricengine/hostrecords.go
+index a0b3d2bd1..c10af43a2 100644
+--- a/internal/fabricengine/hostrecords.go
++++ b/internal/fabricengine/hostrecords.go
+@@ -19,7 +19,7 @@ const commitIndexFileName = "commit-index"
+ // OpenHostRecordsGit prepares a HostGit for the records worktree of the pair at l.
+ // It refuses with nothing changed while the hub's host git policy is missing or not approved.
+ func OpenHostRecordsGit(l *lymcwd.Location) (*HostGit, error) {
+-	return openHostGitAt(l.HubPath, RecordsWorktree(l))
++	return openHostGitAt(l.HubPath, RecordsWorktree(l), true)
+ }
+ 
+ // ReadHostRecordsFacts reads what judging the records commit or records pull op takes.
+diff --git a/internal/gitshim/doc.go b/internal/gitshim/doc.go
+index d5ac9803b..f3a0a48d7 100644
+--- a/internal/gitshim/doc.go
++++ b/internal/gitshim/doc.go
+@@ -22,4 +22,8 @@
+ // Measured on the machine Neve on 2026-12-14, each the median of 20 runs:
+ // a passed git rev-parse HEAD took 14 ms through the shim and 1 ms with the real git,
+ // and a git commit -m of one changed file took 201 ms through the broker and 5 ms with the real git.
++// The host's part of such a commit was measured on Neve on 2026-12-17, under a real tenter on a test hub.
++// Its median of 20 runs fell from 394 ms to 140 ms.
++// The setup differs from the one above, so these two figures do not compare with the 201 ms.
++// The host now starts tenter once in place of three times, and that one start is nearly all of what is left.
+ package gitshim
+diff --git a/internal/strandbroker/handler.go b/internal/strandbroker/handler.go
+index 0f2dc51d9..dc1374464 100644
+--- a/internal/strandbroker/handler.go
++++ b/internal/strandbroker/handler.go
+@@ -167,7 +167,10 @@ func (h *Handler) gitFacts(caller Record, facts *Facts, req Request) (*fabriceng
+ 		}
+ 		return nil, location, nil
+ 	}
+-	open, read := fabricengine.OpenHostGit, fabricengine.ReadHostGitFacts
++	open := func(l *lymcwd.Location) (*fabricengine.HostGit, error) {
++		return fabricengine.OpenHostGitFor(l, op.Kind)
++	}
++	read := fabricengine.ReadHostGitFacts
+ 	if op.Kind == fabricengine.HostGitRecordsCommit || op.Kind == fabricengine.HostGitRecordsPull {
+ 		open, read = fabricengine.OpenHostRecordsGit, fabricengine.ReadHostRecordsFacts
+ 	}
+@@ -198,6 +201,7 @@ func hostGitOpOf(req *GitRequest) fabricengine.HostGitOp {
+ 
+ // logGitServed records one git verb served, refused or run, with its caller, operation and outcome.
+ // The outcome is the exit status of a run operation, the rule of a broker refusal, or the text of any other failure.
++// A run operation that exits non-zero also logs its stderr, which says why it failed.
+ // It logs at Warn because the daemon's log threshold drops every Info line.
+ func logGitServed(caller Record, req *GitRequest, answer *GitAnswer, err error) {
+ 	var operation string
+@@ -205,7 +209,11 @@ func logGitServed(caller Record, req *GitRequest, answer *GitAnswer, err error)
+ 		operation = req.Op
+ 	}
+ 	outcome := servedOutcome(err, func() int { return answer.ExitCode })
+-	logger.Warn("strand broker: served a git operation", "caller", caller.Name, "operation", operation, "outcome", outcome)
++	attrs := []any{"caller", caller.Name, "operation", operation, "outcome", outcome}
++	if err == nil && answer.ExitCode != 0 {
++		attrs = append(attrs, "stderr", strings.TrimSpace(answer.Stderr))
++	}
++	logger.Warn("strand broker: served a git operation", attrs...)
+ }
+ 
+ // logSandboxServed records one sandbox request served, refused or run, with its caller, target, row and outcome.
