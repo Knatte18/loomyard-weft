@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:15:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:22:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lymnet-farm-layer
+
+- 12-17 10:22 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T14 lymnet-farm-layer: project peer-machines → unattended-nights
 
 ## T32 test-prune-heavy-followup-e53fa5
 
@@ -146,10 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T15 farm-slots-from-approval
 
 - 12-17 09:56 board-write by ly:orch: changed T15 farm-slots-from-approval: project peer-machines → unattended-nights
-
-## T14 lymnet-farm-layer
-
-- 12-17 09:56 board-write by ly:orch: changed T14 lymnet-farm-layer: project peer-machines → unattended-nights
 
 ## test-rule-one-place
 
@@ -916,8 +917,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## tenter-check-timeout
 
@@ -954,10 +953,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:25 settle by ly:AUTONOMY: handed question #8580 on to ly:orch, because the answerer escalated: The question asks the recipient to run `lym tender pause daily-greet` in lyt's prime now, which changes a run's state on another hub. The run's records do not grant or describe this. The board entry says only to run steps 4 to 7 "on the lyt sandbox hub, under the same caps and rules as the first", and the decision record has empty Scope, Decisions and Constraints, with no `Added after Discussion` entry and no plan. The first trial's report (docs/research/area-trial-lyt.md) mentions "a pause and resume" under step 5 as not run, and does not say who runs the pause. Cases that hold: it needs a view across runs (lyt's daily-greet run and its current state), it would grant what the record does not state, and the answerer may run no verb that changes a run. The asker says the daily-greet agent is running as of 10:24:49Z and is waiting for a reply, so the request is time-sensitive.
 - 12-16 10:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 10:24 settle by ly:AUTONOMY: started an answerer for question #8580 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8573 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
-- 12-16 10:18 settle by ly:AUTONOMY: handed question #8573 on to ly:orch, because the answerer escalated: URGENT: the asker reports a live deadlock on neve that blocks every hub's account ledger since 10:11:53Z, so the orch should look at this now. I have not verified the report. The run's records do not answer it. The decision record at _lym/discussion/decision-record.md has only the Goal filled in; Scope, Decisions and Constraints are empty, and the run has no _lym/plan. The board entry (area-trial-lyt-steps-4-7) says only to run steps 4 to 7 "under the same caps and rules as the first" and states nothing about killing a process, resuming a loom step or filing a bug. Cases that hold: it needs a view across runs (pid 1531801 belongs to lyt's closed-reach, and the lock cycle involves account ledgers and other hubs' dobbies); granting the kill would widen the run's scope and record what the entry does not grant; and I am in doubt. What the asker wants decided: whether to end pid 1531801 ('lym loom step' of lyt's closed-reach) and then resume closed-reach, who does it, and filing the lock-order bug between ~/.local/state/lym/claude-accounts/ledger.json.lock and the trial hub's .lym/claude/accounts.json.lock. The asker states they have killed nothing.
-- 12-16 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 10:17 settle by ly:AUTONOMY: started an answerer for question #8573 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 
 ## E2 sampler-land-key-constant
 
