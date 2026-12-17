@@ -1,0 +1,17 @@
+{
+  "slug": "tented-stuck-writer-no-revive",
+  "handle": "T23",
+  "title": "A stuck tented writer or gate fixer is not recovered by a revive",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8f35ed38e8c43ed679c48ae4984444113955ce30",
+  "landing_time": "2026-12-17T15:30:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
