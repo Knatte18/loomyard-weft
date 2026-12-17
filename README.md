@@ -108,7 +108,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Drift-Verify | neve | `A [1]` | 10h<br>10h | board, dobby, orch, stencil, heddle |
+| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 10h<br>10h | board, dobby, orch, stencil, heddle |
 | T13 | **Held-back push notice during a landing in progress advises resume or rebase** | [`held-back-push-during-landing`](design-held-back-push-during-landing.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 10h<br>10h | landing, fabric |
 
 ### Ready (1)
