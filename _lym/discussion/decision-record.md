@@ -33,12 +33,12 @@ The work splits into seven tasks, one per test family, each with its own files, 
 
 | Task | Family | `depends_on` |
 |---|---|---|
-| A `loomcli-shared-templates` | the hub templates and fixture cleanup every family uses | none |
+| A `loomcli-shared-templates` | the hub templates and fixture cleanup every family uses | `autonomy-two-levels` |
 | B `loomcli-queue-flows` | the landing queue and index-row flows | A |
 | C `loomcli-parent-push-flows` | parent push and local landing | A |
-| D `loomcli-reads-wiring-flows` | the reads and wiring families | A |
-| E `loomcli-records-history-flows` | the records and history families | A, D |
-| F `loomcli-await-pusher-flows` | await, parked runs, pusher and pre-push | A |
+| D `loomcli-reads-wiring-flows` | the reads and wiring families | A, `run-machinery-core`, `autonomy-two-levels` |
+| E `loomcli-records-history-flows` | the records and history families | A, D, `run-machinery-core`, `autonomy-two-levels` |
+| F `loomcli-await-pusher-flows` | await, parked runs, pusher and pre-push | A, `run-machinery-core`, `autonomy-two-levels` |
 | G `loomcli-cost-target` | the package target, the builder cap, unused test exports and the PATTERN entry | B, C, D, E, F |
 
 Each task B to F changes only the files D3 to D7 name for it, and adds its loomcore rules in new files of its own in `internal/loomcore`.
@@ -52,6 +52,9 @@ Tests outside every family, such as `TestLoomResumeReconcilesThenRefusesWithoutL
 
 Rationale: the measured counts in Constraints rank the families queue, parent push and local landing, reads and wiring, await, records and history.
 A goes first because every family file registers or copies a template it changes.
+A waits for `autonomy-two-levels`, and through it `run-machinery-core`,
+since both change files of `internal/loomcli` that A and D change.
+D, E and F name both tasks too, as the parent's added entry asks; the edge on A already orders them.
 B, C, D and F then share no file and run in parallel once A lands, E follows D, and G closes with the measured whole.
 The table names the tasks' slugs; the filing of them is the parent's, from this Sketch.
 
@@ -268,14 +271,11 @@ Rationale: Both tasks are released ahead in the queue and their bodies name line
 
 ## Open risks
 
-- Aim 2 of the entry, reads moved in process, yields no change under D8: `internal/loomcli`'s own reads are go-git already, but for `IsAncestor`, a history walk the boundary rule keeps in git. The parent decides whether that answers the aim or names another read to move.
-- `run-machinery-core` changes about 110 lines of `internal/loomcli`, `wiring.go` among them, removing accept-held branches and rewiring Bouncer predicates, and `autonomy-two-levels` about 50.
-  Tasks D and F move rules out of those files and lower their file-length ratchet entries, so whichever lands second meets a moved rule and an entry that refuses growth.
-  The parent decides whether D and F depend on those two tasks.
+None.
 
 ## Acceptance criteria
 
-- D1: the record's table names seven tasks whose `depends_on` put A first, E after D and G last, and no two of B to F that may run in parallel name the same file; B and C leave `landingdeps.go` untouched, and each new `internal/landingshed` or `internal/runpusher` row sits in a file of its task's own.
+- D1: the record's table names seven tasks whose `depends_on` put A after `autonomy-two-levels` and first of the seven, D, E and F after `run-machinery-core` and `autonomy-two-levels`, E after D and G last, and no two of B to F that may run in parallel name the same file; B and C leave `landingdeps.go` untouched, and each new `internal/landingshed` or `internal/runpusher` row sits in a file of its task's own.
 - D2: after A, `internal/loomcli`'s tests register one template per hub shape, and only the copy helper calls `hubforge.Copy*`;
   each family pattern of Constraints, run alone three times through `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<pattern>'`, exits 0 with no process left running;
   A's change description states the package's tier1 git calls before and after from the cost line, and the after figure is not above the before.
