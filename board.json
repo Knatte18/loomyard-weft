@@ -1317,6 +1317,28 @@
       "status": "draft",
       "created": "2026-12-17T15:21:28Z",
       "revised": "2026-12-17T15:21:28Z"
+    },
+    {
+      "id": 3004,
+      "handle": "T42",
+      "slug": "stencil-shared-review-rules",
+      "title": "State the rules writers and reviewers share once",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "stencil-fragment-includes"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 3 of five that change `contracts/stencils` in series.\nJob 4, test economy, already landed in a53d6ba5f as the shipped fragment `loom-fragment-test-economy`.\n\n## What to build\n\nState the rules writers and reviewers share once each, as the report's shared texts give them:\njobs 1 to 3, 5 and 6, 20 and 21, with row 10 of its first table.\nEvery stencil that states one of them today includes the shared fragment instead.\n",
+      "status": "draft",
+      "created": "2026-12-17T15:21:34Z",
+      "revised": "2026-12-17T15:21:34Z"
     }
   ],
   "prime_owner": "neve",
