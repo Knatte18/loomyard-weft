@@ -2,7 +2,7 @@
 
 `stall-watch-open-concerns` · Task · bug, dobby, orch, tender, hibernate
 
-Depends on: [`autonomy-full-module`](design-autonomy-full-module.md)
+Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
 
 ## Seen
 
