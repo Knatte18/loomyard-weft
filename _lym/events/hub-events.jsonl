@@ -9158,3 +9158,4 @@
 {"time":"2026-12-17T15:21:42.075246953Z","id":"392d0d484fe4cdba","machine":"neve","actor":"ly:orch","handle":"T43","slug":"stencil-shared-code-rules","kind":"board-write","what":"created T43 stencil-shared-code-rules (task)","why":""}
 {"time":"2026-12-17T15:21:47.454275625Z","id":"3b6a6c06d962e111","machine":"neve","actor":"ly:orch","handle":"T44","slug":"stencil-shared-run-calls","kind":"board-write","what":"created T44 stencil-shared-run-calls (task)","why":""}
 {"time":"2026-12-17T15:22:00.579222652Z","id":"db5b48bd7881a01c","machine":"neve","actor":"ly:orch","handle":"T19","slug":"skills-only-load-sources","kind":"board-write","what":"changed T19 skills-only-load-sources: body","why":""}
+{"time":"2026-12-17T15:22:08.390224442Z","id":"6497f0e2754d7fe1","machine":"neve","actor":"ly:orch","handle":"T14","slug":"drift-defer-parent-only","kind":"board-write","what":"changed T14 drift-defer-parent-only: released, status draft → none","why":""}
