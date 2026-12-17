@@ -221,6 +221,12 @@ Decision: D8 answers aim 2: loomcli's own reads are go-git already or IsAncestor
 
 Rationale: Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
 
+### Added after Discussion (parent, 2026-12-17): D, E and F wait on run-machinery-core and autonomy-two-levels
+
+Decision: Tasks D, E and F depend on run-machinery-core and autonomy-two-levels, and rebase onto their wiring.go changes; D1's depends_on column says so.
+
+Rationale: Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
+
 ## Constraints
 
 - Measured on 2026-12-17 in this Discussion, on neve, at this worktree's base, through `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<family pattern>'`;
