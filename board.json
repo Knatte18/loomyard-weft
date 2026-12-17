@@ -696,6 +696,24 @@
       "created": "2026-12-17T07:05:44Z",
       "revised": "2026-12-17T07:05:44Z",
       "filed_by": "area-trial-sandboxes-round-3"
+    },
+    {
+      "id": 2949,
+      "handle": "E2",
+      "slug": "dup-shortname-refusal-no-verb",
+      "title": "A shortname clash refuses hub-wide writes and names no verb to clear it",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The refusal names the leftover clone but only the operator can remove it",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md: two hubs read the shortname sbone, so a sandbox writer could not write the hub config until the operator deleted a leftover clone.",
+      "created": "2026-12-17T07:05:46Z",
+      "revised": "2026-12-17T07:05:46Z",
+      "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
   "prime_owner": "neve",
