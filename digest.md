@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:11:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:11:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T33 test-prune-heavy-packages
+
+- 12-17 09:11 board-write by ly:orch: changed T33 test-prune-heavy-packages: depends_on
+- 12-17 09:09 board-write by ly:orch: changed T33 test-prune-heavy-packages: project none → gate-speed
+- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: released, status draft → none, because triage: release the task made from note test-prune-heavy-packages; no feature label, no operator hold
+- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
+- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
+- 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
 
 ## T32 test-rule-one-place
 
@@ -16,14 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
 - 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
-
-## T33 test-prune-heavy-packages
-
-- 12-17 09:09 board-write by ly:orch: changed T33 test-prune-heavy-packages: project none → gate-speed
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: released, status draft → none, because triage: release the task made from note test-prune-heavy-packages; no feature label, no operator hold
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
-- 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
 
 ## T20 gate-package-weight-study
 
