@@ -2,8 +2,6 @@
 
 `test-git-call-sources-decisions` · Note · feature
 
-Depends on: [`test-git-call-sources`](design-test-git-call-sources.md)
-
 The study `docs/research/test-git-call-sources.md` splits the tier2 git processes of `internal/battencli`, `internal/fabricengine`, `internal/boardengine`, `internal/pairteardown`, `internal/fabriccli`, `internal/beamcli` and `internal/landingshed` into fixture setup and code under test: 28,497 of 54,578, 52 percent, are fixture setup.
 
 Findings that ask for a decision:
