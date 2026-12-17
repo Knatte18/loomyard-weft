@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:19:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:19:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-sandboxes-round-3
 
+- 12-17 07:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 07:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F4: the board entry keeps shuttle.tenting on only unless a step is red. Step 3 is red on cs and sbone, so the fixer sets shuttle.tenting to false in the default layer of both hubs, leaves lyt on, and makes the report and the change description say so.
 - 12-17 07:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8819 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
 - 12-17 06:59 settle by ly:AUTONOMY: handed question #8819 on to ly:orch, because the answerer escalated: The run's records do not answer this. Looking at, nudging or resuming the writers of the stuck cs-quantity-iszero and sb-closed-reach runs needs a view of other runs' state. Ending the wait and reporting cs and sbone steps 3 to 5 as "ran to the commit, not finished" is a choice the record leaves open: it says "Record for each step what ran, what was seen, and green or red" and "stop a hub's steps at its first red step; the other hubs go on" (decision-record.md, lines 20-21), but states no wait limit, no handling of a stuck run and no "not finished" outcome. darn is waiting for a reply saying which of the two to take. Its message also reports that sb-closed-reach has edits staged with no commit and no gate, so "ran to the commit" may not describe the sbone run; this is unchecked.
