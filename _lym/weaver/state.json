@@ -1,0 +1,1228 @@
+{
+  "runGuid": "05808f68e178fee5eed1b7e595122b72",
+  "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
+  "planFingerprint": "aa43c30381cce6cfca45be4200437e96b8dfcb7d4a00bfb3a9fc06f2b05d707a",
+  "planFileHashes": {
+    "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
+    "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
+    "02-spawn-lifecycle.md": "0101e7b321932442129f0abd7bfa25be4f5cbdcc574972d63a863f8eccbb4dfe",
+    "03-shared-file-locks.md": "307f4e32684f4e1dbfa05b40bd9dea92922eb018e22cd1386c5487e7b2027ff2",
+    "04-store-git.md": "adae157ed9dfce7949b70a707e61df16b9b2cbac8feaf5dc2b026853f6e9a8fd",
+    "05-module-log.md": "998aee4ba085dc1242c0daf49d2ff9c6cc8ae15537e8473b10a34551471866a5",
+    "06-farm-names.md": "09c2f55b2f5d9e0fe8a78b6ab8dab26002e01e5ff42be2a5ec6eaf84faf73a00",
+    "07-farm-language-facts.md": "fd00ba2ad8477a828c9d9fdf9073aa2d1f3db7eb2b63a85b0768cc338acfef56",
+    "08-farmwire-move.md": "6a1c7b010e2b3769a0dde963e4af2e3882f2125ae0d8f8f2188024392f48eaed",
+    "09-link-channels.md": "952b15b164e0128c12caaa0a736944a451bfd34acc99a31106a2944749641190",
+    "10-job-interface.md": "c60eae3bf88fc101d535988ca23271b24a1ff553cfdedd488ec09b0d6bfad0a4",
+    "11-farm-starter.md": "64042adcf6fd34f19f9afdc0f7091136646b219fc05e55dedf40d0014ae4a150",
+    "12-farm-server-seams.md": "bbd84485497d59e2e8c0cb97fb82f7c8461748fe6c9d776cfc95a154ad847fd1",
+    "13-farm-modes.md": "b20382b3f8c627b0bd67770371e6bfb98793d68931e480f5eac55e3fc1ce2748",
+    "14-live-farm-tests.md": "92e3c6fc09cc02e951c05a80a9ce20fbfe981c3c8f75f83d21851dbbb49466e1",
+    "15-tests-onto-the-starter.md": "89640224c7380563f85d7d97a4bbc386f4a5d1d3295cb51da66031229b0676e0",
+    "16-farm-packages-move.md": "3ad3aff7fb6a77ac2468c6f1128f27eef8628bc6273974f77758e5da1b0e5e57",
+    "17-retire-root-copies.md": "35742d7369169a3c5b7e541d7472988ed40486f1a06b9151fc0a631e2dca5bac",
+    "18-sshd-container.md": "fc67d36ff58e0e4a0f8d5f6a9c46a31662dacb0968dd5885c103cea32d4987a8",
+    "19-module-layer-guard.md": "fdeac31a7cb65d4fffe6da4858e36adcb38fb1242d6d988a980a84837e522fd2"
+  },
+  "planOverviewFrameHash": "c60d1e873aa6de2587e338491b222287b94161a214cc60199d00ce918bf142e2",
+  "partition": [
+    {
+      "cards": [
+        "01-ssh-destination"
+      ],
+      "profile": "dag",
+      "estimate": 234902,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 84908,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 600,
+            "reads": {
+              "file:docs/overview.md": 35484,
+              "file:internal/gatecli/doc.go": 11592,
+              "file:internal/peercli/doc.go": 684,
+              "file:lymnet/farmcore/doc.go": 240,
+              "file:lymnet/peerengine/doc.go": 552,
+              "file:pattern/PATTERN-cli-cobra.md": 1188,
+              "file:pattern/PATTERN-leaf-packages.md": 2568,
+              "package:docs": 2000,
+              "package:internal/farmserve": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/peercli": 2000,
+              "package:lymnet/farmcore": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/sshdest": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:lymnet/farmcore": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/sshdest": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 10.260000000000002,
+            "written": 71394.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-spawn-lifecycle",
+        "04-store-git"
+      ],
+      "profile": "dag",
+      "estimate": 186946,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 21556,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 600,
+            "reads": {
+              "file:pattern/PATTERN-test-speed.md": 4464,
+              "package:cmd/lym": 2000,
+              "package:lymnet/spawn": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:lymnet/spawn": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49038
+          },
+          {
+            "card": 4,
+            "card_text": 492,
+            "reads": {
+              "file:pattern/PATTERN-test-speed.md": 4464,
+              "package:cmd/lym": 2000,
+              "package:lymnet/internal/gitstore": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:lymnet/internal/gitstore": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 5.4,
+            "written": 37752
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-shared-file-locks",
+        "05-module-log"
+      ],
+      "profile": "dag",
+      "estimate": 179986,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 52216,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 336,
+            "reads": {
+              "package:lymnet/internal/filelock": 2000,
+              "tests:lymnet/internal/filelock": 2000
+            },
+            "messages": 2.16,
+            "written": 15240.000000000002
+          },
+          {
+            "card": 5,
+            "card_text": 396,
+            "reads": {
+              "file:docs/overview.md": 35484,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:lymnet/netlog": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:lymnet/netlog": 2000
+            },
+            "messages": 4.86,
+            "written": 33930
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-farm-names"
+      ],
+      "profile": "dag",
+      "estimate": 112190,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 21968,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 444,
+            "reads": {
+              "file:internal/lymdirs/dirs.go": 8556,
+              "file:internal/lymdirs/doc.go": 588,
+              "file:lymnet/netdirs/netdirs.go": 1380,
+              "file:pattern/PATTERN-lym-files.md": 3000,
+              "package:internal/lymdirs": 2000,
+              "package:lymnet/netdirs": 2000,
+              "tests:internal/lymdirs": 2000,
+              "tests:lymnet/netdirs": 2000
+            },
+            "messages": 1.62,
+            "written": 11622
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-farm-language-facts"
+      ],
+      "profile": "dag",
+      "estimate": 237762,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 72504,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 960,
+            "reads": {
+              "file:docs/languages.md": 2868,
+              "file:docs/overview.md": 35484,
+              "file:internal/gateslot/doc.go": 3408,
+              "file:internal/langtable/languages.yaml": 4764,
+              "file:lymnet/testkit/netkit/doc.go": 132,
+              "file:pattern/PATTERN-language-table.md": 888,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/gateslot": 2000,
+              "package:lymnet/farmlang": 2000,
+              "package:lymnet/testkit/netkit": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/gateslot": 2000,
+              "tests:lymnet/farmlang": 2000,
+              "tests:lymnet/testkit/netkit": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 86658.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-farmwire-move"
+      ],
+      "profile": "dag",
+      "estimate": 873312,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 427572,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 1992,
+            "reads": {
+              "file:cmd/lym/farm.go": 5856,
+              "file:cmd/lym/farmownuser.go": 2580,
+              "file:docs/languages.md": 2868,
+              "file:docs/overview.md": 35484,
+              "file:internal/farmlisten/accept.go": 4668,
+              "file:internal/farmlisten/bootstrap.go": 1008,
+              "file:internal/farmlisten/cargolock.go": 3900,
+              "file:internal/farmlisten/dependencies.go": 8628,
+              "file:internal/farmlisten/forward.go": 3360,
+              "file:internal/farmlisten/language.go": 4608,
+              "file:internal/farmlisten/node.go": 1608,
+              "file:internal/farmlisten/npmlock.go": 3792,
+              "file:internal/farmlisten/provision.go": 3900,
+              "file:internal/farmlisten/relay.go": 4452,
+              "file:internal/farmlisten/release.go": 4644,
+              "file:internal/farmlisten/repin.go": 1452,
+              "file:internal/farmlisten/run.go": 1968,
+              "file:internal/farmlisten/rust.go": 1680,
+              "file:internal/farmlisten/socket.go": 4824,
+              "file:internal/farmlisten/state.go": 3900,
+              "file:internal/farmlisten/update.go": 4584,
+              "file:internal/farmlisten/uvlock.go": 5952,
+              "file:internal/farmserve/connection.go": 10008,
+              "file:internal/farmserve/dependencies.go": 2028,
+              "file:internal/farmserve/dial.go": 4680,
+              "file:internal/farmserve/entry.go": 2592,
+              "file:internal/farmserve/golang.go": 1320,
+              "file:internal/farmserve/handoff.go": 2604,
+              "file:internal/farmserve/language.go": 3684,
+              "file:internal/farmserve/launch.go": 2688,
+              "file:internal/farmserve/link.go": 5376,
+              "file:internal/farmserve/namespace_linux.go": 4404,
+              "file:internal/farmserve/node.go": 1392,
+              "file:internal/farmserve/offer.go": 1164,
+              "file:internal/farmserve/ownuser.go": 1176,
+              "file:internal/farmserve/ownuser_linux.go": 2412,
+              "file:internal/farmserve/pairings.go": 1452,
+              "file:internal/farmserve/peers.go": 1608,
+              "file:internal/farmserve/probe.go": 4896,
+              "file:internal/farmserve/provision.go": 6384,
+              "file:internal/farmserve/push.go": 3384,
+              "file:internal/farmserve/python.go": 1872,
+              "file:internal/farmserve/release.go": 6936,
+              "file:internal/farmserve/restart_linux.go": 264,
+              "file:internal/farmserve/runner.go": 4944,
+              "file:internal/farmserve/runsession.go": 4728,
+              "file:internal/farmserve/rust.go": 2352,
+              "file:internal/farmserve/scheduler.go": 5592,
+              "file:internal/farmserve/serve.go": 6396,
+              "file:internal/farmserve/spool.go": 1104,
+              "file:internal/farmserve/treestore.go": 2568,
+              "file:internal/farmserve/update.go": 8196,
+              "file:internal/farmwire/conn.go": 2820,
+              "file:internal/farmwire/conn_test.go": 6108,
+              "file:internal/farmwire/dependency.go": 5340,
+              "file:internal/farmwire/dependency_test.go": 1824,
+              "file:internal/farmwire/doc.go": 2256,
+              "file:internal/farmwire/export_test.go": 132,
+              "file:internal/farmwire/heartbeat.go": 864,
+              "file:internal/farmwire/messages.go": 2616,
+              "file:internal/farmwire/mux.go": 744,
+              "file:internal/farmwire/pairing.go": 1908,
+              "file:internal/farmwire/pairing_test.go": 3000,
+              "file:internal/farmwire/proof.go": 684,
+              "file:internal/farmwire/proof_test.go": 672,
+              "file:internal/farmwire/provision.go": 372,
+              "file:internal/farmwire/route_enforcement_test.go": 684,
+              "file:internal/farmwire/runmessages.go": 3252,
+              "file:internal/farmwire/runwriter.go": 456,
+              "file:internal/farmwire/testmain_test.go": 180,
+              "file:internal/gatecli/counterkinds.go": 2616,
+              "file:internal/gatecli/doc.go": 11592,
+              "file:internal/gatecli/farm.go": 9636,
+              "file:internal/gatecli/farmattempt.go": 10800,
+              "file:internal/gatecli/farmchoice.go": 9228,
+              "file:internal/gatecli/farmresults.go": 1344,
+              "file:internal/gatecli/farmroute.go": 10788,
+              "file:internal/gatecli/farmssh.go": 11244,
+              "file:internal/gatecli/farmthrottle.go": 8112,
+              "file:internal/gatecli/nextest.go": 1140,
+              "file:internal/gatecli/run.go": 11796,
+              "file:internal/gatecli/tierrun.go": 11688,
+              "file:internal/gateslot/chooser.go": 5928,
+              "file:internal/gateslot/farmlease.go": 2868,
+              "file:internal/testkit/farmkit/farmkit.go": 3804,
+              "file:internal/testkit/farmkit/receive.go": 432,
+              "file:pattern/PATTERN-daemon-wakeups.md": 3000,
+              "file:pattern/PATTERN-gate-farm.md": 864,
+              "file:pattern/PATTERN-language-table.md": 888,
+              "file:pattern/PATTERN-sole-parsers.md": 1980,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/farmlisten": 2000,
+              "package:internal/farmserve": 2000,
+              "package:internal/farmwire": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/gateslot": 2000,
+              "package:internal/langtable": 2000,
+              "package:internal/testkit/farmkit": 2000,
+              "package:lymnet/farmlang": 2000,
+              "package:lymnet/farmwire": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:internal/farmwire": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gateslot": 2000,
+              "tests:internal/langtable": 2000,
+              "tests:internal/testkit/farmkit": 2000,
+              "tests:lymnet/farmlang": 2000,
+              "tests:lymnet/farmwire": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 52.92,
+            "written": 367140
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-link-channels"
+      ],
+      "profile": "dag",
+      "estimate": 415282,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 32836,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 2040,
+            "reads": {
+              "file:internal/farmlisten/doc.go": 3204,
+              "file:internal/gatecli/doc.go": 11592,
+              "package:internal/farmlisten": 2000,
+              "package:internal/farmserve": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/testkit/farmkit": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/testkit/farmkit": 2000
+            },
+            "messages": 43.74,
+            "written": 303846
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-job-interface"
+      ],
+      "profile": "dag",
+      "estimate": 157044,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 48060,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 576,
+            "reads": {
+              "file:docs/overview.md": 35484,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:lymnet/farmjob": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:lymnet/farmjob": 2000
+            },
+            "messages": 4.32,
+            "written": 30384.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-farm-starter"
+      ],
+      "profile": "dag",
+      "estimate": 226076,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 64364,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 1140,
+            "reads": {
+              "file:docs/overview.md": 35484,
+              "file:internal/testkit/doc.go": 204,
+              "file:pattern/PATTERN-test-isolation.md": 3072,
+              "file:pattern/PATTERN-test-speed.md": 4464,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/testkit": 2000,
+              "package:lymnet/testkit/farmstart": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/testkit": 2000,
+              "tests:lymnet/testkit/farmstart": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 11.88,
+            "written": 83112
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "12-farm-server-seams"
+      ],
+      "profile": "dag",
+      "estimate": 312512,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 16076,
+        "cards": [
+          {
+            "card": 12,
+            "card_text": 1728,
+            "reads": {
+              "file:internal/farmserve/doc.go": 6348,
+              "package:cmd/lym": 2000,
+              "package:internal/farmserve": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/farmserve": 2000
+            },
+            "messages": 31.32,
+            "written": 217836
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-farm-modes"
+      ],
+      "profile": "dag",
+      "estimate": 204610,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 69388,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 732,
+            "reads": {
+              "file:cmd/lym/cloexec_unix.go": 144,
+              "file:cmd/lym/cloexec_windows.go": 72,
+              "file:cmd/lym/farm.go": 5856,
+              "file:cmd/lym/farm_test.go": 444,
+              "file:cmd/lym/farmownuser.go": 2580,
+              "file:cmd/lym/farmwatch.go": 540,
+              "file:docs/overview.md": 35484,
+              "file:internal/farmserve/doc.go": 6348,
+              "file:pattern/PATTERN-cli-cobra.md": 1188,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/farmserve": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56622.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "14-live-farm-tests"
+      ],
+      "profile": "dag",
+      "estimate": 393256,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 12,
+        "startup": 78600,
+        "read_union": 74368,
+        "cards": [
+          {
+            "card": 14,
+            "card_text": 1824,
+            "reads": {
+              "file:docs/overview.md": 35484,
+              "file:internal/farmlisten/installed_contract_test.go": 672,
+              "file:internal/farmlisten/release_probe_test.go": 1644,
+              "file:internal/farmserve/crashreport_integration_linux_test.go": 912,
+              "file:internal/farmserve/installedrelease_integration_linux_test.go": 1116,
+              "file:internal/farmserve/ownrelease_integration_test.go": 1020,
+              "file:internal/farmserve/testdata/busyspin/main.go": 216,
+              "file:pattern/PATTERN-lym-release.md": 408,
+              "file:pattern/PATTERN-test-isolation.md": 3072,
+              "package:docs": 2000,
+              "package:internal/farmlisten": 2000,
+              "package:internal/farmlive": 2000,
+              "package:internal/farmlive/testdata/busyspin": 2000,
+              "package:internal/farmserve": 2000,
+              "package:internal/testkit/farmkit": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/farmlive": 2000,
+              "tests:internal/farmlive/testdata/busyspin": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:internal/testkit/farmkit": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 34.56,
+            "written": 240288.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "15-tests-onto-the-starter"
+      ],
+      "profile": "dag",
+      "estimate": 176446,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 13,
+        "startup": 78600,
+        "read_union": 11296,
+        "cards": [
+          {
+            "card": 15,
+            "card_text": 852,
+            "reads": {
+              "file:internal/farmlisten/server_linux_test.go": 1368,
+              "file:internal/farmlisten/socket_integration_linux_test.go": 5076,
+              "package:internal/farmserve": 2000,
+              "tests:internal/farmserve": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 86550.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "16-farm-packages-move"
+      ],
+      "profile": "dag",
+      "estimate": 1641104,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 14,
+        "startup": 78600,
+        "read_union": 701540,
+        "cards": [
+          {
+            "card": 16,
+            "card_text": 3984,
+            "reads": {
+              "file:cmd/lym/farm.go": 5856,
+              "file:cmd/lym/farmwatch.go": 540,
+              "file:docs/languages.md": 2868,
+              "file:docs/overview.md": 35484,
+              "file:internal/farmlisten/accept.go": 4668,
+              "file:internal/farmlisten/bootstrap.go": 1008,
+              "file:internal/farmlisten/cargolock.go": 3900,
+              "file:internal/farmlisten/cargolock_test.go": 3804,
+              "file:internal/farmlisten/dependencies.go": 8628,
+              "file:internal/farmlisten/dependencies_test.go": 1764,
+              "file:internal/farmlisten/doc.go": 3204,
+              "file:internal/farmlisten/drain.go": 3084,
+              "file:internal/farmlisten/export_test.go": 900,
+              "file:internal/farmlisten/forward.go": 3360,
+              "file:internal/farmlisten/forward_integration_linux_test.go": 1380,
+              "file:internal/farmlisten/language.go": 4608,
+              "file:internal/farmlisten/language_test.go": 300,
+              "file:internal/farmlisten/node.go": 1608,
+              "file:internal/farmlisten/node_launch_linux_test.go": 996,
+              "file:internal/farmlisten/node_test.go": 1452,
+              "file:internal/farmlisten/npmlock.go": 3792,
+              "file:internal/farmlisten/npmlock_integration_test.go": 1080,
+              "file:internal/farmlisten/npmlock_test.go": 2352,
+              "file:internal/farmlisten/peer_linux.go": 1140,
+              "file:internal/farmlisten/peer_other.go": 156,
+              "file:internal/farmlisten/provision.go": 3900,
+              "file:internal/farmlisten/provision_caller_test.go": 660,
+              "file:internal/farmlisten/provision_frames_test.go": 2064,
+              "file:internal/farmlisten/provision_test.go": 3672,
+              "file:internal/farmlisten/pymarker.go": 3804,
+              "file:internal/farmlisten/relay.go": 4452,
+              "file:internal/farmlisten/relay_linux_test.go": 852,
+              "file:internal/farmlisten/relay_test.go": 1392,
+              "file:internal/farmlisten/release.go": 4644,
+              "file:internal/farmlisten/release_test.go": 3456,
+              "file:internal/farmlisten/repin.go": 1452,
+              "file:internal/farmlisten/run.go": 1968,
+              "file:internal/farmlisten/run_test.go": 4716,
+              "file:internal/farmlisten/rust.go": 1680,
+              "file:internal/farmlisten/rust_test.go": 1572,
+              "file:internal/farmlisten/socket.go": 4824,
+              "file:internal/farmlisten/socket_test.go": 1608,
+              "file:internal/farmlisten/state.go": 3900,
+              "file:internal/farmlisten/state_test.go": 2088,
+              "file:internal/farmlisten/support_test.go": 204,
+              "file:internal/farmlisten/tentpeer_linux_test.go": 3660,
+              "file:internal/farmlisten/tentpeer_other_test.go": 96,
+              "file:internal/farmlisten/testdata/npmlock/sources.txt": 12,
+              "file:internal/farmlisten/testdata/npmlock/vitest-workspace.package-lock.json": 14244,
+              "file:internal/farmlisten/testdata/npmlock/vitest-workspace/package.json": 168,
+              "file:internal/farmlisten/testdata/npmlock/vitest-workspace/packages/halve/package.json": 84,
+              "file:internal/farmlisten/testdata/uvlock/README.md": 252,
+              "file:internal/farmlisten/testdata/uvlock/pydantic.uv.lock": 1812,
+              "file:internal/farmlisten/testdata/uvlock/tree-sitter-analyzer.uv.lock": 1848,
+              "file:internal/farmlisten/testmain_test.go": 228,
+              "file:internal/farmlisten/update.go": 4584,
+              "file:internal/farmlisten/update_test.go": 5376,
+              "file:internal/farmlisten/uvlock.go": 5952,
+              "file:internal/farmlisten/uvlock_test.go": 2280,
+              "file:internal/farmserve/buildstore.go": 3048,
+              "file:internal/farmserve/buildstore_test.go": 1284,
+              "file:internal/farmserve/connection.go": 10008,
+              "file:internal/farmserve/connection_test.go": 6624,
+              "file:internal/farmserve/dependencies.go": 2028,
+              "file:internal/farmserve/dependencies_test.go": 1956,
+              "file:internal/farmserve/dial.go": 4680,
+              "file:internal/farmserve/doc.go": 6348,
+              "file:internal/farmserve/dotnet.go": 1488,
+              "file:internal/farmserve/entry.go": 2592,
+              "file:internal/farmserve/entry_integration_linux_test.go": 3288,
+              "file:internal/farmserve/export_linux_test.go": 204,
+              "file:internal/farmserve/export_test.go": 312,
+              "file:internal/farmserve/fifo_other_test.go": 144,
+              "file:internal/farmserve/fifo_unix_test.go": 144,
+              "file:internal/farmserve/fileid_unix.go": 300,
+              "file:internal/farmserve/fileid_windows.go": 156,
+              "file:internal/farmserve/findtoolchain_test.go": 900,
+              "file:internal/farmserve/freespace.go": 360,
+              "file:internal/farmserve/golang.go": 1320,
+              "file:internal/farmserve/handoff.go": 2604,
+              "file:internal/farmserve/handoff_integration_linux_test.go": 2052,
+              "file:internal/farmserve/identity.go": 1776,
+              "file:internal/farmserve/identity_linux.go": 864,
+              "file:internal/farmserve/identity_other.go": 180,
+              "file:internal/farmserve/identity_test.go": 960,
+              "file:internal/farmserve/installedrelease.go": 1440,
+              "file:internal/farmserve/language.go": 3684,
+              "file:internal/farmserve/language_test.go": 3240,
+              "file:internal/farmserve/launch.go": 2688,
+              "file:internal/farmserve/launch_linux.go": 456,
+              "file:internal/farmserve/launch_other.go": 108,
+              "file:internal/farmserve/launch_test.go": 876,
+              "file:internal/farmserve/link.go": 5376,
+              "file:internal/farmserve/namespace_integration_linux_test.go": 2148,
+              "file:internal/farmserve/namespace_linux.go": 4404,
+              "file:internal/farmserve/namespace_linux_test.go": 804,
+              "file:internal/farmserve/namespace_other.go": 228,
+              "file:internal/farmserve/node.go": 1392,
+              "file:internal/farmserve/nofollow_unix.go": 156,
+              "file:internal/farmserve/nofollow_windows.go": 108,
+              "file:internal/farmserve/npmlock_integration_test.go": 2604,
+              "file:internal/farmserve/offer.go": 1164,
+              "file:internal/farmserve/ownrelease.go": 1632,
+              "file:internal/farmserve/ownuser.go": 1176,
+              "file:internal/farmserve/ownuser_integration_linux_test.go": 3132,
+              "file:internal/farmserve/ownuser_linux.go": 2412,
+              "file:internal/farmserve/ownuser_other.go": 192,
+              "file:internal/farmserve/pairings.go": 1452,
+              "file:internal/farmserve/peerroot.go": 1896,
+              "file:internal/farmserve/peerruns.go": 2880,
+              "file:internal/farmserve/peerruns_test.go": 1380,
+              "file:internal/farmserve/peers.go": 1608,
+              "file:internal/farmserve/probe.go": 4896,
+              "file:internal/farmserve/probe_integration_linux_test.go": 3096,
+              "file:internal/farmserve/probe_test.go": 1332,
+              "file:internal/farmserve/provision.go": 6384,
+              "file:internal/farmserve/provision_integration_linux_test.go": 1164,
+              "file:internal/farmserve/provision_test.go": 1836,
+              "file:internal/farmserve/prune.go": 732,
+              "file:internal/farmserve/push.go": 3384,
+              "file:internal/farmserve/python.go": 1872,
+              "file:internal/farmserve/ramroot.go": 3852,
+              "file:internal/farmserve/ramroot_integration_linux_test.go": 4116,
+              "file:internal/farmserve/ramroot_linux.go": 756,
+              "file:internal/farmserve/ramroot_other.go": 168,
+              "file:internal/farmserve/ramroot_test.go": 2100,
+              "file:internal/farmserve/release.go": 6936,
+              "file:internal/farmserve/release_test.go": 4164,
+              "file:internal/farmserve/restart_linux.go": 264,
+              "file:internal/farmserve/restart_other.go": 144,
+              "file:internal/farmserve/results_test.go": 1512,
+              "file:internal/farmserve/runner.go": 4944,
+              "file:internal/farmserve/runner_integration_linux_test.go": 7152,
+              "file:internal/farmserve/runsession.go": 4728,
+              "file:internal/farmserve/runsession_integration_linux_test.go": 9132,
+              "file:internal/farmserve/rust.go": 2352,
+              "file:internal/farmserve/rust_test.go": 2208,
+              "file:internal/farmserve/sandbox_filter_linux.go": 2172,
+              "file:internal/farmserve/sandbox_linux.go": 732,
+              "file:internal/farmserve/sandbox_linux_amd64.go": 132,
+              "file:internal/farmserve/sandbox_linux_arm64.go": 132,
+              "file:internal/farmserve/sandbox_linux_other.go": 204,
+              "file:internal/farmserve/scheduler.go": 5592,
+              "file:internal/farmserve/scheduler_test.go": 4416,
+              "file:internal/farmserve/serve.go": 6396,
+              "file:internal/farmserve/serve_test.go": 10152,
+              "file:internal/farmserve/spool.go": 1104,
+              "file:internal/farmserve/testdata/dpkg/sources.yaml": 132,
+              "file:internal/farmserve/testdata/probes/septim-wsl.conf": 108,
+              "file:internal/farmserve/testdata/probes/sources.yaml": 288,
+              "file:internal/farmserve/testdata/seccompprobe/main.go": 744,
+              "file:internal/farmserve/testmain_test.go": 204,
+              "file:internal/farmserve/toolchainmode_linux_test.go": 1044,
+              "file:internal/farmserve/toolchainstore_test.go": 1800,
+              "file:internal/farmserve/treestore.go": 2568,
+              "file:internal/farmserve/treestore_integration_test.go": 1740,
+              "file:internal/farmserve/trim.go": 4344,
+              "file:internal/farmserve/trim_test.go": 4044,
+              "file:internal/farmserve/unpack.go": 1908,
+              "file:internal/farmserve/unpack_test.go": 1356,
+              "file:internal/farmserve/update.go": 8196,
+              "file:internal/farmserve/update_integration_linux_test.go": 9780,
+              "file:internal/farmserve/update_test.go": 6624,
+              "file:internal/gatecli/doc.go": 11592,
+              "file:internal/gatecli/farm.go": 9636,
+              "file:internal/gatecli/farmattempt.go": 10800,
+              "file:internal/gatecli/farmchoice.go": 9228,
+              "file:internal/gatecli/farmresults.go": 1344,
+              "file:internal/gatecli/farmroute.go": 10788,
+              "file:internal/gatecli/farmssh.go": 11244,
+              "file:internal/gatecli/farmthrottle.go": 8112,
+              "file:internal/gatecli/pair.go": 9396,
+              "file:internal/gateslot/doc.go": 3408,
+              "file:internal/gateslot/farmlease.go": 2868,
+              "file:internal/gocmdenv/doc.go": 144,
+              "file:internal/hubview/doc.go": 1176,
+              "file:internal/hubview/farm.go": 3636,
+              "file:internal/hubview/gateruns.go": 4572,
+              "file:internal/hubview/hub.go": 1116,
+              "file:internal/machinecli/doc.go": 1836,
+              "file:internal/machinecli/farmserver.go": 1680,
+              "file:internal/testkit/doc.go": 204,
+              "file:internal/testkit/farmkit/export_test.go": 72,
+              "file:internal/testkit/farmkit/farmkit.go": 3804,
+              "file:internal/testkit/farmkit/peers.go": 1500,
+              "file:internal/testkit/farmkit/probes.go": 1212,
+              "file:internal/testkit/farmkit/receive.go": 432,
+              "file:internal/testkit/farmkit/receive_test.go": 1296,
+              "file:internal/testkit/farmkit/testmain_test.go": 180,
+              "file:internal/testkit/lymbin/lymbin.go": 3684,
+              "file:internal/viewcli/doc.go": 228,
+              "file:internal/viewcli/farm.go": 1848,
+              "file:lymnet/go.mod": 144,
+              "file:lymnet/go.sum": 228,
+              "file:pattern/PATTERN-daemon-wakeups.md": 3000,
+              "file:pattern/PATTERN-gate-farm.md": 864,
+              "file:pattern/PATTERN-language-table.md": 888,
+              "file:pattern/PATTERN-lym-release.md": 408,
+              "file:pattern/PATTERN-sole-parsers.md": 1980,
+              "file:pattern/PATTERN-test-isolation.md": 3072,
+              "file:tools/deploy/doc.go": 360,
+              "file:tools/deploy/release.go": 2748,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/gateslot": 2000,
+              "package:internal/gocmdenv": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/langtable": 2000,
+              "package:internal/machinecli": 2000,
+              "package:internal/testkit": 2000,
+              "package:internal/testkit/lymbin": 2000,
+              "package:internal/viewcli": 2000,
+              "package:lymnet": 2000,
+              "package:lymnet/farmcaller": 2000,
+              "package:lymnet/farmcaller/testdata/npmlock": 2000,
+              "package:lymnet/farmcaller/testdata/npmlock/vitest-workspace": 2000,
+              "package:lymnet/farmcaller/testdata/npmlock/vitest-workspace/packages/halve": 2000,
+              "package:lymnet/farmcaller/testdata/uvlock": 2000,
+              "package:lymnet/farmlisten": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/farmserve/testdata/dpkg": 2000,
+              "package:lymnet/farmserve/testdata/dpkg/neve-status": 2000,
+              "package:lymnet/farmserve/testdata/seccompprobe": 2000,
+              "package:lymnet/testkit/farmkit": 2000,
+              "package:lymnet/testkit/farmkit/probes": 2000,
+              "package:lymnet/testkit/farmkit/probes/neve-mounts": 2000,
+              "package:lymnet/testkit/farmkit/probes/neve-swaps": 2000,
+              "package:lymnet/testkit/farmkit/probes/septim-mounts": 2000,
+              "package:pattern": 2000,
+              "package:tools/deploy": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gateslot": 2000,
+              "tests:internal/gocmdenv": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/langtable": 2000,
+              "tests:internal/machinecli": 2000,
+              "tests:internal/testkit": 2000,
+              "tests:internal/testkit/lymbin": 2000,
+              "tests:internal/viewcli": 2000,
+              "tests:lymnet": 2000,
+              "tests:lymnet/farmcaller": 2000,
+              "tests:lymnet/farmcaller/testdata/npmlock": 2000,
+              "tests:lymnet/farmcaller/testdata/npmlock/vitest-workspace": 2000,
+              "tests:lymnet/farmcaller/testdata/npmlock/vitest-workspace/packages/halve": 2000,
+              "tests:lymnet/farmcaller/testdata/uvlock": 2000,
+              "tests:lymnet/farmlisten": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve/testdata/dpkg": 2000,
+              "tests:lymnet/farmserve/testdata/dpkg/neve-status": 2000,
+              "tests:lymnet/farmserve/testdata/seccompprobe": 2000,
+              "tests:lymnet/testkit/farmkit": 2000,
+              "tests:lymnet/testkit/farmkit/probes": 2000,
+              "tests:lymnet/testkit/farmkit/probes/neve-mounts": 2000,
+              "tests:lymnet/testkit/farmkit/probes/neve-swaps": 2000,
+              "tests:lymnet/testkit/farmkit/probes/septim-mounts": 2000,
+              "tests:pattern": 2000,
+              "tests:tools/deploy": 2000
+            },
+            "messages": 124.2,
+            "written": 860964
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "17-retire-root-copies"
+      ],
+      "profile": "dag",
+      "estimate": 132012,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 15,
+        "startup": 78600,
+        "read_union": 15588,
+        "cards": [
+          {
+            "card": 17,
+            "card_text": 564,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 2208,
+              "file:internal/langtable/doc.go": 228,
+              "file:internal/lymdirs/doc.go": 588,
+              "package:internal/gitrepo": 2000,
+              "package:internal/langtable": 2000,
+              "package:internal/lymdirs": 2000,
+              "tests:internal/gitrepo": 2000,
+              "tests:internal/langtable": 2000,
+              "tests:internal/lymdirs": 2000
+            },
+            "messages": 5.4,
+            "written": 37824
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "18-sshd-container"
+      ],
+      "profile": "dag",
+      "estimate": 177026,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 16,
+        "startup": 78600,
+        "read_union": 26480,
+        "cards": [
+          {
+            "card": 18,
+            "card_text": 1152,
+            "reads": {
+              "file:pattern/PATTERN-gate-farm.md": 864,
+              "file:pattern/PATTERN-test-speed.md": 4464,
+              "package:cmd/lym": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/testkit/farmkit": 2000,
+              "package:lymnet/testkit/farmstart": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/testkit/farmkit": 2000,
+              "tests:lymnet/testkit/farmstart": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 10.260000000000002,
+            "written": 71946.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "19-module-layer-guard"
+      ],
+      "profile": "dag",
+      "estimate": 173518,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 17,
+        "startup": 78600,
+        "read_union": 60292,
+        "cards": [
+          {
+            "card": 19,
+            "card_text": 1092,
+            "reads": {
+              "file:PATTERN.md": 936,
+              "file:docs/overview.md": 35484,
+              "file:pattern/PATTERN-leaf-packages.md": 2568,
+              "file:pattern/PATTERN-test-isolation.md": 3072,
+              "file:pattern/PATTERN-test-stand-ins.md": 1140,
+              "package:.": 2000,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 4.86,
+            "written": 34626
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "ssh-destination",
+      "cards": [
+        "01-ssh-destination"
+      ],
+      "cardHashes": {
+        "01-ssh-destination": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef"
+      },
+      "startSha": "7e9da9515e0abdfa6ed006d6f0b1079c9422a5b9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T11:23:51Z",
+      "begunAt": "2026-12-17T11:23:51Z",
+      "endedAt": "2026-12-17T11:26:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-ssh-destination",
+        "status": "done",
+        "head_sha": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
+      },
+      "cardShas": [
+        "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/01-ssh-destination-a1.yaml",
+      "strandGuid": "ac6bed8f7e5dd7ec09247b59095db446",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T11:23:52Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
+  },
+  "lastEnd": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
+}

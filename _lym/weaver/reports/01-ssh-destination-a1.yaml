@@ -1,0 +1,16 @@
+status: OK
+head_sha: dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb
+journal: |
+  The SSH destination parser is `sshdest.Parse` / `sshdest.Endpoint` in `lymnet/sshdest`; `lymnet/peerengine` no longer imports `lymnet/farmcore`.
+  `farmcore` imports the standard library and `lymnet/sshdest` only.
+reads:
+  - path: lymnet/sshdest/sshdest.go
+    holds: "Endpoint and Parse, the SSH destination parser"
+  - path: lymnet/farmcore/peers.go
+    holds: "peer choice (ChoosePeer) and admission (Admit)"
+  - path: pattern/PATTERN-leaf-packages.md
+    lines: 189-205
+    holds: "leaf entries for loomcore, sshdest, farmcore and gatecore"
+  - path: docs/overview.md
+    lines: 303-309
+    holds: "the tree of the lymnet module's packages"

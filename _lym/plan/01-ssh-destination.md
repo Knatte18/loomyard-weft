@@ -2,8 +2,8 @@
 
 **Create:**
 - `lymnet/sshdest/sshdest.go`
-- `plan:lymnet/sshdest#Endpoint` -> `type Endpoint struct`
-- `plan:lymnet/sshdest#Parse` -> `func Parse(destination string) (Endpoint, bool)`
+- `lymnet/sshdest#Endpoint`
+- `lymnet/sshdest#Parse`
 
 **Delete:**
 - `lymnet/farmcore#defaultSSHPort`
