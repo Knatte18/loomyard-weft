@@ -1,6 +1,6 @@
 # Count an extensionless card target for its parent directory
 
-`planparser-extensionless-targets` · Task · bug, loom · draft
+`planparser-extensionless-targets` · Task · bug, loom
 
 Depends on: [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`loomcli-test-restructure`](design-loomcli-test-restructure.md)
 
