@@ -1169,6 +1169,31 @@
       "released": "2026-12-17T09:25:05Z",
       "profile": "light",
       "filed_by": "test-rule-one-place"
+    },
+    {
+      "id": 2980,
+      "handle": "T9",
+      "slug": "host-step-one-confinement",
+      "title": "One tenter confinement per host step",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "fabric",
+        "gate"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-prune-heavy-packages"
+      ],
+      "isolated": false,
+      "brief": "A host step reuses one tenter confinement for all its git calls, so fabricengine gate time drops below the serial floor",
+      "body": "## Problem\n\n`internal/fabricengine` spends most of its gate time in three non-parallel tenter tests:\nHostMerge (about 50 s), HostGitRequest (about 27 s) and HostGit (about 5 s), measured on Neve on 2026-12-17.\nEvery git call in a host step runs under its own tenter start,\nso a host step with many git calls pays the confinement start once per call.\nPruning the tests cannot pass that floor; the serial chain alone holds the package near 60 s.\n\n## Change\n\nMake one host step reuse one tenter confinement for all its git calls,\ninstead of starting tenter once per call.\nThe confinement's policy and what it allows stay as they are.\n\n## Acceptance\n\n- One host step starts tenter once, whatever its number of git calls.\n- `internal/fabricengine` runs within 30 s on Neve, measured with one foreground\n  `lym gate test --host local --tier 2 ./internal/fabricengine` before and one after; no repeats.\n- Existing host-merge and host-git tests keep passing; extend them rather than adding narrow new ones.\n",
+      "status": "draft",
+      "created": "2026-12-17T09:33:48Z",
+      "revised": "2026-12-17T09:33:48Z",
+      "profile": "solid",
+      "project": "gate-speed"
     }
   ],
   "prime_owner": "neve",
