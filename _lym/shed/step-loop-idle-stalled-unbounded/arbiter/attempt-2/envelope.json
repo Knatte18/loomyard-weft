@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation's cause is decision, at round 2, which is at the hard cap. It holds one decision finding, F2 (LOW). F2 carries round 1's F9: whether a usage-limit stall stays out of the API-error stall bound.\nNeither the board entry nor the decision record's Decisions settle it. The record's Rulings section holds round 1's arbiter ruling on F9, and the scope is closed, so I ruled F2 under open rulings, the same way.\nA re-send before the limit's reset cannot get past the limit. Ending the run would halt a session whose only fault is the limit. The run deadline still bounds such a stall.\nThe work of resuming such a stall at the reset is already filed as board note step-loop-idle-s-followup-bb9e53, so I name no new follow_up, which would only duplicate that note.\nThe ruling leaves no fixer work.\nThe round has no open BLOCKING finding (the escalation lists none and its facts count 0 BLOCKING), live_red is false and no input failed to read, so the accept is not held. The extra round is closed.\nThe one other open finding, F1 (MEDIUM, design, mechanical), already has the round-2 fixer's fix in commit 453e93a27. That fix holds a re-sent turn's new API error for apiErrorRetryBackoff before it reads the usage limit, and a new TestWait_APIErrorRetry row pins it. The fixer red-checked the row.\nAt the hard cap the segment can only be accepted, so I accepted. The verb answered ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept step-loop-idle-stalled-unbounded --why \"Arbiter ruling F2 (carries F9): accept the gap, as round 1's ruling did; a usage-limit stall stays out of the API-error stall bound, the run deadline still bounds it, and the follow-up board note step-loop-idle-s-followup-bb9e53 already holds the reset-resume work. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and live_red false; the one open MEDIUM, F1, has the fixer's red-checked fix in 453e93a27, so the segment is accepted.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/step-loop-idle-stalled-unbounded/_lym/shed/step-loop-idle-stalled-unbounded/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/step-loop-idle-stalled-unbounded/_lym/shed/step-loop-idle-stalled-unbounded/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step step-loop-idle-stalled-unbounded --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap, as the round 1 ruling on F9 did. A usage-limit stall stays out of the API-error stall bound, since no re-send or end before the limit's reset mends it, and the run deadline still bounds it. Keep the code as it is. The reset-resume work is already filed as board note step-loop-idle-s-followup-bb9e53."
+    }
+  ]
+}
