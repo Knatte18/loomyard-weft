@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-17 07:05 UTC; every age below is as of then.
+Rendered 2026-12-17 07:06 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -48,9 +48,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 0m<br>0m |  |
-| B2 |  | **dotnet restore and build fail inside a tent: no NuGet cache grant**<br>• A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) |  | 0m<br>0m |  |
-| B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 0m<br>0m |  |
+| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 1m<br>1m |  |
+| B2 |  | **dotnet restore and build fail inside a tent: no NuGet cache grant**<br>• A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) |  | 1m<br>1m |  |
+| B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 1m<br>1m |  |
 
 ## Enhancements (3)
 
