@@ -46,3 +46,13 @@ Rationale: The approved after run failed on two bugs since fixed, so it gives no
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-bf6f62 -->
+- Ruled by arbiter on 2026-12-17, on finding F1, at round 1 at Code-Bouncer of run host-step-one-confinement: Fix it inside the one start, with neither of the finding's two options: in internal/gitexec/runner.go, Runner makes a fresh random secret for each shell start and writes it as the first line on the shell's stdin, before the ready line; the shell reads it into an unexported variable, never in argv, the environment or a file; every request line and every answer line carries it; the shell exits non-zero on a request line without it, before running any script, and the host treats an answer without it as a broken runner; extend the existing runner or host git test so that a git's child writing a forged answer to the shell's /proc fd 1, and one writing a forged request to its fd 0, each make the step fail; state in Runner's doc comment that the secret relies on the kernel refusing a git's child the shell's memory, as Yama's ptrace_scope of 1 or more does, and on tenter's PID namespace for the kill, and accept the gap on a host without either.
+<!-- /lym:ruling arbiter-r1-bf6f62 -->
+
+<!-- lym:ruling arbiter-r1-45e357 -->
+- Ruled by arbiter on 2026-12-17, on finding F3, at round 1 at Code-Bouncer of run host-step-one-confinement: Accept the gap: the 30 s line stays without a passing after figure, no further measurement run is made, and the change description keeps its figures, labelled as coming from a failing run of earlier code.
+<!-- /lym:ruling arbiter-r1-45e357 -->
