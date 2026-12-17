@@ -1,33 +1,38 @@
-# A farm swaps back to its previous release when a new one breaks it
+# The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails
 
-`farm-release-swap-back` · Task · enhancement, farm
+`farm-release-swap-back` · Task · enhancement, farm, deploy, docs
 
-The farm machine and the linked machines should run overnight under full autonomy with no one watching.
-A lym release that leaves a farm unable to take the next release stops that farm until the operator runs the peer setup script as root by hand.
+## Aim
+
+A farm machine and the machines linked to it run overnight under full autonomy with no one watching.
+A new lym on the farm must never strand it until the operator runs the peer setup script by hand.
 
 ## What holds today
 
-`PATTERN-lym-release` makes a receiver install only a verified, newer release, and probe the new `lym` before it replaces the old.
-A release that fails the probe installs nothing.
-
-## The gap
-
-A release that passes the probe can still break the farm after the swap:
-the restarted server fails to start, refuses every link, or cannot take a newer release.
-No step brings back the release it ran before, so the farm stays down, and every gate call falls back to the caller's own machine.
+The calling machine reaches the farm over SSH, but the login's forced command is the farm's own `lym`
+(`lymnet/peerengine/linkline.go`), and a new release reaches the farm through that same `lym`.
+A `lym` there that starts but cannot serve, or cannot take the next release, leaves no way in:
+the fix the caller pushes next goes through the broken binary.
+`PATTERN-lym-release`'s probe catches only a `lym` that fails to start.
 
 ## What to build
 
-- Keep the release a farm ran before each swap.
-- After a swap, the farm checks that its server serves again within a bounded time:
-  it starts, accepts a peer link, and can report its release.
-- When that check fails, the farm swaps back to the kept release and restarts on it.
-- The farm reports the failed release and the swap back to the caller over the peer link,
-  so the caller's hub posts it to its orch as a status line.
-- A caller holds back the release it pushes to a farm that swapped back from it, until a newer release exists.
+The calling machine drives the update, not the farm:
+
+- The farm's login gets one path that runs no `lym`: a small root-owned script, written by the peer setup script,
+  that takes a binary on stdin from the paired caller's key, checks it against the release signature the farm trusts,
+  installs it beside the old one and swaps it in.
+- On a deploy, the caller copies its verified release over that path, starts the farm server on it,
+  and checks that the server serves within a bounded time: it starts, accepts the caller's peer link and reports its release.
+- When the check fails, the caller copies back the release the farm ran before, which it keeps, and starts the server on it.
+  It posts the failed release and the swap back to its hub's orch as a status line,
+  and pushes no release older than or equal to the failed one to that farm again.
+- The path takes only a release the farm's trusted key signed and runs nothing else,
+  so it grants no more than the login already does.
+- `docs/gate-farm.md` and `PATTERN-lym-release` describe the caller-driven update and the swap back.
 
 ## Tests
 
 Extend the existing broad swap tests in `internal/farmserve` and `internal/farmlisten`,
 `TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` and `TestAProbedReleaseIsInstalled`,
-with a release that passes the probe but whose server fails after the swap.
+with a release whose server starts but fails the caller's check, and one that is unsigned.
