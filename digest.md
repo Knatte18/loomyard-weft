@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:11:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:11:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 gate-package-weight-study
@@ -875,6 +875,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T32 test-rule-one-place: released
 - 12-17 09:09 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-packages` (`test-prune-heavy-packages`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-prune-heavy-packages`, because Made the lone enhancement note E5 a darn task of profile solid, since it changes tests across several packages, set its waits to the five entries the triage line named, and released it.
 - 12-17 09:07 settle by ly:triage: the triage agent settled its line: tasks made: `test-rule-one-place` (`test-rule-one-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-rule-one-place`, because E2 is a lone enhancement note, so it became the darn task test-rule-one-place (T32) with profile solid, as the change spans several stencils and a pattern file; it is released after the waits the line names.
 - 12-17 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `step-loop-idle-s-followup-bb9e53` (`step-loop-idle-s-followup-bb9e53`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `step-loop-idle-s-followup-bb9e53`, because Made the lone enhancement note a darn task of profile solid, since it widens the usage-limit wait machinery, and released it behind its note's waits; the notice about account-cap-after-quota-reset needed no chain, as that task changes account session admission, not the stall wait.
