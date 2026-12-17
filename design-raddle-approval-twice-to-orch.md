@@ -1,6 +1,6 @@
 # A raddle approval question reaches the orch twice, once through the answerer
 
-`raddle-approval-twice-to-orch` · Task · bug, dobby, loom · draft
+`raddle-approval-twice-to-orch` · Task · bug, dobby, loom
 
 Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md)
 
