@@ -688,7 +688,7 @@
       "id": 2950,
       "handle": "E3",
       "slug": "drift-defer-parent-only",
-      "title": "lym drift defer is refused to every caller but the run orch and the operator shell",
+      "title": "lym drift defer on a sandbox hub is still refused to a tented run and to the listing hub orch",
       "kind": "note",
       "labels": [
         "enhancement"
@@ -696,10 +696,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "A stale drift config and a slow tented capture needed mail to the sandbox hub orch for one defer",
-      "body": "Found in docs/research/area-trial-sandboxes-round-3.md: the writer and the loomyard orch were both refused, so the step waited on a mail chain.",
+      "brief": "An untented run session of a listing hub is admitted since f42e5fb54; a tented one waits on the broker, and the orch stays refused",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md: the writer and the loomyard orch were both refused `lym drift defer`, so the step waited on a mail chain.\n\nSince f42e5fb54, `drift defer` admits a run session of a hub that lists the run's hub in `creel.sandbox_hubs`, and `lym sandbox` carries it on the host.\nStill open:\n\n- A tented run session cannot reach `lym sandbox` until `sandbox-verb-broker` lands.\n- The loomyard orch is still refused, since the permit covers run sessions only.\n",
       "created": "2026-12-17T07:05:48Z",
-      "revised": "2026-12-17T07:16:39Z",
+      "revised": "2026-12-17T07:24:58Z",
       "triage_skip": "triage agent 2026-12-17: not for now; lym sandbox on main carries drift defer and the running task sandbox-verb-broker admits it for a listing hub, so recheck once that lands",
       "filed_by": "area-trial-sandboxes-round-3"
     },
