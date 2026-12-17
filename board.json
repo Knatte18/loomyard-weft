@@ -642,6 +642,24 @@
       "revised": "2026-12-16T20:33:18Z",
       "released": "2026-12-16T20:33:23Z",
       "profile": "research"
+    },
+    {
+      "id": 2946,
+      "handle": "B1",
+      "slug": "tenting-git-policy-missing",
+      "title": "A tented task cannot commit on a hub whose host git policy is not approved",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md. On cs and sbone the host git policy dir under tenter-git/\u003chub id\u003e did not exist, every tented commit was refused, and the handoff check re-prompted the writer in a loop for over ten hours. Decide whether turning the switch on should refuse or install the policy for approval.",
+      "created": "2026-12-17T07:05:41Z",
+      "revised": "2026-12-17T07:05:41Z",
+      "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
   "prime_owner": "neve",
