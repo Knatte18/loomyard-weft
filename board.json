@@ -358,19 +358,19 @@
       "id": 2954,
       "handle": "E4",
       "slug": "trial-writer-task-profile",
-      "title": "A task writer cannot set the profile of a task it files",
+      "title": "Let a run session set the profile of a task it files on a sandbox hub",
       "kind": "note",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "board"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "Every trial task ran on the default profile, as in both earlier trials",
-      "body": "Found in docs/research/area-trial-sandboxes-round-3.md. A trial run by a writer needs the hub orch to set a task profile.",
+      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`.\nA trial run by a writer files tasks on a sandbox hub, but the board refuses the writer's session a task profile,\nso every trial task ran on the default profile and the hub orch had to set each one.\n\n## Operator decision (2026-12-17)\n\nA run session may set the profile of a task it files on a hub that its own hub lists in `creel.sandbox_hubs`.\n\n## What to build\n\nThe board admits `profile` in the writes a run session may make to a task on such a sandbox hub, on create and on a later upsert.\nOn its own hub, and on any hub not listed, a run session still sets no profile.\nA profile whose block sets `beam.autonomy` stays refused to a run session everywhere.\n",
       "created": "2026-12-17T07:14:19Z",
-      "revised": "2026-12-17T07:14:19Z",
-      "triage_skip": "triage agent 2026-12-17: needs an operator decision; letting a task session set a profile relaxes the board guard that the sandbox-verb decision record keeps",
+      "revised": "2026-12-17T15:20:18Z",
       "filed_by": "area-trial-sandboxes-round-3"
     },
     {
