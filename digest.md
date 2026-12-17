@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:21:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:21:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 tenting-dotnet-nuget-denied
+
+- 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
 
 ## T22 dup-shortname-refusal-no-verb
 
