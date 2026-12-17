@@ -17,7 +17,7 @@
 - `internal/peerengine/testmain_test.go` -> `lymnet/peerengine/testmain_test.go`
 
 **Create:**
-- `plan:lymnet/peerengine#shellQuote` -> `func shellQuote(s string) string`
+- `lymnet/peerengine#shellQuote`
 
 **Edit:**
 - `lymnet/go.mod`

@@ -1,0 +1,15 @@
+status: OK
+head_sha: ed6951775e3871e07e46a529b048cc07f3ec47de
+journal: |
+  peerengine is now lymnet/peerengine; lym imports github.com/Knatte18/lymnet/peerengine.
+  `go mod tidy` in lymnet again added the gopkg.in/check.v1 indirect line; it was removed by hand.
+  The root go.mod now lists golang.org/x/crypto as indirect, since tidy found no direct import of it left in the root.
+  peerengine.SSHCommand builds with spawn.Command and has left spawnObservabilityAllowedSpawners.
+  The internal/lymdirs peer and farm names stay as they were.
+  `lym gate test --tier 0 ./cmd/lym` and `--tier 1 --card 15-peerengine-move` (the module's script test) were run separately and passed.
+  The card commit carries a Pattern-Departure trailer for PATTERN-tolerant-records.
+reads:
+  - path: "lymnet/peerengine/doc.go"
+    holds: "package contract of the peer record, offers, policy, setup script and ssh words"
+  - path: "lymnet/peerengine/setup.go"
+    holds: "setup script rendering, the shellQuote helper and the farm command words"

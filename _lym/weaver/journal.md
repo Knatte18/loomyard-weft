@@ -149,3 +149,17 @@ A name a later card targets must stay until that card, even when a move leaves i
 Reads:
 - `internal/lymdirs/dirs.go` lines 28-81: the credential and release names, the six restored aliases included
 - `lymnet/netdirs/netdirs.go` lines 1-50: the module's release path names that lymdirs aliases
+
+## Batch 15-peerengine-move, attempt 1
+
+peerengine is now lymnet/peerengine; lym imports github.com/Knatte18/lymnet/peerengine.
+`go mod tidy` in lymnet again added the gopkg.in/check.v1 indirect line; it was removed by hand.
+The root go.mod now lists golang.org/x/crypto as indirect, since tidy found no direct import of it left in the root.
+peerengine.SSHCommand builds with spawn.Command and has left spawnObservabilityAllowedSpawners.
+The internal/lymdirs peer and farm names stay as they were.
+`lym gate test --tier 0 ./cmd/lym` and `--tier 1 --card 15-peerengine-move` (the module's script test) were run separately and passed.
+The card commit carries a Pattern-Departure trailer for PATTERN-tolerant-records.
+
+Reads:
+- `lymnet/peerengine/doc.go`: package contract of the peer record, offers, policy, setup script and ssh words
+- `lymnet/peerengine/setup.go`: setup script rendering, the shellQuote helper and the farm command words

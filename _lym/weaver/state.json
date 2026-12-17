@@ -1,7 +1,7 @@
 {
   "runGuid": "78be1db7683311ba58cb4418b44a3d05",
   "planRecordsCommit": "bcdbb24940c50897867ca46783da28f153be8842",
-  "planFingerprint": "160d1e8c1a6511c3386067af80b047d4ed95d9c837dd44e34c4ad0a287e3b912",
+  "planFingerprint": "3ab3cc87b832ce9ef33ebcb868644532a1ced00b54a1fb1d2d1687773442e92f",
   "planFileHashes": {
     "00-overview.md": "1e65c4c9c36b7f96f65ad8f96a6265494d3e6c827912d40544b34b4fd7a77c43",
     "01-module-and-tier-check.md": "398cf1226480a80999a96dc417ca5aeca468beb0c3929935f6aec43d8cc8b031",
@@ -18,7 +18,7 @@
     "12-contract-test-home.md": "8bddaa2e1e76490c1852540bfb2f263fc38241d4f5ffb0d0913b44ae8109cbe8",
     "13-farmcore-move.md": "66df09c1e54eb0259f4f9670054535acb833a9abd1dffaab03d5ad1a9f251c1b",
     "14-lymrelease-move.md": "59e210ba7c3d077df9ef5d9b9e1c4b5f8173292bb4de9f15cb26f5f1e3d8bc77",
-    "15-peerengine-move.md": "04750f13a1ecfb07ec8830f854e5013426b1efac62c9f147d1fa6e8ecaa48b9c",
+    "15-peerengine-move.md": "de1eff2f41b5953c8f7fb16e833bb0dee8305f9dd85943ee7ffec78bfe110810",
     "16-lymdirs-names-retired.md": "77a13d1b9b1552cb1dbeab63a52d51f525b5c60540e514b5246195237492500b",
     "17-nested-modules-in-impactset.md": "b53fc7dc0b68220d749cdcf89899b5d6f3733889bba5ac707cf04bb8c5c7da1d",
     "18-gate-runs-nested-modules.md": "108ab35d9c2eed52ef92470507408fd07c3e23d36eb9e2d5ff95be87bf153d45",
@@ -739,7 +739,7 @@
         "23-upkeep-guards-over-the-module"
       ],
       "profile": "dag",
-      "estimate": 187152,
+      "estimate": 187164,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -755,14 +755,14 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 17628,
+        "read_union": 17640,
         "cards": [
           {
             "card": 16,
             "card_text": 384,
             "reads": {
               "file:internal/lymdirs/doc.go": 636,
-              "file:pattern/PATTERN-lym-files.md": 2952,
+              "file:pattern/PATTERN-lym-files.md": 2964,
               "package:internal/lymdirs": 2000,
               "package:pattern": 2000,
               "tests:internal/lymdirs": 2000,
@@ -1170,6 +1170,36 @@
       ],
       "laterTargetsReturned": true
     },
+    "15": {
+      "slug": "peerengine-move",
+      "cards": [
+        "15-peerengine-move"
+      ],
+      "cardHashes": {
+        "15-peerengine-move": "de1eff2f41b5953c8f7fb16e833bb0dee8305f9dd85943ee7ffec78bfe110810"
+      },
+      "startSha": "42e9f1bd2dae094ca6986e57f4c2040256b6b0f0",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T08:52:19Z",
+      "begunAt": "2026-12-17T08:52:19Z",
+      "endedAt": "2026-12-17T09:02:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-peerengine-move",
+        "status": "done",
+        "head_sha": "ed6951775e3871e07e46a529b048cc07f3ec47de",
+        "deviations": [
+          "go.mod"
+        ],
+        "departures": [
+          "15: peerengine-move: PATTERN-tolerant-records — the peer record and the forward claims are rewritten by lymnet/internal/records, not internal/state, which the module cannot import; it keeps unknown keys by the same merge rules"
+        ]
+      },
+      "cardShas": [
+        "ed6951775e3871e07e46a529b048cc07f3ec47de"
+      ]
+    },
     "2": {
       "slug": "module-go-mod-guard",
       "cards": [
@@ -1447,6 +1477,16 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T08:48:10Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/15-peerengine-move-a1.yaml",
+      "strandGuid": "0ce7b0d126541ae0d86e19572e7e2bff",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T08:52:19Z"
     }
   ],
   "batchEnds": {
@@ -1456,11 +1496,12 @@
     "12": "677893382d1d6da36e000538093b30762da00258",
     "13": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f",
     "14": "42e9f1bd2dae094ca6986e57f4c2040256b6b0f0",
+    "15": "ed6951775e3871e07e46a529b048cc07f3ec47de",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "42e9f1bd2dae094ca6986e57f4c2040256b6b0f0"
+  "lastEnd": "ed6951775e3871e07e46a529b048cc07f3ec47de"
 }
