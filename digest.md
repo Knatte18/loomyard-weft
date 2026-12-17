@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:47:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:47:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 planparser-extensionless-targets
 
+- 12-17 13:47 board-write by ly:triage: changed T11 planparser-extensionless-targets: released, status draft → none, because B1 planparser-extensionless-targets: release of the task triage made, no feature label and no operator hold
 - 12-17 13:47 board-write by ly:triage: changed T11 planparser-extensionless-targets: depends_on, because B1 planparser-extensionless-targets: the waits its triage item names
 - 12-17 13:47 board-write by ly:triage: changed T11 planparser-extensionless-targets: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 planparser-extensionless-targets: a lone bug note becomes a darn task of profile light (board entry-types)
 - 12-17 13:46 board-write by ly:orch: created B1 planparser-extensionless-targets (note)
