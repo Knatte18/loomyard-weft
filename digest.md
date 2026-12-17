@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:20:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:20:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 drift-defer-parent-only
+
+- 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
+- 12-17 08:10 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage of note drift-defer-parent-only: the rules skip a note that needs much manual input from the operator
+- 12-17 08:09 board-write by ly:orch: changed E3 drift-defer-parent-only: triage_skip
+- 12-17 07:21 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage agent: note is covered by task sandbox-verb-broker
 
 ## U1 septim-unattended-setup
 
@@ -521,12 +528,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: depends_on, because triage of note arras-hint-lacks-motif-reason: the waits its triage item names, open released tasks sharing the board label
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note arras-hint-lacks-motif-reason: a lone bug note becomes a darn task, profile light for an ordinary change
 - 12-17 08:09 board-write by ly:orch: created B1 arras-hint-lacks-motif-reason (note)
-
-## E3 drift-defer-parent-only
-
-- 12-17 08:10 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage of note drift-defer-parent-only: the rules skip a note that needs much manual input from the operator
-- 12-17 08:09 board-write by ly:orch: changed E3 drift-defer-parent-only: triage_skip
-- 12-17 07:21 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage agent: note is covered by task sandbox-verb-broker
 
 ## T2 gitshim-faster-c-followup-2ceaf8
 
