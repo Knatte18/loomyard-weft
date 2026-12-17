@@ -159,31 +159,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2918,
-      "handle": "T2",
-      "slug": "tenter-check-slow-loose-objects",
-      "title": "Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "drift",
-        "shuttle"
-      ],
-      "issues": [
-        479
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #479](https://github.com/Knatte18/loomyard/issues/479).\n\nThe check of a tenter start takes longer than the drift capture child's 30s start window when a guarded git object store holds thousands of loose objects, so Drift-Baseline halts on every attempt.\n\n**Seen** on 2026-12-16 in the lym-csharp hub, lym build f1b57e31a04a, run `cs-quantity-iszero`:\n\n```\ndrift capture halt: drift defer halt: the baseline capture did not start: drift: the capture child did not record its start within 30s on each of 2 starts, and each was ended\n```\n\n- Two steps halted this way, with two starts each.\n- Each capture child's trace ends at `tenting: spawning a check of a tenter start`, and its `capture-child-*.log` is empty.\n- During a third step, the process list showed the probe in `find \u003chub\u003e/lym-csharp-weft/.git/objects -mindepth 1 ... -exec sh -c ...` at 4s after the child's start, and the same `find` process was still running at 23s.\n- That object store holds 5196 loose files in 259 directories, every file read-only as git writes them. The prime's own store holds 200.\n\n**Cause, from reading `probeScript` in `internal/tenting/tenting.go`; not timed in isolation:**\na file the user owns without the owner write bit goes to `opens`, which runs `ls -ldL` and then `chmod` for each file.\nGit writes every loose object read-only, so each one costs at least two new processes, over ten thousand for this store.\nThe comment above the script says every other entry costs no new process, but in a git object store nearly every file is the expensive case.\n\n**Expected:** the check's time does not grow with the number of loose objects in a guarded store, or the capture's start window does not count the check's time.\n\n**Workaround:** none applied. `lym drift defer` gets past the halt but drops the run's regression baseline.\n\nRelated: #358, the same 30s window missed for a cause not identified there.\n",
-      "status": "done",
-      "created": "2026-12-16T18:30:16Z",
-      "revised": "2026-12-16T18:31:26Z",
-      "released": "2026-12-16T18:31:37Z",
-      "profile": "light"
-    },
-    {
       "id": 2919,
       "handle": "T5",
       "slug": "step-loop-idle-stalled-unbounded",
@@ -198,9 +173,7 @@
         478
       ],
       "recipe": "darn",
-      "depends_on": [
-        "tenter-check-slow-loose-objects"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).\n\n## What happened\n\nA run's weaver session read `idle-stalled` with cause `api-error` while its step loop still read `running`, and the loop's reading stood:\n\n```\ntime=2026-12-16T13:34:09.429+01:00 level=WARN msg=\"shuttle: session state disagrees\" loop=running state=idle-stalled cause=api-error stands=loop\n```\n\nThe same halt lists `stopped shuttle runs: ly:peer-ssh-entry-link:weaver`.\nThe loop was still alive at 13:58:54+01:00, about 24 minutes later, when a SIGTERM ended it.\n\nThe study `docs/research/stall-watch-holes.md`, cause 1, found a second hole on the same path:\nan API error in a session's first own turn is never read,\nsince `Claude.ParseEvents` drops the `StopFailure` hook line, so `ReadAgentActivity` reports no error.\n\n## Why it is abnormal\n\nA session stalled on an API error does no work, yet the only sign is one warning, after which the loop's `running` reading is kept.\n\n## What to do\n\n- `Claude.ParseEvents` reads the `StopFailure` hook line, so an API error in a session's first own turn reaches `ReadAgentActivity`.\n- Bound how long `stands=loop` holds over an `idle-stalled`/`api-error` session:\n  nudge or restart the session, or halt as `transient-stop`, when the session stays stalled.\n\nProvenance: peer-ssh-entry-link/loom-halt.md\n",
@@ -447,7 +420,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "one-instruction-per-job",
         "lymnet-module-base",
         "peer-start-root-steps",
         "peer-service-pairing"
@@ -459,31 +431,6 @@
       "revised": "2026-12-17T07:17:06Z",
       "released": "2026-12-16T20:24:48Z",
       "profile": "solid"
-    },
-    {
-      "id": 2945,
-      "handle": "T18",
-      "slug": "one-instruction-per-job",
-      "title": "Find every instruction lym states more than once, and plan one shared text for each",
-      "kind": "task",
-      "labels": [
-        "research",
-        "stencil",
-        "orch",
-        "heddle",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Operator decision (2026-12-16)\n\nEvery instruction for one job exists once in lym, as one text shared by every agent and session that needs it.\nToday the same job is often written in several stencils, orch role files, heddle files and skills, each in its own words, so readers drift apart. Triage was one case: the triage agent prompt, the autonomy module triage text and the orch triage role.\n\n## Work\n\n- Survey `contracts/stencils/`, `contracts/orchrole/`, `internal/heddleengine/` and the shipped skills for instructions that cover the same job in more than one place.\n- For each, list the copies, where they differ, and who reads each.\n- Propose for each one shared text, where it lives (a shipped file, never a skill body), and how each reader loads or renders it.\n- Propose a PATTERN entry and a scan that keeps a job from being written twice again.\n- Commit the report under `docs/research/`; the fixes are filed as tasks from it.\n\n## Bounds\n\nRead only; no code change and no gate or trial run beyond what its own recipe rows run.\nLeave out the triage and entry-type texts that `entry-type-rule-set` merges, and the autonomy texts that `autonomy-full-module` redesigns, beyond noting them.",
-      "status": "done",
-      "created": "2026-12-16T20:33:15Z",
-      "revised": "2026-12-16T20:33:18Z",
-      "released": "2026-12-16T20:33:23Z",
-      "profile": "research"
     },
     {
       "id": 2946,
@@ -735,9 +682,7 @@
         "pattern"
       ],
       "issues": [],
-      "depends_on": [
-        "one-instruction-per-job"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Five open calls and six tasks from docs/research/one-instruction-per-job.md",
       "body": "The report `docs/research/one-instruction-per-job.md` lists the jobs lym's agent texts state more than once, one shared text for each, and six tasks.\n\n## Findings that ask for a decision\n\n- May the rule on a whole tmux-tier run stand in two places, one for the stencils and one for the orch?\n  Recommended: yes.\n- Does Weaver report `OK` over a batch gate failure its cards did not cause, as Webster does?\n  Recommended: yes, with each such failure listed.\n- Where does the orch file a lym bug in LoomYard's own hub?\n  Its main file says `lym selfreport create`, its findings file says the board.\n  Recommended: the board.\n- Does the 72-character title cap hold for every change description?\n  Recommended: yes, stated in the spec and checked by `lym loom validate-description`.\n- Does the scan against new copies start with a list of today's repeats that may only shrink?\n  Recommended: yes.\n\n## Findings that ask for tasks\n\nThe report's section \"The tasks\" gives six, in order.\nThe fifth waits on `autonomy-full-module`, and the sixth fits in `skills-only-load-sources`.\n",

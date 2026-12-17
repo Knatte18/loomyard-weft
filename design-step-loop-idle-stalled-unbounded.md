@@ -2,8 +2,6 @@
 
 `step-loop-idle-stalled-unbounded` · Task · bug, shuttle, shed
 
-Depends on: [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md)
-
 Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).
 
 ## What happened
