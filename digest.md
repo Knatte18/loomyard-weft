@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:21:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:21:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 drift-config-stale-reinterpret
+
+- 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
+- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## T20 tenting-git-policy-missing
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T22 dup-shortname-refusal-no-verb
 
 - 12-17 07:20 board-write by ly:triage: changed T22 dup-shortname-refusal-no-verb: body, handle E2 → T22, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note dup-shortname-refusal-no-verb is a group of one (shortname refusal), made a darn light task
-
-## T21 drift-config-stale-reinterpret
-
-- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## area-trial-sandboxes-round-3
 
