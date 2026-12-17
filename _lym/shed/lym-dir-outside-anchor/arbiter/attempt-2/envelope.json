@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation's cause is decision, at round 2 and the hard cap, with no red live gate and no unreadable input.\nBoth BLOCKING findings of the round's review are closed in the round 2 ledger, and I checked each fix in the tree:\n- F1: internal/shellguard no longer imports internal/lymdirs. Its caller, withStrayLymDirs in internal/shuttleengine/config.go, supplies the directory names, and TestNewRunner_RefusesUnusableToldPaths pins them. The import set matches PATTERN-leaf-packages again.\n- F2: _lym/landing/summary.md now states the rule strayLymStop applies, from the task head's and the branch point's trees, and names the PathsAt seam and both landing test cases.\nThe one open finding, F3, is MEDIUM and carries round 1's F2. It stayed open only because the reviewer found no added decision entry to quote, and the closed scope takes none.\nThe board entry asks for a second guard that refuses an added root path \"before it lands\", for writes the shell guard cannot see.\nThe Finalize halt does that for a write made by any tool and committed by any route.\nfabriccore.CommitGuard decides only which merge state refuses a commit made through fabricengine, so it is not the place for a path rule.\nThe halt's rows extend the existing autorun_test.go with a subdirectory anchor, so no new test file was added.\nThe ruling leaves no fixer work, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept lym-dir-outside-anchor --why \"Arbiter ruling F3 (carries round 1 F2, ruling arbiter-r1-7770d5): accept the gap as ruled. The Finalize landing halt in internal/landingshed/straylymdirs.go stays the entry's second guard and its rows stay in the existing autorun_test.go; fabriccore.CommitGuard and TestCommitGuard stay untouched, since that guard decides only which merge state refuses lym's own commits. No fixer work is left. BLOCKING F1 and F2 are closed in the round 2 ledger, and both fixes were checked in the tree.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/lym-dir-outside-anchor/_lym/shed/lym-dir-outside-anchor/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/lym-dir-outside-anchor/_lym/shed/lym-dir-outside-anchor/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step lym-dir-outside-anchor --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap, as ruling arbiter-r1-7770d5 already states for round 1's F2. The Finalize landing halt in internal/landingshed/straylymdirs.go is the entry's second guard, tested in the existing autorun_test.go, and fabriccore.CommitGuard and TestCommitGuard stay untouched. No commit-time refusal is added."
+    }
+  ]
+}
