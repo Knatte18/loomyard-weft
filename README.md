@@ -109,7 +109,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 10h<br>10h | board, dobby, orch, stencil, heddle |
-| T13 | **Held-back push notice during a landing in progress advises resume or rebase** | [`held-back-push-during-landing`](design-held-back-push-during-landing.md) | darn · light | Code-Bouncer | neve | `A [1]` | 10h<br>10h | landing, fabric |
+| T13 | **Held-back push notice during a landing in progress advises resume or rebase** | [`held-back-push-during-landing`](design-held-back-push-during-landing.md) | darn · light | Drift-Recheck | neve | `A [1]` | 10h<br>10h | landing, fabric |
 
 ### Ready (1)
 
@@ -146,9 +146,9 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 7m<br>7m |  |
-| B2 |  | **dotnet restore and build fail inside a tent: no NuGet cache grant**<br>• A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) |  | 7m<br>7m |  |
-| B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 7m<br>7m |  |
+| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 8m<br>8m |  |
+| B2 |  | **dotnet restore and build fail inside a tent: no NuGet cache grant**<br>• A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) |  | 8m<br>8m |  |
+| B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 8m<br>8m |  |
 
 ### Enhancements (3)
 
