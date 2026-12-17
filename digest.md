@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:01:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:02:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-package-ratchet
 
+- 12-17 11:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 11:01 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter: F1-F5 verified closed, live gate green. Ruling on F11: the gap is accepted for this run. Counts cover git, the kits' own processes, tmux servers and time.Sleep, and CPU time covers the rest. A follow-up board note routes direct process starts and timer waits through internal/testkit.
 - 12-17 09:49 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released
