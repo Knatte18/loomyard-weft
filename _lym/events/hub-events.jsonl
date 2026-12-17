@@ -8870,3 +8870,4 @@
 {"time":"2026-12-17T09:33:53.881809236Z","id":"0ec5613ea0836282","machine":"neve","actor":"ly:orch","handle":"T9","slug":"host-step-one-confinement","kind":"board-write","what":"changed T9 host-step-one-confinement: released, status draft → none","why":""}
 {"time":"2026-12-17T09:34:30.490658044Z","id":"557af6ec9542a2fa","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"dropped ly:test-prune-heavy-packages:darn's reply #8907","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-17T09:49:36.884869248Z","id":"e32414d9f7385b1f","machine":"neve","actor":"ly:DOBBY","slug":"gate-package-ratchet","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-17T09:49:54.53647273Z","id":"cf85d1303a52016f","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
