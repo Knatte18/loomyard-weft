@@ -210,3 +210,16 @@ Reads:
 - `internal/gatecli/nestedmodules.go`: nestedModuleDirs, empty under a scoper without Go's extras
 - `internal/gatecli/farmmodules_integration_linux_test.go` lines 100-225: getTheModulesItLacks and its nested-module subtest
 - `internal/gatecli/farmrun_integration_linux_test.go` lines 185-246: newFarmRig, declareTier and the rig's write helper
+
+## Batch 21-scans-walk-the-module, attempt 1
+
+scankit.SourceRoots(more...) is the root list for scans that must read lymnet too; the file-length ratchet's roots are unchanged.
+A fixture tree walked with SourceRoots() must create every root, as removestrand_test.go now does.
+The test-support import rules live in testkitFindings; farmkit's exemption is moduleTestkitImporter in internal/testkit/enforcement_test.go.
+The cmd/lym tier0 guard tests the card gate names as left out were run separately and passed (59 of 59).
+The card gate's comment lint cold fixer rewrapped the testkitFindings doc comment.
+
+Reads:
+- `internal/testkit/enforcement_test.go`: testkit import rules for both modules, the farmkit exemption and testkitFindings
+- `internal/testkit/scankit/scankit.go` lines 30-50: NetworkModuleDir, NetworkModulePath and SourceRoots
+- `cmd/lym/tierpurity_test.go` lines 67-103: bannedTokens, with the module's spawn and gitstore names

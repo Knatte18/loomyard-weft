@@ -1,10 +1,10 @@
 # Card 21 — scans-walk-the-module
 
 **Create:**
-- `plan:internal/testkit/scankit#SourceRoots` -> `func SourceRoots(more ...string) []string`
-- `plan:internal/testkit#moduleTestkitImport` -> `const moduleTestkitImport = scankit.NetworkModulePath + "/testkit"`
-- `plan:internal/testkit#testkitFindings` -> `func testkitFindings(rel string, imports []string) (importer, cli, spawning []string)`
-- `plan:internal/testkit#TestTestkitFindings` -> `func TestTestkitFindings(t *testing.T)`
+- `internal/testkit/scankit#SourceRoots`
+- `internal/testkit#moduleTestkitImport`
+- `internal/testkit#testkitFindings`
+- `internal/testkit#TestTestkitFindings`
 
 **Edit:**
 - `internal/testkit#TestEnforcement_TestkitInvariant`

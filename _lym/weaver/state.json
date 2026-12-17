@@ -1,7 +1,7 @@
 {
   "runGuid": "78be1db7683311ba58cb4418b44a3d05",
   "planRecordsCommit": "bcdbb24940c50897867ca46783da28f153be8842",
-  "planFingerprint": "552483a4488503238a7a9968e43a1d93fe92aa06ea53cab9d8fb7fb24a2cda8f",
+  "planFingerprint": "d073780f94a8b76c734dded8877c39e26e2357e2cd0efa492eafd9be4cc3fc00",
   "planFileHashes": {
     "00-overview.md": "1e65c4c9c36b7f96f65ad8f96a6265494d3e6c827912d40544b34b4fd7a77c43",
     "01-module-and-tier-check.md": "398cf1226480a80999a96dc417ca5aeca468beb0c3929935f6aec43d8cc8b031",
@@ -24,7 +24,7 @@
     "18-gate-runs-nested-modules.md": "4f8c5727f17b2e725da2e7c85d26661c78ef6a0c0f7a666b0f554bc6ecfcba2f",
     "19-green-base-per-module.md": "25bf0a860dae8fc0bffd0d3a674b3c15acbc4c9c11e381aaf43a28f94f524509",
     "20-farm-provisions-every-module.md": "eb02ceaaa988efc47563bac58d06f2ad02c0b1b805f9ffa5a90bc37728378928",
-    "21-scans-walk-the-module.md": "687c86261a5915b74ce2894892f9e1a2bebf15c1cc51bc86389c0c5530f39089",
+    "21-scans-walk-the-module.md": "b477a1e1bf78bf590e42bf1241185622d7b451f800a69b30401804f8e04bce7a",
     "22-module-owner-guard.md": "34e86ad80c6300be2ce665d599f6cd6edba7f5ceabe858d0ca4f6fa4ec50e0e6",
     "23-upkeep-guards-over-the-module.md": "795aad527f99e0963239570f2d678d942fbaa3ad4112414fa6501c87ca441b75",
     "24-file-length-over-the-module.md": "a48196135bd36b504c5ecf3b9316c35b63f064ab3125e801534a1436ec577c21",
@@ -1320,6 +1320,36 @@
         "dc6008b51e6498a539e06a30e42d17df45068f87"
       ]
     },
+    "21": {
+      "slug": "scans-walk-the-module",
+      "cards": [
+        "21-scans-walk-the-module"
+      ],
+      "cardHashes": {
+        "21-scans-walk-the-module": "b477a1e1bf78bf590e42bf1241185622d7b451f800a69b30401804f8e04bce7a"
+      },
+      "startSha": "dc6008b51e6498a539e06a30e42d17df45068f87",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T09:36:15Z",
+      "begunAt": "2026-12-17T09:36:15Z",
+      "endedAt": "2026-12-17T09:40:58Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "21-scans-walk-the-module",
+        "status": "done",
+        "head_sha": "5ee4b2285980912871468f7750d377445e76896e",
+        "deviations": [
+          "cmd/lym/checkedcall_test.go",
+          "cmd/lym/removestrand_test.go",
+          "cmd/lym/spawnobservability_test.go",
+          "internal/testkit/enforcement_test.go"
+        ]
+      },
+      "cardShas": [
+        "5ee4b2285980912871468f7750d377445e76896e"
+      ]
+    },
     "4": {
       "slug": "module-test-main",
       "cards": [
@@ -1605,6 +1635,16 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T09:26:26Z"
+    },
+    {
+      "batch": 21,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/21-scans-walk-the-module-a1.yaml",
+      "strandGuid": "59898e43dfe78639d4ffd7c1777cfa3e",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T09:36:15Z"
     }
   ],
   "batchEnds": {
@@ -1619,10 +1659,11 @@
     "18": "192a68a2870ff606df93c355921611dc42224854",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
     "20": "dc6008b51e6498a539e06a30e42d17df45068f87",
+    "21": "5ee4b2285980912871468f7750d377445e76896e",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "dc6008b51e6498a539e06a30e42d17df45068f87"
+  "lastEnd": "5ee4b2285980912871468f7750d377445e76896e"
 }

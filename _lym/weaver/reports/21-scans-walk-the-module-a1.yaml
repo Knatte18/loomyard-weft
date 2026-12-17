@@ -1,0 +1,17 @@
+status: OK
+head_sha: 5ee4b2285980912871468f7750d377445e76896e
+journal: |
+  scankit.SourceRoots(more...) is the root list for scans that must read lymnet too; the file-length ratchet's roots are unchanged.
+  A fixture tree walked with SourceRoots() must create every root, as removestrand_test.go now does.
+  The test-support import rules live in testkitFindings; farmkit's exemption is moduleTestkitImporter in internal/testkit/enforcement_test.go.
+  The cmd/lym tier0 guard tests the card gate names as left out were run separately and passed (59 of 59).
+  The card gate's comment lint cold fixer rewrapped the testkitFindings doc comment.
+reads:
+  - path: internal/testkit/enforcement_test.go
+    holds: "testkit import rules for both modules, the farmkit exemption and testkitFindings"
+  - path: internal/testkit/scankit/scankit.go
+    lines: 30-50
+    holds: "NetworkModuleDir, NetworkModulePath and SourceRoots"
+  - path: cmd/lym/tierpurity_test.go
+    lines: 67-103
+    holds: "bannedTokens, with the module's spawn and gitstore names"
