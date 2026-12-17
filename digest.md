@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:57:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:57:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 raddle-filed-line-false-park
+## autonomy-full-module
 
-- 12-17 07:57 board-write by ly:orch: created B1 raddle-filed-line-false-park (note)
-
-## T12 autonomy-full-module
-
+- 12-17 07:57 landing by ly:DOBBY: autonomy-full-module: landed, commit unknown
 - 12-17 07:57 board-write by operator: removed T12 autonomy-full-module
 - 12-17 07:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 07:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -56,6 +53,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
 - 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
 - 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
+
+## B1 raddle-filed-line-false-park
+
+- 12-17 07:57 board-write by ly:orch: created B1 raddle-filed-line-false-park (note)
 
 ## gitshim-faster-commit
 
