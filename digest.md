@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:57:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:57:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 stall-watch-open-concerns
+
+- 12-17 09:57 board-write by ly:orch: changed T13 stall-watch-open-concerns: project none → unattended-nights
+- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: released, status draft → none, because triage of B3: release the darn task made from it; it carries no feature label or operator hold
+- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: depends_on, because triage of B3: the waits its note item names, the autonomy rework and the entry type rule set
+- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: handle B3 → T13, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note B3: a group of one bug note becomes a darn task with profile light; labels name the modules its concerns touch
+- 12-17 07:26 board-write by ly:orch: created B3 stall-watch-open-concerns (note)
 
 ## T26 autonomy-board-module
 
@@ -442,13 +450,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:30 landing by ly:DOBBY: sandbox-verb-broker: landed as ee6c43ed7c28
 - 12-16 20:18 run-start by ly:DOBBY: started the run's first pass
 - 12-16 19:27 board-write by ly:orch: changed T10 sandbox-verb-broker: profile light → solid
-
-## T13 stall-watch-open-concerns
-
-- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: released, status draft → none, because triage of B3: release the darn task made from it; it carries no feature label or operator hold
-- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: depends_on, because triage of B3: the waits its note item names, the autonomy rework and the entry type rule set
-- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: handle B3 → T13, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note B3: a group of one bug note becomes a darn task with profile light; labels name the modules its concerns touch
-- 12-17 07:26 board-write by ly:orch: created B3 stall-watch-open-concerns (note)
 
 ## held-back-push-during-landing
 
