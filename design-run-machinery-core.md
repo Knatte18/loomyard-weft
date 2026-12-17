@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-run-machinery-core.md)
 
-Depends on: [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md), [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md)
+Depends on: [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md)
 
 Filed from the Sketch `autonomy-full-module`.
 

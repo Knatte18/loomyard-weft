@@ -111,55 +111,6 @@
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
-      "id": 2916,
-      "handle": "T9",
-      "slug": "tenting-shim-only",
-      "title": "Run agents on the git shim without the rest of tenting",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement",
-      "body": "## Seen\n\nThe git shim sits on an agent's PATH only while `shuttle.tenting` is on, so its git rules cannot be tried apart from tenter's file and network confinement.\nMost of what can stall a run in daily use under tenting is git: refused `push`, `rebase`, `stash` and `--amend`, and commits through the broker.\n\n## Idea\n\nGive `shuttle.tenting` a third state, `shim`, that puts the git shim on the agent's PATH and sends git writes through the broker,\nwith no tenter confinement.\nA hub can then run its agents on the shim's git rules first and turn the full tent on later.\nThe shim stays a convenience and never the boundary: without the tent, an agent that calls the real git by its path skips it.\n",
-      "status": "done",
-      "created": "2026-12-16T17:58:54Z",
-      "revised": "2026-12-16T18:32:57Z",
-      "released": "2026-12-16T18:33:06Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
-      "id": 2919,
-      "handle": "T5",
-      "slug": "step-loop-idle-stalled-unbounded",
-      "title": "Step loop keeps reading running over a weaver session idle-stalled on an API error",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle",
-        "shed"
-      ],
-      "issues": [
-        478
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).\n\n## What happened\n\nA run's weaver session read `idle-stalled` with cause `api-error` while its step loop still read `running`, and the loop's reading stood:\n\n```\ntime=2026-12-16T13:34:09.429+01:00 level=WARN msg=\"shuttle: session state disagrees\" loop=running state=idle-stalled cause=api-error stands=loop\n```\n\nThe same halt lists `stopped shuttle runs: ly:peer-ssh-entry-link:weaver`.\nThe loop was still alive at 13:58:54+01:00, about 24 minutes later, when a SIGTERM ended it.\n\nThe study `docs/research/stall-watch-holes.md`, cause 1, found a second hole on the same path:\nan API error in a session's first own turn is never read,\nsince `Claude.ParseEvents` drops the `StopFailure` hook line, so `ReadAgentActivity` reports no error.\n\n## Why it is abnormal\n\nA session stalled on an API error does no work, yet the only sign is one warning, after which the loop's `running` reading is kept.\n\n## What to do\n\n- `Claude.ParseEvents` reads the `StopFailure` hook line, so an API error in a session's first own turn reaches `ReadAgentActivity`.\n- Bound how long `stands=loop` holds over an `idle-stalled`/`api-error` session:\n  nudge or restart the session, or halt as `transient-stop`, when the session stays stalled.\n\nProvenance: peer-ssh-entry-link/loom-halt.md\n",
-      "status": "done",
-      "created": "2026-12-16T18:30:21Z",
-      "revised": "2026-12-16T19:28:27Z",
-      "released": "2026-12-16T18:31:40Z",
-      "profile": "light"
-    },
-    {
       "id": 2920,
       "handle": "T6",
       "slug": "step-loops-sigterm-unrecorded",
@@ -173,9 +124,7 @@
         477
       ],
       "recipe": "darn",
-      "depends_on": [
-        "step-loop-idle-stalled-unbounded"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #477](https://github.com/Knatte18/loomyard/issues/477).\n\n## What happened\n\nThe step loops of two unrelated runs, in two worktrees, received SIGTERM one millisecond apart, and both runs halted `failed` with anomaly `interrupted-stop`.\n\n```\nlym shed: loop 5710038114deda6c received signal terminated and ends without an envelope\ntime=2026-12-16T13:58:54.837+01:00 level=WARN msg=\"shed: loop received a terminating signal and ends without an envelope\" loop_id=5710038114deda6c signal=terminated\n```\n\n```\nlym shed: loop 3d25d5288f2b3b63 received signal terminated and ends without an envelope\ntime=2026-12-16T13:58:54.838+01:00 level=WARN msg=\"shed: loop received a terminating signal and ends without an envelope\" loop_id=3d25d5288f2b3b63 signal=terminated\n```\n\nOne loop was running `Finalize`; the other had `Drift-Await` in flight with the status file reading `Weave`.\n\n## Why it is abnormal\n\nSomething ended several runs' loops at once, and neither the halt reason nor the quoted loop log names the sender or the cause.\nThe notes do not show whether lym, the operator or the host sent the signal.\n\n## What to do\n\n- Find what signals step loops across worktrees at once (hub or driver restart, update, memory cap, a test reaching live processes).\n- Record the cause where lym itself stops a loop, so the halt names it and a deliberate stop is not reported as a failure.\n\nProvenance: account-ledger-lock-order/loom-halt-2.md, peer-ssh-entry-link/loom-halt.md\n",
@@ -439,9 +388,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "step-loop-idle-stalled-unbounded"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered",
       "body": "## Seen\n\nFound in docs/research/area-trial-sandboxes-round-3.md:\ncs-quantity-iszero stood for about 17 minutes of awake time after its commit, 10 of them in the gate's own failing build.\nIts gate fixer, opened at 20:30:59, ran its own gate call until the hibernation at 20:34:20\nand stopped on an expired login 2 minutes after the wake.\nThat a draft in its input box had a revive refused is the orch's account; the session does not show it.\nThe sb-closed-reach writer waited on a question its orch held back for the operator's choice on the test tier,\nand by the orch's account a revive skipped it.\n`lym tender revive` skips a pane holding a draft, and a session not stalled on an API error, by design.\n\n## Idea\n\nKeep revive's guard as it is, and make its skip visible:\nwhen revive skips such a session, its output names why and the way out,\nand it tells the run's parent through creel, so a stop no one can see does not stand.\nRevive types nothing new into the pane.\n",
@@ -664,7 +611,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "step-loop-idle-stalled-unbounded",
         "step-loops-sigterm-unrecorded"
       ],
       "isolated": false,
@@ -919,7 +865,6 @@
         "lymnet-module-base",
         "lymnet-farm-layer",
         "farm-slots-from-approval",
-        "step-loop-idle-stalled-unbounded",
         "step-loops-sigterm-unrecorded",
         "run-machinery-core",
         "autonomy-two-levels"
@@ -972,7 +917,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenting-shim-only",
         "tenting-approved-policy-refused"
       ],
       "isolated": false,
@@ -1024,8 +968,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenting-shim-only",
-        "step-loop-idle-stalled-unbounded",
         "tenting-approved-policy-refused",
         "run-machinery-core"
       ],
@@ -1074,8 +1016,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenting-shim-only",
-        "step-loop-idle-stalled-unbounded",
         "tenting-approved-policy-refused",
         "run-machinery-core",
         "shuttle-run-no-skill-flag"
