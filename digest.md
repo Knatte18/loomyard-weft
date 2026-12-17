@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:18:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:18:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-package-weight-study
+
+- 12-17 09:18 settle by ly:orch: cancel --remove
+- 12-17 09:18 board-write by operator: changed T20 gate-package-weight-study: status running · Darn-Write → draft
+- 12-17 09:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:16 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:11 board-write by ly:orch: changed T20 gate-package-weight-study: released
+- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
+- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
+- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
+- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## test-rule-one-place
 
@@ -12,17 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
 - 12-17 09:07 board-write by ly:orch: created E2 test-rule-one-place (note)
-
-## T20 gate-package-weight-study
-
-- 12-17 09:18 board-write by operator: changed T20 gate-package-weight-study: status running · Darn-Write → draft
-- 12-17 09:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:16 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:11 board-write by ly:orch: changed T20 gate-package-weight-study: released
-- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
-- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
-- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
-- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## U1 septim-unattended-setup
 
