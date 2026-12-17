@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 14:38 UTC; every age below is as of then.
+Rendered 2026-12-17 14:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 13d 5h left, until Dec 30 19:48 UTC; `B [2]` 10d 19h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 13d 5h left, until Dec 30 19:48 UTC; `B [2]` 10d 18h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -39,23 +39,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T17 |  | 1d<br>18h | farm, gate |
 
-## [P2 Make the gates fast again](project-gate-speed.md) (5)
+## [P2 Make the gates fast again](project-gate-speed.md) (4)
 
 [`gate-speed`](design-gate-speed.md) · Age 5h · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Measure how much of the heaviest test packages git calls come from fixtures**<br>• Split the git calls of seven git-heavy test packages into fixture building and code under test, and recommend where to restructure | [`test-git-call-sources`](design-test-git-call-sources.md) | darn · research | landing · Finalize | neve | `B [2]` | 1h<br>1h | testkit, gate |
-
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Cut the git calls of loomcli tests through a pure loom core and in-process reads**<br>• Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests | [`loomcli-test-restructure`](design-loomcli-test-restructure.md)<br>[Sketch](decision-loomcli-test-restructure.md) | raddle |  | 4 |  | 1h<br>34m | loom, testkit, gate |
+| T5 | **Cut the git calls of loomcli tests through a pure loom core and in-process reads**<br>• Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests | [`loomcli-test-restructure`](design-loomcli-test-restructure.md)<br>[Sketch](decision-loomcli-test-restructure.md) | raddle |  | 4 |  | 1h<br>39m | loom, testkit, gate |
 
 ### Layer A (1)
 
@@ -71,9 +65,9 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 ### Features (1)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Decide on the fixture and git-layer findings of the git call sources study**<br>• Pairs built per test and the git layer lookups carry most of seven heavy packages git calls | [`test-git-call-sources-decisions`](design-test-git-call-sources-decisions.md) | T9 |  | 15m<br>15m |  |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F4 |  | **Decide on the fixture and git-layer findings of the git call sources study**<br>• Pairs built per test and the git layer lookups carry most of seven heavy packages git calls | [`test-git-call-sources-decisions`](design-test-git-call-sources-decisions.md) |  | 20m<br>20m |  |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (16)
 
@@ -85,7 +79,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Run machinery runs at every level, and the orch settles a run's stops as one rule** | [`run-machinery-core`](design-run-machinery-core.md)<br>[Sketch](decision-run-machinery-core.md) | darn · light | Darn-Write | neve |  | 6h<br>4h | dobby, arbiter, shed, orch, loom, shuttle, stencil, pattern, docs |
+| T4 | **Run machinery runs at every level, and the orch settles a run's stops as one rule** | [`run-machinery-core`](design-run-machinery-core.md)<br>[Sketch](decision-run-machinery-core.md) | darn · light | Darn-Write | neve | `A [1]` | 6h<br>4h | dobby, arbiter, shed, orch, loom, shuttle, stencil, pattern, docs |
 | T14 | **The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts** | [`lymnet-farm-layer`](design-lymnet-farm-layer.md)<br>[Sketch](decision-lymnet-farm-layer.md) | arras · solid | Code-Burler-Fix | neve | `B [2]` | 18h<br>4h | farm, gate, testkit, pattern |
 
 ### Layer A (2)
@@ -162,14 +156,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) | darn · light | landing · Finalize | neve | `B [2]` | 7h<br>7h |  |
+| T23 | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) | darn · light | landing · Finalize | neve | `A [1]` | 7h<br>7h |  |
 
 ### Ready (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T20 | **Make a self-driven beam root-driven again**<br>• The reverse of lym adopt: stop the beam dobby and orch and hand its tasks to the dobby above. | [`beam-to-root-driven`](design-beam-to-root-driven.md) | darn · solid |  | 3 |  | 3h<br>3h | dobby, orch, cli |
-| T21 | **Find why dotnet restore and build fail inside a tent on the C# hub**<br>• Research: name what the tent refuses a dotnet build on cs and the smallest grant that cures it, with no policy change. | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) | darn · research |  | 5 |  | 7h<br>22m | dotnet |
+| T21 | **Find why dotnet restore and build fail inside a tent on the C# hub**<br>• Research: name what the tent refuses a dotnet build on cs and the smallest grant that cures it, with no policy change. | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) | darn · research |  | 5 |  | 7h<br>27m | dotnet |
 | T28 | **Intake trusts the operator's other GitHub accounts listed in hub config**<br>• `beam: land_notice on` | [`intake-trusted-logins`](design-intake-trusted-logins.md) | darn · light |  | 1 |  | 6h<br>6h | board, config |
 
 ### Layer A (1)
@@ -188,7 +182,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **tenter namespaces probe survives a replaced binary** | [`tenting-approved-followup-6eea60`](design-tenting-approved-followup-6eea60.md) | darn · light | T4<br>T8<br>T31 |  |  | 15m<br>14m | shuttle |
+| T22 | **tenter namespaces probe survives a replaced binary** | [`tenting-approved-followup-6eea60`](design-tenting-approved-followup-6eea60.md) | darn · light | T4<br>T8<br>T31 |  |  | 20m<br>20m | shuttle |
 | T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T14<br>T15<br>T4<br>T10 |  |  | 6h<br>6h | gate, burler, shed |
 
 ### Layer E (2)
@@ -208,7 +202,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | T4<br>T10<br>T12<br>T27<br>T5 |  |  | 51m<br>51m | loom |
+| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | T4<br>T10<br>T12<br>T27<br>T5 |  |  | 56m<br>56m | loom |
 
 ### Enhancements (3)
 
