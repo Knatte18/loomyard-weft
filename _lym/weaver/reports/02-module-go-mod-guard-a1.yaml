@@ -1,0 +1,16 @@
+status: OK
+head_sha: 8da25a14f3412f595bfcf5656d61c7c4331f5914
+journal: |
+  cmd/lym/tmuxisolation_test.go now holds underNetworkModule(path) and testMainKitOf(dir); module scans reuse them.
+  A lymnet test package needs a TestMain calling testmain.Main, which also satisfies the hermetic git guard.
+  scankit.NetworkModuleDir and scankit.NetworkModulePath name the module for lym's test code.
+  cmd/lym TestNetworkModule_GoModKeepsItsBounds refuses a lymnet/go.mod requirement the root go.mod lacks or holds at another version.
+  A card gate leaves out cmd/lym's darn-guards tests and names the `--tier 0` command that runs them.
+reads:
+  - path: "cmd/lym/tmuxisolation_test.go"
+    holds: "underNetworkModule, testMainKitOf, the test main scan and its fixture rows"
+  - path: "cmd/lym/networkmodule_test.go"
+    holds: "networkModuleFailures and the module go.mod guard"
+  - path: "internal/testkit/scankit/scankit.go"
+    lines: "30-40"
+    holds: "NetworkModuleDir and NetworkModulePath"

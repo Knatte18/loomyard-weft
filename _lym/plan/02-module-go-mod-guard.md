@@ -1,10 +1,10 @@
 # Card 2 — module-go-mod-guard
 
 **Create:**
-- `plan:internal/testkit/scankit#NetworkModuleDir` -> `const NetworkModuleDir = "lymnet"`
-- `plan:internal/testkit/scankit#NetworkModulePath` -> `const NetworkModulePath = "github.com/Knatte18/lymnet"`
-- `plan:cmd/lym#networkModuleFailures` -> `func networkModuleFailures(lym, module *modfile.File) []string`
-- `plan:cmd/lym#TestNetworkModule_GoModKeepsItsBounds` -> `func TestNetworkModule_GoModKeepsItsBounds(t *testing.T)`
+- `internal/testkit/scankit#NetworkModuleDir`
+- `internal/testkit/scankit#NetworkModulePath`
+- `cmd/lym#networkModuleFailures`
+- `cmd/lym#TestNetworkModule_GoModKeepsItsBounds`
 
 **After:**
 - `1-module-and-tier-check`

@@ -1,10 +1,10 @@
 # Card 3 — scans-take-module-owners
 
 **Create:**
-- `plan:cmd/lym#testMainKitOf` -> `func testMainKitOf(dir string) (importPath, kitDir string)`
-- `plan:cmd/lym#moduleHermeticToken` -> `const moduleHermeticToken = "testmain.Main("`
-- `plan:cmd/lym#moduleTempDir` -> `const moduleTempDir = scankit.NetworkModuleDir + "/internal/tempdir/"`
-- `plan:internal/fslink_test#moduleLinkDir` -> `const moduleLinkDir = scankit.NetworkModuleDir + "/internal/links/"`
+- `cmd/lym#testMainKitOf`
+- `cmd/lym#moduleHermeticToken`
+- `cmd/lym#moduleTempDir`
+- `internal/fslink_test#moduleLinkDir`
 
 **Edit:**
 - `cmd/lym#kitImportName` -> `func kitImportName(file *ast.File, importPath string) string`

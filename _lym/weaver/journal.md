@@ -10,3 +10,16 @@ Reads:
 - `internal/impactset/guards.go`: RequireImportPath, ModuleRequireImportPath, FileTier and RequiredTier
 - `internal/testkit/tiergate/tiergate_test.go`: requireChecks table that holds both tier checks to the same rows
 - `go.mod`: lymnet require line and replace directive, and the module versions lymnet must match
+
+## Batch 02-module-go-mod-guard, attempt 1
+
+cmd/lym/tmuxisolation_test.go now holds underNetworkModule(path) and testMainKitOf(dir); module scans reuse them.
+A lymnet test package needs a TestMain calling testmain.Main, which also satisfies the hermetic git guard.
+scankit.NetworkModuleDir and scankit.NetworkModulePath name the module for lym's test code.
+cmd/lym TestNetworkModule_GoModKeepsItsBounds refuses a lymnet/go.mod requirement the root go.mod lacks or holds at another version.
+A card gate leaves out cmd/lym's darn-guards tests and names the `--tier 0` command that runs them.
+
+Reads:
+- `cmd/lym/tmuxisolation_test.go`: underNetworkModule, testMainKitOf, the test main scan and its fixture rows
+- `cmd/lym/networkmodule_test.go`: networkModuleFailures and the module go.mod guard
+- `internal/testkit/scankit/scankit.go` lines 30-40: NetworkModuleDir and NetworkModulePath
