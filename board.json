@@ -153,7 +153,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).\n\n## What happened\n\nA run's weaver session read `idle-stalled` with cause `api-error` while its step loop still read `running`, and the loop's reading stood:\n\n```\ntime=2026-12-16T13:34:09.429+01:00 level=WARN msg=\"shuttle: session state disagrees\" loop=running state=idle-stalled cause=api-error stands=loop\n```\n\nThe same halt lists `stopped shuttle runs: ly:peer-ssh-entry-link:weaver`.\nThe loop was still alive at 13:58:54+01:00, about 24 minutes later, when a SIGTERM ended it.\n\nThe study `docs/research/stall-watch-holes.md`, cause 1, found a second hole on the same path:\nan API error in a session's first own turn is never read,\nsince `Claude.ParseEvents` drops the `StopFailure` hook line, so `ReadAgentActivity` reports no error.\n\n## Why it is abnormal\n\nA session stalled on an API error does no work, yet the only sign is one warning, after which the loop's `running` reading is kept.\n\n## What to do\n\n- `Claude.ParseEvents` reads the `StopFailure` hook line, so an API error in a session's first own turn reaches `ReadAgentActivity`.\n- Bound how long `stands=loop` holds over an `idle-stalled`/`api-error` session:\n  nudge or restart the session, or halt as `transient-stop`, when the session stays stalled.\n\nProvenance: peer-ssh-entry-link/loom-halt.md\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-16T18:30:21Z",
       "revised": "2026-12-16T19:28:27Z",
       "released": "2026-12-16T18:31:40Z",
