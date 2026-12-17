@@ -1072,7 +1072,7 @@
       "isolated": false,
       "brief": "Every test rule judges only the diff, so old tests never get revised; prune the heaviest packages in the order the gate weight study ranks",
       "body": "Every test rule judges only the tests a diff adds or changes, so tests already in the tree are never revised, and the gates have grown heavy again.\n`internal/fabricengine` ran its full suite in under 20 s after the restructuring, down from about 2.5 min, and now runs over 60 s in a whole-tree finalize call on Neve.\n\nTake the heaviest packages, `internal/fabricengine` first, ranked by their package times in the tier run records and `lym gate report`.\nIn each, merge narrow tests into broad ones, drop tests whose coverage another test already holds, and move slow tests to a later tier, as `PATTERN-test-speed` asks.\nThe run stops once `internal/fabricengine` runs within 30 s on Neve and the next two heaviest packages within the 60 s budget.",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-17T09:07:08Z",
       "revised": "2026-12-17T09:19:33Z",
       "released": "2026-12-16T18:31:43Z",
