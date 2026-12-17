@@ -101,7 +101,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) | darn · light | Record-Write | neve |  | 13h<br>13h | drift, shuttle |
+| T2 | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) | darn · light | Drift-Baseline | neve |  | 13h<br>13h | drift, shuttle |
 | T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 11h<br>11h | board, dobby, orch, stencil, heddle |
 
 ### Ready (5)
@@ -146,7 +146,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
-| E3 |  | **lym drift defer on a sandbox hub is still refused to a tented run and to the listing hub orch**<br>• An untented run session of a listing hub is admitted since f42e5fb54; a tented one waits on the broker, and the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 28m<br>9m |  |
+| E3 |  | **lym drift defer on a sandbox hub is still refused to a tented run and to the listing hub orch**<br>• An untented run session of a listing hub is admitted since f42e5fb54; a tented one waits on the broker, and the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 29m<br>9m |  |
 | E4 |  | **A task writer cannot set the profile of a task it files**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) |  | 20m<br>20m |  |
 
 ### Features (2)
