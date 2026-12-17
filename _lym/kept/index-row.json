@@ -1,0 +1,16 @@
+{
+  "slug": "finalize-webster-gate-time",
+  "handle": "T20",
+  "title": "Where finalize and webster gate time goes, and how to cut it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0c6f6f677c873a0e83e3d0bd09f5da63ffc772d5",
+  "landing_time": "2026-12-17T07:08:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
