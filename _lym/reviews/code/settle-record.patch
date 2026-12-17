@@ -1,0 +1,777 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 3de064690..011c3b72c 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -148,7 +148,7 @@ Filing a follow-up note is the `scope-note` row.
+ 
+ ## Notices
+ 
+-Each mail body or line whose text starts with `[batten notice]`, `[dobby notice]` or `[run watch]` is a notice.
++Each mail body or line whose text starts with `[batten notice]`, `[dobby notice]`, `[tender notice]` or `[run watch]` is a notice.
+ Handle each under Investigating a stop.
+ Only these reach you:
+ 
+@@ -159,6 +159,8 @@ Only these reach you:
+   a dead driver, an API-error stall, a usage limit, and a quiet notice (informational).
+   Also for a run, a gate slot it holds past its bound, naming the holder's process tree
+   and any process outside it that carries its marker: you decide what to end.
++- `[tender notice]`: a session `lym tender revive` left stopped, with the reason and the way out.
++  A way out that clears a pane's input box, closes a menu or answers in a pane is the operator's: relay it.
+ - Dobby's own lines, from the same senders:
+   a refused start, a pass that keeps failing, landings into a beam, the board tidy's report path,
+   and the warning that what lym posts to Slack cannot reach the operator, which names its way forward.
+diff --git a/docs/overview.md b/docs/overview.md
+index def2bfb92..c55be457e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1203,6 +1203,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym tender revive [<slug>]` gives one fixed carry-on line to each session stalled on an API error, and the orch a checked creel inject, reported with its id;
+   each send runs under the pause record's write lock, one at a time,
+   so it types only while the session still reads stalled, sends no key and kills nothing.
++  A session it leaves stopped, as behind a draft or on an unanswered question, is listed under `stopped` with the reason and the way out, and the orch above its run is told by creel mail.
+   `lym tender status` lists the live entries, the network operations in flight and the parent locks held, every live session in the hub with its state, cause and whether an entry covers it, each pair with no reed session under `skipped`, the lym processes running a replaced binary, the processes registered to runs with their orphans, and each pair's owner machine with the run-held entries owned by another machine;
+   it changes nothing, and any caller may run it.
+   `lym tender reap` ends the orphans of one fresh reading of that processes part, which are the processes of a slug with no pair and no running batten and the unregistered lym processes in a deleted hub directory, never a hub-owner process or one working inside a registered worktree;
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 08f4a0b79..6293f0b38 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -397,6 +397,7 @@ and leaves the rest of the report as it was.
+ - [area-trial-sandboxes-round-3](area-trial-sandboxes-round-3.md) — a third trial of tenter on the sandbox hubs `lyt`, `cs` and `sbone`: daily use and cost on `lyt`, and steps 1 to 5 on the other two.
+   Outcome: open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
+   a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
++  a revive now names each session it leaves stopped, with the way out, and tells the orch above its run;
+   nothing has yet acted on the other findings; `lyt` pause, resume and a hub restart are green and a tenting-on run took 6.6 min against 5.3 min off,
+   while step 3 is red on `cs` and `sbone`, where no tented writer could commit before the host git policy was approved;
+   after the approval a tented dotnet build failed the gate on `cs`, and on `sbone` the commit was refused again;
+diff --git a/docs/research/area-trial-sandboxes-round-3.md b/docs/research/area-trial-sandboxes-round-3.md
+index 0d617b682..610401957 100644
+--- a/docs/research/area-trial-sandboxes-round-3.md
++++ b/docs/research/area-trial-sandboxes-round-3.md
+@@ -8,6 +8,7 @@ status: open
+ outcome: >-
+   open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
+   a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
++  a revive now names each session it leaves stopped, with the way out, and tells the orch above its run;
+   nothing has yet acted on the other findings.
+ ```
+ 
+diff --git a/internal/creelengine/log.go b/internal/creelengine/log.go
+index 8317c8f45..60c48dd97 100644
+--- a/internal/creelengine/log.go
++++ b/internal/creelengine/log.go
+@@ -60,6 +60,11 @@ func (entry LogEntry) RecordsPost() bool {
+ 	return entry.Event == eventPosted
+ }
+ 
++// RecordsInject reports whether the entry records an inject being posted from its From to its To.
++func (entry LogEntry) RecordsInject() bool {
++	return entry.Event == eventPosted && entry.Kind == kindInject
++}
++
+ // LogFilter narrows the log; a zero field filters nothing.
+ type LogFilter struct {
+ 	ID    int64
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index ab17c31c8..65c61c16b 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -135,6 +135,7 @@ type RunNoticeDeps struct {
+ 	Pause func(slug string) (pauserecord.Coverage, error)
+ 	// ReviveAPIError sends the revive line to the child's sessions stalled on an API error.
+ 	// A nil ReviveAPIError revives nothing, and an api-error notice then goes at its first sight.
++	// The revive may itself tell the orch of a session it leaves stopped.
+ 	ReviveAPIError func(ctx context.Context, slug string) error
+ 	// MarkerPath returns the path of the marker holding the episode keys of the notices sent for slug, one per line.
+ 	MarkerPath func(slug string) string
+@@ -439,7 +440,7 @@ func logSessionStatesAtNotice(slug string, runs []AgentRun, condition string) {
+ 
+ // apiErrorNoticeDue revives the stalled sessions of slug when the api-error episode key has not been revived yet.
+ // It reports whether the orch is noticed now.
+-// The first sight of an episode revives and notices nothing;
++// The first sight of an episode revives and sends no run notice of the dobby's own;
+ // the same episode standing at a later probe tick after its revive is noticed.
+ // From the apiErrorReviveStreak-th revive in a row on, the episode is noticed too;
+ // that revive is sent as well, and a write of the child's status file ends the row.
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index 72d07364d..92d489409 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -175,6 +175,7 @@
+ // the orch the walk starts at while reed holds its strand, else the nearest live orch above.
+ // They route to the prime's orch when none is live.
+ // `NotifyAsker` routes a hold notice to the orch the held agent's own question reached.
++// `NotifyAskerHalt` routes a notice of a stopped session the same way.
+ // `PostAsProgram` signs a post as a lym program alone.
+ // `HubOrchs` lists every worktree an orch may run in, skipping a pair still being created.
+ // The root pre-run's installers wire notices to those routes:
+diff --git a/internal/orchcli/notify.go b/internal/orchcli/notify.go
+index e64695eef..49e512ad1 100644
+--- a/internal/orchcli/notify.go
++++ b/internal/orchcli/notify.go
+@@ -123,6 +123,18 @@ func NotifyAsker(location *lymcwd.Location, run, program, line string) (posted b
+ 	return postNotice(location, "", program, line, creelengine.PostTags{Run: run}, func() (string, bool, error) { return askerOrchStrand(location, OrchLive) })
+ }
+ 
++// NotifyAskerHalt sends line, stamped with the autonomy of the worktree of location, as creel mail carrying tags.
++// It goes to the orch the agents of location reach as their parent, and is signed as program.
++// It serves a notice about a session of location that stopped, and reports whether it was posted.
++// The walk up the beam chain starts at the pair's recorded parent when location is a pair.
++// Otherwise, for a beam or the prime, it starts at location itself.
++// A destination with no orch strand recorded is not an error: the notice is logged and nothing is posted.
++// A refusal or failure comes back as an error carrying the full line, and the notice is not retried.
++func NotifyAskerHalt(location *lymcwd.Location, program string, tags creelengine.PostTags, line string) (posted bool, err error) {
++	line = WithRunAutonomy(location, location.WorktreeName, line)
++	return postNotice(location, "", program, line, tags, func() (string, bool, error) { return askerOrchStrand(location, OrchLive) })
++}
++
+ // NotifyOrchAt sends line as creel mail to the orch strand of worktree itself.
+ // It is signed as program, and it reports whether the notice was posted.
+ // It takes no walk up the beam chain.
+@@ -232,7 +244,8 @@ func nearestLiveParent(pair *lymcwd.Location, live func(worktree *lymcwd.Locatio
+ 	return orchroute.Destination(start, live)
+ }
+ 
+-// askerOrchStrand answers the orch strand a hold notice of location goes to, and whether that orch's state records one.
++// askerOrchStrand answers the orch strand the agents of location reach as their parent.
++// It also reports whether that orch's state records one.
+ func askerOrchStrand(location *lymcwd.Location, live func(worktree *lymcwd.Location) (bool, error)) (name string, recorded bool, err error) {
+ 	return orchroute.Asker(location, live)
+ }
+diff --git a/internal/orchcli/notifyhalt_integration_test.go b/internal/orchcli/notifyhalt_integration_test.go
+index f12ceff26..7abbb75d0 100644
+--- a/internal/orchcli/notifyhalt_integration_test.go
++++ b/internal/orchcli/notifyhalt_integration_test.go
+@@ -127,6 +127,9 @@ func TestNotifyHalt_CarriesTheRunsAutonomy(t *testing.T) {
+ 		{"NotifyParentHalt", func() (bool, error) { return NotifyParentHalt(task, "CHECK", "a halt") }},
+ 		{"NotifyAsker", func() (bool, error) { return NotifyAsker(task, "halt-task", "CHECK", "a hold") }},
+ 		{"NotifyFrom", func() (bool, error) { return NotifyFrom(beam, "halt-task", "CHECK", "an absent pair") }},
++		{"NotifyAskerHalt", func() (bool, error) {
++			return NotifyAskerHalt(task, "CHECK", creelengine.PostTags{Run: "halt-task"}, "a stopped session")
++		}},
+ 	}
+ 	postNotices := func(t *testing.T) {
+ 		t.Helper()
+@@ -153,6 +156,7 @@ func TestNotifyHalt_CarriesTheRunsAutonomy(t *testing.T) {
+ 		"a halt; autonomy: halts | " + beamOrch,
+ 		"a hold | " + beamOrch,
+ 		"an absent pair | " + beamOrch,
++		"a stopped session; autonomy: halts | " + beamOrch,
+ 	}
+ 	if strings.Join(rerouted, "\n") != strings.Join(wantRerouted, "\n") {
+ 		t.Errorf("mail of %s at halts = %q; want %q", module, rerouted, wantRerouted)
+@@ -165,7 +169,7 @@ func TestNotifyHalt_CarriesTheRunsAutonomy(t *testing.T) {
+ 	for _, mail := range postedMails(t, h)[before:] {
+ 		receivers = append(receivers, mail.To)
+ 	}
+-	wantReceivers := []string{beamOrch, beamOrch, beamOrch}
++	wantReceivers := []string{beamOrch, beamOrch, beamOrch, beamOrch}
+ 	if strings.Join(receivers, "\n") != strings.Join(wantReceivers, "\n") {
+ 		t.Errorf("receivers of the notices at off = %q; want %q", receivers, wantReceivers)
+ 	}
+diff --git a/internal/shuttleengine/panetail.go b/internal/shuttleengine/panetail.go
+new file mode 100644
+index 000000000..259f24924
+--- /dev/null
++++ b/internal/shuttleengine/panetail.go
+@@ -0,0 +1,6 @@
++// panetail.go declares the label that sets the quoted pane lines of a send failure apart from its cause.
++
++package shuttleengine
++
++// PaneTailLabel ends the first line of a send failure that quotes the pane; the pane's last lines follow it.
++const PaneTailLabel = ". The pane's last lines:"
+diff --git a/internal/shuttleengine/send.go b/internal/shuttleengine/send.go
+index cdc9aec2f..3b4a4421b 100644
+--- a/internal/shuttleengine/send.go
++++ b/internal/shuttleengine/send.go
+@@ -228,7 +228,7 @@ func awaitIdleSession(sc sendContext) error {
+ 		}
+ 		now := sc.clock.Now()
+ 		if !now.Before(limit) || poll >= maxPolls {
+-			return &SessionBusyError{Reason: busy.reason, Draft: busy.draft, NoInputBox: busy.noInputBox || busy.reason == readinessReasonNoInputBox, Err: fmt.Errorf("%w: strand %q: %s; retry once the session is idle. The pane's last lines:\n%s", ErrSessionBusy, sc.guid, busy.reason, paneTail(sc.reed, sc.guid))}
++			return &SessionBusyError{Reason: busy.reason, Draft: busy.draft, NoInputBox: busy.noInputBox || busy.reason == readinessReasonNoInputBox, Err: fmt.Errorf("%w: strand %q: %s; retry once the session is idle"+PaneTailLabel+"\n%s", ErrSessionBusy, sc.guid, busy.reason, paneTail(sc.reed, sc.guid))}
+ 		}
+ 		sc.clock.Sleep(min(interval, limit.Sub(now)))
+ 		interval = min(interval*2, idlePollMax)
+@@ -860,7 +860,7 @@ func withPaneTail(err error, note string, sc sendContext) error {
+ 	if note != "" {
+ 		note = "; " + note
+ 	}
+-	return fmt.Errorf("%w%s. The pane's last lines:\n%s", err, note, paneTail(sc.reed, sc.guid))
++	return fmt.Errorf("%w%s"+PaneTailLabel+"\n%s", err, note, paneTail(sc.reed, sc.guid))
+ }
+ 
+ // awaitSettledBox reads the input box every Config.SubmitSettleMS until two consecutive reads agree.
+diff --git a/internal/tendercli/cli.go b/internal/tendercli/cli.go
+index 067e46d56..bd6e6ee09 100644
+--- a/internal/tendercli/cli.go
++++ b/internal/tendercli/cli.go
+@@ -426,6 +426,10 @@ the line as a checked creel inject, reported with its id. With a slug it covers
+ the session no longer reads stalled, or when a draft, operator activity or an
+ open rewind picker holds the pane; none is retried.
+ 
++A session left stopped, as behind a draft or on an unanswered question, is
++listed under "stopped" with the reason and the way out. The orch above its run
++is told by creel mail: "parent_told" says whether it was, "not_told" why not.
++
+ Example:
+   lym tender revive
+   lym tender revive my-task`,
+@@ -462,7 +466,7 @@ Example:
+ 			if slug != "" && !slices.Contains(slugs, slug) {
+ 				return fail(fmt.Errorf("revive: %q has no pair in this hub; way forward: name one of the pairs: %s", slug, strings.Join(slugs, ", ")))
+ 			}
+-			report, err := tenderengine.Revive(deps, tenderengine.ReviveRequest{Slug: slug})
++			report, err := reviveAndTell(location, deps, slug)
+ 			if err != nil {
+ 				return fail(err)
+ 			}
+diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
+index 98114673a..089f9d4a3 100644
+--- a/internal/tendercli/deps.go
++++ b/internal/tendercli/deps.go
+@@ -265,12 +265,13 @@ func HoldRun(location *lymcwd.Location, slug, reason string) error {
+ // It goes through the conditioned send.
+ // It returns an error when the revive sent nothing and a session refused or did not land the line,
+ // so a caller that revives once per episode can warn.
++// The run's parent is told of each session left stopped.
+ func ReviveStalled(location *lymcwd.Location, slug string) error {
+ 	deps, _, err := HubDeps(location, os.Getenv(agentname.StrandNameEnv))
+ 	if err != nil {
+ 		return err
+ 	}
+-	report, err := tenderengine.Revive(deps, tenderengine.ReviveRequest{Slug: slug})
++	report, err := reviveAndTell(location, deps, slug)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -297,9 +298,6 @@ const tenderProgram = "TENDER"
+ // orchReviveTTL is how long a revive inject waits for the orch's next idle before it expires.
+ const orchReviveTTL = time.Minute
+ 
+-// postedEvent is the log event of a message or inject being left in creel.
+-const postedEvent = "posted"
+-
+ // orchReviveTarget returns a creel client that signs as tender.
+ // It also returns the name of the orch strand of worktree that the revive injects into.
+ func orchReviveTarget(worktree *lymcwd.Location) (*creelcli.GoClient, string, error) {
+@@ -376,12 +374,14 @@ func hubOrchs(location *lymcwd.Location, pairByWorktree map[string]tenderengine.
+ // revivePending reports whether entries hold an inject that is still pending.
+ // entries is tender's log to the orch strand.
+ // An inject is pending when its posted event has no injected, unconfirmed or expired event for its id after it.
++// A posted mail is no inject, so it is never pending.
+ func revivePending(entries []creelengine.LogEntry) bool {
+ 	pending := map[int64]bool{}
+ 	for _, entry := range entries {
+-		switch entry.Event {
+-		case postedEvent:
++		if entry.RecordsInject() {
+ 			pending[entry.ID] = true
++		}
++		switch entry.Event {
+ 		case string(creelengine.OutcomeInjected), string(creelengine.OutcomeUnconfirmed), string(creelengine.OutcomeExpired):
+ 			delete(pending, entry.ID)
+ 		}
+diff --git a/internal/tendercli/deps_test.go b/internal/tendercli/deps_test.go
+index d91191960..f1768d4c3 100644
+--- a/internal/tendercli/deps_test.go
++++ b/internal/tendercli/deps_test.go
+@@ -112,7 +112,7 @@ func TestShuttlePairReadings(t *testing.T) {
+ func TestRevivePending(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	posted := creelengine.LogEntry{Event: "posted", ID: 7}
++	posted := creelengine.LogEntry{Event: "posted", Kind: "inject", ID: 7}
+ 	outcome := func(kind creelengine.OutcomeKind) creelengine.LogEntry {
+ 		return creelengine.LogEntry{Event: string(kind), ID: 7}
+ 	}
+@@ -126,6 +126,7 @@ func TestRevivePending(t *testing.T) {
+ 		{"PostedThenInjected", []creelengine.LogEntry{posted, outcome(creelengine.OutcomeInjected)}, false},
+ 		{"PostedThenUnconfirmed", []creelengine.LogEntry{posted, outcome(creelengine.OutcomeUnconfirmed)}, false},
+ 		{"PostedThenExpired", []creelengine.LogEntry{posted, outcome(creelengine.OutcomeExpired)}, false},
++		{"PostedMailIsNoInject", []creelengine.LogEntry{{Event: "posted", Kind: "mail", ID: 7}}, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index 85ed1d28a..fc0e829b8 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -74,6 +74,10 @@
+ // `revive` types a fixed carry-on line only into a session that reads stalled on an API error,
+ // and gives the orch a checked creel inject.
+ // It sends no key and kills nothing.
++// A session it leaves stopped is listed with the reason and the way out,
++// and the orch above the session's run gets both as creel mail.
++// A mail that fails is named in the report and fails no revive.
++// `ReviveStalled` tells the orch the same way.
+ // See the tenderengine documentation for the sequence and its bound.
+ //
+ // # Network gate
+diff --git a/internal/tendercli/stopped.go b/internal/tendercli/stopped.go
+new file mode 100644
+index 000000000..5757af406
+--- /dev/null
++++ b/internal/tendercli/stopped.go
+@@ -0,0 +1,64 @@
++// stopped.go runs a revive and mails each session it leaves stopped to the orch above the session's run.
++
++package tendercli
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenderengine"
++)
++
++const (
++	// stoppedNoticePrefix opens every notice of a stopped session, so an orch can tell it from other mail.
++	stoppedNoticePrefix = "[tender notice]"
++	// stoppedTopicPrefix opens the creel topic of such a notice, followed by the strand's name.
++	// A later revive's notice of the same strand so replaces an unread earlier one.
++	stoppedTopicPrefix = "tender-stopped/"
++)
++
++// reviveAndTell revives the sessions slug covers, the whole hub for an empty slug.
++// It then tells the parent of each session left stopped, also when the revive failed part way.
++func reviveAndTell(location *lymcwd.Location, deps tenderengine.Deps, slug string) (tenderengine.ReviveReport, error) {
++	report, err := tenderengine.Revive(deps, tenderengine.ReviveRequest{Slug: slug})
++	tellParents(location, report.Stopped)
++	return report, err
++}
++
++// tellParents mails each session of stopped to its run's parent and records in the session what became of the mail.
++// A failed mail is logged and fails no revive.
++func tellParents(location *lymcwd.Location, stopped []tenderengine.StoppedSession) {
++	for i := range stopped {
++		stop := &stopped[i]
++		posted, err := tellParent(location, *stop)
++		stop.ParentTold = posted
++		switch {
++		case err != nil:
++			stop.NotTold = err.Error()
++			logger.Warn("tendercli: the parent was not told of a stopped session", "strand", stop.Strand, "slug", stop.Slug, "error", err)
++		case !posted:
++			stop.NotTold = "no orch above the run records a strand"
++		}
++	}
++}
++
++// tellParent mails stop to the orch the agents of its pair reach as their parent, and reports whether it was posted.
++// The walk up the beam chain starts at the pair's recorded parent, and at the worktree itself for a beam.
++// The mail carries the reason's first line only, since what follows it can be text of the session's pane.
++func tellParent(location *lymcwd.Location, stop tenderengine.StoppedSession) (bool, error) {
++	pair, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(location, stop.Slug))
++	if err != nil {
++		return false, err
++	}
++	reason, _, _ := strings.Cut(stop.Reason, "\n")
++	reason = strings.TrimSuffix(reason, shuttleengine.PaneTailLabel)
++	line := fmt.Sprintf("%s %s: a revive left %s stopped: %s; way out: %s", stoppedNoticePrefix, stop.Slug, stop.Strand, reason, stop.WayOut)
++	tags := creelengine.PostTags{Topic: stoppedTopicPrefix + stop.Strand, Run: stop.Slug}
++	return orchcli.NotifyAskerHalt(pair, tenderProgram, tags, line)
++}
+diff --git a/internal/tendercli/stopped_integration_test.go b/internal/tendercli/stopped_integration_test.go
+new file mode 100644
+index 000000000..bd401b219
+--- /dev/null
++++ b/internal/tendercli/stopped_integration_test.go
+@@ -0,0 +1,142 @@
++// stopped_integration_test.go proves the notice of a session a revive leaves stopped, over a real hub.
++// Creel's daemon runs in process over the hub's own delivery, whose reed reads a recorded tmux.
++
++package tendercli
++
++import (
++	"context"
++	"fmt"
++	"path/filepath"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/creelcli"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenderengine"
++	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
++)
++
++// startParentOrch records a prime orch strand for the hub and returns the strand's name.
++// It also runs creel's daemon in process.
++// The recorded tmux runs no session, so the strand reads not live and a posted mail waits in the log the test reads.
++func startParentOrch(t *testing.T, h *hubforge.Hub) string {
++	t.Helper()
++	root, err := lymtemp.ProcessRoot()
++	if err != nil {
++		t.Fatal(err)
++	}
++	geometry, err := hubgeom.CreelGeometry(h.Path, root.Path())
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := hubgeom.MakeCreelSocketDir(geometry.SocketPath); err != nil {
++		t.Fatal(err)
++	}
++	receiver := geometry.Shortname + ":orch-held"
++	if err := orchengine.SaveState(orchcli.PrimePaths(h.Location), orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"}); err != nil {
++		t.Fatal(err)
++	}
++	reedState := &reedengine.ReedState{Strands: []reedengine.Strand{{GUID: "g1", Name: receiver}}}
++	if err := reedengine.SaveState(filepath.Join(h.Location.AnchorPath(), lymdirs.DotLymDirName), reedState); err != nil {
++		t.Fatal(err)
++	}
++	reedGeometry, err := hubgeom.ReedGeometry(h.Location)
++	if err != nil {
++		t.Fatal(err)
++	}
++	delivery := creelcli.NewHubDelivery(h.Path, tmuxrec.PlayOutside(t, "session-not-started", reedGeometry.SessionName))
++	epoch := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
++
++	ready := make(chan struct{})
++	ctx, cancel := context.WithCancel(context.Background())
++	done := make(chan error, 1)
++	go func() {
++		done <- creelengine.Run(ctx, creelengine.Options{
++			Geometry: geometry, Delivery: delivery, Clock: creelfake.NewClock(epoch), PollClock: creelfake.NewClock(epoch),
++			ParentPID: proc.ParentPID, Ready: func() { close(ready) },
++		})
++	}()
++	t.Cleanup(func() {
++		cancel()
++		<-done
++	})
++	select {
++	case <-ready:
++	case err := <-done:
++		t.Fatalf("the creel daemon ended before it listened: %v", err)
++	case <-time.After(10 * time.Second):
++		t.Fatal("the creel daemon did not listen")
++	}
++	return receiver
++}
++
++// unlandedPair is the hub's task pair with one session stalled on an API error whose carry-on line does not land.
++type unlandedPair struct{ shuttlePair }
++
++func (unlandedPair) Slug() string { return pairSlug }
++
++func (unlandedPair) Sessions() ([]tenderengine.SessionInfo, error) {
++	return []tenderengine.SessionInfo{{Strand: "lym:task:writer", GUID: "g-writer", Slug: pairSlug}}, nil
++}
++
++func (unlandedPair) State(string) (shuttleengine.SessionState, error) {
++	return shuttleengine.SessionState{Name: shuttleengine.SessionIdleStalled, Cause: shuttleengine.SessionCauseAPIError}, nil
++}
++
++func (unlandedPair) SendConditioned(string, string, shuttleengine.SendCondition) (bool, error) {
++	return false, fmt.Errorf("%w: the text stayed in the box"+shuttleengine.PaneTailLabel+"\npane text", shuttleengine.ErrSubmissionNotLanded)
++}
++
++// TestReviveAndTell_MailsTheOrchAboveTheRun runs without t.Parallel: the strand environment variable is process-global.
++func TestReviveAndTell_MailsTheOrchAboveTheRun(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Setenv(agentname.StrandNameEnv, "")
++	h := newHub(t)
++	stop := tenderengine.StoppedSession{Strand: "lym:task:writer", Slug: pairSlug, Reason: "the input box holds a draft", WayOut: "clear it"}
++
++	untold := []tenderengine.StoppedSession{stop}
++	tellParents(h.Location, untold)
++	if untold[0].ParentTold || untold[0].NotTold != "no orch above the run records a strand" {
++		t.Errorf("stop with no orch recorded = %+v; want it not told, naming why", untold[0])
++	}
++
++	receiver := startParentOrch(t, h)
++	deps := tenderengine.Deps{RecordPath: filepath.Join(t.TempDir(), "pause.json"), Pairs: []tenderengine.Pair{unlandedPair{}}, Now: time.Now}
++	report, err := reviveAndTell(h.Location, deps, pairSlug)
++	if err != nil {
++		t.Fatal(err)
++	}
++	wantReason := "shuttle: Send: the send did not land: the text stayed in the box"
++	if len(report.Stopped) != 1 || !report.Stopped[0].ParentTold || report.Stopped[0].NotTold != "" || report.Stopped[0].Reason != wantReason+". The pane's last lines:\npane text" {
++		t.Errorf("stopped with an orch recorded = %+v; want one, its parent told, with the whole reason", report.Stopped)
++	}
++
++	reader, err := creelcli.NewProgramClient(h.Location, "CHECK")
++	if err != nil {
++		t.Fatal(err)
++	}
++	entries, err := reader.Log(creelengine.LogFilter{To: receiver})
++	if err != nil {
++		t.Fatal(err)
++	}
++	wantFrom := hubforge.TestShortname + ":TENDER"
++	wantSubject := "[tender notice] " + pairSlug + ": a revive left lym:task:writer stopped: " + wantReason +
++		"; way out: clear the text in its pane's input box, then run `lym tender revive " + pairSlug + "`; autonomy: off"
++	entries = slices.DeleteFunc(entries, func(entry creelengine.LogEntry) bool { return !entry.RecordsPost() })
++	if len(entries) != 1 || entries[0].From != wantFrom || entries[0].Subject != wantSubject {
++		t.Errorf("mail to the orch = %+v; want one from %s with subject %q", entries, wantFrom, wantSubject)
++	}
++}
+diff --git a/internal/tenderengine/doc.go b/internal/tenderengine/doc.go
+index 983fdff89..af80524e1 100644
+--- a/internal/tenderengine/doc.go
++++ b/internal/tenderengine/doc.go
+@@ -67,6 +67,14 @@
+ // A session a live entry covers is reported `paused` and sent nothing, since resume gives it its line.
+ // No send is retried, so a second revive finds a revived session busy or done and sends nothing.
+ //
++// A session a revive leaves stopped is listed under `stopped` too, with the reason and the way out.
++// One kind is stalled on an API error behind a draft or another held pane.
++// The other waits on an answer or ended its turn unfinished.
++// A busy or finished session, an orch, and a session a live entry covers are no such stop.
++// Nor is a session with no turn since its start or clear, one whose process is gone, or one whose state is unsettled;
++// these stay under `skipped` with the state read.
++// The engine tells no one of a stop: the caller tells the run's parent and fills in what became of that.
++//
+ // For the hub scope only, Revive then revives each orch `Deps.Orchs` lists.
+ // It uses a checked creel inject, `Orch.InjectRevive`, and never types into the orch's pane.
+ // Two concurrent revives inject at most once.
+diff --git a/internal/tenderengine/resume.go b/internal/tenderengine/resume.go
+index bcba39d19..a7a954cb0 100644
+--- a/internal/tenderengine/resume.go
++++ b/internal/tenderengine/resume.go
+@@ -493,6 +493,9 @@ type ReviveReport struct {
+ 	Skipped []SessionNote `json:"skipped"`
+ 	// Refused holds the sessions whose state reading or guarded send was refused, each with the reason.
+ 	Refused []SessionNote `json:"refused"`
++	// Stopped holds each session of the lists above that stands stopped with no live entry covering it.
++	// Each names why it got no line and the way out.
++	Stopped []StoppedSession `json:"stopped"`
+ 	// Orchs holds the result for each orch of the hub that records a strand; empty for a pair revive.
+ 	Orchs []OrchRevive `json:"orchs,omitempty"`
+ }
+@@ -516,6 +519,7 @@ type OrchRevive struct {
+ func Revive(deps Deps, req ReviveRequest) (ReviveReport, error) {
+ 	report := ReviveReport{
+ 		Sent: []string{}, SentNoTurnStart: []string{}, NotLanded: []SessionNote{}, Paused: []SessionNote{}, Skipped: []SessionNote{}, Refused: []SessionNote{},
++		Stopped: []StoppedSession{},
+ 	}
+ 	scope := pauserecord.ScopeHub
+ 	if req.Slug != "" {
+@@ -551,7 +555,11 @@ func reviveSession(deps Deps, s session, report *ReviveReport) error {
+ 	}
+ 	if !stalledOnAPIError(state) {
+ 		report.Skipped = append(report.Skipped, SessionNote{s.Strand, s.Slug, describeState(state)})
+-		return nil
++		stop, stopped, err := skippedStop(deps, s, state)
++		if stopped {
++			report.Stopped = append(report.Stopped, stop)
++		}
++		return err
+ 	}
+ 	var (
+ 		covered     bool
+@@ -578,12 +586,15 @@ func reviveSession(deps Deps, s session, report *ReviveReport) error {
+ 		report.SentNoTurnStart = append(report.SentNoTurnStart, s.Strand)
+ 	case errors.Is(sendErr, shuttleengine.ErrSubmissionNotLanded):
+ 		report.NotLanded = append(report.NotLanded, SessionNote{s.Strand, s.Slug, sendErr.Error()})
++		report.Stopped = append(report.Stopped, sendStop(s, sendErr.Error(), sendErr))
+ 	case errors.Is(sendErr, shuttleengine.ErrSendConditionUnmet):
+ 		report.Skipped = append(report.Skipped, SessionNote{s.Strand, s.Slug, "the session changed state before the send"})
+ 	case errors.As(sendErr, &busy):
+ 		report.Refused = append(report.Refused, SessionNote{s.Strand, s.Slug, busy.Reason})
++		report.Stopped = append(report.Stopped, sendStop(s, busy.Reason, sendErr))
+ 	default:
+ 		report.Refused = append(report.Refused, SessionNote{s.Strand, s.Slug, sendErr.Error()})
++		report.Stopped = append(report.Stopped, sendStop(s, sendErr.Error(), sendErr))
+ 	}
+ 	return nil
+ }
+diff --git a/internal/tenderengine/resume_test.go b/internal/tenderengine/resume_test.go
+index 7d7f9e4d7..bfbe4065a 100644
+--- a/internal/tenderengine/resume_test.go
++++ b/internal/tenderengine/resume_test.go
+@@ -682,8 +682,8 @@ func TestRevive(t *testing.T) {
+ 
+ 			report := revive(t, e, "")
+ 
+-			empty := len(report.Sent)+len(report.SentNoTurnStart)+len(report.NotLanded)+len(report.Paused)+len(report.Skipped)+len(report.Refused) == 0
+-			if !empty || report.Sent == nil || len(report.Orchs) != 0 || len(p.conditioned) != 0 {
++			empty := len(report.Sent)+len(report.SentNoTurnStart)+len(report.NotLanded)+len(report.Paused)+len(report.Skipped)+len(report.Refused)+len(report.Stopped) == 0
++			if !empty || report.Sent == nil || report.Stopped == nil || len(report.Orchs) != 0 || len(p.conditioned) != 0 {
+ 				t.Errorf("report %+v, sent to %v; want every list empty, no orch part and nothing sent", report, p.conditioned)
+ 			}
+ 		}},
+@@ -703,6 +703,31 @@ func TestRevive(t *testing.T) {
+ 				t.Errorf("b's skip reason = %q; want the state read", report.Skipped[0].Reason)
+ 			}
+ 		}},
++		{"a skipped session that stands stopped is listed with the way out, and a busy, finished, covered or orch one is not", func(t *testing.T) {
++			p := newPair("p1", "writer", "asker", "reviewer", "busy", "done", "lym:p1:orch")
++			p.states["g-reviewer"] = shuttleengine.SessionState{Name: shuttleengine.SessionAsking, Cause: shuttleengine.SessionCauseAwaitingInput}
++			waiting := shuttleengine.SessionState{Name: shuttleengine.SessionIdleStalled, Cause: shuttleengine.SessionCauseNoOutput}
++			p.states["g-writer"], p.states["g-lym:p1:orch"] = waiting, waiting
++			p.states["g-asker"] = shuttleengine.SessionState{Name: shuttleengine.SessionAsking, Cause: shuttleengine.SessionCauseAsk}
++			p.states["g-busy"] = shuttleengine.SessionState{Name: shuttleengine.SessionBusy, Cause: shuttleengine.SessionCauseTurn}
++			covered := newPair("p2", "held")
++			covered.states["g-held"] = waiting
++			e := newEnv(t, p, covered)
++			now := e.clock.Now()
++			e.seedLive(pauserecord.Entry{Scope: "p2", PausedAt: now, GraceEnd: now, Caller: "EXTERNAL"})
++
++			report := revive(t, e, "")
++
++			waitsOnAnswer := "a question it mailed is answered with `lym creel post --reply <id> \"<text>\"`; anything else the operator answers in its pane"
++			want := []StoppedSession{
++				{Strand: "writer", Slug: "p1", Reason: "idle-stalled (no-output), which is no API-error stall", WayOut: "answer the question it waits on, or tell it to carry on, with `lym creel post writer \"<text>\"`"},
++				{Strand: "asker", Slug: "p1", Reason: "asking (ask), which is no API-error stall", WayOut: waitsOnAnswer},
++				{Strand: "reviewer", Slug: "p1", Reason: "asking (awaiting-input), which is no API-error stall", WayOut: waitsOnAnswer},
++			}
++			if !reflect.DeepEqual(report.Stopped, want) || len(p.conditioned)+len(covered.conditioned) != 0 {
++				t.Errorf("stopped = %+v, sent to %v and %v; want %+v and nothing sent", report.Stopped, p.conditioned, covered.conditioned, want)
++			}
++		}},
+ 		{"a pair with no reed session is skipped and the other pairs are still revived", func(t *testing.T) {
+ 			gone := newPair("p1")
+ 			gone.sessionsErr = errNoReedSession
+@@ -780,7 +805,7 @@ func TestRevive(t *testing.T) {
+ 		{"a refused or unlanded send is reported with its reason and sent once", func(t *testing.T) {
+ 			p := newPair("p1", "a", "b")
+ 			p.states["g-a"], p.states["g-b"] = stalled, stalled
+-			p.conditionedErr["g-a"] = &shuttleengine.SessionBusyError{Reason: "the input box holds a draft", Err: shuttleengine.ErrSessionBusy}
++			p.conditionedErr["g-a"] = &shuttleengine.SessionBusyError{Reason: "the input box holds a draft", Draft: true, Err: shuttleengine.ErrSessionBusy}
+ 			p.conditionedErr["g-b"] = fmt.Errorf("%w: strand g-b: the text stayed in the box", shuttleengine.ErrSubmissionNotLanded)
+ 			e := newEnv(t, p)
+ 
+@@ -792,10 +817,43 @@ func TestRevive(t *testing.T) {
+ 			if len(report.NotLanded) != 1 || report.NotLanded[0].Strand != "b" || !strings.Contains(report.NotLanded[0].Reason, "the text stayed in the box") {
+ 				t.Errorf("not landed = %+v; want b with its reason", report.NotLanded)
+ 			}
++			wayOut := "clear the text in its pane's input box, then run `lym tender revive p1`"
++			wantStopped := []StoppedSession{
++				{Strand: "a", Slug: "p1", Reason: "the input box holds a draft", WayOut: wayOut},
++				{Strand: "b", Slug: "p1", Reason: p.conditionedErr["g-b"].Error(), WayOut: wayOut},
++			}
++			if !reflect.DeepEqual(report.Stopped, wantStopped) {
++				t.Errorf("stopped = %+v; want %+v", report.Stopped, wantStopped)
++			}
+ 			if !reflect.DeepEqual(p.conditioned, []string{"g-a", "g-b"}) {
+ 				t.Errorf("sent to %v; want each session once", p.conditioned)
+ 			}
+ 		}},
++		{"the way out of a refused send follows its cause", func(t *testing.T) {
++			p := newPair("p1", "foreign", "merged", "picker", "nobox", "gate")
++			for _, strand := range []string{"foreign", "merged", "picker", "nobox", "gate"} {
++				p.states["g-"+strand] = stalled
++			}
++			p.conditionedErr["g-foreign"] = shuttleengine.ErrForeignBoxText
++			p.conditionedErr["g-merged"] = shuttleengine.ErrSentTextInDraft
++			p.conditionedErr["g-picker"] = shuttleengine.ErrRewindPickerOpen
++			p.conditionedErr["g-nobox"] = &shuttleengine.SessionBusyError{Reason: "no input box", NoInputBox: true, Err: shuttleengine.ErrSessionBusy}
++			p.conditionedErr["g-gate"] = &shuttleengine.SessionBusyError{Reason: "the run's gate is evaluating", Err: shuttleengine.ErrSessionBusy}
++			e := newEnv(t, p)
++
++			report := revive(t, e, "")
++
++			got := []string{}
++			for _, stop := range report.Stopped {
++				got = append(got, stop.WayOut)
++			}
++			clearBox := "clear the text in its pane's input box, then run `lym tender revive p1`"
++			closeMenu := "close the menu open in its pane, then run `lym tender revive p1`"
++			want := []string{clearBox, clearBox, closeMenu, closeMenu, "wait for or clear the cause the reason names, then run `lym tender revive p1`"}
++			if !reflect.DeepEqual(got, want) {
++				t.Errorf("ways out = %q; want %q", got, want)
++			}
++		}},
+ 		{"a session that turned busy before the send is skipped, and a second revive sends nothing", func(t *testing.T) {
+ 			p := newPair("p1", "a")
+ 			p.states["g-a"] = stalled
+diff --git a/internal/tenderengine/stopped.go b/internal/tenderengine/stopped.go
+new file mode 100644
+index 000000000..a960dbd7a
+--- /dev/null
++++ b/internal/tenderengine/stopped.go
+@@ -0,0 +1,72 @@
++// stopped.go declares the sessions a revive leaves standing stopped, with the reason and the way out of each.
++
++package tenderengine
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// StoppedSession is a session a revive found stopped and did not get going again.
++// Nothing else restarts it, so it names what does.
++type StoppedSession struct {
++	Strand string `json:"strand"`
++	// Slug is the pair's slug.
++	Slug string `json:"slug"`
++	// Reason says why the revive gave the session no line.
++	Reason string `json:"reason"`
++	// WayOut is the step that gets the session going again.
++	WayOut string `json:"way_out"`
++	// ParentTold reports whether the run's parent was told of the stop; the sequence itself tells no one.
++	ParentTold bool `json:"parent_told"`
++	// NotTold says why the parent was not told, empty when it was.
++	NotTold string `json:"not_told,omitempty"`
++}
++
++// skippedStop returns the stop of s, a session that reads state and is not stalled on an API error.
++// It reports false for a session that is not stopped, one a live pause entry covers, and an orch, whose idle is no stop.
++func skippedStop(deps Deps, s session, state shuttleengine.SessionState) (StoppedSession, bool, error) {
++	wayOut := stateWayOut(s.Strand, state)
++	if wayOut == "" || isOrchStrand(s.Strand, deps.Shortname) {
++		return StoppedSession{}, false, nil
++	}
++	record, err := pauserecord.Read(deps.RecordPath)
++	if err != nil {
++		return StoppedSession{}, false, err
++	}
++	if _, covered := record.Covering(s.Slug); covered {
++		return StoppedSession{}, false, nil
++	}
++	reason := describeState(state) + ", which is no API-error stall"
++	return StoppedSession{Strand: s.Strand, Slug: s.Slug, Reason: reason, WayOut: wayOut}, true, nil
++}
++
++// stateWayOut names the step that gets strand going again from state, empty for a state that is no stop.
++func stateWayOut(strand string, state shuttleengine.SessionState) string {
++	switch {
++	case state.Name == shuttleengine.SessionAsking:
++		return "a question it mailed is answered with `lym creel post --reply <id> \"<text>\"`; anything else the operator answers in its pane"
++	case state.Name == shuttleengine.SessionIdleStalled:
++		return fmt.Sprintf("answer the question it waits on, or tell it to carry on, with `lym creel post %s \"<text>\"`", strand)
++	default:
++		return ""
++	}
++}
++
++// sendStop returns the stop of s, a session stalled on an API error whose carry-on line failed with sendErr.
++func sendStop(s session, reason string, sendErr error) StoppedSession {
++	var busy *shuttleengine.SessionBusyError
++	held := errors.As(sendErr, &busy)
++	ready := "wait for or clear the cause the reason names"
++	switch {
++	case errors.Is(sendErr, shuttleengine.ErrSubmissionNotLanded), errors.Is(sendErr, shuttleengine.ErrSentTextInDraft),
++		errors.Is(sendErr, shuttleengine.ErrForeignBoxText), held && busy.Draft:
++		ready = "clear the text in its pane's input box"
++	case errors.Is(sendErr, shuttleengine.ErrRewindPickerOpen), held && busy.NoInputBox:
++		ready = "close the menu open in its pane"
++	}
++	return StoppedSession{Strand: s.Strand, Slug: s.Slug, Reason: reason, WayOut: fmt.Sprintf("%s, then run `lym tender revive %s`", ready, s.Slug)}
++}
