@@ -32,3 +32,13 @@ Reads:
 - `lymnet/internal/filelock/filelock.go`: the module's file locks: blocking, non-blocking and bounded acquires, ProbeGrace and Release
 - `lymnet/netlog/netlog.go`: Sink, Set and the module's Debug, Info, Warn and SetOutput
 - `cmd/lym/main.go` lines 85-107: main, where spawn.SetLog and netlog.Set run ahead of the farm modes
+
+## Batch 06-farm-names, attempt 1
+
+The farm's file, directory, lock and mount names are now declared in `lymnet/netdirs/farmnames.go`, `FarmToolchainDirName` included; `internal/lymdirs` aliases them. Module packages take these names from `netdirs`. Hub-only names such as FarmTokenFileName stay in `lymdirs`.
+The card gate's comment lint runs a cold fixer that rewords comments in the working tree without committing; run `git status` and re-read a changed file before committing.
+
+Reads:
+- `lymnet/netdirs/farmnames.go`: The farm's names as netdirs declares them
+- `lymnet/netdirs/netdirs.go`: Release, peer and already-shared farm names such as FarmInstallDir, FarmStatusDir and FarmServerName
+- `internal/lymdirs/dirs.go` lines 401-714: Farm aliases of netdirs names and the hub-only farm names

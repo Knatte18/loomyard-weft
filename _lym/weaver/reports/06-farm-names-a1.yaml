@@ -1,0 +1,13 @@
+status: OK
+head_sha: 7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075
+journal: |
+  The farm's file, directory, lock and mount names are now declared in `lymnet/netdirs/farmnames.go`, `FarmToolchainDirName` included; `internal/lymdirs` aliases them. Module packages take these names from `netdirs`. Hub-only names such as FarmTokenFileName stay in `lymdirs`.
+  The card gate's comment lint runs a cold fixer that rewords comments in the working tree without committing; run `git status` and re-read a changed file before committing.
+reads:
+  - path: lymnet/netdirs/farmnames.go
+    holds: "The farm's names as netdirs declares them"
+  - path: lymnet/netdirs/netdirs.go
+    holds: "Release, peer and already-shared farm names such as FarmInstallDir, FarmStatusDir and FarmServerName"
+  - path: internal/lymdirs/dirs.go
+    lines: 401-714
+    holds: "Farm aliases of netdirs names and the hub-only farm names"
