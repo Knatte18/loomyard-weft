@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## entry-type-rule-set
 
+- 12-17 07:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 07:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 07:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule; the run's parent widened the task to it mid-run, and it serves the goal that the triage texts point at the rule set and never restate it. No fixer work from the ruling. Continue because the judge's verdict is CONTINUE: the fixes for the open MEDIUM design findings F3-F6 and the rest still need a review round.
 - 12-17 06:56 settle by ly:AUTONOMY: dropped the answerer of question #8817, because the question is settled, moved to the orch or gone
