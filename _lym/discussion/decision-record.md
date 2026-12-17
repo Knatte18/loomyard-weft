@@ -209,6 +209,12 @@ Decision: D8 stands as the answer to aim 2 of the board entry, and no read benea
 
 Rationale: The entry asks the Discussion to settle which git reads move in process and which must stay git processes, so "none" is an answer it allows when the code shows it. The code does: `ResolveSHA`, `RefSHA`, `HeadRef`, `CurrentBranch`, `CurrentSHA`, `UpstreamSHA` and `Upstream` of `internal/gitrepo` already read through go-git, and `IsAncestor` and `CommitsNotIn` are history walks. PATTERN-gitrepo-client-boundary keeps a walk that grows with the history, and a ref, config or worktree listing, as a git process, so the listings beneath the verbs may not move either. The entry restructures `internal/loomcli`; the engines are other packages.
 
+### Added after Discussion (arbiter, 2026-12-17): Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)
+
+Decision: Task A `loomcli-shared-templates` depends on the board task `autonomy-two-levels`, which itself depends on `run-machinery-core`. Tasks B to G follow through A and get no further edge. Edits to make in this record: in the table of D1, replace the `depends_on` of A, "none", with "`autonomy-two-levels`"; add to the Rationale of D1 the sentence "A waits for `autonomy-two-levels`, and through it `run-machinery-core`, since both change files of `internal/loomcli` that A and D change."; delete the second bullet of Open risks, the one that begins "`run-machinery-core` changes about 110 lines", with its continuation lines. Mark Q7 of the question ledger in `support-log.md` as answered by this entry.
+
+Rationale: The entry asks for `depends_on` set so no two parallel tasks change the same files. `run-machinery-core` removes the accept-held branches and the beam-drained row, which `internal/loomcli/wiring.go` and `pawlwiring.go` read, both files of D. The rows that test them, and the level off that `autonomy-two-levels` removes, sit in `wiringfamily_autonomy_test.go` and `wiringfamily_pairhub_test.go`, which A edits for its copy helper and D cuts. So the overlap starts at A, not at D, and one edge on A covers D, E and F. The edge goes on this split because those two tasks are filed and released already, while the tasks of this split are not filed yet. The files of F use nothing of the settlement table, so F needs no edge of its own.
+
 ## Constraints
 
 - Measured on 2026-12-17 in this Discussion, on neve, at this worktree's base, through `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<family pattern>'`;
