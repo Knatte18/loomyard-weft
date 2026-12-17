@@ -1,50 +1,60 @@
-# Read a first-turn API error and bound a run's API-error stall
+# Bound how long a run stands stalled on an API error
 
-A shuttle run whose session stalled on an API error could stand idle until its deadline.
-The session state read `idle-stalled` with cause `api-error`, but the wait loop kept reading the run as `running`, and nothing acted on the stall.
-Two holes let it stand.
+A session whose turn the provider's API ended on an error could stand idle until the run's deadline.
+The only sign was one `session state disagrees` warning, after which the loop's `running` reading was kept.
+There were two holes, both closed here.
 
-## What changes
+**First-turn errors are now read.**
+The event parser yields no event from a `StopFailure` hook line,
+so the activity reading missed an API error that ended a session's first own turn.
+It now reads the session signals too, and reports the error even when the transcript lacks it,
+taking the text from the hook line when the transcript gives none.
 
-- **An API error that ends a run's first turn is read as the run's own.**
-  `ReadAgentActivity` found a run's newest turn end through the engine's event parser, which yields no event from Claude's `StopFailure` line.
-  With no earlier turn end past the prompt offset, the reading fell back to a skill-load turn end before the offset and dropped its error, so `AgentActivity.APIError` stayed false.
-  `newestTurnEnd` in `internal/shuttleengine/activity.go` now first reads the session signals past the offset.
-  When the newest turn end there is an API error, the reading uses that line: its transcript gives the activity, and the signal sets `APIError` and supplies the error text when the transcript gives none.
-- **A run with no `APIErrorRetries` bounds its API-error stall.**
-  `retryAPIError` returned without acting when the spec set no re-sends, so a pending API-error turn end waited out the run's deadline.
-  The new `boundAPIErrorStall` re-sends the turn once after the stall has stood for `apiErrorStallBound`, ten minutes.
-  The run then ends `OutcomeAPIError`, through `classifyDeadlineExpiry`, when the re-sent turn ends on an API error again, or when the stall still stands ten minutes after the re-send.
-  A normal turn end or a session start clears the stall.
-  A pause covering the run holds the action, as for the existing re-sends.
-- The package doc, the `Wait` doc and `Spec.APIErrorRetries` describe the new zero-retries behaviour.
-  The stall-watch study's preamble and index entry record cause 1 as fixed.
+**A standing stall is now bounded.**
+A run whose spec sets no `APIErrorRetries` re-sends the turn once after the stall has stood for ten minutes.
+It ends `api-error` when that does not clear the stall: the re-sent turn fails again within ten minutes,
+no turn starts within ten minutes, or no re-send can be delivered within twenty.
+An ungated run with every output file written ends `done` at once.
+
+Such an end carries `DeathCause` `api-error`.
+These callers now treat it as a failure worth re-running, and other callers read an `api-error` outcome as before:
+
+- Burler review and fix retry it like a died attempt.
+- Multi-seat chairs and writers, the Bouncer judge and Webster's Master return an error
+  wrapping `ErrAgentDiedOnAPIError`, which classes as a transient `agent-api-error` stop.
+
+The same applies to a run that spends its `APIErrorRetries`.
+The Bouncer judge's `api-error` end with no verdict used to degrade the call and now fails it,
+a rejected model's included, so it spends no bounce budget.
+
+Closes #478
 
 ## Design decisions
 
-- **The event parser stays as it is.**
-  The issue asked for `Claude.ParseEvents` to read the `StopFailure` line.
-  Its events drive the wait loop's held turn ends and the turn-end reads in `internal/gatefixer` and `internal/orchengine`.
-  A new event kind there would turn every API error into a held turn end with a parent notice, on top of the existing re-send path.
-  `ParseSessionSignals` already reads the line, so only the activity reading consults it, and the outcome the issue asks for, a first-turn API error reaching `ReadAgentActivity`, holds without that ripple.
-- **Re-send, then end, rather than restart.**
-  A re-send is the cheapest move and clears a passing server error.
-  When it does not clear the stall, ending the run `OutcomeAPIError` hands the stall to the caller's own handling: the weaver counts it a lost attempt.
-  The session-state shadow log still never acts; the bound lives in the API-error watch that already acts on these turn ends.
-- **Ten minutes.**
-  The bound leaves a watcher outside the run, which revives a session two idle minutes after an API error, time to act first, and stays well below the half hour a quiet window takes.
-- **A usage-limit stall is left standing.**
-  No re-send gets past the limit before its reset, and ending such runs would throw away sessions that carry on once the limit resets.
+- **Re-send, then end.** The ten-minute wait leaves a watcher outside the run time to revive the session first.
+- **Awake, unpaused time.** Sleeps, pauses, usage-limit waits and gate waits do not count against either bound.
+- **A later failure is a new stall.** A re-sent turn that starts and fails after the bound gets its own bound and re-send.
+- **The re-send is recorded.** `RunState.APIErrorResend` lets a later wait on the same stall keep its bound
+  and type no second line.
+- **Usage-limit stalls are left standing** in a run with no `APIErrorRetries`.
+  No re-send gets past the limit before its reset, so such a stall still waits out the run's deadline.
+  A spec that sets `APIErrorRetries` still re-sends such a turn like any other API error.
+  Resuming it at the reset is not part of this change.
+- **A rejected model is no stall.** It still ends the run at once, with no `DeathCause`, and is not re-run.
+- The Master-ended-early errors moved from `runlevel.go` to `mastererrors.go` in `websterengine`.
 
-## Tests
+## To check
 
-- `TestReadAgentActivity` gains a row where an API-error line ends the run's first turn past the prompt offset: the reading now carries the error.
-  A second row pins that a turn end newer than an API error clears it.
-- `TestWait_APIErrorRetry` gains rows for a run with no retries:
-  the stall is re-sent once at the bound and the agent finishes;
-  the re-sent turn ending on an API error ends the run `OutcomeAPIError` and removes its own-window strand;
-  a stall standing a bound past the re-send ends the run;
-  and a usage-limit stall waits out the deadline with nothing typed.
+- A re-sent turn that fails again is held for 30 seconds before the usage limit is read,
+  so the transcript entry can land first (`boundAPIErrorStall`).
+  That 30 seconds always covers the transcript write is unverified.
+  If it does not, a usage-limited run ends `api-error` instead of standing.
+- In a run with no `APIErrorRetries`, a usage-limit stall reads `idle-stalled` with cause `api-error`
+  and has no bound short of the run's deadline (`boundAPIErrorStall`).
+- A first bound starts when a wait reads the error line, not at the line's own time,
+  so a later wait over a stall not yet re-sent starts that bound over.
+- The `refusedResume` check in `retryAPIError` reads the usage limit on the same tick as its turn-end line,
+  where the same late transcript write could apply.
 
 ## Merge danger
 
