@@ -1148,20 +1148,24 @@
     },
     {
       "id": 2979,
-      "handle": "E2",
+      "handle": "T5",
       "slug": "lens-test-rule-pointer",
       "title": "Point the review lenses at the shipped test-economy rule instead of restating it",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "lenses"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The shipped stencil `loom-fragment-test-economy` now holds the few-broad-tests rule once, and every writer brief includes it while every review rubric points at its path.\nThe lens texts in `internal/lenses/template.yaml` still restate parts of it: the `code-tests` lens and the plan lenses each say the repository keeps few broad tests, never one test per case, and when a narrow test is a finding.\nThat template is hub config, so a wording change there ships through the config layers rather than as a stencil edit.\nIdea: each lens that judges tests names the fragment's deployed path and keeps only its own focus.",
+      "body": "Task `test-rule-one-place` moves the few-broad-tests rule into the shipped stencil `loom-fragment-test-economy`,\nwhich every writer brief includes and every review rubric points at by path.\nBuild this once that task has landed.\n\nThe lens texts still restate parts of the rule: the `code-tests` lens and the plan lenses each say the repository keeps few broad tests,\nnever one test per case, and when a narrow test is a finding.\nThey stand in `internal/lenses/template.yaml`, with a tests lens per language under `internal/lenses/sets/`.\n`internal/lenses/template.yaml` is hub config, so a wording change there ships through the config layers rather than as a stencil edit.\n\nMake each lens that judges tests name the fragment's deployed path and keep only its own focus.\n",
+      "status": "draft",
       "created": "2026-12-17T09:24:20Z",
-      "revised": "2026-12-17T09:24:20Z",
+      "revised": "2026-12-17T09:24:53Z",
+      "profile": "light",
       "filed_by": "test-rule-one-place"
     }
   ],
