@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:05:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:07:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-sandboxes-round-3
@@ -720,7 +720,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:38 landing by ly:DOBBY: peer-link-core: landed as b461454afad3
 - 12-16 07:09 board-write by operator: replaced the decision record of T6 peer-link-core
 - 12-16 07:09 settle by ly:orch: decision add: Require tenter v0.9.0 in place of commit 2377db0, because The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
-- 12-16 07:06 settle by ly:orch: resume
 
 ## darn-live-session-read-dead
 
@@ -847,5 +846,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 07:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 07:57 board-write by operator: changed T5 darn-live-session-read-dead: depends_on; removed T2 creel-inject-external-no-stamp
-- 12-16 07:06 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
