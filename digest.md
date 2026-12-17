@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:58:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:58:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 gate-package-weight-study
 
+- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
 - 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## tenting-git-policy-missing
