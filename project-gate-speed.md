@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-17 11:13 UTC; every age below is as of then.
+Rendered 2026-12-17 11:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 2h · Lane `fast` · Owner `neve`
@@ -29,10 +29,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Prune internal/gatecli to within 60 s** | [`test-prune-heavy-followup-e53fa5`](design-test-prune-heavy-followup-e53fa5.md) | darn · light | T14<br>T20 |  |  | 1h<br>57m | testkit, gate |
+| T32 | **Prune internal/gatecli to within 60 s** | [`test-prune-heavy-followup-e53fa5`](design-test-prune-heavy-followup-e53fa5.md) | darn · light | T14<br>T20 |  |  | 1h<br>1h | testkit, gate |
 
 ## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Count direct process starts and timer waits in tests** | [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md) | darn · solid | T14<br>T15<br>T30<br>T20<br>T9<br>T32 |  |  | 10m<br>0m | testkit, gate |
+| T6 | **Count direct process starts and timer waits in tests** | [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md) | darn · solid | T14<br>T15<br>T30<br>T20<br>T9<br>T32 |  |  | 15m<br>5m | testkit, gate |
