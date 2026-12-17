@@ -1,0 +1,11 @@
+---
+round: 3
+focus:
+  - "internal/gitexec/runner.go (runnerScript, startOnce, exchange): can a process that a confined git starts make the host accept an answer it did not get from the runner shell, or make the shell run a request the host did not send, for example by writing to the shell's fd 1 or fd 0 under /proc? The ruled design is a fresh random secret per shell start, written as the first line on the shell's stdin before the ready line, read into an unexported variable and never put in argv, the environment or a file; every request and answer line carries it, the shell exits non-zero before running any script on a request line without it, and the host treats an answer without it as a broken runner. Check that the code does this, and whether Runner's doc comment states that it relies on the kernel refusing a git's child the shell's memory (Yama ptrace_scope 1 or more) and on tenter's PID namespace for the kill."
+  - "The stage adds (the add in stageThroughCopy in internal/fabricengine/hostgit.go, reached from Stage and StageUpdate, and StageIntoIndex in treeOverTip in internal/fabricengine/hostrecords.go): does each run through its own wrapped tenter start whose Close returns before the refuseGitlinks that follows, so no process of the add is alive during the gitlink check or replaceIndex? Are the add's error and the Close error both reported, and does leaving the main runner running during the add work both under the freeze verb and outside it, given the index.lock stageThroughCopy holds?"
+  - "Tests in internal/fabricengine/broadhostgit_linux_test.go and internal/gitexec/wrapped_unix_test.go: does a git's child writing a forged answer to the shell's /proc fd 1, and one writing a forged request to its fd 0, each make the step fail, and would the tests fail without the protection?"
+  - "Do the HostGit doc comment, OpenHostGitFor's doc comment, internal/fabricengine/doc.go and _lym/landing/summary.md give the start count the code has (a stage step may start tenter twice, every other step once), and does the summary still claim anything about NewConfined or TestRunWrapped_StartsGitThroughTheWrapperWithLymsOverrides when neither name exists?"
+---
+
+The entries cover the one blocking area still open after round 2.
+The `internal/fabricengine` timing figure is held by the run's parent and is left out of this focus.
