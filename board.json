@@ -1362,6 +1362,30 @@
       "status": "draft",
       "created": "2026-12-17T15:21:39Z",
       "revised": "2026-12-17T15:21:39Z"
+    },
+    {
+      "id": 3006,
+      "handle": "T44",
+      "slug": "stencil-shared-run-calls",
+      "title": "State the calls on a run once",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "stencil",
+        "orch"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "stencil-shared-code-rules",
+        "autonomy-board-module"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 5 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the calls on a run once each, as the report's shared texts give them:\njobs 14 to 17 and the orch's side of job 3, with rows 8 and 9 of its first table.\nEvery stencil and orch text that states one of them today includes the shared fragment instead.\nIt is built over the autonomy rules as the tasks filed from the Sketch `autonomy-full-module` leave them.\n",
+      "status": "draft",
+      "created": "2026-12-17T15:21:44Z",
+      "revised": "2026-12-17T15:21:44Z"
     }
   ],
   "prime_owner": "neve",
