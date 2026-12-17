@@ -1,6 +1,6 @@
 # A Windows farm comes back after a reboot with no window open
 
-`farm-boot-restart` · Task · enhancement, farm, deploy, docs · running · PR-Review
+`farm-boot-restart` · Task · enhancement, farm, deploy, docs · landing · Finalize
 
 ## Problem
 
