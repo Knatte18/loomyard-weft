@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-autonomy-two-levels.md)
 
-Depends on: [`run-machinery-core`](design-run-machinery-core.md), [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md)
+Depends on: [`run-machinery-core`](design-run-machinery-core.md)
 
 Filed from the Sketch `autonomy-full-module`.
 

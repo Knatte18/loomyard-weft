@@ -423,32 +423,6 @@
       "filed_by": "finalize-webster-gate-time"
     },
     {
-      "id": 2953,
-      "handle": "T21",
-      "slug": "drift-config-stale-reinterpret",
-      "title": "A drift config left holding {skip_file} halts Preflight after a reinterpretation",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "drift",
-        "reconcile",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The repair is a hub-wide write only the hub prime or a sandbox writer can make",
-      "body": "## Seen\n\nFound in the third tenter trial (`docs/research/area-trial-sandboxes-round-3.md`).\nThe `drift.capture` and `drift.compare` commands of the C# hub still held `--skip-file {skip_file}`,\nwhich drift no longer renders, so Preflight halted.\nThe repair is a hub-wide config write, which only the hub's prime or a sandbox writer can make.\n\n## What to build\n\nA hub whose drift commands hold the retired `{skip_file}` placeholder is repaired by lym's own reconcile\nafter the binary change, as a registered reinterpretation (`internal/hubreconcile/reinterpret.go`),\nand the hub's orch is told what was rewritten.\nA command whose use of the placeholder cannot be removed safely is flagged to the orch and left as it is.\nThe refusal of `internal/driftengine` stays for a command that still holds the placeholder.\n",
-      "status": "done",
-      "created": "2026-12-17T07:14:18Z",
-      "revised": "2026-12-17T09:56:55Z",
-      "released": "2026-12-17T07:21:05Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "filed_by": "area-trial-sandboxes-round-3"
-    },
-    {
       "id": 2954,
       "handle": "E4",
       "slug": "trial-writer-task-profile",
@@ -598,8 +572,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
-        "drift-config-stale-reinterpret"
+        "run-machinery-core"
       ],
       "isolated": false,
       "brief": "",
@@ -1071,7 +1044,6 @@
         "farm-release-swap-back",
         "farm-boot-restart",
         "run-machinery-core",
-        "drift-config-stale-reinterpret",
         "autonomy-two-levels",
         "board-triage-start-verb",
         "run-relay-split",
