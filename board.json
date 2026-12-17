@@ -528,7 +528,7 @@
       "isolated": false,
       "brief": "Turning shuttle.tenting on accepts the hub; the refusal comes only at the first commit",
       "body": "## Seen\n\nFound in the third tenter trial (`docs/research/area-trial-sandboxes-round-3.md`).\nOn `cs` and `sbone` the hub's host git policy directory under `tenter-git/\u003chub id\u003e` did not exist.\n`lym` accepted `shuttle.tenting=true` and started tented writers.\nThe refusal came only at the first commit, after the writer had done its work,\nand the handoff check then re-prompted the writer in a loop.\nIt held `cs` from 18:36 until the approval and hold lift at 20:18.\nOn `sbone` the commit was still refused after the approval.\n\n## What to build\n\nA tented start is refused while the hub's host git policy is missing or not approved,\nbefore any agent session starts.\nThe refusal is `tenting.HostGitRefusal` or says the same: which directory, and how the operator installs and approves it.\n\n`lym` installs and approves no policy itself; the approval stays the operator's.\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-17T07:05:41Z",
       "revised": "2026-12-17T07:28:19Z",
       "released": "2026-12-17T07:21:00Z",
