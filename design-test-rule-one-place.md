@@ -1,6 +1,6 @@
 # State the few-broad-tests rule once, in shipped lym, for every reader
 
-`test-rule-one-place` · Task · enhancement, stencil, darn, loom, burler, pattern · running · Code-Bouncer
+`test-rule-one-place` · Task · enhancement, stencil, darn, loom, burler, pattern · running · Code-Burler-Review
 
 The rule that a repository keeps few broad tests, and that a new test function covers only behaviour no existing test covers, is written four times:
 `pattern/PATTERN-test-speed.md`, `loom-block-plan-cards.md`, `loom-rubric-plan-review.md` and `loom-rubric-code-review.md`.
