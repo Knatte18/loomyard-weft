@@ -1,6 +1,6 @@
 # Agents get their output paths from lym, never from memory or a handoff
 
-`row-output-paths-from-lym` · Task · bug, stencil, loom, darn, cli · running · Record-Write
+`row-output-paths-from-lym` · Task · bug, stencil, loom, darn, cli · running · Drift-Baseline
 
 ## Problem
 
