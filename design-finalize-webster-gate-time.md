@@ -1,6 +1,6 @@
 # Where finalize and webster gate time goes, and how to cut it
 
-`finalize-webster-gate-time` · Task · research, gate, webster · landing · Finalize
+`finalize-webster-gate-time` · Task · research, gate, webster · done
 
 ## Question
 
