@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:56:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:56:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-unattended-setup
+
+- 12-17 09:56 board-write by ly:orch: changed U1 septim-unattended-setup: project none → unattended-nights
+- 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
+- 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
 
 ## T34 farm-release-swap-back
 
@@ -142,11 +148,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
 - 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
 - 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
-
-## U1 septim-unattended-setup
-
-- 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
-- 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
 
 ## P2 gate-speed
 
