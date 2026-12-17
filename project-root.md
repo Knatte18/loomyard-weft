@@ -57,13 +57,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 8m<br>8m |  |
 | B4 |  | **A drift config left holding {skip_file} halts Preflight after a reinterpretation**<br>• The repair is a hub-wide write only the hub prime or a sandbox writer can make | [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md) |  | 0m<br>0m |  |
 
-## Enhancements (3)
+## Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
 | E2 |  | **A shortname clash refuses hub-wide writes and names no verb to clear it**<br>• The refusal names the leftover clone but only the operator can remove it | [`dup-shortname-refusal-no-verb`](design-dup-shortname-refusal-no-verb.md) |  | 8m<br>8m |  |
 | E3 |  | **lym drift defer is refused to every caller but the run orch**<br>• A stale drift config and a slow tented capture needed mail to the sandbox hub orch for one defer | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 8m<br>8m |  |
+| E4 |  | **A task writer cannot set the profile of a task it files**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) |  | 0m<br>0m |  |
 
 ## Features (2)
 

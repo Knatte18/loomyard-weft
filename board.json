@@ -766,6 +766,24 @@
       "created": "2026-12-17T07:14:18Z",
       "revised": "2026-12-17T07:14:18Z",
       "filed_by": "area-trial-sandboxes-round-3"
+    },
+    {
+      "id": 2954,
+      "handle": "E4",
+      "slug": "trial-writer-task-profile",
+      "title": "A task writer cannot set the profile of a task it files",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Every trial task ran on the default profile, as in both earlier trials",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md. A trial run by a writer needs the hub orch to set a task profile.",
+      "created": "2026-12-17T07:14:19Z",
+      "revised": "2026-12-17T07:14:19Z",
+      "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
   "prime_owner": "neve",
