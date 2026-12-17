@@ -191,3 +191,29 @@ Reads:
 - `internal/farmserve/testmain_test.go`: TestMain, which calls farmstart.ServeRole ahead of the tests
 - `internal/farmserve/listenersocket_integration_linux_test.go` lines 30-60: askLease, waitState, outcomeOf, requireRefusal and startFarm over farmkit and farmstart
 - `internal/farmserve/runsession_integration_linux_test.go` lines 578-610: leaseOn, leaseThrough through gateslot's farm lease client, and connectedServer
+
+## Batch 16-farm-packages-move, attempt 1
+
+Card 16 is committed (9632fc40f). Its gate passes since orch dropped four extensionless data files from the card's Rename
+list; that plan edit is uncommitted in the weft worktree and left to orch or lym. An extensionless file target is listed
+as a Go package: the fix for it (2c34bc1ec) is reverted (9b5d950a1) and filed separately.
+Passed: the card gate (tier0 and tier1, 0 failed); the gate's listed uncovered tier0 and tier1 tests
+(TestTestOnlyCode is green now); tier1 of internal/farmlive; tier2 of internal/farmlive and lymnet/farmserve.
+Differences from the card:
+lymnet/go.mod also requires github.com/BurntSushi/toml, for the cargo and uv lock readers.
+farmcaller.ProbeContext is deleted, since spawn has one log level, so the listener's toolchain polls log at Info;
+the SSH forward's retry sessions no longer log at Debug either.
+The farm server's git runs through gitstore, so it ignores global git config and lym's freeze, hooks and lock code.
+lymdirs.FarmToolchainDirName is deleted, having no caller left.
+Also moved, though not in the card's Rename list: farmkit/releases.go, farmserve's starthost_other_test.go and trim_unix_test.go.
+farmserve/link.go still starts its ssh runs itself, with its own log lines.
+Moved farmcaller files keep their "farmlisten:" error prefixes.
+internal/peercli/verbs.go is still not gofmt-clean, as before this batch.
+
+Reads:
+- `lymnet/farmcaller/doc.go`: the calling machine's provisioning: toolchains, dependencies and lock files
+- `lymnet/farmlisten/lease.go`: the lease client: RequestFarmLease, FarmLease, FarmRefusal, FarmResultsReceiver
+- `lymnet/testkit/farmkit/farmkit.go`: ListenerOptions, ShortDir, ConnectFarm and the listener start helpers
+- `lymnet/testkit/farmkit/probes.go`: the embedded probe recordings, Probes and ProbeFlags
+- `internal/gateslot/farmfacts.go`: FarmRunEnvNames and FarmFacts
+- `internal/planparser/targetdirs.go` lines 88-200: CardPackages, which turns a card's targets into the gate's go test packages

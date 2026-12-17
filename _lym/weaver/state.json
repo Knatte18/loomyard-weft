@@ -758,7 +758,7 @@
         "16-farm-packages-move"
       ],
       "profile": "dag",
-      "estimate": 1636364,
+      "estimate": 1643576,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -774,7 +774,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 696800,
+        "read_union": 704012,
         "cards": [
           {
             "card": 16,
@@ -864,7 +864,7 @@
               "file:internal/farmserve/freespace.go": 360,
               "file:internal/farmserve/golang.go": 1320,
               "file:internal/farmserve/handoff.go": 2604,
-              "file:internal/farmserve/handoff_integration_linux_test.go": 2052,
+              "file:internal/farmserve/handoff_integration_linux_test.go": 2040,
               "file:internal/farmserve/identity.go": 1776,
               "file:internal/farmserve/identity_linux.go": 864,
               "file:internal/farmserve/identity_other.go": 180,
@@ -877,6 +877,8 @@
               "file:internal/farmserve/launch_other.go": 108,
               "file:internal/farmserve/launch_test.go": 876,
               "file:internal/farmserve/link.go": 5376,
+              "file:internal/farmserve/listenerdial_linux_test.go": 1116,
+              "file:internal/farmserve/listenersocket_integration_linux_test.go": 5280,
               "file:internal/farmserve/modes.go": 6240,
               "file:internal/farmserve/modes_test.go": 456,
               "file:internal/farmserve/modesownuser.go": 2412,
@@ -903,13 +905,13 @@
               "file:internal/farmserve/probe_integration_linux_test.go": 3096,
               "file:internal/farmserve/probe_test.go": 1332,
               "file:internal/farmserve/provision.go": 6396,
-              "file:internal/farmserve/provision_integration_linux_test.go": 1176,
+              "file:internal/farmserve/provision_integration_linux_test.go": 1164,
               "file:internal/farmserve/provision_test.go": 1848,
               "file:internal/farmserve/prune.go": 732,
               "file:internal/farmserve/push.go": 3432,
               "file:internal/farmserve/python.go": 1860,
               "file:internal/farmserve/ramroot.go": 3888,
-              "file:internal/farmserve/ramroot_integration_linux_test.go": 4116,
+              "file:internal/farmserve/ramroot_integration_linux_test.go": 4104,
               "file:internal/farmserve/ramroot_linux.go": 756,
               "file:internal/farmserve/ramroot_other.go": 168,
               "file:internal/farmserve/ramroot_test.go": 2100,
@@ -919,7 +921,7 @@
               "file:internal/farmserve/restart_other.go": 144,
               "file:internal/farmserve/results_test.go": 1512,
               "file:internal/farmserve/runner.go": 4776,
-              "file:internal/farmserve/runner_integration_linux_test.go": 5100,
+              "file:internal/farmserve/runner_integration_linux_test.go": 5088,
               "file:internal/farmserve/runsession.go": 4728,
               "file:internal/farmserve/runsession_integration_linux_test.go": 8748,
               "file:internal/farmserve/runslot.go": 348,
@@ -935,11 +937,12 @@
               "file:internal/farmserve/serve.go": 6504,
               "file:internal/farmserve/serve_test.go": 10188,
               "file:internal/farmserve/spool.go": 1104,
+              "file:internal/farmserve/starthost_test.go": 828,
               "file:internal/farmserve/testdata/dpkg/sources.yaml": 132,
               "file:internal/farmserve/testdata/probes/septim-wsl.conf": 108,
               "file:internal/farmserve/testdata/probes/sources.yaml": 288,
               "file:internal/farmserve/testdata/seccompprobe/main.go": 744,
-              "file:internal/farmserve/testmain_test.go": 252,
+              "file:internal/farmserve/testmain_test.go": 288,
               "file:internal/farmserve/toolchainmode_linux_test.go": 1044,
               "file:internal/farmserve/toolchainstore_test.go": 1800,
               "file:internal/farmserve/toolfloors.go": 744,
@@ -1382,6 +1385,22 @@
         "e33abd388f137e65f24836abcf2c095494de8782"
       ]
     },
+    "16": {
+      "slug": "farm-packages-move",
+      "cards": [
+        "16-farm-packages-move"
+      ],
+      "cardHashes": {
+        "16-farm-packages-move": "b127abce61cb0a4b917847967e1892b38464e56156a900d7dbd6fdf9c1031653"
+      },
+      "startSha": "e33abd388f137e65f24836abcf2c095494de8782",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T13:24:20Z",
+      "begunAt": "2026-12-17T13:24:20Z",
+      "terminal": false,
+      "status": "",
+      "laterTargetsReturned": true
+    },
     "2": {
       "slug": "spawn-lifecycle",
       "cards": [
@@ -1746,6 +1765,18 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T13:16:48Z"
+    },
+    {
+      "batch": 16,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/16-farm-packages-move-a1.yaml",
+      "strandGuid": "5bcbfd40eac5bce5493b769e4a4005e6",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "inFlight": true,
+      "outcome": "failed",
+      "cause": "runplan: the batch removed a symbol a later card names: batch 16-farm-packages-move: later-target-removed/17-retire-root-copies[blocking]: card 17 names \"internal/lymdirs#FarmToolchainDirName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; way forward: the next attempt of this batch is told this finding: restore the removed symbol or report its rename",
+      "beganAt": "2026-12-17T13:24:20Z"
     }
   ],
   "batchEnds": {
@@ -1756,6 +1787,7 @@
     "13": "c4e7590b41ecb47a758063d6ed729f63a289337a",
     "14": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155",
     "15": "e33abd388f137e65f24836abcf2c095494de8782",
+    "16": "9b5d950a187799e638d88f22506a963f2276d86b",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1763,5 +1795,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "e33abd388f137e65f24836abcf2c095494de8782"
+  "lastEnd": "9b5d950a187799e638d88f22506a963f2276d86b"
 }
