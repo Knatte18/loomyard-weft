@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:07:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:07:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T32 test-rule-one-place
@@ -861,6 +861,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:07 settle by ly:triage: the triage agent settled its line: tasks made: `test-rule-one-place` (`test-rule-one-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-rule-one-place`, because E2 is a lone enhancement note, so it became the darn task test-rule-one-place (T32) with profile solid, as the change spans several stencils and a pattern file; it is released after the waits the line names.
 - 12-17 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `step-loop-idle-s-followup-bb9e53` (`step-loop-idle-s-followup-bb9e53`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `step-loop-idle-s-followup-bb9e53`, because Made the lone enhancement note a darn task of profile solid, since it widens the usage-limit wait machinery, and released it behind its note's waits; the notice about account-cap-after-quota-reset needed no chain, as that task changes account session admission, not the stall wait.
 - 12-17 08:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 08:25 settle by ly:triage: the triage agent settled its line: tasks made: `shuttle-run-no-skill-flag` (`shuttle-run-no-skill-flag`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `shuttle-run-no-skill-flag`, because Made the lone bug note a darn task with profile light, since run already handles spec skills and their load check, and released it behind the four waits the line names; the set-deps chain notice is met by its wait on run-machinery-core.
