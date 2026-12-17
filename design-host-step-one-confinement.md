@@ -1,6 +1,6 @@
 # One tenter confinement per host step
 
-`host-step-one-confinement` · Task · enhancement, fabric, gate · starting · Seed-Child
+`host-step-one-confinement` · Task · enhancement, fabric, gate · starting · Open-Window
 
 ## Problem
 
