@@ -1,0 +1,1779 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 680eb42ed..c239877ab 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -54,7 +54,7 @@
+ 
+ ## Agents and prompts
+ 
+-- `PATTERN-stencil-ownership` — Reading or writing a prompt, spec or stencil: read at call time via `stencilstore`; one engine's wording only in its engine blocks, rendered for the launch's engine; a spawned role's stencil renders the parent and edit directives. (test) — [background](pattern/PATTERN-stencil-ownership.md)
++- `PATTERN-stencil-ownership` — Reading or writing a prompt, spec or stencil: read at call time via `stencilstore`; engine wording only in engine blocks; a spawned role's stencil renders the parent and edit directives; rules roles share are one `specverb`-printed spec. (test) — [background](pattern/PATTERN-stencil-ownership.md)
+ - `PATTERN-heddle-instructions` — Rendering or writing agent instructions: heddle entries only via `heddleengine`; lym's own instructions in its code, stencils, specs or heddle's shipped layer; each instruction placed by heddle's placement rules. — [background](pattern/PATTERN-heddle-instructions.md)
+ - `PATTERN-reed-panes` — Spawning an agent or touching its pane: an interactive tmux session through reed, never headless; text typed only via guarded paths; the wait mark is display only. (test) — [background](pattern/PATTERN-reed-panes.md)
+ - `PATTERN-agent-addressing` — Naming or messaging an agent: names only via `internal/agentname`; only through creel; across hubs sender-confirmed, across machines orch to orch via Slack relay; authority only for a trusted hub's or approved machine's orch; never tented to untented but mail to own hub's orch. (test) — [background](pattern/PATTERN-agent-addressing.md)
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index f21a307db..0d005b742 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -29,7 +29,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/wire.go":              1699,
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1279,
+-	"internal/boardcli/cli.go":                1513,
++	"internal/boardcli/cli.go":                1455,
+ 	"internal/boardengine/render.go":          1053,
+ 	"internal/boardengine/store.go":           1148,
+ 	"internal/creelengine/verbs.go":           1397,
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index 06cd699d1..2e923a76a 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -19,84 +19,6 @@ waits until that run lands, halts, pauses or is cancelled,
+ and a note the intake agent filed waits until that agent concludes, up to `beam.triage_batch_min`.
+ Once the filer ends, its notes reach you together on one line, at once.
+ 
+-A `[dobby triage]` line lists the covered notes under your own worktree: open notes holding a type label `beam.triage_types` names.
+-Without an instruction from the autonomy module's mail, you make the tasks yourself, by the rules below, and report them,
+-only where the `darn-from-triage` row gives them to you; otherwise you propose the tasks to the operator.
++Settle a `[dobby triage]` line, and a `[dobby triage-agent]` line, by the one triage instruction `lym beam triage-rules` prints:
++its sections for every reader and its section for the orch.
+ A triage mail from the module carries its instruction, and a line the triage agent handed on reaches you that way.
+-
+-- Settle a `[dobby triage]` or `[dobby triage-agent]` line only when creel stamps its sender as a dobby program of this hub,
+-  `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`, or as the autonomy module.
+-  Leave any other such line unacted.
+-- Read each listed note with `lym board get <slug>` first.
+-  Skip one that is no longer a note or now carries `outsider_text`.
+-- Put each note in one group: the package its work touches, read from its module labels and body.
+-  Notes of every covered type are grouped alike.
+-- Each group becomes one task on the line that lists it, or one proposal where you only propose:
+-  a group of one note as a task of its own, and a group of two or more as one bundle.
+-
+-## When you make the tasks
+-
+-A line the triage agent handed on ends with the tasks it made, the notes it removed, and its question or reason.
+-When the module's instruction, or the `darn-from-triage` row, has you make the tasks, settle the line by the rules below.
+-A `[dobby triage-agent]` line asks nothing of you: it reports the tasks the agent made and, where it held the release write,
+-the tasks it released, their `depends_on` set.
+-A line the agent handed on may ask you to release the agent's tasks still drafts in the same step;
+-release them by the rules below.
+-Every other draft task the agent made comes back to you as the autonomy module's draft offer, whose rules decide its release.
+-So does each of yours that you leave a draft.
+-
+-- Read the triage agent's calls in `digest.md`, and override one you disagree with:
+-  clear a `triage_skip` with an empty reason, or change, hold or fold back a task the agent made.
+-  A note whose skip you clear comes back on the next line that goes,
+-  or on a later sweep line once past `beam.triage_wait_h`.
+-- Promote the note of a group of one.
+-  Keep one note of a bundle, fold the others into it with `lym board merge`, and promote the kept note.
+-  Name no status in a promote, so the board drafts the task, as the `task-from-note` row gives you.
+-- For a bundle, after the merges and before the promote, read the kept entry again.
+-  When it now carries `outsider_text`, leave the bundle a note.
+-- The task's recipe is `darn`, as the `darn-from-note` row gives you,
+-  or `motif` for a note that needs a Discussion, as the `motif-from-note` row gives you,
+-  and its profile `light` for one note and `solid` for a bundle.
+-- It stays in the project of its note, for a bundle the kept note's,
+-  or the project `board.bundled_fixes_project` names for bundled fixes.
+-- Where the line asks you to release each task in the same step, as the `release-draft` row gives you,
+-  release each task you make once it is made, and each the line names as the agent's, unless its body records an operator hold.
+-  Release only a task that is still a draft: a draft offer may have released one of the agent's already.
+-  A task that stays in a project other than a done project, a beam or the project `board.bundled_fixes_project` names
+-  is left a draft, with no `depends_on` set here, since the draft offer releases it with its project.
+-  Before a release, set the task's `depends_on` with `lym board set-deps` to every entry its notes' `depends_on` name,
+-  every wait its notes' items name,
+-  less a task it bundles itself, with each entry its body says must land first,
+-  and each still open task you released since the line was sent, from another line or a draft offer,
+-  that shares a module label with it.
+-  For a task of the agent, count every still open released task that shares one, whenever it was released,
+-  since the line's waits were read when the agent started.
+-  A wait an item names on the task made from a note that became no task, or on a task you leave a draft, is dropped,
+-  and one on a note folded into a bundle names the bundle's task.
+-  Drop too any wait on a task that already waits on the one you are setting, directly or through others,
+-  since the board refuses a cycle.
+-  Then release it with `lym board set-status '{"slug":"<slug>","status":null}'`.
+-- Otherwise set no `depends_on` and release nothing here: you do both when the task's draft offer reaches you.
+-- Every one of these writes carries a `why` naming the task's notes and the rule that made the task.
+-- A note you leave out of every group because it needs much manual input from the operator, or is not for now,
+-  gets its reason set with `lym board upsert '{"slug":"<slug>","triage_skip":"<reason>"}'`.
+-  Triage then leaves it out until the flag is cleared with an empty reason.
+-- `digest.md` in the Bolt root, or `lym report digest --important`, lists the calls the arbiter, tackler, piecer and triage agent took.
+-  Read it for the overview across runs, and override a call you disagree with.
+-
+-## When you propose the tasks
+-
+-- Make, merge and release nothing.
+-- Propose each group to the operator, a lone note included: the notes in it, the task they become and its profile.
+-
+-## What stays a note
+-
+-- A note whose work needs more than darn `light` or `solid`, such as a feature, a scope change or a wide change, stays a note,
+-  unless the module's instruction, or the `project-or-wide` row, has you give it a project or profile `wide`.
+-- A `feature` note is the `feature-note` row's: where it reads `operator`, the note goes into no group,
+-  and you propose it to the operator.
+-- A note whose `depends_on` names an open note stays a note.
+-  A note that waits on any other open entry goes into a group like any other, and its task waits on that entry.
+-- Never make a raddle split from a triage line, and never take a note the line does not list.
+-  Make a project, set profile `wide` or make a motif task only when the module's instruction says so,
+-  or the `project-or-wide` or `motif-from-note` row gives it to you.
+diff --git a/contracts/specs/beam-triage-spec.md b/contracts/specs/beam-triage-spec.md
+new file mode 100644
+index 000000000..0d2ac62b6
+--- /dev/null
++++ b/contracts/specs/beam-triage-spec.md
+@@ -0,0 +1,116 @@
++# Triage — how the notes of a triage line become tasks
++
++> **Status: Contract — pinned.** This doc is the one triage instruction, for every reader that settles a `[dobby triage]` line or sweep line: the triage agent and the orch alike.
++> `lym beam triage-rules` prints it. What each entry type becomes, with which recipe and profile, and how notes bundle, is the rule set `lym board entry-types` prints; this doc restates none of it.
++
++## The line
++
++A `[dobby triage]` line lists the covered notes under the worktree it reaches: open notes holding a type label `beam.triage_types` names.
++A sweep line lists the notes triage did not take: a note triage does not cover, and a covered note still a note past the triage wait.
++In a listing, `new` marks a note no earlier line listed, and `due` one that has waited past the triage wait or that triage does not cover.
++Never take a note the line does not list.
++
++## Reading the notes
++
++- Read each listed note with `lym board get <slug>` first.
++- Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch,
++  holds a reason in `triage_skip`, or is titled `Decision for <slug>:`.
++- A note whose `depends_on` names an open note stays a note, in no group: its task would wait on work no run does.
++  A note whose `depends_on` names only other open entries, such as an open task, joins a group like any other,
++  and its task carries those waits.
++
++## Grouping
++
++- Put each note in one group by the bundling rule of `lym board entry-types`,
++  reading the packages a note's work touches from its module labels and body.
++  A note joins one group only, whatever its type label, and notes of every covered type are grouped alike.
++- Each group becomes one task: a group of one note as a task of its own, and a group of two or more as one bundle.
++- A note the rule set makes a motif task is a group of its own, made a motif task only where your section below gives it.
++- A note whose work needs more than a darn task of profile `light` or `solid`, such as a project or profile `wide`,
++  joins no group unless your section below gives it them.
++
++## Making a task
++
++- A group becomes a task by the writes your section below gives:
++  a group of one note keeps its note, and a bundle keeps one note and folds the others into it.
++- Name no status in the write that makes a task, so the board drafts it.
++- Give the task the recipe and profile `lym board entry-types` gives its notes' types.
++- Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
++  or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
++- Give every write a `"why"` naming the task's notes and the rule that made it.
++- Set a reason in `triage_skip` on a note you leave out because it needs much manual input from the operator or is not for now,
++  or because its work waits on something outside this machine's agents, such as another machine or a credential:
++  `lym board upsert '{"slug":"<slug>","triage_skip":"<reason>"}'`.
++  Triage then leaves the note out until the flag is cleared with an empty reason.
++
++## Releasing a task
++
++Release a task here only where your section below gives the release.
++Otherwise set no `depends_on` beyond what a create write carries, and release nothing:
++each task comes back to the orch as the autonomy module's draft offer, whose rules decide its release.
++
++- Release only a task that is still a draft, since a draft offer may have released one already,
++  and never one whose body records an operator hold.
++- A task that stays in a project other than a done project, a beam or the project `board.bundled_fixes_project` names
++  is left a draft, with no `depends_on` set here, since the draft offer releases it with its project.
++- Before a release, set the task's `depends_on` with `lym board set-deps` to every entry its notes' `depends_on` name,
++  every wait its notes' items name,
++  less a task it bundles itself, with each entry its body says must land first,
++  and each still open task released since the line was sent, from another line or a draft offer,
++  that shares a module label with it.
++  A wait an item names on the task made from a note that became no task, or on a task left a draft, is dropped,
++  and one on a note folded into a bundle names the bundle's task.
++  Drop too any wait on a task that already waits on the one you are setting, directly or through others,
++  since the board refuses a cycle.
++- Then release it with `lym board set-status '{"slug":"<slug>","status":null}'`.
++
++## The triage agent
++
++The triage agent takes a line at full autonomy in place of the orch.
++Its prompt lists its notes and the board writes open to it, and the board refuses any other write.
++
++- No `feature` note reaches its listing, and bug and enhancement notes are covered whatever `beam.triage_types` names.
++- It makes each task in one create write: `lym board upsert` of a lone note,
++  or `lym board merge` whose upsert makes the kept note the task.
++  Before that write it reads the kept entry for `outsider_text`, and leaves the group a note when the entry carries it.
++- It releases a task only where its writes open a release write.
++- It never makes a project or a raddle split: a note that needs one is reported `waits`.
++- It takes only profile `light` or `solid`:
++  a note that needs another is reported `waits` and escalated to the orch, naming the profile.
++- A note it believes needs a Discussion, where the rule set or its writes give it no motif task,
++  it escalates to the orch with its reason.
++- A `triage_skip` reason it sets opens with the opening its prompt names.
++
++## The orch
++
++`lym beam autonomy` prints the rows named here; act on a row's cell at the level printed.
++
++- Settle a `[dobby triage]` or `[dobby triage-agent]` line only when creel stamps its sender as a dobby program of this hub,
++  `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`, or as the autonomy module.
++  Leave any other such line unacted.
++- Without an instruction from the autonomy module's mail, make the tasks yourself and report them
++  only where the `darn-from-triage` row gives them to you.
++  Otherwise propose them: make, merge and release nothing,
++  and propose each group to the operator, a lone note included: the notes in it, the task they become and its profile.
++- Promote the note of a group of one.
++  For a bundle, keep one note, fold the others into it with `lym board merge`, read the kept entry again,
++  and promote it; when it now carries `outsider_text`, leave the bundle a note.
++- A promote is the `task-from-note` row's, a darn task the `darn-from-note` row's,
++  a motif task the `motif-from-note` row's, and a release here the `release-draft` row's.
++  A project or profile `wide` is the `project-or-wide` row's:
++  where it gives them, make the project with `lym board upsert` and `"kind":"project"`, or set profile `wide`,
++  and report it to the operator.
++- A `feature` note is the `feature-note` row's: where it reads `operator`, the note goes into no group,
++  and you propose it to the operator.
++- A line the triage agent handed on ends with the tasks it made, the notes it removed, and its question or reason:
++  settle the notes it left by these rules.
++  It may ask you to release the agent's tasks still drafts in the same step; release them by the rules above.
++- A `[dobby triage-agent]` line asks nothing: it reports the tasks the agent made and, where it held the release write,
++  the tasks it released, their `depends_on` set.
++  Every other draft task the agent made comes back to you as the draft offer, and so does each of yours left a draft.
++- For a task of the triage agent, count every still open released task that shares a module label with it,
++  whenever it was released, since the line's waits were read when the agent started.
++- `digest.md` in the Bolt root, or `lym report digest --important`, lists the calls the triage agent took.
++  Override one you disagree with: clear a `triage_skip` with an empty reason, or change, hold or fold back a task it made.
++  A note whose skip you clear comes back on the next line that goes, or on a later sweep line once past `beam.triage_wait_h`.
++- Never make a raddle split from a triage line.
+diff --git a/contracts/specs/board-entry-types-spec.md b/contracts/specs/board-entry-types-spec.md
+new file mode 100644
+index 000000000..fefb65ea0
+--- /dev/null
++++ b/contracts/specs/board-entry-types-spec.md
+@@ -0,0 +1,46 @@
++# Board entry types — what each type of entry becomes
++
++> **Status: Contract — pinned.** This doc is the one statement of what a board entry of each type becomes as a task, with which recipe and profile, and of how notes bundle into tasks.
++> `lym board entry-types` prints it. Every session that makes, promotes, bundles or changes a task follows it; every other text points here and restates none of it.
++
++## By type
++
++- `bug` and `enhancement`: a `darn` task with profile `light`, or `solid` where the change needs more review.
++  Such a task runs `motif` only for an extremely good reason, stated on the entry as its `motif_reason`.
++  The board refuses a `bug` or `enhancement` task on the `motif` recipe that carries no `motif_reason`,
++  and it refuses a `motif_reason` from a run's agent, the triage agent included.
++  An agent that believes such an entry needs a Discussion reports it to the orch, with its reason, and makes no motif task.
++- `feature`: a `motif` task only when it is new design whose scope needs real planning,
++  or whose design needs a Discussion with the operator; otherwise a `darn` task.
++  Making a task of a `feature` note is the `feature-note` row's, which `lym beam autonomy` prints.
++- `research`: a `darn` task with profile `research`, or profile `driver` for a trial against a real hub.
++- `sketch`: only its raddle task, made by promoting the Sketch with `lym board promote`.
++- `user`: never a task.
++- Any other type the hub adds: a `darn` task, unless the type's description, which `lym board labels` prints, says otherwise.
++
++Never set recipe `arras`: arras runs only on a part a raddle run files from a motif's stored record.
++Never set recipe `tapestry`.
++Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
++
++## Profiles
++
++Read the change's size in the code before choosing a profile, and set it before the task's run starts.
++A part that looks large raises the task's profile and stays in it.
++`lym board profiles` lists what each profile sets:
++
++- `speed`: a trivial change.
++- `light`: an ordinary change.
++- `solid`: data risk, a wide change, a bundle, several bugs, or any change that needs more review.
++- `wide`: a change whose errors would cost the most, which needs more review than `solid` gives.
++- `lean`: an `arras` task whose plan is plain, such as mechanical steps in known patterns, with a lighter plan review.
++- `docs`: documentation that writes no report.
++- `research`: a study, bench, spike or measurement, or the analysis of a driver's report, whose writer commits a report.
++- `driver`: work that runs things against a real hub, such as trials, walks and test drives,
++  whose writer commits its own report of what it ran and recorded.
++
++Hand-write `run_settings` review bounds only when no profile fits.
++
++## Bundling
++
++Fewer, larger tasks: one task for notes whose fixes touch the same packages.
++Notes about different packages stay apart, whatever theme they share.
+diff --git a/contracts/specs/specs.go b/contracts/specs/specs.go
+index da3013381..a24be4e14 100644
+--- a/contracts/specs/specs.go
++++ b/contracts/specs/specs.go
+@@ -70,6 +70,25 @@ var TwillLensReportSpec []byte
+ //go:embed raddle-proposal-spec.md
+ var RaddleProposalSpec []byte
+ 
++// BoardEntryTypesSpec is the shipped-default rule set for what each board entry type becomes as a task.
++// It names the recipe and profile of each type and the bundling rule,
++// and every session that makes, promotes, bundles or changes a task reads it through `lym board entry-types`.
++//
++//go:embed board-entry-types-spec.md
++var BoardEntryTypesSpec []byte
++
++// BoardEntryTypesSpecName is the registered name of the entry-type rule set, which a reader passes to stencilstore.
++const BoardEntryTypesSpecName = "board-entry-types-spec"
++
++// BeamTriageSpec is the shipped-default triage instruction: how the notes of a triage line become tasks.
++// The triage agent and the orch both settle a triage line by it, reading it through `lym beam triage-rules`.
++//
++//go:embed beam-triage-spec.md
++var BeamTriageSpec []byte
++
++// BeamTriageSpecName is the registered name of the triage instruction, which a reader passes to stencilstore.
++const BeamTriageSpecName = "beam-triage-spec"
++
+ // registryEntry pairs one spec's registered name with the embedded default bytes behind it.
+ type registryEntry struct {
+ 	name string
+@@ -91,6 +110,8 @@ var entries = []registryEntry{
+ 	{"landing-fix-review-spec", &LandingFixReviewSpec},
+ 	{"twill-lens-report-spec", &TwillLensReportSpec},
+ 	{"raddle-proposal-spec", &RaddleProposalSpec},
++	{BoardEntryTypesSpecName, &BoardEntryTypesSpec},
++	{BeamTriageSpecName, &BeamTriageSpec},
+ }
+ 
+ // registry implements stencilstore.Registry over entries.
+diff --git a/contracts/specs/specs_test.go b/contracts/specs/specs_test.go
+index 9e27ed984..08f8a11cc 100644
+--- a/contracts/specs/specs_test.go
++++ b/contracts/specs/specs_test.go
+@@ -22,7 +22,7 @@ func TestRegistry_NamesAndDefaults(t *testing.T) {
+ 
+ 	reg := Registry()
+ 
+-	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec"}
++	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec", "board-entry-types-spec", "beam-triage-spec"}
+ 	got := reg.Names()
+ 	if len(got) != len(want) {
+ 		t.Fatalf("Registry().Names() = %v; want %v", got, want)
+@@ -66,6 +66,8 @@ func TestRegistry_RelPathPlacesBothUnderLoomFamily(t *testing.T) {
+ 		{"landing-fixer-report-spec", "landing/landing-fixer-report-spec.md"},
+ 		{"landing-fix-review-spec", "landing/landing-fix-review-spec.md"},
+ 		{"twill-lens-report-spec", "twill/twill-lens-report-spec.md"},
++		{"board-entry-types-spec", "board/board-entry-types-spec.md"},
++		{"beam-triage-spec", "beam/beam-triage-spec.md"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/contracts/stencils/autonomy/autonomy-kind-triage.md b/contracts/stencils/autonomy/autonomy-kind-triage.md
+index 36fb8f4c6..9d5aedd5f 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-triage.md
++++ b/contracts/stencils/autonomy/autonomy-kind-triage.md
+@@ -1,30 +1,7 @@
+ A `[dobby triage]` line or sweep line: the board notes the dobby holds for triage, one list item each.
+-Read each note with `lym board get <slug>` first.
+-Skip a note that carries `outsider_text`, a parked note, and a note whose `triage_skip` holds a reason.
+-A note whose `depends_on` names an open note stays a note;
+-a note that waits on any other open entry is grouped like any other, and its task waits on that entry.
+-Group each other note by the package its work touches, and bundle each group into one draft darn task with `lym board upsert`.
+-A note that needs a Discussion becomes a draft motif task of its own.
+-A note that needs a project or profile `wide` gets it:
+-make the project with `lym board upsert` and `"kind":"project"`, or set profile `wide`, and report it to the operator.
+-A line that ends with the triage agent's question or reason was handed on by it:
+-settle the notes it left by these same rules.
+-A `[dobby triage-agent]` line names the calls the triage agent settled, and lists no note to group.
++Settle it by the one triage instruction `lym beam triage-rules` prints: its sections for every reader and its section for the orch.
++A line that ends with the triage agent's question or reason was handed on by it,
++and a `[dobby triage-agent]` line names the calls the agent settled; the instruction settles both.
+ Where the line asks you to release each task in the same step, the agent's tasks it names included,
+-do so once the task is made, unless its body records an operator hold.
+-Release only a task that is still a draft: a draft offer may have released one of the agent's already.
+-A task that stays in a project other than a done project, a beam or the project `board.bundled_fixes_project` names
+-is left a draft, with no `depends_on` set here, since the draft offer releases it with its project.
+-Before a release, set the task's `depends_on` with `lym board set-deps` to every entry its notes' `depends_on` name, every wait its notes' items name,
+-less a task it bundles itself, with each entry its body says must land first,
+-and each still open task you released since the line was sent, from another line or a draft offer,
+-that shares a module label with it.
+-For a task of the triage agent, count every still open released task that shares one, whenever it was released,
+-since the line's waits were read when the agent started.
+-A wait an item names on the task made from a note that became no task, or on a task you leave a draft, is dropped,
+-and one on a note folded into a bundle names the bundle's task.
+-Drop too any wait on a task that already waits on the one you are setting, directly or through others,
+-since the board refuses a cycle.
+-Then release it with `lym board set-status '{"slug":"<slug>","status":null}'`.
+-Otherwise set no `depends_on` and release none of the tasks here: each comes back to you as the module's draft offer.
+-Give a why on each write naming the task's notes.
++release them by the instruction's release rules.
++Otherwise release none of the tasks here: each comes back to you as the module's draft offer.
+diff --git a/contracts/stencils/beam/beam-template-triage-agent.md b/contracts/stencils/beam/beam-template-triage-agent.md
+index 59a948d6c..008397fb4 100644
+--- a/contracts/stencils/beam/beam-template-triage-agent.md
++++ b/contracts/stencils/beam/beam-template-triage-agent.md
+@@ -1,6 +1,8 @@
+ <!-- This is the triage agent's launch prompt: the cold session a worktree's dobby starts under full autonomy
+      for one `[dobby triage]` line, in place of posting the line to the orch.
+      The line is a triage line over the covered notes, or a sweep line over the notes triage did not take.
++     The triage rules themselves are the one triage instruction `lym beam triage-rules` prints, which this prompt points at;
++     the prompt holds only the agent's own role: its listing, its writes, its refusals, its escalation and its report.
+      It is filled via internal/stencil.Fill (internal/dobbyengine's TriageAgentPrompt) and typed into the session as its entire instruction set.
+      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
+      {{.notes}} is the line's listing, one list item per note with its handle, slug, labels, age and its new or due mark,
+@@ -23,39 +25,12 @@ The board lets you write only the notes below, and only with the writes below.
+ 
+ {{.notes}}
+ 
+-`new` marks a note no earlier line listed, and `due` one that has waited past the triage wait or that triage does not cover.
+-The line is a triage line over the covered notes, or a sweep line over the notes triage did not take:
+-a note triage does not cover, and a covered note still a note past the triage wait.
+-Bug and enhancement notes are covered whatever the hub's triage types name, and no `feature` note reaches this listing.
+-
+ ## What you do
+ 
+-1. Read each note with `lym board get <slug>` first.
+-   Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch,
+-   holds a reason in `triage_skip`, or is titled `Decision for <slug>:`.
+-   Leave out of every group a note whose `depends_on` names an open note, and report it `waits`:
+-   its task would wait on work no run does.
+-   A note whose `depends_on` names only other entries, such as an open task, joins a group like any other,
+-   and its task carries those waits.
+-2. Put each note in one group: the package its work touches, read from its module labels and body.
+-   A note joins one group only, whatever its type label.
+-   Where your writes below open a motif task, a note whose work needs a Discussion before any code is a group of its own.
+-   A note whose work needs a project or profile `wide` joins no group: report it `waits`.
+-3. Each group becomes one task, made in one create write:
+-   a group of one note as a task of its own, and a group of two or more as one bundle.
+-4. For a bundle, after the merges and before the promote, read the kept entry again.
+-   When it now carries `outsider_text`, leave the bundle a note and report it `waits`.
+-5. Where your writes below open a release write, set each task's `depends_on` and release it by that write once it is made.
+-   Otherwise set no `depends_on` beyond what a create write carries, and release nothing:
+-   every task you make stays draft, and the orch sets its `depends_on` and judges its release from the draft offer.
+-6. Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
+-   or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
+-7. Give every write a `"why"` naming the notes and the rule that made it.
+-8. Set `triage_skip` on a note you leave out because it needs much manual input from the operator or is not for now,
+-   or because its work waits on something outside this machine's agents, such as another machine or a credential.
+-   Its reason opens `triage agent {{.date}}:`.
+-   Triage then leaves the note out until the flag is cleared with an empty reason.
+-9. Write the report, then end your turn.
++1. Run `lym beam triage-rules` and follow its sections for every reader and its section for the triage agent.
++   It takes what each type of note becomes from `lym board entry-types`.
++2. A `triage_skip` reason you set opens `triage agent {{.date}}:`.
++3. Write the report, then end your turn.
+ 
+ ## Your writes
+ 
+@@ -73,7 +48,6 @@ Any other refusal is one to escalate.
+ 
+ ## What you never do
+ 
+-- Make a project or a raddle split, or set profile `wide`.
+ - Make a motif task where your writes above open none.
+ - Take a note this listing does not name.
+ - Post to Slack, or open a line with `[operator]`.
+@@ -84,7 +58,7 @@ Any other refusal is one to escalate.
+ Escalate when any of these holds:
+ 
+ - You doubt a note's grouping, or whether a darn or motif run can build it.
+-- A note needs a Discussion and your writes open no motif task, or it needs the view across runs.
++- A note needs a Discussion and the rule set or your writes give it no motif task, or it needs the view across runs.
+ - A write you need is refused, other than the two refusals above.
+ 
+ Tasks you already made stay as they are on an escalate; the report names them.
+@@ -96,5 +70,6 @@ Write `{{.report_path}}` last, as YAML with these keys, then end your turn:
+ - `verdict`: `settled` when every listed note has its outcome, or `escalate` to hand the line to the orch.
+ - `why`: always; what you did and why, in one or two sentences.
+ - `notes`: a map from each listed note's slug to its outcome:
+-  `task <slug>` naming the task it is in, `skipped`, `waits` or `gone`.
++  `task <slug>` naming the task it is in, `skipped` for a note you set a `triage_skip` on,
++  `waits` for a note left a note because it waits or needs what you never make, or `gone`.
+ - `question`: on `escalate`, the question for the orch, with the options you see, the one you recommend first.
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 17605f7f8..5d6edfbbf 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -76,7 +76,7 @@ Put no design question to the operator before the proposal passes the spec's che
+   so the approver sees what each part adds.
+   The checks read the first `<N> runs` the line states, and refuse it when it differs from the number of parts.
+ - `darn` is the recipe of every part that can run as darns.
+-  A bug fix, or an enhancement inside frames and patterns the code already has, is a `darn` part.
++  `lym board entry-types` prints what each entry type becomes; the rules here add a split's own bounds on its parts.
+   Choose `arras` for a part only when it cannot be cut into at most four chained `darn` parts,
+   and state why in its `cost_line` as `not four darns: <why>`, naming the interface or data shape a single plan must fix.
+   The checks refuse an `arras` part whose `cost_line` states no such reason.
+diff --git a/docs/overview.md b/docs/overview.md
+index 50c4dd90c..a6d0f5bd8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -306,6 +306,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request, bringing back the Slack relay and restarting creel's daemon while tenting is on)
+ ├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, expires the records store's archive tags on origin daily behind `fabric.origin_archive_tag_retention_days`, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while tenting is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
+ ├── internal/boardcli/            the board CLI command, whose `intake close` refuses inside a tent
++├── internal/specverb/            the read-only verb that prints one deployed spec, the one text of a job several roles share, such as `lym board entry-types` and `lym beam triage-rules`
+ ├── internal/hubboard/            a hub's board config: the `board` module's config with the layout and foreign-hub seams set, shared by the board and view CLIs
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark, and the web log beside the record, one line per web search or page fetch an agent asked for
+@@ -604,6 +605,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The priority orders the entry first or last within its section.
+   A task may name a run profile in its `profile` field,
+   and `lym board profiles` prints the hub's profiles with their settings and each recipe's default profile.
++  `lym board entry-types` prints the rule set for what each entry type becomes, with which recipe and profile.
++  The board refuses a `bug` or `enhancement` task on recipe `motif` with no `motif_reason`.
+   Agents use the board through the `ly:board` skill.
+   A session keeping it for the operator follows the `board-policy` skill:
+   every role that works on the board's entries, the orch among them, and the board agent the prime's `board` status-bar button opens for a short talk about one or a few entries.
+@@ -2554,8 +2557,8 @@ while it runs, a further line at `full` waits and its notes stay fresh.
+ Its model is the worktree-wide `beam.triage_agent`, `sonnet` by default, read at each start,
+ and `beam.triage_agent_timeout_min`, 20 by default, bounds its run.
+ The settlement table's triage-agent rows open its board writes:
+-it makes each package group of the line's notes one draft darn task, profile `light` for a lone note and `solid` for a bundle,
+-or a draft motif task for a note that needs a Discussion, and sets `triage_skip` on a note it leaves out.
++it makes each package group of the line's notes one draft darn or motif task,
++with the recipe and profile `lym board entry-types` gives, and sets `triage_skip` on a note it leaves out.
+ A note that waits on an open task is grouped like any other, and its task carries that wait in `depends_on`;
+ a note that waits on an open note stays out of every group.
+ Where the `release-draft` row gives the release for the line's notes, a release write opens too:
+@@ -2681,7 +2684,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `promote-sketch` | promote a motif run's Sketch to its raddle run | operator | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `discussion` | run a Discussion with no operator interview; motif.discussion.interactive decides at the level off | setting: motif.discussion.interactive | lym | lym | code |
+ | `raddle-proposal` | approve a raddle proposal at Raddle-Write, which files it; loom.raddle.auto_approve decides at the level off | setting: loom.raddle.auto_approve | orch | orch | text: contracts/orchrole/orch-role.md |
+-| `motif-from-note` | hand a note that needs a Discussion to the triage agent, to bundle into a motif task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
++| `motif-from-note` | hand a note the rule set makes a motif task to the triage agent, as a task of its own | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+ | `task-from-note` | the orch triages notes itself: bundles notes into a draft task, promotes a note to one, or sets `triage_skip` on a note; a `feature` note is the `feature-note` row's | operator | operator | orch, reports | text: contracts/orchrole/role-triage.md |
+ | `feature-note` | make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature` | operator | operator | operator | text: internal/heddleengine/board-policy.md |
+ | `research-note` | promote a `research` note whose `depends_on` names no open entry to a task, and release that task | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
+diff --git a/internal/battencli/startguard.go b/internal/battencli/startguard.go
+index 329d3c0dc..4cbdc4586 100644
+--- a/internal/battencli/startguard.go
++++ b/internal/battencli/startguard.go
+@@ -280,7 +280,8 @@ func readStoredRecordStartRefusal(location *lymcwd.Location, slug string) error
+ // storedRecordStartRefusal refuses the start of slug, whose recipe builds from a stored decision record its entry lacks.
+ // Its way forward sets the entry's recipe to motif, whose Discussion stores the record, and runs it again.
+ func storedRecordStartRefusal(slug string) error {
+-	return startRefusal{fmt.Sprintf("%s; way forward: run its Discussion first as %s: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'`, then `lym batten run %s`",
++	return startRefusal{fmt.Sprintf("%s; way forward: run its Discussion first as %s: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'` "+
++		"(a bug or enhancement entry also needs \"motif_reason\":\"<reason>\" in that payload), then `lym batten run %s`",
+ 		loomrecipe.NoStoredRecordRefusal(slug), shedrun.RecipeMotif, slug, shedrun.RecipeMotif, slug)}
+ }
+ 
+@@ -295,7 +296,7 @@ func storedRecordStartRefusal(slug string) error {
+ func raddleStartRefusal(entry boardengine.Task, recordStored bool, store boardengine.RaddleStore) error {
+ 	slug := entry.Slug
+ 	if !recordStored {
+-		return startRefusal{fmt.Sprintf("%s runs the raddle recipe, which splits a Sketch's stored decision record, and it holds none; way forward: run its Discussion first with a motif run: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"motif\"}'`, release it with `lym board set-status '{\"slug\":\"%s\",\"status\":null}'`, and once the motif run has made it a Sketch, `%s`", slug, slug, slug, boardengine.SketchPromoteCommand(slug))}
++		return startRefusal{fmt.Sprintf("%s runs the raddle recipe, which splits a Sketch's stored decision record, and it holds none; way forward: run its Discussion first with a motif run: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"motif\"}'` (a bug or enhancement entry also needs \"motif_reason\":\"<reason>\" in that payload), release it with `lym board set-status '{\"slug\":\"%s\",\"status\":null}'`, and once the motif run has made it a Sketch, `%s`", slug, slug, slug, boardengine.SketchPromoteCommand(slug))}
+ 	}
+ 	held, isHeld := store.Holds(slug)
+ 	if !isHeld || (held.Sketch == slug && held.Created.Equal(entry.Created)) {
+diff --git a/internal/battencli/startguard_test.go b/internal/battencli/startguard_test.go
+index e3c138010..af34fcf73 100644
+--- a/internal/battencli/startguard_test.go
++++ b/internal/battencli/startguard_test.go
+@@ -732,7 +732,7 @@ func TestRaddleStartRefusal(t *testing.T) {
+ 	}{
+ 		{
+ 			name:       "NoStoredRecordRefusedNamingTheMotifUpsertAndTheRaddlePromote",
+-			wantErrors: []string{"holds none", `lym board upsert '{"slug":"some-slug","recipe":"motif"}'`, `lym board promote '{"slug":"some-slug"}'`},
++			wantErrors: []string{"holds none", `lym board upsert '{"slug":"some-slug","recipe":"motif"}'`, `"motif_reason":"<reason>"`, `lym board promote '{"slug":"some-slug"}'`},
+ 		},
+ 		{
+ 			name:         "SlugFiledByAnotherSketchRefusedNamingTheRename",
+@@ -825,7 +825,8 @@ func TestReadStoredRecordStartRefusal(t *testing.T) {
+ 	}
+ 	refusal := "some-slug runs the arras recipe, which builds from a stored decision record, and it holds none; " +
+ 		"way forward: run its Discussion first as motif: " +
+-		"`lym board upsert '{\"slug\":\"some-slug\",\"recipe\":\"motif\"}'`, then `lym batten run some-slug`"
++		"`lym board upsert '{\"slug\":\"some-slug\",\"recipe\":\"motif\"}'` " +
++		"(a bug or enhancement entry also needs \"motif_reason\":\"<reason>\" in that payload), then `lym batten run some-slug`"
+ 	tests := []struct {
+ 		name string
+ 		// board is the entry list of board.json, or the whole file when rawBoard is set.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index beec34e38..de061260d 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -12,6 +12,7 @@ import (
+ 	"path/filepath"
+ 	"syscall"
+ 
++	"github.com/Knatte18/loomyard/contracts/specs"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+@@ -26,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/specverb"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+@@ -47,10 +49,39 @@ status run from the hub's prime worktree and from any beam, ready, land and
+ merge-parent from anywhere in the hub, and all act on the prime's location.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+-	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), autonomyCmd(), dobbyCmd(), autonomySetCmd())
++	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), autonomyCmd(), dobbyCmd(), autonomySetCmd(), triageRulesCmd())
+ 	return beam
+ }
+ 
++// triageRulesCmd returns `beam triage-rules`, which prints the one triage instruction.
++// Every reader of a triage line, the triage agent and the orch alike, follows it.
++func triageRulesCmd() *cobra.Command {
++	return specverb.Command("triage-rules",
++		"print the one triage instruction the triage agent and the orch follow to make tasks of a triage line's notes",
++		`Print the hub's copy of the triage instruction: how the notes of a [dobby triage] line or sweep line become tasks,
++with sections for every reader and one each for the triage agent and the orch.
++What each entry type becomes is the rule set "lym board entry-types" prints.
++The instruction is the spec `+specs.BeamTriageSpecName+`, read at call time from the hub's specs directory.
++It prints as markdown, not JSON; an error prints as JSON. It runs from any worktree of the hub and writes nothing.
++
++Example:
++  lym beam triage-rules`,
++		specs.BeamTriageSpecName, hubOfCwd)
++}
++
++// hubOfCwd resolves the hub that holds the command's cwd.
++func hubOfCwd(ctx context.Context) (string, error) {
++	cwd, err := lymcwd.CwdFrom(ctx)
++	if err != nil {
++		return "", err
++	}
++	location, err := lymcwd.Resolve(cwd)
++	if err != nil {
++		return "", fmt.Errorf("%w; way forward: run it inside a worktree of the hub", err)
++	}
++	return location.HubPath, nil
++}
++
+ // prCmd returns the `beam pr` group, whose verbs act on the pull request from a beam's branch into its parent.
+ func prCmd() *cobra.Command {
+ 	pr := &cobra.Command{
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index d154e5eeb..a76b684c0 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -12,6 +12,8 @@
+ //     which say what each level lets the orch decide, so the orch reads its powers from the table at the level in force.
+ //     An overridden cell names its place, a refused override and an unread place are listed with their ways forward,
+ //     and the last column names what enforces each row;
++//   - `lym beam triage-rules` prints the hub's copy of the one triage instruction the triage agent and the orch follow,
++//     and runs from any worktree of the hub;
+ //   - the hidden `lym beam dobby` is the dobby process itself;
+ //   - the hidden `lym beam autonomy-set <button>`, which a click on one of reed's autonomy buttons runs,
+ //     sets the orch's `beam.autonomy` level to the clicked button's.
+@@ -36,7 +38,7 @@
+ // It runs in the dobby's worktree on the model `beam.triage_agent` names.
+ // Only the prime's dobby is wired with the issue intake, whose seams also read the hub repository's open issues.
+ // The module is hub-only, so it declares no `cliwire.Module`.
+-// Every verb but `start` and `stop` resolves its location through `battencli.ResolveBattenPrime`,
++// Every verb but `start`, `stop` and `triage-rules` resolves its location through `battencli.ResolveBattenPrime`,
+ // so it runs from the hub's prime and from any beam, and acts on the prime's location.
+ //
+ // # create
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 8a93de520..1b878e759 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -2,7 +2,8 @@
+ //
+ // Command() returns the root "board" command over one store, board.json, whose entries carry a kind and labels.
+ // The verbs upsert, upsert-batch, set-status, remove, get, list, list-full, merge and set-deps come from storeVerbs.
+-// Command itself builds the remaining verbs, such as promote, queue, rename, raddle and sync.
++// Command itself builds verbs such as promote, queue, rename, raddle and sync.
++// The verbs a session consults to fill in an entry, such as labels, come from pickListCommands.
+ // The intake group (list, import, close, start) comes from intakeCommand in intake.go.
+ // It works over the hub repository the hubRepo closure opens from the resolved location.
+ // list and find take --text to print the compact listing from text.go instead of JSON.
+@@ -461,56 +462,6 @@ Example:
+ 	syncCmd.Flags().BoolVar(&deferrableSync, boardengine.DeferrableSyncFlag, false, "internal: exit instead of waiting when a pause covers the sync")
+ 	syncCmd.Flags().MarkHidden(boardengine.DeferrableSyncFlag) //nolint:errcheck
+ 
+-	labelsCmd := &cobra.Command{
+-		Use:         "labels",
+-		Short:       "print the configured types and labels with their descriptions, to pick an entry's labels",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `Print the type labels and the other labels configured in board.yaml, each list in file order
+-with its descriptions. An empty list prints as []. Takes no payload.
+-
+-Output:
+-  {"ok":true,"types":[{"label":"bug","description":"..."}],"labels":[{"label":"quarry","description":"..."}]}
+-
+-Example:
+-  lym board labels`,
+-		Args: cobra.NoArgs,
+-		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
+-			return output.Ok(out, map[string]any{
+-				"types":  labelEntries(config.Types),
+-				"labels": labelEntries(config.Labels),
+-			})
+-		}),
+-	}
+-
+-	profilesCmd := &cobra.Command{
+-		Use:         "profiles",
+-		Short:       "print the hub's run profiles with their settings and each recipe's default, to pick a task's profile",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `Print every run profile in the hub's profiles.yaml, in name order, with its settings:
+-one block per recipe, each module name to config keys, the shape of a task's run_settings. An empty list prints as [].
+-Seed-Child writes only the task recipe's block; defaults maps a recipe to the profile its task takes naming none, a discussed task taking light instead.
+-Darn-only: docs for documentation, research for studies, driver for trials, walks and test drives against a real hub.
+-Takes no payload. Edit the profiles with "lym config profiles".
+-
+-Output:
+-  {"ok":true,"defaults":{"tapestry":"light"},"profiles":[{"name":"light","settings":{"tapestry":{"arras":{"plan":{"max_bounces":1}}}}}]}
+-
+-Example:
+-  lym board profiles`,
+-		Args: cobra.NoArgs,
+-		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
+-			loaded, err := profiles()
+-			if err != nil {
+-				return outputError(out, err.Error())
+-			}
+-			entries := []map[string]any{}
+-			for _, name := range loaded.Names() {
+-				entries = append(entries, map[string]any{"name": name, "settings": loaded.ByName[name]})
+-			}
+-			return output.Ok(out, map[string]any{"profiles": entries, "defaults": loaded.Defaults})
+-		}),
+-	}
+-
+ 	queueCmd := &cobra.Command{
+ 		Use:         "queue {slug|id|handle, before|after|to, why?}",
+ 		Short:       "move a released task to another place in the queue its worktree starts tasks in",
+@@ -571,9 +522,8 @@ Examples:
+ 		return listedAccountCells(location, listed)
+ 	}
+ 	cmd.AddCommand(storeVerbs(board, checks, recordsBranchLive, accountCells)...)
++	cmd.AddCommand(pickListCommands(&config, profiles, func() *lymcwd.Location { return location })...)
+ 	cmd.AddCommand(
+-		labelsCmd,
+-		profilesCmd,
+ 		promoteCmd,
+ 		queueCmd,
+ 		raddleCmd,
+@@ -589,14 +539,6 @@ Examples:
+ 	return cmd
+ }
+ 
+-// labelEntries returns labels for JSON output, an empty list rather than null when there are none.
+-func labelEntries(labels []boardengine.Label) []boardengine.Label {
+-	if labels == nil {
+-		return []boardengine.Label{}
+-	}
+-	return labels
+-}
+-
+ // slugLimitNote is the help paragraph every slug-taking verb ends its Long with.
+ // It formats the limit from boardengine.MaxSlugLength,
+ // so help and validation cannot drift.
+@@ -692,7 +634,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, recur?, origin_branch?, review_pull_request?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, origin_branch?, review_pull_request?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update the task its slug names.
+@@ -722,7 +664,7 @@ Optional fields:
+   "project"    string — slug of its open project; "" leaves none
+   "order"      array  — a project's member slugs, in order
+   "lane"       string — a project's lane, "fast" to start its tasks first; "" clears
+-  "parked", "triage_skip" string — park and triage-skip reasons; "" clears
++  "parked", "triage_skip", "motif_reason" string — park, triage-skip and bug-on-motif reasons; "" clears
+   "recur"      string — a note's "daily", "weekly" or "monthly": a task filed each period; "" clears
+ 
+ Example:
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 501facec8..e677f8da5 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -27,6 +27,8 @@
+ // `list` carries the park each entry stands under as `parked` and the parked entry as `parked_by`, and `--text` shows it.
+ // `upsert` takes `triage_skip` from any session: a note's reason full autonomy's triage leaves it out.
+ // `list` carries it.
++// `upsert` takes `motif_reason`, why a bug or enhancement task runs the motif recipe, from any session but a run's agent.
++// `entry-types` prints the hub's rule set for what each entry type becomes as a task, as markdown rather than JSON.
+ // `upsert` takes `recur` on a note: the period, daily, weekly or monthly, the prime's dobby files a task from it for.
+ // `list` carries it too, and `--text` shows it.
+ // Only the operator or an orch strand sets it, reopens a done such note or changes what it files.
+diff --git a/internal/boardcli/picklists.go b/internal/boardcli/picklists.go
+new file mode 100644
+index 000000000..39db4b796
+--- /dev/null
++++ b/internal/boardcli/picklists.go
+@@ -0,0 +1,104 @@
++// picklists.go builds the read-only verbs a session consults to fill in an entry:
++// labels, profiles and entry-types.
++
++package boardcli
++
++import (
++	"context"
++	"errors"
++	"io"
++
++	"github.com/Knatte18/loomyard/contracts/specs"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/runprofile"
++	"github.com/Knatte18/loomyard/internal/specverb"
++	"github.com/spf13/cobra"
++)
++
++// pickListCommands builds the labels, profiles and entry-types verbs.
++// config, profiles and location are read when a verb runs, after the board's configuration is resolved;
++// location returns nil under --board-path, where entry-types is refused.
++func pickListCommands(config *boardengine.Config, profiles func() (runprofile.Profiles, error),
++	location func() *lymcwd.Location) []*cobra.Command {
++	labelsCmd := &cobra.Command{
++		Use:         "labels",
++		Short:       "print the configured types and labels with their descriptions, to pick an entry's labels",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Print the type labels and the other labels configured in board.yaml, each list in file order
++with its descriptions. An empty list prints as []. Takes no payload.
++
++Output:
++  {"ok":true,"types":[{"label":"bug","description":"..."}],"labels":[{"label":"quarry","description":"..."}]}
++
++Example:
++  lym board labels`,
++		Args: cobra.NoArgs,
++		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
++			return output.Ok(out, map[string]any{
++				"types":  labelEntries(config.Types),
++				"labels": labelEntries(config.Labels),
++			})
++		}),
++	}
++
++	profilesCmd := &cobra.Command{
++		Use:         "profiles",
++		Short:       "print the hub's run profiles with their settings and each recipe's default, to pick a task's profile",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Print every run profile in the hub's profiles.yaml, in name order, with its settings:
++one block per recipe, each module name to config keys, the shape of a task's run_settings. An empty list prints as [].
++Seed-Child writes only the task recipe's block; defaults maps a recipe to the profile its task takes naming none, a discussed task taking light instead.
++docs, research and driver are darn-only; "lym board entry-types" says when to choose each profile.
++Takes no payload. Edit the profiles with "lym config profiles".
++
++Output:
++  {"ok":true,"defaults":{"tapestry":"light"},"profiles":[{"name":"light","settings":{"tapestry":{"arras":{"plan":{"max_bounces":1}}}}}]}
++
++Example:
++  lym board profiles`,
++		Args: cobra.NoArgs,
++		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
++			loaded, err := profiles()
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			entries := []map[string]any{}
++			for _, name := range loaded.Names() {
++				entries = append(entries, map[string]any{"name": name, "settings": loaded.ByName[name]})
++			}
++			return output.Ok(out, map[string]any{"profiles": entries, "defaults": loaded.Defaults})
++		}),
++	}
++
++	entryTypesCmd := specverb.Command("entry-types",
++		"print the rule set for what each entry type becomes as a task, with which recipe and profile",
++		`Print the hub's copy of the rule set for what a board entry of each type becomes as a task:
++its recipe and profile, the profiles to choose from, and how notes bundle into tasks.
++Every session that makes, promotes, bundles or changes a task follows it.
++The rule set is the spec `+specs.BoardEntryTypesSpecName+`, read at call time from the hub's specs directory.
++It prints as markdown, not JSON; an error prints as JSON. Takes no payload.
++
++Example:
++  lym board entry-types`,
++		specs.BoardEntryTypesSpecName,
++		func(context.Context) (string, error) {
++			resolved := location()
++			if resolved == nil {
++				return "", errors.New("the rule set is read only from a hub worktree, not under --board-path: run the verb from a worktree of the hub")
++			}
++			return resolved.HubPath, nil
++		})
++
++	return []*cobra.Command{labelsCmd, profilesCmd, entryTypesCmd}
++}
++
++// labelEntries returns labels for JSON output, an empty list rather than null when there are none.
++func labelEntries(labels []boardengine.Label) []boardengine.Label {
++	if labels == nil {
++		return []boardengine.Label{}
++	}
++	return labels
++}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 7d6eeed5b..400104d6e 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -289,6 +289,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkRecurChanges(b.strandName, loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
++	if err := checkMotifReasons(b.strandName, loaded, store.Tasks(), b.out.recipeOf); err != nil {
++		return nil, "", err
++	}
+ 	if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index cd711d5c2..aca0732e5 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -374,6 +374,10 @@
+ // The triage_skip field holds a note's reason full autonomy's triage leaves it out; empty means none.
+ // Any session sets or clears it, and a write that makes the entry a task or a project drops it.
+ // The replay merges it as a field.
++// The motif_reason field holds the stated reason a bug or enhancement task runs the motif recipe; empty means none.
++// A write is refused that leaves such a task with no reason on the motif recipe, its own or the board's default.
++// A task that stood so before the write still takes other writes.
++// A run's agent session cannot set, change or clear the reason, and the replay merges it as a field.
+ //
+ // # Recurring notes
+ //
+@@ -381,8 +385,9 @@
+ // Board.FileRecurring files one task from it for the period that holds when it is called, read in UTC.
+ // A week is an ISO week, and a period no call fell in gets no task.
+ // The task's slug is the note's with the period's key appended, such as `-20261214`, `-2026w51` or `-202612`.
+-// It takes the note's title, brief, body, labels, recipe, run_settings, profile, account, project and outsider mark,
+-// and the one write that files it releases it and stamps the period's key on the note as recur_filed.
++// It takes the note's title, brief, body, labels, recipe, motif_reason and outsider mark.
++// It takes the note's run_settings, profile, account and project too.
++// The one write that files it releases it and stamps the period's key on the note as recur_filed.
+ // A note that is done or under a park files nothing,
+ // and a period whose slug the board already holds is stamped with no task filed.
+ // A write refuses recur on any entry but a note, on a Sketch, a period of another name,
+diff --git a/internal/boardengine/intakeguard.go b/internal/boardengine/intakeguard.go
+index a1dbe806c..bd7db67e5 100644
+--- a/internal/boardengine/intakeguard.go
++++ b/internal/boardengine/intakeguard.go
+@@ -116,8 +116,8 @@ func (b *Board) judgeIntakeAdd(task Task, listing IntakeListing) error {
+ 			"way forward: name the issue of the listing the note comes from", b.strandName, task.Slug, listing.numbers())
+ 	}
+ 	if task.Status != nil || len(task.RunSettings) > 0 || len(task.DependsOn) > 0 ||
+-		task.Project != "" || task.Lane != "" || len(task.Order) > 0 || task.Recipe != "" || task.Priority != "" || task.Front || task.Discussed || task.Recur != "" {
+-		return fmt.Errorf("the intake strand %s's new note %q may carry no status, run_settings, depends_on, project, lane, order, recipe, priority, front, discussed or recur; %s",
++		task.Project != "" || task.Lane != "" || len(task.Order) > 0 || task.Recipe != "" || task.MotifReason != "" || task.Priority != "" || task.Front || task.Discussed || task.Recur != "" {
++		return fmt.Errorf("the intake strand %s's new note %q may carry no status, run_settings, depends_on, project, lane, order, recipe, motif_reason, priority, front, discussed or recur; %s",
+ 			b.strandName, task.Slug, intakeOutcomes)
+ 	}
+ 	return nil
+diff --git a/internal/boardengine/intakeguard_test.go b/internal/boardengine/intakeguard_test.go
+index 222475258..8c64414d8 100644
+--- a/internal/boardengine/intakeguard_test.go
++++ b/internal/boardengine/intakeguard_test.go
+@@ -96,6 +96,8 @@ func TestIntakeStrandGuard(t *testing.T) {
+ 		{name: "TypeLabelAddOnANote", act: upsert(map[string]any{"slug": "idea", "labels": []string{"enhancement"}}), wayForward: `"kind":"note"`},
+ 		{name: "NewNoteWithPlacementFields", act: upsert(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}, "issues": []int{1}, "priority": "high"}),
+ 			wayForward: "priority"},
++		{name: "NewNoteWithAMotifReason", act: upsert(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}, "issues": []int{1}, "motif_reason": "needs a new store"}),
++			wayForward: "motif_reason"},
+ 		{name: "BodyEdit", act: upsert(map[string]any{"slug": "idea", "body": "rewritten"}), wayForward: "lym board intake close"},
+ 		{name: "ImportOutsideTheListing", act: importIssue(9, "stray", ""), wayForward: "only an issue of the listing"},
+ 		{name: "ImportOfAnIssueWaitingForVetting", listing: mixed, act: importIssue(2, "theirs", ""), wayForward: "report it `waiting`"},
+diff --git a/internal/boardengine/motifreason.go b/internal/boardengine/motifreason.go
+new file mode 100644
+index 000000000..0a8940c3d
+--- /dev/null
++++ b/internal/boardengine/motifreason.go
+@@ -0,0 +1,59 @@
++// motifreason.go holds the board's check of the stated reason a bug or enhancement task runs the motif recipe.
++
++package boardengine
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// MotifReasonKey is the board.json and upsert payload key of Task.MotifReason.
++const MotifReasonKey = "motif_reason"
++
++// checkMotifReasons refuses a write that leaves a bug or enhancement task on the motif recipe with no stated reason,
++// and a write from a run's agent session strandName that sets, changes or clears a stated reason.
++// An entry counts only where the write changed what the check reads,
++// so a task an older build left on the motif recipe with no reason still takes other writes.
++// recipeOf returns the recipe a task runs, the board's default for a task that names none.
++// It returns the first refusal in after's order.
++func checkMotifReasons(strandName string, loaded, after []Task, recipeOf func(Task) string) error {
++	before := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		before[task.Slug] = task
++	}
++	runAgent := IsRunAgentSession(strandName)
++	for _, task := range after {
++		prior, existed := before[task.Slug]
++		if runAgent && task.MotifReason != prior.MotifReason {
++			return fmt.Errorf("the run session %s cannot set, change or clear the reason %q runs the %s recipe: "+
++				"only the operator or an orch gives a %s; "+
++				"way forward: drop %s from the write of %q, and when it needs a Discussion, report that to the orch with your reason; "+
++				"`lym board entry-types` prints the rule",
++				strandName, task.Slug, shedrun.RecipeMotif, MotifReasonKey, MotifReasonKey, task.Slug)
++		}
++		if lacksMotifReason(task, recipeOf) && !(existed && lacksMotifReason(prior, recipeOf)) {
++			otherWay := fmt.Sprintf("state the reason with `lym board upsert '{\"slug\":\"%s\",\"%s\":\"<reason>\"}'`", task.Slug, MotifReasonKey)
++			if runAgent {
++				otherWay = "leave the entry as it stands and report to the orch that it needs a Discussion, with your reason"
++			}
++			return fmt.Errorf("task %q carries the %s or %s label and runs the %s recipe with no %s, "+
++				"and such a task runs %s only for a stated reason; "+
++				"way forward: give it recipe %s, or %s; `lym board entry-types` prints the rule",
++				task.Slug, LabelBug, LabelEnhancement, shedrun.RecipeMotif, MotifReasonKey,
++				shedrun.RecipeMotif, shedrun.RecipeDarn, otherWay)
++		}
++	}
++	return nil
++}
++
++// lacksMotifReason reports whether task is a bug or enhancement task that runs the motif recipe with no stated reason.
++func lacksMotifReason(task Task, recipeOf func(Task) string) bool {
++	return task.Kind == KindTask && task.MotifReason == "" && recipeOf(task) == shedrun.RecipeMotif && isBugOrEnhancement(task)
++}
++
++// isBugOrEnhancement reports whether task carries the bug or the enhancement label.
++func isBugOrEnhancement(task Task) bool {
++	return slices.Contains(task.Labels, LabelBug) || slices.Contains(task.Labels, LabelEnhancement)
++}
+diff --git a/internal/boardengine/motifreason_test.go b/internal/boardengine/motifreason_test.go
+new file mode 100644
+index 000000000..b3297fc16
+--- /dev/null
++++ b/internal/boardengine/motifreason_test.go
+@@ -0,0 +1,164 @@
++// motifreason_test.go covers the check in motifreason.go through the Board facade:
++// which writes leave a bug or enhancement task on the motif recipe, and which sessions state the reason.
++
++package boardengine_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// newMotifReasonBoard returns a board written by strandName, and its path.
++// The draft bug task fix runs darn.
++// The draft bug task legacy runs motif with no reason, and the draft bug task reasoned runs motif with a reason.
++// The enhancement note idea waits to be promoted, and the draft feature task design runs darn.
++func newMotifReasonBoard(t *testing.T, strandName string) (*boardengine.Board, string) {
++	t.Helper()
++	configDir := writeBoardConfig(t, "readme: Home.md\ndesign_prefix: proposal-\ndefault_recipe: darn\n"+
++		"types:\n  bug: Broken\n  enhancement: Better\n  feature: New\nlabels:\n  undecided: Not decided\n")
++	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: configDir}, "board")
++	if err != nil {
++		t.Fatalf("LoadConfig() error = %v; want nil", err)
++	}
++	cfg.Path = t.TempDir()
++	cfg.SkipGit = true
++	cfg.StrandName = strandName
++	seedBoardJSON(t, cfg.Path,
++		`{"id":1,"slug":"fix","title":"F","kind":"task","labels":["bug"],"recipe":"darn","status":"draft"}`,
++		`{"id":2,"slug":"legacy","title":"L","kind":"task","labels":["bug"],"recipe":"motif","status":"draft"}`,
++		`{"id":3,"slug":"reasoned","title":"R","kind":"task","labels":["bug"],"recipe":"motif","status":"draft","motif_reason":"new store"}`,
++		`{"id":4,"slug":"idea","title":"I","kind":"note","labels":["enhancement"]}`,
++		`{"id":5,"slug":"design","title":"D","kind":"task","labels":["feature"],"recipe":"darn","status":"draft"}`,
++	)
++	return boardengine.New(cfg), cfg.Path
++}
++
++// TestMotifReasonGuard pins that a bug or enhancement task runs motif only with a stated reason,
++// and that no run's agent states one.
++// A task that stood on motif with no reason before the write still takes other writes.
++// A refused row leaves board.json byte-identical.
++func TestMotifReasonGuard(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		orch     = "ly:orch"
++		runAgent = "ly:other:darn"
++	)
++
++	tests := []struct {
++		name       string
++		strandName string
++		act        func(b *boardengine.Board) error
++		// refusal lists the texts the refusal holds; nil means the write passes.
++		refusal []string
++		// wantReasons maps a slug to the motif reason the passing write leaves on it.
++		wantReasons map[string]string
++	}{
++		{name: "the operator moves a bug task to motif with no reason", refusal: []string{`"fix"`, "motif_reason", "lym board entry-types"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "fix", "recipe": "motif"})
++				return err
++			}},
++		{name: "the operator moves a bug task to motif with a reason", wantReasons: map[string]string{"fix": "needs a new store"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "fix", "recipe": "motif", "motif_reason": "  needs a new store  "})
++				return err
++			}},
++		{name: "the orch moves a bug task to motif with a reason", strandName: orch, wantReasons: map[string]string{"fix": "new design"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "fix", "recipe": "motif", "motif_reason": "new design"})
++				return err
++			}},
++		{name: "a run agent states a reason", strandName: runAgent, refusal: []string{runAgent, `"fix"`, "orch", "lym board entry-types"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "fix", "recipe": "motif", "motif_reason": "new design"})
++				return err
++			}},
++		{name: "a run agent clears a stated reason", strandName: runAgent, refusal: []string{runAgent, `"reasoned"`, "clear the reason"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "reasoned", "recipe": "darn", "motif_reason": ""})
++				return err
++			}},
++		{name: "a run agent moves a bug task to motif with no reason", strandName: runAgent,
++			refusal: []string{`"fix"`, "give it recipe darn", "report to the orch", "lym board entry-types"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "fix", "recipe": "motif"})
++				return err
++			}},
++		{name: "the operator promotes an enhancement note to motif with no reason", refusal: []string{`"idea"`, "motif_reason"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.PromoteTo("idea", "motif", "", nil)
++				return err
++			}},
++		{name: "the operator clears the reason of a bug task on motif", refusal: []string{`"reasoned"`, "motif_reason"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "reasoned", "motif_reason": ""})
++				return err
++			}},
++		{name: "the operator moves a feature task to motif with no reason", wantReasons: map[string]string{"design": ""},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "design", "recipe": "motif"})
++				return err
++			}},
++		{name: "a run agent edits bug tasks already on motif", strandName: runAgent,
++			wantReasons: map[string]string{"legacy": "", "reasoned": "new store"},
++			act: func(b *boardengine.Board) error {
++				if _, err := b.UpsertTask(map[string]any{"slug": "legacy", "body": "more"}); err != nil {
++					return err
++				}
++				_, err := b.UpsertTask(map[string]any{"slug": "reasoned", "body": "more"})
++				return err
++			}},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b, boardPath := newMotifReasonBoard(t, tt.strandName)
++			boardFile := filepath.Join(boardPath, "board.json")
++			before, err := os.ReadFile(boardFile)
++			if err != nil {
++				t.Fatalf("read board.json: %v", err)
++			}
++
++			err = tt.act(b)
++
++			if tt.refusal == nil {
++				if err != nil {
++					t.Fatalf("write refused: %v", err)
++				}
++				for slug, want := range tt.wantReasons {
++					task, found, err := b.GetTask(slug)
++					if err != nil || !found {
++						t.Fatalf("GetTask(%s) = found %v, %v; want the entry", slug, found, err)
++					}
++					if task.MotifReason != want {
++						t.Errorf("motif reason of %s = %q; want %q", slug, task.MotifReason, want)
++					}
++				}
++				return
++			}
++			if err == nil {
++				t.Fatal("write passed; want it refused")
++			}
++			for _, want := range tt.refusal {
++				if !strings.Contains(err.Error(), want) {
++					t.Errorf("refusal %q lacks %q", err.Error(), want)
++				}
++			}
++			after, readErr := os.ReadFile(boardFile)
++			if readErr != nil {
++				t.Fatalf("read board.json: %v", readErr)
++			}
++			if string(after) != string(before) {
++				t.Errorf("board.json changed on a refused write:\n%s\nwant:\n%s", after, before)
++			}
++		})
++	}
++}
+diff --git a/internal/boardengine/recur.go b/internal/boardengine/recur.go
+index a2de646ad..109571ec6 100644
+--- a/internal/boardengine/recur.go
++++ b/internal/boardengine/recur.go
+@@ -8,6 +8,8 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"time"
++
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+ // The periods a recurring note's recur field names.
+@@ -47,7 +49,7 @@ func recurPeriodKey(period string, at time.Time) string {
+ }
+ 
+ // recurGuardedFields names the board.json fields that decide how often a recurring note files a task and what it holds.
+-var recurGuardedFields = []string{recurKey, "title", "brief", "body", "labels", "recipe", "run_settings", "profile", "account", "project"}
++var recurGuardedFields = []string{recurKey, "title", "brief", "body", "labels", "recipe", MotifReasonKey, "run_settings", "profile", "account", "project"}
+ 
+ // checkRecurChanges judges a write from the session strandName against the recurring notes it leaves.
+ // It refuses one that makes a note recur, takes such a note out of done, or changes its period or a filed field.
+@@ -173,6 +175,14 @@ func (b *Board) fileRecurringTask(noteSlug string, now time.Time) (string, error
+ 		if _, taken := store.GetTask(slug); taken {
+ 			return nil, nil
+ 		}
++		// The write's own check would name the task's slug, which the refused write never stores.
++		filing := note
++		filing.Kind = KindTask
++		if lacksMotifReason(filing, b.out.recipeOf) {
++			return nil, fmt.Errorf("it carries the %s or %s label and runs the %s recipe with no %s, so the task it owes cannot be filed; "+
++				"way forward: give the note recipe %s, or state the reason with `lym board upsert '{\"slug\":\"%s\",\"%s\":\"<reason>\"}'`",
++				LabelBug, LabelEnhancement, shedrun.RecipeMotif, MotifReasonKey, shedrun.RecipeDarn, note.Slug, MotifReasonKey)
++		}
+ 		if _, err := store.UpsertTask(recurringTaskFields(note, slug)); err != nil {
+ 			return nil, err
+ 		}
+@@ -189,12 +199,14 @@ func (b *Board) fileRecurringTask(noteSlug string, now time.Time) (string, error
+ }
+ 
+ // recurringTaskFields returns the upsert fields of the task slug that note files:
+-// a task with the note's title, brief, body, labels, recipe, run_settings, profile, account and project.
++// a task with the note's title, brief, body, labels, recipe, motif_reason, run_settings, profile, account and project.
+ func recurringTaskFields(note Task, slug string) map[string]any {
+ 	fields := map[string]any{
+ 		"slug": slug, "kind": KindTask, "title": note.Title, "brief": note.Brief, "body": note.Body, "labels": slices.Clone(note.Labels),
+ 	}
+-	for key, value := range map[string]string{"recipe": note.Recipe, "profile": note.Profile, "account": note.Account, "project": note.Project} {
++	for key, value := range map[string]string{
++		"recipe": note.Recipe, MotifReasonKey: note.MotifReason, "profile": note.Profile, "account": note.Account, "project": note.Project,
++	} {
+ 		if value != "" {
+ 			fields[key] = value
+ 		}
+diff --git a/internal/boardengine/recur_test.go b/internal/boardengine/recur_test.go
+index 805ae3d99..66f33bec5 100644
+--- a/internal/boardengine/recur_test.go
++++ b/internal/boardengine/recur_test.go
+@@ -39,16 +39,24 @@ func TestFileRecurringFilesOneReleasedTaskPerPeriod(t *testing.T) {
+ 		// first and samePeriod fall in one period, and next in the period after it.
+ 		first, samePeriod, next string
+ 		wantFirst, wantNext     string
++		// motifReason, when set, makes the bug note recur on recipe motif with that stated reason.
++		motifReason string
+ 	}{
+-		{"Daily", boardengine.RecurDaily, "2026-12-14T00:00:00Z", "2026-12-14T23:59:59Z", "2026-12-15T00:00:00Z", "upkeep-20261214", "upkeep-20261215"},
+-		{"Weekly_AcrossAYearEnd", boardengine.RecurWeekly, "2026-12-28T00:00:00Z", "2027-01-03T23:59:59Z", "2027-01-04T00:00:00Z", "upkeep-2026w53", "upkeep-2027w01"},
+-		{"Monthly", boardengine.RecurMonthly, "2026-12-01T00:00:00Z", "2026-12-31T23:59:59Z", "2027-01-01T00:00:00Z", "upkeep-202612", "upkeep-202701"},
++		{"Daily", boardengine.RecurDaily, "2026-12-14T00:00:00Z", "2026-12-14T23:59:59Z", "2026-12-15T00:00:00Z", "upkeep-20261214", "upkeep-20261215", ""},
++		{"Weekly_AcrossAYearEnd", boardengine.RecurWeekly, "2026-12-28T00:00:00Z", "2027-01-03T23:59:59Z", "2027-01-04T00:00:00Z", "upkeep-2026w53", "upkeep-2027w01", ""},
++		{"Monthly", boardengine.RecurMonthly, "2026-12-01T00:00:00Z", "2026-12-31T23:59:59Z", "2027-01-01T00:00:00Z", "upkeep-202612", "upkeep-202701", ""},
++		{"Daily_MotifBugNoteWithAReason", boardengine.RecurDaily, "2026-12-14T00:00:00Z", "2026-12-14T23:59:59Z", "2026-12-15T00:00:00Z", "upkeep-20261214", "upkeep-20261215", "needs a new store"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			b, _ := newTestBoard(t)
+-			if _, err := b.UpsertTask(recurringNote("upkeep", tt.period)); err != nil {
++			payload, wantRecipe := recurringNote("upkeep", tt.period), "darn"
++			if tt.motifReason != "" {
++				wantRecipe = "motif"
++				payload["recipe"], payload["motif_reason"] = wantRecipe, tt.motifReason
++			}
++			if _, err := b.UpsertTask(payload); err != nil {
+ 				t.Fatalf("UpsertTask(recurring note) = %v; want nil", err)
+ 			}
+ 			steps := []struct {
+@@ -66,7 +74,8 @@ func TestFileRecurringFilesOneReleasedTaskPerPeriod(t *testing.T) {
+ 				t.Fatalf("GetTask(%q) = %v, %v; want the filed task", tt.wantNext, found, err)
+ 			}
+ 			if task.Kind != boardengine.KindTask || task.Status != nil || task.Title != "Weekly upkeep" || task.Brief != "Upkeep" ||
+-				task.Body != "Run the upkeep." || task.Recipe != "darn" || task.Profile != "driver" || !slices.Equal(task.Labels, bugLabels) || task.Recur != "" {
++				task.Body != "Run the upkeep." || task.Recipe != wantRecipe || task.MotifReason != tt.motifReason ||
++				task.Profile != "driver" || !slices.Equal(task.Labels, bugLabels) || task.Recur != "" {
+ 				t.Errorf("GetTask(%q) = %+v; want a released task carrying the note's fields and no recur", tt.wantNext, task)
+ 			}
+ 			note, _, err := b.GetTask("upkeep")
+@@ -169,6 +178,15 @@ func TestRecurRuleRefusesWrites(t *testing.T) {
+ 			_, err := b.Rename("upkeep", "abcdefghijklmnopqrstuvwx")
+ 			return err
+ 		}, "holds at most 23 characters"},
++		{"FileAMotifBugNoteWithNoReason", func(b *boardengine.Board) error {
++			payload := recurringNote("upkeep", boardengine.RecurWeekly)
++			payload["recipe"] = "motif"
++			if _, err := b.UpsertTask(payload); err != nil {
++				return err
++			}
++			_, err := b.FileRecurring(time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC))
++			return err
++		}, `"slug":"upkeep","motif_reason"`},
+ 		{"RecurFiledInPayload", func(b *boardengine.Board) error {
+ 			payload := recurringNote("upkeep", boardengine.RecurWeekly)
+ 			payload["recur_filed"] = "2026w51"
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 3979836d1..f2a8fe8fb 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -231,6 +231,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "released", Get: func(t Task) any { return t.Released }, Set: func(dst *Task, src Task) { dst.Released = src.Released }},
+ 		{Name: parkedKey, Get: func(t Task) any { return t.Parked }, Set: func(dst *Task, src Task) { dst.Parked = src.Parked }},
+ 		{Name: TriageSkipKey, Get: func(t Task) any { return t.TriageSkip }, Set: func(dst *Task, src Task) { dst.TriageSkip = src.TriageSkip }},
++		{Name: MotifReasonKey, Get: func(t Task) any { return t.MotifReason }, Set: func(dst *Task, src Task) { dst.MotifReason = src.MotifReason }},
+ 		{Name: recurKey, Get: func(t Task) any { return t.Recur }, Set: func(dst *Task, src Task) { dst.Recur = src.Recur }},
+ 		{Name: recurFiledKey, Get: func(t Task) any { return t.RecurFiled }, Set: func(dst *Task, src Task) { dst.RecurFiled = src.RecurFiled }},
+ 		// The outsider mark is sticky: a side that set it wins, since no write clears it.
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index b82a3cd39..81cd65a5f 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -222,7 +222,7 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // Front and OnLand are compared as Kind is: they never change after the filing,
+ // and a run-held entry takes no change to them.
+ // RunSettings, Profile, Account, Lane, OwnerMachine and Discussed are never compared.
+-// Nor are RecordBodySHA256, AheadOf and Parked.
++// Nor are RecordBodySHA256, AheadOf, Parked and MotifReason.
+ // A change to any of these fields is no scope change, so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+diff --git a/internal/boardengine/sketch_test.go b/internal/boardengine/sketch_test.go
+index 7924791a3..c362f7a99 100644
+--- a/internal/boardengine/sketch_test.go
++++ b/internal/boardengine/sketch_test.go
+@@ -56,7 +56,7 @@ func TestMakeSketch(t *testing.T) {
+ 		b := newSketchBoard(t)
+ 		mustUpsertEntry(t, b, map[string]any{"slug": "base", "title": "Base", "kind": "task", "labels": bugLabels})
+ 		mustUpsertEntry(t, b, map[string]any{"slug": "grouping", "title": "Grouping", "kind": "project", "labels": bugLabels})
+-		mustUpsertEntry(t, b, map[string]any{"slug": "motif", "title": "Motif", "kind": "task", "labels": []string{"bug", "board"}, "recipe": "motif", "depends_on": []string{"base"}, "run_settings": map[string]any{"loom": map[string]any{"code_max_bounces": 1}},
++		mustUpsertEntry(t, b, map[string]any{"slug": "motif", "title": "Motif", "kind": "task", "labels": []string{"bug", "board"}, "recipe": "motif", "motif_reason": "needs a Discussion", "depends_on": []string{"base"}, "run_settings": map[string]any{"loom": map[string]any{"code_max_bounces": 1}},
+ 			"isolated": true, "profile": "light",
+ 			"brief": "short", "body": "The body.", "issues": []int{3}})
+ 		mustUpsertEntry(t, b, map[string]any{"slug": "motif", "project": "grouping"})
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index fbee163ef..72786ea6d 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -423,12 +423,12 @@ type MergeStatusUpdate struct {
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ // "outsider_text" is output only too: a merge and a recurring filing carry it over from an entry that holds it.
+ // "filed_by" is output only as well: the write that adds a note from one of the hub's own run agents stamps it.
+-// "parked" is accepted; the write critical section lets only the operator's or an orch's session change it.
++// "parked" and "motif_reason" are accepted; the write critical section limits which sessions change each.
+ // "triage_skip" is accepted from any session: a note's reason full autonomy's triage leaves it out, "" clearing it.
+ // "recur" is accepted on a note alone: the period it files a task for, "" clearing it.
+ // "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, recurKey, OriginBranchKey, ReviewPullRequestKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts, enforced at the store boundary.
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index cd7079378..01c2b8697 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -112,6 +112,9 @@ type Task struct {
+ 	// TriageSkip is the reason full autonomy's triage leaves the note out, empty when the note is not skipped.
+ 	// Only a note carries it, and any session may set or clear it.
+ 	TriageSkip string `json:"triage_skip,omitempty"`
++	// MotifReason is the stated reason a bug or enhancement task runs the motif recipe, empty when none is stated.
++	// A bug or enhancement task on that recipe needs one, and no run's agent sets, changes or clears it.
++	MotifReason string `json:"motif_reason,omitempty"`
+ 	// Recur is the period a recurring note files a task for: RecurDaily, RecurWeekly or RecurMonthly; empty for none.
+ 	// Only a note carries it.
+ 	Recur string `json:"recur,omitempty"`
+@@ -417,6 +420,7 @@ func normalizeTask(t *Task) error {
+ 	}
+ 	t.Parked = strings.TrimSpace(t.Parked)
+ 	t.TriageSkip = strings.TrimSpace(t.TriageSkip)
++	t.MotifReason = strings.TrimSpace(t.MotifReason)
+ 	if t.Kind != KindNote {
+ 		t.TriageSkip = ""
+ 	}
+diff --git a/internal/boardengine/triageguard.go b/internal/boardengine/triageguard.go
+index 2e6514207..ddbe239d1 100644
+--- a/internal/boardengine/triageguard.go
++++ b/internal/boardengine/triageguard.go
+@@ -205,6 +205,8 @@ func (b *Board) judgeTriageRemove(record TriageRecord, before map[string]Task, t
+ 
+ // judgeTriageCreate refuses the create write that makes the listed note prior the task task and folds in removed.
+ // It passes a draft darn or motif task of an allowed profile that changes only what a create write may.
++// A motif task with no stated reason is refused when any note it is made from is a bug or enhancement.
++// The labels the write leaves on the task do not change that.
+ // A note that waits on an open note of before, the entries ahead of the write, stays a note;
+ // a wait on any other entry the task carries on, and the queue holds the task until that entry lands.
+ // Its body, labels, kind, recipe, profile and status may change.
+@@ -225,6 +227,11 @@ func (b *Board) judgeTriageCreate(before map[string]Task, prior, task Task, remo
+ 		return fmt.Errorf("the triage strand %s's task %q must take recipe %s and profile %s, not recipe %q and profile %q; %s",
+ 			b.strandName, task.Slug, strings.Join(triageRecipes, " or "), strings.Join(triageProfiles, " or "), task.Recipe, task.Profile, triageWrites)
+ 	}
++	if task.Recipe == shedrun.RecipeMotif && task.MotifReason == "" && (isBugOrEnhancement(prior) || slices.ContainsFunc(removed, isBugOrEnhancement)) {
++		return fmt.Errorf("the triage strand %s cannot make %q a %s task, since a note of it carries the %s or %s label with no %s; "+
++			"way forward: give it recipe %s, or leave it a note and report to the orch that it needs a Discussion, with your reason",
++			b.strandName, task.Slug, shedrun.RecipeMotif, LabelBug, LabelEnhancement, MotifReasonKey, shedrun.RecipeDarn)
++	}
+ 	if !isDraft(task) {
+ 		return fmt.Errorf("the triage strand %s's task %q must read %s, not %q; way forward: leave the status unset, so the board drafts the task",
+ 			b.strandName, task.Slug, StatusDraft, statusText(task.Status))
+diff --git a/internal/boardengine/triageguard_test.go b/internal/boardengine/triageguard_test.go
+index fb4a86d9d..aff69f8ac 100644
+--- a/internal/boardengine/triageguard_test.go
++++ b/internal/boardengine/triageguard_test.go
+@@ -25,12 +25,13 @@ const triageStrand = "ly:some-beam:triage"
+ // The listed notes are plain, kept, urgent with priority high, folded with issue 7 in proj, and member in proj.
+ // So are outsider with outsider text, the parked parked-note, and skipped with a triage skip.
+ // So is dependent, with depends_on naming the task waiting, and note-dependent, with depends_on naming the note unlisted.
+-// So are the draft tasks made and made-feature, labelled feature, which the strand made from notes of its listing.
++// So are doc-note, labelled docs, and the draft tasks made and made-feature, labelled feature.
++// The strand made both of those tasks from notes of its listing.
+ // The unlisted entries are the note unlisted, the draft task waiting and the draft task proj-task in proj.
+ func newTriageBoard(t *testing.T, record *boardengine.TriageRecord) (boardengine.Config, string) {
+ 	t.Helper()
+ 	boardPath := t.TempDir()
+-	types := append(slices.Clone(testTypes), boardengine.Label{Name: boardengine.LabelFeature})
++	types := append(slices.Clone(testTypes), boardengine.Label{Name: boardengine.LabelFeature}, boardengine.Label{Name: "docs"})
+ 	config := boardengine.Config{Path: boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: types, Labels: testLabels, SkipGit: true}
+ 	// No board write sets the outsider mark, so the marked note is in the board file before the writers run.
+ 	seedBoardJSON(t, boardPath, `{"id":0,"slug":"outsider","title":"Issue","kind":"note","labels":["bug"],"issues":[5],"outsider_text":true}`)
+@@ -44,6 +45,7 @@ func newTriageBoard(t *testing.T, record *boardengine.TriageRecord) (boardengine
+ 		{"slug": "proj", "title": "Proj", "kind": "project", "labels": []string{"bug"}},
+ 		note("plain", nil),
+ 		note("kept", nil),
++		note("doc-note", map[string]any{"labels": []string{"docs"}}),
+ 		note("urgent", map[string]any{"priority": "high"}),
+ 		note("folded", map[string]any{"issues": []int{7}, "project": "proj"}),
+ 		note("member", map[string]any{"project": "proj"}),
+@@ -83,7 +85,7 @@ func TestTriageStrandGuard(t *testing.T) {
+ 
+ 	listed := &boardengine.TriageRecord{Strand: triageStrand,
+ 		Listing: []string{"plain", "kept", "urgent", "folded", "member", "outsider", "parked-note", "skipped", "dependent", "note-dependent",
+-			"made", "made-feature", "vanished"}}
++			"made", "made-feature", "vanished", "doc-note"}}
+ 	releasing := &boardengine.TriageRecord{Strand: triageStrand, Listing: listed.Listing, Releases: true}
+ 	darn := func(slug string, extra map[string]any) map[string]any {
+ 		fields := map[string]any{"slug": slug, "kind": "task", "recipe": "darn", "profile": "light"}
+@@ -140,12 +142,18 @@ func TestTriageStrandGuard(t *testing.T) {
+ 					t.Errorf("kept title = %q; want %q", got, "Kept and plain")
+ 				}
+ 			}},
+-		{name: "MotifTaskOfAListedNote", act: upsert(darn("kept", map[string]any{"recipe": "motif"})),
++		{name: "MotifTaskOfAListedNoteOfAnotherType", act: upsert(darn("doc-note", map[string]any{"recipe": "motif"})),
+ 			want: func(t *testing.T, entries map[string]boardengine.Task) {
+-				if task := entries["kept"]; task.Kind != boardengine.KindTask || task.Recipe != "motif" || task.Status == nil || *task.Status != boardengine.StatusDraft {
+-					t.Errorf("kept = kind %q, recipe %q, status %v; want a draft task of recipe motif", task.Kind, task.Recipe, task.Status)
++				if task := entries["doc-note"]; task.Kind != boardengine.KindTask || task.Recipe != "motif" || task.Status == nil || *task.Status != boardengine.StatusDraft {
++					t.Errorf("doc-note = kind %q, recipe %q, status %v; want a draft task of recipe motif", task.Kind, task.Recipe, task.Status)
+ 				}
+ 			}},
++		{name: "MotifTaskOfAListedBugNote", act: upsert(darn("kept", map[string]any{"recipe": "motif"})),
++			wayForward: "give it recipe darn"},
++		{name: "MotifTaskOfARelabelledBugNote", act: upsert(darn("kept", map[string]any{"recipe": "motif", "labels": []string{boardengine.LabelFeature}})),
++			wayForward: "give it recipe darn"},
++		{name: "MotifTaskFoldingABugNote", act: merge([]string{"plain"}, darn("doc-note", map[string]any{"recipe": "motif"})),
++			wayForward: "give it recipe darn"},
+ 		{name: "UpsertWithANullStatusInALiveProject", act: upsert(darn("member", map[string]any{"status": nil})),
+ 			want: func(t *testing.T, entries map[string]boardengine.Task) { wantDraftTask(t, entries, "member", "proj") }},
+ 		{name: "SkipOfAListedNote", act: upsert(map[string]any{"slug": "kept", "triage_skip": "waits on the operator"}),
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 1533a1ea8..31433d293 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -919,11 +919,9 @@
+ //     on the model beam.triage_agent names, read from the dobby's own beam.yaml at each start,
+ //     for beam.triage_agent_timeout_min, with no cap on its context.
+ //     Its prompt names only the board writes whose settlement-table row answers lym at the line's level.
+-//   - Its prompt groups a note that waits on an open task like any other, its task carrying that wait,
+-//     and leaves out a note that waits on an open note.
+-//   - Its prompt has each package group of the listing become one task on that line, due or not:
+-//     a group of one note with profile `light`, keeping its title,
+-//     and a bundle of two or more with profile `solid`, titled to cover every note in it.
++//   - The grouping and the notes left out come from `lym beam triage-rules`,
++//     and each task's recipe and profile from `lym board entry-types`.
++//     Its prompt's writes bound those profiles to light or solid.
+ //   - The dobby writes the triage record naming the agent's strand and its listing under the record's lock,
+ //     held from before the launch, so the board bounds the strand's writes from its first one.
+ //     The state record keeps the agent, so a restarted dobby concludes it.
+@@ -945,7 +943,7 @@
+ //     and it is posted on every tick until it posts.
+ //   - The notes the line marked new enter the seen set and leave the held set, and the due ones the due-listed set,
+ //     only once the agent settles or its hand-on posts.
+-//   - Its prompt opens a motif task for a note whose work needs a Discussion where the motif-from-note row answers lym.
++//   - Its prompt opens the motif create write where the motif-from-note row answers lym.
+ //
+ // The sweep line:
+ //
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index e379e2eb8..a93d865fa 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -70,14 +70,16 @@ type triageAgentWrite struct {
+ // triageAgentWrites are the triage agent's board writes, in the order the prompt lists them.
+ var triageAgentWrites = []triageAgentWrite{
+ 	{stopclass.ActionTriageAgentDarn, "A create write turns one group into a draft darn task: " +
+-		"kind `task` with recipe `darn`, profile `light` for a group of one note or `solid` for a bundle, " +
++		"kind `task` with recipe `darn`, the profile `lym board entry-types` gives it, where that is `light` or `solid`, " +
+ 		"priority `normal`, a body, labels and the project, and naming no status, so the board drafts the task. " +
++		"A note whose profile is another is left a note, reported `waits` and escalated to the orch with that profile. " +
+ 		"A group of one note takes `lym board upsert` of that note with these fields, and keeps its title and its `depends_on`. " +
+ 		"A bundle takes `lym board merge`, which keeps one note and folds the group's other notes into it, " +
+ 		"its `upsert` giving the kept note these fields, a `title` that covers every note in the group, " +
+ 		"and a `depends_on` holding every entry the group's notes' `depends_on` name. " +
+ 		"Run `lym board merge --help` for its payload."},
+-	{stopclass.ActionMotifFromNote, "A note whose work needs a Discussion before any code becomes a draft motif task of its own: " +
++	{stopclass.ActionMotifFromNote, "A note `lym board entry-types` makes a motif task, " +
++		"never a `bug` or `enhancement` note with no `motif_reason` already on it, becomes a draft motif task of its own: " +
+ 		"a create write of that note alone, with recipe `motif` in place of `darn` and the other fields as for a darn task."},
+ 	{stopclass.ActionTriageAgentSkip, "A skip write sets `triage_skip` on a listed note that carries none, and changes nothing else: " +
+ 		"`lym board upsert '{\"slug\":\"<slug>\",\"triage_skip\":\"<reason>\",\"why\":\"<why>\"}'`, the reason opening as What you do says."},
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index 18a8d2975..e4ab8750d 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -45,50 +45,24 @@ Any other session follows the rules below at every level.
+   the operator decides which notes become tasks and when a task is released:
+   propose the bundle and its release, and merge, promote or release only on the operator's go-ahead naming that step,
+   never inferred from a question, a rejected alternative or an answer to another question.
+-- A `feature` note needs design and the operator's input:
+-  making a task of one, or releasing a draft task labelled `feature`, is the `feature-note` row's.
++- Making a task of a `feature` note, or releasing a draft task labelled `feature`, is the `feature-note` row's.
+   Where that row reads `operator`, propose the step and take it only on the operator's go-ahead naming it.
+ - A `research` note's work, a trial included, runs only where the board shows it running:
+   no session carries it out by hand while the note stands waiting.
+   A `research` note whose `depends_on` names no open entry is the `research-note` row's:
+   as that row gives you, promote it to a darn task and release that task, so its run does the work.
+-  Give a study, bench, spike or measurement profile `research`,
+-  and a trial, walk or test drive against a real hub profile `driver`.
+   When a dedicated agent does the work instead, first set the note's status to `running under <agent name>`
+   with `lym board set-status`, and clear it with a null status once the work ends.
+   Triage and the sweep leave such a note to you, so find it on your own reads of the board.
+-- Fewer, larger tasks: one run for notes whose fixes touch the same packages;
+-  notes about different packages stay apart, whatever theme they share.
+ - A rename is a task of its own, mechanical and by script, with nothing else in it and no other run in flight:
+   it depends on every task released before it, and every task made before it lands depends on it.
+ - A full body is no reason to lower a task's Discussion rounds.
+ 
+-## Recipes
++## Entry types, recipes and profiles
+ 
+-- Propose a motif only for building something new whose scope needs real planning, or whose design needs a Discussion with the operator;
+-  never for a bug fix or a light enhancement inside the frames and patterns the code already has.
+-  Such work runs darn with no motif first, with profile `solid` when it needs more review.
+-- Never set `recipe: arras` on an entry: arras runs only on a part a raddle run files from a motif's stored record.
+-  Never set `recipe: tapestry`.
+-- Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
+-
+-## Profiles
+-
+-Read the change's size in the code before choosing a profile, and set it before the task's run starts.
+-A part that looks large raises the task's profile and stays in it.
+-`lym board profiles` lists what each profile sets:
+-
+-- `speed`: a trivial change.
+-- `light`: an ordinary change.
+-- `solid`: data risk, a wide change, a bundle, several bugs, or any change that needs more review.
+-- `wide`: a change whose errors would cost the most, which needs more review than `solid` gives.
+-- `lean`: an `arras` task whose plan is plain, such as mechanical steps in known patterns, with a lighter plan review.
+-- `docs`: documentation that writes no report.
+-- `research`: a study, bench, spike or measurement, or the analysis of a driver's report, whose writer commits a report.
+-- `driver`: work that runs things against a real hub, such as trials, walks and test drives,
+-  whose writer commits its own report of what it ran and recorded.
+-
+-Hand-write `run_settings` review bounds only when no profile fits.
++`lym board entry-types` prints the one rule set for what each entry type becomes as a task,
++with which recipe and profile, and how notes bundle into tasks.
++Read it, and follow it, whenever you make, promote, bundle or change a task.
+ 
+ ## Benches and measurements
+ 
+diff --git a/internal/heddleengine/placement-rules.md b/internal/heddleengine/placement-rules.md
+index 38d5ad8fb..b7e6e5263 100644
+--- a/internal/heddleengine/placement-rules.md
++++ b/internal/heddleengine/placement-rules.md
+@@ -17,7 +17,8 @@ Apply them when you add an instruction, and when you move one that sits in the w
+ - The orch, all the time: the `orch-prompt` target, or, for a shipped rule, the orch role text under `contracts/orchrole`.
+ - The orch at one kind of mail: that kind's autonomy stencil under `contracts/stencils/autonomy/`.
+ - One role at one row: that role's stencil.
+-- Every role that picks an entry's recipe, profile or bundle: the `board-policy` skill, which each of those roles loads.
++- A job's rules that several roles share, such as what an entry of each type becomes or how a triage line is settled:
++  one spec under `contracts/specs`, printed by its own verb, which every text of a role that does the job points at.
+ - A structural rule of the repository's code: an entry of its committed `PATTERN.md`,
+   or, in a repository that keeps its rules out of git, an entry aimed at `pattern-file`, which renders into `PATTERN.local.md`.
+ - How a command is used: its skill, such as `ly:board`, or its `--help`.
+diff --git a/internal/loomcli/sharedbootstrap.go b/internal/loomcli/sharedbootstrap.go
+index 5667d7e85..8fd1499c6 100644
+--- a/internal/loomcli/sharedbootstrap.go
++++ b/internal/loomcli/sharedbootstrap.go
+@@ -300,7 +300,8 @@ func (c *loomCLI) refuseMissingStoredRecord(slug, recipe, driver, parent string)
+ func noStoredRecordStartRefusal(slug, seedPath, driver, parent string) error {
+ 	return fmt.Errorf("loom: %s; way forward: run the task as %s, which discusses it first. "+
+ 		"For a pair batten made, from the hub's prime worktree: \"lym batten cancel %s --remove\", "+
+-		"\"lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'\", "+
++		"\"lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'\" "+
++		"(a bug or enhancement entry also needs \"motif_reason\":\"<reason>\" in that payload), "+
+ 		"\"lym board set-status '{\"slug\":\"%s\",\"status\":null}'\", then \"lym batten run %s\". "+
+ 		"For any other pair, from its task worktree: \"rm '%s'\", "+
+ 		"\"lym shed seed self --recipe %s --driver %s --param %s=%s\", then \"lym loom start\"",
+diff --git a/internal/loomcli/sharedbootstrap_test.go b/internal/loomcli/sharedbootstrap_test.go
+index 81b6d85a8..12225ad6b 100644
+--- a/internal/loomcli/sharedbootstrap_test.go
++++ b/internal/loomcli/sharedbootstrap_test.go
+@@ -97,7 +97,9 @@ func TestNoStoredRecordStartRefusal(t *testing.T) {
+ 	want := `loom: t1 runs the arras recipe, which builds from a stored decision record, and it holds none; ` +
+ 		`way forward: run the task as motif, which discusses it first. ` +
+ 		`For a pair batten made, from the hub's prime worktree: "lym batten cancel t1 --remove", ` +
+-		`"lym board upsert '{"slug":"t1","recipe":"motif"}'", "lym board set-status '{"slug":"t1","status":null}'", ` +
++		`"lym board upsert '{"slug":"t1","recipe":"motif"}'" ` +
++		`(a bug or enhancement entry also needs "motif_reason":"<reason>" in that payload), ` +
++		`"lym board set-status '{"slug":"t1","status":null}'", ` +
+ 		`then "lym batten run t1". ` +
+ 		`For any other pair, from its task worktree: "rm '/hub/t1/_lym/shed/self/seed.json'", ` +
+ 		`"lym shed seed self --recipe motif --driver go --param parent=main", then "lym loom start"`
+diff --git a/internal/shellguard/readonly.go b/internal/shellguard/readonly.go
+index 837744bee..e374e5db2 100644
+--- a/internal/shellguard/readonly.go
++++ b/internal/shellguard/readonly.go
+@@ -27,7 +27,7 @@ const lymConfigReadFlag = "--resolved"
+ // The config module is listed for its module word alone: lymConfigReadFlag decides which of its calls pass.
+ // Each word is lowercase letters and dashes only, which notWordPattern relies on.
+ var lymReadOnlyAllowed = map[string][]string{
+-	"board":         {"find", "get", "labels", "list", "list-full", "profiles"},
++	"board":         {"entry-types", "find", "get", "labels", "list", "list-full", "profiles"},
+ 	lymConfigModule: nil,
+ 	"heddle":        {"get", "glossary", "list", "show"},
+ 	"help":          nil,
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index a33bdcb2a..dc1bef0a3 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -492,6 +492,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"read-only-lym", "board_find", "lym board find some text", false},
+ 		{"read-only-lym", "board_labels", "lym board labels", false},
+ 		{"read-only-lym", "board_profiles", "lym board profiles", false},
++		{"read-only-lym", "board_entry_types", "lym board entry-types", false},
+ 		{"read-only-lym", "board_list", "lym board list", false},
+ 		{"read-only-lym", "board_list_full", "lym board list-full", false},
+ 		{"read-only-lym", "board_with_no_subcommand", "lym board", false},
+diff --git a/internal/specverb/doc.go b/internal/specverb/doc.go
+new file mode 100644
+index 000000000..b002bc9e1
+--- /dev/null
++++ b/internal/specverb/doc.go
+@@ -0,0 +1,5 @@
++// Package specverb builds a read-only CLI verb that prints one deployed spec.
++// A job's rules that several roles share live once, as a spec under `contracts/specs`,
++// and each role's text points at the verb that prints it instead of restating the rules.
++// The verb reads the hub's copy at call time through `stencilstore`, so a hub's edit of its copy is what it prints.
++package specverb
+diff --git a/internal/specverb/specverb.go b/internal/specverb/specverb.go
+new file mode 100644
+index 000000000..a00a59c4a
+--- /dev/null
++++ b/internal/specverb/specverb.go
+@@ -0,0 +1,42 @@
++// specverb.go holds Command, the constructor of a verb that prints one deployed spec as markdown.
++
++package specverb
++
++import (
++	"context"
++	"io"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
++	"github.com/spf13/cobra"
++)
++
++// Command returns a verb named use that prints the hub's copy of the spec specName as markdown, not JSON.
++// hubPath resolves the hub whose specs directory holds the copy from the command's context.
++// Its error, a failed read and a failed write print as the JSON error envelope and exit nonzero.
++// The verb takes no arguments and writes nothing.
++func Command(use, short, long, specName string, hubPath func(ctx context.Context) (string, error)) *cobra.Command {
++	return &cobra.Command{
++		Use:         use,
++		Short:       short,
++		Long:        long,
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Args:        cobra.NoArgs,
++		RunE: clihelp.WrapRunCtx(func(ctx context.Context, out io.Writer, _ []string) int {
++			hub, err := hubPath(ctx)
++			if err != nil {
++				return output.Err(out, err.Error())
++			}
++			text, err := stencilstore.Read(fabriclayout.SpecsDir(hub), specName)
++			if err != nil {
++				return output.Err(out, err.Error())
++			}
++			if _, err := out.Write(text); err != nil {
++				return output.Err(out, err.Error())
++			}
++			return 0
++		}),
++	}
++}
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 1361c38d1..170643b48 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -60,7 +60,7 @@ const (
+ 	ActionDiscussion Action = "discussion"
+ 	// ActionRaddleProposal is approving a raddle proposal at Raddle-Write, which files it.
+ 	ActionRaddleProposal Action = "raddle-proposal"
+-	// ActionMotifFromNote is bundling a note that needs a Discussion into a motif task.
++	// ActionMotifFromNote is making a motif task of a note that the entry-type rule set gives one.
+ 	// Where lym takes it, the note goes to the triage agent on a sweep line.
+ 	ActionMotifFromNote Action = "motif-from-note"
+ 	// ActionTaskFromNote is the orch's own triage of notes.
+@@ -360,7 +360,7 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
+ 	ActionMotifFromNote: {
+-		text: "hand a note that needs a Discussion to the triage agent, to bundle into a motif task",
++		text: "hand a note the rule set makes a motif task to the triage agent, as a task of its own",
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictLym, unread: VerdictOperator,
+ 		enforcedBy: enforcedByRoleTriage,
+ 	},
+diff --git a/pattern/PATTERN-heddle-instructions.md b/pattern/PATTERN-heddle-instructions.md
+index f8ed02408..723ee3c58 100644
+--- a/pattern/PATTERN-heddle-instructions.md
++++ b/pattern/PATTERN-heddle-instructions.md
+@@ -69,6 +69,6 @@ Rule: Adding or moving any instruction to agents: in the layer and carrier `inte
+ Held by review alone; no test enforces it.
+ 
+ - Who a rule holds for decides its layer: shipped or repository.
+-- Who needs it, and when, decides its carrier: a heddle target, the orch role, an autonomy stencil, a role's stencil, the `board-policy` skill, or a command's skill or `--help`.
++- Who needs it, and when, decides its carrier: a heddle target, the orch role, an autonomy stencil, a role's stencil, a spec under `contracts/specs` printed by its own verb, the `board-policy` skill, or a command's skill or `--help`.
+ - When no carrier reaches exactly the agents a rule concerns, the loading is fixed and the text is never copied.
+ - A rule names no count, model or bound; it names the command that shows them.
+diff --git a/pattern/PATTERN-stencil-ownership.md b/pattern/PATTERN-stencil-ownership.md
+index f4e9427d9..825c4eb3d 100644
+--- a/pattern/PATTERN-stencil-ownership.md
++++ b/pattern/PATTERN-stencil-ownership.md
+@@ -36,6 +36,14 @@ Any other instruction text goes through the registries above.
+ An instruction file that needs another producer's format points at that producer's format contract.
+ It never restates the format.
+ 
++### Shared job texts
++
++A job's rules that several roles share, such as what each entry type becomes or how a triage line is settled,
++are one deployed spec under `contracts/specs`.
++`internal/specverb` builds the read-only verb that prints the hub's copy of it.
++Each role's stencil, role file or skill points at that verb and restates none of the rules.
++Held by review alone; no test enforces it.
++
+ ## Engine blocks
+ 
+ Rule: Writing one engine's wording into a stencil, a spec or prompt text Go fills in: in that engine's engine block, with a copy for every registered engine, read for the launch's engine by `internal/stencilstore`'s one resolver; Go text is chosen per engine or worded for any engine. (test)
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 74a783d7f..2039d105f 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -78,6 +78,8 @@ triage breaks a Sketch down into tasks or a project.
+ A run profile goes in `profile`, never in `run_settings`.
+ `lym board profiles` prints the hub's profiles with one settings block per recipe,
+ and a task without a profile takes its recipe's default profile, listed under `defaults`.
++`lym board entry-types` prints the rule set for what each entry type becomes, with which recipe and profile.
++`motif_reason` holds the stated reason the rule set asks for.
+ 
+ ## Verbs
+ 
