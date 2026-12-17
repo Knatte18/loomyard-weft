@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 13:15 UTC; every age below is as of then.
+Rendered 2026-12-17 13:16 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -76,7 +76,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | **The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts** | [`lymnet-farm-layer`](design-lymnet-farm-layer.md)<br>[Sketch](decision-lymnet-farm-layer.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 17h<br>3h | farm, gate, testkit, pattern |
 | T21 | **A drift config left holding {skip_file} halts Preflight after a reinterpretation**<br>• The repair is a hub-wide write only the hub prime or a sandbox writer can make | [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 6h<br>3h | drift, reconcile, config |
-| T33 | **A Windows farm comes back after a reboot with no window open**<br>• The farm setup script registers a startup task that keeps WSL up and re-points the port proxy, in place of the keeper window | [`farm-boot-restart`](design-farm-boot-restart.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 3h<br>3h | farm, deploy, docs |
+| T33 | **A Windows farm comes back after a reboot with no window open**<br>• The farm setup script registers a startup task that keeps WSL up and re-points the port proxy, in place of the keeper window | [`farm-boot-restart`](design-farm-boot-restart.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 3h<br>3h | farm, deploy, docs |
 
 ### Ready (1)
 
