@@ -1,6 +1,6 @@
 # Find why dotnet restore and build fail inside a tent on the C# hub
 
-`tenting-dotnet-nuget-denied` · Note · bug
+`tenting-dotnet-nuget-denied` · Task · bug · draft
 
 ## Seen
 
