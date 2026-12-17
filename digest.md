@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:59:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:59:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 account-cap-after-quota-reset
+
+- 12-17 07:59 intake-import by ly:orch: imported issue #481 as note B1 account-cap-after-quota-reset
 
 ## T27 raddle-approval-twice-to-orch
 
