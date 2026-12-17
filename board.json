@@ -1031,6 +1031,28 @@
       "body": "Imported from [issue #483](https://github.com/Knatte18/loomyard/issues/483).\n\nA code-review fixer received a finding it could not resolve in a fix round and found no way to pass it to the parent.\n\nEvidence, quoted from the agent's friction note:\n\n\u003e F1 asked for a port of a reference's hoisting limit as if it were a change at the string top, but the reference's limit lives in two extra cells of its banded solve and a PID-driven motor, which Models' chain has none of; no fix round can build that, and the finding class `design` gave no way to hand it to the parent but deferral.\n\nThis is abnormal: a finding that is valid but outside what a fix round can build (a design-class finding whose premise does not hold, or whose fix is a redesign) has only deferral as an outcome.\nThe parent never sees it as a question to decide, so it is closed without a ruling.\n\nWhat to do: give the fixer an outcome for a design-class finding it cannot fix, such as an escalate-to-parent disposition that posts the finding and its reason to the parent and records the parent's ruling.\n\nProvenance: td-bit-rotation-swing-decisions/burler-code-r1.md",
       "created": "2026-12-17T07:59:30Z",
       "revised": "2026-12-17T07:59:30Z"
+    },
+    {
+      "id": 2968,
+      "handle": "T28",
+      "slug": "intake-trusted-logins",
+      "title": "Intake trusts the operator's other GitHub accounts listed in hub config",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "board",
+        "config"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIntake trusts only the GitHub account of the hub's token (`internal/boardengine/intakeguard.go`):\nan issue any other account wrote to waits for the operator's vetting and stays off the board.\nThe operator files many issues from a second account of their own, a work account and the heaviest daily user of lym,\nand those issues waited as if an outsider wrote them (#481, #482, #483 on 2026-12-17).\n\n## Idea\n\nA hub config key lists further GitHub logins that intake trusts as the operator's own, such as `board.intake_trusted_logins`.\nAn issue whose author and commenters are all the token's account or a listed login is imported like the hub's own, with no vetting;\nany other account still waits for the vetting.\nSetting the key is the operator's step: a run session or an agent cannot add a login to it.\n\nOperator decision (2026-12-17): issues from the operator's work account are always taken in.\n",
+      "status": "draft",
+      "created": "2026-12-17T07:59:44Z",
+      "revised": "2026-12-17T07:59:44Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
