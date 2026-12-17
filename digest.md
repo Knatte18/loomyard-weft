@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:01:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:01:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-approved-policy-refused
+
+- 12-17 14:01 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
+- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 alone, a tenting host git bug, becomes its own light darn task
 
 ## loomcli-test-restructure
 
@@ -568,11 +574,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
 - 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
 - 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
-
-## T3 tenting-approved-policy-refused
-
-- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
-- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 alone, a tenting host git bug, becomes its own light darn task
 
 ## area-trial-sandboxes-round-3
 
