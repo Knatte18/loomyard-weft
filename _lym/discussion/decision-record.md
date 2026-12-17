@@ -54,3 +54,7 @@ lym prints the file through a board verb, so run agents and stencils can read or
 <!-- lym:ruling arbiter-r1-ff2a9f -->
 - Ruled by arbiter on 2026-12-17, on finding F2, at round 1 at Code-Bouncer of run entry-type-rule-set: Keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule. The run's parent ordered them during the run, and they serve the goal that the triage texts point at the one rule set and never restate it. No fixer work.
 <!-- /lym:ruling arbiter-r1-ff2a9f -->
+
+<!-- lym:ruling arbiter-r2-8a74df -->
+- Ruled by arbiter on 2026-12-17, on finding F1, at round 2 at Code-Bouncer of run entry-type-rule-set: The round-1 ruling arbiter-r1-ff2a9f settles this finding. Keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule. The code matches the ruling and no fixer work follows.
+<!-- /lym:ruling arbiter-r2-8a74df -->
