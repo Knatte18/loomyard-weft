@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T12:45:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T12:55:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-boot-restart
+
+- 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
+- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
+- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## host-step-one-confinement
 
@@ -142,12 +149,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
 - 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
 - 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
-
-## T33 farm-boot-restart
-
-- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
-- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
-- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## P3 unattended-nights
 
@@ -808,7 +809,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
 - 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
 - 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
-- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## F1 farm-peer-start-and-go
 
@@ -834,8 +834,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 17:09 landing by ly:DOBBY: tent-bashrc-denied: landed as 13d1b6921bf3
 - 12-16 17:09 board-write by operator: removed T13 tent-bashrc-denied
-- 12-16 12:53 board-write by ly:orch: changed T13 tent-bashrc-denied: released, status draft → none
-- 12-16 12:52 board-write by ly:orch: changed T13 tent-bashrc-denied: depends_on
 
 ## self-driven-beam-orch-down
 
@@ -857,8 +855,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 15:42 settle by ly:orch: decision add: No bug fixed; pin the resume with a test, because The lyt logs show the 20-minute stall came from the host wait held under the remote-refs lock, which ls-remote-hang-holds-refs-lock fixes; the trial report saw no driver only during a network outage and did not watch whether the run recovered later.
 - 12-16 15:42 settle by ly:AUTONOMY: handed question #8670 on to ly:orch, because the answerer escalated: The records do not answer which of (a), (b) or (c) to take. The decision record holds only the board entry's text as its Goal, with Scope, Decisions and Acceptance criteria empty. The entry says "Idea: the dobby resumes a cut run at start without the orch, and a test pins it.", and nothing in it or the record allows closing the task as 'No bug fixed' or folding it into T16. Cases that hold: it is a choice the record leaves open; (b) and (c) change the run's scope; (c) needs a view across runs, since T16 (ls-remote-hang-holds-refs-lock) is another task and its board entry lists this one in depends_on; and darn's claims rest on lyt's logs, which I did not check. For the orch: docs/research/area-trial-lyt-steps-4-7.md says the run "had no driver for the five minutes it was watched" and "Whether it would have recovered later was not seen" (lines 101-102), and that the machine's network was down for part of the gap between stop and start (line 106). Both fit darn's reading but do not prove it. The test darn offers under (a) matches the entry's "a test pins it" whichever way the closing is ruled.
 - 12-16 15:41 settle by ly:AUTONOMY: started an answerer for question #8670 from ly:restart-cut-run-not-resumed:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: released, status draft → none
-- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
 
 ## fake-farm-end-read-deadline
 
@@ -903,17 +899,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 16:31 landing by ly:DOBBY: code-rubric-comments-scribe: landed as 78ab0bac571f
 - 12-16 13:47 board-write by ly:orch: changed T4 code-rubric-comments-scribe: released, status draft → none
 - 12-16 13:47 board-write by ly:triage: changed T4 code-rubric-comments-scribe: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 code-rubric-comments-scribe: a group of one note becomes a draft darn task with profile light
-- 12-16 12:47 board-write by ly:orch: created B1 code-rubric-comments-scribe (note)
 
 ## tented-gate-subdir-no-test
 
 - 12-16 16:31 landing by ly:DOBBY: tented-gate-subdir-no-test: landed as 0f6e709bdfe0
-- 12-16 12:53 board-write by ly:orch: changed T12 tented-gate-subdir-no-test: released, status draft → none
 
 ## config-write-push-lock-wait
 
 - 12-16 16:23 landing by ly:DOBBY: config-write-push-lock-wait: landed as 217bffa4e9a9
-- 12-16 12:52 board-write by ly:orch: changed T11 config-write-push-lock-wait: released, status draft → none
 
 ## pattern-at-anchor
 
@@ -967,7 +960,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
-- 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
 
 ## account-ledger-lock-order
 
