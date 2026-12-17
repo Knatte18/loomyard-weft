@@ -1,0 +1,17 @@
+{
+  "slug": "tenting-git-policy-missing",
+  "handle": "T20",
+  "title": "A tented task cannot commit on a hub whose host git policy is not approved",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d6867fced2ce00df4e2b55dab984ac420036f85d",
+  "landing_time": "2026-12-17T08:24:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
