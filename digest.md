@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:24:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:24:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 gate-package-ratchet
 
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
 - 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: body, labels
 - 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 09:24 settle by ly:orch: cancel --remove
