@@ -2,8 +2,6 @@
 
 `tenter-check-slow-loose-objects` · Task · bug, drift, shuttle
 
-Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md)
-
 Imported from [issue #479](https://github.com/Knatte18/loomyard/issues/479).
 
 The check of a tenter start takes longer than the drift capture child's 30s start window when a guarded git object store holds thousands of loose objects, so Drift-Baseline halts on every attempt.
