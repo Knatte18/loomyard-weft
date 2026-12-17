@@ -2,8 +2,6 @@
 
 `tenting-shim-only` · Task · enhancement, shuttle, git
 
-Depends on: [`gitshim-faster-commit`](design-gitshim-faster-commit.md)
-
 ## Seen
 
 The git shim sits on an agent's PATH only while `shuttle.tenting` is on, so its git rules cannot be tried apart from tenter's file and network confinement.
