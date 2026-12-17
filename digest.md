@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:23:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:24:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T22 tenting-approved-followup-6eea60
@@ -977,6 +977,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 14:24 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-followup-6eea60` (`tenting-approved-followup-6eea60`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-followup-6eea60`, because Made the lone enhancement note E5 a darn task of profile light and released it, waiting on the four open tasks the line names; the board's chain notices need no further edge, since the task already waits on both tasks they name.
 - 12-17 14:04 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 13:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 13:52 settle by ly:AUTONOMY: dropped ly:lymnet-farm-layer:weaver's reply #8980, because its forward has no entry in the relay record
