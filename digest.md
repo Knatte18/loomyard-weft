@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:15:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:16:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-boot-restart
+
+- 12-17 13:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept that the boot claim has no Windows run behind it, keep the claim the board entry asks for, and have the fixer add to docs/gate-farm.md what to do when the farm does not answer after a reboot; the Windows check is filed as follow-up work.
+- 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
+- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
+- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## T9 test-git-call-sources
 
@@ -57,13 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:23 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
 - 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
-
-## farm-boot-restart
-
-- 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
-- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
-- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## lym-dir-outside-anchor
 
