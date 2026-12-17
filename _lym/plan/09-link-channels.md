@@ -2,20 +2,20 @@
 
 **Create:**
 - `internal/farmlisten/channel.go`
-- `plan:internal/farmlisten#Channel` -> `type Channel struct`
-- `plan:internal/farmlisten#HeldLink` -> `type HeldLink struct`
-- `plan:internal/farmlisten#NewHeldLink` -> `func NewHeldLink(machine string, conn *farmwire.Conn, report func(ready bool, down string)) *HeldLink`
-- `plan:internal/farmlisten#hub.openChannels` -> `func (h *hub) openChannels(held *heldFarm, hello farmwire.Hello)`
-- `plan:internal/farmlisten#HeldLink.Machine` -> `func (l *HeldLink) Machine() string`
-- `plan:internal/farmlisten#HeldLink.Conn` -> `func (l *HeldLink) Conn() *farmwire.Conn`
-- `plan:internal/farmlisten#HeldLink.Report` -> `func (l *HeldLink) Report(ready bool, down string)`
-- `plan:internal/farmlisten#ProvisionChannel` -> `func ProvisionChannel(provision Provision, languages farmlang.Table) Channel`
-- `plan:internal/farmlisten#Provision.ExtraToolchains` -> `func (p Provision) ExtraToolchains() []farmwire.Toolchain`
-- `plan:internal/farmlisten#ToolchainCause` -> `func ToolchainCause(record State, languages farmlang.Table, worktree farmwire.Toolchain, build string) string`
+- `internal/farmlisten#Channel`
+- `internal/farmlisten#HeldLink`
+- `internal/farmlisten#NewHeldLink`
+- `internal/farmlisten#hub.openChannels`
+- `internal/farmlisten#HeldLink.Machine`
+- `internal/farmlisten#HeldLink.Conn`
+- `internal/farmlisten#HeldLink.Report`
+- `internal/farmlisten#ProvisionChannel`
+- `internal/farmlisten#Provision.ExtraToolchains`
+- `internal/farmlisten#ToolchainCause`
 - `internal/farmlisten/toolchaincause_test.go`
 - `internal/testkit/farmkit/farmend.go`
-- `plan:internal/testkit/farmkit#GreetAs` -> `func GreetAs(t testing.TB, address string, hello farmwire.Hello) *farmwire.Conn`
-- `plan:internal/testkit/farmkit#FrameOf` -> `func FrameOf(frameType farmwire.FrameType, runID uint32, value any) farmwire.Frame`
+- `internal/testkit/farmkit#GreetAs`
+- `internal/testkit/farmkit#FrameOf`
 
 **Delete:**
 - `internal/farmlisten#hub.provision`

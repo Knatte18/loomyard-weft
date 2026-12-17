@@ -1,7 +1,7 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "1d74b4019d476596e33d687cab430120f4c3beae117262483affafb8834d1db8",
+  "planFingerprint": "959f3e46e7ea70b6f5633e6cf0fc0ff69cdca5d410e2889d14b6dbe62bedbf78",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
@@ -12,7 +12,7 @@
     "06-farm-names.md": "09c2f55b2f5d9e0fe8a78b6ab8dab26002e01e5ff42be2a5ec6eaf84faf73a00",
     "07-farm-language-facts.md": "12497ae252059dc1cfd62c5fbcde68988bc33a921ec9827359fcda3d7c93b290",
     "08-farmwire-move.md": "478bb82ba29b94e3419d8c95d33632c014d82d71b6b7308638d076a960ee9de0",
-    "09-link-channels.md": "4fd6edbde2fa42f98b65be3419e4d2af5580fa58a7d1d4d02ae109329380675f",
+    "09-link-channels.md": "d241d59e49f156fb996a85f5d92656b768af9da9cdf4628f29b5b89b28261804",
     "10-job-interface.md": "d2ffce6db3c29f73630792ab9c5f59dd81d6c0141ae75b4d73bcfccc03f14ff8",
     "11-farm-starter.md": "f417ab2c700815f32b4bf70613233a102c20bb8a374274ec9fa3c8d208cdfab4",
     "12-farm-server-seams.md": "91e2f4f0a4b5fcb50953a0e2df2d399f5658bab23cc807177a4560ef5e0b305e",
@@ -1386,14 +1386,42 @@
         "09-link-channels"
       ],
       "cardHashes": {
-        "09-link-channels": "4fd6edbde2fa42f98b65be3419e4d2af5580fa58a7d1d4d02ae109329380675f"
+        "09-link-channels": "d241d59e49f156fb996a85f5d92656b768af9da9cdf4628f29b5b89b28261804"
       },
       "startSha": "0ace13045963cb8f4ccc81370822721185cdf498",
       "kind": "strand",
       "spawnedAt": "2026-12-17T11:58:10Z",
       "begunAt": "2026-12-17T11:58:10Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-17T12:34:01Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-link-channels",
+        "status": "done",
+        "head_sha": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde",
+        "deviations": [
+          "internal/farmlisten/accept.go",
+          "internal/farmlisten/cargolock_test.go",
+          "internal/farmlisten/language.go",
+          "internal/farmlisten/provision.go",
+          "internal/gatecli/farmchoice_test.go"
+        ],
+        "renames": [
+          {
+            "old": "internal/farmlisten_test#TestToolchainCause",
+            "new": "internal/farmlisten_test#TestToolchainCauseNamesWhyARunStaysLocal",
+            "reason": "the card deletes the old glyph and moves its table to toolchaincause_test.go; under the old name the done-check found the deleted glyph still resolving"
+          },
+          {
+            "old": "internal/farmlisten_test#TestUnreadToolchainCause",
+            "new": "internal/farmlisten_test#TestUnreadToolchainCauseNamesTheWayForward",
+            "reason": "the card deletes the old glyph and moves its table to toolchaincause_test.go; under the old name the done-check found the deleted glyph still resolving"
+          }
+        ]
+      },
+      "cardShas": [
+        "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
+      ]
     }
   },
   "attempts": [
@@ -1464,10 +1492,19 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/09-link-channels-a1.yaml",
       "strandGuid": "01c84fcc9037e9b0f3bdf814575dd63e",
       "strandName": "ly:lymnet-farm-layer:weaver",
-      "inFlight": true,
       "outcome": "failed",
       "cause": "runplan: the post-batch done-checks reported a blocking finding: delete-not-done/9-link-channels[blocking]: Delete target \"internal/farmlisten_test#TestToolchainCause\" still resolves: looked up \"internal/farmlisten_test#TestToolchainCause\", quarry answered found; delete-not-done/9-link-channels[blocking]: Delete target \"internal/farmlisten_test#TestUnreadToolchainCause\" still resolves: looked up \"internal/farmlisten_test#TestUnreadToolchainCause\", quarry answered found",
       "beganAt": "2026-12-17T11:58:10Z"
+    },
+    {
+      "batch": 9,
+      "number": 2,
+      "rung": 1,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/09-link-channels-a2.yaml",
+      "strandGuid": "c2dfa8cd30b62e739ad03000d78b36ef",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T12:31:07Z"
     }
   ],
   "batchEnds": {
@@ -1477,7 +1514,7 @@
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
     "7": "65a9c94c42ea05d99a97de5b5a2c5a7c56539d5f",
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
-    "9": "24624e72534a19e14764c77ed879236cf2912ff6"
+    "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "24624e72534a19e14764c77ed879236cf2912ff6"
+  "lastEnd": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
 }

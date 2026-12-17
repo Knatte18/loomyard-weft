@@ -1,0 +1,17 @@
+status: OK
+head_sha: 3e0e989c245dd7cc1036f499e411c9eaf5f68fde
+renames:
+  - old: internal/farmlisten_test#TestToolchainCause
+    new: internal/farmlisten_test#TestToolchainCauseNamesWhyARunStaysLocal
+    reason: "the card deletes the old glyph and moves its table to toolchaincause_test.go; under the old name the done-check found the deleted glyph still resolving"
+  - old: internal/farmlisten_test#TestUnreadToolchainCause
+    new: internal/farmlisten_test#TestUnreadToolchainCauseNamesTheWayForward
+    reason: "the card deletes the old glyph and moves its table to toolchaincause_test.go; under the old name the done-check found the deleted glyph still resolving"
+journal: |
+  Attempt 2 kept attempt 1's card 9 commit and renamed the two moved toolchain cause tests, since a Delete target whose test moves under the same name fails the done-check.
+  A card that deletes a test glyph and moves its table elsewhere needs a new test name.
+  Not run by the card gate and not run here: the tier1 farm flow tests in internal/gatecli, the tier2 test in internal/farmserve,
+  and TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain.
+reads:
+  - path: internal/farmlisten/toolchaincause_test.go
+    holds: "the table tests of ToolchainCause and UnreadToolchainCause over netkit's fact sets"

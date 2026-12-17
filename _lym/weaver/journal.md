@@ -92,3 +92,13 @@ Reads:
 - `internal/testkit/farmkit/farmkit.go` lines 73-90: ListenerOptions and its one ProvisionChannel
 - `internal/testkit/farmkit/farmend.go`: GreetAs and FrameOf, the farm's end of a connection in tests
 - `internal/gatecli/farm.go` lines 375-495: runFarmListen's toolchain reads and Options, and farmExtraToolchains
+
+## Batch 09-link-channels, attempt 2
+
+Attempt 2 kept attempt 1's card 9 commit and renamed the two moved toolchain cause tests, since a Delete target whose test moves under the same name fails the done-check.
+A card that deletes a test glyph and moves its table elsewhere needs a new test name.
+Not run by the card gate and not run here: the tier1 farm flow tests in internal/gatecli, the tier2 test in internal/farmserve,
+and TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain.
+
+Reads:
+- `internal/farmlisten/toolchaincause_test.go`: the table tests of ToolchainCause and UnreadToolchainCause over netkit's fact sets
