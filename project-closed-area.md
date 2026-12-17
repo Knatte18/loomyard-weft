@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-17 14:30 UTC; every age below is as of then.
+Rendered 2026-12-17 14:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 3w · Owner `neve`
@@ -51,8 +51,8 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Layer A (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Measure the whole brokered commit step by step** | [`gitshim-faster-c-followup-2ceaf8`](design-gitshim-faster-c-followup-2ceaf8.md) | darn · research | T3 |  |  | 6h<br>6h | git |
+| T2 | **Measure the whole brokered commit step by step** | [`gitshim-faster-c-followup-2ceaf8`](design-gitshim-faster-c-followup-2ceaf8.md) | darn · research |  | 3 |  | 6h<br>6h | git |
