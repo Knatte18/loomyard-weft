@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · draft
+`stencil-fragment-includes` · Task · enhancement, stencil
 
 Depends on: [`stencil-repeats-settle`](design-stencil-repeats-settle.md)
 
