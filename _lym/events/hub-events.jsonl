@@ -9016,3 +9016,4 @@
 {"time":"2026-12-17T13:09:29.487030306Z","id":"a1f0e9cfd36ca9fe","machine":"neve","actor":"ly:orch","handle":"T5","slug":"loomcli-test-restructure","kind":"board-write","what":"changed T5 loomcli-test-restructure: released, status draft → none","why":""}
 {"time":"2026-12-17T13:12:25.0111245Z","id":"ee78a52455964a91","machine":"neve","actor":"ly:orch","handle":"T9","slug":"test-git-call-sources","kind":"board-write","what":"created T9 test-git-call-sources (task)","why":""}
 {"time":"2026-12-17T13:12:32.507955407Z","id":"ffc1e09f471d1b14","machine":"neve","actor":"ly:orch","handle":"T9","slug":"test-git-call-sources","kind":"board-write","what":"changed T9 test-git-call-sources: released, status draft → none","why":""}
+{"time":"2026-12-17T13:15:58.301208943Z","id":"54b932fb6792990c","machine":"neve","actor":"go-rule","slug":"farm-boot-restart","kind":"settle","what":"driver hand-over at awaiting of Code-Bouncer: handed over to a fresh driver","why":""}
