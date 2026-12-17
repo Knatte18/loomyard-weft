@@ -47,6 +47,13 @@ lym prints the file through a board verb, so run agents and stencils can read or
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class decision, severity MEDIUM, open in rounds 2)
+  - single-triage-instruction-unrecorded (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
