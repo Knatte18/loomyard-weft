@@ -1,6 +1,6 @@
 # Measure how much of the heaviest test packages git calls come from fixtures
 
-`test-git-call-sources` · Task · research, testkit, gate · running · Darn-Write
+`test-git-call-sources` · Task · research, testkit, gate · running · Drift-Verify
 
 The package costs `lym gate report` prints show git calls as the bulk of the heaviest test packages' cost.
 `internal/fabricengine` still runs about 13 200 git calls after its restructure into a pure core and broad flow tests,
