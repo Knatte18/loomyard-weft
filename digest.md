@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:13:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:14:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T33 farm-boot-restart
+
+- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## step-loops-sigterm-unrecorded
 
