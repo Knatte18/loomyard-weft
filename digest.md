@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:26:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:26:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B3 stall-watch-open-concerns
+## T13 stall-watch-open-concerns
 
+- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: handle B3 → T13, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note B3: a group of one bug note becomes a darn task with profile light; labels name the modules its concerns touch
 - 12-17 07:26 board-write by ly:orch: created B3 stall-watch-open-concerns (note)
 
 ## held-back-push-during-landing
