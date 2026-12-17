@@ -256,3 +256,17 @@ Reads:
 - `lymnet/testkit/farmstart/sshdinit_linux.go`: the sshd-init and sshd-connect roles and the container's root
 - `lymnet/farmserve/sshd_integration_linux_test.go`: the flow test of a peer's login over the container
 - `pattern/PATTERN-gate-farm.md` lines 50-57: the forced-command login clause and the tests that hold it
+
+## Batch 19-module-layer-guard, attempt 1
+
+`TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart` requires every new `lymnet` package directory to be listed in
+`networkLayerPackages` or `farmLayerPackages` (testkit and internal apart).
+`docs/overview.md` was not edited: its paragraph on the module's test support already named `farmkit` and `farmstart`.
+No test reaches `farmlisten`'s refusal of clashing channels (checkChannels); `pattern/PATTERN-network-module.md` says review holds it.
+Besides the gate, the named tier0 guards of cmd/lym and `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` passed.
+Tiers 2 to 4 did not run.
+
+Reads:
+- `cmd/lym/networkmodule_test.go`: the module's go.mod bounds and the layer guard with its two package lists
+- `pattern/PATTERN-network-module.md`: the two layers, the link channels, what crosses into the module and the owner counterparts
+- `lymnet/farmlisten/channel.go`: Channel, HeldLink, listenerFrames and checkChannels

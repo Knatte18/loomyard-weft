@@ -1,7 +1,7 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "d5afa53f36b44aa698bd724c50247c456ce8abeefba1ef71be8c99ff6c50ed0f",
+  "planFingerprint": "a2726c26d0ca67507aacd1574efdf4aa0f8afa7881985606be40169dd9da5a6d",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
@@ -22,7 +22,7 @@
     "16-farm-packages-move.md": "cca7807ebbb4290e56abc439da8633237a72c2d13346b88ea7e5eefac1a3b7d4",
     "17-retire-root-copies.md": "35742d7369169a3c5b7e541d7472988ed40486f1a06b9151fc0a631e2dca5bac",
     "18-sshd-container.md": "d3f88a7daae36997295ced5dfd7be7eb6b2b402df0807cc629427a05512f00a4",
-    "19-module-layer-guard.md": "e437fc7320a6c07835fc8edfdbfd230108eb6f27a50e25f81d17907f36a8b268"
+    "19-module-layer-guard.md": "3858283501bb2d92896f42f39ff42b25f05eca69399518aa51819055532aa728"
   },
   "planOverviewFrameHash": "c60d1e873aa6de2587e338491b222287b94161a214cc60199d00ce918bf142e2",
   "partition": [
@@ -1505,6 +1505,33 @@
         "f77e10b3f24cd361160595dfc1acf88a705600a2"
       ]
     },
+    "19": {
+      "slug": "module-layer-guard",
+      "cards": [
+        "19-module-layer-guard"
+      ],
+      "cardHashes": {
+        "19-module-layer-guard": "3858283501bb2d92896f42f39ff42b25f05eca69399518aa51819055532aa728"
+      },
+      "startSha": "f77e10b3f24cd361160595dfc1acf88a705600a2",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T14:08:47Z",
+      "begunAt": "2026-12-17T14:08:47Z",
+      "endedAt": "2026-12-17T14:12:08Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "19-module-layer-guard",
+        "status": "done",
+        "head_sha": "0b0ddb17b966122e1b8b4fe439635bf1b3497956",
+        "deviations": [
+          "cmd/lym/networkmodule_test.go"
+        ]
+      },
+      "cardShas": [
+        "0b0ddb17b966122e1b8b4fe439635bf1b3497956"
+      ]
+    },
     "2": {
       "slug": "spawn-lifecycle",
       "cards": [
@@ -1910,6 +1937,16 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T13:59:50Z"
+    },
+    {
+      "batch": 19,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/19-module-layer-guard-a1.yaml",
+      "strandGuid": "ea7688308a548662c214534e3ff209a1",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T14:08:47Z"
     }
   ],
   "batchEnds": {
@@ -1923,6 +1960,7 @@
     "16": "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3",
     "17": "77db7fd340967d6a552b24b230f498603d875705",
     "18": "f77e10b3f24cd361160595dfc1acf88a705600a2",
+    "19": "0b0ddb17b966122e1b8b4fe439635bf1b3497956",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1930,5 +1968,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "f77e10b3f24cd361160595dfc1acf88a705600a2"
+  "lastEnd": "0b0ddb17b966122e1b8b4fe439635bf1b3497956"
 }

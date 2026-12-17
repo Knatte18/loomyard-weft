@@ -2,9 +2,9 @@
 
 **Create:**
 - `pattern/PATTERN-network-module.md`
-- `plan:cmd/lym#TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart` -> `func TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart(t *testing.T)`
-- `plan:cmd/lym#networkLayerPackages` -> `var networkLayerPackages = []string{}`
-- `plan:cmd/lym#farmLayerPackages` -> `var farmLayerPackages = []string{}`
+- `cmd/lym#TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart`
+- `cmd/lym#networkLayerPackages`
+- `cmd/lym#farmLayerPackages`
 
 **Edit:**
 - `PATTERN.md`

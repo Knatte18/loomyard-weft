@@ -1,0 +1,16 @@
+status: OK
+head_sha: 0b0ddb17b966122e1b8b4fe439635bf1b3497956
+journal: |
+  `TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart` requires every new `lymnet` package directory to be listed in
+  `networkLayerPackages` or `farmLayerPackages` (testkit and internal apart).
+  `docs/overview.md` was not edited: its paragraph on the module's test support already named `farmkit` and `farmstart`.
+  No test reaches `farmlisten`'s refusal of clashing channels (checkChannels); `pattern/PATTERN-network-module.md` says review holds it.
+  Besides the gate, the named tier0 guards of cmd/lym and `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` passed.
+  Tiers 2 to 4 did not run.
+reads:
+  - path: cmd/lym/networkmodule_test.go
+    holds: "the module's go.mod bounds and the layer guard with its two package lists"
+  - path: pattern/PATTERN-network-module.md
+    holds: "the two layers, the link channels, what crosses into the module and the owner counterparts"
+  - path: lymnet/farmlisten/channel.go
+    holds: "Channel, HeldLink, listenerFrames and checkChannels"
