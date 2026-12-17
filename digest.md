@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:15:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:15:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-speed
+
+- 12-17 10:15 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
+- 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
 
 ## T33 farm-boot-restart
 
@@ -220,11 +226,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
 - 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
 - 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
-
-## P2 gate-speed
-
-- 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
-- 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
 
 ## tenting-git-policy-missing
 
