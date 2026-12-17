@@ -785,6 +785,24 @@
       "revised": "2026-12-17T07:14:19Z",
       "triage_skip": "triage agent 2026-12-17: needs an operator decision; letting a task session set a profile relaxes the board guard that the sandbox-verb decision record keeps",
       "filed_by": "area-trial-sandboxes-round-3"
+    },
+    {
+      "id": 2955,
+      "handle": "B1",
+      "slug": "tenting-approved-policy-refused",
+      "title": "An approved host git policy still refused a tented commit",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "On sbone the commit was refused for a missing namespaces layer after the policy was approved",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md.\nOn the one-repository hub `sbone` the operator approved the host git policy at 20:12:49 UTC,\nand the writer's `git commit` at 20:18:56 was still refused at 20:18:58:\n`lym tenter: namespaces was enforced when config /home/knatte/.local/state/lym/tenter-git/d681b0d4 was approved and is missing now; run tenter approve`,\nunder the headline that the policy `is missing or not approved`.\nA no-op start under the same policy from the orch's pane passed at 20:19:16.\nWhy the namespaces layer was missing for the commit is not established.\nThe headline also points at the wrong repair for this case, since the policy was installed and approved.\n",
+      "created": "2026-12-17T07:26:01Z",
+      "revised": "2026-12-17T07:26:01Z",
+      "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
   "prime_owner": "neve",
