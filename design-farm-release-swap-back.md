@@ -1,6 +1,6 @@
 # A farm swaps back to its previous release when a new one breaks it
 
-`farm-release-swap-back` · Task · enhancement, farm · draft
+`farm-release-swap-back` · Task · enhancement, farm
 
 Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 
