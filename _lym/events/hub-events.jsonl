@@ -8811,3 +8811,4 @@
 {"time":"2026-12-17T09:11:19.957285588Z","id":"b83272cb49172df6","machine":"neve","actor":"ly:orch","handle":"T33","slug":"test-prune-heavy-packages","kind":"board-write","what":"changed T33 test-prune-heavy-packages: depends_on","why":""}
 {"time":"2026-12-17T09:11:23.756096821Z","id":"ab73bee779b14d80","machine":"neve","actor":"ly:orch","handle":"T20","slug":"gate-package-weight-study","kind":"board-write","what":"changed T20 gate-package-weight-study: released","why":""}
 {"time":"2026-12-17T09:11:26.914669915Z","id":"eda1d7e983b5e435","machine":"neve","actor":"ly:orch","kind":"board-write","what":"changed T6 step-loops-sigterm-unrecorded: released; changed T32 test-rule-one-place: released","why":""}
+{"time":"2026-12-17T09:11:29.613515017Z","id":"193219b333a73702","machine":"neve","actor":"ly:orch","kind":"board-write","what":"changed T6 step-loops-sigterm-unrecorded: released; changed T33 test-prune-heavy-packages: released","why":""}
