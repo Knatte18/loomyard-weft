@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:16:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:20:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-unattended-setup
+
+- 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
+- 12-17 09:56 board-write by ly:orch: changed U1 septim-unattended-setup: project none → unattended-nights
+- 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
+- 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
 
 ## test-prune-heavy-followup-e53fa5
 
@@ -421,12 +428,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 autonomy-two-levels
 
 - 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
-
-## U1 septim-unattended-setup
-
-- 12-17 09:56 board-write by ly:orch: changed U1 septim-unattended-setup: project none → unattended-nights
-- 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
-- 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
 
 ## T17 peer-service-pairing
 
