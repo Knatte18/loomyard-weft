@@ -1,6 +1,6 @@
 # State the few-broad-tests rule once, in shipped lym, for every reader
 
-`test-rule-one-place` · Task · enhancement, stencil, darn, loom, burler, pattern · draft
+`test-rule-one-place` · Task · enhancement, stencil, darn, loom, burler, pattern
 
 Depends on: [`lymnet-module-base`](design-lymnet-module-base.md), [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md)
 
