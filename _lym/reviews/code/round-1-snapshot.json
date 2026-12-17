@@ -1,0 +1,55 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "ec55bc8bb3aec1145d31d3cda1133cf51d1b4fd2",
+  "added_decisions": [
+    {
+      "title": "creel's machine mail stays on its Slack relay in this task (F14)",
+      "digest": "42e3276cefd98b194ed7ca455cca4261bd22dd41adec89890ca29ab934c7ad93"
+    },
+    {
+      "title": "F15: later root steps on a farm machine",
+      "digest": "c5dc193f1aa0940705490e9521fbf598c2359201ce260fd875bf298102d269f6"
+    },
+    {
+      "title": "Shorten PATTERN-language-table for headroom",
+      "digest": "830fdcf4d21f1fd411bedd42be5c5f19fae909b01261f34c7f58eae98060510b"
+    },
+    {
+      "title": "Shorten PATTERN-lym-files for headroom",
+      "digest": "a40e9a5bfdbd3724854de69eed741e833bceea8fb91e3f8858f8e4e19657004d"
+    },
+    {
+      "title": "Shorten PATTERN-gate-farm for headroom",
+      "digest": "7b1446243594454dea14949b9fcbc653870835fd8322819a37e50be6e3c1ed89"
+    },
+    {
+      "title": "Shorten PATTERN-fabric-boundary for headroom",
+      "digest": "dbe4cac5167a33d8adc5e83dd504a584360464b718e83709618a76ec1adb7e88"
+    },
+    {
+      "title": "Shorten PATTERN-run-records for headroom",
+      "digest": "123dc1ac243c92e31720beddccd30b42b99817f1e9f22159993db226cd1baf71"
+    },
+    {
+      "title": "Shorten PATTERN-github-auth for headroom",
+      "digest": "da98f114087aa66ebf128aea53ac829ce85ca58948cab5e35808a5a55fa7502c"
+    },
+    {
+      "title": "Shorten PATTERN-config-layers for headroom",
+      "digest": "7401810cafc70cb29ad57e886ab1ac1ca2a318a79a0c9438d13fc6261949e2a8"
+    },
+    {
+      "title": "Shorten PATTERN-pair-remote for headroom",
+      "digest": "e35f376c97222f91080445e59a0af43d9598b13a20a60d07081681bebcc10882"
+    },
+    {
+      "title": "Boot id file path stays out of this part",
+      "digest": "09f7f74bc39f03b88bbcd4bfedc931f783a63bb1370aeaaf4eecde197f1341b5"
+    },
+    {
+      "title": "Farm lease client moves into the module",
+      "digest": "7e70650a94305be4053396245a2ce3ea4d3bbfef422aa2dfa117c19735ec03c9"
+    }
+  ]
+}
