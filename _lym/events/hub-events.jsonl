@@ -9009,3 +9009,4 @@
 {"time":"2026-12-17T12:57:03.565846652Z","id":"d773e2686de41868","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 2 batched events to the orch: 7ea7eac25fe0ec45, 1077a32a8ffde368","why":""}
 {"time":"2026-12-17T13:00:45.62715721Z","id":"c707cf7b631c9c3e","machine":"neve","actor":"ly:DOBBY","slug":"drift-config-stale-reinterpret","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-17T13:01:48.694567159Z","id":"a46018b764f88695","machine":"neve","actor":"operator","handle":"T35","slug":"row-output-paths-from-lym","kind":"board-write","what":"removed T35 row-output-paths-from-lym","why":""}
+{"time":"2026-12-17T13:01:59.075266492Z","id":"543156f180b5c141","machine":"neve","actor":"ly:DOBBY","slug":"row-output-paths-from-lym","kind":"landing","what":"row-output-paths-from-lym: landed as 28a7f514a37a","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:01:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:01:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T35 row-output-paths-from-lym
+## row-output-paths-from-lym
 
+- 12-17 13:01 landing by ly:DOBBY: row-output-paths-from-lym: landed as 28a7f514a37a
 - 12-17 13:01 board-write by operator: removed T35 row-output-paths-from-lym
 - 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
 - 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
