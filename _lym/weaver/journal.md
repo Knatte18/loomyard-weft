@@ -174,3 +174,20 @@ Reads:
 - `internal/farmlive/support_test.go`: the helpers the farmlive tests share, checkRefused and addressBelowEphemeralPorts among them
 - `internal/farmlisten/support_test.go`: the package's aliases of the farmkit helpers
 - `pattern/PATTERN-lym-release.md` lines 6-27: which test holds each release clause, and in which package
+
+## Batch 15-tests-onto-the-starter, attempt 1
+
+The test host of internal/farmserve is starthost_test.go, tagged `unix` because farmstart.Jobs builds on unix alone;
+starthost_other_test.go (not in the card) stubs serveFarmMode so the Windows test build still vets.
+The role function also calls logger.SetOutput(os.Stderr), since lym's logger discards stderr in a test binary,
+and gitexec.SkipFreeze(). The move to the module has to replace these two lym imports and the card 16 lease client.
+The socket test's tar holds the one file the test made, `big` (the card's text says two files).
+Farm tests now take farmstart.Install(t) per server; connectedServer no longer takes a binary.
+The card gate ran farmserve's tier1 (375 passed, 0 skipped). Not run here:
+TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (recorded as failing by earlier batches), TestNetworkModule and tier2.
+
+Reads:
+- `internal/farmserve/starthost_test.go`: serveFarmMode, testHost and testMachine, the host a test binary copy serves the farm modes under
+- `internal/farmserve/testmain_test.go`: TestMain, which calls farmstart.ServeRole ahead of the tests
+- `internal/farmserve/listenersocket_integration_linux_test.go` lines 30-60: askLease, waitState, outcomeOf, requireRefusal and startFarm over farmkit and farmstart
+- `internal/farmserve/runsession_integration_linux_test.go` lines 578-610: leaseOn, leaseThrough through gateslot's farm lease client, and connectedServer

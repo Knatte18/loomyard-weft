@@ -758,7 +758,7 @@
         "16-farm-packages-move"
       ],
       "profile": "dag",
-      "estimate": 1647920,
+      "estimate": 1636364,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -774,7 +774,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 708356,
+        "read_union": 696800,
         "cards": [
           {
             "card": 16,
@@ -783,7 +783,7 @@
               "file:cmd/lym/farm.go": 564,
               "file:cmd/lym/farmwatch.go": 564,
               "file:docs/languages.md": 2892,
-              "file:docs/overview.md": 35556,
+              "file:docs/overview.md": 35568,
               "file:internal/farmlisten/accept.go": 4860,
               "file:internal/farmlisten/bootstrap.go": 1008,
               "file:internal/farmlisten/cargolock.go": 3900,
@@ -815,17 +815,17 @@
               "file:internal/farmlisten/relay_linux_test.go": 852,
               "file:internal/farmlisten/relay_test.go": 1848,
               "file:internal/farmlisten/release.go": 4680,
-              "file:internal/farmlisten/release_test.go": 3456,
+              "file:internal/farmlisten/release_test.go": 2508,
               "file:internal/farmlisten/repin.go": 1392,
               "file:internal/farmlisten/run.go": 2052,
               "file:internal/farmlisten/run_test.go": 4608,
               "file:internal/farmlisten/rust.go": 1680,
               "file:internal/farmlisten/rust_test.go": 1572,
               "file:internal/farmlisten/socket.go": 4824,
-              "file:internal/farmlisten/socket_test.go": 1608,
+              "file:internal/farmlisten/socket_test.go": 1224,
               "file:internal/farmlisten/state.go": 3492,
               "file:internal/farmlisten/state_test.go": 1128,
-              "file:internal/farmlisten/support_test.go": 264,
+              "file:internal/farmlisten/support_test.go": 468,
               "file:internal/farmlisten/tentpeer_linux_test.go": 3660,
               "file:internal/farmlisten/tentpeer_other_test.go": 96,
               "file:internal/farmlisten/testdata/npmlock/sources.txt": 12,
@@ -919,9 +919,9 @@
               "file:internal/farmserve/restart_other.go": 144,
               "file:internal/farmserve/results_test.go": 1512,
               "file:internal/farmserve/runner.go": 4776,
-              "file:internal/farmserve/runner_integration_linux_test.go": 7152,
+              "file:internal/farmserve/runner_integration_linux_test.go": 5100,
               "file:internal/farmserve/runsession.go": 4728,
-              "file:internal/farmserve/runsession_integration_linux_test.go": 9132,
+              "file:internal/farmserve/runsession_integration_linux_test.go": 8748,
               "file:internal/farmserve/runslot.go": 348,
               "file:internal/farmserve/rust.go": 2352,
               "file:internal/farmserve/rust_test.go": 2208,
@@ -950,7 +950,7 @@
               "file:internal/farmserve/unpack.go": 1908,
               "file:internal/farmserve/unpack_test.go": 1356,
               "file:internal/farmserve/update.go": 8196,
-              "file:internal/farmserve/update_integration_linux_test.go": 9780,
+              "file:internal/farmserve/update_integration_linux_test.go": 1764,
               "file:internal/farmserve/update_test.go": 6672,
               "file:internal/gatecli/doc.go": 11592,
               "file:internal/gatecli/farm.go": 9744,
@@ -990,7 +990,7 @@
               "file:pattern/PATTERN-language-table.md": 924,
               "file:pattern/PATTERN-lym-release.md": 408,
               "file:pattern/PATTERN-sole-parsers.md": 1980,
-              "file:pattern/PATTERN-test-isolation.md": 3156,
+              "file:pattern/PATTERN-test-isolation.md": 3168,
               "file:tools/deploy/doc.go": 360,
               "file:tools/deploy/release.go": 2748,
               "package:cmd/lym": 2000,
@@ -1154,7 +1154,7 @@
         "19-module-layer-guard"
       ],
       "profile": "dag",
-      "estimate": 173734,
+      "estimate": 173758,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1170,16 +1170,16 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 60508,
+        "read_union": 60532,
         "cards": [
           {
             "card": 19,
             "card_text": 1092,
             "reads": {
               "file:PATTERN.md": 936,
-              "file:docs/overview.md": 35556,
+              "file:docs/overview.md": 35568,
               "file:pattern/PATTERN-leaf-packages.md": 2628,
-              "file:pattern/PATTERN-test-isolation.md": 3156,
+              "file:pattern/PATTERN-test-isolation.md": 3168,
               "file:pattern/PATTERN-test-stand-ins.md": 1140,
               "package:.": 2000,
               "package:cmd/lym": 2000,
@@ -1351,6 +1351,35 @@
       },
       "cardShas": [
         "f53ecb946d7265c4cdb7fd4f484fd3c28b526155"
+      ]
+    },
+    "15": {
+      "slug": "tests-onto-the-starter",
+      "cards": [
+        "15-tests-onto-the-starter"
+      ],
+      "cardHashes": {
+        "15-tests-onto-the-starter": "c8c8e9a5e4d3e95a46db39f4b55cf49cc002cc7fdfe8964f19dedd1795da3cf3"
+      },
+      "startSha": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T13:16:48Z",
+      "begunAt": "2026-12-17T13:16:48Z",
+      "endedAt": "2026-12-17T13:24:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-tests-onto-the-starter",
+        "status": "done",
+        "head_sha": "e33abd388f137e65f24836abcf2c095494de8782",
+        "deviations": [
+          "internal/farmserve/ramroot_integration_linux_test.go",
+          "internal/farmserve/runsession_integration_linux_test.go",
+          "internal/farmserve/starthost_other_test.go"
+        ]
+      },
+      "cardShas": [
+        "e33abd388f137e65f24836abcf2c095494de8782"
       ]
     },
     "2": {
@@ -1707,6 +1736,16 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T13:04:27Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/15-tests-onto-the-starter-a1.yaml",
+      "strandGuid": "1780b745711ef7cdf901663bfec9f6a2",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T13:16:48Z"
     }
   ],
   "batchEnds": {
@@ -1716,6 +1755,7 @@
     "12": "330123ddd77736f4d012fad3bd32b79b25ec3226",
     "13": "c4e7590b41ecb47a758063d6ed729f63a289337a",
     "14": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155",
+    "15": "e33abd388f137e65f24836abcf2c095494de8782",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1723,5 +1763,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155"
+  "lastEnd": "e33abd388f137e65f24836abcf2c095494de8782"
 }
