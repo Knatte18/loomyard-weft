@@ -1,0 +1,18 @@
+status: OK
+head_sha: 90081cf9a300f9318e0c0c1896401453d912c74c
+journal: |
+  Card 23's list of temporary test-only entries named links.Create, but lymrelease's links.Copy reaches it,
+  so the guard refused the entry as stale and testOnlyCodeAllowed has none for it.
+  The other temporary entries (watch and gitstore functions) each name lymnet-farm-layer, which removes them.
+  cmd/lym/networkowner_test.go now fails any module file that does an owner's work elsewhere.
+  Card gates skip the darn-guards and upkeep tests of cmd/lym; `lym gate test --tier 0 ./cmd/lym` and
+  `--tier 1 ./cmd/lym -- -run '^(TestTestOnlyCode_...|TestCrossCompileLinux)$'` were run separately and passed.
+  The card gate's comment lint cold fixer rewrote comment lines in both edited guard test files.
+reads:
+  - path: "cmd/lym/networkowner_test.go"
+    holds: "the module's owner guard: owner constants, allowedNetworkEncoders and networkOwnerFindings"
+  - path: "cmd/lym/testonlycode_linux_test.go"
+    lines: "25-100"
+    holds: "repositoryDirectory, the test-support packages and the test-only allowlist, temporary module entries included"
+  - path: "internal/lymdirs/doc.go"
+    holds: "lymdirs package doc, which points to lymnet/netdirs for the module's names"

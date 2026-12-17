@@ -163,3 +163,18 @@ The card commit carries a Pattern-Departure trailer for PATTERN-tolerant-records
 Reads:
 - `lymnet/peerengine/doc.go`: package contract of the peer record, offers, policy, setup script and ssh words
 - `lymnet/peerengine/setup.go`: setup script rendering, the shellQuote helper and the farm command words
+
+## Batch 16-lymdirs-names-retired, attempt 1
+
+Card 23's list of temporary test-only entries named links.Create, but lymrelease's links.Copy reaches it,
+so the guard refused the entry as stale and testOnlyCodeAllowed has none for it.
+The other temporary entries (watch and gitstore functions) each name lymnet-farm-layer, which removes them.
+cmd/lym/networkowner_test.go now fails any module file that does an owner's work elsewhere.
+Card gates skip the darn-guards and upkeep tests of cmd/lym; `lym gate test --tier 0 ./cmd/lym` and
+`--tier 1 ./cmd/lym -- -run '^(TestTestOnlyCode_...|TestCrossCompileLinux)$'` were run separately and passed.
+The card gate's comment lint cold fixer rewrote comment lines in both edited guard test files.
+
+Reads:
+- `cmd/lym/networkowner_test.go`: the module's owner guard: owner constants, allowedNetworkEncoders and networkOwnerFindings
+- `cmd/lym/testonlycode_linux_test.go` lines 25-100: repositoryDirectory, the test-support packages and the test-only allowlist, temporary module entries included
+- `internal/lymdirs/doc.go`: lymdirs package doc, which points to lymnet/netdirs for the module's names

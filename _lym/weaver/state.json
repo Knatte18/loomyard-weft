@@ -1,7 +1,7 @@
 {
   "runGuid": "78be1db7683311ba58cb4418b44a3d05",
   "planRecordsCommit": "bcdbb24940c50897867ca46783da28f153be8842",
-  "planFingerprint": "3ab3cc87b832ce9ef33ebcb868644532a1ced00b54a1fb1d2d1687773442e92f",
+  "planFingerprint": "7f4ea2e7c575f9ee205bc43cf93ccacb090d0a33f755cb45310033ee568a67d6",
   "planFileHashes": {
     "00-overview.md": "1e65c4c9c36b7f96f65ad8f96a6265494d3e6c827912d40544b34b4fd7a77c43",
     "01-module-and-tier-check.md": "398cf1226480a80999a96dc417ca5aeca468beb0c3929935f6aec43d8cc8b031",
@@ -25,8 +25,8 @@
     "19-green-base-per-module.md": "600196ccd3558ffb91bb4c4292513fe8fbcc5dc1d17200d2e068a2d16c553eb5",
     "20-farm-provisions-every-module.md": "eb02ceaaa988efc47563bac58d06f2ad02c0b1b805f9ffa5a90bc37728378928",
     "21-scans-walk-the-module.md": "687c86261a5915b74ce2894892f9e1a2bebf15c1cc51bc86389c0c5530f39089",
-    "22-module-owner-guard.md": "b46ba322b8f8e51686e07e03acc2aad45e72b5d3957cd1d0e99fb96e0e01ceef",
-    "23-upkeep-guards-over-the-module.md": "6d7273c544601df24535dc8d0c8f54317828683c8bf4e832795354616e1f5df9",
+    "22-module-owner-guard.md": "34e86ad80c6300be2ce665d599f6cd6edba7f5ceabe858d0ca4f6fa4ec50e0e6",
+    "23-upkeep-guards-over-the-module.md": "795aad527f99e0963239570f2d678d942fbaa3ad4112414fa6501c87ca441b75",
     "24-file-length-over-the-module.md": "a48196135bd36b504c5ecf3b9316c35b63f064ab3125e801534a1436ec577c21",
     "25-test-speed-names-the-module.md": "7b0110b5b56d8d4917e5c02ba9e66f767239ddb18c76750f71f0a2b6dba4c4fc"
   },
@@ -1200,6 +1200,38 @@
         "ed6951775e3871e07e46a529b048cc07f3ec47de"
       ]
     },
+    "16": {
+      "slug": "lymdirs-names-retired",
+      "cards": [
+        "16-lymdirs-names-retired",
+        "22-module-owner-guard",
+        "23-upkeep-guards-over-the-module"
+      ],
+      "cardHashes": {
+        "16-lymdirs-names-retired": "77a13d1b9b1552cb1dbeab63a52d51f525b5c60540e514b5246195237492500b",
+        "22-module-owner-guard": "34e86ad80c6300be2ce665d599f6cd6edba7f5ceabe858d0ca4f6fa4ec50e0e6",
+        "23-upkeep-guards-over-the-module": "795aad527f99e0963239570f2d678d942fbaa3ad4112414fa6501c87ca441b75"
+      },
+      "startSha": "ed6951775e3871e07e46a529b048cc07f3ec47de",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T09:02:49Z",
+      "begunAt": "2026-12-17T09:02:49Z",
+      "endedAt": "2026-12-17T09:13:18Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "16-lymdirs-names-retired",
+        "status": "done",
+        "head_sha": "90081cf9a300f9318e0c0c1896401453d912c74c",
+        "deviations": [
+          "cmd/lym/networkowner_test.go",
+          "cmd/lym/testonlycode_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "90081cf9a300f9318e0c0c1896401453d912c74c"
+      ]
+    },
     "2": {
       "slug": "module-go-mod-guard",
       "cards": [
@@ -1487,6 +1519,16 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T08:52:19Z"
+    },
+    {
+      "batch": 16,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/16-lymdirs-names-retired-a1.yaml",
+      "strandGuid": "0afffc203bc291e36e92c2491360223e",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T09:02:49Z"
     }
   ],
   "batchEnds": {
@@ -1497,11 +1539,12 @@
     "13": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f",
     "14": "42e9f1bd2dae094ca6986e57f4c2040256b6b0f0",
     "15": "ed6951775e3871e07e46a529b048cc07f3ec47de",
+    "16": "90081cf9a300f9318e0c0c1896401453d912c74c",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "ed6951775e3871e07e46a529b048cc07f3ec47de"
+  "lastEnd": "90081cf9a300f9318e0c0c1896401453d912c74c"
 }

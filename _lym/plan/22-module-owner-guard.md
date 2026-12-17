@@ -1,9 +1,9 @@
 # Card 22 — module-owner-guard
 
 **Create:**
-- `plan:cmd/lym#networkOwnerFindings` -> `func networkOwnerFindings(rel string, fset *token.FileSet, file *ast.File) []string`
-- `plan:cmd/lym#TestNetworkModule_EachConcernHasItsOwner` -> `func TestNetworkModule_EachConcernHasItsOwner(t *testing.T)`
-- `plan:cmd/lym#allowedNetworkEncoders` -> `var allowedNetworkEncoders = []scankit.Entry{}`
+- `cmd/lym#networkOwnerFindings`
+- `cmd/lym#TestNetworkModule_EachConcernHasItsOwner`
+- `cmd/lym#allowedNetworkEncoders`
 
 **Edit:**
 - `cmd/lym#allowedSpawners`

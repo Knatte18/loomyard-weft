@@ -1,7 +1,7 @@
 # Card 23 — upkeep-guards-over-the-module
 
 **Create:**
-- `plan:cmd/lym#repositoryDirectory` -> `func repositoryDirectory(importPath string) (string, bool)`
+- `cmd/lym#repositoryDirectory`
 
 **Edit:**
 - `cmd/lym#unreachableProductionFunctions`
