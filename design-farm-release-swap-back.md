@@ -33,6 +33,6 @@ The calling machine drives the update, not the farm:
 
 ## Tests
 
-Extend the existing broad swap tests in `internal/farmserve` and `internal/farmlisten`,
+Extend the existing broad swap tests in `internal/farmlive`,
 `TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` and `TestAProbedReleaseIsInstalled`,
 with a release whose server starts but fails the caller's check, and one that is unsigned.
