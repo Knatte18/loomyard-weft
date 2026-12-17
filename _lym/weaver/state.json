@@ -1,14 +1,14 @@
 {
   "runGuid": "78be1db7683311ba58cb4418b44a3d05",
   "planRecordsCommit": "bcdbb24940c50897867ca46783da28f153be8842",
-  "planFingerprint": "3a143dad681c0b4fe7befa13f1323397b87ab6c3b056e998c0d0039f34cbe9f5",
+  "planFingerprint": "35f4151a488766653269e077084bb2b529475a48b1e08f6390f300a7dd0d9f32",
   "planFileHashes": {
     "00-overview.md": "1e65c4c9c36b7f96f65ad8f96a6265494d3e6c827912d40544b34b4fd7a77c43",
     "01-module-and-tier-check.md": "398cf1226480a80999a96dc417ca5aeca468beb0c3929935f6aec43d8cc8b031",
     "02-module-go-mod-guard.md": "21b3cdec39f96b6d606b9623cc7893eb90a0063d11e2ecff572d1ad4669dcfe3",
     "03-scans-take-module-owners.md": "99982f6df02a89765307c54f4f8662069f5be9cb9d6faf8c9a177e3300813ae1",
     "04-module-test-main.md": "3782e2df645139d721470be1e24f13686c9d8092292110ce6f92ce32b56c18fc",
-    "05-module-records.md": "b872a757de169289dfb6f0a51cacfb99f118453bfb079e2fb6928be4b92b4195",
+    "05-module-records.md": "6b8fce3220b3c9098b12da1772c07f702a50278f40a0d068b403ef4358316779",
     "06-module-spawn.md": "716b50b4b219e008143c2386fb7680c89402ad17e378ab905634a0b1dc134441",
     "07-module-links.md": "4bc059872ad11b785ce17a15484a660d90c3060f92e92fe50562b2e2b554ca8e",
     "08-module-watch.md": "68aaf68a8779670b52c2aa0ff21a88905fa6252ac3c35e326f0a1bc90e9a4dd5",
@@ -240,7 +240,7 @@
         "08-module-watch"
       ],
       "profile": "dag",
-      "estimate": 184496,
+      "estimate": 184676,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -256,7 +256,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 22700,
+        "read_union": 22880,
         "cards": [
           {
             "card": 6,
@@ -285,7 +285,8 @@
             "card_text": 468,
             "reads": {
               "file:internal/fswatch/fswatch.go": 1440,
-              "file:lymnet/go.mod": 36,
+              "file:lymnet/go.mod": 84,
+              "file:lymnet/go.sum": 132,
               "package:lymnet": 2000,
               "package:lymnet/internal/watch": 2000,
               "tests:lymnet": 2000,
@@ -655,7 +656,7 @@
         "15-peerengine-move"
       ],
       "profile": "dag",
-      "estimate": 313272,
+      "estimate": 313452,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -671,7 +672,7 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 121980,
+        "read_union": 122160,
         "cards": [
           {
             "card": 15,
@@ -697,7 +698,8 @@
               "file:internal/peerengine/testmain_test.go": 204,
               "file:internal/viewcli/doc.go": 228,
               "file:internal/viewcli/farm.go": 1848,
-              "file:lymnet/go.mod": 36,
+              "file:lymnet/go.mod": 84,
+              "file:lymnet/go.sum": 132,
               "file:pattern/PATTERN-cli-cobra.md": 1176,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
@@ -1105,6 +1107,38 @@
       "cardShas": [
         "a1254e7c822d0688119d4cc14f8d302cf49985a9"
       ]
+    },
+    "5": {
+      "slug": "module-records",
+      "cards": [
+        "05-module-records"
+      ],
+      "cardHashes": {
+        "05-module-records": "6b8fce3220b3c9098b12da1772c07f702a50278f40a0d068b403ef4358316779"
+      },
+      "startSha": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T08:11:02Z",
+      "begunAt": "2026-12-17T08:11:02Z",
+      "endedAt": "2026-12-17T08:15:28Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-module-records",
+        "status": "done",
+        "head_sha": "fa549579ee3bc356c7afa3cee048a173c6e57001",
+        "deviations": [
+          "lymnet/internal/records/keep.go",
+          "lymnet/internal/records/records.go",
+          "lymnet/internal/records/records_test.go"
+        ],
+        "departures": [
+          "5: module-records: PATTERN-tolerant-records — the module's records are rewritten by lymnet/internal/records, not internal/state, which the module cannot import; it keeps unknown keys by the same merge rules"
+        ]
+      },
+      "cardShas": [
+        "fa549579ee3bc356c7afa3cee048a173c6e57001"
+      ]
     }
   },
   "attempts": [
@@ -1137,12 +1171,23 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T08:06:27Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/05-module-records-a1.yaml",
+      "strandGuid": "4775dff2dc1438ae215760c9e18374e0",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T08:11:02Z"
     }
   ],
   "batchEnds": {
     "1": "855d498929f6acb6ec9e069cb39ff06b7aeebe5f",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
-    "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9"
+    "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
+    "5": "fa549579ee3bc356c7afa3cee048a173c6e57001"
   },
-  "lastEnd": "a1254e7c822d0688119d4cc14f8d302cf49985a9"
+  "lastEnd": "fa549579ee3bc356c7afa3cee048a173c6e57001"
 }

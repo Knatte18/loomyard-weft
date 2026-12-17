@@ -38,3 +38,14 @@ Reads:
 - `lymnet/internal/tempdir/tempdir.go`: Make, NewRun, openRoot, sweep and removeTree
 - `lymnet/internal/filelock/filelock.go`: the module's Lock and its three acquires
 - `cmd/lym/networkmodule_test.go` lines 27-80: networkModuleFailures: the bounds on lymnet/go.mod's requirements and versions
+
+## Batch 05-module-records, attempt 1
+
+lymnet/internal/records now owns JSON records (ReadJSON, WriteJSON, UpdateJSON, mode 0600) and atomic writes (WriteFile(path, data, mode)).
+It imports only filelock, so go.mod did not change.
+The card commit carries a Pattern-Departure trailer for PATTERN-tolerant-records, which names internal/state as the rewrite path.
+`lym gate test --gate card --card 5-module-records` ran the module's tests at tier0 and passed; its cold fixer rewrapped comment lines in keep.go.
+
+Reads:
+- `lymnet/internal/records/records.go`: the module's record owner: ReadJSON, WriteJSON, UpdateJSON, WriteFile and the package contract
+- `lymnet/internal/filelock/filelock.go`: Lock with Acquire, TryAcquire, AcquireShared and Release

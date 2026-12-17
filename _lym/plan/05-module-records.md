@@ -1,32 +1,32 @@
 # Card 5 — module-records
 
 **Create:**
-- `plan:lymnet/internal/records#ReadJSON` -> `func ReadJSON[T any](path, lockPath string) (T, bool, error)`
-- `plan:lymnet/internal/records#WriteJSON` -> `func WriteJSON[T any](path, lockPath string, v T) error`
-- `plan:lymnet/internal/records#UpdateJSON` -> `func UpdateJSON[T any](path, lockPath string, mutate func(cur T, found bool) (T, error)) error`
-- `plan:lymnet/internal/records#WriteFile` -> `func WriteFile(path string, data []byte, mode os.FileMode) error`
-- `plan:lymnet/internal/records#readUnlocked` -> `func readUnlocked[T any](path string) (T, bool, error)`
-- `plan:lymnet/internal/records#writeUnlocked` -> `func writeUnlocked[T any](path string, v T) error`
-- `plan:lymnet/internal/records#acquireForWrite` -> `func acquireForWrite(path, lockPath string) (*filelock.Lock, error)`
-- `plan:lymnet/internal/records#jsonMember` -> `type jsonMember struct`
-- `plan:lymnet/internal/records#fieldSet` -> `type fieldSet struct`
-- `plan:lymnet/internal/records#fieldSet.lookup` -> `func (declared fieldSet) lookup(key string) (reflect.Type, bool)`
-- `plan:lymnet/internal/records#keepUnknown` -> `func keepUnknown(t reflect.Type, oldRaw, newRaw []byte) []byte`
-- `plan:lymnet/internal/records#isOpaque` -> `func isOpaque(t reflect.Type) bool`
-- `plan:lymnet/internal/records#keepUnknownInStruct` -> `func keepUnknownInStruct(t reflect.Type, oldRaw, newRaw []byte) []byte`
-- `plan:lymnet/internal/records#keepUnknownInMap` -> `func keepUnknownInMap(t reflect.Type, oldRaw, newRaw []byte) []byte`
-- `plan:lymnet/internal/records#keepUnknownInList` -> `func keepUnknownInList(t reflect.Type, oldRaw, newRaw []byte) []byte`
-- `plan:lymnet/internal/records#pairOldElement` -> `func pairOldElement(t reflect.Type, oldElements [][]byte, paired []bool, preferred int, newElement []byte) (int, bool)`
-- `plan:lymnet/internal/records#encodesAs` -> `func encodesAs(t reflect.Type, oldRaw, newRaw []byte) bool`
-- `plan:lymnet/internal/records#declaredFields` -> `func declaredFields(t reflect.Type) fieldSet`
-- `plan:lymnet/internal/records#lastValueByKey` -> `func lastValueByKey(members []jsonMember) map[string][]byte`
-- `plan:lymnet/internal/records#objectMembers` -> `func objectMembers(raw []byte) ([]jsonMember, bool)`
-- `plan:lymnet/internal/records#arrayElements` -> `func arrayElements(raw []byte) ([][]byte, bool)`
-- `plan:lymnet/internal/records#encodeObject` -> `func encodeObject(members []jsonMember) []byte`
-- `plan:lymnet/internal/records#encodeArray` -> `func encodeArray(elements [][]byte) []byte`
-- `plan:lymnet/internal/records_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/internal/records_test#TestARewriteKeepsTheKeysItDoesNotKnow` -> `func TestARewriteKeepsTheKeysItDoesNotKnow(t *testing.T)`
-- `plan:lymnet/internal/records_test#TestUpdatesAreSerialAndAbortWhole` -> `func TestUpdatesAreSerialAndAbortWhole(t *testing.T)`
+- `lymnet/internal/records#ReadJSON`
+- `lymnet/internal/records#WriteJSON`
+- `lymnet/internal/records#UpdateJSON`
+- `lymnet/internal/records#WriteFile`
+- `lymnet/internal/records#readUnlocked`
+- `lymnet/internal/records#writeUnlocked`
+- `lymnet/internal/records#acquireForWrite`
+- `lymnet/internal/records#jsonMember`
+- `lymnet/internal/records#fieldSet`
+- `lymnet/internal/records#fieldSet.lookup`
+- `lymnet/internal/records#keepUnknown`
+- `lymnet/internal/records#isOpaque`
+- `lymnet/internal/records#keepUnknownInStruct`
+- `lymnet/internal/records#keepUnknownInMap`
+- `lymnet/internal/records#keepUnknownInList`
+- `lymnet/internal/records#pairOldElement`
+- `lymnet/internal/records#encodesAs`
+- `lymnet/internal/records#declaredFields`
+- `lymnet/internal/records#lastValueByKey`
+- `lymnet/internal/records#objectMembers`
+- `lymnet/internal/records#arrayElements`
+- `lymnet/internal/records#encodeObject`
+- `lymnet/internal/records#encodeArray`
+- `lymnet/internal/records_test#TestMain`
+- `lymnet/internal/records_test#TestARewriteKeepsTheKeysItDoesNotKnow`
+- `lymnet/internal/records_test#TestUpdatesAreSerialAndAbortWhole`
 
 **Uses:**
 - `internal/state/state.go`

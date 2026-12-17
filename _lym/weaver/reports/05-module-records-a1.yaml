@@ -1,0 +1,12 @@
+status: OK
+head_sha: fa549579ee3bc356c7afa3cee048a173c6e57001
+journal: |
+  lymnet/internal/records now owns JSON records (ReadJSON, WriteJSON, UpdateJSON, mode 0600) and atomic writes (WriteFile(path, data, mode)).
+  It imports only filelock, so go.mod did not change.
+  The card commit carries a Pattern-Departure trailer for PATTERN-tolerant-records, which names internal/state as the rewrite path.
+  `lym gate test --gate card --card 5-module-records` ran the module's tests at tier0 and passed; its cold fixer rewrapped comment lines in keep.go.
+reads:
+  - path: lymnet/internal/records/records.go
+    holds: "the module's record owner: ReadJSON, WriteJSON, UpdateJSON, WriteFile and the package contract"
+  - path: lymnet/internal/filelock/filelock.go
+    holds: "Lock with Acquire, TryAcquire, AcquireShared and Release"
