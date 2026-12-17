@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:24:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:24:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-stuck-writer-no-revive
 
+- 12-17 15:24 knock-off by ly:DOBBY: knock-off tented-stuck-writer-no-revive Finalize/20261217T152414.417479000Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/tendercli, after merging parent branch "main", so no r; way forward: reply here with how to settle it
 - 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:59 settle by ly:orch: resume
