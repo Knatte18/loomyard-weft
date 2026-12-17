@@ -48,7 +48,8 @@ The farm server a test starts is the test binary itself:
   It hands the binary's arguments to `farm`, the farm modes the `TestMain` passes in, and exits with the code of a mode that was served.
   Otherwise it returns and the tests run.
   Arguments whose first word is a farm mode select the role on their own, since the server starts its runners with an environment of `PATH` alone.
-  `RoleEnv` selects a helper role by name, for a program started with no farm command line.
+  `RoleEnv` selects a helper role by name.
+  The role `farm` hands the arguments to `farm`, as a farm mode word does, and ends with exit 2 when no mode served them.
   A name it does not know ends the process with exit 2, so a misspelt role never runs the suite.
 - In a role `ServeRole` first hands `netlog` and `spawn` a `log/slog` text handler on standard error, at the level `LYM_LOG_LEVEL` names and Warn without one.
   Its `SetOutput` replaces the handler's writer.
@@ -68,8 +69,9 @@ It runs a job's commands directly and in order:
   so the test of the server's log file finds the runner's line there.
 
 `RemovePrebuilt` and `IsPrebuiltHold` use the suffix `.hold` and an exclusive try of that file's lock.
-A job that asks for a guard or a prebuild gets a `Refusal`, since the stand-in models neither.
-It names the stand-in and the way forward: move the test into lym, beside the tests that run `gaterun`.
+A job with `Guards.Watching` or `Guards.MemoryGuarding` set, or a non-nil `Prebuild`, gets a `Refusal`, since the stand-in models no guard and no prebuild.
+The refusal names the stand-in and the way forward: move the test into lym, beside the tests that run `gaterun`.
+Of the other `Guards` fields the stand-in applies `PipeWaitDelay` as each command's wait delay and ignores `SamplePeriod`, `BusyQuit` and `MemoryQuit`.
 
 `testkitFindings` changes as D7 asks:
 

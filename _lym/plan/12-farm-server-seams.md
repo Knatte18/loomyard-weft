@@ -117,6 +117,8 @@ Plain data in place of lym's readers:
 
 `TestMain` hands in `netkit.ShippedFarmLanguages()`.
 `TestKindRegistries_CoverEveryDeclaredKind` ranges `farmlang`'s kind lists, `TestLackingPackages` passes the floors, `TestTrimRemovesEveryKindOfItem` takes `farmstart.Jobs`, and `updaterIn` sets `TempDir`.
+The trim test names its hold file with the stand-in's `.hold` suffix in place of `gaterun.PrebuiltHoldSuffix`, which has that value, so the file imports no `gaterun`.
+`tarballFiles` keys its `LayoutOf` call by `farmlang`'s constant of the npm lock kind.
 `options`, the builder of `TestRun`'s servers, sets the floors `2.43.0` and `3.4` and `TempDir`, so its row of a git below the floor still refuses.
 `TestServedLanguages_AreTheShippedRowsThatOwnAFarmBlock` goes: it would compare the handed-in facts with themselves,
 and `TestFarmLanguageFacts_MatchTheShippedTable` in `cmd/lym` holds that the facts are the shipped rows that own a farm block.

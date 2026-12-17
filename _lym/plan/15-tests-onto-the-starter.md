@@ -66,6 +66,6 @@
 - `TestServerLogsToItsRAMRoot` keeps both lines it wants in the log file: the server's, and the runner's `spawning tier command`, which `farmstart.Jobs` logs too.
 
 The contract of `farmstart.Jobs` with lym's own implementation is the test of card 12.
-A request these tests send asks for no guard and no prebuild, so the stand-in refuses none of them.
+A request these tests send turns neither guard on and asks for no prebuild, so the stand-in refuses none of them.
 
 **ImpactSummary:** Test code alone; the farm's tests stop building `lym` and start copies of their own binary.

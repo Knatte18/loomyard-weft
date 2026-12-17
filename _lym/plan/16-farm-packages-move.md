@@ -230,6 +230,13 @@
 - `pattern/PATTERN-test-isolation.md`
 - `docs/overview.md`
 - `docs/languages.md`
+- `internal/gocmdenv/doc.go`
+- `internal/gocmdenv#LocalReadOnly`
+- `internal/gocmdenv_test#TestPins`
+
+**Delete:**
+- `internal/gocmdenv#Local`
+- `internal/gocmdenv#pinned`
 
 **Uses:**
 - `internal/gatecli/doc.go`
@@ -238,7 +245,6 @@
 - `internal/machinecli/doc.go`
 - `tools/deploy/doc.go`
 - `internal/impactset#NestedModules`
-- `internal/gocmdenv#Local`
 
 **After:**
 - `2-spawn-lifecycle`
@@ -276,9 +282,10 @@ Base packages, per site:
 | `lymdirs` | `netdirs` |
 | `lock` | `internal/filelock`: `Acquire`, `TryAcquire`, `AcquireShared`, `TryAcquireShared`, `AcquireWithin`, `ProbeGrace` |
 | `state` | `internal/records`: `ReadJSON`, `WriteJSON` |
-| `fsx.AtomicWriteBytes` | `internal/records.WriteFile` with mode 0644 for the pid file and the tree list |
+| `fsx.AtomicWriteBytes` | `internal/records.WriteFile` with mode 0600 for the pid file and the tree list, the mode both files have today |
 | `fswatch` | `internal/watch` |
-| `fslink` | `internal/links.Create` |
+| `fslink.CreateDirLink`, `fslink.CreateFileLink` | `internal/links.Create` |
+| `fslink.IsLink` | an `os.Lstat` check for `os.ModeSymlink` in `trim_test.go` |
 | `lymtemp.MkdirTemp`, `os.MkdirTemp` | `internal/tempdir.Make`, under the directory each site names already, or under the handed-in temp directory |
 | `gitrepo`, `gitexec.VersionLine` | `internal/gitstore` |
 | `proc` and `exec.Command`, `exec.CommandContext` | `spawn`, whose `Start`, `Wait`, `Run` and `Output` log in place of the sites' own start and end lines |
@@ -289,6 +296,15 @@ Base packages, per site:
 `treestore_integration_test.go` makes its packs with `rev-list` and `pack-objects` through `gitstore.Run`, and asks `cat-file` which trees the source holds, in place of `gitrepo`'s `TreePack` and `PresentTrees`.
 `testmain_test.go` of each package calls `testmain.Main`, after its helper roles.
 `lymnet/farmcaller/testmain_test.go` is untagged support.
+
+The root `gocmdenv.Local` goes with its last callers, as `PATTERN-test-only-code` asks.
+`pinned` then has one caller, which always asks for both pins, so its body moves into `LocalReadOnly` and its `readOnly` parameter goes.
+The package comment and `LocalReadOnly`'s doc comment state the `GOTOOLCHAIN=local` pin without naming `Local`.
+`TestPins` drops the row `Local_SetsTheToolchainLast`,
+since `LocalReadOnly_AppendsToTheLastGoFlagsValue` already wants that entry last where the env holds none.
+The row `Local_ReplacesEveryToolchainEntryAndKeepsGoFlags` becomes a `LocalReadOnly` row with the same env,
+`GOTOOLCHAIN=auto`, `GOFLAGS=-mod=mod`, `GOTOOLCHAIN=go1.99.0`,
+wanting `GOFLAGS=-mod=mod -mod=readonly` then `GOTOOLCHAIN=local`.
 
 `lymnet/go.mod` requires `golang.org/x/sys` directly and `golang.org/x/mod`, at the root's versions, and nothing else new.
 

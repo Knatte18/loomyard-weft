@@ -107,17 +107,18 @@ The seam is `Channel`:
 - `Open` is called with the `HeldLink` and the farm's Hello once a farm of this protocol version is held and is sent no update.
   It runs aside from the connection's reader, each channel's in a goroutine of its own.
 - `Receive` is called with the `HeldLink` and each frame of those types, from the connection's reader, so it must not block.
-  It may come before `Open`, or on a link `Open` is never called for:
-  a farm that is pushed a release answers with a `FrameProvisionState` naming why it is down.
-  So a channel takes the link from the call and never from an earlier `Open`.
+  It may come before `Open`, or on a link `Open` is never called for,
+  so a channel takes the link from the call and never from an earlier `Open`.
 
 `Options.Channels` carries them.
 `hub.control` hands a frame it does not read itself to the channel that claims its type, and drops a frame none claims.
 A later consumer therefore adds a channel with a name and frame types of its own, from 64 up, and the listener's code stays as it is.
 `Run` returns an error for two channels of one name, and for a type claimed twice or read by the listener itself: a fail-loud wiring guard, which no input of a user reaches.
+`FrameProvisionState` is one of the listener's own, so no channel may claim it:
+a farm that is pushed a release answers with it to name why it is down, and a listener with no channel records that too.
 
 `HeldLink` is what a channel may do with a link: name its machine, send over its connection, close it, and `Report` whether the peer's farm is ready, or why it is down.
-`Report` writes the record as `hub.control`'s `FrameProvisionState` case does today.
+`Report` writes the record as `hub.control`'s `FrameProvisionState` case does today, and that case stays and writes through the link's report function.
 `hub.serve` makes one per held farm through `NewHeldLink`, whose report function is that write.
 It is exported, since a channel lies outside the link half's package and its tests hand it a link over a connection of their own.
 
@@ -132,7 +133,7 @@ What moves behind the channel:
   `hub.openChannels` keeps its first half: the update or release push, the refusal of the leases that wait on it, and the protocol version check.
   It then opens every channel and returns once each `Open` has, and `hub.serve` runs it aside as it ran `hub.provision`.
   `ProvisionChannel` takes the second: the Provision, each distribution the Hello lacks with its end frame, and the closed connection when one is cut short.
-  It claims `FrameProvisionState`.
+  It claims no frame type, so its `Frames` is empty and it has no `Receive`.
 - `Options.Provision` and `Options.Languages` go.
   `Options.Toolchain` and `Options.ExtraToolchains` hold the toolchains as plain values, which the record and the run admission of `hub.serveClient` read.
 - `State.ToolchainCause` becomes the function `ToolchainCause`, since its way forward turns on a toolchain kind.
@@ -155,10 +156,12 @@ Tests, all in the tiers they have:
   So a row that wants no end frame still proves that none was sent.
 - `TestProvisionIsSentOnlyToAFarmOfThisProtocol` holds the listener's own check, so it moves to `relay_test.go`, the in-package tier0 tests of the link half.
   It calls `hub.openChannels` over a channel that counts its `Open` calls, and wants one for this protocol and none for an earlier one.
+  That channel also claims frame type 64, and the test hands `hub.control` a frame of that type and wants it at the channel's `Receive`.
 - The table tests `TestToolchainCause` and `TestUnreadToolchainCause` move from `state_test.go` to `toolchaincause_test.go`, a tier0 file, over `netkit`'s fact sets.
 - Every `langtable.Shipped()` of the package's tests becomes `netkit.ShippedFarmLanguages()`, and `nodeTable`'s users take `netkit.NodeFarmLanguage()`, whose row is named `typescript`.
 - `greetAs` and `frameOf` become aliases of the two kit functions, as the file `support_test.go` aliases others.
-- `farmkit.ListenerOptions` sets `Toolchain` and one `ProvisionChannel` for the Go on the server's PATH, so every farm of a kit listener is provisioned as before.
+- `TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne` sets `Options.Machine` to a fixed name and asserts that name, in place of `machinename.Name`.
+- `farmkit.ListenerOptions` sets `Toolchain` and one `ProvisionChannel` for the Go on the server's PATH, over `netkit.ShippedFarmLanguages()`, so every farm of a kit listener is provisioned as before.
   It sets `AddrKey` to `gate.farm.listen`, so the bind refusal `TestRun` reads names the key as it does in production.
 - The two `gatecli` tests above that build a `DependencySource` by hand pass `gateslot.FarmFacts(langtable.Shipped())`.
 

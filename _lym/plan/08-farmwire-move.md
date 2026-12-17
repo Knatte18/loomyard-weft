@@ -91,6 +91,8 @@
 - `internal/farmserve/spool.go`
 - `internal/farmserve/treestore.go`
 - `internal/farmserve/update.go`
+- `internal/farmserve#tarballFiles`
+- `lymnet/farmlang/farmlang.go`
 - `internal/testkit/farmkit/farmkit.go`
 - `internal/testkit/farmkit/receive.go`
 - `cmd/lym/farm.go`
@@ -120,6 +122,12 @@ The split of `dependency.go`:
 - The new `lymnet/farmwire/dependency.go` holds what messages carry: `Language`, `LanguageGo`, `Toolchain`, `Dependency` and `Dependency.LanguageIn`.
 - `farmlang` imports `farmwire`; `farmwire` imports the standard library only, so the network layer stays clear of the farm layer.
 
+The renamed `lymnet/farmwire/doc.go` describes no farm-layer type.
+Its sentences from the one on the `DependencyLayout` of the language's dependency kind through the one that names `NPMTarballVersion` become one sentence:
+the farm layer owns how the dependency file root lays out each kind's files.
+`lymnet/farmlang`'s package doc comment takes over what they say of each root's layout.
+The doc comment of `Dependency` in the new `lymnet/farmwire/dependency.go` names no farm-layer function either.
+
 `runmessages.go` drops its `langtable` import.
 It declares `ResultsJUnit = "junit"`, which `AsksForJUnitFile` compares with,
 `GateSlotEnv = "LYM_GATE_SLOT"` and `GateProcessEnv = "LYM_GATE_TEST_PID"`, the two variables of a run that a gate call reads too.
@@ -129,10 +137,11 @@ It declares `ResultsJUnit = "junit"`, which `AsksForJUnitFile` compares with,
 
 Every importer of `internal/farmwire` changes its import path, and the farm packages take the layout names from `farmlang`.
 Until later cards key their registries by the farm layer's kinds, `internal/farmserve` and `internal/farmlisten` pass `farmlang.DependencyKind(kind.String())` to `LayoutOf`.
+The `farmserve` test helper `tarballFiles` converts its kind the same way, until card 12 keys it by `farmlang`'s constant.
 `grep -rl '"github.com/Knatte18/loomyard/internal/farmwire"' --include=*.go .` lists the importers.
 The production ones are the files above.
-In the test files of `internal/farmserve`, `internal/farmlisten`, `internal/testkit/farmkit`, `internal/gatecli`, `internal/gateslot` and `internal/hubview` the import line and the layout qualifiers alone change;
-no target names them, since `edit-test-file` admits no test file and no test member changes.
+In the test files of `internal/farmserve`, `internal/farmlisten`, `internal/testkit/farmkit`, `internal/gatecli`, `internal/gateslot` and `internal/hubview` the import lines and the layout qualifiers alone change, save in `tarballFiles`;
+`tarballFiles` is the one test member a target names, since `edit-test-file` admits no test file and no other test member changes.
 
 The moved tests take `lymnet/testkit/tiercheck` and `lymnet/testkit/testmain` in place of `tiergate` and `tmuxkit`.
 `pairing_test.go`'s `//lym:seam` lines name `lymnet/farmwire#<Type>`.

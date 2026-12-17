@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -91,7 +91,7 @@ The cards first give the module the base owners the farm's code needs, then cut 
 ### Decision: helper-role-by-command-line
 
 - **Decision:** A copy of a test binary serves the farm modes when its first argument is a farm mode word.
-  The helper-role variable selects a role by name, and the container's forced-command script sets it as D6 says.
+  The helper-role variable selects a role by name, and the container's forced-command script sets it to the `farm` role, as D6 says.
 - **Rationale:** An own-user runner starts with an environment of `PATH` alone, so a variable would not reach it.
 - **Applies to:** cards 11, 15, 18
 

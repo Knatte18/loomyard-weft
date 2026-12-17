@@ -48,7 +48,7 @@ It then builds the container's root and starts `/usr/sbin/sshd -D -e` there:
 - `/opt/lymnet-test` holds copies of the test binary and of each file `SSHD.Files` names, a map from a name there to a host path.
   They are root-owned, and `lymfarm` may read them and execute the binary, whose own directory on the host is closed to a mapped subordinate id;
 - `/var/lib/lymfarm/lym`, the path today's forced command names, is a root-owned script.
-  It sets `RoleEnv` to the farm role and executes the copied test binary with its arguments and the flags `SSHD.EntryFlags` names, since sshd hands it none of the test's environment.
+  It sets `RoleEnv` to `farm` and executes the copied test binary with its arguments and the flags `SSHD.EntryFlags` names, since sshd hands it none of the test's environment.
   Those flags name the files by their paths below `/opt/lymnet-test`, the policy file among them.
 
 A test reaches the container's network through a unix socket in the test's own directory.

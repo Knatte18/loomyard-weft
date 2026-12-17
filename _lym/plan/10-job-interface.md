@@ -34,7 +34,7 @@ The last two belong to the same implementer, since only it knows how its prebuil
 - `Toolchain`, the path of the toolchain program the run uses.
   Each command's `PATH` already opens with its directory, so an implementer reads the field only to build with it;
 - `Final Overrides`, the entries to set, the names to unset and the flags to append to `GOFLAGS`, which win over every command's environment;
-- `Guards`, the request's pipe wait, sample period, busy window, memory limit and which guards are on;
+- `Guards`, the request's `PipeWaitDelay`, `SamplePeriod`, `BusyQuit` window and `MemoryQuit` limit, and the switches `Watching` and `MemoryGuarding` that turn the two guards on;
 - `Timeout`;
 - `Prebuild *Prebuild`, nil for none: the build's parallel, the store's directory, the build's environment, and the caller's revision and modified mark;
 - `FirstPassed func()`, called once the first command passed and before the next starts.
