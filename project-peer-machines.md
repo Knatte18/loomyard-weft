@@ -1,6 +1,6 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-17 10:15 UTC; every age below is as of then.
+Rendered 2026-12-17 10:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`peer-machines`](design-peer-machines.md) · Age 1d · Owner `neve`
@@ -10,17 +10,11 @@ Groups the entries filed from the Sketch `lym-peer-mesh`: peer-link-core, peer-o
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **The lymnet module: its base counterparts, test harness and gate, with the network-layer packages moved in** | [`lymnet-module-base`](design-lymnet-module-base.md)<br>[Sketch](decision-lymnet-module-base.md) | arras · solid | landing · Finalize | neve | `A [1]` | 14h<br>14h | farm, gate, testkit, deploy, pattern, docs |
-
-## Layer F (1)
+## Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | T7<br>T11<br>T14<br>T15<br>T16<br>T17 |  |  | 14h<br>3h | creel, farm |
+| T1 | **Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | T7<br>T14<br>T15<br>T16<br>T17 |  |  | 15h<br>3h | creel, farm |
 
 ## Research (1)
 
