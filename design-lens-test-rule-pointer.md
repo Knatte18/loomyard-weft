@@ -1,6 +1,6 @@
 # Point the review lenses at the shipped test-economy rule instead of restating it
 
-`lens-test-rule-pointer` · Task · enhancement, lenses · draft
+`lens-test-rule-pointer` · Task · enhancement, lenses
 
 Depends on: [`test-rule-one-place`](design-test-rule-one-place.md)
 
