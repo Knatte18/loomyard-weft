@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:20:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:20:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 drift-config-stale-reinterpret
+
+- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## T20 tenting-git-policy-missing
 
