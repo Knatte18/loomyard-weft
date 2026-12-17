@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:09:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:09:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 drift-defer-parent-only
+
+- 12-17 08:09 board-write by ly:orch: changed E3 drift-defer-parent-only: triage_skip
+- 12-17 07:21 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage agent: note is covered by task sandbox-verb-broker
 
 ## B1 arras-hint-lacks-motif-reason
 
@@ -256,10 +261,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 trial-writer-task-profile
 
 - 12-17 07:21 board-write by ly:triage: changed E4 trial-writer-task-profile: triage_skip, because triage agent: note asks to widen what a task session may do
-
-## E3 drift-defer-parent-only
-
-- 12-17 07:21 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage agent: note is covered by task sandbox-verb-broker
 
 ## B2 tenting-dotnet-nuget-denied
 
