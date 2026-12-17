@@ -1,0 +1,440 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 9ebe95100..08f4a0b79 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -396,6 +396,7 @@ and leaves the rest of the report as it was.
+   nothing has yet acted on the other findings.
+ - [area-trial-sandboxes-round-3](area-trial-sandboxes-round-3.md) — a third trial of tenter on the sandbox hubs `lyt`, `cs` and `sbone`: daily use and cost on `lyt`, and steps 1 to 5 on the other two.
+   Outcome: open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
++  a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
+   nothing has yet acted on the other findings; `lyt` pause, resume and a hub restart are green and a tenting-on run took 6.6 min against 5.3 min off,
+   while step 3 is red on `cs` and `sbone`, where no tented writer could commit before the host git policy was approved;
+   after the approval a tented dotnet build failed the gate on `cs`, and on `sbone` the commit was refused again;
+diff --git a/docs/research/area-trial-sandboxes-round-3.md b/docs/research/area-trial-sandboxes-round-3.md
+index b11933ef8..0d617b682 100644
+--- a/docs/research/area-trial-sandboxes-round-3.md
++++ b/docs/research/area-trial-sandboxes-round-3.md
+@@ -7,6 +7,7 @@ by: area-trial-sandboxes-round-3, darn writer on claude-sonnet-5-5
+ status: open
+ outcome: >-
+   open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
++  a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
+   nothing has yet acted on the other findings.
+ ```
+ 
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 2aa8b4bc8..cd7aa02fc 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -168,7 +168,7 @@ func Modules() []Module {
+ 		{Name: "creel", Template: creelconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(creelconfig.LoadConfig), Spec: creelconfig.ConfigSpec},
+ 		{Name: "darn", Template: darnengine.ConfigTemplate, OpenMaps: darnengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(darnengine.LoadConfig, "darn"), Spec: darnengine.ConfigSpec},
+ 		{Name: "desktop", Template: desktophook.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(desktophook.LoadConfig), Spec: desktophook.ConfigSpec},
+-		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Spec: driftengine.ConfigSpec},
++		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Reinterpretations: []Reinterpretation{{ID: driftengine.SkipFileRetiredReinterpretationID, Rewrite: driftengine.DropSkipFileArguments}}, Spec: driftengine.ConfigSpec},
+ 		{Name: "env", Template: envconfig.ConfigTemplate, PerNameMaps: envconfig.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(envconfig.LoadConfig), Spec: envconfig.ConfigSpec},
+ 		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: fabricengine.TemplateExcludePathsReinterpretationID, Rewrite: fabricengine.AddTemplateExcludePaths}}, Spec: fabricengine.ConfigSpec},
+ 		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}, {ID: gateslot.FarmTierParallelPerFarmReinterpretationID, Rewrite: gateslot.FlagFarmTierParallelPerTier}, {ID: gateslot.DiffOnlyNarrowingReinterpretationID, Rewrite: gateslot.FlagDiffOnlyNarrowing}, {ID: gateslot.RustCratesNarrowingReinterpretationID, Rewrite: gateslot.FlagRustCratesNarrowing}}, Spec: gateslot.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 174c9b7ff..80159a710 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -70,19 +70,15 @@ func TestLookup_GateCarriesTheOwnScopeReinterpretationAfterTheRetiredCopiesOne(t
+ 	}
+ }
+ 
+-// TestLookup_BatcherRetiresActiveAndChecksEveryProfile pins a registration of the batcher module.
+-// Dropping the reinterpretation leaves a hub whose batcher.yaml sets active refusing every load.
++// TestLookup_BatcherChecksEveryProfile pins the batcher module's load check.
+ // The load check builds every profile, so it refuses a broken one no implementer names.
+-func TestLookup_BatcherRetiresActiveAndChecksEveryProfile(t *testing.T) {
++func TestLookup_BatcherChecksEveryProfile(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	module, ok := Lookup("batcher")
+ 	if !ok {
+ 		t.Fatal("Lookup(batcher) found = false; want true")
+ 	}
+-	if len(module.Reinterpretations) != 1 || module.Reinterpretations[0].ID != "batcher-active-retired" || module.Reinterpretations[0].Rewrite == nil {
+-		t.Errorf("Lookup(batcher).Reinterpretations = %+v; want one %q with a Rewrite", module.Reinterpretations, "batcher-active-retired")
+-	}
+ 
+ 	anchor := t.TempDir()
+ 	if err := os.MkdirAll(configengine.ConfigDir(anchor), 0o755); err != nil {
+@@ -185,48 +181,39 @@ func TestModules_SeedOnlyAndHubWideFlags(t *testing.T) {
+ 	}
+ }
+ 
+-// TestModules_OrchRegistersRemoteControlReinterpretation pins the orch module's remote-control reinterpretation.
+-// Every hub gets the notice that its orch's remote control is now off only while the orch row declares it.
++// TestModules_RowsRegisterTheirReinterpretation pins the reinterpretation each listed module registers.
++// The hub walk runs a module's reinterpretation only while its row declares it.
+ //
+-//testtiming:keep pins the orch row's Reinterpretations entry, which no walk test reads
+-func TestModules_OrchRegistersRemoteControlReinterpretation(t *testing.T) {
++//testtiming:keep pins the orch, loom, drift and batcher rows' Reinterpretations entries, which no walk test reads
++func TestModules_RowsRegisterTheirReinterpretation(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	orch, found := Lookup("orch")
+-	if !found {
+-		t.Fatal("Lookup(\"orch\") found no module; want the orch module registered")
+-	}
+-	if len(orch.Reinterpretations) != 1 {
+-		t.Fatalf("orch Reinterpretations = %d entries; want 1", len(orch.Reinterpretations))
+-	}
+-	if got := orch.Reinterpretations[0].ID; got != "orch-remote-control-off-by-default" {
+-		t.Errorf("orch Reinterpretations[0].ID = %q; want %q", got, "orch-remote-control-off-by-default")
+-	}
+-	if orch.Reinterpretations[0].Rewrite == nil {
+-		t.Error("orch Reinterpretations[0].Rewrite is nil; want the rewrite function")
+-	}
+-}
+-
+-// TestModules_LoomRegistersCodeAutoAcceptReinterpretation pins the loom module's loom.code.auto_accept reinterpretation.
+-// A hub that sets loom.code.auto_accept: true gets the notice that an open BLOCKING finding now escalates.
+-// It does so only while the row declares the reinterpretation.
+-//
+-//testtiming:keep pins the loom row's Reinterpretations entry, which no walk test reads
+-func TestModules_LoomRegistersCodeAutoAcceptReinterpretation(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	loom, found := Lookup("loom")
+-	if !found {
+-		t.Fatal("Lookup(\"loom\") found no module; want the loom module registered")
+-	}
+-	if len(loom.Reinterpretations) != 1 {
+-		t.Fatalf("loom Reinterpretations = %d entries; want 1", len(loom.Reinterpretations))
+-	}
+-	if got := loom.Reinterpretations[0].ID; got != "loom-code-auto-accept-escalates-blocking" {
+-		t.Errorf("loom Reinterpretations[0].ID = %q; want %q", got, "loom-code-auto-accept-escalates-blocking")
++	tests := []struct {
++		module string
++		wantID string
++	}{
++		{"orch", "orch-remote-control-off-by-default"},
++		{"loom", "loom-code-auto-accept-escalates-blocking"},
++		{"drift", "drift-skip-file-retired"},
++		{"batcher", "batcher-active-retired"},
+ 	}
+-	if loom.Reinterpretations[0].Rewrite == nil {
+-		t.Error("loom Reinterpretations[0].Rewrite is nil; want the rewrite function")
++	for _, tt := range tests {
++		t.Run(tt.module, func(t *testing.T) {
++			t.Parallel()
++			m, found := Lookup(tt.module)
++			if !found {
++				t.Fatalf("Lookup(%q) found no module; want it registered", tt.module)
++			}
++			if len(m.Reinterpretations) != 1 {
++				t.Fatalf("%s Reinterpretations = %d entries; want 1", tt.module, len(m.Reinterpretations))
++			}
++			if got := m.Reinterpretations[0].ID; got != tt.wantID {
++				t.Errorf("%s Reinterpretations[0].ID = %q; want %q", tt.module, got, tt.wantID)
++			}
++			if m.Reinterpretations[0].Rewrite == nil {
++				t.Errorf("%s Reinterpretations[0].Rewrite is nil; want the rewrite function", tt.module)
++			}
++		})
+ 	}
+ }
+ 
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index 9ce238253..893514c6e 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -25,6 +25,11 @@
+ // It may hold `{meta_dir}`, the capture's metadata directory, where a harness writes provenance.
+ // Drift keeps that directory with the capture but never lists, compares or shows it to an agent.
+ // A command holding the retired `{skip_file}` placeholder is refused before any run.
++// DropSkipFileArguments, the module's reinterpretation, removes each argument that hands the placeholder over.
++// One kind assigns it to a variable, as `-e NAME={skip_file}` does.
++// The other is a long option's value, written `--name={skip_file}`,
++// or `--skip-file {skip_file}` where the option's name says it takes a skip file.
++// It flags any other use and leaves that command whole for the operator.
+ // A step's `dir` resolves like a gate tier's `dir` and must be an existing directory.
+ // Every row and verb that runs a command takes its step from Config.StepWithHubEnv.
+ //
+diff --git a/internal/driftengine/reinterpret.go b/internal/driftengine/reinterpret.go
+new file mode 100644
+index 000000000..adf12444b
+--- /dev/null
++++ b/internal/driftengine/reinterpret.go
+@@ -0,0 +1,144 @@
++// reinterpret.go carries a hub's drift.yaml across the retirement of the {skip_file} placeholder.
++
++package driftengine
++
++import (
++	"bytes"
++	"fmt"
++	"regexp"
++	"strings"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// SkipFileRetiredReinterpretationID names the change that stopped drift rendering the {skip_file} placeholder.
++const SkipFileRetiredReinterpretationID = "drift-skip-file-retired"
++
++// skipFileValue is the pattern of the placeholder as an argument's whole value.
++var skipFileValue = regexp.QuoteMeta(skipFilePlaceholder)
++
++// skipFileArgument matches one argument that hands the placeholder to the command, with the whitespace before it.
++// It matches a variable assignment, `-e NAME={skip_file}`, `--env NAME={skip_file}` or `--env=NAME={skip_file}`,
++// and a long option whose value is the placeholder:
++// any option written `--name={skip_file}`, and `--name {skip_file}` only where the name says it takes a skip file.
++// Any other `--name` before the placeholder may be a switch that takes no value, so it is no match.
++// The assignment or value may be quoted, and a quote is part of the match only when both quotes are there.
++// The quote closing an enclosing `sh -c '...'` string is therefore never taken,
++// and an argument that ends such a string stays.
++// Its first group holds the whitespace before the argument and its second what ends the argument.
++var skipFileArgument = regexp.MustCompile(`(^|\s+)(?:` +
++	`(?:-e|--env)(?:\s+|=)` + eitherQuoted(`\w+=`+skipFileValue) +
++	`|--[A-Za-z0-9][\w-]*=` + eitherQuoted(skipFileValue) +
++	`|--[\w-]*skip[-_]?file[\w-]*\s+` + eitherQuoted(skipFileValue) +
++	`)(\s|$)`)
++
++// eitherQuoted returns a pattern matching pattern bare, in double quotes or in single quotes.
++func eitherQuoted(pattern string) string {
++	return `(?:"` + pattern + `"|'` + pattern + `'|` + pattern + `)`
++}
++
++// DropSkipFileArguments carries a hub drift.yaml across the retirement of the {skip_file} placeholder.
++// Drift no longer writes a skip file, so a run refuses to execute a capture or compare command holding the placeholder.
++// It removes each whole argument of either command that hands the placeholder over.
++// One kind assigns it to a variable, as `-e NAME={skip_file}` does.
++// The other is a long option's value, written `--name={skip_file}`,
++// or `--skip-file {skip_file}` where the option's name says it takes a skip file.
++// The command then runs as it ran with an empty skip file.
++// Any other use of the placeholder is flagged, since what the command means by it is unknown;
++// that includes an argument that ends a quoted shell string, as in `sh -c 'run -e A={skip_file}'`.
++// A command with any such use is left whole, its removable arguments included.
++// It returns one line per command rewritten and one per command flagged.
++// A file with no placeholder in either command is returned unchanged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func DropSkipFileArguments(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the drift config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	for _, step := range []string{stepCapture, stepCompare} {
++		command := stepCommand(document.Content[0], step)
++		if command == nil || !strings.Contains(command.Value, skipFilePlaceholder) {
++			continue
++		}
++		kept := withoutSkipFileArguments(command.Value)
++		if strings.Contains(kept, skipFilePlaceholder) {
++			flagged = append(flagged, fmt.Sprintf(
++				"%s holds %s in a use the reconcile cannot remove safely, so a drift run that executes it is refused; "+
++					"way forward: remove it by hand with `lym config drift --set '%s.command=<the command without the placeholder>'` from the prime",
++				keyName(step+".command"), skipFilePlaceholder, step))
++			continue
++		}
++		command.Value = kept
++		rewrote = append(rewrote, fmt.Sprintf("removed from %s each argument handing over %s, which drift no longer renders",
++			keyName(step+".command"), skipFilePlaceholder))
++	}
++	if len(rewrote) == 0 {
++		return existing, nil, flagged, nil
++	}
++	var out bytes.Buffer
++	encoder := yaml.NewEncoder(&out)
++	encoder.SetIndent(2)
++	if err := encoder.Encode(&document); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the drift config: %w", err)
++	}
++	if err := encoder.Close(); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the drift config: %w", err)
++	}
++	return out.Bytes(), rewrote, flagged, nil
++}
++
++// stepCommand returns the scalar command node of the step named step under root, or nil when the step declares none.
++func stepCommand(root *yaml.Node, step string) *yaml.Node {
++	stepNode := mappingValue(root, step)
++	if stepNode == nil || stepNode.Kind != yaml.MappingNode {
++		return nil
++	}
++	command := mappingValue(stepNode, "command")
++	if command == nil || command.Kind != yaml.ScalarNode {
++		return nil
++	}
++	return command
++}
++
++// mappingValue returns the value node of key in the mapping node, or nil when the mapping lacks the key.
++func mappingValue(mapping *yaml.Node, key string) *yaml.Node {
++	for i := 0; i+1 < len(mapping.Content); i += 2 {
++		if mapping.Content[i].Value == key {
++			return mapping.Content[i+1]
++		}
++	}
++	return nil
++}
++
++// withoutSkipFileArguments returns command with every argument skipFileArgument matches removed.
++// One pass consumes the whitespace between two adjacent arguments, so it repeats until nothing matches.
++func withoutSkipFileArguments(command string) string {
++	for {
++		kept := skipFileArgument.ReplaceAllStringFunc(command, argumentRemainder)
++		if kept == command {
++			return command
++		}
++		command = kept
++	}
++}
++
++// argumentRemainder returns what stays of one matched argument.
++// An argument on its own line of a backslash-continued command keeps the line break before it and drops what follows,
++// so the continuation before it stays whole.
++// Any other argument keeps what ended it, which is the single space between its neighbours.
++func argumentRemainder(match string) string {
++	parts := skipFileArgument.FindStringSubmatch(match)
++	lead, end := parts[1], parts[2]
++	if !strings.Contains(lead, "\n") {
++		return end
++	}
++	if end == "\n" {
++		return lead + end
++	}
++	return lead
++}
+diff --git a/internal/driftengine/reinterpret_test.go b/internal/driftengine/reinterpret_test.go
+new file mode 100644
+index 000000000..e4c71a695
+--- /dev/null
++++ b/internal/driftengine/reinterpret_test.go
+@@ -0,0 +1,127 @@
++// reinterpret_test.go covers DropSkipFileArguments over hub drift.yaml bytes.
++
++package driftengine_test
++
++import (
++	"slices"
++	"strings"
++	"testing"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// stepCommands is the part of drift.yaml the rewrite touches, and the timeout it must keep.
++type stepCommands struct {
++	Capture struct {
++		Command    string `yaml:"command"`
++		TimeoutMin int    `yaml:"timeout_min"`
++	} `yaml:"capture"`
++	Compare struct {
++		Command string `yaml:"command"`
++	} `yaml:"compare"`
++}
++
++// TestDropSkipFileArguments pins which uses of {skip_file} the rewrite removes and which it flags.
++// An argument handing the placeholder over as a variable or a long option's value is removed, the rest kept whole;
++// a command with any other use is left whole and is flagged naming the command's key.
++func TestDropSkipFileArguments(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		captureKey = "drift.capture.command"
++		compareKey = "drift.compare.command"
++	)
++	tests := []struct {
++		name        string
++		capture     string
++		compare     string
++		wantCapture string
++		wantCompare string
++		wantRewrote []string
++		wantFlagged []string
++	}{
++		{
++			name:        "TheLongOptionInBothCommands",
++			capture:     "dotnet run --project src/R -- capture {baseline_dir} --skip-file {skip_file}",
++			compare:     "dotnet run --project src/R -- compare {baseline_dir} --skip-file {skip_file}",
++			wantCapture: "dotnet run --project src/R -- capture {baseline_dir}",
++			wantCompare: "dotnet run --project src/R -- compare {baseline_dir}",
++			wantRewrote: []string{captureKey, compareKey},
++		},
++		{name: "TheLongOptionWithAnEqualsSign", capture: "run --skip-file={skip_file} {baseline_dir}",
++			wantCapture: "run {baseline_dir}", wantRewrote: []string{captureKey}},
++		{name: "TheLongOptionQuoted", capture: `run --skip-file "{skip_file}" {baseline_dir}`,
++			wantCapture: "run {baseline_dir}", wantRewrote: []string{captureKey}},
++		{name: "AVariableBetweenOtherArguments", capture: "run --rm -e NORCE_BASELINE_SKIP_FILE={skip_file} -v {baseline_dir}:/out img",
++			wantCapture: "run --rm -v {baseline_dir}:/out img", wantRewrote: []string{captureKey}},
++		{name: "TwoVariablesSideBySide", capture: "run -e A={skip_file} --env 'B={skip_file}' --env=C={skip_file} {baseline_dir}",
++			wantCapture: "run {baseline_dir}", wantRewrote: []string{captureKey}},
++		{name: "OnItsOwnContinuedLine", capture: "run \\\n  --skip-file {skip_file} \\\n  {baseline_dir}",
++			wantCapture: "run \\\n  \\\n  {baseline_dir}", wantRewrote: []string{captureKey}},
++		{name: "APositionalUseIsFlaggedAndTheOtherStepStillRewritten",
++			capture: "cat {skip_file} {baseline_dir}", compare: "run --skip-file {skip_file}",
++			wantCapture: "cat {skip_file} {baseline_dir}", wantCompare: "run",
++			wantRewrote: []string{compareKey}, wantFlagged: []string{captureKey}},
++		{name: "AnArgumentEndingAShellStringIsFlagged", capture: "sh -c 'run -e A={skip_file}' {baseline_dir}",
++			wantCapture: "sh -c 'run -e A={skip_file}' {baseline_dir}", wantFlagged: []string{captureKey}},
++		{name: "ASwitchBeforeAPositionalUseIsFlagged", capture: "run --verbose {skip_file} {baseline_dir}",
++			wantCapture: "run --verbose {skip_file} {baseline_dir}", wantFlagged: []string{captureKey}},
++		{name: "AMixedCommandIsFlaggedAndLeftWhole", capture: "run --skip-file {skip_file} {baseline_dir} {skip_file}",
++			wantCapture: "run --skip-file {skip_file} {baseline_dir} {skip_file}", wantFlagged: []string{captureKey}},
++		{name: "NoPlaceholder", capture: "run --skip-file x {baseline_dir}", wantCapture: "run --skip-file x {baseline_dir}"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			document := map[string]any{"enabled": true, "capture": map[string]any{"command": tt.capture, "timeout_min": 30}}
++			if tt.compare != "" {
++				document["compare"] = map[string]any{"command": tt.compare, "timeout_min": 30}
++			}
++			existing, err := yaml.Marshal(document)
++			if err != nil {
++				t.Fatalf("yaml.Marshal: %v", err)
++			}
++
++			rewritten, rewrote, flagged, err := driftengine.DropSkipFileArguments(existing, nil)
++			if err != nil {
++				t.Fatalf("DropSkipFileArguments(%q): %v", existing, err)
++			}
++
++			if len(tt.wantRewrote) == 0 && string(rewritten) != string(existing) {
++				t.Errorf("DropSkipFileArguments(%q) rewritten = %q; want the input unchanged", existing, rewritten)
++			}
++			var got stepCommands
++			if err := yaml.Unmarshal(rewritten, &got); err != nil {
++				t.Fatalf("yaml.Unmarshal(%q): %v", rewritten, err)
++			}
++			if got.Capture.Command != tt.wantCapture || got.Compare.Command != tt.wantCompare || got.Capture.TimeoutMin != 30 {
++				t.Errorf("DropSkipFileArguments() commands = (%q, %q), capture timeout %d; want (%q, %q), 30",
++					got.Capture.Command, got.Compare.Command, got.Capture.TimeoutMin, tt.wantCapture, tt.wantCompare)
++			}
++			if keys := linesKeys(rewrote, captureKey, compareKey); !slices.Equal(keys, tt.wantRewrote) {
++				t.Errorf("DropSkipFileArguments() rewrote = %q; want one line naming each of %q", rewrote, tt.wantRewrote)
++			}
++			if keys := linesKeys(flagged, captureKey, compareKey); !slices.Equal(keys, tt.wantFlagged) {
++				t.Errorf("DropSkipFileArguments() flagged = %q; want one line naming each of %q", flagged, tt.wantFlagged)
++			}
++		})
++	}
++}
++
++// linesKeys returns, per line, the one of keys the line names, or the line itself when it names none.
++func linesKeys(lines []string, keys ...string) []string {
++	var named []string
++	for _, line := range lines {
++		match := line
++		for _, key := range keys {
++			if strings.Contains(line, key) {
++				match = key
++			}
++		}
++		named = append(named, match)
++	}
++	return named
++}
