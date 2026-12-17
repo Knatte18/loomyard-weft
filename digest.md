@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:52:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:57:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-git-call-sources
@@ -971,6 +971,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 14:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 14:45 board-write by operator: changed F4 test-git-call-sources-decisions: depends_on; removed T9 test-git-call-sources
 - 12-17 14:37 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; removed T3 tenting-approved-policy-refused
 - 12-17 14:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
