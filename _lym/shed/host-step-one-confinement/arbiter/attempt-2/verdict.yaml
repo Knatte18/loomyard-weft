@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause decision at the perch's hard cap. No input failed to read, the live gate is not red, and no refusal is named.
+  F1 (BLOCKING) is closed. The round-2 verification closes it on bdae58307 and 7f61793e1, and the ledger marks runner-answer-line-forgeable resolved. I checked HEAD. addInOwnStart runs the add in stageThroughCopy (hostgit.go:561) and in treeOverTip (hostrecords.go:170) in a start of its own. runner.go puts a per-start secret on every request and answer line, and the shell exits on a request line without it. The worktree is clean.
+  F2 (MEDIUM, decision) is the only open entry. The record settles it with the parent's ruling parent-f751db: one foreground fabricengine tier 2 run on the final head, made once the review rounds are done. That ruling is later than the arbiter's round-1 ruling arbiter-r1-45e357 and governs it. The finding's own fix says not to measure during the review rounds and leaves the fixer no work. No later run row makes the measurement, so the run's parent makes it, as its ruling allows. Accepting the round does not depend on that measurement.
+  The round is at the hard cap with no open BLOCKING finding and no fixer work left, so I accepted it. The accept verb answered ok.
+verbs:
+  - |-
+    lym loom circling accept host-step-one-confinement --why "Round 2 at the hard cap, cause decision. F1 (BLOCKING) is closed: the verifier confirmed bdae58307 and 7f61793e1 build both rulings. F2 ruled: the parent's later ruling parent-f751db governs over the arbiter's round-1 ruling; the one after measurement on the final head is made once the review rounds are done, outside this segment, so the round leaves no fixer work."
+rulings:
+  - finding: F2
+    call: |-
+      The parent's later ruling parent-f751db governs over arbiter-r1-45e357. After the review segment, the run's parent makes one foreground lym gate test --host local --tier 2 ./internal/fabricengine on the final head, and its figures replace the After column and the text in _lym/landing/summary.md that calls them a failing run of earlier code. Until that run is made, the summary keeps its present figures and labels.
