@@ -1,8 +1,14 @@
 # Point the review lenses at the shipped test-economy rule instead of restating it
 
-`lens-test-rule-pointer` · Note · enhancement
+`lens-test-rule-pointer` · Task · enhancement, lenses · draft
 
-The shipped stencil `loom-fragment-test-economy` now holds the few-broad-tests rule once, and every writer brief includes it while every review rubric points at its path.
-The lens texts in `internal/lenses/template.yaml` still restate parts of it: the `code-tests` lens and the plan lenses each say the repository keeps few broad tests, never one test per case, and when a narrow test is a finding.
-That template is hub config, so a wording change there ships through the config layers rather than as a stencil edit.
-Idea: each lens that judges tests names the fragment's deployed path and keeps only its own focus.
+Task `test-rule-one-place` moves the few-broad-tests rule into the shipped stencil `loom-fragment-test-economy`,
+which every writer brief includes and every review rubric points at by path.
+Build this once that task has landed.
+
+The lens texts still restate parts of the rule: the `code-tests` lens and the plan lenses each say the repository keeps few broad tests,
+never one test per case, and when a narrow test is a finding.
+They stand in `internal/lenses/template.yaml`, with a tests lens per language under `internal/lenses/sets/`.
+`internal/lenses/template.yaml` is hub config, so a wording change there ships through the config layers rather than as a stencil edit.
+
+Make each lens that judges tests name the fragment's deployed path and keep only its own focus.
