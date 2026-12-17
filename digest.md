@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:58:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:59:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T27 raddle-approval-twice-to-orch
 
+- 12-17 07:59 board-write by ly:triage: changed T27 raddle-approval-twice-to-orch: depends_on, because Waits named for note raddle-approval-twice-to-orch by the triage line, plus raddle-filed-line-false-park, released since and sharing the loom label.
 - 12-17 07:58 board-write by ly:triage: changed T27 raddle-approval-twice-to-orch: handle B1 → T27, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of the lone note raddle-approval-twice-to-orch: a bug becomes a darn task of profile light by lym board entry-types.
 - 12-17 07:58 board-write by ly:orch: created B1 raddle-approval-twice-to-orch (note)
 
