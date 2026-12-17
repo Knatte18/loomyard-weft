@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:25:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:25:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T34 farm-release-swap-back
+
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
+- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
+- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
+- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
+- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## T33 farm-boot-restart
 
@@ -14,15 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:25 board-write by ly:orch: changed P3 unattended-nights: order
 - 12-17 09:57 board-write by ly:orch: changed P3 unattended-nights: lane, order
 - 12-17 09:56 board-write by ly:orch: created P3 unattended-nights (project)
-
-## T34 farm-release-swap-back
-
-- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
-- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
-- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
-- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## lymnet-module-base
 
