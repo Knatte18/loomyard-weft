@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:03:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:03:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 loomcli-test-restructure
+## S1 loomcli-test-restructure
 
+- 12-17 14:03 board-write by operator: changed S1 loomcli-test-restructure: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
 - 12-17 13:54 settle by ly:orch: decision add: D, E and F wait on run-machinery-core and autonomy-two-levels, because Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
 - 12-17 13:54 settle by ly:orch: decision add: Aim 2 answered by D8; engine reads stay out, because Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
