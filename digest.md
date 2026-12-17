@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:04:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:04:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-git-call-sources
+
+- 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
+- 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
 
 ## loomcli-test-restructure
 
@@ -102,11 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 13:17 board-write by ly:triage: changed E2 farm-boot-restar-followup-f717e5: triage_skip, because note farm-boot-restar-followup-f717e5 left out of triage: its work waits on another machine and the operator (triage rules, Making a task, triage_skip)
 - 12-17 13:17 board-write by operator: created E2 farm-boot-restar-followup-f717e5 (note)
-
-## T9 test-git-call-sources
-
-- 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
-- 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
 
 ## row-output-paths-from-lym
 
