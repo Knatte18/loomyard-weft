@@ -1,6 +1,6 @@
 # Raddle filing line claims a parked task when none is
 
-`raddle-filed-line-false-park` · Task · bug, loom · draft
+`raddle-filed-line-false-park` · Task · bug, loom
 
 Depends on: [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md)
 
