@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:44:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:57:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-dir-outside-anchor
@@ -973,37 +973,20 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:11 landing by ly:DOBBY: account-ledger-lock-order: landed as 534f80fae5c6
 - 12-16 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
 
 ## tenter-check-timeout
 
 - 12-16 13:10 landing by ly:DOBBY: tenter-check-timeout: landed as 8d642e8b5b5f
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
 
 ## B4 cleanup-squash-merged-landed
 
 - 12-16 13:03 intake-import by ly:orch: imported issue #472 as note B4 cleanup-squash-merged-landed
 
-## review-branch-own-session
-
-- 12-16 11:56 landing by ly:DOBBY: review-branch-own-session: landed as 508f35a13356
-- 12-16 11:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-16 11:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision: the verifier closed BLOCKING F24 and F25, the live gate is not red and every input reads. F26 is fixed in place: the Merge danger entry now names the records-branch push. Ruling on F27: accept the gap, as the round-1 ruling on F14 did; the work stays with the filed board note review-branch-ow-followup-9b92b1, so no fixer work is left.
-
-## area-trial-lyt-steps-4-7
-
-- 12-16 11:55 landing by ly:DOBBY: area-trial-lyt-steps-4-7: landed as 42187c83f9b7
-
-## E2 sampler-land-key-constant
-
-- 12-16 11:46 board-write by ly:orch: created E2 sampler-land-key-constant (note)
-
 ## Events with no entry
 
+- 12-17 11:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 11:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 11:24 board-write by operator: changed P2 gate-speed: order; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T20 gate-package-ratchet
 - 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1129,6 +1112,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:00 settle by ly:triage: the triage agent settled its line: tasks made: `tented-orch-restart-refused` (`tented-orch-restart-refused`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a bug with no depends_on, park or skip, and the closed-area design already runs the orch unconfined, so I made it a draft darn task with profile light in its project.
 - 12-16 12:00 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 11:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-16 11:55 board-write by operator: changed T6 review-branch-ow-followup-9b92b1: depends_on; changed F1 area-trial-lyt-6ae2d1-decisions: depends_on; changed E2 sampler-land-key-constant: depends_on; removed T2 review-branch-own-session; removed T3 area-trial-lyt-steps-4-7
-- 12-16 11:46 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `sampler-land-key-constant`; notes gone: none, because The one listed note carries depends_on (review-branch-own-session), so it stays out of every group; no task was made and nothing on the board changed.
 
