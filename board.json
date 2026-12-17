@@ -156,7 +156,7 @@
       "body": "In farm-user mode the farm server at /var/lib/lymfarm/lym starts no followInstalled loop (internal/farmserve/serve.go serveStored runs it only when opts.OwnUser != nil). A deploy on a farm-user serving machine therefore reaches a machine that only sends runs to it only after a caller pushes a newer release or the peer setup script runs again. Closing this needs a verified-release directory that the farm user can read, which tools/deploy and the operator's state directory do not provide today, and a design for how the farm user's server follows it under PATTERN-lym-release. The peer-watch-release-docs run accepted the gap (review finding F3) because its record adds no release channel.\n\nThe arbiter of run peer-watch-release-docs left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap. A farm user's server takes a new lym only from a caller's push or the next run of the peer setup script, as docs/gate-farm.md states. A farm-user server that follows the operator's verified release is left to a later task.\n",
       "created": "2026-12-16T18:31:00Z",
       "revised": "2026-12-17T09:56:41Z",
-      "released": "2026-12-16T18:31:57Z",
+      "released": "2026-12-16T18:31:58Z",
       "profile": "solid",
       "project": "unattended-nights"
     },
@@ -1052,7 +1052,7 @@
       "body": "## Aim\n\nA farm machine and the machines linked to it run overnight under full autonomy with no one watching.\nA new lym on the farm must never strand it until the operator runs the peer setup script by hand.\n\n## What holds today\n\nThe calling machine reaches the farm over SSH, but the login's forced command is the farm's own `lym`\n(`lymnet/peerengine/linkline.go`), and a new release reaches the farm through that same `lym`.\nA `lym` there that starts but cannot serve, or cannot take the next release, leaves no way in:\nthe fix the caller pushes next goes through the broken binary.\n`PATTERN-lym-release`'s probe catches only a `lym` that fails to start.\n\n## What to build\n\nThe calling machine drives the update, not the farm:\n\n- The farm's login gets one path that runs no `lym`: a small root-owned script, written by the peer setup script,\n  that takes a binary on stdin from the paired caller's key, checks it against the release signature the farm trusts,\n  installs it beside the old one and swaps it in.\n- On a deploy, the caller copies its verified release over that path, starts the farm server on it,\n  and checks that the server serves within a bounded time: it starts, accepts the caller's peer link and reports its release.\n- When the check fails, the caller copies back the release the farm ran before, which it keeps, and starts the server on it.\n  It posts the failed release and the swap back to its hub's orch as a status line,\n  and pushes no release older than or equal to the failed one to that farm again.\n- The path takes only a release the farm's trusted key signed and runs nothing else,\n  so it grants no more than the login already does.\n- `docs/gate-farm.md` and `PATTERN-lym-release` describe the caller-driven update and the swap back.\n\n## Tests\n\nExtend the existing broad swap tests in `internal/farmserve` and `internal/farmlisten`,\n`TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` and `TestAProbedReleaseIsInstalled`,\nwith a release whose server starts but fails the caller's check, and one that is unsigned.\n",
       "created": "2026-12-17T09:11:51Z",
       "revised": "2026-12-17T10:25:27Z",
-      "released": "2026-12-16T18:31:55Z",
+      "released": "2026-12-16T18:31:56Z",
       "profile": "solid",
       "project": "unattended-nights"
     },
@@ -1209,7 +1209,7 @@
       "body": "## Problem\n\nA Windows farm machine serves only while the setup script's `lymfarm SSH` keeper window is open (`internal/gatecli/farmssh.go`, the Windows batch script).\nClosing that window or a reboot leaves the farm down until the operator runs the script again,\nsince nothing starts the WSL keeper at boot and the port proxy points at WSL's address of the last run,\nwhich changes at every WSL start.\nThe farm server itself needs no step: a gate call that may send tier runs to the farm starts it over SSH, at most once a minute,\nand sshd starts with the distribution under systemd.\n\n## Change\n\n- The Windows setup script registers a Task Scheduler task that runs at startup, whether or not a user is logged on,\n  and replaces the keeper window: it keeps WSL up and points the port proxy and firewall rule at WSL's current address.\n- A rerun of the script updates that task in place and stops an old keeper window, so one keeper runs.\n- The script's closing line and `docs/gate-farm.md` say the farm comes back after a reboot with no window,\n  and drop the text saying nothing starts it at boot.\n- A machine whose disk asks for a PIN at boot still needs the operator at the keyboard; the docs say so in one line.\n\n## Tests\n\nExtend the existing render test of the Windows setup script in `internal/gatecli` with the task's registration and the proxy step;\nno new test file.\n",
       "created": "2026-12-17T10:14:52Z",
       "revised": "2026-12-17T10:14:52Z",
-      "released": "2026-12-16T18:31:56Z",
+      "released": "2026-12-16T18:31:57Z",
       "profile": "solid",
       "project": "unattended-nights"
     },
@@ -1257,7 +1257,7 @@
       "body": "## Problem\n\nA row's stencil hands its agent the absolute paths of its output files once, at the start of the session.\nAn agent that cycles its context carries those paths in its own handoff,\nwhere it may shorten them to relative paths;\na later session in another directory then writes the file in the wrong place.\nlym knows each output path; the agent should never have to remember one.\n\n## Change\n\n- A `lym loom` verb prints the current row's output files as absolute paths, by name,\n  for the run of the worktree the caller stands in, from any directory inside it.\n- Every stencil that names an output path tells the agent to get it from that verb right before it writes,\n  and never to copy an output path into a handoff or note.\n- The stencil an agent follows to write its own handoff says output paths stay out of it, and names the verb instead.\n- The darn writer's change description is the first case;\n  every row whose agent writes an output file follows the same rule.\n\n## Tests\n\nExtend the existing loomcli verb tests with the new verb in a hub whose anchor is a subdirectory,\nand the stencil tests that check stencil text; no new test file.\n",
       "created": "2026-12-17T10:37:51Z",
       "revised": "2026-12-17T10:37:51Z",
-      "released": "2026-12-17T10:37:54Z",
+      "released": "2026-12-16T18:31:55Z",
       "profile": "solid"
     }
   ],
