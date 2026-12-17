@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-17 09:08 UTC; every age below is as of then.
+Rendered 2026-12-17 09:09 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 0m · Owner `neve`
@@ -12,3 +12,9 @@ The project measures where gate time goes, states the few-broad-tests rule once 
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
+
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T20 | **Find which test packages make the gates heavy, and how to cut them**<br>• Per-package gate time now against before, fabricengine first, with ranked cuts | [`gate-package-weight-study`](design-gate-package-weight-study.md) | darn · research |  | 5 |  | 11m<br>0m | gate |
