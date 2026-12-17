@@ -1,34 +1,36 @@
-# Drift: the hub reconcile removes a retired {skip_file} argument
+# Hub reconcile removes retired {skip_file} arguments from drift commands
 
-A hub whose `drift.capture` or `drift.compare` command still handed over the retired `{skip_file}` placeholder was refused at every drift run.
-The third sandbox trial (`docs/research/area-trial-sandboxes-round-3.md`) hit it on the C# hub, whose commands held `--skip-file {skip_file}`.
-The only repair was a hand-written hub-wide config write from the prime.
-The drift migration that once removed such arguments was deleted with the other one-off migrations, so no reconcile carried a hub across the change any more.
+Drift no longer renders the `{skip_file}` placeholder, and a run refuses to execute a capture or compare command that holds it.
+A hub whose `drift.yaml` still passed it halted at Preflight, and the repair was a hand-written hub-wide config write.
+No reconcile step removed a long option's `{skip_file}` value,
+and the step that removed the `-e` and `--env` forms had been deleted.
 
-## What changes
-
-- **`internal/driftengine/reinterpret.go`** adds `DropSkipFileArguments` and its ID `drift-skip-file-retired`.
-  It removes from both commands each whole argument that hands the placeholder over:
-  a variable (`-e NAME={skip_file}`, `--env NAME=…`, `--env=NAME=…`)
-  or a long option's value (`--skip-file {skip_file}`, `--skip-file={skip_file}`), quoted or not.
-  The command then runs as it ran with an empty skip file.
-  Any other use of the placeholder, a positional one or an argument that ends a quoted `sh -c '…'` string, is flagged with its way forward and left in the command.
-  It returns one line per command rewritten and one per command flagged.
-- **`internal/configreg`** registers it on the drift module, so the hub walk applies it once per hub behind its board marker and mails the hub's orch what it rewrote or flagged.
-- The run-time refusal of a command still holding `{skip_file}` is unchanged, so a flagged command keeps stopping a run at Preflight with its way forward.
-- The `driftengine` package doc and the trial report's preamble and index entry name the repair.
+The `drift` module now registers the reinterpretation `drift-skip-file-retired`.
+The hub walk applies it once per hub to `drift.capture.command` and `drift.compare.command`,
+and mails the hub's orch what it rewrote and what it flagged.
+The run-time refusal is unchanged.
 
 ## Design decisions
 
-- A long option directly followed by the placeholder is taken as that option's value and removed with it.
-  Drift no longer writes a skip file, so dropping the option is what an empty skip file meant.
-  A boolean flag followed by a positional `{skip_file}` would also be removed; no known hub command has that shape.
-- The rewrite reads only the hub base file: drift's commands are executable keys, closed to every local and worktree layer.
+- Removed: a variable assignment (`-e NAME={skip_file}`, `--env NAME={skip_file}`, `--env=NAME={skip_file}`),
+  and a long option written `--name={skip_file}`, quoted or not.
+- The space-separated form `--name {skip_file}` is removed only when the option's name contains a form of "skip file".
+  Any other option there may be a switch that takes no value, so the use is flagged.
+- A command with any use that cannot be removed is flagged and left whole, its removable arguments included.
+  This includes a positional use and an argument that ends a quoted shell string, such as `sh -c 'run -e A={skip_file}'`.
+  The other command in the same file is still rewritten.
+- The flagged line's suggested repair sets `<step>.command` alone, so the step's other keys, such as `dir` and `env`, stay.
+- A file with a rewrite is re-encoded from its parsed YAML.
 
-## Tests
+The registration tests in `configreg` are folded into one table.
 
-- `TestDropSkipFileArguments` (`internal/driftengine`) drives the rewrite over the trial's command in both steps, the equals-sign, quoted, variable, side-by-side and backslash-continued forms, a positional use, an argument ending a shell string, a command both rewritten and flagged, and a file with no placeholder.
-- `TestModules_DriftRegistersSkipFileRetiredReinterpretation` (`internal/configreg`) pins the drift row's registration, which no walk test reads.
+## To check by hand
+
+- The reinterpretation was not run against a real hub's `drift.yaml`; its tests feed it YAML bytes.
+- The suggested repair in a flagged line (`internal/driftengine/reinterpret.go`, `DropSkipFileArguments`)
+  was not run against a step that declares `dir` or `env`.
+- Long-option removal (`internal/driftengine/reinterpret.go`, `skipFileArgument`) decides by name alone in the spaced form.
+  A valueless switch whose name contains "skip file", placed before a positional `{skip_file}`, would be removed with it.
 
 ## Merge danger
 
