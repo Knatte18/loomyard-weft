@@ -14,7 +14,7 @@ Findings that shaped the design:
 
 - `costkit` gives one cost line per test binary, with no per-test split; `internal/loomcli` has no trace switch like fabric's.
 - A filtered `lym gate test --tier 1 ./internal/loomcli -- -run <pattern>` prints that line for the selected tests, so a per-family count is a set of filtered gate runs.
-- `internal/loomcli`'s own ref and HEAD reads are go-git already, and the git reads it makes itself are history walks or revision lookups pinned in `cmd/lym/gitrepoboundary_test.go`.
+- `internal/loomcli`'s own ref and HEAD reads are go-git already, and the one git-process read it makes itself is the history walk `IsAncestor`, pinned in `cmd/lym/gitrepoboundary_test.go`.
 - About 14 template registrations; each is built once per binary and costs hundreds of git calls.
 - `internal/loomcore` holds ten decisions; the 2026-12-10 study found the costly decisions in `internal/landingshed` and `internal/runpusher`, proved again through loomcli's verbs.
 
@@ -72,14 +72,17 @@ Six forks reviewed the first draft; every one returned a report. Findings, merge
 
 ## Rejected alternatives
 
-- **An in-process `IsAncestor`, `CommitsNotIn` or `HasCommit` through go-git.** go-git's ancestry walk decodes every commit, so a false answer walks the whole history; PATTERN-gitrepo-client-boundary keeps such reads in git.
+- **An in-process `IsAncestor` or `CommitsNotIn` through go-git.** go-git's ancestry walk decodes every commit, so a false answer walks the whole history; PATTERN-gitrepo-client-boundary keeps such reads in git.
 - **A per-test trace switch in loomcli's test main, like fabric's, as a first task.** The filtered gate runs give the per-family count the entry asks for through the package's cost line, without new test code.
-- **One task for the whole restructure.** The entry asks for a split, and the families' files are disjoint once the templates are shared.
+- **One task for the whole restructure.** The entry asks for a split, and the families' files are disjoint once the templates are shared, but for the file-length ratchet D and E both lower, which puts E after D.
 - **Template sharing inside each family task.** Every family file registers or copies a template, so parallel family tasks would edit the same helper files.
 - **Cutting the four tier2 tests.** Their rules are tier0 rows already; what they check needs live tmux panes.
 - **Moving landing queue rules into `internal/loomcore`.** `internal/landingshed` owns them and its tests hold them; a second copy in loomcore would duplicate the rule.
+- **Moving the goto guards of `finalizeguard.go` and `settledguard.go` into `internal/loomcore`.** They already take their reads as injected functions and are tested at tier0.
+  The dirt refusal's text is `landingshed.DirtyParentRefusal`, and `settledSegmentGuard` reads `shedadapters.SettleLive` lazily, which a standard-library-only core without I/O cannot hold.
+  No `finalize_queue_*` test calls either guard, so the move would cut no git call.
 - **Lowering the builder cap in each family task.** Every task would edit `internal/loomcli/builderbudget_test.go`; G sets it once from the final scan.
-- **Driving every seam through a cobra verb.** No tier1 verb reaches the wiring's seams; only `lym loom drive` with a live driver does, at tier2.
+- **Driving every seam through a cobra verb.** No tier1 verb reaches the seams of `landingDeps`, `driftDeps` and `parentLockDeps`; only `lym loom drive` with a live driver does, at tier2.
 
 ## Review rounds
 
@@ -88,8 +91,8 @@ _No rounds yet._
 ## Question ledger
 
 - Q1 (auto-pick): reads moved in process: none, D8. Reason: already in process or pinned to git by the boundary rule; raised to the parent as an open risk since the entry names it as an aim.
-- Q2 (auto-pick): split into tasks A to G with A first and G last, D1. Reason: disjoint files, measured order.
-- Q3 (auto-pick): "exported verbs" read as cobra verbs, functions loomcli exports for callers, and the wiring's deps constructors, D9.
+- Q2 (auto-pick): split into tasks A to G with A first, E after D and G last, D1. Reason: files disjoint but for the file-length ratchet D and E share, measured order.
+- Q3 (auto-pick): "exported verbs" read as cobra verbs, functions loomcli exports for callers, the wiring's deps constructors and the `loomCLI` wiring members, D9.
 - Q4 (auto-pick): targets of D10 from the measured counts and the share each family keeps.
 - Q5 (auto-pick): a new PATTERN entry, D11, since earlier cuts did not hold.
 - Q6 (auto-pick): the await family's leftover pusher goes into task A, D2, rather than a separate bug note, because A changes the hub-copy cleanup anyway.
