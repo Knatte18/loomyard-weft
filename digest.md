@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:57:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:57:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T29 account-cap-after-quota-reset
+
+- 12-17 09:57 board-write by ly:orch: changed T29 account-cap-after-quota-reset: project none → unattended-nights
+- 12-17 08:00 board-write by ly:triage: changed T29 account-cap-after-quota-reset: released, status draft → none, because Release of the triage task for B1: no feature label, no operator hold, waits set
+- 12-17 07:59 board-write by ly:triage: changed T29 account-cap-after-quota-reset: depends_on, because Waits named by the triage line for B1: open released tasks sharing a module label
+- 12-17 07:59 board-write by ly:triage: changed T29 account-cap-after-quota-reset: handle B1 → T29, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1, a lone bug note, made a darn task by the by-type rule; solid since it changes session admission and what lym beam status reports
+- 12-17 07:59 intake-import by ly:orch: imported issue #481 as note B1 account-cap-after-quota-reset
 
 ## T13 stall-watch-open-concerns
 
@@ -276,13 +284,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:01 board-write by ly:triage: changed T30 guards-refused-scoper-none: depends_on, because triage agent: the waits the triage line names for B3 and B4, less the wait on the bundled note
 - 12-17 08:01 board-write by ly:triage: changed T30 guards-refused-scoper-none: body, handle B3 → T30, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B4 design-finding-no-parent-handoff into guards-refused-scoper-none, because triage agent: B3 and B4 both change the burler fix half, so the bundling rule makes them one darn task of profile solid
 - 12-17 07:59 intake-import by ly:orch: imported issue #482 as note B3 guards-refused-scoper-none
-
-## T29 account-cap-after-quota-reset
-
-- 12-17 08:00 board-write by ly:triage: changed T29 account-cap-after-quota-reset: released, status draft → none, because Release of the triage task for B1: no feature label, no operator hold, waits set
-- 12-17 07:59 board-write by ly:triage: changed T29 account-cap-after-quota-reset: depends_on, because Waits named by the triage line for B1: open released tasks sharing a module label
-- 12-17 07:59 board-write by ly:triage: changed T29 account-cap-after-quota-reset: handle B1 → T29, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1, a lone bug note, made a darn task by the by-type rule; solid since it changes session admission and what lym beam status reports
-- 12-17 07:59 intake-import by ly:orch: imported issue #481 as note B1 account-cap-after-quota-reset
 
 ## T28 intake-trusted-logins
 
