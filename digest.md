@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:16:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:16:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-package-weight-study
+
+- 12-17 09:16 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:11 board-write by ly:orch: changed T20 gate-package-weight-study: released
+- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
+- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
+- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
+- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## U1 septim-unattended-setup
 
@@ -27,14 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
 - 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
 - 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
-
-## T20 gate-package-weight-study
-
-- 12-17 09:11 board-write by ly:orch: changed T20 gate-package-weight-study: released
-- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
-- 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
-- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
-- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## T33 test-prune-heavy-packages
 
