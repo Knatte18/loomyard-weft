@@ -989,6 +989,27 @@
       "body": "Imported from [issue #481](https://github.com/Knatte18/loomyard/issues/481).\n\n## What happens\n\nRight after the weekly and five-hour windows reset, the dobby starts no released task.\nBoth tasks of the Models hub wait with `waits on account room on A [1]`, and `lym beam status` gives the reason:\n\n```\nA [1]  5h  1% · forecast 1% · resets in 4h 53m\n       7d  0% · forecast 0% · resets in 6d 18h\nnext auto: A [1]: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet,\nand 4 sessions run or are reserved on it, the most an account without one takes\n```\n\nThe account is at 0 % of its weekly quota and 1 % of its five-hour window, yet no run starts.\nThe hub's own limits allow more: `beam.hub_max_runs` 8, and `beam.max_runs` 4 for the prime, which drives no task run.\n\n## Why it is wrong\n\nThe cap on sessions for an account without a measured rate binds exactly when there is the most room: just after a reset.\nThe rate is unmeasured then because nothing has run yet, and nothing runs because the rate is unmeasured.\n\nThe count is also hard to follow. `lym tender status` across the hubs on the machine shows one busy session in this hub, the orch,\none busy darn session in another hub, and several orchs idle at `awaiting-input`.\nStopping one idle orch elsewhere did not lower the count of 4.\nNothing names the sessions counted, so the operator cannot see what to close.\n\n## What would help\n\n- With the windows near empty, admit sessions on the room left, and treat an unmeasured rate as no reason to hold them.\n- Leave idle orchs waiting for input out of the count, or count them at their real cost.\n- Name the sessions counted in `lym beam status`, beside the count.",
       "created": "2026-12-17T07:59:16Z",
       "revised": "2026-12-17T07:59:16Z"
+    },
+    {
+      "id": 2966,
+      "handle": "B3",
+      "slug": "guards-refused-scoper-none",
+      "title": "Fix-scope rules ask for lym gate test --guards, which is refused while gate.scoper is none",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "burler"
+      ],
+      "issues": [
+        482
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #482](https://github.com/Knatte18/loomyard/issues/482).\n\nA code-review fix round reported that the guard run its fix-scope rules require is refused.\n\nEvidence, quoted from the agent's friction note:\n\n\u003e `lym gate test --guards` is refused while `gate.scoper` is `none`, which the fix-scope rules ask every round to use.\n\nThis is abnormal: the instructions given to a fixer name a verb form that the same configuration refuses, so every round in such a repository hits the refusal and has to work out a substitute.\n\nWhat to do: make the fix-scope rules and the fixer brief agree with the gate config.\nEither omit the `--guards` instruction when `gate.scoper` is `none`, or let `--guards` run with a documented fallback scope.\n\nProvenance: td-bit-rotation-swing-decisions/burler-code-r1.md",
+      "created": "2026-12-17T07:59:22Z",
+      "revised": "2026-12-17T07:59:22Z"
     }
   ],
   "prime_owner": "neve",
