@@ -2,6 +2,8 @@
 
 `one-instruction-178ec6-decisions` · Note · feature, stencil, orch, heddle, pattern
 
+Depends on: [`one-instruction-per-job`](design-one-instruction-per-job.md)
+
 The report `docs/research/one-instruction-per-job.md` lists the jobs lym's agent texts state more than once, one shared text for each, and six tasks.
 
 ## Findings that ask for a decision
