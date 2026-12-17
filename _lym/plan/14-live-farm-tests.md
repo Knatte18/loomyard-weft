@@ -8,16 +8,16 @@
 - `internal/farmlive/ownuser_integration_linux_test.go`
 - `internal/farmlive/commands_integration_linux_test.go`
 - `internal/farmlive/crashreport_integration_linux_test.go`
-- `plan:internal/testkit/farmkit#ReleaseOf` -> `func ReleaseOf(t testing.TB, serial uint64, commit string, lym []byte) (lymrelease.Manifest, map[string][]byte)`
-- `plan:internal/testkit/farmkit#OfferOf` -> `func OfferOf(t testing.TB, signer ed25519.PrivateKey, manifest lymrelease.Manifest) farmwire.Frame`
-- `plan:internal/testkit/farmkit#ReleaseListener` -> `type ReleaseListener struct`
-- `plan:internal/testkit/farmkit#ListenForReleases` -> `func ListenForReleases(t testing.TB, machine lymrelease.Machine, configure ...func(*farmlisten.Options)) ReleaseListener`
-- `plan:internal/testkit/farmkit#ReleaseListener.Connect` -> `func (l ReleaseListener) Connect(t testing.TB, hello farmwire.Hello) (*farmwire.Conn, <-chan uint64)`
-- `plan:internal/testkit/farmkit#ReleaseListener.Disconnect` -> `func (l ReleaseListener) Disconnect(t testing.TB, conn *farmwire.Conn)`
-- `plan:internal/testkit/farmkit#AskLease` -> `func AskLease(ctx context.Context, socket string) <-chan AskedLease`
-- `plan:internal/testkit/farmkit#AskedLease` -> `type AskedLease struct`
-- `plan:internal/testkit/farmkit#OutcomeOf` -> `func OutcomeOf[T any](t testing.TB, outcome <-chan T) T`
-- `plan:internal/testkit/farmkit#RefusalReason` -> `func RefusalReason(err error) string`
+- `internal/testkit/farmkit#ReleaseOf`
+- `internal/testkit/farmkit#OfferOf`
+- `internal/testkit/farmkit#ReleaseListener`
+- `internal/testkit/farmkit#ListenForReleases`
+- `internal/testkit/farmkit#ReleaseListener.Connect`
+- `internal/testkit/farmkit#ReleaseListener.Disconnect`
+- `internal/testkit/farmkit#AskLease`
+- `internal/testkit/farmkit#AskedLease`
+- `internal/testkit/farmkit#OutcomeOf`
+- `internal/testkit/farmkit#RefusalReason`
 
 **Rename:**
 - `internal/farmlisten/release_probe_test.go` -> `internal/farmlive/releaseprobe_integration_linux_test.go`

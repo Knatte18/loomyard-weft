@@ -30,9 +30,9 @@
 - `internal/farmserve#connectedServer`
 
 **Uses:**
-- `plan:internal/testkit/farmkit#AskLease`
-- `plan:internal/testkit/farmkit#OutcomeOf`
-- `plan:internal/testkit/farmkit#RefusalReason`
+- `internal/testkit/farmkit#AskLease`
+- `internal/testkit/farmkit#OutcomeOf`
+- `internal/testkit/farmkit#RefusalReason`
 - `lymnet/testkit/farmstart#Install`
 - `lymnet/testkit/farmstart#StartFarm`
 - `lymnet/testkit/farmstart#StartUnprivilegedFarm`

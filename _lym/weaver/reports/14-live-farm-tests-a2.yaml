@@ -1,0 +1,18 @@
+status: OK
+head_sha: f53ecb946d7265c4cdb7fd4f484fd3c28b526155
+journal: |
+  `internal/farmlive` holds the farm tests that need a built lym; `internal/farmkit/releases.go` holds the release builders, the release listener, the lease ask and RefusalReason.
+  `farmkit` and `farmlive` call `gateslot.RequestFarmLease` and use `*gateslot.FarmLease` and `*gateslot.FarmRefusal`, so moving the lease client must update them.
+  `TestFarmRunRoute` scans production files only, so the test-only `farmlive` needs no allowlist entry.
+  The card gate does not run the tier2 crash report test of `farmlive`; it passed when run by `--tier 2`.
+  `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` was not run here; earlier batches recorded it as failing.
+reads:
+  - path: "internal/testkit/farmkit/releases.go"
+    holds: "ReleaseOf, OfferOf, ReleaseListener, AskLease, AskedLease, OutcomeOf and RefusalReason"
+  - path: "internal/farmlive/support_test.go"
+    holds: "the helpers the farmlive tests share, checkRefused and addressBelowEphemeralPorts among them"
+  - path: "internal/farmlisten/support_test.go"
+    holds: "the package's aliases of the farmkit helpers"
+  - path: "pattern/PATTERN-lym-release.md"
+    lines: "6-27"
+    holds: "which test holds each release clause, and in which package"

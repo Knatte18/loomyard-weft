@@ -1,7 +1,7 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "f4c2389661b638072a44841a42fafed4ad5c9cd85b7e49b92f166bed8f9b28e2",
+  "planFingerprint": "38ea075eb62c5d48eabe29b73dd2be0f60c1c378a99356d4b3551fca3213a97b",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
@@ -17,8 +17,8 @@
     "11-farm-starter.md": "2253ae6f6a00c7796a1fd3d5d3743e150b22a3b77d176060bd2ddd26db45cb2f",
     "12-farm-server-seams.md": "0929be9f7a4f2263fdce9840119e8ed057184f12191d8c312e7fa73b3e586f72",
     "13-farm-modes.md": "5edbc2eb24a4ea189fe8fe4b8c7e835154f2161c5cb60d34dfe81539a256e5c1",
-    "14-live-farm-tests.md": "2de9ddc443609470946e4031f5cf0326208e419d7cbe20963317b3475336ea82",
-    "15-tests-onto-the-starter.md": "7dee1633562b63bf664a10a1926162c768fc02375e3ef0af3b7c43b6d717c242",
+    "14-live-farm-tests.md": "80666750f9537a176677c414e17ccc416a52568f3af5582ec2a60c4f66e24c88",
+    "15-tests-onto-the-starter.md": "c8c8e9a5e4d3e95a46db39f4b55cf49cc002cc7fdfe8964f19dedd1795da3cf3",
     "16-farm-packages-move.md": "b127abce61cb0a4b917847967e1892b38464e56156a900d7dbd6fdf9c1031653",
     "17-retire-root-copies.md": "35742d7369169a3c5b7e541d7472988ed40486f1a06b9151fc0a631e2dca5bac",
     "18-sshd-container.md": "fc67d36ff58e0e4a0f8d5f6a9c46a31662dacb0968dd5885c103cea32d4987a8",
@@ -1335,14 +1335,23 @@
         "14-live-farm-tests"
       ],
       "cardHashes": {
-        "14-live-farm-tests": "2de9ddc443609470946e4031f5cf0326208e419d7cbe20963317b3475336ea82"
+        "14-live-farm-tests": "80666750f9537a176677c414e17ccc416a52568f3af5582ec2a60c4f66e24c88"
       },
       "startSha": "c4e7590b41ecb47a758063d6ed729f63a289337a",
       "kind": "strand",
       "spawnedAt": "2026-12-17T13:04:21Z",
       "begunAt": "2026-12-17T13:04:21Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-17T13:16:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "14-live-farm-tests",
+        "status": "done",
+        "head_sha": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155"
+      },
+      "cardShas": [
+        "f53ecb946d7265c4cdb7fd4f484fd3c28b526155"
+      ]
     },
     "2": {
       "slug": "spawn-lifecycle",
@@ -1685,10 +1694,19 @@
       "number": 1,
       "rung": 0,
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/14-live-farm-tests-a1.yaml",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-17T13:04:21Z"
+    },
+    {
+      "batch": 14,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/14-live-farm-tests-a2.yaml",
+      "strandGuid": "674ba0cb533b160c3307c33aef0f61cf",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T13:04:27Z"
     }
   ],
   "batchEnds": {
@@ -1697,7 +1715,7 @@
     "11": "3da21769826c984fbe483daec61bd0c8acd7a2fb",
     "12": "330123ddd77736f4d012fad3bd32b79b25ec3226",
     "13": "c4e7590b41ecb47a758063d6ed729f63a289337a",
-    "14": "c4e7590b41ecb47a758063d6ed729f63a289337a",
+    "14": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1705,5 +1723,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "c4e7590b41ecb47a758063d6ed729f63a289337a"
+  "lastEnd": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155"
 }

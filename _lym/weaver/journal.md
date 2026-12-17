@@ -160,3 +160,17 @@ Reads:
 - `internal/farmserve/modes.go`: Host, ModeArgs, RunMode with the command line comment, the flag parsing and the serve, probe, run, commands, refuse and entry modes
 - `internal/farmserve/modesownuser.go`: the own-user serve and probe modes
 - `cmd/lym/farm.go`: runFarm and farmHost, what lym hands the modes
+
+## Batch 14-live-farm-tests, attempt 2
+
+`internal/farmlive` holds the farm tests that need a built lym; `internal/farmkit/releases.go` holds the release builders, the release listener, the lease ask and RefusalReason.
+`farmkit` and `farmlive` call `gateslot.RequestFarmLease` and use `*gateslot.FarmLease` and `*gateslot.FarmRefusal`, so moving the lease client must update them.
+`TestFarmRunRoute` scans production files only, so the test-only `farmlive` needs no allowlist entry.
+The card gate does not run the tier2 crash report test of `farmlive`; it passed when run by `--tier 2`.
+`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` was not run here; earlier batches recorded it as failing.
+
+Reads:
+- `internal/testkit/farmkit/releases.go`: ReleaseOf, OfferOf, ReleaseListener, AskLease, AskedLease, OutcomeOf and RefusalReason
+- `internal/farmlive/support_test.go`: the helpers the farmlive tests share, checkRefused and addressBelowEphemeralPorts among them
+- `internal/farmlisten/support_test.go`: the package's aliases of the farmkit helpers
+- `pattern/PATTERN-lym-release.md` lines 6-27: which test holds each release clause, and in which package
