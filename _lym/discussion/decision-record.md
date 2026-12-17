@@ -26,3 +26,10 @@ Rationale: The serial tenter chain (HostMerge, HostGitRequest, HostGit) sets a f
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-e53fa5 -->
+- Ruled by arbiter on 2026-12-17, on finding F2, at round 1 at Code-Bouncer of run test-prune-heavy-packages: Accept internal/gatecli over the 60 s bar for this run; the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks) reaches that bar as well as the 30 s bar of internal/fabricengine.
+  Follow-up work outside the run, filed as the board note test-prune-heavy-followup-e53fa5 (Prune internal/gatecli to within 60 s).
+<!-- /lym:ruling arbiter-r1-e53fa5 -->
