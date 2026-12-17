@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:12:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:12:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T35 tmuxkit-closure-cut
+
+- 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
 
 ## T33 neve-gate-parallelism-bench
 
@@ -12,10 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
-
-## T35 tmuxkit-closure-cut
-
-- 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
 
 ## lymnet-farm-layer
 
