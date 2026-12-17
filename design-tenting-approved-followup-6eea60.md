@@ -1,6 +1,6 @@
 # tenter namespaces probe survives a replaced binary
 
-`tenting-approved-followup-6eea60` · Task · enhancement, shuttle · draft
+`tenting-approved-followup-6eea60` · Task · enhancement, shuttle
 
 Depends on: [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md), [`run-machinery-core`](design-run-machinery-core.md), [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md), [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md)
 
