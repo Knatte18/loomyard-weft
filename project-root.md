@@ -58,7 +58,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
-| E3 |  | **lym drift defer on a sandbox hub is still refused to a tented run and to the listing hub orch**<br>• An untented run session of a listing hub is admitted since f42e5fb54; a tented one waits on the broker, and the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 41m<br>22m |  |
+| E3 |  | **lym drift defer on a sandbox hub is still refused to a tented run and to the listing hub orch**<br>• An untented run session of a listing hub is admitted since f42e5fb54; a tented one waits on the broker, and the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 42m<br>22m |  |
 | E4 |  | **A task writer cannot set the profile of a task it files**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) |  | 33m<br>33m |  |
 
 ## Features (2)
