@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:05:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:05:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 farm-own-user-test-leftover
-
-- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## lymnet-farm-layer
 
+- 12-17 15:05 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8997 to ly:lymnet-farm-layer:fixer, because the orch answered the forward of the question
 - 12-17 15:04 settle by ly:AUTONOMY: handed question #8997 on to ly:orch, because the answerer escalated: The run's board entry, decision record and plan do not state or allow removing anything under /tmp/lym-1000, so approving or running `unshare --map-auto --map-root-user rm -rf /tmp/lym-1000/r24hl` would be a grant the records do not make. Cases that apply: it needs a view across runs and of the host (/tmp/lym-1000 is a shared root, outside the run's worktree), and I am in doubt, because the command is an irreversible delete that the fixer reports permissions already denied. Checked read-only: /tmp/lym-1000/r24hl holds only TestAnOwnUserRunnerTakesRunsOverThePeerLink1077427943, and its .../farm-own-user/stores/neve is owned by uid 100000, mode 0700. Not checked: that no process still uses the tree (the fixer infers this from the missing run.lock). The orch or operator needs to decide whether to remove it, after which the fixer re-runs the landing gate. The fixer also notes that any killed run of that test leaves such a tree and breaks `lym cleanup --apply` on this machine; whether that needs a follow-up is also for the orch.
 - 12-17 15:04 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 15:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -30,6 +27,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:56 settle by ly:AUTONOMY: started an answerer for question #8923 from ly:lymnet-farm-layer:plan, because the answerer-start row gives lym the start at the run's level
 - 12-17 10:22 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T14 lymnet-farm-layer: project peer-machines → unattended-nights
+
+## B1 farm-own-user-test-leftover
+
+- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## tented-stuck-writer-no-revive
 
