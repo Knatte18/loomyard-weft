@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "The review stopped at round 1 with cause decision. Its one decision finding is F1 (MEDIUM): the commit works around tenter's namespaces probe but leaves the probe as it is.\nThe probe mounts its own binary by the name /proc/self/exe gives. That probe lives in the tenter module (github.com/Knatte18/tenter v0.10.0), outside this repository. The task's scope is closed, so the ruling is mine to make because rulings are open at full.\nI accept the gap. The board entry's case was the brokered commit. The commit establishes the cause in its Root-Cause trailer, and the review confirms it against the probe code and the sbone reed log.\nThe commit fixes the cause within this repository: a refused start is made again when the binary was replaced meanwhile, on the check starts and on the git runner.\nThe refusal now names the missing layer and its repair instead of calling the policy missing or not approved. The policy is not widened, no layer is dropped, and lym approves nothing itself.\nPane launches and revivals stay exposed in the same short window. Closing that window needs a probe that does not depend on the binary's path, which is work in another module, so it goes to a follow-up note.\nThe fixer already fixed F2, F3 and F4 in commits ec979acb3, 95cb53830, d918f24a5, f62dcf35d and 8122ce8d1.\nThe round holds no BLOCKING finding, and its live gate is not red. The ruling leaves the fixer no work, so I accepted the round rather than spend a review round with a continue.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept tenting-approved-policy-refused --why \"Arbiter ruling on F1: the gap is accepted. The brokered commit's cause is fixed in this repository by starting tenter again when its binary was replaced, and the refusal now names the missing layer. A probe that does not depend on the binary's path lives in the tenter module and goes to a follow-up board note. The fixer already fixed F2 to F4, and the round holds no BLOCKING finding and a green gate.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-policy-refused/_lym/shed/tenting-approved-policy-refused/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-policy-refused/_lym/shed/tenting-approved-policy-refused/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tenting-approved-policy-refused --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "The gap is accepted. Starting tenter again in the starts lym waits on, when its binary was replaced during the start, meets the Goal's \"fix that cause\" for the brokered commit within this repository. The probe's dependence on the binary's path, which also exposes pane launches and revivals, is left to the follow-up.",
+      "follow_up": {
+        "title": "tenter namespaces probe survives a replaced binary",
+        "body": "tenter v0.10.0's runNamespacesProbe (cli/namespace_linux.go) mounts its own binary by the path /proc/self/exe gives. Once an install renames a new lym over the running binary, that path reads \"\u003cpath\u003e (deleted)\" and cannot be mounted. A start under way then reports an enforced namespaces layer as missing.\nlym now starts tenter again for the check starts and the git runner (internal/tenting StartThroughReplacement). A session's own start in a pane, launched or revived through Confinement.Argv in internal/claudecli/machine.go, can still be refused in that window.\nEither make the probe independent of the binary's path in the tenter module, for example by mounting through /proc/self/exe or an fd to the open binary, or route pane starts through the same retry. Arbiter ruling on F1 of task tenting-approved-policy-refused.",
+        "labels": [
+          "shuttle"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-17T15:22:10.820647635+01:00",
+  "deadline": "2026-12-17T15:52:10.820647635+01:00",
+  "strand_guid": "78bab8de400d45044e6bdbd6986ee506",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-policy-refused/_lym/shed/tenting-approved-policy-refused/drive-reports/drive-envelope-20261217-152210-a386.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-policy-refused/_lym/shed/tenting-approved-policy-refused/drive-reports/drive-report-20261217-152210-1cae.md",
+  "snapshot": {
+    "head": "8122ce8d1639a2f6a1b655d9f575f07f6d06c683",
+    "branch": "tenting-approved-policy-refused",
+    "dirty": {}
+  }
+}
