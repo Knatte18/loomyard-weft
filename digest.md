@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:09:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:09:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 autonomy-full-module
@@ -729,7 +729,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 08:38 landing by ly:DOBBY: peer-link-core: landed as b461454afad3
 - 12-16 07:09 board-write by operator: replaced the decision record of T6 peer-link-core
-- 12-16 07:09 settle by ly:orch: decision add: Require tenter v0.9.0 in place of commit 2377db0, because The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
 
 ## darn-live-session-read-dead
 
@@ -756,6 +755,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 07:09 board-write by operator: changed F2 finalize-webste-bac171-decisions: depends_on; removed T20 finalize-webster-gate-time
 - 12-17 07:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 20:31 settle by ly:triage: the triage agent settled its line: tasks made: `held-back-push-during-landing` (`held-back-push-during-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `held-back-push-during-landing`, because B1 is the only listed note and one bug in the landing package, so it became a draft darn task of its own (profile light, root project, no waits) and was released.
