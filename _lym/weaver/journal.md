@@ -73,3 +73,22 @@ Reads:
 - `lymnet/farmwire/runmessages.go` lines 1-35: ResultsJUnit, the gate variables of a run and the run environment names
 - `cmd/lym/farmroute_enforcement_test.go`: TestFarmRunRoute and the directory allowlist of farmwire importers
 - `internal/farmserve/language.go` lines 60-95: serverDependencyKinds, still keyed by langtable kinds, and farmLanguages building each language's layout
+
+## Batch 09-link-channels, attempt 1
+
+The listener now takes consumers through `Options.Channels` (`farmlisten.Channel`, `HeldLink`, in `channel.go`); `ProvisionChannel` is the only one.
+Listener language parameters are `farmlang.Table`; `internal/gatecli` passes `gateslot.FarmFacts(...)`. `State.ToolchainCause` is now the function `ToolchainCause`.
+`runFarmListen` fills `Options.AddrKey` with `keyName(gateslot.FarmListenKey)`, which renders the same name as the `configengine.KeyName` call the card spelled.
+The card 9 commit also holds the gate fixer's race fix in `internal/gatecli/farmchoice_test.go` (`TestPlaceTier_FarmRequestLostWithTheFarm` hung tier1 for 20 minutes once).
+Not run by the card gate and not run here: the tier1 farm flow tests in `internal/gatecli`, the tier2 test in `internal/farmserve` the gate names,
+and `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain`.
+
+Reads:
+- `internal/farmlisten/channel.go`: Channel, HeldLink, NewHeldLink, the listener's own frame types, checkChannels and hub.openChannels
+- `internal/farmlisten/accept.go`: hub, heldFarm with its handle, serve, control's routing to channels and recordProvision
+- `internal/farmlisten/provision.go` lines 25-200: Provision, ExtraToolchains, CallerToolchain, ProvisionChannel and sendProvision
+- `internal/farmlisten/language.go` lines 20-140: the kind interfaces and registries keyed by farmlang kinds, hubLanguageOf, ToolchainCause and UnreadToolchainCause
+- `internal/farmlisten/run.go` lines 30-110: Options, with Toolchain, ExtraToolchains, Channels, Machine and AddrKey
+- `internal/testkit/farmkit/farmkit.go` lines 73-90: ListenerOptions and its one ProvisionChannel
+- `internal/testkit/farmkit/farmend.go`: GreetAs and FrameOf, the farm's end of a connection in tests
+- `internal/gatecli/farm.go` lines 375-495: runFarmListen's toolchain reads and Options, and farmExtraToolchains

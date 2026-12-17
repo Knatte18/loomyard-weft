@@ -758,7 +758,7 @@
         "16-farm-packages-move"
       ],
       "profile": "dag",
-      "estimate": 1641608,
+      "estimate": 1641740,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -774,7 +774,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 702044,
+        "read_union": 702176,
         "cards": [
           {
             "card": 16,
@@ -786,9 +786,9 @@
               "file:docs/overview.md": 35520,
               "file:internal/farmlisten/accept.go": 4668,
               "file:internal/farmlisten/bootstrap.go": 1008,
-              "file:internal/farmlisten/cargolock.go": 3900,
+              "file:internal/farmlisten/cargolock.go": 3912,
               "file:internal/farmlisten/cargolock_test.go": 3804,
-              "file:internal/farmlisten/dependencies.go": 8628,
+              "file:internal/farmlisten/dependencies.go": 8640,
               "file:internal/farmlisten/dependencies_test.go": 1764,
               "file:internal/farmlisten/doc.go": 3204,
               "file:internal/farmlisten/drain.go": 3084,
@@ -800,9 +800,9 @@
               "file:internal/farmlisten/node.go": 1608,
               "file:internal/farmlisten/node_launch_linux_test.go": 996,
               "file:internal/farmlisten/node_test.go": 1452,
-              "file:internal/farmlisten/npmlock.go": 3792,
+              "file:internal/farmlisten/npmlock.go": 3804,
               "file:internal/farmlisten/npmlock_integration_test.go": 1080,
-              "file:internal/farmlisten/npmlock_test.go": 2352,
+              "file:internal/farmlisten/npmlock_test.go": 2364,
               "file:internal/farmlisten/peer_linux.go": 1140,
               "file:internal/farmlisten/peer_other.go": 156,
               "file:internal/farmlisten/provision.go": 3900,
@@ -837,7 +837,7 @@
               "file:internal/farmlisten/testmain_test.go": 228,
               "file:internal/farmlisten/update.go": 4584,
               "file:internal/farmlisten/update_test.go": 5376,
-              "file:internal/farmlisten/uvlock.go": 5952,
+              "file:internal/farmlisten/uvlock.go": 5964,
               "file:internal/farmlisten/uvlock_test.go": 2280,
               "file:internal/farmserve/buildstore.go": 3048,
               "file:internal/farmserve/buildstore_test.go": 1284,
@@ -866,8 +866,8 @@
               "file:internal/farmserve/identity_other.go": 180,
               "file:internal/farmserve/identity_test.go": 960,
               "file:internal/farmserve/installedrelease.go": 1440,
-              "file:internal/farmserve/language.go": 3684,
-              "file:internal/farmserve/language_test.go": 3240,
+              "file:internal/farmserve/language.go": 3696,
+              "file:internal/farmserve/language_test.go": 3252,
               "file:internal/farmserve/launch.go": 2688,
               "file:internal/farmserve/launch_linux.go": 456,
               "file:internal/farmserve/launch_other.go": 108,
@@ -877,10 +877,10 @@
               "file:internal/farmserve/namespace_linux.go": 4404,
               "file:internal/farmserve/namespace_linux_test.go": 804,
               "file:internal/farmserve/namespace_other.go": 228,
-              "file:internal/farmserve/node.go": 1392,
+              "file:internal/farmserve/node.go": 1404,
               "file:internal/farmserve/nofollow_unix.go": 156,
               "file:internal/farmserve/nofollow_windows.go": 108,
-              "file:internal/farmserve/npmlock_integration_test.go": 2604,
+              "file:internal/farmserve/npmlock_integration_test.go": 2616,
               "file:internal/farmserve/offer.go": 1164,
               "file:internal/farmserve/ownrelease.go": 1632,
               "file:internal/farmserve/ownuser.go": 1176,
@@ -915,7 +915,7 @@
               "file:internal/farmserve/runner_integration_linux_test.go": 7152,
               "file:internal/farmserve/runsession.go": 4728,
               "file:internal/farmserve/runsession_integration_linux_test.go": 9132,
-              "file:internal/farmserve/rust.go": 2352,
+              "file:internal/farmserve/rust.go": 2364,
               "file:internal/farmserve/rust_test.go": 2208,
               "file:internal/farmserve/sandbox_filter_linux.go": 2172,
               "file:internal/farmserve/sandbox_linux.go": 732,
@@ -976,7 +976,7 @@
               "file:lymnet/go.mod": 144,
               "file:lymnet/go.sum": 228,
               "file:pattern/PATTERN-daemon-wakeups.md": 3000,
-              "file:pattern/PATTERN-gate-farm.md": 864,
+              "file:pattern/PATTERN-gate-farm.md": 876,
               "file:pattern/PATTERN-language-table.md": 924,
               "file:pattern/PATTERN-lym-release.md": 408,
               "file:pattern/PATTERN-sole-parsers.md": 1980,
@@ -1096,7 +1096,7 @@
         "18-sshd-container"
       ],
       "profile": "dag",
-      "estimate": 177038,
+      "estimate": 177050,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1112,13 +1112,13 @@
         },
         "position": 16,
         "startup": 78600,
-        "read_union": 26492,
+        "read_union": 26504,
         "cards": [
           {
             "card": 18,
             "card_text": 1152,
             "reads": {
-              "file:pattern/PATTERN-gate-farm.md": 864,
+              "file:pattern/PATTERN-gate-farm.md": 876,
               "file:pattern/PATTERN-test-speed.md": 4476,
               "package:cmd/lym": 2000,
               "package:lymnet/farmserve": 2000,
@@ -1379,6 +1379,21 @@
       "cardShas": [
         "0ace13045963cb8f4ccc81370822721185cdf498"
       ]
+    },
+    "9": {
+      "slug": "link-channels",
+      "cards": [
+        "09-link-channels"
+      ],
+      "cardHashes": {
+        "09-link-channels": "4fd6edbde2fa42f98b65be3419e4d2af5580fa58a7d1d4d02ae109329380675f"
+      },
+      "startSha": "0ace13045963cb8f4ccc81370822721185cdf498",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T11:58:10Z",
+      "begunAt": "2026-12-17T11:58:10Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -1441,6 +1456,18 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T11:44:05Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/09-link-channels-a1.yaml",
+      "strandGuid": "01c84fcc9037e9b0f3bdf814575dd63e",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "inFlight": true,
+      "outcome": "failed",
+      "cause": "runplan: the post-batch done-checks reported a blocking finding: delete-not-done/9-link-channels[blocking]: Delete target \"internal/farmlisten_test#TestToolchainCause\" still resolves: looked up \"internal/farmlisten_test#TestToolchainCause\", quarry answered found; delete-not-done/9-link-channels[blocking]: Delete target \"internal/farmlisten_test#TestUnreadToolchainCause\" still resolves: looked up \"internal/farmlisten_test#TestUnreadToolchainCause\", quarry answered found",
+      "beganAt": "2026-12-17T11:58:10Z"
     }
   ],
   "batchEnds": {
@@ -1449,7 +1476,8 @@
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
     "7": "65a9c94c42ea05d99a97de5b5a2c5a7c56539d5f",
-    "8": "0ace13045963cb8f4ccc81370822721185cdf498"
+    "8": "0ace13045963cb8f4ccc81370822721185cdf498",
+    "9": "24624e72534a19e14764c77ed879236cf2912ff6"
   },
-  "lastEnd": "0ace13045963cb8f4ccc81370822721185cdf498"
+  "lastEnd": "24624e72534a19e14764c77ed879236cf2912ff6"
 }

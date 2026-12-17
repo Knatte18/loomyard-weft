@@ -1,0 +1,31 @@
+status: OK
+head_sha: 24624e72534a19e14764c77ed879236cf2912ff6
+journal: |
+  The listener now takes consumers through `Options.Channels` (`farmlisten.Channel`, `HeldLink`, in `channel.go`); `ProvisionChannel` is the only one.
+  Listener language parameters are `farmlang.Table`; `internal/gatecli` passes `gateslot.FarmFacts(...)`. `State.ToolchainCause` is now the function `ToolchainCause`.
+  `runFarmListen` fills `Options.AddrKey` with `keyName(gateslot.FarmListenKey)`, which renders the same name as the `configengine.KeyName` call the card spelled.
+  The card 9 commit also holds the gate fixer's race fix in `internal/gatecli/farmchoice_test.go` (`TestPlaceTier_FarmRequestLostWithTheFarm` hung tier1 for 20 minutes once).
+  Not run by the card gate and not run here: the tier1 farm flow tests in `internal/gatecli`, the tier2 test in `internal/farmserve` the gate names,
+  and `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain`.
+reads:
+  - path: internal/farmlisten/channel.go
+    holds: "Channel, HeldLink, NewHeldLink, the listener's own frame types, checkChannels and hub.openChannels"
+  - path: internal/farmlisten/accept.go
+    holds: "hub, heldFarm with its handle, serve, control's routing to channels and recordProvision"
+  - path: internal/farmlisten/provision.go
+    lines: 25-200
+    holds: "Provision, ExtraToolchains, CallerToolchain, ProvisionChannel and sendProvision"
+  - path: internal/farmlisten/language.go
+    lines: 20-140
+    holds: "the kind interfaces and registries keyed by farmlang kinds, hubLanguageOf, ToolchainCause and UnreadToolchainCause"
+  - path: internal/farmlisten/run.go
+    lines: 30-110
+    holds: "Options, with Toolchain, ExtraToolchains, Channels, Machine and AddrKey"
+  - path: internal/testkit/farmkit/farmkit.go
+    lines: 73-90
+    holds: "ListenerOptions and its one ProvisionChannel"
+  - path: internal/testkit/farmkit/farmend.go
+    holds: "GreetAs and FrameOf, the farm's end of a connection in tests"
+  - path: internal/gatecli/farm.go
+    lines: 375-495
+    holds: "runFarmListen's toolchain reads and Options, and farmExtraToolchains"
