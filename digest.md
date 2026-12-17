@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:21:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:23:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 loomcli-test-restructure
+## loomcli-test-restructure
 
+- 12-17 13:23 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
 - 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
 - 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
