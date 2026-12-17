@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:13:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:16:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-unattended-setup
+
+- 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
 
 ## step-loop-idle-stalled-unbounded
 
