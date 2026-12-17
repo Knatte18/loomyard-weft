@@ -8991,3 +8991,4 @@
 {"time":"2026-12-17T11:58:45.387431931Z","id":"66db22285ab9147d","machine":"neve","actor":"ly:AUTONOMY","slug":"lym-dir-outside-anchor","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-17T11:59:03.896413008Z","id":"4a8f2345102b66d2","machine":"neve","actor":"ly:orch","kind":"config-change","what":"loom.code.hard_max_bounces changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-17T11:59:14.49090493Z","id":"934a7fefb654e13f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"loom.code.hard_max_bounces changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-17T12:07:12.859976537Z","id":"7b092fadff8bdf73","machine":"neve","actor":"ly:DOBBY","slug":"row-output-paths-from-lym","kind":"run-start","what":"started the run's first pass","why":""}

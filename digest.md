@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:59:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T12:07:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## row-output-paths-from-lym
+
+- 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
+- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
 
 ## lym-dir-outside-anchor
 
@@ -110,11 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: depends_on
 - 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
-
-## T35 row-output-paths-from-lym
-
-- 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
-- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
 
 ## T15 farm-slots-from-approval
 
@@ -825,8 +826,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 17:09 board-write by operator: removed T13 tent-bashrc-denied
 - 12-16 12:53 board-write by ly:orch: changed T13 tent-bashrc-denied: released, status draft → none
 - 12-16 12:52 board-write by ly:orch: changed T13 tent-bashrc-denied: depends_on
-- 12-16 12:01 board-write by ly:triage: changed T13 tent-bashrc-denied: handle B6 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B6, a group of one for its package (shuttle), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
 
 ## self-driven-beam-orch-down
 
@@ -850,8 +849,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 15:41 settle by ly:AUTONOMY: started an answerer for question #8670 from ly:restart-cut-run-not-resumed:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: released, status draft → none
 - 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
-- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## fake-farm-end-read-deadline
 
@@ -869,10 +866,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 16:46 landing by ly:DOBBY: tented-orch-restart-refused: landed as 6c412d41270e
 - 12-16 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: released, status draft → none
-- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
-- 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
-- 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
 
 ## T4 farm-setup-script-stale-copy
 
@@ -906,15 +899,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 16:31 landing by ly:DOBBY: tented-gate-subdir-no-test: landed as 0f6e709bdfe0
 - 12-16 12:53 board-write by ly:orch: changed T12 tented-gate-subdir-no-test: released, status draft → none
-- 12-16 12:01 board-write by ly:triage: changed T12 tented-gate-subdir-no-test: body, handle B5 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B5, a group of one for its package (gate), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B5 tented-gate-subdir-no-test (note)
 
 ## config-write-push-lock-wait
 
 - 12-16 16:23 landing by ly:DOBBY: config-write-push-lock-wait: landed as 217bffa4e9a9
 - 12-16 12:52 board-write by ly:orch: changed T11 config-write-push-lock-wait: released, status draft → none
-- 12-16 12:00 board-write by ly:triage: changed T11 config-write-push-lock-wait: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B4, a group of one for its package (config), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B4 config-write-push-lock-wait (note)
 
 ## pattern-at-anchor
 
@@ -969,8 +958,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
 - 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
-- 12-16 12:00 board-write by ly:triage: changed T7 creel-sender-tented-by-process: handle B3 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B3, a group of one for its package (creel), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B3 creel-sender-tented-by-process (note)
 
 ## account-ledger-lock-order
 
@@ -1113,6 +1100,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-16 12:00 settle by ly:triage: the triage agent settled its line: tasks made: `tented-orch-restart-refused` (`tented-orch-restart-refused`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a bug with no depends_on, park or skip, and the closed-area design already runs the orch unconfined, so I made it a draft darn task with profile light in its project.
-- 12-16 12:00 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
