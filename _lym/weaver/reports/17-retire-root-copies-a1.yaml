@@ -1,0 +1,12 @@
+status: OK
+head_sha: 77db7fd340967d6a552b24b230f498603d875705
+journal: |
+  `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` passes again at this head (run by name, tier1).
+  Card 17 also edited `cmd/lym/gitrepoboundary_test.go`, not among its targets: it pins the runner-calling methods of `gitrepo.Repo`, so the three deleted methods left that list.
+reads:
+  - path: cmd/lym/gitrepoboundary_test.go
+    lines: "22-160"
+    holds: "gitrepoPinnedRunBoundMethods, the exact set of Repo methods that call a git runner"
+  - path: internal/gitrepo/treepack_integration_test.go
+    lines: "22-45"
+    holds: "checkOutInto and storePack, which act on a store through gitkit"

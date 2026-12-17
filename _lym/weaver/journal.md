@@ -232,3 +232,12 @@ moved farmcaller files keep their "farmlisten:" error prefixes; lymnet/farmserve
 Reads:
 - `internal/lymdirs/dirs.go` lines 554-567: FarmUserName, FarmToolchainDirName (no caller left, for card 17 to delete) and FarmToolchainIncomingPattern
 - `cmd/lym/testonlycode_linux_test.go` lines 54-84: testOnlyCodeAllowed and the rules for an entry; a stale entry fails the guard
+
+## Batch 17-retire-root-copies, attempt 1
+
+`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` passes again at this head (run by name, tier1).
+Card 17 also edited `cmd/lym/gitrepoboundary_test.go`, not among its targets: it pins the runner-calling methods of `gitrepo.Repo`, so the three deleted methods left that list.
+
+Reads:
+- `cmd/lym/gitrepoboundary_test.go` lines 22-160: gitrepoPinnedRunBoundMethods, the exact set of Repo methods that call a git runner
+- `internal/gitrepo/treepack_integration_test.go` lines 22-45: checkOutInto and storePack, which act on a store through gitkit

@@ -1109,7 +1109,7 @@
         "18-sshd-container"
       ],
       "profile": "dag",
-      "estimate": 178466,
+      "estimate": 184982,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1125,15 +1125,16 @@
         },
         "position": 16,
         "startup": 78600,
-        "read_union": 27920,
+        "read_union": 34436,
         "cards": [
           {
             "card": 18,
             "card_text": 1152,
             "reads": {
+              "file:lymnet/farmserve/doc.go": 6468,
               "file:lymnet/testkit/farmstart/doc.go": 144,
               "file:lymnet/testkit/farmstart/role.go": 1248,
-              "file:pattern/PATTERN-gate-farm.md": 876,
+              "file:pattern/PATTERN-gate-farm.md": 924,
               "file:pattern/PATTERN-test-speed.md": 4500,
               "package:cmd/lym": 2000,
               "package:lymnet/farmserve": 2000,
@@ -1157,7 +1158,7 @@
         "19-module-layer-guard"
       ],
       "profile": "dag",
-      "estimate": 173758,
+      "estimate": 173770,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1173,14 +1174,14 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 60532,
+        "read_union": 60544,
         "cards": [
           {
             "card": 19,
             "card_text": 1092,
             "reads": {
               "file:PATTERN.md": 936,
-              "file:docs/overview.md": 35568,
+              "file:docs/overview.md": 35580,
               "file:pattern/PATTERN-leaf-packages.md": 2628,
               "file:pattern/PATTERN-test-isolation.md": 3168,
               "file:pattern/PATTERN-test-stand-ins.md": 1140,
@@ -1450,6 +1451,35 @@
         "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3"
       ],
       "laterTargetsReturned": true
+    },
+    "17": {
+      "slug": "retire-root-copies",
+      "cards": [
+        "17-retire-root-copies"
+      ],
+      "cardHashes": {
+        "17-retire-root-copies": "35742d7369169a3c5b7e541d7472988ed40486f1a06b9151fc0a631e2dca5bac"
+      },
+      "startSha": "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T13:55:49Z",
+      "begunAt": "2026-12-17T13:55:49Z",
+      "endedAt": "2026-12-17T13:59:49Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "17-retire-root-copies",
+        "status": "done",
+        "head_sha": "77db7fd340967d6a552b24b230f498603d875705",
+        "deviations": [
+          "cmd/lym/gitrepoboundary_test.go",
+          "internal/gitrepo/treepack_integration_test.go",
+          "internal/langtable/langtable.go"
+        ]
+      },
+      "cardShas": [
+        "77db7fd340967d6a552b24b230f498603d875705"
+      ]
     },
     "2": {
       "slug": "spawn-lifecycle",
@@ -1836,6 +1866,16 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T13:53:21Z"
+    },
+    {
+      "batch": 17,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/17-retire-root-copies-a1.yaml",
+      "strandGuid": "3efd157db4e24331538057f95046e9b0",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T13:55:49Z"
     }
   ],
   "batchEnds": {
@@ -1847,6 +1887,7 @@
     "14": "f53ecb946d7265c4cdb7fd4f484fd3c28b526155",
     "15": "e33abd388f137e65f24836abcf2c095494de8782",
     "16": "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3",
+    "17": "77db7fd340967d6a552b24b230f498603d875705",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1854,5 +1895,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "cc57bbe2f1cedd934d7a94e385f93058fc17a2a3"
+  "lastEnd": "77db7fd340967d6a552b24b230f498603d875705"
 }
