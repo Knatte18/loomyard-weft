@@ -1,0 +1,1465 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 0d005b742..cef4c4ea7 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -52,7 +52,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/shuttleengine/send.go":          1037,
+ 	"internal/shuttleengine/wait.go":          2153,
+ 	"internal/websterengine/recoverbatch.go":  1037,
+-	"internal/websterengine/runlevel.go":      1494,
++	"internal/websterengine/runlevel.go":      1465,
+ }
+ 
+ // fileLengthMinFiles is the vacuous-scan floor for the production Go files the guard counts.
+diff --git a/docs/overview.md b/docs/overview.md
+index 42cb69240..6e9449566 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -894,6 +894,8 @@ User-facing modules each get one `lym <module>` namespace:
+   it lists the session state of each running run (busy, idle-done, idle-stalled, idle-fresh, asking, dead or unknown, with its cause, since and history), read from the run's files, in shadow mode where no stop or notice depends on it.
+   `Stop`-hook completion is read off an events file and classified into the outcomes `done`/`died`/`timeout` and `api-error`.
+   A spec with `APIErrorRetries` re-sends a turn the provider's API ended on an error that many times, then ends the run `api-error`;
++  a spec without it re-sends such a turn once after the stall has stood for a fixed bound,
++  then ends the run `api-error` when the re-send does not clear it, and leaves a usage-limit stall standing;
+   a turn end the engine reads as a model the provider does not know, Claude's `model_not_found`, ends the run `api-error` at once;
+   a start whose skill-load hold read its cap of API errors ends `api-error` too, after the hold's back-offs.
+   Any other turn end without every output file never ends a run:
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 956a8b1d9..5f4625d21 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -50,7 +50,8 @@ and leaves the rest of the report as it was.
+ - [stall-watch-holes](stall-watch-holes.md) — two weeks of runs that stood still with no one acting on them, and the five causes in the dobby's stall watch.
+   Outcome: causes 2, 3 and 4 are fixed by `stall-watch-fixes` in the stall watch, with `lym beam chase-wait` for the orch;
+   cause 5 is fixed, as a piecer may pause, hold, resume and revive the run it was started for, and no other (`piecer-hold-own-run`);
+-  cause 1 waits on `step-loop-idle-stalled-unbounded`.
++  cause 1 is fixed, as the activity reading reads an API error that ends a run's first turn,
++  and a run with no API-error re-sends re-sends a standing stall once and ends when that does not clear it (`step-loop-idle-stalled-unbounded`).
+ 
+ ## board — the rendered board and the policy for keeping it
+ 
+diff --git a/docs/research/stall-watch-holes.md b/docs/research/stall-watch-holes.md
+index e1af4afa8..7d129089b 100644
+--- a/docs/research/stall-watch-holes.md
++++ b/docs/research/stall-watch-holes.md
+@@ -10,7 +10,8 @@ outcome: >-
+   a halted batten run is chased by its batten verbs, and a standing stall is chased again each interval,
+   posted under full autonomy after its second chase, and quieted only by a wait the orch sets with `lym beam chase-wait`.
+   Cause 5 is fixed by `piecer-hold-own-run`: a piecer may pause, hold, resume and revive the run it was started for, and no other.
+-  Cause 1 waits on `step-loop-idle-stalled-unbounded`.
++  Cause 1 is fixed by `step-loop-idle-stalled-unbounded`: the activity reading reads an API error that ends a run's first turn,
++  and a run with no API-error re-sends re-sends a standing stall once after ten minutes and ends when that does not clear it.
+ ```
+ 
+ The dobby should catch a run that stands still:
+diff --git a/internal/burlerengine/engine.go b/internal/burlerengine/engine.go
+index 9580f19f0..47c3bb5bc 100644
+--- a/internal/burlerengine/engine.go
++++ b/internal/burlerengine/engine.go
+@@ -74,6 +74,10 @@ type Half struct {
+ 	SessionID            string
+ 	StrandGUID           string
+ 	LastAssistantMessage string
++	// APIError is the provider's error text when the half ended or died stalled on an API error.
++	// DeathCause is shuttleengine.SessionCauseAPIError when it did so with a stall a re-run may clear.
++	APIError   string
++	DeathCause string
+ 	// RunDir is the kept shuttle run directory.
+ 	// A caller surfaces it when the half dies or times out, so an operator can inspect the run's artifacts.
+ 	RunDir string
+diff --git a/internal/burlerengine/handoff.go b/internal/burlerengine/handoff.go
+index 76c1ee23d..5fa9f52c5 100644
+--- a/internal/burlerengine/handoff.go
++++ b/internal/burlerengine/handoff.go
+@@ -66,6 +66,8 @@ func halfOf(result shuttleengine.Result, strandGUID, runDir string) Half {
+ 		SessionID:            result.SessionID,
+ 		StrandGUID:           result.StrandGUID,
+ 		LastAssistantMessage: result.LastAssistantMessage,
++		APIError:             result.APIError,
++		DeathCause:           result.DeathCause,
+ 		RunDir:               result.RunDir,
+ 		StartedAt:            result.StartedAt,
+ 		EndedAt:              result.EndedAt,
+diff --git a/internal/burlerengine/review_test.go b/internal/burlerengine/review_test.go
+index 1c5d08f16..aa2eed581 100644
+--- a/internal/burlerengine/review_test.go
++++ b/internal/burlerengine/review_test.go
+@@ -255,6 +255,7 @@ func TestEngine_Review_Outcomes(t *testing.T) {
+ 		{name: "a cluster audit with too few forks wraps the sentinel and keeps the chair's strand and states", script: halfScript{result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone, StrandGUID: "strand-chair", ForkAudit: tooFewAudit, SessionStates: chairStates}, writes: approvedReview}, clusterFan: "standard", wantOutcome: shuttleengine.OutcomeDone, wantErrIs: ErrClusterForksMissing, wantAudit: tooFewAudit, wantStrand: "strand-chair", wantStates: chairStates},
+ 		{name: "a clean cluster audit passes its warnings through", script: halfScript{result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone, ForkAudit: cleanAudit}, writes: approvedReview}, clusterFan: "standard", wantOutcome: shuttleengine.OutcomeDone, wantVerdict: VerdictApproved, wantAudit: cleanAudit, wantWarnings: 1},
+ 		{name: "a reviewer that died", script: halfScript{result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDied}}, wantOutcome: shuttleengine.OutcomeDied, wantNilGate: true},
++		{name: "a reviewer stalled on an API error carries the stall", script: halfScript{result: shuttleengine.Result{Outcome: shuttleengine.OutcomeAPIError, DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded"}}, wantOutcome: shuttleengine.OutcomeAPIError, wantNilGate: true},
+ 		{name: "a reviewer that timed out", script: halfScript{result: shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout}}, wantOutcome: shuttleengine.OutcomeTimeout, wantNilGate: true},
+ 		{name: "a provider that never came up is a not-started death", script: halfScript{startErr: notStarted}, wantOutcome: shuttleengine.OutcomeDied, wantNotStart: true, wantNilGate: true},
+ 		{name: "any other start error is wrapped", script: halfScript{startErr: errors.New("reed: add strand failed")}, wantErrText: "burler: shuttle run: ", wantNilGate: true},
+@@ -298,6 +299,9 @@ func TestEngine_Review_Outcomes(t *testing.T) {
+ 			if (got.Gate == nil) != tt.wantNilGate || (got.Gate != nil && got.Gate.Reason != tt.wantGateReason) {
+ 				t.Errorf("Gate = %+v; want the reviewer's gate with reason %q, nil %v", got.Gate, tt.wantGateReason, tt.wantNilGate)
+ 			}
++			if want := tt.script.result; got.Review.DeathCause != want.DeathCause || got.Review.APIError != want.APIError {
++				t.Errorf("Review.DeathCause, APIError = %q, %q; want %q, %q", got.Review.DeathCause, got.Review.APIError, want.DeathCause, want.APIError)
++			}
+ 			if tt.wantStrand != "" && got.Review.StrandGUID != tt.wantStrand {
+ 				t.Errorf("Review.StrandGUID = %q; want %q", got.Review.StrandGUID, tt.wantStrand)
+ 			}
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 9b8840f43..fbff00c51 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -2266,7 +2266,7 @@ func (b *Bouncer) renderParentReviewBlock() (string, error) {
+ // The judge's prompt then tells the judge to wait for the answer.
+ // It then runs the judge spawn and harvests whatever the spawn produced.
+ // A judgment that provably happened after the run returns is acted on whatever the run reported.
+-// Without such a judgment, a judge run that died fails the call with the error judgeDiedError builds,
++// Without such a judgment, a judge run that died or ended api-error fails the call with the error judgeDiedError builds,
+ // so a judge that never gave a verdict spends no bounce budget.
+ // A run error without such a judgment fails the call the same way, with an error wrapping it.
+ // The call degrades on any other non-done outcome.
+@@ -2365,7 +2365,7 @@ func (b *Bouncer) judgeCall(ctx context.Context, n int) (shedengine.Outcome, she
+ 		// Wrapped so the driver can still class the start failure, such as a spawn the host refused for now.
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): judge run: %w", b.cfg.Name, bouncerEngineLabel, runErr)
+ 	}
+-	if result.Outcome == shuttleengine.OutcomeDied {
++	if result.Outcome == shuttleengine.OutcomeDied || result.Outcome == shuttleengine.OutcomeAPIError {
+ 		// A judge that died before its verdict judged nothing, so its round is no bounce:
+ 		// the call fails as an infrastructure failure, which spends none of the row's bounce budget.
+ 		if cerr := cancelErr(ctx, b.cfg.Name, bouncerEngineLabel); cerr != nil {
+diff --git a/internal/shedadapters/bouncer_judge_test.go b/internal/shedadapters/bouncer_judge_test.go
+index 5d908aa2d..ba4fa39f4 100644
+--- a/internal/shedadapters/bouncer_judge_test.go
++++ b/internal/shedadapters/bouncer_judge_test.go
+@@ -900,6 +900,8 @@ func TestBouncer_JudgeCall_ADiedJudgeIsAnInfrastructureFailure(t *testing.T) {
+ 		{"NeverStarted", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, NotStarted: true, StartError: "provider never became ready"}, nil, shuttleengine.ErrNotStarted, shuttleengine.ErrAgentDied, "provider never became ready", false},
+ 		{"NeverStartedWithNoStartError", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, NotStarted: true}, nil, shuttleengine.ErrNotStarted, shuttleengine.ErrAgentDied, "", false},
+ 		{"DiedAfterStarting", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied}, nil, shuttleengine.ErrAgentDied, shuttleengine.ErrNotStarted, "", false},
++		{"EndedOnAPIErrorStall", shuttleengine.Result{Outcome: shuttleengine.OutcomeAPIError, DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded"}, nil, shuttleengine.ErrAgentDiedOnAPIError, shuttleengine.ErrNotStarted, "overloaded", false},
++		{"RejectedModelBeforeTheStart", shuttleengine.Result{Outcome: shuttleengine.OutcomeAPIError, NotStarted: true, StartError: "model rejected"}, nil, shuttleengine.ErrAgentDied, shuttleengine.ErrNotStarted, "api-error", false},
+ 		{"RunErrored", shuttleengine.Result{}, startRefused, startRefused, shuttleengine.ErrAgentDied, "resource temporarily unavailable", false},
+ 		{"AttachedRunErrored", shuttleengine.Result{}, startRefused, startRefused, shuttleengine.ErrAgentDied, "resource temporarily unavailable", true},
+ 	}
+diff --git a/internal/shedadapters/bouncerdied.go b/internal/shedadapters/bouncerdied.go
+index d648189f3..1a38d6a05 100644
+--- a/internal/shedadapters/bouncerdied.go
++++ b/internal/shedadapters/bouncerdied.go
+@@ -8,16 +8,20 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+-// judgeDiedError is the error of producer's judge run result, which died with no verdict written.
++// judgeDiedError is the error of producer's judge run result, which died or ended api-error with no verdict written.
+ // It wraps shuttleengine.ErrNotStarted for a judge that never came up.
+ // The driver re-steps that error as a transient agent start.
+-// It wraps shuttleengine.ErrAgentDied for a judge that died after it started.
++// It wraps shuttleengine.ErrAgentDied for a judge that ended after it started.
++// One stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError.
+ func judgeDiedError(producer string, result shuttleengine.Result) error {
++	// A not-started api-error end is a rejected model or a spent skill-load hold.
++	// Re-stepping an agent start mends neither.
++	notStarted := result.NotStarted && result.Outcome != shuttleengine.OutcomeAPIError
+ 	switch {
+-	case result.NotStarted && result.StartError != "":
++	case notStarted && result.StartError != "":
+ 		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w: %s", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause(), result.StartError)
+-	case result.NotStarted:
++	case notStarted:
+ 		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause())
+ 	}
+-	return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrAgentDied)
++	return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, diedError(result))
+ }
+diff --git a/internal/shedadapters/burler.go b/internal/shedadapters/burler.go
+index 006717413..513caa42b 100644
+--- a/internal/shedadapters/burler.go
++++ b/internal/shedadapters/burler.go
+@@ -12,8 +12,19 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
++// wrapAPIErrorStall marks err as the failure of a half that ended stalled on an API error.
++// The result also wraps shuttleengine.ErrAgentDiedOnAPIError and names the error's text.
++// It returns err unchanged for any other half.
++func wrapAPIErrorStall(err error, half burlerengine.Half) error {
++	if half.DeathCause != shuttleengine.SessionCauseAPIError {
++		return err
++	}
++	return fmt.Errorf("%w: %w: %s", err, shuttleengine.ErrAgentDiedOnAPIError, half.APIError)
++}
++
+ // roundReviewFilePrefix and roundReviewFileSuffix are the literal text on either side of a round's decimal token.
+ const (
+ 	roundReviewFilePrefix = "round-"
+diff --git a/internal/shedadapters/burlerfix.go b/internal/shedadapters/burlerfix.go
+index 737d4f7e8..8d32180a1 100644
+--- a/internal/shedadapters/burlerfix.go
++++ b/internal/shedadapters/burlerfix.go
+@@ -329,7 +329,11 @@ func (p *BurlerFixProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ 			return p.errorExit(ctx, round, attemptToken, "fix", runErr)
+ 		}
+ 
+-		switch result.Outcome {
++		ended := result.Outcome
++		if shuttleengine.EndedOnAPIErrorStall(ended, result.Fix.DeathCause) {
++			ended = shuttleengine.OutcomeDied
++		}
++		switch ended {
+ 		case shuttleengine.OutcomeDone:
+ 			return p.fixedExit(ctx, round, result, archiveRound)
+ 
+@@ -343,7 +347,7 @@ func (p *BurlerFixProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ 			if result.NotStarted {
+ 				twice = fmt.Errorf("%w: %w", twice, shuttleengine.ErrNotStarted)
+ 			}
+-			return p.reportFailureExit(ctx, round, twice)
++			return p.reportFailureExit(ctx, round, wrapAPIErrorStall(twice, result.Fix))
+ 
+ 		default:
+ 			return p.reportFailureExit(ctx, round, fmt.Errorf("shedadapters: %s (%s): round %d attempt %s: unrecognized burler outcome %q", p.name, burlerFixEngineLabel, round, attemptToken, result.Outcome))
+@@ -455,7 +459,11 @@ func (p *BurlerFixProducer) probeLiveFix(ctx context.Context, round int, profile
+ 
+ 	logger.Info("shedadapters: resumed a live burler fixer instead of respawning", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "fix", describeHalf("fix", result.Fix))
+ 
+-	switch result.Outcome {
++	ended := result.Outcome
++	if shuttleengine.EndedOnAPIErrorStall(ended, result.Fix.DeathCause) {
++		ended = shuttleengine.OutcomeDied
++	}
++	switch ended {
+ 	case shuttleengine.OutcomeDone:
+ 		outcome, ptr, exitErr := p.fixedExit(ctx, round, result, archiveRound)
+ 		return outcome, ptr, exitErr, true
+diff --git a/internal/shedadapters/burlerfix_test.go b/internal/shedadapters/burlerfix_test.go
+index 902fa4546..79945a8df 100644
+--- a/internal/shedadapters/burlerfix_test.go
++++ b/internal/shedadapters/burlerfix_test.go
+@@ -476,6 +476,7 @@ func TestBurlerFixProducer_Call_FailureExits(t *testing.T) {
+ 	died := burlerengine.FixResult{Outcome: shuttleengine.OutcomeDied}
+ 	timeout := burlerengine.FixResult{Outcome: shuttleengine.OutcomeTimeout}
+ 	notStarted := burlerengine.FixResult{Outcome: shuttleengine.OutcomeDied, NotStarted: true}
++	stalled := burlerengine.FixResult{Outcome: shuttleengine.OutcomeAPIError, Fix: burlerengine.Half{DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded"}}
+ 
+ 	tests := []struct {
+ 		name         string
+@@ -490,6 +491,8 @@ func TestBurlerFixProducer_Call_FailureExits(t *testing.T) {
+ 		// Each attempt leaves a report: the first is archived before the second, the second on the failure exit.
+ 		{name: "two died/timeout outcomes in a row", results: []burlerengine.FixResult{died, timeout}, wantErr: "two consecutive died/timeout outcomes", wantCalls: 2, wantArchived: 2},
+ 		{name: "two not-started deaths wrap ErrNotStarted", results: []burlerengine.FixResult{notStarted, notStarted}, wantErr: "two consecutive", wantErrIs: shuttleengine.ErrNotStarted, wantCalls: 2, wantArchived: 2},
++		{name: "an API-error stall then done is retried", results: []burlerengine.FixResult{stalled, fixDone}, wantCalls: 2, wantArchived: 1},
++		{name: "two API-error stalls in a row name the stall", results: []burlerengine.FixResult{stalled, stalled}, wantErr: "two consecutive", wantErrIs: shuttleengine.ErrAgentDiedOnAPIError, wantCalls: 2, wantArchived: 2},
+ 		{name: "a runner error is not retried", errs: []error{errors.New("gate closure failed")}, wantErr: "gate closure failed", wantCalls: 1, wantArchived: 1},
+ 		{name: "an unrecognized outcome", results: []burlerengine.FixResult{{Outcome: "weird"}}, wantErr: `unrecognized burler outcome "weird"`, wantCalls: 1, wantArchived: 1},
+ 		{name: "a fixer that could not be stopped", errs: []error{burlerengine.ErrHalfNotStopped}, wantErrIs: burlerengine.ErrHalfNotStopped, wantCalls: 1},
+@@ -781,6 +784,7 @@ func TestBurlerFixProducer_Call_ProbeAndResume(t *testing.T) {
+ 		{name: "a live fixer is resumed without a decision notice", probe: []burlerengine.LiveHalf{live}, resume: fixDone, wantResumes: 1, decisionReview: true},
+ 		{name: "a live fixer is resumed and finishes", probe: []burlerengine.LiveHalf{live}, resume: fixDone, wantResumes: 1},
+ 		{name: "a resumed death falls through to a fresh attempt", probe: []burlerengine.LiveHalf{live}, resume: burlerengine.FixResult{Outcome: shuttleengine.OutcomeTimeout}, wantResumes: 1, wantFixes: 1},
++		{name: "a resumed API-error stall falls through to a fresh attempt", probe: []burlerengine.LiveHalf{live}, resume: burlerengine.FixResult{Outcome: shuttleengine.OutcomeAPIError, Fix: burlerengine.Half{DeathCause: shuttleengine.SessionCauseAPIError}}, wantResumes: 1, wantFixes: 1},
+ 		{name: "a resumed unrecognized outcome is a hard error", probe: []burlerengine.LiveHalf{live}, resume: burlerengine.FixResult{Outcome: "weird"}, wantErr: "unrecognized outcome", wantResumes: 1},
+ 		{name: "a probe error returns bare", probeErr: errors.New("reed unreadable"), wantErr: "probe the fixer"},
+ 		{name: "an unstoppable fixer returns bare", probe: []burlerengine.LiveHalf{live}, resumeErr: burlerengine.ErrHalfNotStopped, wantErrIs: burlerengine.ErrHalfNotStopped, wantResumes: 1},
+diff --git a/internal/shedadapters/burlerreview.go b/internal/shedadapters/burlerreview.go
+index 26755dbe6..aa4f86f1a 100644
+--- a/internal/shedadapters/burlerreview.go
++++ b/internal/shedadapters/burlerreview.go
+@@ -475,7 +475,11 @@ func (p *BurlerReviewProducer) Call(ctx context.Context) (shedengine.Outcome, sh
+ 			return failureExit(fmt.Errorf("shedadapters: %s (%s): round %d attempt %s: review: %w", p.name, burlerReviewEngineLabel, round, attemptToken, runErr))
+ 		}
+ 
+-		switch result.Outcome {
++		ended := result.Outcome
++		if shuttleengine.EndedOnAPIErrorStall(ended, result.Review.DeathCause) {
++			ended = shuttleengine.OutcomeDied
++		}
++		switch ended {
+ 		case shuttleengine.OutcomeDone:
+ 			return p.acceptedExit(ctx, round, result, parentAsk, archiveRound)
+ 
+@@ -490,13 +494,13 @@ func (p *BurlerReviewProducer) Call(ctx context.Context) (shedengine.Outcome, sh
+ 				if result.NotStarted {
+ 					failed = fmt.Errorf("%w: %w", failed, shuttleengine.ErrNotStarted)
+ 				}
+-				return failureExit(failed)
++				return failureExit(wrapAPIErrorStall(failed, result.Review))
+ 			}
+ 			twice := fmt.Errorf("shedadapters: %s (%s): round %d: two consecutive died/timeout outcomes (attempt %s outcome %s %s; attempt %s outcome %s %s)", p.name, burlerReviewEngineLabel, round, priorToken, priorResult.Outcome, describeHalf("review", priorResult.Review), attemptToken, result.Outcome, describeHalf("review", result.Review))
+ 			if result.NotStarted {
+ 				twice = fmt.Errorf("%w: %w", twice, shuttleengine.ErrNotStarted)
+ 			}
+-			return failureExit(twice)
++			return failureExit(wrapAPIErrorStall(twice, result.Review))
+ 
+ 		default:
+ 			return failureExit(fmt.Errorf("shedadapters: %s (%s): round %d attempt %s: unrecognized burler outcome %q", p.name, burlerReviewEngineLabel, round, attemptToken, result.Outcome))
+@@ -675,7 +679,11 @@ func (p *BurlerReviewProducer) probeLiveReview(ctx context.Context, round int, p
+ 
+ 	logger.Info("shedadapters: resumed a live burler reviewer instead of respawning", "producer", p.name, "engine", burlerReviewEngineLabel, "round", round, "review", describeHalf("review", result.Review))
+ 
+-	switch result.Outcome {
++	ended := result.Outcome
++	if shuttleengine.EndedOnAPIErrorStall(ended, result.Review.DeathCause) {
++		ended = shuttleengine.OutcomeDied
++	}
++	switch ended {
+ 	case shuttleengine.OutcomeDone:
+ 		outcome, ptr, exitErr := p.acceptedExit(ctx, round, result, parentAsk, archiveRound)
+ 		return outcome, ptr, exitErr, true
+diff --git a/internal/shedadapters/burlerreview_test.go b/internal/shedadapters/burlerreview_test.go
+index d31fbe444..f42d2a238 100644
+--- a/internal/shedadapters/burlerreview_test.go
++++ b/internal/shedadapters/burlerreview_test.go
+@@ -814,6 +814,7 @@ func TestBurlerReviewProducer_Call_FailureExits(t *testing.T) {
+ 	died := burlerengine.ReviewResult{Outcome: shuttleengine.OutcomeDied}
+ 	timeout := burlerengine.ReviewResult{Outcome: shuttleengine.OutcomeTimeout}
+ 	notStarted := burlerengine.ReviewResult{Outcome: shuttleengine.OutcomeDied, NotStarted: true}
++	stalled := burlerengine.ReviewResult{Outcome: shuttleengine.OutcomeAPIError, Review: burlerengine.Half{DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded"}}
+ 	mismatchErr := func(spawned int) error {
+ 		return fmt.Errorf("burler: %w (requested 2, spawned %d)", burlerengine.ErrClusterForksMissing, spawned)
+ 	}
+@@ -861,6 +862,9 @@ func TestBurlerReviewProducer_Call_FailureExits(t *testing.T) {
+ 		// The first is archived before the second attempt; the second is archived on the failure exit.
+ 		{name: "two died/timeout outcomes in a row", results: []burlerengine.ReviewResult{died, timeout}, wantErr: "two consecutive died/timeout outcomes", wantCalls: 2, wantArchived: 2},
+ 		{name: "two not-started deaths wrap ErrNotStarted", results: []burlerengine.ReviewResult{notStarted, notStarted}, wantErr: "two consecutive", wantErrIs: shuttleengine.ErrNotStarted, wantCalls: 2, wantArchived: 2},
++		{name: "an API-error stall then done is retried", results: []burlerengine.ReviewResult{stalled, reviewDone("d")}, wantCalls: 2, wantRetry: true},
++		{name: "two API-error stalls in a row name the stall", results: []burlerengine.ReviewResult{stalled, stalled}, wantErr: "two consecutive", wantErrAll: []string{"overloaded"}, wantErrIs: shuttleengine.ErrAgentDiedOnAPIError, wantCalls: 2, wantArchived: 2},
++		{name: "a fork-count mismatch then an API-error stall names the stall", results: []burlerengine.ReviewResult{chairEnded("strand-a"), stalled}, errs: []error{mismatchErr(1), nil}, wantErr: "two failed attempts", wantErrIs: shuttleengine.ErrAgentDiedOnAPIError, wantCalls: 2, wantArchived: 2},
+ 		{name: "a runner error is not retried", errs: []error{errors.New("strict parse refused")}, wantErr: "strict parse refused", wantCalls: 1, wantArchived: 1},
+ 		{name: "an unrecognized outcome", results: []burlerengine.ReviewResult{{Outcome: "weird"}}, wantErr: `unrecognized burler outcome "weird"`, wantCalls: 1, wantArchived: 1},
+ 		{
+@@ -1017,6 +1021,7 @@ func TestBurlerReviewProducer_Call_ProbeAndResume(t *testing.T) {
+ 			wantAttempts: &two, wantSpans: []shedengine.GateSpan{{Gate: "review", Kind: shedengine.GateSpanKindGate, Start: "2026-08-16T15:00:00Z", End: "2026-08-16T15:00:01Z"}},
+ 		},
+ 		{name: "a resumed death falls through to a fresh attempt", probe: []burlerengine.LiveHalf{live}, resume: burlerengine.ReviewResult{Outcome: shuttleengine.OutcomeDied}, wantResumes: 1, wantReviews: 1, wantArchived: 1, wantRecorded: "spawned"},
++		{name: "a resumed API-error stall falls through to a fresh attempt", probe: []burlerengine.LiveHalf{live}, resume: burlerengine.ReviewResult{Outcome: shuttleengine.OutcomeAPIError, Review: burlerengine.Half{DeathCause: shuttleengine.SessionCauseAPIError}}, wantResumes: 1, wantReviews: 1, wantArchived: 1, wantRecorded: "spawned"},
+ 		{name: "a resumed review that fails with the fork-count sentinel falls through to a fresh attempt", probe: []burlerengine.LiveHalf{live}, resumeErr: fmt.Errorf("burler: %w (requested 2, spawned 1)", burlerengine.ErrClusterForksMissing), wantResumes: 1, wantReviews: 1, wantArchived: 1, wantRecorded: "spawned"},
+ 		{name: "a resumed unrecognized outcome archives the round", probe: []burlerengine.LiveHalf{live}, resume: burlerengine.ReviewResult{Outcome: "weird"}, wantErr: "unrecognized outcome", wantResumes: 1, wantArchived: 1},
+ 		{name: "a probe error returns bare", probeErr: errors.New("reed unreadable"), wantErr: "probe the reviewer"},
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index d2383a571..486e50e06 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -28,6 +28,8 @@
+ //     Only the judge decides that a round is finished.
+ //     Hand-ons are BudgetExempt, so the Bouncer's own budget check is the segment's one budget.
+ //     A non-done shuttle outcome that survives the bounded retry is an engine-level error.
++//     A half that ended on an uncleared API-error stall is retried like a died one.
++//     An error that ends the round on such a stall also wraps shuttleengine.ErrAgentDiedOnAPIError.
+ //   - MultiLLMProducer: the chair's done outcome is Done with the chair's first output as the path.
+ //     A done chair whose gate failed is Stuck.
+ //     A chair that started and timed out is Stuck with an empty path, because its outputs may not exist.
+@@ -36,7 +38,8 @@
+ //     it also names the elapsed time, the limit and the last session state.
+ //     A chair that never started, or that started and died, is an engine-level error
+ //     wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
+-//     A death in an API-error stall also wraps shuttleengine.ErrAgentDiedOnAPIError and names the error,
++//     A death in an API-error stall, or an api-error end on an uncleared one,
++//     also wraps shuttleengine.ErrAgentDiedOnAPIError and names the error,
+ //     so the step's failure classes as transient and the step loop re-steps it.
+ //     A writer seat that ended the step decides it instead of the chair.
+ //     Every such Stuck reason ends with the way forward of running `lym loom resume`.
+@@ -45,7 +48,8 @@
+ //     CONTINUE maps to Stuck, and CIRCLING to Awaiting.
+ //     All three report the round's ledger path.
+ //     Every other path reports an empty Path.
+-//     A judge that died with no verdict is an engine-level error wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
++//     A judge that died or ended api-error with no verdict is an engine-level error
++//     wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
+ //
+ // A pointer is either an existing file or empty, because Shed never stats a pointer.
+ // A gated producer is a gate carrier: its pointers carry the gate count and spans of the run.
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index 9340d1392..dba6895ff 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -180,7 +180,8 @@ func (p *MultiLLMProducer) errorExit(ctx context.Context, what string, err error
+ // a chair that never started is an engine-level error wrapping shuttleengine.ErrNotStarted;
+ // that error carries the chair's start error text when shuttle reported one;
+ // a chair that started and died is an engine-level error wrapping shuttleengine.ErrAgentDied.
+-// A chair whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError and its text.
++// A chair whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError and its text,
++// and a chair that ended api-error on an uncleared stall maps the same way.
+ // A genuine success survives cancellation, the one exception cancelErr never applies to.
+ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Table, result seatengine.Result) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	for _, advisor := range result.Advisors {
+@@ -194,7 +195,11 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 	}
+ 
+ 	chair := result.Chair
+-	switch chair.Outcome {
++	ended := chair.Outcome
++	if shuttleengine.EndedOnAPIErrorStall(ended, chair.DeathCause) {
++		ended = shuttleengine.OutcomeDied
++	}
++	switch ended {
+ 	case shuttleengine.OutcomeDone:
+ 		if len(result.ChairOutputs) == 0 {
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle reported %s but the chair has no outputs", p.name, multiLLMEngineLabel, shuttleengine.OutcomeDone)
+@@ -219,7 +224,7 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 			}
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, chair.NotStartedCause())
+ 		}
+-		if chair.Outcome == shuttleengine.OutcomeDied {
++		if ended == shuttleengine.OutcomeDied {
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, diedError(chair))
+ 		}
+ 		reason := fmt.Sprintf("%s (%s): the chair's session timed out and was stopped; %s; %s", p.name, multiLLMEngineLabel, timeoutDetail(chair, table.Chair().Timeout, table.Timeout), timeoutWayForward)
+@@ -235,7 +240,7 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ }
+ 
+ // diedError returns the error a died run's mapping wraps, which is shuttleengine.ErrAgentDied.
+-// A run whose session died stalled on an API error also gets shuttleengine.ErrAgentDiedOnAPIError and its text.
++// A run whose session died or ended stalled on an API error also gets shuttleengine.ErrAgentDiedOnAPIError and its text.
+ func diedError(run shuttleengine.Result) error {
+ 	switch {
+ 	case run.DeathCause != shuttleengine.SessionCauseAPIError:
+@@ -286,7 +291,8 @@ func timeoutDetail(run shuttleengine.Result, seatTimeout, tableTimeout time.Dura
+ // A start failure wraps shuttleengine.ErrNotStarted.
+ // It wraps shuttleengine.ErrSetupScreen too when the provider showed its setup screen.
+ // A died run or a wait error wraps shuttleengine.ErrAgentDied and names the writer;
+-// a run whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError with the error's text.
++// a run whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError with the error's text,
++// and a run that ended api-error on an uncleared stall maps the same way.
+ // A timeout, a failed gate, an Accept error, and a writer lost at resume with its outputs missing are Stuck.
+ // The pointer is the seat's first output, so the part's files are committed.
+ // The reason names the seat and its part; a timeout's reason adds the elapsed time, the limit and the last session state.
+@@ -308,7 +314,7 @@ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Tabl
+ 	switch {
+ 	case seat.StartError != "":
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s did not start: %w: %s; %s", p.name, multiLLMEngineLabel, label, shuttleengine.Result{SetupScreen: seat.SetupScreen}.NotStartedCause(), seat.StartError, writerResumeWayForward)
+-	case seat.Outcome == shuttleengine.OutcomeDied || seat.WaitErr != nil:
++	case seat.Outcome == shuttleengine.OutcomeDied || shuttleengine.EndedOnAPIErrorStall(seat.Outcome, seat.Result.DeathCause) || seat.WaitErr != nil:
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s ended without finishing (outcome %q, wait error %v): %w; %s", p.name, multiLLMEngineLabel, label, seat.Outcome, seat.WaitErr, diedError(seat.Result), writerResumeWayForward)
+ 	case seat.Outcome == shuttleengine.OutcomeTimeout:
+ 		var seatTimeout time.Duration
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index 2dde2562b..ecb773d64 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -382,6 +382,14 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantDied:           true,
+ 			wantDiedOnAPIError: true,
+ 		},
++		{
++			name:               "an uncleared API-error stall maps as a death in one",
++			result:             shuttleengine.Result{Outcome: shuttleengine.OutcomeAPIError, DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded"},
++			wantErr:            "shuttle run outcome api-error: shuttle: the agent died before it wrote its outputs (shuttle: the agent's session stood stalled on an API error: overloaded)",
++			wantDied:           true,
++			wantDiedOnAPIError: true,
++		},
++		{name: "a rejected model stays unrecognized", result: shuttleengine.Result{Outcome: shuttleengine.OutcomeAPIError, APIError: "model_not_found"}, wantErr: `unrecognized shuttle outcome "api-error"`},
+ 		{
+ 			name: "a timeout reads the elapsed time, the table's limit and the last session state",
+ 			result: shuttleengine.Result{
+@@ -542,6 +550,15 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 			wantDied:           true,
+ 			wantDiedOnAPIError: true,
+ 		},
++		{
++			name: "a run ended on an uncleared API-error stall names the error",
++			seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: shuttleengine.OutcomeAPIError, Result: shuttleengine.Result{
++				Outcome: shuttleengine.OutcomeAPIError, DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded",
++			}},
++			wantErr:            "(shuttle: the agent's session stood stalled on an API error: overloaded)",
++			wantDied:           true,
++			wantDiedOnAPIError: true,
++		},
+ 		{name: "a wait error", seat: seatengine.SeatResult{StrandGUID: "guid", WaitErr: errors.New("wait failed")}, wantErr: "wait error wait failed", wantDied: true},
+ 		{
+ 			name: "a timeout reads the elapsed time, the table's limit and the last session state",
+diff --git a/internal/sheddriver/agentshuttle.go b/internal/sheddriver/agentshuttle.go
+index 2c06c058b..4457ae724 100644
+--- a/internal/sheddriver/agentshuttle.go
++++ b/internal/sheddriver/agentshuttle.go
+@@ -23,9 +23,8 @@ const (
+ )
+ 
+ // SettlerAPIErrorRetries is how many times a judge re-sends its turn after the API ends it on an error.
+-// A judge holds its stop alone, so a session idle after an API error would hold the stop silently until its deadline.
+-// Only judges opt in, since each hands its stop on to a parent that can act on the api-error cause.
+-// Any other caller reads every outcome other than done as one more failure, so a re-send there would only delay it.
++// A judge opts in to be re-sent sooner and more than once than a run with no re-send limit is.
++// It holds its stop alone, and hands that stop on to a parent that can act on the api-error cause.
+ const SettlerAPIErrorRetries = 3
+ 
+ // HandBackQuestionCause returns the cause that a judge call's hand-back question names.
+diff --git a/internal/shedengine/transient.go b/internal/shedengine/transient.go
+index a3eced8c4..c59656b3d 100644
+--- a/internal/shedengine/transient.go
++++ b/internal/shedengine/transient.go
+@@ -36,7 +36,8 @@ const (
+ 	TransientStrandLost TransientClass = "strand-lost"
+ 	// TransientFixerFork is a fixer the run's agent asked for whose spawn failed.
+ 	TransientFixerFork TransientClass = "fixer-fork"
+-	// TransientAgentAPIError is an agent session that started, stalled on an error from its provider's API, and then died.
++	// TransientAgentAPIError is an agent session that started and stalled on an error from its provider's API.
++	// The session then died, or its run was ended on that stall.
+ 	// A death after any other stall, or after none, never qualifies.
+ 	TransientAgentAPIError TransientClass = "agent-api-error"
+ )
+diff --git a/internal/shedtransient/doc.go b/internal/shedtransient/doc.go
+index e0b8c53ee..554ed1f7c 100644
+--- a/internal/shedtransient/doc.go
++++ b/internal/shedtransient/doc.go
+@@ -13,7 +13,7 @@
+ // Some failures are read from the named error their own package raises, never from the error's text.
+ // They are a never-ready agent start, a lost strand, a fixer whose spawn failed and a refused board claim push.
+ // A board write whose push a held board lock deferred past its retries is read the same way.
+-// An agent death in an API-error stall is read the same way.
++// An agent's death or run end in an API-error stall is read the same way.
+ //
+ // Import allowlist: stdlib, shedengine, shuttleengine, websterengine, boardengine, gitexec, githubclient and proc.
+ // Nothing else is imported; seam_enforcement_test.go enforces the list.
+diff --git a/internal/shedtransient/shedtransient.go b/internal/shedtransient/shedtransient.go
+index 78c3aed26..ac224db76 100644
+--- a/internal/shedtransient/shedtransient.go
++++ b/internal/shedtransient/shedtransient.go
+@@ -27,7 +27,7 @@ const spawnRefusalWindow = 2 * time.Minute
+ // For every other error a mark already on err wins, so a class set closer to the failure is never overridden.
+ // Otherwise err is matched in this order:
+ //   - a never-ready agent start, a lost strand, a refused board claim push, a board push a held lock deferred,
+-//     or an agent death in an API-error stall;
++//     or an agent's death or run end in an API-error stall;
+ //   - a spawn the host refused for EAGAIN, or an agent death within spawnRefusalWindow of one seen in this process;
+ //   - a git transport failure;
+ //   - a transient GitHub API failure.
+diff --git a/internal/shuttleengine/activity.go b/internal/shuttleengine/activity.go
+index 9098ce600..061a934b5 100644
+--- a/internal/shuttleengine/activity.go
++++ b/internal/shuttleengine/activity.go
+@@ -6,6 +6,7 @@
+ package shuttleengine
+ 
+ import (
++	"cmp"
+ 	"os"
+ 	"path/filepath"
+ 	"time"
+@@ -77,6 +78,8 @@ var unreadableFiles logger.EpisodeSet
+ // Each run is read through the engine its record names, the set's default for a record naming none:
+ // its events past its prompt offset are parsed through that engine, and the newest turn end among them is handed to the engine's ActivityReader;
+ // a run with no turn end past the offset hands over the newest one before it, a skill-load turn end of the same session, for its last activity only, so a first turn spent in a fork still reads active.
++// An engine that parses session signals also reads an API-error turn end, which yields no event.
++// So an API error that ends the run's first turn is the run's own.
+ // A run with no turn end at all, or an engine without the capability, is judged by its events file alone.
+ // A run whose record names an engine the set does not hold is skipped and logged once per episode.
+ // A run whose record carries a relaunching mark within its bound is read as live.
+@@ -216,9 +219,10 @@ func readRunActivity(runDir string, rs RunState, engine Engine, reader ActivityR
+ 	var eventsActivity time.Time
+ 	var turnEnd *Event
+ 	var ownTurnEnd bool
++	var apiError *SessionSignal
+ 	if info, err := os.Stat(rs.EventsPath); err == nil {
+ 		eventsActivity = eventsFileActivity(rs, engine, info.ModTime())
+-		turnEnd, ownTurnEnd = newestTurnEnd(rs, engine)
++		turnEnd, ownTurnEnd, apiError = newestTurnEnd(rs, engine)
+ 	}
+ 
+ 	var activity TurnEndActivity
+@@ -229,6 +233,11 @@ func readRunActivity(runDir string, rs RunState, engine Engine, reader ActivityR
+ 	if ownTurnEnd {
+ 		reading.APIError, reading.APIErrorText, reading.UsageLimit = activity.APIError, activity.APIErrorText, activity.UsageLimit
+ 	}
++	// The hook line names the error even when the transcript cannot be read or does not hold it yet.
++	if apiError != nil {
++		reading.APIError = true
++		reading.APIErrorText = cmp.Or(reading.APIErrorText, apiError.ErrorText)
++	}
+ 
+ 	reading.LastActivity = activity.TranscriptModTime
+ 	if eventsActivity.After(reading.LastActivity) {
+@@ -281,14 +290,20 @@ func eventsFileActivity(rs RunState, engine Engine, modTime time.Time) time.Time
+ }
+ 
+ // newestTurnEnd returns the newest turn end in the run's events file past its prompt offset, with own true.
++// The event parser yields no event from an API-error turn end, so the session signals are read first.
++// A newest turn end past the offset that is an API-error one is returned as an event built from its line.
++// apiError is then its signal.
+ // When none follows the offset it returns the newest turn end before it, with own false: that one names the same session, so its transcript and forks can be read before the run's first own turn ends.
+ // It returns nil when the file holds no turn end or cannot be parsed.
+-func newestTurnEnd(rs RunState, engine Engine) (turnEnd *Event, own bool) {
++func newestTurnEnd(rs RunState, engine Engine) (turnEnd *Event, own bool, apiError *SessionSignal) {
+ 	data, err := os.ReadFile(rs.EventsPath)
+ 	if err != nil {
+-		return nil, false
++		return nil, false, nil
+ 	}
+ 	offset := min(max(rs.PromptOffset, 0), int64(len(data)))
++	if signal, found := newestAPIErrorTurnEnd(data[offset:], engine); found {
++		return &Event{Kind: EventStop, Raw: signal.Raw}, true, &signal
++	}
+ 	for _, part := range []struct {
+ 		data []byte
+ 		own  bool
+@@ -296,17 +311,37 @@ func newestTurnEnd(rs RunState, engine Engine) (turnEnd *Event, own bool) {
+ 		events, err := engine.ParseEvents(part.data)
+ 		if err != nil {
+ 			unreadableFiles.Fail(rs.EventsPath, "shuttle: could not parse a run's events for its activity", "eventsPath", rs.EventsPath, "cause", err)
+-			return nil, false
++			return nil, false, nil
+ 		}
+ 		for i := len(events) - 1; i >= 0; i-- {
+ 			if events[i].Kind == EventStop || events[i].Kind == EventWaiting {
+ 				// Recovery is logged only when the parts read so far have all parsed,
+ 				// so a part that fails cannot end and restart the episode on each poll.
+ 				unreadableFiles.Recover(rs.EventsPath, "shuttle: run events parse again", "eventsPath", rs.EventsPath)
+-				return &events[i], part.own
++				return &events[i], part.own, nil
+ 			}
+ 		}
+ 	}
+ 	unreadableFiles.Recover(rs.EventsPath, "shuttle: run events parse again", "eventsPath", rs.EventsPath)
+-	return nil, false
++	return nil, false, nil
++}
++
++// newestAPIErrorTurnEnd returns the newest turn-end signal in data, and true, when it is an API-error turn end.
++// It returns false when a turn end that is no API error is newer or data holds no turn end.
++// It also returns false for an engine that parses no session signals.
++func newestAPIErrorTurnEnd(data []byte, engine Engine) (SessionSignal, bool) {
++	parser, ok := engine.(SessionSignalParser)
++	if !ok {
++		return SessionSignal{}, false
++	}
++	signals, _ := parser.ParseSessionSignals(data)
++	for i := len(signals) - 1; i >= 0; i-- {
++		switch signals[i].Kind {
++		case SessionSignalAPIErrorTurnEnd:
++			return signals[i], true
++		case SessionSignalTurnEnd:
++			return SessionSignal{}, false
++		}
++	}
++	return SessionSignal{}, false
+ }
+diff --git a/internal/shuttleengine/activity_test.go b/internal/shuttleengine/activity_test.go
+index d58a4eabc..a5b15ef6d 100644
+--- a/internal/shuttleengine/activity_test.go
++++ b/internal/shuttleengine/activity_test.go
+@@ -33,6 +33,7 @@ func (e *activityEngine) TurnEndActivity(turnEnd Event) TurnEndActivity {
+ // STOP: and ASK: lines are unstamped Stop and ask records.
+ // SIG-STOP@<time> is a stamped Stop record.
+ // SIG-IDLE@<time> is a stamped idle notice, not a record.
++// SIG-APIERR:<text> is an API-error turn end carrying <text> as its error, which yields no event.
+ type signalActivityEngine struct {
+ 	*activityEngine
+ }
+@@ -41,6 +42,8 @@ func (e signalActivityEngine) ParseSessionSignals(data []byte) ([]SessionSignal,
+ 	var signals []SessionSignal
+ 	for _, line := range strings.Split(string(data), "\n") {
+ 		switch {
++		case strings.HasPrefix(line, "SIG-APIERR:"):
++			signals = append(signals, SessionSignal{Kind: SessionSignalAPIErrorTurnEnd, ErrorText: strings.TrimPrefix(line, "SIG-APIERR:"), Raw: []byte(line)})
+ 		case strings.HasPrefix(line, "STOP:"), strings.HasPrefix(line, "ASK:"):
+ 			signals = append(signals, SessionSignal{Kind: SessionSignalTurnEnd, Event: true})
+ 		case strings.HasPrefix(line, "SIG-STOP@"):
+@@ -212,6 +215,23 @@ func TestReadAgentActivity(t *testing.T) {
+ 			},
+ 			want: []AgentActivity{{StrandName: "hub:task:driver", LastActivity: transcriptWritten}},
+ 		},
++		{
++			name: "an API error that ends the run's first turn is the run's own, read from its hook line",
++			runs: map[string]activityRun{"run-a": {
++				outcome: runOutcomeRunning, pid: livePID, strandName: "hub:task:driver",
++				events: "STOP:skill\nSIG-APIERR:overloaded\n", promptOffset: int64(len("STOP:skill\n")),
++			}},
++			transcript: map[string]TurnEndActivity{"skill": {TranscriptModTime: transcriptWritten}},
++			signals:    true,
++			want:       []AgentActivity{{StrandName: "hub:task:driver", LastActivity: eventsWritten, APIError: true, APIErrorText: "overloaded"}},
++		},
++		{
++			name:       "a turn end newer than an API-error turn end reads no API error",
++			runs:       map[string]activityRun{"run-a": {outcome: runOutcomeRunning, pid: livePID, strandName: "hub:task:driver", events: "SIG-APIERR:overloaded\nSTOP:turn\n"}},
++			transcript: map[string]TurnEndActivity{"turn": {TranscriptModTime: transcriptWritten}},
++			signals:    true,
++			want:       []AgentActivity{{StrandName: "hub:task:driver", LastActivity: transcriptWritten}},
++		},
+ 		{
+ 			name: "a prompt offset past the end of the file reads the whole file as the session's earlier activity",
+ 			runs: map[string]activityRun{"run-a": {
+diff --git a/internal/shuttleengine/apierrorretry.go b/internal/shuttleengine/apierrorretry.go
+index 6877be0e5..33be04d97 100644
+--- a/internal/shuttleengine/apierrorretry.go
++++ b/internal/shuttleengine/apierrorretry.go
+@@ -1,4 +1,5 @@
+-// apierrorretry.go re-sends the turn of a run whose provider's API ended a turn on an error, for a spec that sets APIErrorRetries.
++// apierrorretry.go re-sends the turn of a run whose provider's API ended a turn on an error.
++// A spec that sets APIErrorRetries re-sends after a back-off; any other re-sends once a stall has stood for a bound.
+ // It ends the run OutcomeAPIError once the re-sends are spent, or at once when the provider rejected the session's model.
+ // It reads the session signals itself, since an API-error turn end is no event the run loop classifies.
+ 
+@@ -14,8 +15,15 @@ import (
+ 
+ // apiErrorRetryBackoff is how long after the first API-error turn end is read its turn is re-sent; the wait doubles with each later API-error turn end.
+ // It is long enough for a provider's passing server error to clear and short enough to leave a settler most of its deadline.
++// It is also how long a re-sent turn's new failure stands before a run with no APIErrorRetries acts on it.
+ const apiErrorRetryBackoff = 30 * time.Second
+ 
++// apiErrorStallBound is how long a session may stand stalled on an API-error turn end before the run acts.
++// It applies to a run with no APIErrorRetries.
++// Once it has passed, the turn is re-sent once; once it passes again with the stall still standing, the run ends.
++// It leaves a watcher outside the run several minutes to revive the session first.
++const apiErrorStallBound = 10 * time.Minute
++
+ // apiErrorRetryLine is the one line a run whose turn ended on an API error is given to carry on.
+ const apiErrorRetryLine = "[lym] Your last turn ended on an API error. Carry on with your task where you stopped."
+ 
+@@ -44,9 +52,26 @@ type apiErrorWatch struct {
+ 	// authFailed is true when the pending turn end is one the provider marked AuthFailed,
+ 	// and no login renewal restarted the session for it yet.
+ 	authFailed bool
++	// raw is the pending turn end's events line, which the usage-limit reading is taken from.
++	// limited is true once that reading found the provider's usage limit.
++	raw     []byte
++	limited bool
++	// offset is the events-file offset past the pending turn end's line.
++	offset int64
+ 	// text is the pending turn end's error text, and readAt when Wait read it.
+-	text   string
+-	readAt time.Time
++	// readExcluded is the time the run's deadline had excluded by then.
++	text         string
++	readAt       time.Time
++	readExcluded time.Duration
++	// stallResentAt is when the turn of the current stall was re-sent, for a run with no APIErrorRetries.
++	// It is zero before the re-send.
++	// A turn end that is no API error, or a session start, ends the stall and clears it.
++	// An API error also clears it when it is read at least apiErrorStallBound after the re-send and follows a turn start.
++	// Such an error opens a new stall.
++	// resentOffset is the offset of the turn end that was re-sent, and resentExcluded the excluded time at the re-send.
++	stallResentAt  time.Time
++	resentOffset   int64
++	resentExcluded time.Duration
+ 	// login is the state for restarting a tented session whose login failed.
+ 	// It starts from the run's record, so a reattach neither notices nor restarts again for a failed login an earlier wait handled,
+ 	// and a relaunch of the session keeps it.
+@@ -56,11 +81,15 @@ type apiErrorWatch struct {
+ // retryAPIError acts on an API-error turn end of a run, and reports whether Wait finishes with the returned Result and error.
+ // A turn end on an API error stays pending until a turn start, a turn end or a session start is read after it.
+ // While one the engine marks ModelRejected is pending and no pause covers the run, the run ends at once through classifyDeadlineExpiry, whatever the spec's APIErrorRetries, since no re-send changes the model.
+-// For any other, the spec must set APIErrorRetries.
+-// While one is pending and no pause covers the run, the n-th such turn end of the run is re-sent with apiErrorRetryLine once apiErrorRetryBackoff times 2^(n-1) has passed since it was read.
++// For any other, a spec that sets no APIErrorRetries has its stall bounded by boundAPIErrorStall.
++// The exception is an ungated run with every output file on disk, which ends done at once.
++// A gated one stays under the bound, since its files may be left from an earlier arrival while the writer reworks.
++// For a spec that sets them, the n-th such turn end is re-sent while it is pending and no pause covers the run.
++// It is re-sent with apiErrorRetryLine once apiErrorRetryBackoff times 2^(n-1) has passed since it was read.
+ // The turn end past the last re-send, or one that leaves every output file on disk, ends the run through classifyDeadlineExpiry: done when the files exist, else OutcomeAPIError with Result.APIError naming the error.
+ // A send that fails is logged once per episode and tried again on a later tick, bounded by the run deadline.
+-// A session the provider's usage limit stopped is re-sent and handed on like any other API error.
++// Under a spec that sets APIErrorRetries, a usage-limited session is handled like any other API error:
++// it is re-sent and handed on.
+ // The exception is a turn end the engine's account switch took, by a relaunch or by a wait until the limit's reset:
+ // that turn end is neither counted nor re-sent here.
+ // A refused resume is the other exception.
+@@ -110,10 +139,29 @@ func (run *Run) retryAPIError() (Result, bool, error) {
+ 			switch signal.Kind {
+ 			case SessionSignalAPIErrorTurnEnd:
+ 				watch.errors++
+-				watch.pending, watch.rejected, watch.text, watch.readAt = true, signal.ModelRejected, signal.ErrorText, run.clock.Now()
++				// With nothing pending, a turn start was read since the re-send:
++				// a re-sent turn that ran this long was revived, so this error opens a new stall.
++				// The error is timed by its own stamp where it has one, since a later wait reads it long after it happened.
++				if !watch.pending && !watch.stallResentAt.IsZero() {
++					now := run.clock.Now()
++					if run.awakeSince(watch.stallResentAt, watch.resentExcluded)-now.Sub(cmp.Or(signal.At, now)) >= apiErrorStallBound {
++						run.clearAPIErrorResend()
++					}
++				}
++				watch.pending, watch.rejected, watch.text = true, signal.ModelRejected, signal.ErrorText
++				watch.readAt, watch.readExcluded = run.clock.Now(), run.deadlineExcluded
+ 				watch.authFailed = signal.AuthFailed
+-			case SessionSignalTurnStart, SessionSignalTurnEnd, SessionSignalSessionStart:
++				watch.raw, watch.offset, watch.limited = signal.Raw, ends[i], false
++				if resent := run.state.APIErrorResend; resent != nil && resent.Offset == ends[i] {
++					// The recorded excluded time may hold sleeps only the earlier wait saw;
++					// capping it keeps a later pause from counting against the bound.
++					watch.stallResentAt, watch.resentOffset, watch.resentExcluded = resent.At, resent.Offset, min(resent.Excluded, run.deadlineExcluded)
++				}
++			case SessionSignalTurnStart:
++				watch.pending, watch.rejected, watch.authFailed = false, false, false
++			case SessionSignalTurnEnd, SessionSignalSessionStart:
+ 				watch.pending, watch.rejected, watch.authFailed = false, false, false
++				run.clearAPIErrorResend()
+ 			}
+ 			if signal.Kind == SessionSignalTurnEnd && watch.login.restarted {
+ 				watch.login.restarted = false
+@@ -135,7 +183,10 @@ func (run *Run) retryAPIError() (Result, bool, error) {
+ 		return run.endOnAPIError(outcome, "shuttle: run ended at once on a model the provider rejected")
+ 	}
+ 	if run.spec.APIErrorRetries <= 0 {
+-		return Result{}, false, nil
++		if outcome == OutcomeDone && len(run.gate) == 0 {
++			return run.endOnAPIError(outcome, "shuttle: run ended on an API error with every output file written")
++		}
++		return run.boundAPIErrorStall(outcome)
+ 	}
+ 	if watch.errors > run.spec.APIErrorRetries || outcome == OutcomeDone {
+ 		return run.endOnAPIError(outcome, "shuttle: run ended on API errors its re-sends did not clear")
+@@ -153,6 +204,75 @@ func (run *Run) retryAPIError() (Result, bool, error) {
+ 	return Result{}, false, nil
+ }
+ 
++// boundAPIErrorStall acts on the pending API-error turn end of a run whose spec sets no APIErrorRetries,
++// so a session stalled on an API error does not stand until the run's deadline.
++// Once the turn end has stood for apiErrorStallBound, its turn is re-sent once with apiErrorRetryLine.
++// A re-sent turn that fails within apiErrorStallBound of the re-send ends the run through classifyDeadlineExpiry.
++// The run ends once that failure has stood for apiErrorRetryBackoff.
++// A turn that fails later opens a new stall with its own bound and re-send.
++// It also ends once the stall still stands apiErrorStallBound after the re-send with no turn started.
++// A turn end the provider's usage limit caused is left standing, since no re-send gets past the limit before its reset.
++// A send that fails is logged once per episode and tried again on a later tick,
++// and the run ends once the stall has stood twice the bound with no re-send delivered.
++// Both bounds count awake, unpaused time.
++func (run *Run) boundAPIErrorStall(outcome Outcome) (Result, bool, error) {
++	watch := &run.apiErrors
++	resent := !watch.stallResentAt.IsZero()
++	stalledFor := run.awakeSince(watch.readAt, watch.readExcluded)
++	switch {
++	case !resent && stalledFor < apiErrorStallBound:
++		return Result{}, false, nil
++	case resent && watch.offset == watch.resentOffset && run.awakeSince(watch.stallResentAt, watch.resentExcluded) < apiErrorStallBound:
++		return Result{}, false, nil
++	case resent && watch.offset != watch.resentOffset && stalledFor < apiErrorRetryBackoff:
++		return Result{}, false, nil
++	}
++	// The transcript entry this reads may land after the turn end's own line,
++	// so it is read only once the first bound of a stall, or the settle of a re-sent turn's new failure, has passed.
++	watch.limited = watch.limited || run.usageLimited(&heldTurnEnd{raw: watch.raw})
++	switch {
++	case watch.limited:
++		return Result{}, false, nil
++	case resent:
++		return run.endOnAPIError(outcome, "shuttle: run ended on an API-error stall its re-send did not clear")
++	}
++	if err := run.sendWithin(apiErrorRetryLine); err != nil {
++		run.failures.Fail("api-error re-send", "shuttle: re-send after an API error not delivered, retrying on a later tick", "strandGUID", run.state.StrandGUID, "apiErrors", watch.errors, "error", err)
++		if stalledFor >= 2*apiErrorStallBound {
++			return run.endOnAPIError(outcome, "shuttle: run ended on an API-error stall no re-send reached")
++		}
++		return Result{}, false, nil
++	}
++	run.failures.Recover("api-error re-send", "shuttle: re-send after an API error delivered again", "strandGUID", run.state.StrandGUID)
++	watch.stallResentAt, watch.resentOffset, watch.resentExcluded = run.clock.Now(), watch.offset, run.deadlineExcluded
++	run.recordAPIErrorResend(&APIErrorResend{Offset: watch.resentOffset, At: watch.stallResentAt, Excluded: watch.resentExcluded})
++	logger.Info("shuttle: re-sent a turn that stood stalled on an API error", "strandGUID", run.state.StrandGUID, "stalledFor", stalledFor, "error", watch.text)
++	return Result{}, false, nil
++}
++
++// awakeSince returns the awake, unpaused time passed since at.
++// excludedThen is the time the run's deadline had excluded at that moment.
++func (run *Run) awakeSince(at time.Time, excludedThen time.Duration) time.Duration {
++	return run.clock.Now().Sub(at) - max(0, run.deadlineExcluded-excludedThen)
++}
++
++// clearAPIErrorResend forgets the re-send of a stall that is over, in the watch and in the run's record.
++func (run *Run) clearAPIErrorResend() {
++	if run.apiErrors.stallResentAt.IsZero() {
++		return
++	}
++	run.apiErrors.stallResentAt = time.Time{}
++	run.recordAPIErrorResend(nil)
++}
++
++// recordAPIErrorResend writes resend to the run's record, so a later wait over the same stall keeps its bound.
++// A failed write is logged at Warn and leaves the record as it was.
++func (run *Run) recordAPIErrorResend(resend *APIErrorResend) {
++	if _, err := run.updateRelaunchRecord(func(rs *RunState) { rs.APIErrorResend = resend }); err != nil {
++		logger.Warn("shuttle: persist the API-error re-send failed", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "error", err)
++	}
++}
++
+ // turnEndsBetween counts the turn ends, API-error ones included, in the events-file bytes from start up to end.
+ // An unreadable events file counts none.
+ func (run *Run) turnEndsBetween(parser SessionSignalParser, start, end int64) int {
+@@ -218,6 +338,10 @@ func (run *Run) endOnAPIError(outcome Outcome, warning string) (Result, bool, er
+ 	result, err := run.finalize(outcome)
+ 	if result.Outcome == OutcomeAPIError {
+ 		result.APIError = text
++		// A rejected model is no stall, since no re-run changes the model.
++		if !run.apiErrors.rejected {
++			result.DeathCause = SessionCauseAPIError
++		}
+ 		run.removeEndedOwnWindowStrand()
+ 	}
+ 	return result, true, err
+diff --git a/internal/shuttleengine/apierrorretry_test.go b/internal/shuttleengine/apierrorretry_test.go
+index c0f9ddb41..d48d2b4df 100644
+--- a/internal/shuttleengine/apierrorretry_test.go
++++ b/internal/shuttleengine/apierrorretry_test.go
+@@ -6,11 +6,14 @@ package shuttleengine
+ import (
+ 	"cmp"
+ 	"errors"
++	"math"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -54,6 +57,25 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 		covered bool
+ 		// failSends is how many sends fail before one is delivered.
+ 		failSends int
++		// sendsNeverLand makes every send fail.
++		sendsNeverLand bool
++		// lateReact is what the agent answers each line after the first with, react when nil.
++		lateReact []string
++		// lateError appends an API error once the first re-sent turn has run past the stall bound.
++		lateError bool
++		// pausedAfterSend has a pause of twice the stall bound begin a minute after the first re-send.
++		pausedAfterSend bool
++		// resentAgo records, before Wait starts, a re-send of the default events' API error that long ago.
++		resentAgo time.Duration
++		// resentExcluded is the excluded time that record holds.
++		resentExcluded time.Duration
++		// wantEndAfter is the least run-clock time the run lasts, within a few ticks; zero is not asserted.
++		wantEndAfter   time.Duration
++		wantDeathCause string
++		// usageLimitLine is the events line the engine reads as usage-limited.
++		usageLimitLine string
++		// limitLandsAfter is how long after the first re-send the engine first reads that line as usage-limited.
++		limitLandsAfter time.Duration
+ 		// promptOffset is the run's prompt offset: the API errors before it are not the run's.
+ 		promptOffset int64
+ 		timeout      time.Duration
+@@ -75,16 +97,73 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 			name: "an API error past the re-sends ends the run naming the error and removes its strand", retries: 2, ownWindow: true,
+ 			react:       []string{"START", "APIERR:server_error"},
+ 			wantOutcome: OutcomeAPIError, wantGaps: []time.Duration{apiErrorRetryBackoff, 2 * apiErrorRetryBackoff}, wantAPIError: "server_error", wantRemoved: 1,
++			wantDeathCause: SessionCauseAPIError,
+ 		},
+ 		{
+ 			name: "an API error with no text ends the run naming an unknown error", retries: 1, events: "START\nAPIERR\n",
+ 			react:       []string{"START", "APIERR"},
+ 			wantOutcome: OutcomeAPIError, wantGaps: []time.Duration{apiErrorRetryBackoff}, wantAPIError: apiErrorUnknownText,
++			wantDeathCause: SessionCauseAPIError,
+ 		},
+ 		{
+-			name: "a run with no retries re-sends nothing and waits out its deadline", retries: 0, timeout: 2 * time.Minute,
++			name: "a run with no retries re-sends nothing within the stall bound", retries: 0, timeout: 2 * time.Minute,
+ 			wantOutcome: OutcomeTimeout,
+ 		},
++		{
++			name: "a run with no retries re-sends a stall once at the stall bound, which lets the agent finish", retries: 0,
++			react: []string{"START", "STOP:done"}, writeOutput: true,
++			wantOutcome: OutcomeDone, wantGaps: []time.Duration{apiErrorStallBound},
++		},
++		{
++			name: "a run with no retries ends once the turn its stall re-sent ends on an API error, and removes its strand", retries: 0, ownWindow: true,
++			react:       []string{"START", "APIERR:again"},
++			wantOutcome: OutcomeAPIError, wantGaps: []time.Duration{apiErrorStallBound}, wantAPIError: "again", wantRemoved: 1,
++			wantDeathCause: SessionCauseAPIError,
++		},
++		{
++			name: "a run with no retries ends once its stall stands the stall bound past the re-send", retries: 0,
++			wantOutcome: OutcomeAPIError, wantGaps: []time.Duration{apiErrorStallBound}, wantAPIError: "server_error",
++			wantDeathCause: SessionCauseAPIError,
++		},
++		{
++			name: "an API error after the re-sent turn ran past the stall bound opens a new stall with its own re-send", retries: 0,
++			react: []string{"START"}, lateError: true, lateReact: []string{"START", "APIERR:again"},
++			wantOutcome: OutcomeAPIError, wantGaps: []time.Duration{apiErrorStallBound, 2*apiErrorStallBound + time.Minute}, wantAPIError: "again",
++			wantDeathCause: SessionCauseAPIError,
++		},
++		{
++			name: "a run with no retries whose re-send never lands ends at twice the stall bound", retries: 0, sendsNeverLand: true,
++			wantOutcome: OutcomeAPIError, wantAPIError: "server_error", wantEndAfter: 2 * apiErrorStallBound,
++			wantDeathCause: SessionCauseAPIError,
++		},
++		{
++			name: "a pause after the re-send does not count against the stall bound", retries: 0, pausedAfterSend: true,
++			wantOutcome: OutcomeAPIError, wantGaps: []time.Duration{apiErrorStallBound}, wantAPIError: "server_error", wantEndAfter: 4 * apiErrorStallBound,
++			wantDeathCause: SessionCauseAPIError,
++		},
++		{
++			name: "a later wait over a re-sent stall keeps its bound and types nothing", retries: 0, resentAgo: 4 * time.Minute,
++			wantOutcome: OutcomeAPIError, wantAPIError: "server_error", wantEndAfter: apiErrorStallBound - 4*time.Minute,
++			wantDeathCause: SessionCauseAPIError,
++		},
++		{
++			name: "a pause over a later wait is not hidden by sleeps only the earlier wait saw", retries: 0, resentAgo: 4 * time.Minute, resentExcluded: time.Hour, pausedAfterSend: true,
++			wantOutcome: OutcomeAPIError, wantAPIError: "server_error", wantEndAfter: 3*apiErrorStallBound - 4*time.Minute,
++			wantDeathCause: SessionCauseAPIError,
++		},
++		{
++			name: "a run with no retries and every output file on disk ends done with no re-send", retries: 0, outputFirst: true,
++			wantOutcome: OutcomeDone,
++		},
++		{
++			name: "a run with no retries leaves a usage-limit stall standing until its deadline", retries: 0, usageLimitLine: "APIERR:server_error", timeout: 3 * apiErrorStallBound,
++			wantOutcome: OutcomeTimeout,
++		},
++		{
++			name: "a re-sent turn that hits the usage limit stands, though the limit is readable only after its turn end", retries: 0,
++			react: []string{"START", "APIERR:usage_limit"}, usageLimitLine: "APIERR:usage_limit", limitLandsAfter: 10 * time.Second, timeout: 3 * apiErrorStallBound,
++			wantOutcome: OutcomeTimeout, wantGaps: []time.Duration{apiErrorStallBound},
++		},
+ 		{
+ 			name: "an API error with every output file on disk ends the run done with no re-send", retries: 2, outputFirst: true,
+ 			wantOutcome: OutcomeDone,
+@@ -98,6 +177,7 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 			name: "a pause covering the run holds the end until it lifts", retries: 1, covered: true,
+ 			events:      "START\nAPIERR:first\nAPIERR:second\n",
+ 			wantOutcome: OutcomeAPIError, wantAPIError: "second",
++			wantDeathCause: SessionCauseAPIError,
+ 		},
+ 		{
+ 			name: "a send that fails is tried again on a later tick", retries: 2, failSends: 1,
+@@ -134,12 +214,14 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 			name: "earlier API errors in the events file count against the re-sends", retries: 2,
+ 			events:      "START\nAPIERR:first\nAPIERR:second\nAPIERR:third\n",
+ 			wantOutcome: OutcomeAPIError, wantAPIError: "third",
++			wantDeathCause: SessionCauseAPIError,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			engine := &sessionFakeEngine{waitingEngine: waitingEngine{fakeEngine: fakeEngine{StartupScript: []StartupState{StartupReady}}}, liveness: LivenessAlive}
++			engine.usageLimitLine = tt.usageLimitLine
+ 			fc := newFakeClock(time.Now())
+ 			start := fc.Now()
+ 			output := filepath.Join(t.TempDir(), "out.md")
+@@ -147,9 +229,51 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 			if tt.ownWindow {
+ 				status[0].Strands[0].OwnWindow, status[0].Strands[0].Present = true, true
+ 			}
+-			pane := &reactingReed{echoReed: &echoReed{fakeReed: &fakeReed{StatusQueue: status}, pane: "❯ "}, failSends: tt.failSends}
++			failSends := tt.failSends
++			if tt.sendsNeverLand {
++				failSends = math.MaxInt
++			}
++			pane := &reactingReed{echoReed: &echoReed{fakeReed: &fakeReed{StatusQueue: status}, pane: "❯ "}, failSends: failSends}
+ 			fx := newFixture(t, pane, engine, withConfig(gateConfig))
+ 			var clk Clock = fc
++			var sentAt []time.Time
++			if tt.limitLandsAfter > 0 {
++				engine.usageLimitLanded = func() bool {
++					return len(sentAt) > 0 && fc.Now().Sub(sentAt[0]) >= tt.limitLandsAfter
++				}
++			}
++			var run *Run
++			// everyTick runs on each of the run's sleeps, to act at a run-clock time.
++			var everyTick func()
++			if tt.lateError {
++				appended := false
++				everyTick = func() {
++					if !appended && len(sentAt) == 1 && fc.Now().Sub(sentAt[0]) >= apiErrorStallBound+time.Minute {
++						appended = true
++						appendEventsLine(t, run.state.EventsPath, "APIERR:late")
++					}
++				}
++			}
++			if tt.pausedAfterSend {
++				var pausedAt time.Time
++				var resume func(time.Time)
++				everyTick = func() {
++					switch {
++					// The pause begins a minute after the re-send, which a recorded one made before Wait started.
++					case resume == nil && (len(sentAt) == 1 && fc.Now().Sub(sentAt[0]) >= time.Minute || tt.resentAgo > 0 && fc.Now().Sub(start) >= time.Minute):
++						pausedAt = fc.Now()
++						var geometry pauserecord.Geometry
++						geometry, resume = coverHub(t, pausedAt)
++						fx.Runner.SetPause(geometry)
++					case resume != nil && !pausedAt.IsZero() && fc.Now().Sub(pausedAt) >= 2*apiErrorStallBound:
++						resume(fc.Now())
++						pausedAt = time.Time{}
++					}
++				}
++			}
++			if everyTick != nil {
++				clk = &multiStepClock{fakeClock: fc, steps: slices.Repeat([]func(){everyTick}, 1<<17)}
++			}
+ 			lifted := false
+ 			if tt.covered {
+ 				geometry, resume := coverHub(t, fc.Now())
+@@ -160,13 +284,16 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 				}}}
+ 			}
+ 			timeout := cmp.Or(tt.timeout, time.Hour)
+-			run := fx.newRun(Spec{OutputFiles: []string{output}, Timeout: timeout, APIErrorRetries: tt.retries},
+-				withRunState(RunState{StrandGUID: "strand-1", SessionID: "session-1", PromptOffset: tt.promptOffset}),
++			state := RunState{StrandGUID: "strand-1", SessionID: "session-1", PromptOffset: tt.promptOffset}
++			if tt.resentAgo > 0 {
++				state.APIErrorResend = &APIErrorResend{Offset: int64(len(defaultEvents)), At: start.Add(-tt.resentAgo), Excluded: tt.resentExcluded}
++			}
++			run = fx.newRun(Spec{OutputFiles: []string{output}, Timeout: timeout, APIErrorRetries: tt.retries},
++				withRunState(state),
+ 				withRunEvents(cmp.Or(tt.events, defaultEvents)),
+ 				withRunOffset(tt.promptOffset),
+ 				withRunClock(clk, start.Add(timeout)),
+ 			)
+-			var sentAt []time.Time
+ 			pane.react = func() {
+ 				sentAt = append(sentAt, fc.Now())
+ 				if tt.writeOutput {
+@@ -174,7 +301,11 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 						t.Fatal(err)
+ 					}
+ 				}
+-				for _, line := range tt.react {
++				react := tt.react
++				if len(sentAt) > 1 && tt.lateReact != nil {
++					react = tt.lateReact
++				}
++				for _, line := range react {
+ 					appendEventsLine(t, run.state.EventsPath, line)
+ 				}
+ 			}
+@@ -192,7 +323,13 @@ func TestWait_APIErrorRetry(t *testing.T) {
+ 			if result.Outcome != tt.wantOutcome || result.APIError != tt.wantAPIError {
+ 				t.Errorf("Wait() outcome, API error = %q, %q; want %q, %q", result.Outcome, result.APIError, tt.wantOutcome, tt.wantAPIError)
+ 			}
+-			if pane.failSends != 0 {
++			if result.DeathCause != tt.wantDeathCause {
++				t.Errorf("Wait() death cause = %q; want %q", result.DeathCause, tt.wantDeathCause)
++			}
++			if lasted := fc.Now().Sub(start); tt.wantEndAfter > 0 && (lasted < tt.wantEndAfter || lasted > tt.wantEndAfter+10*time.Second) {
++				t.Errorf("Wait() ended after %v; want %v, within a few ticks", lasted, tt.wantEndAfter)
++			}
++			if !tt.sendsNeverLand && pane.failSends != 0 {
+ 				t.Errorf("failSends left = %d; want 0, every failing send attempted", pane.failSends)
+ 			}
+ 			if tt.ownWindow && len(pane.RemoveStrandCalls) != tt.wantRemoved {
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 19a414845..72932d047 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -240,6 +240,7 @@
+ // A run ends only as done, died, timeout, api-error or a mechanism failure.
+ // A died run whose session stood stalled on an API error when it died says so on Result.DeathCause.
+ // Result.APIError carries that error's text.
++// An api-error run whose re-sends did not clear its stall says so on Result.DeathCause too.
+ // A hold never extends the run's deadline, and each Attach starts a fresh deadline.
+ // RunState.Outcome records whether a run ever ended, so "has this run already ended?" is a fact on disk.
+ // The run deadline counts awake, unpaused time.
+@@ -273,6 +274,9 @@
+ // That holds for every autonomous run, with or without a notifier.
+ // A turn end that is an API error across a detected sleep is first given one automatic continue line.
+ // A run with Spec.APIErrorRetries re-sends such a turn after a back-off, then ends OutcomeAPIError.
++// A run with none re-sends it once after the stall has stood for a bound.
++// It ends OutcomeAPIError once that re-send does not clear the stall, or when no re-send can be delivered.
++// A usage-limit stall is left standing.
+ // A turn end the engine marks ModelRejected ends the run OutcomeAPIError at once.
+ //
+ // # Pause
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index d41a0a9d8..b006477cf 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -34,12 +34,19 @@ const (
+ 	// So does a start whose skill-load turn is still open when the run's deadline passes.
+ 	OutcomeTimeout Outcome = "timeout"
+ 	// OutcomeAPIError: the provider's API ended the agent's turn on an error once the spec's re-send limit was spent.
++	// Under a spec with no re-send limit, it ends a stall that one re-send did not clear or could not reach.
+ 	// It also ends the turn at once when the provider rejects the model, a skill-load turn's included.
+ 	// A start whose skill-load hold read its cap of API errors ends here too.
+ 	// Each applies only before output files are written.
+ 	OutcomeAPIError Outcome = "api-error"
+ )
+ 
++// EndedOnAPIErrorStall reports whether a run ended api-error on a stall its re-sends left standing.
++// Such a run is worth running again, which one that ended on a rejected model is not.
++func EndedOnAPIErrorStall(outcome Outcome, deathCause string) bool {
++	return outcome == OutcomeAPIError && deathCause == SessionCauseAPIError
++}
++
+ // Launch carries the opaque, provider-specific command strings that a provider's preparation step produces.
+ // Cmd is typed into a fresh pane to start the session, and ResumeCmd reattaches an existing one;
+ // both name the session via SessionID.
+diff --git a/internal/shuttleengine/fakes_test.go b/internal/shuttleengine/fakes_test.go
+index ba2828772..9241f3c9f 100644
+--- a/internal/shuttleengine/fakes_test.go
++++ b/internal/shuttleengine/fakes_test.go
+@@ -912,6 +912,7 @@ var _ ReedOps = (*skillReed)(nil)
+ // TurnStartInterrupt answers interrupted and interruptAt for any turn start.
+ // TurnEndActivity marks a turn end as an API error when its line is apiErrorLine.
+ // TurnEndUsageLimited reads a turn end as usage-limited when its line is usageLimitLine.
++// With usageLimitLanded set, such a line reads as limited only once it reports true.
+ // TurnStartProgress answers progress for any turn start.
+ // With markEvents set, ParseSessionSignals also reads "@<RFC 3339 time>" as the stamp of the next line.
+ // It sets Event, with that time, on "STOP:", "WAIT:" and "ASK:<message>" lines the event parser yields events from.
+@@ -925,8 +926,10 @@ type sessionFakeEngine struct {
+ 	interruptAt    time.Time
+ 	apiErrorLine   string
+ 	usageLimitLine string
+-	progress       TurnProgress
+-	markEvents     bool
++	// usageLimitLanded reports whether what the usage-limit reading is taken from has been written.
++	usageLimitLanded func() bool
++	progress         TurnProgress
++	markEvents       bool
+ }
+ 
+ func (e *sessionFakeEngine) ParseSessionSignals(data []byte) ([]SessionSignal, int) {
+@@ -1031,7 +1034,10 @@ func (e *sessionFakeEngine) TurnEndActivity(turnEnd Event) TurnEndActivity {
+ }
+ 
+ func (e *sessionFakeEngine) TurnEndUsageLimited(turnEnd Event) bool {
+-	return e.usageLimitLine != "" && strings.TrimSpace(string(turnEnd.Raw)) == e.usageLimitLine
++	if e.usageLimitLine == "" || strings.TrimSpace(string(turnEnd.Raw)) != e.usageLimitLine {
++		return false
++	}
++	return e.usageLimitLanded == nil || e.usageLimitLanded()
+ }
+ 
+ var (
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 78f639cdd..14e98fd2f 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -288,8 +288,8 @@ type Result struct {
+ 	// On an OutcomeDied run it is the text of the API-error stall the session stood in when it died.
+ 	// It is empty on every other run.
+ 	APIError string
+-	// DeathCause is SessionCauseAPIError on an OutcomeDied run whose session stood stalled on an API error when it died.
+-	// It is empty on every other run, a stopped one included.
++	// DeathCause is SessionCauseAPIError on a run that died, or ended api-error, on an API-error stall that stood.
++	// It is empty on every other run, one a rejected model ended or a stop ended included.
+ 	DeathCause string
+ 	// EndedShells holds each background shell outstanding at the run's end, whatever ended it, in turn-end order.
+ 	EndedShells []EndedShell
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index 330dce034..9d7dada89 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -219,6 +219,19 @@ type RunState struct {
+ 	// UsageLimitWaits holds each wait of the run at a usage limit that no account switch took, oldest first.
+ 	// A caller that bounds the run by a deadline of its own extends it by them, as it does by the paused time.
+ 	UsageLimitWaits []UsageLimitWait `json:"usageLimitWaits,omitempty"`
++	// APIErrorResend is the re-send a run with no APIErrorRetries made for an API-error stall, nil when none stands.
++	// A later wait over the same stall keeps its bound and types no second line.
++	APIErrorResend *APIErrorResend `json:"apiErrorResend,omitempty"`
++}
++
++// APIErrorResend is the re-send of a turn that stood stalled on an API error.
++type APIErrorResend struct {
++	// Offset is the events-file offset past the turn end that was re-sent.
++	Offset int64 `json:"offset"`
++	// At is when the turn was re-sent.
++	At time.Time `json:"at"`
++	// Excluded is the time the run's deadline had excluded by then.
++	Excluded time.Duration `json:"excluded,omitempty"`
+ }
+ 
+ // relaunchBound is how long a record's relaunching mark holds its run live: twice the startup timeout.
+diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
+index 881c4bcaf..813285c47 100644
+--- a/internal/shuttleengine/spec.go
++++ b/internal/shuttleengine/spec.go
+@@ -128,7 +128,12 @@ type Spec struct {
+ 	// Re-sends apply only while an output file is missing.
+ 	// Each re-send waits a back-off that doubles with each API-error turn end of the run.
+ 	// The API-error turn end past the last re-send ends the run as OutcomeAPIError, whose Result names the error.
+-	// Zero re-sends nothing, so such a turn end waits out the run's deadline.
++	// Zero re-sends once, after the stall has stood for a fixed bound of minutes of awake, unpaused time.
++	// The run then ends as OutcomeAPIError when the stall still stands a bound later.
++	// It also ends so when the re-sent turn ends on an API error within that bound; a later one starts a new stall.
++	// It also ends so when no re-send could be delivered within twice the bound.
++	// An ungated run whose output files all exist ends done at once, and a gated one stays under the bound.
++	// A stall the provider's usage limit caused waits out the run's deadline instead.
+ 	// A turn end marked as rejecting the session's model ends the run as OutcomeAPIError at once.
+ 	APIErrorRetries int
+ 	// HoldDeferral, when set, reports whether outstanding work elsewhere defers this run's held-turn parent notice.
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index bcfbd9ab7..09fc84a02 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -17,7 +17,7 @@
+ // its Wait ends OutcomeDied, which finalize records as stopped unless the files show the run done.
+ // A turn end without every output file never ends the run: Wait logs the hold and keeps polling the same agent.
+ // The run ends only through the other exits: OutcomeDone, OutcomeDied, a liveness mechanism failure or OutcomeTimeout.
+-// OutcomeAPIError ends it only for a spec with APIErrorRetries, or for a turn end the engine marks ModelRejected.
++// OutcomeAPIError ends it once API-error re-sends are spent, or at once for a turn end the engine marks ModelRejected.
+ // A turn end the usage limit ended, whose account switch answers false, is waited out instead:
+ // it is neither counted nor re-sent as an API error until the limit's reset, capped.
+ // The turn is then sent again once.
+@@ -252,21 +252,21 @@ var ErrNotStarted = errors.New("shuttle: the provider never became ready")
+ // so a classifier can tell the death from other failures.
+ var ErrAgentDied = errors.New("shuttle: the agent died before it wrote its outputs")
+ 
+-// ErrAgentDiedOnAPIError reports that a run's agent died while its session stood stalled on an API error.
++// ErrAgentDiedOnAPIError reports that a run's agent died, or its run ended api-error, on an API-error stall.
+ // shuttle never returns it.
+-// A caller that turns such a died result into an error wraps it,
+-// so a classifier can tell a death that followed a failure of the provider's API from any other.
++// A caller that turns such a result into an error wraps it,
++// so a classifier can tell an end that followed a failure of the provider's API from any other.
+ var ErrAgentDiedOnAPIError = errors.New("shuttle: the agent's session stood stalled on an API error")
+ 
+ // Wait blocks until run reaches a terminal outcome.
+ // It returns an error only for a mechanism failure that leaves no classifiable outcome.
+ // A turn end without every output file is held, never terminal: Wait logs the hold and keeps polling.
+ // It terminates on OutcomeDone, OutcomeDied, a liveness mechanism failure or OutcomeTimeout.
+-// It also terminates on OutcomeAPIError once a spec's APIErrorRetries re-sends of API-error turn ends are spent.
++// It terminates on OutcomeAPIError once a spec's APIErrorRetries re-sends of API-error turn ends are spent.
++// With no APIErrorRetries, one re-send follows a stall that stood for a bound, and an uncleared stall ends the run.
+ // It terminates at once on a turn end the engine marks ModelRejected.
+ //
+-// A result with an error still carries the run's identity: SessionID, StrandGUID and RunDir.
+-// Its Outcome is empty.
++// A result with an error has an empty Outcome but still carries the run's identity: SessionID, StrandGUID and RunDir.
+ // The caller needs them most then: no cleanup ran,
+ // so the run directory is still on disk and the strand may still be registered.
+ // Without them the caller cannot diagnose, resume or tear down the run.
+diff --git a/internal/websterengine/mastererrors.go b/internal/websterengine/mastererrors.go
+new file mode 100644
+index 000000000..3e4025fcd
+--- /dev/null
++++ b/internal/websterengine/mastererrors.go
+@@ -0,0 +1,53 @@
++// mastererrors.go holds the errors of a Master run that ended before it reached its outcome file.
++
++package websterengine
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// masterRerunWayForward is the trailing way-forward clause of the Master-ended-early errors.
++const masterRerunWayForward = "; way forward: re-run `lym webster run` (re-step the Weave row); a fresh Master resumes from state.json"
++
++// MasterDiedError marks a Master spawn whose shuttle outcome was OutcomeDied.
++// The Master pane died, or never became ready, before it reached its outcome-file final action.
++type MasterDiedError struct {
++	SessionID string
++	RunDir    string
++}
++
++func (e *MasterDiedError) Error() string {
++	return fmt.Sprintf("webster: master pane died (session %s, kept run dir %s)%s", e.SessionID, e.RunDir, masterRerunWayForward)
++}
++
++// Unwrap lets a caller match this error via errors.Is(err, ErrMasterDied).
++func (e *MasterDiedError) Unwrap() error { return ErrMasterDied }
++
++// ErrMasterDied reports that a Master pane died before its run finished.
++var ErrMasterDied = errors.New("webster: master died")
++
++// MasterTimeoutError marks a Master spawn whose shuttle outcome was OutcomeTimeout.
++// The run exceeded its wall-clock timeout, MasterTimeoutMin, before it reached its outcome-file final action.
++type MasterTimeoutError struct {
++	SessionID string
++	RunDir    string
++}
++
++func (e *MasterTimeoutError) Error() string {
++	return fmt.Sprintf("webster: master run timed out (session %s, kept run dir %s)%s", e.SessionID, e.RunDir, masterRerunWayForward)
++}
++
++// Unwrap lets a caller match this error via errors.Is(err, ErrMasterTimeout).
++func (e *MasterTimeoutError) Unwrap() error { return ErrMasterTimeout }
++
++// ErrMasterTimeout reports that a Master run exceeded its wall-clock timeout.
++var ErrMasterTimeout = errors.New("webster: master timed out")
++
++// masterStalledError is the error of a Master run that ended api-error on a stall its re-send did not clear.
++// It wraps shuttleengine.ErrAgentDiedOnAPIError.
++func masterStalledError(result shuttleengine.Result) error {
++	return fmt.Errorf("webster: master run ended stalled on an API error (session %s, kept run dir %s): %w: %s%s", result.SessionID, result.RunDir, shuttleengine.ErrAgentDiedOnAPIError, result.APIError, masterRerunWayForward)
++}
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index 5752dbb08..40c2ad08a 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -244,43 +244,6 @@ func newRunGUID() (string, error) {
+ // state.json keeps every terminal batch, so a fresh Master resumes and re-drives each batch without a done record.
+ const runExitWayForward = "; way forward: re-run `lym webster run`; a fresh Master resumes from state.json and re-drives every batch without a done record"
+ 
+-// masterRerunWayForward is the trailing way-forward clause of the Master-ended-early errors.
+-const masterRerunWayForward = "; way forward: re-run `lym webster run` (re-step the Weave row); a fresh Master resumes from state.json"
+-
+-// MasterDiedError marks a Master spawn whose shuttle outcome was OutcomeDied.
+-// The Master pane died, or never became ready, before it reached its outcome-file final action.
+-type MasterDiedError struct {
+-	SessionID string
+-	RunDir    string
+-}
+-
+-func (e *MasterDiedError) Error() string {
+-	return fmt.Sprintf("webster: master pane died (session %s, kept run dir %s)%s", e.SessionID, e.RunDir, masterRerunWayForward)
+-}
+-
+-// Unwrap lets a caller match this error via errors.Is(err, ErrMasterDied).
+-func (e *MasterDiedError) Unwrap() error { return ErrMasterDied }
+-
+-// ErrMasterDied reports that a Master pane died before its run finished.
+-var ErrMasterDied = errors.New("webster: master died")
+-
+-// MasterTimeoutError marks a Master spawn whose shuttle outcome was OutcomeTimeout.
+-// The run exceeded its wall-clock timeout, MasterTimeoutMin, before it reached its outcome-file final action.
+-type MasterTimeoutError struct {
+-	SessionID string
+-	RunDir    string
+-}
+-
+-func (e *MasterTimeoutError) Error() string {
+-	return fmt.Sprintf("webster: master run timed out (session %s, kept run dir %s)%s", e.SessionID, e.RunDir, masterRerunWayForward)
+-}
+-
+-// Unwrap lets a caller match this error via errors.Is(err, ErrMasterTimeout).
+-func (e *MasterTimeoutError) Unwrap() error { return ErrMasterTimeout }
+-
+-// ErrMasterTimeout reports that a Master run exceeded its wall-clock timeout.
+-var ErrMasterTimeout = errors.New("webster: master timed out")
+-
+ // clearRenderedPrompts removes every fork prompt file in promptsDir, as part of Run's --fresh escape.
+ // The files are derived and cheap to reproduce, so they are deleted rather than archived.
+ // BeginBatch rewrites each batch's prompt when the batch begins.
+@@ -852,6 +815,14 @@ func Run(deps RunDeps, opts RunOptions) (_ RunResult, err error) {
+ 		}
+ 	}
+ 
++	// Ahead of the switch, since a rejected model's api-error stays unrecognized.
++	if shuttleengine.EndedOnAPIErrorStall(result.Outcome, result.DeathCause) {
++		err := masterStalledError(result)
++		logger.Warn("websterengine: master run ended on an API-error stall", "outcome", result.Outcome, "sessionID", result.SessionID, "runDir", result.RunDir, "error", result.APIError)
++		noteExpiredShells(errorShellOutcome(err, true))
++		return RunResult{}, err
++	}
++
+ 	switch result.Outcome {
+ 	case shuttleengine.OutcomeDone:
+ 		runResult, doneErr := finishMasterDone(deps, batches, outcomePath, summaryPath, result, freshWarnings, rebaselineWarning, gateNotes)
+diff --git a/internal/websterengine/runlevel_test.go b/internal/websterengine/runlevel_test.go
+index 4cb52d2e1..47684905b 100644
+--- a/internal/websterengine/runlevel_test.go
++++ b/internal/websterengine/runlevel_test.go
+@@ -1867,8 +1867,18 @@ func TestRun_MasterEndedEarly(t *testing.T) {
+ 
+ 	tests := []struct {
+ 		outcome shuttleengine.Outcome
+-		check   func(t *testing.T, err error, wantSessionID, wantRunDir string)
++		// deathCause and apiError are the result's stall report.
++		deathCause, apiError string
++		check                func(t *testing.T, err error, wantSessionID, wantRunDir string)
+ 	}{
++		{
++			outcome: shuttleengine.OutcomeAPIError, deathCause: shuttleengine.SessionCauseAPIError, apiError: "overloaded",
++			check: func(t *testing.T, err error, wantSessionID, wantRunDir string) {
++				if !errors.Is(err, shuttleengine.ErrAgentDiedOnAPIError) || !strings.Contains(err.Error(), "overloaded") {
++					t.Errorf("Run() error = %v; want one wrapping ErrAgentDiedOnAPIError that names the error", err)
++				}
++			},
++		},
+ 		{
+ 			outcome: shuttleengine.OutcomeDied,
+ 			check: func(t *testing.T, err error, wantSessionID, wantRunDir string) {
+@@ -1915,7 +1925,7 @@ func TestRun_MasterEndedEarly(t *testing.T) {
+ 			})
+ 			fx.Starter.handle = &runFakeHandle{
+ 				strandGUID: strand,
+-				result:     shuttleengine.Result{Outcome: tt.outcome, SessionID: session, RunDir: runDir, LastAssistantMessage: "why do you ask?"},
++				result:     shuttleengine.Result{Outcome: tt.outcome, SessionID: session, RunDir: runDir, LastAssistantMessage: "why do you ask?", DeathCause: tt.deathCause, APIError: tt.apiError},
+ 			}
+ 			seedShuttleRunState(t, fx.ShuttleRunRoot, strand, session)
+ 
