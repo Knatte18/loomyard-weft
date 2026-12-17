@@ -1,6 +1,6 @@
 # A shortname clash refuses hub-wide writes and names no verb to clear it
 
-`dup-shortname-refusal-no-verb` · Task · enhancement, creel, fabric · running · Darn-Write
+`dup-shortname-refusal-no-verb` · Task · enhancement, creel, fabric · running · Drift-Verify
 
 ## Seen
 
