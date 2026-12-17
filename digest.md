@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:30:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:30:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dup-shortname-refusal-no-verb
@@ -979,6 +979,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 13:30 board-write by operator: changed T16 peer-start-root-steps: depends_on; changed P3 unattended-nights: order; removed T33 farm-boot-restart
 - 12-17 13:24 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed P3 unattended-nights: order; removed T21 drift-config-stale-reinterpret
 - 12-17 13:17 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-boot-restar-followup-f717e5`; notes waiting: none; notes gone: none; tasks released: none, because I set triage_skip on the one listed note, farm-boot-restar-followup-f717e5 (E2), and made no task: its check needs a reboot of a Windows farm machine with no one logged on, which no run agent here can do. It is a step for the operator once farm-boot-restart lands, so the orch may want to file it as a `user` note then.
 - 12-17 12:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
