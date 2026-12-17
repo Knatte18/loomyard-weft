@@ -1,56 +1,51 @@
-# Report each session a revive leaves stopped, and tell the orch
+# tender: name each session a revive leaves stopped and tell its orch
 
-`lym tender revive` leaves a session alone when a draft or another hold is on its pane,
-and when the session is not stalled on an API error.
-That guard stays as it is, but the skip was easy to miss, so a session could stay stopped with no one knowing.
-Revive now names each such session that stands stopped, with a way out, and mails the orch above its run.
-It types nothing new into any pane.
+`lym tender revive` leaves a session alone when a draft or menu holds its pane,
+or when it is stopped for another reason than an API error.
+It reported this as a bare state or refusal reason and told no one, so the session could stay stopped unnoticed.
 
-- The revive report has a new `stopped` list.
-  Each entry holds the strand, slug, reason, way out, `parent_told`, and `not_told` when the mail was not posted.
-- The orch gets a `[tender notice]` mail per stopped session, and the orch role says how to handle it.
-  A failed mail is logged and reported, and fails no revive.
-- The dobby's automatic revive sends the same mail, at the first sight of an API-error episode too.
+The revive report now has a `stopped` list.
+Each entry names the session, the reason, the way out, and `parent_told`, with `not_told` saying why when it is false.
+The orch above the session's run also gets the reason and way out as `[tender notice]` creel mail,
+and the orch role contract says how to handle it.
+The automatic revive (`ReviveStalled`) sends the same mail.
+
+The revive's guard is unchanged: it types nothing new into a pane, sends no key and kills nothing.
 
 ## Design decisions
 
-- What counts as stopped:
-  - A session stalled on an API error whose line did not land or was refused.
-    The way out is to clear the input box, close the menu, or wait for or clear the named cause, then revive again.
-  - A session that is asking.
-    A question it mailed is answered with `lym creel post --reply`; anything else the operator answers in its pane.
-  - A session that ended its turn unfinished (idle-stalled, not on an API error).
-    The way out is `lym creel post <strand>`.
-- Not listed: busy and finished sessions, orchs, and sessions a live pause entry covers.
-  Also sessions with no turn since start or clear, dead ones and unsettled ones; these stay under `skipped`.
-- The mail goes to the orch the session's agents reach as their parent (`orchcli.NotifyAskerHalt`).
-  A beam's held orch that reads down therefore still receives it.
+- A session stalled on an API error is listed when its carry-on line is refused or does not land.
+  Any other session is listed when it is asking or idle-stalled.
+  Busy and finished sessions, orchs and sessions under a live pause entry are not listed.
+- The way out follows the cause: clear the input box, close the menu, message an idle-stalled session by creel,
+  or wait for or clear the named cause.
+  For an asking session, a mailed question is answered by creel reply, and the operator answers anything else in its pane.
+- `tenderengine` only builds the list; `tendercli` sends the mail, also when the revive fails part way.
+  A failed mail is logged and reported, and does not fail the revive.
+- The mail carries only the first line of the reason, so quoted pane text stays out of it.
+  `shuttleengine.PaneTailLabel` marks where that text starts.
 - The mail's topic is per strand, so a later notice replaces an unread earlier one.
-- The mail carries only the reason's first line, which drops the quoted pane tail.
-- `revivePending` now counts only injects (`LogEntry.RecordsInject`).
-  Otherwise a mailed notice would read as a pending revive inject and block that orch's later revives.
-  A revert does not undo this for notices already mailed:
-  the old count reads them as pending for as long as creel's log holds them, hence the one-way door below.
-- The notice's hub-backed checks run inside `TestPauseAndResume_WriteLiftAndRefuseOverTheHub`,
-  over the hub that test already builds, so `internal/tendercli`'s tests build no extra hub for them.
+- `revivePending` now counts only injects.
+  Without this, a posted notice would read as a pending inject and block the orch's own revive.
+- `orchcli.NotifyAskerHalt` routes the notice to the orch the session's agents reach as their parent.
 
-## To check by hand
+## Also changed: cleanup tests
 
-- A session waiting on the operator may be handed to the orch.
-  An idle-stalled session that is in fact waiting on the operator gets the way out
-  to answer it or tell it to carry on with `lym creel post`, with no mention of the operator.
-  See `stateWayOut` in `internal/tenderengine/stopped.go`.
-- The stopped notice must not skip a beam's orch that is held but reads down.
-  The route for this is `NotifyAskerHalt` in `internal/orchcli/notify.go`, called by `tellParent` in
-  `internal/tendercli/stopped.go`; confirm it on a live hub.
-- The way out for a refused send must fit its cause.
-  `sendStop` in `internal/tenderengine/stopped.go` picks among clearing the input box, closing a menu,
-  and waiting for or clearing the named cause; confirm each against a real refusal.
-- When a send fails because the input box holds other text, the reason's first line quotes that text,
-  so the mail to the orch carries it.
-  See `confirmPasted` in `internal/shuttleengine/send.go`.
+The `lym cleanup` tests swept the user's real temp root, which every test binary on the machine shares,
+and failed on a directory another test run had left there under a subordinate uid.
+They now run a stand-in temp sweep that finds nothing.
+The command itself still sweeps the real root.
+
+## To check
+
+- The two verb-level cleanup tests no longer require a clean sweep of the real temp root,
+  so they no longer exercise that sweep through the verb.
+- `lym cleanup` itself is not fixed for a leftover directory it cannot remove.
+- The extended pause-and-resume hub test stubs the stopped session
+  and reads the mail from creel's log with an orch that is not live.
+  Delivery into a live orch pane is not exercised by it.
 
 ## Merge danger
 
-**Door:** one-way
+**Door:** two-way
 **Blast radius:** tender
