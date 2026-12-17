@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:56:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:56:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T32 test-prune-heavy-followup-e53fa5
+
+- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
+- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## T17 peer-service-pairing
 
@@ -43,10 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
 - 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
-
-## E2 test-prune-heavy-followup-e53fa5
-
-- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## test-rule-one-place
 
