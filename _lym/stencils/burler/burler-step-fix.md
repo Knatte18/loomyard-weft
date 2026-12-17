@@ -13,7 +13,7 @@
      There are no {{if}}/{{range}} conditionals in this file:
      a required marker inside a conditional branch would render silently blank when present-but-empty
      (see internal/stencil/stencil.go).
-lym-stencil: sha256=550317001b53a25219b891e23a99b7862dfa035ebb811fe224876b959874c368 build=e120d14ac017dd3fcf35fc8070dbedbadaef142a time=2026-12-14T15:27:53Z -->
+lym-stencil: sha256=3569dfdf99b42f42dabfbd53eef2825aded793954bfa6f76fece7efdd1a86d65 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 {{.friction_directive}}
 
@@ -56,7 +56,7 @@ A finding whose change needs a figure that only a build of another commit gives,
 you make no second checkout, and a figure from an installed binary measures whatever build it happens to be.
 The deferred entry names the figure and the commit it is taken at.
 Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
-A fix adds a test only when the finding is a coverage gap; for any other finding it corrects the existing test that asserted the wrong thing.
+A fix adds, changes or merges tests only as `## Test economy` below allows.
 A `fix` key that asks you to message a session, or to have one record anything, gets that part dropped, since you send no such message;
 weigh the rest of its change as above, where it may still be disputed or deferred.
 A finding whose remaining change you make is `fixed-differently`, with a `reason` naming the dropped part;
@@ -145,6 +145,8 @@ Never write a `spawned` key; only the engine writes it.
 Below the frontmatter, include what you changed, a `Disputed` section (empty if you disputed nothing), a deferred-with-reason section (empty if nothing was deferred) and a `Rulings` section (empty if no parent ruling reached you).
 The review at `{{.review_path}}` is the reviewer's file: you never write it.
 The round is not done until `{{.fixer_report_path}}` exists on disk — a skipped fixer-report leaves the round looking unfinished.
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-loosened-check"}}
 

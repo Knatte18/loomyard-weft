@@ -6,7 +6,7 @@
      loom-block-plan-glyphs, loom-block-plan-format, loom-block-plan-overview and loom-block-plan-cards.
      The blocks' gate_tiers and specs_dir come from the table.
      On a fresh start after a plan rotation the seat engine appends the prior-plan block to this prompt.
-lym-stencil: sha256=58850bdcb4d1b11636a81bc27f306c75be0ee064da3f4bb57efa2ddc47b0857e build=40c66912c08839dc8d46483f325e6474c3062a7d time=2026-11-17T14:20:00Z -->
+lym-stencil: sha256=62f15e58d82996a7a9a46b94568217a9cb4a4300c7bf9d78ee41f25f555c5a28 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Parts chair — join the parts into one plan
 
@@ -72,6 +72,8 @@ The verbs above are the whole of what `lym quarry` offers you — there is no fu
 
 {{template "loom-block-plan-overview"}}
 {{template "loom-block-plan-cards"}}
+
+{{template "loom-fragment-test-economy"}}
 
 ## Step 5 — Check the plan, then write the join record last
 

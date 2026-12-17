@@ -20,7 +20,7 @@
      or with darn-fragment-make-change-gated when a cold fixer clears the row's verify gate.
      report_directive holds darn-fragment-report, led by a blank line, when darn.report_dir is set.
      It shares make_change's line, so an empty value leaves the prompt's bytes unchanged.
-lym-stencil: sha256=61ea6529d92362158749f1a6f03d56f6291c7148155bda8df79d871a81f73393 build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
+lym-stencil: sha256=a9a1f7b4a2ed38b46b5a50f70b2b22f323da50c0f574529597facb4c45b27576 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Darn — make the change a board entry asks for, in one session
 
@@ -111,6 +111,8 @@ With no parent to ask, stop and report the step,
 unless a parent's ruling in the record's `## Rulings` section says the scope is closed and files the drop: then leave the step out and name it.
 The route admits a drop of an own-entry step only: no other step is left out through it.
 A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.{{.sealed_expectation}}{{.bug_entry}}
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-loosened-check"}}
 

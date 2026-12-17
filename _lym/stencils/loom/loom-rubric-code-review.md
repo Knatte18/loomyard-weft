@@ -6,7 +6,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=28c3eb13c45c0cb28d4865da3cce48ae6cc37bcec298e2adf428e78a27f4178f build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
+lym-stencil: sha256=50ebdb4e5c99781c27dabae69409260cc8dd328b0ddff016b926452ea0feb364 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Code-Review rubric
 
@@ -166,25 +166,14 @@ Do not flag any of the following as a finding:
   With a plan, the criteria are the decision record's `## Acceptance criteria`; with a decision record alone, they are what the amended board entry expects.
   A wording the criterion asks for that the text does not carry is a finding naming the criterion; a test asserting the prose never stands in for this check.
 - **Test economy.**
-  The repository keeps few broad tests, never one test per case.
-  A case gets a test of its own only when it broke before or guards something critical:
-  a break that lands wrong code, loses data, or corrupts a record or run state.
-  Each of these is a finding, and each names what grounds it:
-  - a new test that duplicates an existing test's coverage, naming the covering test;
-  - a per-helper test the public surface's test already covers, naming that public-surface test;
-  - a review-fix test added for a finding that was not a coverage gap, naming that finding;
-  - a new assertion on the static prose of a stencil, spec, doc or other text, naming the assertion;
-  - a tautological test, whose expected value is computed the way the code computes it,
-    by calling the code under test, a helper it shares or the same formula,
-    naming the test and the independent value it should assert, from a literal, a worked example or the spec;
-  - narrow tests the diff adds or changes that one broad test could hold,
-    naming the tests and the broad test to merge them into, or the test that already catches what one to drop pins;
+  The test-economy rule is `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging the diff's tests.
+  A test the diff adds or changes that the rule does not admit is a finding, raised and grounded as that rule's review list says.
+  On top of that list:
+  - a per-helper test names the public-surface test that already covers the helper;
+  - a review-fix test added for a finding that was not a coverage gap names that finding;
+  - a tautological test names the independent value it should assert;
   - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
-    naming the uncovered behavior; the static prose of a stencil, spec, doc or other text is exempt;
-    such a finding is MEDIUM at most, never BLOCKING.
-
-  A missing test for any other single case, branch, refusal or key is no finding, so it is never BLOCKING.
-  A redundancy finding is raised only by naming the existing test that covers the behavior, so it cannot block on a vague suspicion.
+    names the uncovered behavior and is MEDIUM at most.
 
 ## Amendment
 
