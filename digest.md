@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:01:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:02:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T30 guards-refused-scoper-none
@@ -831,7 +831,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: released, status draft → none
 - 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: depends_on
 - 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: project none → closed-area
-- 12-16 08:01 board-write by ly:triage: changed T2 tented-session-holder-unseen: handle B1 → T2, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage: B1 tented-session-holder-unseen is a single bug note in internal/shuttleengine/claudeengine, so it becomes its own draft darn task
 
 ## reed-attach-help-boots
 
@@ -855,6 +854,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 08:02 settle by ly:triage: the triage agent settled its line: tasks made: `guards-refused-scoper-none` (`guards-refused-scoper-none`, `design-finding-no-parent-handoff`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `guards-refused-scoper-none`, because B3 and B4 both change the burler fix half, so they are bundled into one solid darn task, T30, released with the waits the line named; the board's sibling notices need no further chaining, since those siblings are already waits of T30.
 - 12-17 08:00 settle by ly:triage: the triage agent settled its line: tasks made: `account-cap-after-quota-reset` (`account-cap-after-quota-reset`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `account-cap-after-quota-reset`, because Made B1 a darn task of profile solid (now T29), set its waits to the entries the line named and released it, since it is a lone bug note with no operator hold. The board's warning that its body names creating tasks on another hub needs no step, since the body only reports the Models hub's waiting tasks.
 - 12-17 07:59 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-approval-twice-to-orch` (`raddle-approval-twice-to-orch`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-approval-twice-to-orch`, because Made the lone bug note a darn task of profile light (handle T27), added the loom label since the raddle approval notice is posted from the loom verbs, and released it waiting on the line's six waits plus raddle-filed-line-false-park, so every chain the board's notices asked for already holds.
 - 12-17 07:58 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-filed-line-false-park` (`raddle-filed-line-false-park`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-filed-line-false-park`, because Made the bug note raddle-filed-line-false-park a darn task of profile light and released it, waiting on run-machinery-core and autonomy-two-levels as the triage line names.
@@ -965,6 +965,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:38 board-write by operator: changed T7 peer-own-user-runner: depends_on; changed T3 tent-gate-refused-account-grant: depends_on; removed T6 peer-link-core
 - 12-16 08:21 settle by ly:AUTONOMY: dropped ly:reed-attach-help-boots:darn's reply #8514, because its forward has no entry in the relay record
 - 12-16 08:16 board-write by operator: changed T4 reed-attach-help-boots: depends_on; changed T2 tented-session-holder-unseen: depends_on; removed T5 darn-live-session-read-dead
-- 12-16 08:01 settle by ly:triage: the triage agent settled its line: tasks made: `tented-session-holder-unseen` (`tented-session-holder-unseen`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note about the Claude engine's session-holder lookup, so it became its own draft darn task with profile light; nothing was released and no depends_on was set.
-- 12-16 08:01 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
