@@ -1,18 +1,15 @@
 {
   "stop": {
-    "id": "20261217T112445.741104000Z-1",
+    "id": "20261217T114345.319368875Z-2",
     "stop_key": {
-      "current_producer": "Code-Burler-Review",
-      "history_length": 8,
-      "state": "failed"
+      "current_producer": "Code-Bouncer",
+      "history_length": 11,
+      "state": "awaiting"
     },
-    "class": "stale-build",
-    "facts": {
-      "class": "stale-build",
-      "settle": "orch",
-      "halt": "Code-Burler-Review/20261217T112445.741104000Z-1"
-    }
+    "history_index": 10,
+    "class": "review-escalation",
+    "facts": {}
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }

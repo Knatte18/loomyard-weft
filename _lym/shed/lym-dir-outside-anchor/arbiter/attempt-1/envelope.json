@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation's cause is decision, round 1, below the hard cap, with no BLOCKING finding and no red live gate.\nIts one decision finding, F2, asks whether the Finalize landing halt meets the board entry's commit-refusal and commit-guard-test points.\nThe scope is closed, so the ruling is made under the open rulings. F2 is kept as it stands.\nThe entry asks for a second guard that refuses an added \u003croot\u003e/_lym or \u003croot\u003e/.lym path \"before it lands\", covering writes the shell guard cannot see.\nThe Finalize halt refuses that on every commit route: real git, the git shim and the broker.\nfabriccore.CommitGuard decides only on merge state for lym's own commits through fabricengine, so it would never see the agent commit the entry describes.\nThe halt's rows extend the existing internal/landingshed/autorun_test.go, so the entry's no-new-test-file point holds.\nThe ruling leaves no fixer work.\nThe run continues rather than accepts because the judge's verdict for the round is CONTINUE on the gating design finding F1.\nThe round-1 fixer reworked F1 with a new PathsAt seam, and the next round reviews that change against round-2-focus.md.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue lym-dir-outside-anchor --why \"Arbiter ruling F2: keep the Finalize landing halt as the entry's second guard; it refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard is a merge-state guard over lym's own commits only and would not see the agent commit the entry describes; its rows extend the existing autorun_test.go, so no new test file. The ruling leaves no fixer work; the continue stands on the judge's CONTINUE for gating F1, whose round-1 fix (PathsAt seam) the next round reviews.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/lym-dir-outside-anchor/_lym/shed/lym-dir-outside-anchor/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/lym-dir-outside-anchor/_lym/shed/lym-dir-outside-anchor/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step lym-dir-outside-anchor --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Keep the Finalize landing halt in internal/landingshed/straylymdirs.go as the entry's commit guard, tested in the existing autorun_test.go. It refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard only checks merge state on lym's own commits. No commit-time hook is added."
+    }
+  ]
+}
