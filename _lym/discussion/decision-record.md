@@ -62,3 +62,7 @@ Extend the existing shell-guard and commit-guard tests with a hub whose anchor i
 <!-- lym:ruling parent-074b46 -->
 - Ruled by parent on 2026-12-17, on finding F3: Keep the Finalize landing halt in straylymdirs.go as the commit guard, tested in autorun_test.go; no commit-time refusal beside fabriccore.CommitGuard.
 <!-- /lym:ruling parent-074b46 -->
+
+<!-- lym:ruling parent-f708fb -->
+- Ruled by parent on 2026-12-17, on finding F1: Take the fix: shellguard gets DirNames from its caller in shuttleengine and drops the lymdirs import; PATTERN-leaf-packages stays as it is.
+<!-- /lym:ruling parent-f708fb -->
