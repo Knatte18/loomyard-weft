@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-17 10:22 UTC; every age below is as of then.
+Rendered 2026-12-17 10:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 1h · Lane `fast` · Owner `neve`
@@ -17,16 +17,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Darn-Write | neve | `A [1]` | 1h<br>57m | gate, testkit |
+| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Darn-Write | neve | `A [1]` | 1h<br>58m | gate, testkit |
 
 ## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **One tenter confinement per host step**<br>• A host step reuses one tenter confinement for all its git calls, so fabricengine gate time drops below the serial floor | [`host-step-one-confinement`](design-host-step-one-confinement.md) | darn · solid |  | 9 |  | 48m<br>48m | fabric, gate |
+| T9 | **One tenter confinement per host step**<br>• A host step reuses one tenter confinement for all its git calls, so fabricengine gate time drops below the serial floor | [`host-step-one-confinement`](design-host-step-one-confinement.md) | darn · solid |  | 8 |  | 49m<br>49m | fabric, gate |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Prune internal/gatecli to within 60 s** | [`test-prune-heavy-followup-e53fa5`](design-test-prune-heavy-followup-e53fa5.md) | darn · light | T14<br>T20 |  |  | 26m<br>6m | testkit, gate |
+| T32 | **Prune internal/gatecli to within 60 s** | [`test-prune-heavy-followup-e53fa5`](design-test-prune-heavy-followup-e53fa5.md) | darn · light | T14<br>T20 |  |  | 26m<br>7m | testkit, gate |
