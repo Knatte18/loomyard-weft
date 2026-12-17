@@ -1,6 +1,6 @@
 # A stuck tented writer or gate fixer is not recovered by a revive
 
-`tented-stuck-writer-no-revive` · Task · bug · running · Code-Burler-Fix
+`tented-stuck-writer-no-revive` · Task · bug · running · Code-Bouncer
 
 ## Seen
 
