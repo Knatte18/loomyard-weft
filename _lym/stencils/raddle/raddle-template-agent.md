@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=e1454d2631c4ee85d63901d4ca3e2765bc3a930a9f66fdbd8dd53520715bcd60 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
+lym-stencil: sha256=ec4101926bc6e3f0af80319aafa55f810ec5d744dd699cc79aa3ad319763e2cd build=f3a30d6b2335baee396300173acb9c84280d4e75 time=2026-12-17T07:44:38Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -77,7 +77,7 @@ Put no design question to the operator before the proposal passes the spec's che
   so the approver sees what each part adds.
   The checks read the first `<N> runs` the line states, and refuse it when it differs from the number of parts.
 - `darn` is the recipe of every part that can run as darns.
-  A bug fix, or an enhancement inside frames and patterns the code already has, is a `darn` part.
+  `lym board entry-types` prints what each entry type becomes; the rules here add a split's own bounds on its parts.
   Choose `arras` for a part only when it cannot be cut into at most four chained `darn` parts,
   and state why in its `cost_line` as `not four darns: <why>`, naming the interface or data shape a single plan must fix.
   The checks refuse an `arras` part whose `cost_line` states no such reason.
