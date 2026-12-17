@@ -2,8 +2,6 @@
 
 `lens-test-rule-pointer` · Task · enhancement, lenses
 
-Depends on: [`test-rule-one-place`](design-test-rule-one-place.md)
-
 Task `test-rule-one-place` moves the few-broad-tests rule into the shipped stencil `loom-fragment-test-economy`,
 which every writer brief includes and every review rubric points at by path.
 Build this once that task has landed.

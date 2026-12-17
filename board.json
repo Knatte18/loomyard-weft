@@ -1030,33 +1030,6 @@
       "profile": "solid"
     },
     {
-      "id": 2974,
-      "handle": "T32",
-      "slug": "test-rule-one-place",
-      "title": "State the few-broad-tests rule once, in shipped lym, for every reader",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil",
-        "darn",
-        "loom",
-        "burler",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The test rule sits in four places and misses the bug fragment; move it to one shipped fragment that each reader includes",
-      "body": "The rule that a repository keeps few broad tests, and that a new test function covers only behaviour no existing test covers, is written four times:\n`pattern/PATTERN-test-speed.md`, `loom-block-plan-cards.md`, `loom-rubric-plan-review.md` and `loom-rubric-code-review.md`.\nThe darn writer reaches it only through the PATTERN index line, and `darn-fragment-bug-entry.md` asks for a new test with no word on extending an existing one.\nThe rule holds for every repository, so it belongs in shipped lym, not in loomyard's PATTERN.\n\nIdea: one shipped stencil fragment holds the rule.\nThe plan cards, the plan review, the code review, the darn writer, the bug fragment and the burler fixer include it by reference, never restating it.\nThe bug fragment says a failing test goes into an existing test of that behaviour where one exists.\n`PATTERN-test-speed.md` keeps only loomyard's own parts, such as tiers and `tiergate`, and points at the fragment.\n\nOperator, 2026-12-17: the rule must stand in one place that every reader links to, never duplicated.",
-      "status": "done",
-      "created": "2026-12-17T09:07:05Z",
-      "revised": "2026-12-17T09:11:13Z",
-      "released": "2026-12-16T18:31:42Z",
-      "profile": "solid",
-      "project": "gate-speed"
-    },
-    {
       "id": 2975,
       "handle": "T33",
       "slug": "test-prune-heavy-packages",
@@ -1099,7 +1072,6 @@
       "revised": "2026-12-17T09:09:17Z",
       "order": [
         "gate-package-ratchet",
-        "test-rule-one-place",
         "test-prune-heavy-packages"
       ],
       "lane": "fast"
@@ -1159,9 +1131,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-rule-one-place"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Task `test-rule-one-place` moves the few-broad-tests rule into the shipped stencil `loom-fragment-test-economy`,\nwhich every writer brief includes and every review rubric points at by path.\nBuild this once that task has landed.\n\nThe lens texts still restate parts of the rule: the `code-tests` lens and the plan lenses each say the repository keeps few broad tests,\nnever one test per case, and when a narrow test is a finding.\nThey stand in `internal/lenses/template.yaml`, with a tests lens per language under `internal/lenses/sets/`.\n`internal/lenses/template.yaml` is hub config, so a wording change there ships through the config layers rather than as a stencil edit.\n\nMake each lens that judges tests name the fragment's deployed path and keep only its own focus.\n",
