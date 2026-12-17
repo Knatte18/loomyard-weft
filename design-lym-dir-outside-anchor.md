@@ -1,6 +1,6 @@
 # An agent writes _lym at the worktree root instead of the anchor
 
-`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · draft
+`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle
 
 ## What happened
 
