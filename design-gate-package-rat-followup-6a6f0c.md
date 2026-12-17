@@ -1,7 +1,20 @@
 # Count direct process starts and timer waits in tests
 
-`gate-package-rat-followup-6a6f0c` · Note · enhancement, testkit, gate
+`gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · draft
 
-The board entry asks every test to count the processes it starts and its waits on a deadline or poll through internal/testkit. The ratchet as landed leaves out two things. A process a test starts with exec.Command outside git and tmux goes uncounted, about 277 lines in test files across more than 20 packages, most in cmd/lym, internal/reedcli and internal/proc. A timer wait inside a select or a channel receive goes uncounted too. The work is a counted process start in internal/testkit that those tests switch to, a counted wait helper for polls, and moving the existing polls onto it. A process that production code starts stays out of reach of a test kit either way.
+The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:
 
-The arbiter of run gate-package-ratchet left this work outside the run when it ruled finding F11 of round 1 at Code-Bouncer: Accept the gap for this run. The cost counts cover git processes, the kits' own processes, tmux servers and time.Sleep, and CPU time is the measure of processes a test starts directly and of timer waits in a select or channel receive. The costkit package doc already states this gap.
+- A process a test starts with `exec.Command` outside git and tmux goes uncounted: about 277 lines in test files across more than 20 packages, most in `cmd/lym`, `internal/reedcli` and `internal/proc`.
+- A timer wait inside a `select` or a channel receive goes uncounted.
+
+The arbiter of that run accepted the gap for the run (finding F11 of round 1 at Code-Bouncer), leaving CPU time as the measure of both.
+The `costkit` package doc states the gap.
+
+## Work
+
+- Add a counted process start to `internal/testkit` and switch those tests to it.
+- Add a counted wait helper for polls and move the existing polls onto it.
+- Update the package doc that states the gap.
+- Newly counted operations raise package counts over their ratchet baselines; raise those baselines through the stated step the ratchet provides.
+
+A process that production code starts stays out of reach of a test kit.
