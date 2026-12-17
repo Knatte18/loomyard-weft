@@ -654,9 +654,9 @@
       ],
       "isolated": false,
       "brief": "A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered",
-      "body": "## Seen\n\nFound in docs/research/area-trial-sandboxes-round-3.md:\ncs-quantity-iszero sat behind a blocked gate fixer for about 17 minutes of awake time,\nand the sb-closed-reach writer waited on a question its orch never answered; revive refused or skipped both.\n`lym tender revive` skips a pane holding a draft, and a session not stalled on an API error, by design.\n\n## Idea\n\nKeep revive's guard as it is, and make its skip visible:\nwhen revive skips such a session, its output names why and the way out,\nand it tells the run's parent through creel, so a stop no one can see does not stand.\nRevive types nothing new into the pane.\n",
+      "body": "## Seen\n\nFound in docs/research/area-trial-sandboxes-round-3.md:\ncs-quantity-iszero's gate fixer, opened at 20:30:59, was blocked by the orch's account and its session shows an expired login;\nit accounts for about 5 minutes of awake time, not the 17 the run stood after its commit,\n10 of which were the gate's own failing build.\nThe sb-closed-reach writer waited on a question its orch held back for the operator's choice on the test tier.\nBy the orch's account revive refused the first and skipped the second.\n`lym tender revive` skips a pane holding a draft, and a session not stalled on an API error, by design.\n\n## Idea\n\nKeep revive's guard as it is, and make its skip visible:\nwhen revive skips such a session, its output names why and the way out,\nand it tells the run's parent through creel, so a stop no one can see does not stand.\nRevive types nothing new into the pane.\n",
       "created": "2026-12-17T07:05:44Z",
-      "revised": "2026-12-17T07:22:27Z",
+      "revised": "2026-12-17T07:26:10Z",
       "released": "2026-12-17T07:22:30Z",
       "profile": "light",
       "filed_by": "area-trial-sandboxes-round-3"
