@@ -8611,3 +8611,4 @@
 {"time":"2026-12-17T07:08:00.268174654Z","id":"6cc0c926ce0fb786","machine":"neve","actor":"ly:orch","slug":"autonomy-full-module","kind":"settle","what":"circling accept: Discussion-Bouncer round 4","why":""}
 {"time":"2026-12-17T07:08:00.861917445Z","id":"bdc8351a5c0ae592","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-17T07:08:08.621387769Z","id":"59844f16b6ef6e66","machine":"neve","actor":"ly:orch","slug":"autonomy-full-module","kind":"settle","what":"resume","why":""}
+{"time":"2026-12-17T07:08:15.494878547Z","id":"b32367163811861c","machine":"neve","actor":"operator","handle":"T12","slug":"autonomy-full-module","kind":"board-write","what":"changed T12 autonomy-full-module: discussed, record_body_sha256","why":""}
