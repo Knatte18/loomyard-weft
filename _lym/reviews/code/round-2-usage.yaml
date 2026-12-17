@@ -1,0 +1,19 @@
+round: 2
+fan: ""
+fix_fan: fix-code
+fans_recorded: true
+review:
+    engine: claude
+    model: opus
+    effort: medium
+    start: 2026-12-17T09:03:33Z
+    end: 2026-12-17T10:07:50.13633417+01:00
+    wall_seconds: 257.13633417
+    tokens_known: true
+    fresh_tokens: 186398
+    cache_read_tokens: 2438947
+    forks: 0
+    fork_fresh_tokens: 0
+    fork_cache_read_tokens: 0
+    fork_fresh_share: 0
+attempt: "2"
