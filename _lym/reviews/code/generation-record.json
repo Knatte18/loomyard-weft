@@ -1,6 +1,12 @@
 {
   "number": 1,
   "judge_subject": {
-    "kind": ""
-  }
+    "kind": "code",
+    "merge_base": "7e9da9515e0abdfa6ed006d6f0b1079c9422a5b9",
+    "head": "31e77de2a97920b08c9e0c94a6718c37f6e4d33a",
+    "full_hash": "476b3860b411adbccca0bc6a82fec2433f3730f51263ce894ee19cb9720cc2b6",
+    "patch_id": "c7ce962f069e9b7a272bf85773a3cd185491cf0c"
+  },
+  "judge_base": "7e9da9515e0abdfa6ed006d6f0b1079c9422a5b9",
+  "judge_at": "2026-12-17T14:50:06Z"
 }
