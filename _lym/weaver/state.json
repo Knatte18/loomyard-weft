@@ -758,7 +758,7 @@
         "16-farm-packages-move"
       ],
       "profile": "dag",
-      "estimate": 1643912,
+      "estimate": 1647920,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -774,14 +774,14 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 704348,
+        "read_union": 708356,
         "cards": [
           {
             "card": 16,
             "card_text": 3984,
             "reads": {
-              "file:cmd/lym/farm.go": 5988,
-              "file:cmd/lym/farmwatch.go": 540,
+              "file:cmd/lym/farm.go": 564,
+              "file:cmd/lym/farmwatch.go": 564,
               "file:docs/languages.md": 2892,
               "file:docs/overview.md": 35556,
               "file:internal/farmlisten/accept.go": 4860,
@@ -843,12 +843,14 @@
               "file:internal/farmlisten/uvlock_test.go": 2280,
               "file:internal/farmserve/buildstore.go": 3048,
               "file:internal/farmserve/buildstore_test.go": 1284,
+              "file:internal/farmserve/cloexec_unix.go": 144,
+              "file:internal/farmserve/cloexec_windows.go": 72,
               "file:internal/farmserve/connection.go": 10008,
               "file:internal/farmserve/connection_test.go": 6624,
               "file:internal/farmserve/dependencies.go": 2028,
               "file:internal/farmserve/dependencies_test.go": 1956,
               "file:internal/farmserve/dial.go": 4680,
-              "file:internal/farmserve/doc.go": 6384,
+              "file:internal/farmserve/doc.go": 6468,
               "file:internal/farmserve/dotnet.go": 1488,
               "file:internal/farmserve/entry.go": 2592,
               "file:internal/farmserve/entry_integration_linux_test.go": 3288,
@@ -875,6 +877,9 @@
               "file:internal/farmserve/launch_other.go": 108,
               "file:internal/farmserve/launch_test.go": 876,
               "file:internal/farmserve/link.go": 5376,
+              "file:internal/farmserve/modes.go": 6240,
+              "file:internal/farmserve/modes_test.go": 456,
+              "file:internal/farmserve/modesownuser.go": 2412,
               "file:internal/farmserve/namespace_integration_linux_test.go": 2148,
               "file:internal/farmserve/namespace_linux.go": 4392,
               "file:internal/farmserve/namespace_linux_test.go": 804,
@@ -1324,6 +1329,21 @@
         "c4e7590b41ecb47a758063d6ed729f63a289337a"
       ]
     },
+    "14": {
+      "slug": "live-farm-tests",
+      "cards": [
+        "14-live-farm-tests"
+      ],
+      "cardHashes": {
+        "14-live-farm-tests": "2de9ddc443609470946e4031f5cf0326208e419d7cbe20963317b3475336ea82"
+      },
+      "startSha": "c4e7590b41ecb47a758063d6ed729f63a289337a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T13:04:21Z",
+      "begunAt": "2026-12-17T13:04:21Z",
+      "terminal": false,
+      "status": ""
+    },
     "2": {
       "slug": "spawn-lifecycle",
       "cards": [
@@ -1659,6 +1679,16 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T12:57:57Z"
+    },
+    {
+      "batch": 14,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/14-live-farm-tests-a1.yaml",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-17T13:04:21Z"
     }
   ],
   "batchEnds": {
@@ -1667,6 +1697,7 @@
     "11": "3da21769826c984fbe483daec61bd0c8acd7a2fb",
     "12": "330123ddd77736f4d012fad3bd32b79b25ec3226",
     "13": "c4e7590b41ecb47a758063d6ed729f63a289337a",
+    "14": "c4e7590b41ecb47a758063d6ed729f63a289337a",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
