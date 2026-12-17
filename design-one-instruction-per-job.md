@@ -1,6 +1,6 @@
 # Find every instruction lym states more than once, and plan one shared text for each
 
-`one-instruction-per-job` · Task · research, stencil, orch, heddle, pattern · running · Preflight
+`one-instruction-per-job` · Task · research, stencil, orch, heddle, pattern · running · Record-Write
 
 ## Operator decision (2026-12-16)
 
