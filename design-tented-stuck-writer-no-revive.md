@@ -2,8 +2,6 @@
 
 `tented-stuck-writer-no-revive` · Task · bug
 
-Depends on: [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md)
-
 ## Seen
 
 Found in docs/research/area-trial-sandboxes-round-3.md:
