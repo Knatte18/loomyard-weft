@@ -1,49 +1,39 @@
-# Probe read-only files beneath a guarded directory with no process each
+# tenting: probe read-only files without a process per file
 
-A check of a tenter start runs a shell script that reports which guarded paths the started program could write.
-Beneath a guarded directory, `find` picks out each entry the user owns whose mode denies the write,
-since changing the mode could open it.
-For each such entry the script ran `ls -ldL` to read its mode and then `chmod` twice, to add and then restore the owner bits.
-Git writes every loose object read-only, so a store of 5196 loose objects cost over fifteen thousand processes.
-The check then outlasted the 30 s start window of the drift capture child, and Drift-Baseline halted on every attempt.
+The write probe of a tenter check start ran `ls` and two `chmod`s for each read-only file the user owns
+beneath a guarded directory.
+Git writes loose objects read-only, so the count of processes grew with the count of objects in a guarded store.
+A drift baseline capture halted on every attempt because the check outlasted the capture child's start window,
+with a guarded store of thousands of loose objects.
+The process count as the cause comes from reading the probe script and was not timed in isolation.
 
-## The change
+The probe now starts no process per entry beneath a guarded directory.
+The start window and the check's time limit are unchanged.
 
-- `find` now sorts the owner-read-only entries by the owner bits a mode change has to add,
-  using `-perm` tests in place of `ls`:
-  `w` for a file, and `wx`, `w` or `x` for a directory.
-  The classes match the old `ls` patterns, a setuid bit without execute counting as a missing search bit.
-- `find` hands each class over in batches through `-exec ... {} +`.
-  The shell of a batch adds the bits to the whole batch with one `chmod`,
-  tests each entry with an open, and restores the bits with one more `chmod`.
-  A batch costs one shell and two `chmod` runs, whatever its count of entries.
-  Each entry costs one open and no process.
-- The shell no longer exits at the first writable entry of a batch: it stops testing and restores the batch's modes first.
-  Entries that need no mode change go through the same walk with no bits and no `chmod`.
-- The top-level paths of a check still go through `opens` one at a time, unchanged.
-- The probe script and its doc comment move from `tenting.go` into `internal/tenting/writeprobe.go`.
-  `tenting.go` sat at 998 lines, and the longer script would have put it over the 1000-line cap.
+Closes #479
 
-## Design decisions
+## Design
 
-- While a batch's tests run, the bits are added to the whole batch at once, not to one entry at a time.
-  The probe's lock already keeps every other check of the user from reading those modes, and the probe changes no content.
-  A check killed mid-batch can leave owner bits added on that batch, as it could before on one entry;
-  the doc comments of the script and of `Confinement.Check` say so.
-- The capture's start window is left as it stands.
-  With no process per entry, the check no longer grows by processes with the store's loose object count.
+- `find` sorts the entries that may need a mode change by the owner bits to add (`w`, `wx` or `x`)
+  and hands them over in batches.
+  Each batch adds the bits with one `chmod`, opens each entry in the shell, and removes the bits with one `chmod`.
+- The check's time still grows with the number of entries, since each one costs an open and any mode changes.
+- A whole batch now holds the added owner bits at once.
+  A check killed in between can leave them on every entry of the batch, which can be many loose objects.
+- The bits to add and remove now come from `find`'s earlier mode test, not from an `ls` right before the `chmod`.
+  If another process adds one of those bits in between, the batch's closing `chmod` removes it.
+- The paths named to the check, and the directories holding links on the way to them,
+  are still tested one at a time.
+- The probe script moves from `tenting.go` to a new file, `writeprobe.go`.
+- A new Linux test probes a directory holding one read-only subdirectory and another holding several,
+  and requires the same count of `chmod` and `ls` runs for both.
+  Its entries are directories only, so it does not cover read-only files such as loose objects.
+  It skips when run as root.
 
-## Tests
+## To check by hand
 
-`TestConfinement_CheckStartsNoProcessPerReadOnlyEntry` puts counting `chmod` and `ls` wrappers first on `PATH`.
-It checks a guarded directory whose path leaves no room under Linux's `PATH_MAX` for the probe's file,
-once with 1 read-only subdirectory beneath it and once with 16.
-No mode change opens those subdirectories, as none opens a store tenter denies, so the probe tests every one.
-It asserts that nothing is reported writable, that every subdirectory keeps its mode,
-and that the two runs start `chmod` and `ls` the same number of times.
-The test sets `PATH`, so it does not run in parallel.
-The deep-directory builder of `TestConfinement_CheckProbesWrites` becomes the shared helper `makeDeepDir` for both tests.
-That test still pins that a mode change opens a read-only file beneath a directory, and that the mode is restored.
+- The check has not been timed against a guarded git object store with thousands of loose objects,
+  so it is unconfirmed that a drift baseline capture there now starts within its window.
 
 ## Merge danger
 
