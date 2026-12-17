@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:40:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:40:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## host-step-one-confinement
 
+- 12-17 11:40 settle by ly:orch: decision add: One more after measurement, because The approved after run failed on two bugs since fixed, so it gives no after figure from a passing run.
 - 12-17 11:40 settle by ly:AUTONOMY: handed question #8938 on to ly:orch, because the answerer escalated: The records do not allow a further measurement call. The entry's Acceptance says "measured with one foreground `lym gate test --host local --tier 2 ./internal/fabricengine` before and one after; no repeats." The decision record's "Added after Discussion" entry allows "The two foreground fabricengine measurement calls, before and after", and both have been used according to the question. A second after run goes beyond what is stated, so it needs a grant and a recorded decision, which an answerer may not give ("You are in doubt" / never grant what the entry or record does not state). For the orch: the writer reports the after run failed (TestHostGit leftover subtest and TestHostMerge), fixed in bad4b2fc0, so no after figure from a passing run exists. The writer asks for exactly one more call of the same command and for it to be recorded with lym loom decision add. The answerer did not verify the reported results or the commit.
 - 12-17 11:40 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 11:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
