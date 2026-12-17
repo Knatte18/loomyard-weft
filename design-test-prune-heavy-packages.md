@@ -1,6 +1,6 @@
 # Merge or drop redundant tests in the heaviest packages
 
-`test-prune-heavy-packages` · Task · enhancement, testkit, gate · running · Describe
+`test-prune-heavy-packages` · Task · enhancement, testkit, gate · running · PR-Review
 
 Every test rule judges only the tests a diff adds or changes, so tests already in the tree are never revised, and the gates have grown heavy again.
 `internal/fabricengine` ran its full suite in under 20 s after the restructuring, down from about 2.5 min, and now runs over 60 s in a whole-tree finalize call on Neve.
