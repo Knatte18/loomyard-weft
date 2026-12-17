@@ -1,0 +1,17 @@
+{
+  "slug": "held-back-push-during-landing",
+  "handle": "T13",
+  "title": "Held-back push notice during a landing in progress advises resume or rebase",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d7cefe33a7ea2c177ff68ddf3f6058dfc1f636a2",
+  "landing_time": "2026-12-17T07:21:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
