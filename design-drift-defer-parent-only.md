@@ -1,4 +1,4 @@
-# lym drift defer is refused to every caller but the run orch
+# lym drift defer is refused to every caller but the run orch and the operator shell
 
 `drift-defer-parent-only` · Note · enhancement
 
