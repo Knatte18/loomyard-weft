@@ -1154,7 +1154,7 @@
       "isolated": false,
       "brief": "A lym loom verb prints the current row output paths; stencils tell agents to ask it before writing and keep paths out of handoffs",
       "body": "## Problem\n\nA row's stencil hands its agent the absolute paths of its output files once, at the start of the session.\nAn agent that cycles its context carries those paths in its own handoff,\nwhere it may shorten them to relative paths;\na later session in another directory then writes the file in the wrong place.\nlym knows each output path; the agent should never have to remember one.\n\n## Change\n\n- A `lym loom` verb prints the current row's output files as absolute paths, by name,\n  for the run of the worktree the caller stands in, from any directory inside it.\n- Every stencil that names an output path tells the agent to get it from that verb right before it writes,\n  and never to copy an output path into a handoff or note.\n- The stencil an agent follows to write its own handoff says output paths stay out of it, and names the verb instead.\n- The darn writer's change description is the first case;\n  every row whose agent writes an output file follows the same rule.\n\n## Tests\n\nExtend the existing loomcli verb tests with the new verb in a hub whose anchor is a subdirectory,\nand the stencil tests that check stencil text; no new test file.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-17T10:37:51Z",
       "revised": "2026-12-17T10:37:51Z",
       "released": "2026-12-16T18:31:55Z",
