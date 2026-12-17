@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:43:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:43:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## host-step-one-confinement
 
+- 12-17 11:43 settle by ly:AUTONOMY: relayed the answerer's answer to question #8945 to ly:host-step-one-confinement:darn, because the answerer answered within the run's records
 - 12-17 11:43 settle by ly:AUTONOMY: started an answerer for question #8945 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 11:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8938 to ly:host-step-one-confinement:darn, because the orch answered the forward of the question
 - 12-17 11:40 settle by ly:orch: decision add: One more after measurement, because The approved after run failed on two bugs since fixed, so it gives no after figure from a passing run.
