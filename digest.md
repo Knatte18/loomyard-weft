@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:46:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:46:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 autonomy-full-module
+## autonomy-full-module
 
+- 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:46 board-write by ly:orch: changed T12 autonomy-full-module: released
 - 12-17 07:09 board-write by ly:orch: changed T12 autonomy-full-module: handle S1 → T12, kind note → task, recipe none → raddle, released
 - 12-17 07:08 landing by ly:DOBBY: autonomy-full-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-full-module shows it
