@@ -3,7 +3,7 @@
      both fill it via internal/stencil.
      Its markers are required top-level {{.X}} substitutions ({{.report_path}}, {{.plan_dir}}, {{.worktree_root}}, {{.outcome_path}}, {{.summary_path}}, {{.fix_gate}}), and stencil.FillOptional requires each non-empty.
      It holds no {{if}} or {{range}} conditional.
-lym-stencil: sha256=ef21cf95865e22c95d6fe5cef7e82499c102426551e3d7585afb97127526e45f build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
+lym-stencil: sha256=694489f5d7e76c18851b0599d6b5812c57efce9d67303bd099e7d655e1b403da build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 ## The findings — read them first
 
@@ -46,6 +46,8 @@ You never run a Bash call in the background, and you end your turn only after yo
 - Leave the worktree clean: no uncommitted change may remain when you end your turn.
 
 {{template "gatefix-fragment-stale-allowlist"}}
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-loosened-check"}}
 

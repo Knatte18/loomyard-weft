@@ -1,12 +1,14 @@
 <!-- This is the darn writer prompt's passage on a bug entry: the red-first rule and the Root-Cause trailer.
      darnengine.DarnTable renders it, led by a blank line, only for a task whose board entry carries the `bug` label.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=37c94f16e53797966e9ae283fb22dd343d239e21bf7a7b20e8768fc6d63a7efc build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
+lym-stencil: sha256=c943f72527ad988c28b7b221ab407838c23112e450928e617be08ea9d7bbb70e build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 ## A bug entry
 
 The task's board entry is labelled `bug`, so the fix's test must fail before the fix.
 Write a test that reaches the bug through code the merge base already has, so it fails on the merge base and passes with the fix.
+Where an existing test covers the behaviour the bug breaks, the failing case goes into that test, as a row or an assertion;
+a new test function is written only as `## Test economy` below allows.
 Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
 It fails when every one of them passes there.
 The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.

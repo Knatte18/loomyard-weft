@@ -8,7 +8,7 @@
      Every required marker but the paths renders as `none` when it has nothing to say.
      parent_directive, pattern_directive and friction_directive are optional and render as nothing when inactive.
      There are no {{if}} or {{range}} conditionals in this file.
-lym-stencil: sha256=ef4176f3b5697da2686ce891a2b6736fbdcf456d2a24249e7531349c61f11059 build=f879acac41b54f6823b8f574a45b8690572bb348 time=2026-12-11T12:55:55Z -->
+lym-stencil: sha256=6b8099e9a8377b111c29e430fdd23c448a9237224af01127cfcbd10d872299ca build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Weaver batch implementer — starting COLD, inheriting nothing
 
@@ -113,6 +113,8 @@ For each card above, in the order listed:
    Never amend, squash, rebase or reset a commit already made.
 
 A card that departs from its own text because a PATTERN entry forbids the card's way records the departure as a `Pattern-Departure:` trailer in that card's commit.
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-loosened-check"}}
 

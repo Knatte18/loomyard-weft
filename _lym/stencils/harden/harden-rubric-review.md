@@ -2,9 +2,9 @@
      The Harden-Bouncer row and the Harden-Burler-Review row read it, in the hardener recipe.
      The Harden-Bouncer row interpolates it as the rubric marker value of harden-template-seed.md and bouncer-template-judge.md,
      and the Harden-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
-     It is a marker VALUE, never a template: it carries no top-level stencil markers,
-     and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=a347080daddeef55735f9f2df6726729f84b612b67a38a6e4a7bd2afc4bfe3fa build=c499fb6dba0f8af95fd3c7b412feeb4b80172880 time=2026-12-08T13:28:51Z -->
+     Both prompts take it as a marker value.
+     shedadapters.ReadRubric first removes this comment and fills the one marker the text carries, stencils_dir.
+lym-stencil: sha256=f78ff0969240120e7e7a478ef9d45eba65b42b2d90a26f672df30bbb9eb62086 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Hardener rubric
 
@@ -112,11 +112,10 @@ and the paths of the round's focus file, the charter, and of the decision record
 - **Record every finding, large or small.**
   Severity decides how a finding is reported, never whether it is fixed.
   A finding whose fix is large, such as a feature, a subsystem or a refactor outside the modules, is recorded like any other.
-- **No finding for a missing test alone.**
+- **A fault the drive found carries a regression test.**
   A case the drive found no fault in needs no test of its own, so a missing test is never a finding by itself.
-  A fault the drive found broke, so its fix carries a regression test,
-  as a row of an existing broad test where one fits.
-  A finding may ask to merge narrow tests into one broad test, or to drop a narrow test a broad one already catches.
+  Where that test goes, which other tests a fix adds or merges and what a finding about tests names is the test-economy rule,
+  `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging tests.
 
 ## The judge
 
@@ -128,7 +127,7 @@ and the paths of the round's focus file, the charter, and of the decision record
   It reads both from the round's facts.
 - **Re-seed from the residue.**
   The focus file derives the next round's assignment from what this round left standing, never "review it again":
-  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test, a row of an existing broad test where one fits;
+  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test;
   - an enumeration sweep when the open findings repeat a shape: every site of that shape counted, before the judge rules CIRCLING;
   - the regions no round has driven, once the countable classes are closed;
   - a safety pass once no residual is known: a clean-room pass to find what every round missed, or to confirm the campaign converged,

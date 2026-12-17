@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.card_ids}}, {{.gate_call}}, {{.earlier_commits}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=f39eeeff2c0e2a9d379374793c580b4029ebb8c02532d67475a9bbbcb058827c build=94f30a9503d227347c76a74aed31c3c1ae76a3ff time=2026-12-15T18:16:27Z -->
+lym-stencil: sha256=b5289815bb724aa78e1c4448709560ec7d7fbd618181d7b0c4d26f00389d29e4 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 ## The failure
 
@@ -57,5 +57,7 @@ You never run a Bash call in the background.
 - Never run the whole card gate call `{{.gate_call}}`: it runs again over your tree after you end, and that run judges the fix.
 
 {{template "gatefix-fragment-stale-allowlist"}}
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-tooling-names"}}

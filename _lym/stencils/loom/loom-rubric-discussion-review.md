@@ -4,7 +4,7 @@
      and the Discussion-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=7754d688cef38db52ca237b1fbd71bc7277b82f815a3d637c574cee736ff4174 build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
+lym-stencil: sha256=590a6b1ae61f5b30fdafa87747fc78feecd81e964049f25f7a858f6c5fe2ff97 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Discussion-Review rubric
 
@@ -25,11 +25,8 @@ Do not flag any of the following as a finding:
 - **Incomplete call-site or cross-reference enumeration.**
   That enumeration belongs to the compiler and to `Plan-Write`'s own quarry lookups, not to `Discussion-Review`.
 - **A missing test for a single case.**
-  A record that asks for no test of a single case, branch, refusal or key is not deficient,
-  unless that case broke before or guards something critical:
-  a break that lands wrong code, loses data, or corrupts a record or run state;
-  the finding it then raises is never BLOCKING.
-  The repository keeps few broad tests, never one test per case.
+  A record that asks for no test of a single case, branch, refusal or key is deficient only where the test-economy rule,
+  `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`, makes its absence a finding.
 
 ## Also flag
 
@@ -66,9 +63,8 @@ Do not flag any of the following as a finding:
   One that names the command alone is a finding,
   because a command that reads a cached or saved record skips the work it is meant to measure.
 - **A test asked per case.**
-  A Decision or acceptance criterion that asks for a test of its own for each case, branch, refusal or key is a finding,
-  and so is one that asks for narrow tests one broad test could hold.
-  Its fix asks for the broad test, keeping a test of its own only for a case that broke before or guards something critical.
+  A Decision or acceptance criterion that asks for a test the test-economy rule does not admit is a finding,
+  raised and grounded as that rule's review list says; its fix asks for the test the rule admits.
 - **A Decision that edits the task's own board entry.**
   A Decision that asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, is a finding, because the run's board lock refuses such a change.
   A Decision that writes another entry, the entry's status or its `run_settings`, or changes board-module code is not flagged by this bullet.

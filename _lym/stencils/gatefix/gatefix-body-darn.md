@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.decision_record_path}}, {{.fix_gate}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=08fd6ada74c18d4ab04369e73896b034dbb9ce5a451348cb70ab90a856c328f0 build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
+lym-stencil: sha256=5368061a748655f803edca168983df66f3796681c67eaf072f879ad3557f95f7 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 ## The failure
 
@@ -34,6 +34,8 @@ You never run a Bash call in the background.
 - Leave the worktree clean: no uncommitted change may remain when you write your reply.
 
 {{template "gatefix-fragment-stale-allowlist"}}
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-loosened-check"}}
 
