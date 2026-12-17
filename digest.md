@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:25:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:25:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 farm-slots-from-approval
+
+- 12-17 10:25 board-write by ly:orch: changed T15 farm-slots-from-approval: depends_on
+- 12-17 09:56 board-write by ly:orch: changed T15 farm-slots-from-approval: project peer-machines → unattended-nights
 
 ## T34 farm-release-swap-back
 
@@ -169,10 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T17 peer-service-pairing
 
 - 12-17 09:56 board-write by ly:orch: changed T17 peer-service-pairing: project peer-machines → unattended-nights
-
-## T15 farm-slots-from-approval
-
-- 12-17 09:56 board-write by ly:orch: changed T15 farm-slots-from-approval: project peer-machines → unattended-nights
 
 ## test-rule-one-place
 
@@ -956,8 +957,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:27 settle by ly:AUTONOMY: started an answerer for question #8586 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 10:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8580 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
 - 12-16 10:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 10:25 settle by ly:AUTONOMY: handed question #8580 on to ly:orch, because the answerer escalated: The question asks the recipient to run `lym tender pause daily-greet` in lyt's prime now, which changes a run's state on another hub. The run's records do not grant or describe this. The board entry says only to run steps 4 to 7 "on the lyt sandbox hub, under the same caps and rules as the first", and the decision record has empty Scope, Decisions and Constraints, with no `Added after Discussion` entry and no plan. The first trial's report (docs/research/area-trial-lyt.md) mentions "a pause and resume" under step 5 as not run, and does not say who runs the pause. Cases that hold: it needs a view across runs (lyt's daily-greet run and its current state), it would grant what the record does not state, and the answerer may run no verb that changes a run. The asker says the daily-greet agent is running as of 10:24:49Z and is waiting for a reply, so the request is time-sensitive.
-- 12-16 10:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## E2 sampler-land-key-constant
 
