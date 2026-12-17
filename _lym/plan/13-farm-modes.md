@@ -2,10 +2,10 @@
 
 **Create:**
 - `internal/farmserve/modes.go`
-- `plan:internal/farmserve#Host` -> `type Host struct`
-- `plan:internal/farmserve#ModeArgs` -> `func ModeArgs(args []string) ([]string, bool)`
-- `plan:internal/farmserve#RunMode` -> `func RunMode(host Host, args []string) int`
-- `plan:cmd/lym#farmHost` -> `func farmHost() farmserve.Host`
+- `internal/farmserve#Host`
+- `internal/farmserve#ModeArgs`
+- `internal/farmserve#RunMode`
+- `cmd/lym#farmHost`
 
 **Rename:**
 - `cmd/lym/farmownuser.go` -> `internal/farmserve/modesownuser.go`

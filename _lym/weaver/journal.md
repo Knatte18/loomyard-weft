@@ -147,3 +147,16 @@ Reads:
 - `internal/farmserve/serve.go` lines 38-145: Options, with Floors, Jobs and TempDir
 - `cmd/lym/farmjob.go`: gateJobs, lym's implementation of farmjob.Jobs over gaterun
 - `cmd/lym/farm.go` lines 186-215: runFarm, which hands the farm its language facts; farmServeOptions and farmRunAttempt below fill the seams
+
+## Batch 13-farm-modes, attempt 1
+
+The farm modes are `farmserve.RunMode(host, args)` behind `farmserve.ModeArgs`; `cmd/lym/farm.go` builds the `farmserve.Host` in `farmHost` and serves `watch` itself.
+A test binary serves the modes by building its own Host; RunMode calls UseLanguages itself.
+The tier1 guard `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (not part of the card gate) still FAILS at this head,
+only on functions of lymnet/spawn, netlog, internal/filelock and internal/gitstore from earlier batches.
+Not run by the card gate and not run here: the tier1 farm flow tests in internal/gatecli and the tier2 test in internal/farmserve.
+
+Reads:
+- `internal/farmserve/modes.go`: Host, ModeArgs, RunMode with the command line comment, the flag parsing and the serve, probe, run, commands, refuse and entry modes
+- `internal/farmserve/modesownuser.go`: the own-user serve and probe modes
+- `cmd/lym/farm.go`: runFarm and farmHost, what lym hands the modes

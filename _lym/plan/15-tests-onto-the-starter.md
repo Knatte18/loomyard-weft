@@ -39,9 +39,9 @@
 - `lymnet/testkit/farmstart#Run`
 - `lymnet/testkit/farmstart#ServeRole`
 - `lymnet/testkit/farmstart#Jobs`
-- `plan:internal/farmserve#RunMode`
-- `plan:internal/farmserve#ModeArgs`
-- `plan:internal/farmserve#Host`
+- `internal/farmserve#RunMode`
+- `internal/farmserve#ModeArgs`
+- `internal/farmserve#Host`
 
 **After:**
 - `11-farm-starter`
