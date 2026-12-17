@@ -916,7 +916,7 @@
       "isolated": false,
       "brief": "",
       "body": "`internal/gatecli`'s tests cost about 4 100 git calls, 4 200 processes and 23 s of sleep at tier 2,\nby `lym gate report`'s `package_costs` on 2026-12-17.\nPart of that is the package's farm tests, which move out with the lymnet farm layer.\n\nOnce that move lands, read the package's counts again,\nand cut the tests that repeat coverage by merging, dropping or moving them to a later tier, as PATTERN-test-speed asks.\nThe sleep goes first: a test that waits on a timer waits on the event instead.\n\nState the aim and the result in git calls, processes and sleep seconds, never in wall seconds.\nNo test is replaced by a recording, snapshot or replay of git, a hub or a repository (PATTERN-test-stand-ins).\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-17T09:56:15Z",
       "revised": "2026-12-17T13:21:28Z",
       "released": "2026-12-17T10:15:50Z",
