@@ -1,0 +1,484 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 42cb69240..17a0ed41d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -856,6 +856,9 @@ User-facing modules each get one `lym <module>` namespace:
+   except in the prime, where no session starts tented and the way forward is a host shell or the switch off,
+   and one tenter lets go on without some layers warns, tells the run's parent where the launching program sends it notices,
+   and names the layers on the strand's status bar button.
++  A launch or revival in a hub is also refused while the hub's host git policy, which the host runs a tented session's commits under,
++  is missing or not approved, and the refusal names its directory and how the operator installs and approves it.
++  A worktree root that holds no git checkout has no host git, so a start from it is not refused for that policy.
+   The prime's dobby also tells the orch when the policy's content changes.
+   With the switch on and no lym binary to run tenter, the session starts without tenter and the launch logs a warning;
+   with it off, every session starts as before.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 7e069b7d8..191ddf812 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -392,7 +392,8 @@ and leaves the rest of the report as it was.
+   a tented session's shell commands no longer read `~/.bashrc`, so none prints that it was denied;
+   nothing has yet acted on the other findings.
+ - [area-trial-sandboxes-round-3](area-trial-sandboxes-round-3.md) — a third trial of tenter on the sandbox hubs `lyt`, `cs` and `sbone`: daily use and cost on `lyt`, and steps 1 to 5 on the other two.
+-  Outcome: open; nothing has yet acted on the study; `lyt` pause, resume and a hub restart are green and a tenting-on run took 6.6 min against 5.3 min off,
++  Outcome: open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
++  nothing has yet acted on the other findings; `lyt` pause, resume and a hub restart are green and a tenting-on run took 6.6 min against 5.3 min off,
+   while step 3 is red on `cs` and `sbone`, where no tented writer could commit before the host git policy was approved;
+   after the approval a tented dotnet build failed the gate on `cs`, and on `sbone` the commit was refused again;
+   step 4 is green on `sbone`, and step 5 ran on neither.
+diff --git a/docs/research/area-trial-sandboxes-round-3.md b/docs/research/area-trial-sandboxes-round-3.md
+index e113e6f54..b11933ef8 100644
+--- a/docs/research/area-trial-sandboxes-round-3.md
++++ b/docs/research/area-trial-sandboxes-round-3.md
+@@ -6,7 +6,8 @@ commit: f1b57e31a
+ by: area-trial-sandboxes-round-3, darn writer on claude-sonnet-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
++  nothing has yet acted on the other findings.
+ ```
+ 
+ The plan of [the first trial](area-trial-lyt.md) and [the second](area-trial-lyt-steps-4-7.md), run on three sandbox hubs
+diff --git a/internal/fabricengine/broadhostgit_linux_test.go b/internal/fabricengine/broadhostgit_linux_test.go
+index 38eaabbf9..f70753e68 100644
+--- a/internal/fabricengine/broadhostgit_linux_test.go
++++ b/internal/fabricengine/broadhostgit_linux_test.go
+@@ -123,9 +123,14 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 		before := readIndex(t)
+ 		requireRefusal := func(t *testing.T, state string) {
+ 			t.Helper()
+-			_, err := fabricengine.OpenHostGit(l)
+-			if err == nil || !strings.Contains(err.Error(), "hostgitpolicy/grants.yaml") || !strings.Contains(err.Error(), "tenter approve") {
+-				t.Errorf("OpenHostGit() with the policy %s = %v; want a refusal naming the policy to copy and the approve line", state, err)
++			_, openErr := fabricengine.OpenHostGit(l)
++			for call, err := range map[string]error{
++				"OpenHostGit":  openErr,
++				"CheckHostGit": fabricengine.CheckHostGit(tenter, l.HubPath, worktree, nil),
++			} {
++				if err == nil || !strings.Contains(err.Error(), "hostgitpolicy/grants.yaml") || !strings.Contains(err.Error(), "tenter approve") {
++					t.Errorf("%s() with the policy %s = %v; want a refusal naming the policy to copy and the approve line", call, state, err)
++				}
+ 			}
+ 		}
+ 
+@@ -142,6 +147,9 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 	})
+ 
+ 	lymbin.ApproveTenter(t, tenter, configDir)
++	if err := fabricengine.CheckHostGit(tenter, l.HubPath, worktree, nil); err != nil {
++		t.Errorf("CheckHostGit() with the policy approved = %v; want nil", err)
++	}
+ 
+ 	t.Run("StagesThroughACopyInAHostPrivateDirectory", func(t *testing.T) {
+ 		writeUntracked(t, worktree, "staged.txt", "staged\n")
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index eacdbf99b..a3ecbc6fc 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -80,6 +80,7 @@
+ // A pair's own branch is the one name of the pair with a local code branch, found without reading any HEAD.
+ // `HostGit` commits, resets and stages on it for a confined session, whose worktree, index and admin dir it writes.
+ // What reads or writes the worktree or its index runs confined under the hub's host git policy.
++// `CheckHostGit` tells ahead of any operation whether that policy is installed and approved.
+ // Ref moves and commit objects are made outside it, on the common git dir.
+ // Each move is a compare-and-swap from the tip read.
+ // Every file the session can write is opened without following a symlink, and a linked git file of the branch refuses.
+diff --git a/internal/fabricengine/hostgit.go b/internal/fabricengine/hostgit.go
+index e04b1fb85..6ecb446ca 100644
+--- a/internal/fabricengine/hostgit.go
++++ b/internal/fabricengine/hostgit.go
+@@ -103,8 +103,41 @@ func OpenHostGit(l *lymcwd.Location) (*HostGit, error) {
+ 	return openHostGitAt(l.HubPath, l.WorktreePath())
+ }
+ 
++// HostGitCheck makes one check start of tenter under confinement from dir.
++// A start tenter refuses is an error matching tenting.ErrRefused.
++type HostGitCheck func(confinement tenting.Confinement, dir string) error
++
++// CheckHostGit reports whether host git can run for the linked worktree at worktree of the hub at hubPath.
++// It lets a caller refuse a confined session before the session does work it could never commit.
++// tenterPath is the lym binary that runs tenter, and a nil check makes the start every host git operation makes.
++// The error for a host git policy missing or not approved names the config directory and how to install and approve it.
++// The prime worktree and one with no git data are errors too.
++// It changes nothing in the worktree or its repository.
++func CheckHostGit(tenterPath, hubPath, worktree string, check HostGitCheck) error {
++	if check == nil {
++		check = checkHostGitStart
++	}
++	host, err := openHostGitUnder(tenterPath, hubPath, worktree, check)
++	if err != nil {
++		return err
++	}
++	return host.Close()
++}
++
++// checkHostGitStart makes a check start that runs no git.
++func checkHostGitStart(confinement tenting.Confinement, dir string) error {
++	_, err := confinement.CheckLine(dir, "true")
++	return err
++}
++
+ // openHostGitAt prepares a HostGit for the worktree at worktree, which belongs to the hub at hubPath.
+ func openHostGitAt(hubPath, worktree string) (*HostGit, error) {
++	return openHostGitUnder(tenting.Look(), hubPath, worktree, checkHostGitStart)
++}
++
++// openHostGitUnder prepares a HostGit for the worktree at worktree, which belongs to the hub at hubPath.
++// Its git runs under the tenter at tenterPath, once check has let a start go on.
++func openHostGitUnder(tenterPath, hubPath, worktree string, check HostGitCheck) (*HostGit, error) {
+ 	geometry, err := dotgit.Read(worktree)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: find the git data of %s: %w", worktree, err)
+@@ -128,12 +161,12 @@ func openHostGitAt(hubPath, worktree string) (*HostGit, error) {
+ 		store:     gitrepo.NewAtGitDir(geometry.CommonDir),
+ 		stageLock: stageLock,
+ 	}
+-	h.confinement, err = tenting.ForHostGit(tenting.Look(), configDir, worktree, stageDir)
++	h.confinement, err = tenting.ForHostGit(tenterPath, configDir, worktree, stageDir)
+ 	if err != nil {
+ 		return nil, errors.Join(err, h.Close())
+ 	}
+ 	// A start before any wrapped git makes an unapproved policy refuse here, with nothing changed.
+-	_, err = h.confinement.CheckLine(worktree, "true")
++	err = check(h.confinement, worktree)
+ 	if errors.Is(err, tenting.ErrRefused) {
+ 		err = fmt.Errorf("%w: %w", tenting.HostGitRefusal(configDir), err)
+ 	}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 19a414845..e733f9a7c 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -75,6 +75,11 @@
+ // A start tenter refuses fails the launch with `lym tenter approve` as the operator's way forward, and no session starts.
+ // A policy not approved, or approved on a layer missing now, is refused.
+ // A policy changed by a pull therefore stops the next launch until the operator approves it.
++// The host runs a session's commits under the hub's host git policy.
++// While that policy is missing or not approved, a launch, revival or restart into tenter in the hub is refused.
++// A worktree root that holds no git checkout has no host git, so a start from it is not refused for the policy.
++// The refusal names that policy's directory and how the operator installs and approves it; lym does neither itself.
++// A code run starts no session and does not need it.
+ // The check start also probes, from inside tenter, the paths lym runs or trusts outside every tent.
+ // They are the files of the engine's account, such as a Claude account's plugin tree and settings;
+ // Bolt's `_lym/config/` and `.lym/config/`; lym's install directory, which the daemons execute again;
+@@ -167,6 +172,7 @@
+ // Inside tenter, the line includes the steps that end an opened session's strand.
+ // Only a trailing exit of the pane's shell stays outside.
+ // A shuttle config that does not load, or a check start tenter refuses, replays nothing.
++// Nor does a revival the hub's host git policy refuses.
+ // A shared account link that cannot be put back replays nothing while tenting is on.
+ // The rewrite also answers whether the strand's pane must run in a scope of its own, from the policy read at that moment.
+ // A revival that starts a session also records in the strand's run record whether that session runs inside tenter.
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index f8f1d5c21..68c2979c5 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -3,6 +3,7 @@
+ // It refuses one whose tent could reach a tmux server's socket of the user's, or bind a socket in a directory lym guards.
+ // It refuses a launch, a code run or a revival whose tent could read lym's or gh's credentials.
+ // It refuses one whose tent could write the code store's objects, refs or logs, and a session's start in the prime.
++// It refuses a session's start from a git checkout in a hub whose host git policy is missing or not approved.
+ // It also resolves the tenter lym's own programs run a worktree's code inside.
+ // Every start creates the hub directories a policy names read-only before tenter reads the policy.
+ // The shuttle config's tenting switch turns the sessions' tenter and the code's tenter on alike.
+@@ -334,6 +335,8 @@ func (s tenterSeams) look() string {
+ // They are the switch off, tenting state n/a, the switch on with no lym binary to run tenter,
+ // and a strand whose run record keeps its session outside tenter.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
++// Made outside every tent from a git checkout in a hub, it is also refused for a host git policy missing or not approved.
++// That error names the policy's directory and how the operator installs and approves it.
+ // The rewrite also answers whether the strand's pane must run in a scope of its own.
+ // That holds for a start inside tenter under a policy that now holds a `git_check` section, and for no other start.
+ // The revived session's temp directory lasts as long as the strand's run directory or its opened session's directory.
+@@ -565,6 +568,9 @@ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner,
+ 	if err != nil {
+ 		return "", revivalStartsNothing, false, err
+ 	}
++	if err := checkHostGit(cfg, worktreeRoot, tenterPath, seams); err != nil {
++		return "", revivalStartsNothing, false, err
++	}
+ 	if report.NotEnforced != "" {
+ 		logger.Warn("shuttle: a revived session starts under "+tenting.Program+", which does not enforce: "+report.NotEnforced, "worktree", worktreeRoot, "layers", report.NotEnforced)
+ 	}
+@@ -650,6 +656,8 @@ func (r *Runner) createGoCachesAhead() {
+ // So is a start whose program could write or redirect a path lym runs or trusts outside every tent.
+ // So is one whose program could reach a guarded socket.
+ // That error names each such path or socket.
++// So is one made outside every tent from a git checkout in a hub whose host git policy is missing or not approved.
++// That error names the policy's directory and how the operator installs and approves it.
+ // No session starts then.
+ // A shared account link of the launch that does not name its shared entry is an error too.
+ // A start tenter lets go on without some layers is logged at Warn and noticed to the run's parent.
+@@ -718,6 +726,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engi
+ // That error names the operator's approval as the way forward, or in the prime the host shell or the switch off.
+ // A confinement that cannot be resolved, or a check that cannot start tenter, is an error too.
+ // So is every refusal of checkStart.
++// So, outside every tent and from a git checkout in a hub, is a host git policy missing or not approved.
+ func (r *Runner) checkTenterStart(tenterPath string, guard tentGuard, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
+ 	reader := tentAccountReaderOf(engine)
+ 	path, err := sessionPath(r.tenter, tenterPath)
+@@ -733,6 +742,9 @@ func (r *Runner) checkTenterStart(tenterPath string, guard tentGuard, engine Eng
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
++	if err := checkHostGit(r.cfg, r.worktreeRoot, tenterPath, r.tenter); err != nil {
++		return tenting.Confinement{}, tenting.Check{}, err
++	}
+ 	return confinement, report, nil
+ }
+ 
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 700174c9b..c5fba8d13 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -13,10 +13,12 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/hostrunkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -119,6 +121,16 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 	inGitCheckHub := inHub
+ 	inGitCheckHub.BoltDir = gitCheckBolt
++	for _, dir := range []string{bolt, gitCheckBolt} {
++		hostrunkit.InstallHostGitPolicy(t, hubOfBolt(dir))
++	}
++	inHubWithNoHostGitPolicy := inHub
++	inHubWithNoHostGitPolicy.BoltDir = boltWithNoHostGitPolicy(t, "grants: {}\n")
++	// hostGitRefusal holds the texts that refuse a start for the host git policy of the hub whose Bolt checkout is at dir.
++	hostGitRefusal := func(dir string) []string {
++		hostGitDir := hostGitConfigDir(t, dir)
++		return []string{"no session starts", "the host git policy in " + hostGitDir + " is missing or not approved", "copy internal/tenting/hostgitpolicy/grants.yaml", "TENTER_CONFIG_DIR=" + hostGitDir + " lym tenter approve"}
++	}
+ 	gitCheckLine := func(line string) func(string, string) string {
+ 		return func(worktree, codeStore string) string {
+ 			return "TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' " + wrappedLine(line, tentVars(worktree, codeStore))
+@@ -139,9 +151,11 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		cfg    Config
+ 		tenter string
+ 		// required sets RequireTenter on the runner.
+-		required      bool
+-		check         tenting.Check
+-		checkErr      error
++		required bool
++		check    tenting.Check
++		checkErr error
++		// hostGitErr is what the check start under the hub's host git policy fails with; nil lets it go on.
++		hostGitErr    error
+ 		wantCmd       func(worktree, codeStore string) string
+ 		wantResumeCmd func(worktree, codeStore string) string
+ 		// wantGuarded answers the paths the check start probes, sorted, beside the user's tmux socket directories;
+@@ -208,6 +222,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			wantWarning:   "tenter lacks terminal",
+ 		},
+ 		{name: "ARefusedStartStartsNoSession", cfg: inHub, tenter: tenter, checkErr: refusal, wantErr: tenting.ErrRefused, wantErrText: []string{"tenter approve"}},
++		{name: "AHubWithNoHostGitPolicyStartsNoSession", cfg: inHubWithNoHostGitPolicy, tenter: tenter, wantErrText: hostGitRefusal(inHubWithNoHostGitPolicy.BoltDir)},
++		{name: "AHubWhoseHostGitPolicyIsNotApprovedStartsNoSession", cfg: inHub, tenter: tenter, hostGitErr: refusal, wantErr: tenting.ErrRefused, wantErrText: hostGitRefusal(bolt)},
+ 		{name: "ATimedOutCheckStartsNoSessionAndNamesALessBusyMachine", cfg: tentingCfg, tenter: tenter, checkErr: timedOut, wantErr: tenting.ErrCheckTimedOut, wantErrText: []string{"limit of 2m0s", "way forward: start it again once the machine is less busy"}},
+ 		{
+ 			name:        "AWritableGuardedPathStartsNoSession",
+@@ -236,7 +252,10 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 				fx.Runner.RequireTenter()
+ 			}
+ 			var guarded []string
+-			fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths, _ []string) (tenting.Check, error) {
++			fx.Runner.tenter.check = func(confinement tenting.Confinement, _ string, paths, _ []string) (tenting.Check, error) {
++				if tt.cfg.BoltDir != "" && confinement.ConfigDir == hostGitConfigDir(t, tt.cfg.BoltDir) {
++					return tenting.Check{}, tt.hostGitErr
++				}
+ 				guarded = paths
+ 				return tt.check, tt.checkErr
+ 			}
+@@ -475,12 +494,14 @@ func TestRevivalLine(t *testing.T) {
+ 	const tenter = "/opt/bin/lym"
+ 	const wrapped = `'/opt/bin/lym' tenter run -- 'sh' -c 'claude --resume s1'`
+ 	paneDir := t.TempDir()
++	codeStore := linkedCheckout(t, paneDir)
+ 	bolt := boltDeclaringRecords(t)
+ 	gitCheckBolt := boltWithPolicy(t, "git_check:\n  trees: [src]\ngrants: {}\n")
++	noHostGitBolt := boltWithNoHostGitPolicy(t, "grants: {}\n")
+ 	records := t.TempDir()
+-	// rewrapped is a revived line under a fresh wrap; the pane's directory has no git data.
++	// rewrapped is a revived line under a fresh wrap.
+ 	rewrapped := func(line string) string {
+-		return `'/opt/bin/lym' tenter run -- 'env' ` + tentVars(paneDir, "") + `'sh' -c '` + line + `'`
++		return `'/opt/bin/lym' tenter run -- 'env' ` + tentVars(paneDir, codeStore) + `'sh' -c '` + line + `'`
+ 	}
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+@@ -490,7 +511,9 @@ func TestRevivalLine(t *testing.T) {
+ 		inHub bool
+ 		// gitCheck revives under the policy of a Bolt checkout whose policy holds a git_check section.
+ 		gitCheck bool
+-		tenter   string
++		// noHostGitPolicy revives in a hub with no host git policy installed.
++		noHostGitPolicy bool
++		tenter          string
+ 		// required refuses a line that would run without tenter for want of one.
+ 		required bool
+ 		checkErr error
+@@ -553,7 +576,7 @@ func TestRevivalLine(t *testing.T) {
+ 			inHub:  true,
+ 			tenter: tenter,
+ 			line:   "claude --resume s1",
+-			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'env' " + tentVars(paneDir, "") + "'sh' -c 'claude --resume s1'",
++			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'env' " + tentVars(paneDir, codeStore) + "'sh' -c 'claude --resume s1'",
+ 		},
+ 		{
+ 			name:              "AGitCheckPolicyRequiresThePanesScopeWhateverTheStrandLaunchedUnder",
+@@ -571,6 +594,7 @@ func TestRevivalLine(t *testing.T) {
+ 		{name: "SwitchOnWithNoTenterRunsTheLineWithoutItsWrap", on: true, line: wrapped, want: "claude --resume s1"},
+ 		{name: "SwitchOnWithNoTenterMarksTheTentedRunUntented", on: true, line: wrapped, want: "claude --resume s1", record: true, startTented: true},
+ 		{name: "ARefusedStartReplaysNothing", on: true, tenter: tenter, checkErr: refusal, line: wrapped, wantErr: "tenter approve"},
++		{name: "AHubWithNoHostGitPolicyReplaysNothing", on: true, noHostGitPolicy: true, tenter: tenter, line: wrapped, wantErr: "TENTER_CONFIG_DIR=" + hostGitConfigDir(t, noHostGitBolt) + " lym tenter approve"},
+ 		{name: "SwitchOnWithNoTenterAndRequiredReplaysNothing", on: true, required: true, line: wrapped, wantErr: "way forward: restart creel's daemon from a host shell", record: true, startTented: true, wantTented: true},
+ 		{name: "SwitchOffAndRequiredRunsTheLineWithoutItsWrap", tenter: tenter, required: true, line: wrapped, want: "claude --resume s1"},
+ 	}
+@@ -594,6 +618,9 @@ func TestRevivalLine(t *testing.T) {
+ 			if tt.gitCheck {
+ 				cfg.BoltDir = gitCheckBolt
+ 			}
++			if tt.noHostGitPolicy {
++				cfg.BoltDir = noHostGitBolt
++			}
+ 			runRoot := t.TempDir()
+ 			runDir := filepath.Join(runRoot, "run-1")
+ 			if tt.record {
+@@ -1005,12 +1032,32 @@ func boltDeclaringRecords(t *testing.T) string {
+ 	return boltWithPolicy(t, "placeholders:\n  records: {kind: dir}\n")
+ }
+ 
+-// boltWithPolicy returns a Bolt checkout whose policy's grants file holds grants.
++// boltWithPolicy returns the Bolt checkout of a hub of its own whose policy's grants file holds grants.
++// The hub has the shipped host git policy installed.
+ func boltWithPolicy(t *testing.T, grants string) string {
+ 	t.Helper()
+-	bolt := t.TempDir()
++	bolt := boltWithNoHostGitPolicy(t, grants)
++	hostrunkit.InstallHostGitPolicy(t, hubOfBolt(bolt))
++	return bolt
++}
++
++// hostGitConfigDir returns the directory the host git policy of the hub whose Bolt checkout is bolt is read from.
++func hostGitConfigDir(t *testing.T, bolt string) string {
++	t.Helper()
++	dir, err := tenting.HostGitConfigDir(hubOfBolt(bolt))
++	if err != nil {
++		t.Fatalf("HostGitConfigDir() error = %v", err)
++	}
++	return dir
++}
++
++// boltWithNoHostGitPolicy returns the Bolt checkout of a hub of its own whose policy's grants file holds grants.
++// The hub has no host git policy installed.
++func boltWithNoHostGitPolicy(t *testing.T, grants string) string {
++	t.Helper()
++	bolt := filepath.Join(t.TempDir(), fabriclayout.BoltDirName)
+ 	configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
+-	if err := os.Mkdir(configDir, 0o755); err != nil {
++	if err := os.MkdirAll(configDir, 0o755); err != nil {
+ 		t.Fatalf("create the config directory: %v", err)
+ 	}
+ 	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte(grants), 0o644); err != nil {
+diff --git a/internal/shuttleengine/tenterreach.go b/internal/shuttleengine/tenterreach.go
+index 88696d1fc..87808bd19 100644
+--- a/internal/shuttleengine/tenterreach.go
++++ b/internal/shuttleengine/tenterreach.go
+@@ -1,6 +1,7 @@
+ // tenterreach.go names what a check start of tenter probes a start for.
+ // A start must not write or redirect a path lym runs or trusts outside every tent.
+ // Nor may it reach the socket of a tmux server of the user's, or bind a socket in a directory lym guards.
++// It also checks, for a session's start, that the host can run the git the session commits through.
+ 
+ package shuttleengine
+ 
+@@ -155,6 +156,35 @@ func outsideTentGuards(cfg Config, worktreeRoot, tenterPath string, seams tenter
+ 	return tentGuards(cfg, worktreeRoot, tenterPath, nil, seams)
+ }
+ 
++// checkHostGit refuses a session's start in the worktree at worktreeRoot while the host can run no git for it.
++// A session inside tenter commits only through git the host runs under the hub's host git policy.
++// With that policy missing or not approved, the session would do its work and then fail at its first commit.
++// A failed check is an error.
++// For a missing or unapproved policy it names the policy's directory and how the operator installs and approves it.
++// Outside a hub, and for a worktree root that holds no git checkout, no host git runs, so neither is checked.
++// Inside a tent the outer start passed this check, so it is not made again.
++// The check start runs through seams' check under the tenter at tenterPath, nil meaning the real one.
++func checkHostGit(cfg Config, worktreeRoot, tenterPath string, seams tenterSeams) error {
++	if cfg.BoltDir == "" || seams.insideTent() {
++		return nil
++	}
++	// Any other failure to read the git data is left to the check, which reports it.
++	if _, err := dotgit.Read(worktreeRoot); errors.Is(err, dotgit.ErrNotRepository) {
++		return nil
++	}
++	var check fabricengine.HostGitCheck
++	if seams.check != nil {
++		check = func(confinement tenting.Confinement, dir string) error {
++			_, err := seams.check(confinement, dir, nil, nil)
++			return err
++		}
++	}
++	if err := fabricengine.CheckHostGit(tenterPath, hubOfBolt(cfg.BoltDir), worktreeRoot, check); err != nil {
++		return fmt.Errorf("shuttle: no session starts inside %s, since the check that the host can run the git its commits go through failed: %w", tenting.Program, err)
++	}
++	return nil
++}
++
+ // hubOfBolt answers the hub whose Bolt checkout is boltDir, which lies directly inside the hub.
+ func hubOfBolt(boltDir string) string {
+ 	return filepath.Dir(boltDir)
+diff --git a/internal/shuttleengine/tentingrestart_test.go b/internal/shuttleengine/tentingrestart_test.go
+index 8a3d6f0b7..1ab1e192a 100644
+--- a/internal/shuttleengine/tentingrestart_test.go
++++ b/internal/shuttleengine/tentingrestart_test.go
+@@ -12,6 +12,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/hostrunkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -65,6 +66,9 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 				t.Fatalf("LoadConfig() error = %v", err)
+ 			}
+ 			fx := newFixture(t, &fakeReed{}, &fakeEngine{}, withConfig(cfg), withTenter(tt.tenter), withTenterCheck(tenting.Check{}, tt.checkErr), withStrand("strand-1"))
++			// With a linked worktree, a check start into tenter in a hub needs the hub's host git policy.
++			linkedCheckout(t, fx.Worktree)
++			hostrunkit.InstallHostGitPolicy(t, hubOfBolt(board))
+ 			if err := os.WriteFile(defaultFile, []byte(tt.defaultNow), 0o644); err != nil {
+ 				t.Fatalf("rewrite the default layer: %v", err)
+ 			}
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+index f544661b8..60a726fd2 100644
+--- a/pattern/PATTERN-tent-git-writes.md
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -129,12 +129,16 @@ of the code store or, in a hub, of the records store, the git shim root or the r
+ the refusal names the shipped agent policy's copy over the start's grants file and `lym tenter approve` as the way forward.
+ A tented launch or revival in the prime is refused whatever the probes find, and however tenter's check start fails,
+ naming the host shell or `shuttle.tenting` off.
++A tented launch or revival in a hub is refused while the hub's host git policy is missing or not approved,
++naming its directory, the copy and `lym tenter approve`; lym installs and approves no policy itself.
+ 
+ - In tenting state n/a, on a kernel that cannot enforce tenter's file grants, no start makes a check start,
+-  so neither refusal applies.
+-- A code run in the prime starts no session and is not refused.
++  so none of these refusals applies.
++- A code run starts no session, so it is refused neither in the prime nor for the host git policy.
++- A worktree root that holds no git checkout has no host git, so a start from it is not refused for the host git policy.
+ 
+-Held by `TestTentReach` in `internal/shuttleengine/tenterreach_test.go`.
++Held by `TestTentReach` in `internal/shuttleengine/tenterreach_test.go`,
++and `TestRunner_StartsSessionsInTenter` and `TestRevivalLine` in `internal/shuttleengine/tenter_test.go`.
+ 
+ ## lym's own writes
+ 
