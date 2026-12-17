@@ -360,7 +360,7 @@
       "isolated": false,
       "brief": "The refusal names the leftover clone but only the operator can remove it",
       "body": "## Seen\n\nFound in the third tenter trial (`docs/research/area-trial-sandboxes-round-3.md`).\nTwo hubs on the machine read the shortname `sbone`: the hub and a leftover clone.\nA sandbox writer could not write the hub config until the operator deleted the leftover clone.\nThe refusal names no verb or step that clears the clash.\n\n## What to build\n\nEvery refusal of a shortname that two hubs read (`internal/hubregistry`, `internal/sandboxhub`)\nstates the way forward in full: which paths clash, what removes the extra one, and that the operator takes that step.\nWhen an existing `lym` verb clears the clash, the refusal names it.\n\nNo new verb, and no agent gains a way to delete a hub.\n",
-      "status": "running · Preflight",
+      "status": "running · Record-Write",
       "created": "2026-12-17T07:05:46Z",
       "revised": "2026-12-17T07:20:30Z",
       "released": "2026-12-17T07:21:09Z",
