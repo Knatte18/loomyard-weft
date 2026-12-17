@@ -5,7 +5,7 @@
      It declares no marker and must stay marker-free.
      Like the driver stencil, it names no recipe and no recipe-owned command.
      Refusal text and its ways forward live in the refusal messages, never restated here.
-lym-stencil: sha256=9199dc87ef1053436f9e31007e416307db66f3aa743a5864a46ba9a2918627df build=9f75b673558100a8c19f813773db64e7be20a7ca time=2026-12-14T11:25:12Z -->
+lym-stencil: sha256=2ad7c2e4c91a3799fb84975e68232e9963c5eacf01e679bfcefd61657aa035a7 build=ce423aa8ff9a56197efb05e274f770c813661e58 time=2026-12-17T10:56:23Z -->
 
 # Repair guide for a stopped run
 
@@ -71,8 +71,9 @@ The `reinvoke` sub-case counts toward the cap.
 
 The watch is a background shell loop that resolves the `lym` executable once, checks its modification time about once a minute, and exits when it changes.
 It never runs a long-lived `lym` process, which would block a deploy's overwrite on Windows.
-When it exits, read `lym shed status <run-id>` once, and re-step only if `binary_changed` is true, the clean-tree guard passes and neither `hand_back` nor `restep_hold` is true; otherwise re-arm the watch.
+When it exits, read `lym shed status <run-id>` once, and re-step only if `binary_changed` is true, the clean-tree guard passes and none of `hand_back`, `restep_hold` and `deliberate_stop` is true; otherwise re-arm the watch.
 A stop marked `hand_back` starts no watch and is handed back to the parent; a stop marked `restep_hold` starts no watch and goes to the arbiter first.
+A stop marked `deliberate_stop` starts no watch and is handed back to the parent.
 A watch job that ends by the harness timeout is re-armed, never read as a resume.
 
 ## Interrupted invocations
