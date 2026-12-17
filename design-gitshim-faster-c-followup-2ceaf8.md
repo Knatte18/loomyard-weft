@@ -1,6 +1,6 @@
 # Measure the whole brokered commit step by step
 
-`gitshim-faster-c-followup-2ceaf8` · Task · research, git · draft
+`gitshim-faster-c-followup-2ceaf8` · Task · research, git
 
 Depends on: [`gitshim-faster-commit`](design-gitshim-faster-commit.md), [`tenting-shim-only`](design-tenting-shim-only.md), [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md), [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md)
 
