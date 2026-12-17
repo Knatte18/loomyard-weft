@@ -1,6 +1,6 @@
 # Make a commit through the git shim fast
 
-`gitshim-faster-commit` · Task · enhancement, git · running · Record-Write
+`gitshim-faster-commit` · Task · enhancement, git · running · Drift-Baseline
 
 ## Seen
 
