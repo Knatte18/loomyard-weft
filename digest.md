@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:02:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:05:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T30 guards-refused-scoper-none
@@ -342,7 +342,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R2 peer-machines-live-trial
 
 - 12-16 20:02 board-write by ly:orch: changed R2 peer-machines-live-trial: depends_on
-- 12-16 08:03 board-write by ly:orch: changed R2 peer-machines-live-trial: body
 
 ## farm-own-boundary
 
@@ -828,9 +827,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 08:49 landing by ly:DOBBY: tented-session-holder-unseen: landed as 68282835ad15
 - 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
-- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: released, status draft → none
-- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: depends_on
-- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: project none → closed-area
 
 ## reed-attach-help-boots
 
@@ -854,6 +850,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 08:05 board-write by operator: changed T5 step-loop-idle-stalled-unbounded: depends_on; changed T19 skills-only-load-sources: depends_on; changed F3 one-instruction-178ec6-decisions: depends_on; removed T2 tenter-check-slow-loose-objects; removed T18 one-instruction-per-job
 - 12-17 08:02 settle by ly:triage: the triage agent settled its line: tasks made: `guards-refused-scoper-none` (`guards-refused-scoper-none`, `design-finding-no-parent-handoff`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `guards-refused-scoper-none`, because B3 and B4 both change the burler fix half, so they are bundled into one solid darn task, T30, released with the waits the line named; the board's sibling notices need no further chaining, since those siblings are already waits of T30.
 - 12-17 08:00 settle by ly:triage: the triage agent settled its line: tasks made: `account-cap-after-quota-reset` (`account-cap-after-quota-reset`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `account-cap-after-quota-reset`, because Made B1 a darn task of profile solid (now T29), set its waits to the entries the line named and released it, since it is a lone bug note with no operator hold. The board's warning that its body names creating tasks on another hub needs no step, since the body only reports the Models hub's waiting tasks.
 - 12-17 07:59 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-approval-twice-to-orch` (`raddle-approval-twice-to-orch`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-approval-twice-to-orch`, because Made the lone bug note a darn task of profile light (handle T27), added the loom label since the raddle approval notice is posted from the loom verbs, and released it waiting on the line's six waits plus raddle-filed-line-false-park, so every chain the board's notices asked for already holds.
