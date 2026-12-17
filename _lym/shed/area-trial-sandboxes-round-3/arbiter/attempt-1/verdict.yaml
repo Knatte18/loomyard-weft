@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  The round's one decision finding, F4, is answered by the board entry, which the decision record's Goal repeats:
+  "When the run ends, `shuttle.tenting` stays on in all three hubs unless a step is red, and the report says which it left on."
+  The report states step 3 red on cs and on sbone, and lyt has no red step.
+  The switch reads true in all three hubs today, so it has to go off in cs and sbone and stay on in lyt.
+  No mail from the parent to the writer names the switch: 8778 and 8830 cover only how the unfinished steps are reported.
+  The entry lets this task's sessions write the sandbox hubs' hub-wide config, so the next round's fixer can do it.
+  The verifier closed both BLOCKING findings, F1 and F2, and round 1 is below the hard cap,
+  so I recorded a continue with F4 in scope; the next round also re-reviews the corrected report.
+verbs:
+  - |-
+    lym loom circling continue area-trial-sandboxes-round-3 --in-scope F4 --why "F4: the board entry keeps shuttle.tenting on only unless a step is red. Step 3 is red on cs and sbone, so the fixer sets shuttle.tenting to false in the default layer of both hubs, leaves lyt on, and makes the report and the change description say so."
+rulings:
+  - finding: F4
+    call: |-
+      Set `shuttle.tenting` to false in the default layer of cs and sbone, since step 3 is red in both, and leave it on in lyt; then make the report's Setup section and `_lym/landing/summary.md` say that it is on in lyt only and was turned off in cs and sbone for the red step 3, in place of the text that calls leaving it on a departure from the plan. If a hub refuses the write, quote the refusal in the fixer report and do not state the switch as off there.
