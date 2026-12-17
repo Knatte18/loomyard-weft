@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:04:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:05:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 farm-own-user-test-leftover
+
+- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## lymnet-farm-layer
 
