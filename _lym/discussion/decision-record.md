@@ -39,3 +39,9 @@ Extend the existing shell-guard and commit-guard tests with a hub whose anchor i
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7770d5 -->
+- Ruled by arbiter on 2026-12-17, on finding F2, at round 1 at Code-Bouncer of run lym-dir-outside-anchor: Keep the Finalize landing halt in internal/landingshed/straylymdirs.go as the entry's commit guard, tested in the existing autorun_test.go. It refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard only checks merge state on lym's own commits. No commit-time hook is added.
+<!-- /lym:ruling arbiter-r1-7770d5 -->
