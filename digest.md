@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:47:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:47:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 planparser-extensionless-targets
@@ -974,6 +974,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 13:47 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-extensionless-targets` (`planparser-extensionless-targets`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-extensionless-targets`, because The lone bug note B1 became the darn task planparser-extensionless-targets (T11) with profile light, released behind the waits its triage item names, which also chain it after every task the board notices named.
 - 12-17 13:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 13:30 board-write by operator: changed T16 peer-start-root-steps: depends_on; changed P3 unattended-nights: order; removed T33 farm-boot-restart
 - 12-17 13:24 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed P3 unattended-nights: order; removed T21 drift-config-stale-reinterpret
@@ -1092,6 +1093,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:54 settle by ly:triage: the triage agent settled its line: tasks made: `ls-remote-hang-holds-refs-lock` (`ls-remote-hang-holds-refs-lock`); notes skipped: none; notes waiting: none; notes gone: none, because B2 is one bug in the host wait held under the remote-refs lock, which a darn run can build, so it became its own draft darn task (T16, profile light) with the git label added.
 - 12-16 13:54 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:49 settle by ly:AUTONOMY: dropped ly:orch's reply #8649, because its forward has no entry in the relay record
-- 12-16 13:47 settle by ly:triage: the triage agent settled its line: tasks made: `code-rubric-comments-scribe` (`code-rubric-comments-scribe`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note that a darn run can build, so it became a draft darn task with profile light; the rubric sentences it quotes are still in the stencil.
-- 12-16 13:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
