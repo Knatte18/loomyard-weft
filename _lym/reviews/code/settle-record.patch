@@ -21,10 +21,10 @@ index 3de064690..011c3b72c 100644
    a refused start, a pass that keeps failing, landings into a beam, the board tidy's report path,
    and the warning that what lym posts to Slack cannot reach the operator, which names its way forward.
 diff --git a/docs/overview.md b/docs/overview.md
-index def2bfb92..c55be457e 100644
+index 59a8b83af..b0257448b 100644
 --- a/docs/overview.md
 +++ b/docs/overview.md
-@@ -1203,6 +1203,7 @@ User-facing modules each get one `lym <module>` namespace:
+@@ -1204,6 +1204,7 @@ User-facing modules each get one `lym <module>` namespace:
    `lym tender revive [<slug>]` gives one fixed carry-on line to each session stalled on an API error, and the orch a checked creel inject, reported with its id;
    each send runs under the pause record's write lock, one at a time,
    so it types only while the session still reads stalled, sends no key and kills nothing.
@@ -33,7 +33,7 @@ index def2bfb92..c55be457e 100644
    it changes nothing, and any caller may run it.
    `lym tender reap` ends the orphans of one fresh reading of that processes part, which are the processes of a slug with no pair and no running batten and the unregistered lym processes in a deleted hub directory, never a hub-owner process or one working inside a registered worktree;
 diff --git a/docs/research/README.md b/docs/research/README.md
-index 08f4a0b79..6293f0b38 100644
+index 47421e0d7..10b04a1c3 100644
 --- a/docs/research/README.md
 +++ b/docs/research/README.md
 @@ -397,6 +397,7 @@ and leaves the rest of the report as it was.
@@ -41,11 +41,11 @@ index 08f4a0b79..6293f0b38 100644
    Outcome: open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
    a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
 +  a revive now names each session it leaves stopped, with the way out, and tells the orch above its run;
+   the commit refused under an approved policy met a `lym` binary replaced while tenter started, which is now started again;
    nothing has yet acted on the other findings; `lyt` pause, resume and a hub restart are green and a tenting-on run took 6.6 min against 5.3 min off,
    while step 3 is red on `cs` and `sbone`, where no tented writer could commit before the host git policy was approved;
-   after the approval a tented dotnet build failed the gate on `cs`, and on `sbone` the commit was refused again;
 diff --git a/docs/research/area-trial-sandboxes-round-3.md b/docs/research/area-trial-sandboxes-round-3.md
-index 0d617b682..610401957 100644
+index de26f21e0..872f25e28 100644
 --- a/docs/research/area-trial-sandboxes-round-3.md
 +++ b/docs/research/area-trial-sandboxes-round-3.md
 @@ -8,6 +8,7 @@ status: open
@@ -53,9 +53,153 @@ index 0d617b682..610401957 100644
    open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
    a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
 +  a revive now names each session it leaves stopped, with the way out, and tells the orch above its run;
+   the commit refused under an approved policy met a `lym` binary replaced while tenter started, which is now started again;
    nothing has yet acted on the other findings.
  ```
+diff --git a/internal/cleanupcli/cleanup_integration_test.go b/internal/cleanupcli/cleanup_integration_test.go
+index 11524b9e3..0b8c00c5c 100644
+--- a/internal/cleanupcli/cleanup_integration_test.go
++++ b/internal/cleanupcli/cleanup_integration_test.go
+@@ -1,5 +1,6 @@
+-// cleanup_integration_test.go drives "lym cleanup" through clihelp.ExecuteIn over a hubforge hub.
+-// The hub is seeded with one leftover for every segment.
++// cleanup_integration_test.go drives "lym cleanup" through clihelp.ExecuteIn over a hubforge hub seeded with leftovers.
++// Its temp segment runs a stand-in sweep that finds nothing.
++// The reason is that every test binary on the machine shares the user's temp root.
  
+ package cleanupcli
+ 
+@@ -25,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+@@ -54,6 +56,13 @@ func exists(path string) bool {
+ 	return err == nil
+ }
+ 
++// sweepNoTemp is a temp sweep that finds nothing.
++// The user's temp root is shared by every test binary on the machine,
++// so a sweep of it would remove what other runs left and fail on what they left unremovable.
++func sweepNoTemp(bool) (lymtemp.SweepReport, error) {
++	return lymtemp.SweepReport{}, nil
++}
++
+ func TestCleanupVerb_RefusesOutsideThePrimeThenListsAndThenRemovesEverySeededLeftover(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -161,7 +170,7 @@ func TestCleanupVerb_RefusesOutsideThePrimeThenListsAndThenRemovesEverySeededLef
+ 
+ 	run := func(cwd string, args ...string) (envelope.Envelope, int) {
+ 		var out bytes.Buffer
+-		code := clihelp.ExecuteIn(Command(), cwd, &out, args)
++		code := clihelp.ExecuteIn(commandSweepingTemp(sweepNoTemp), cwd, &out, args)
+ 		return envelope.Decode(t, out.String()), code
+ 	}
+ 
+@@ -444,7 +453,7 @@ func TestCleanupVerb_ScratchSegmentSweepsTheAnchorOfASubpathHub(t *testing.T) {
+ 	}
+ 
+ 	var out bytes.Buffer
+-	code := clihelp.ExecuteIn(Command(), h.Location.AnchorPath(), &out, []string{"--apply"})
++	code := clihelp.ExecuteIn(commandSweepingTemp(sweepNoTemp), h.Location.AnchorPath(), &out, []string{"--apply"})
+ 	applied := envelope.Decode(t, out.String())
+ 
+ 	if !applied.OK || code != 0 {
+diff --git a/internal/cleanupcli/cli.go b/internal/cleanupcli/cli.go
+index 6396b9ea9..83b8a87f5 100644
+--- a/internal/cleanupcli/cli.go
++++ b/internal/cleanupcli/cli.go
+@@ -16,6 +16,11 @@ import (
+ 
+ // Command returns the cobra command for the cleanup module.
+ func Command() *cobra.Command {
++	return commandSweepingTemp(sweepUserTemp)
++}
++
++// commandSweepingTemp returns the cleanup command with sweepTemp as its temp segment's sweep.
++func commandSweepingTemp(sweepTemp tempSweep) *cobra.Command {
+ 	var apply bool
+ 	cmd := &cobra.Command{
+ 		Use:         "cleanup",
+@@ -105,7 +110,7 @@ Example:
+ 				fields["reconcile_error"] = reconcileErr.Error()
+ 			}
+ 
+-			results, allSucceeded := runSegments(primeSegments(ctx, location), apply)
++			results, allSucceeded := runSegments(primeSegments(ctx, location, sweepTemp), apply)
+ 			fields["segments"] = results
+ 			if allSucceeded {
+ 				clihelp.SetExit(ctx, output.Ok(out, fields))
+diff --git a/internal/cleanupcli/cli_test.go b/internal/cleanupcli/cli_test.go
+index 2ac1241c9..2797062bc 100644
+--- a/internal/cleanupcli/cli_test.go
++++ b/internal/cleanupcli/cli_test.go
+@@ -62,7 +62,7 @@ func TestPrimeSegments(t *testing.T) {
+ 	beam := locationkit.Location(hub, "b", "")
+ 	segments := segmentsOver(t.Context(), location, func(*lymcwd.Location) ([]*lymcwd.Location, error) {
+ 		return []*lymcwd.Location{location, beam}, nil
+-	})
++	}, sweepNoTemp)
+ 
+ 	var names []string
+ 	for _, s := range segments {
+diff --git a/internal/cleanupcli/segments.go b/internal/cleanupcli/segments.go
+index 1703df61f..27ac4e727 100644
+--- a/internal/cleanupcli/segments.go
++++ b/internal/cleanupcli/segments.go
+@@ -66,15 +66,31 @@ func battenListed(report battencli.CleanupReport) map[string]any {
+ 	return map[string]any{"removed": report.Removed, "emptied": report.Emptied, "skipped": report.Skipped, "push_spawned": report.PushSpawned, "push_error": report.PushError}
+ }
+ 
++// tempSweep finds the temp directories dead lym processes left, and removes them when apply is true.
++// The error means the temp root could not be opened; an entry that could not be swept is in the report.
++type tempSweep func(apply bool) (lymtemp.SweepReport, error)
++
++// sweepUserTemp sweeps the current user's temp root, which every lym process on the machine shares.
++// It finds the temp directories dead lym processes left there, and removes them when apply is true.
++// The error means the temp root could not be opened; an entry that could not be swept is in the report.
++func sweepUserTemp(apply bool) (lymtemp.SweepReport, error) {
++	root, err := lymtemp.ProcessRoot()
++	if err != nil {
++		return lymtemp.SweepReport{}, err
++	}
++	return root.Sweep(apply), nil
++}
++
+ // primeSegments returns the cleanup segments of the hub prime at location and of the handoffs of every orch of the hub.
+ // The verb runs them in the order they are listed here.
+-func primeSegments(ctx context.Context, location *lymcwd.Location) []segment {
+-	return segmentsOver(ctx, location, orchcli.HubOrchs)
++func primeSegments(ctx context.Context, location *lymcwd.Location, sweepTemp tempSweep) []segment {
++	return segmentsOver(ctx, location, orchcli.HubOrchs, sweepTemp)
+ }
+ 
+-// segmentsOver returns the cleanup segments for location, with hubOrchs listing the orch worktrees to clean.
++// segmentsOver returns the cleanup segments for location.
++// hubOrchs lists the orch worktrees to clean, and sweepTemp is the temp segment's sweep.
+ // ctx bounds the processes a segment starts.
+-func segmentsOver(ctx context.Context, location *lymcwd.Location, hubOrchs func(*lymcwd.Location) ([]*lymcwd.Location, error)) []segment {
++func segmentsOver(ctx context.Context, location *lymcwd.Location, hubOrchs func(*lymcwd.Location) ([]*lymcwd.Location, error), sweepTemp tempSweep) []segment {
+ 	openBoard := func() (*boardengine.Board, error) {
+ 		return boardengine.OpenHub(location.HubPath)
+ 	}
+@@ -154,11 +170,10 @@ func segmentsOver(ctx context.Context, location *lymcwd.Location, hubOrchs func(
+ 			return buildcache.Trim(ctx, cfg.Language(), time.Now(), apply)
+ 		}},
+ 		{name: "temp", run: func(apply bool) (any, error) {
+-			root, err := lymtemp.ProcessRoot()
++			report, err := sweepTemp(apply)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			report := root.Sweep(apply)
+ 			removed := report.Candidates
+ 			if removed == nil {
+ 				removed = []string{}
 diff --git a/internal/creelengine/log.go b/internal/creelengine/log.go
 index 8317c8f45..60c48dd97 100644
 --- a/internal/creelengine/log.go
@@ -227,6 +371,191 @@ index 067e46d56..bd6e6ee09 100644
  			if err != nil {
  				return fail(err)
  			}
+diff --git a/internal/tendercli/cli_test.go b/internal/tendercli/cli_test.go
+index cf9dc5a61..f61c84dfb 100644
+--- a/internal/tendercli/cli_test.go
++++ b/internal/tendercli/cli_test.go
+@@ -3,6 +3,8 @@
+ // the caller-rules test adds a beam and a member forked from it, a prime dobby's record of its piecers,
+ // and a hub that owns the test hub as a sandbox in the machine record of hubs.
+ // The network gate installer runs over the same hub.
++// The notice of a session a revive leaves stopped reaches an orch through creel's daemon, run in process.
++// The daemon delivers over the hub's own delivery, whose reed reads a recorded tmux.
+ // No test but TestNewShuttlePair_TellsTheHubsPauseGeometry calls t.Parallel:
+ // each sets the strand-name variable or reads the process-wide network gate.
+ 
+@@ -10,8 +12,11 @@ package tendercli
+ 
+ import (
+ 	"bytes"
++	"context"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -22,7 +27,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -31,12 +38,22 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenderengine"
++	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+@@ -78,6 +95,77 @@ func report(t *testing.T, env envelope.Envelope, key string) map[string]any {
+ 	return body
+ }
+ 
++// startParentOrch records a prime orch strand for the hub and returns the strand's name.
++// It also runs creel's daemon in process.
++// The recorded tmux runs no session, so the strand reads not live and a posted mail waits in the log the test reads.
++func startParentOrch(t *testing.T, h *hubforge.Hub) string {
++	t.Helper()
++	root, err := lymtemp.ProcessRoot()
++	if err != nil {
++		t.Fatal(err)
++	}
++	geometry, err := hubgeom.CreelGeometry(h.Path, root.Path())
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := hubgeom.MakeCreelSocketDir(geometry.SocketPath); err != nil {
++		t.Fatal(err)
++	}
++	receiver := geometry.Shortname + ":orch-held"
++	if err := orchengine.SaveState(orchcli.PrimePaths(h.Location), orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"}); err != nil {
++		t.Fatal(err)
++	}
++	reedState := &reedengine.ReedState{Strands: []reedengine.Strand{{GUID: "g1", Name: receiver}}}
++	if err := reedengine.SaveState(filepath.Join(h.Location.AnchorPath(), lymdirs.DotLymDirName), reedState); err != nil {
++		t.Fatal(err)
++	}
++	reedGeometry, err := hubgeom.ReedGeometry(h.Location)
++	if err != nil {
++		t.Fatal(err)
++	}
++	delivery := creelcli.NewHubDelivery(h.Path, tmuxrec.PlayOutside(t, "session-not-started", reedGeometry.SessionName))
++	epoch := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
++
++	ready := make(chan struct{})
++	ctx, cancel := context.WithCancel(context.Background())
++	done := make(chan error, 1)
++	go func() {
++		done <- creelengine.Run(ctx, creelengine.Options{
++			Geometry: geometry, Delivery: delivery, Clock: creelfake.NewClock(epoch), PollClock: creelfake.NewClock(epoch),
++			ParentPID: proc.ParentPID, Ready: func() { close(ready) },
++		})
++	}()
++	t.Cleanup(func() {
++		cancel()
++		<-done
++	})
++	select {
++	case <-ready:
++	case err := <-done:
++		t.Fatalf("the creel daemon ended before it listened: %v", err)
++	case <-time.After(10 * time.Second):
++		t.Fatal("the creel daemon did not listen")
++	}
++	return receiver
++}
++
++// unlandedPair is the hub's task pair with one session stalled on an API error whose carry-on line does not land.
++type unlandedPair struct{ shuttlePair }
++
++func (unlandedPair) Slug() string { return pairSlug }
++
++func (unlandedPair) Sessions() ([]tenderengine.SessionInfo, error) {
++	return []tenderengine.SessionInfo{{Strand: "lym:task:writer", GUID: "g-writer", Slug: pairSlug}}, nil
++}
++
++func (unlandedPair) State(string) (shuttleengine.SessionState, error) {
++	return shuttleengine.SessionState{Name: shuttleengine.SessionIdleStalled, Cause: shuttleengine.SessionCauseAPIError}, nil
++}
++
++func (unlandedPair) SendConditioned(string, string, shuttleengine.SendCondition) (bool, error) {
++	return false, fmt.Errorf("%w: the text stayed in the box"+shuttleengine.PaneTailLabel+"\npane text", shuttleengine.ErrSubmissionNotLanded)
++}
++
+ func TestStatus_PrintsOutstandingFailedPushes(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Setenv(agentname.StrandNameEnv, "")
+@@ -122,7 +210,7 @@ func TestStatus_PrintsOutstandingFailedPushes(t *testing.T) {
+ 	}
+ }
+ 
+-func TestPauseAndResume_WriteLiftAndRefuseOverTheHub(t *testing.T) {
++func TestPauseResumeAndRevive_WriteLiftRefuseAndTellOverTheHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Setenv(agentname.StrandNameEnv, "")
+ 	h := newHub(t)
+@@ -330,6 +418,39 @@ func TestPauseAndResume_WriteLiftAndRefuseOverTheHub(t *testing.T) {
+ 	if heldAgain.OK || code == 0 || !strings.Contains(heldAgain.Error, "held by an adopt on machine oslo") {
+ 		t.Errorf("resume of a bolt-hold slug: ok=%v error=%q; want a refusal naming machine oslo", heldAgain.OK, heldAgain.Error)
+ 	}
++
++	// A revive that leaves a session stopped mails the orch above the run, and says why when no orch is recorded.
++	stop := tenderengine.StoppedSession{Strand: "lym:task:writer", Slug: pairSlug, Reason: "the input box holds a draft", WayOut: "clear it"}
++	untold := []tenderengine.StoppedSession{stop}
++	tellParents(h.Location, untold)
++	if untold[0].ParentTold || untold[0].NotTold != "no orch above the run records a strand" {
++		t.Errorf("stop with no orch recorded = %+v; want it not told, naming why", untold[0])
++	}
++	receiver := startParentOrch(t, h)
++	deps := tenderengine.Deps{RecordPath: filepath.Join(t.TempDir(), "pause.json"), Pairs: []tenderengine.Pair{unlandedPair{}}, Now: time.Now}
++	revived, err := reviveAndTell(h.Location, deps, pairSlug)
++	if err != nil {
++		t.Fatal(err)
++	}
++	wantReason := "shuttle: Send: the send did not land: the text stayed in the box"
++	if len(revived.Stopped) != 1 || !revived.Stopped[0].ParentTold || revived.Stopped[0].NotTold != "" || revived.Stopped[0].Reason != wantReason+". The pane's last lines:\npane text" {
++		t.Errorf("stopped with an orch recorded = %+v; want one, its parent told, with the whole reason", revived.Stopped)
++	}
++	reader, err := creelcli.NewProgramClient(h.Location, "CHECK")
++	if err != nil {
++		t.Fatal(err)
++	}
++	mails, err := reader.Log(creelengine.LogFilter{To: receiver})
++	if err != nil {
++		t.Fatal(err)
++	}
++	wantFrom := hubforge.TestShortname + ":TENDER"
++	wantSubject := "[tender notice] " + pairSlug + ": a revive left lym:task:writer stopped: " + wantReason +
++		"; way out: clear the text in its pane's input box, then run `lym tender revive " + pairSlug + "`; autonomy: off"
++	mails = slices.DeleteFunc(mails, func(entry creelengine.LogEntry) bool { return !entry.RecordsPost() })
++	if len(mails) != 1 || mails[0].From != wantFrom || mails[0].Subject != wantSubject {
++		t.Errorf("mail to the orch = %+v; want one from %s with subject %q", mails, wantFrom, wantSubject)
++	}
+ }
+ 
+ func TestPause_AnAlreadyPausedSlugAnswersAlreadyPausedAndKeepsItsEntry(t *testing.T) {
 diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
 index 98114673a..089f9d4a3 100644
 --- a/internal/tendercli/deps.go
@@ -378,154 +707,6 @@ index 000000000..5757af406
 +	line := fmt.Sprintf("%s %s: a revive left %s stopped: %s; way out: %s", stoppedNoticePrefix, stop.Slug, stop.Strand, reason, stop.WayOut)
 +	tags := creelengine.PostTags{Topic: stoppedTopicPrefix + stop.Strand, Run: stop.Slug}
 +	return orchcli.NotifyAskerHalt(pair, tenderProgram, tags, line)
-+}
-diff --git a/internal/tendercli/stopped_integration_test.go b/internal/tendercli/stopped_integration_test.go
-new file mode 100644
-index 000000000..bd401b219
---- /dev/null
-+++ b/internal/tendercli/stopped_integration_test.go
-@@ -0,0 +1,142 @@
-+// stopped_integration_test.go proves the notice of a session a revive leaves stopped, over a real hub.
-+// Creel's daemon runs in process over the hub's own delivery, whose reed reads a recorded tmux.
-+
-+package tendercli
-+
-+import (
-+	"context"
-+	"fmt"
-+	"path/filepath"
-+	"slices"
-+	"testing"
-+	"time"
-+
-+	"github.com/Knatte18/loomyard/internal/agentname"
-+	"github.com/Knatte18/loomyard/internal/creelcli"
-+	"github.com/Knatte18/loomyard/internal/creelengine"
-+	"github.com/Knatte18/loomyard/internal/hubforge"
-+	"github.com/Knatte18/loomyard/internal/hubgeom"
-+	"github.com/Knatte18/loomyard/internal/lymdirs"
-+	"github.com/Knatte18/loomyard/internal/lymtemp"
-+	"github.com/Knatte18/loomyard/internal/orchcli"
-+	"github.com/Knatte18/loomyard/internal/orchengine"
-+	"github.com/Knatte18/loomyard/internal/proc"
-+	"github.com/Knatte18/loomyard/internal/reedengine"
-+	"github.com/Knatte18/loomyard/internal/shuttleengine"
-+	"github.com/Knatte18/loomyard/internal/tenderengine"
-+	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
-+	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
-+	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
-+)
-+
-+// startParentOrch records a prime orch strand for the hub and returns the strand's name.
-+// It also runs creel's daemon in process.
-+// The recorded tmux runs no session, so the strand reads not live and a posted mail waits in the log the test reads.
-+func startParentOrch(t *testing.T, h *hubforge.Hub) string {
-+	t.Helper()
-+	root, err := lymtemp.ProcessRoot()
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	geometry, err := hubgeom.CreelGeometry(h.Path, root.Path())
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	if err := hubgeom.MakeCreelSocketDir(geometry.SocketPath); err != nil {
-+		t.Fatal(err)
-+	}
-+	receiver := geometry.Shortname + ":orch-held"
-+	if err := orchengine.SaveState(orchcli.PrimePaths(h.Location), orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"}); err != nil {
-+		t.Fatal(err)
-+	}
-+	reedState := &reedengine.ReedState{Strands: []reedengine.Strand{{GUID: "g1", Name: receiver}}}
-+	if err := reedengine.SaveState(filepath.Join(h.Location.AnchorPath(), lymdirs.DotLymDirName), reedState); err != nil {
-+		t.Fatal(err)
-+	}
-+	reedGeometry, err := hubgeom.ReedGeometry(h.Location)
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	delivery := creelcli.NewHubDelivery(h.Path, tmuxrec.PlayOutside(t, "session-not-started", reedGeometry.SessionName))
-+	epoch := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
-+
-+	ready := make(chan struct{})
-+	ctx, cancel := context.WithCancel(context.Background())
-+	done := make(chan error, 1)
-+	go func() {
-+		done <- creelengine.Run(ctx, creelengine.Options{
-+			Geometry: geometry, Delivery: delivery, Clock: creelfake.NewClock(epoch), PollClock: creelfake.NewClock(epoch),
-+			ParentPID: proc.ParentPID, Ready: func() { close(ready) },
-+		})
-+	}()
-+	t.Cleanup(func() {
-+		cancel()
-+		<-done
-+	})
-+	select {
-+	case <-ready:
-+	case err := <-done:
-+		t.Fatalf("the creel daemon ended before it listened: %v", err)
-+	case <-time.After(10 * time.Second):
-+		t.Fatal("the creel daemon did not listen")
-+	}
-+	return receiver
-+}
-+
-+// unlandedPair is the hub's task pair with one session stalled on an API error whose carry-on line does not land.
-+type unlandedPair struct{ shuttlePair }
-+
-+func (unlandedPair) Slug() string { return pairSlug }
-+
-+func (unlandedPair) Sessions() ([]tenderengine.SessionInfo, error) {
-+	return []tenderengine.SessionInfo{{Strand: "lym:task:writer", GUID: "g-writer", Slug: pairSlug}}, nil
-+}
-+
-+func (unlandedPair) State(string) (shuttleengine.SessionState, error) {
-+	return shuttleengine.SessionState{Name: shuttleengine.SessionIdleStalled, Cause: shuttleengine.SessionCauseAPIError}, nil
-+}
-+
-+func (unlandedPair) SendConditioned(string, string, shuttleengine.SendCondition) (bool, error) {
-+	return false, fmt.Errorf("%w: the text stayed in the box"+shuttleengine.PaneTailLabel+"\npane text", shuttleengine.ErrSubmissionNotLanded)
-+}
-+
-+// TestReviveAndTell_MailsTheOrchAboveTheRun runs without t.Parallel: the strand environment variable is process-global.
-+func TestReviveAndTell_MailsTheOrchAboveTheRun(t *testing.T) {
-+	tiergate.Require(t, 1)
-+	t.Setenv(agentname.StrandNameEnv, "")
-+	h := newHub(t)
-+	stop := tenderengine.StoppedSession{Strand: "lym:task:writer", Slug: pairSlug, Reason: "the input box holds a draft", WayOut: "clear it"}
-+
-+	untold := []tenderengine.StoppedSession{stop}
-+	tellParents(h.Location, untold)
-+	if untold[0].ParentTold || untold[0].NotTold != "no orch above the run records a strand" {
-+		t.Errorf("stop with no orch recorded = %+v; want it not told, naming why", untold[0])
-+	}
-+
-+	receiver := startParentOrch(t, h)
-+	deps := tenderengine.Deps{RecordPath: filepath.Join(t.TempDir(), "pause.json"), Pairs: []tenderengine.Pair{unlandedPair{}}, Now: time.Now}
-+	report, err := reviveAndTell(h.Location, deps, pairSlug)
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	wantReason := "shuttle: Send: the send did not land: the text stayed in the box"
-+	if len(report.Stopped) != 1 || !report.Stopped[0].ParentTold || report.Stopped[0].NotTold != "" || report.Stopped[0].Reason != wantReason+". The pane's last lines:\npane text" {
-+		t.Errorf("stopped with an orch recorded = %+v; want one, its parent told, with the whole reason", report.Stopped)
-+	}
-+
-+	reader, err := creelcli.NewProgramClient(h.Location, "CHECK")
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	entries, err := reader.Log(creelengine.LogFilter{To: receiver})
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	wantFrom := hubforge.TestShortname + ":TENDER"
-+	wantSubject := "[tender notice] " + pairSlug + ": a revive left lym:task:writer stopped: " + wantReason +
-+		"; way out: clear the text in its pane's input box, then run `lym tender revive " + pairSlug + "`; autonomy: off"
-+	entries = slices.DeleteFunc(entries, func(entry creelengine.LogEntry) bool { return !entry.RecordsPost() })
-+	if len(entries) != 1 || entries[0].From != wantFrom || entries[0].Subject != wantSubject {
-+		t.Errorf("mail to the orch = %+v; want one from %s with subject %q", entries, wantFrom, wantSubject)
-+	}
 +}
 diff --git a/internal/tenderengine/doc.go b/internal/tenderengine/doc.go
 index 983fdff89..af80524e1 100644

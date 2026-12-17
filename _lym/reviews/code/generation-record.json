@@ -3,6 +3,12 @@
   "amendment": true,
   "base": "e5fc0e183ff6a2132e035d8d69883f38992cd096",
   "judge_subject": {
-    "kind": ""
-  }
+    "kind": "code",
+    "merge_base": "8487cdd3e27ec37618223b48be7b0de672416f70",
+    "head": "e229b2a405deeaf694cb1061c57d1ba885501d3e",
+    "full_hash": "c76275f84f54c7f1a776664a628c2c79cf6bfc57cec8d65678d49cd22c73c3fb",
+    "patch_id": "8bd9d1c2b8c4d0f7f6ba0fd214d47a890febb963"
+  },
+  "judge_base": "8487cdd3e27ec37618223b48be7b0de672416f70",
+  "judge_at": "2026-12-17T15:13:11Z"
 }
