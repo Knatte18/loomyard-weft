@@ -1339,6 +1339,29 @@
       "status": "draft",
       "created": "2026-12-17T15:21:34Z",
       "revised": "2026-12-17T15:21:34Z"
+    },
+    {
+      "id": 3005,
+      "handle": "T43",
+      "slug": "stencil-shared-code-rules",
+      "title": "State the rules for changing code once",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "stencil",
+        "arbiter"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "stencil-shared-review-rules"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 4 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the rules for changing code once each, as the report's shared texts give them:\njobs 7 to 13, with rows 4 to 6 of its first table.\nEvery stencil that states one of them today, the arbiter's and the Bouncer's copies included, includes the shared fragment instead.\n",
+      "status": "draft",
+      "created": "2026-12-17T15:21:39Z",
+      "revised": "2026-12-17T15:21:39Z"
     }
   ],
   "prime_owner": "neve",
