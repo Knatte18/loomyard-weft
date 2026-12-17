@@ -101,8 +101,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | Record-Write | neve |  | 13h<br>12h | shuttle, shed |
-| T20 | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the first commit | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>50m | shuttle, git |
+| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | Drift-Baseline | neve |  | 13h<br>12h | shuttle, shed |
+| T20 | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the first commit | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>51m | shuttle, git |
 
 ### Ready (4)
 
@@ -118,7 +118,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded** | [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md) | darn · light | T5 |  |  | 13h<br>13h | shed |
-| T23 | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) | darn · light | T5 |  |  | 1h<br>50m |  |
+| T23 | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) | darn · light | T5 |  |  | 1h<br>51m |  |
 
 ### Layer B (1)
 
@@ -138,7 +138,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T4<br>T10 |  |  | 21m<br>21m | loom |
 | T24 | **lym board triage start and lym board release-offers, with the triage record the dobby concludes from** | [`board-triage-start-verb`](design-board-triage-start-verb.md)<br>[Sketch](decision-board-triage-start-verb.md) | darn · light | T10 |  |  | 22m<br>22m | board, dobby, batten, pattern, docs |
-| T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T11<br>T14<br>T15<br>T5<br>T6<br>T4<br>T10 |  |  | 19m<br>17m | gate, burler, shed |
+| T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T11<br>T14<br>T15<br>T5<br>T6<br>T4<br>T10 |  |  | 19m<br>18m | gate, burler, shed |
 
 ### Layer E (2)
 
