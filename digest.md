@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:57:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:01:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-package-ratchet
+
+- 12-17 11:01 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter: F1-F5 verified closed, live gate green. Ruling on F11: the gap is accepted for this run. Counts cover git, the kits' own processes, tmux servers and time.Sleep, and CPU time covers the rest. A follow-up board note routes direct process starts and timer waits through internal/testkit.
+- 12-17 09:49 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: body, labels
+- 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-17 09:24 settle by ly:orch: cancel --remove
+- 12-17 09:24 board-write by operator: changed T20 gate-package-ratchet: status starting · Seed-Child → draft
+- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:22 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released
+- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
+- 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
 
 ## lymnet-farm-layer
 
@@ -205,22 +222,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
 - 12-17 09:07 board-write by ly:orch: created E2 test-rule-one-place (note)
-
-## gate-package-ratchet
-
-- 12-17 09:49 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: body, labels
-- 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:24 settle by ly:orch: cancel --remove
-- 12-17 09:24 board-write by operator: changed T20 gate-package-ratchet: status starting · Seed-Child → draft
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released
-- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
-- 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
 
 ## T9 host-step-one-confinement
 
