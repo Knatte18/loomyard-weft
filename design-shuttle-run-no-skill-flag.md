@@ -2,7 +2,7 @@
 
 `shuttle-run-no-skill-flag` · Task · bug, shuttle
 
-Depends on: [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md), [`run-machinery-core`](design-run-machinery-core.md)
+Depends on: [`run-machinery-core`](design-run-machinery-core.md)
 
 Reported by the Models hub orch on osl46, 2026-12-17.
 

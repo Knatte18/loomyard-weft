@@ -422,30 +422,6 @@
       "filed_by": "area-trial-sandboxes-round-3"
     },
     {
-      "id": 2955,
-      "handle": "T3",
-      "slug": "tenting-approved-policy-refused",
-      "title": "An approved host git policy still refused a tented commit",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "On sbone the commit was refused for a missing namespaces layer after the policy was approved",
-      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`.\nOn the one-repository hub `sbone` the operator approved the host git policy at 20:12:49 UTC,\nand the writer's `git commit` at 20:18:56 was still refused at 20:18:58:\n`lym tenter: namespaces was enforced when config /home/knatte/.local/state/lym/tenter-git/d681b0d4 was approved and is missing now; run tenter approve`,\nunder the headline that the policy `is missing or not approved`.\nA no-op start under the same policy from the orch's pane passed at 20:19:16.\nWhy the namespaces layer was missing for the commit is not established.\nThe headline also points at the wrong repair for this case, since the policy was installed and approved.\n\n## What to build\n\nEstablish why the host git start of a brokered commit found the namespaces layer missing\nwhile a start from a pane under the same policy had it, and fix that cause.\nThe refusal for a layer that is missing now under an approved policy names that case and its repair,\nand does not say the policy is missing or not approved.\n\nThe shipped policy is not widened and no layer the approval enforced is dropped to make the commit pass.\n`lym` installs and approves no policy itself; the approval stays the operator's.\n",
-      "status": "done",
-      "created": "2026-12-17T07:26:01Z",
-      "revised": "2026-12-17T07:34:02Z",
-      "released": "2026-12-17T07:34:15Z",
-      "profile": "light",
-      "filed_by": "area-trial-sandboxes-round-3"
-    },
-    {
       "id": 2956,
       "handle": "T13",
       "slug": "stall-watch-open-concerns",
@@ -822,9 +798,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tenting-approved-policy-refused"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Measure the whole brokered `git commit -m` of one changed file, split step by step, so the next cut targets the largest remaining step.\n\n## Background\n\nThe board entry for making a commit through the git shim fast asked to measure where the time goes step by step, with the hooks apart from the broker.\nThe change that started tenter once in place of three times measured only the host side (393.7 ms before, 140.2 ms after, on Neve).\nThe arbiter of that run left the whole-commit measurement outside it.\n\n## What to measure\n\nAt the current tip, under one setup, time each of these for one brokered `git commit -m` of one changed file:\n\n- the shim's steps inside the tent, its rev-parse and git config lookups;\n- the repository's commit hooks;\n- the socket round trip;\n- the broker's placement reads: tmux pane listing, git worktree list, identity records and config reads;\n- the host part, the tenter start included.\n\n## Caps and who runs it\n\n- The writer runs every timing from its own pane, inside its tent, in the task's own worktree.\n- One input: a commit of one changed text file in the task's worktree, on the machine the run is on.\n- 10 repeats of the whole commit, plus 3 warm-up commits that are not counted.\n- No model calls are part of the measurement.\n- The writer keeps scratch files under the worktree's `.scratch/`, and keeps every other rule and shell guard.\n\n## Report\n\nA report under `docs/research/` with a table of each step's median and spread over the 10 repeats, the largest step named, and one proposal for cutting it.\nThe run changes no code.\n",
@@ -874,7 +848,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenting-approved-policy-refused",
         "run-machinery-core"
       ],
       "isolated": false,
@@ -899,7 +872,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenting-approved-policy-refused",
         "run-machinery-core",
         "shuttle-run-no-skill-flag"
       ],
@@ -1224,7 +1196,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenting-approved-policy-refused",
         "run-machinery-core",
         "shuttle-run-no-skill-flag",
         "step-loop-idle-s-followup-bb9e53"
