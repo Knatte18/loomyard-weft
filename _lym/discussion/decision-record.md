@@ -56,3 +56,7 @@ Rationale: The approved after run failed on two bugs since fixed, so it gives no
 <!-- lym:ruling arbiter-r1-45e357 -->
 - Ruled by arbiter on 2026-12-17, on finding F3, at round 1 at Code-Bouncer of run host-step-one-confinement: Accept the gap: the 30 s line stays without a passing after figure, no further measurement run is made, and the change description keeps its figures, labelled as coming from a failing run of earlier code.
 <!-- /lym:ruling arbiter-r1-45e357 -->
+
+<!-- lym:ruling parent-6d8e82 -->
+- Ruled by parent on 2026-12-17, on finding F1: Take (b): run the stage adds (StageIntoIndex, StageUpdateIntoIndex, in stageThroughCopy and the records stage) through their own wrapped tenter start, so the end of that start marks the add's end; a stage step may start tenter twice, every other step once.
+<!-- /lym:ruling parent-6d8e82 -->
