@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:34:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:49:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-package-ratchet
+
+- 12-17 09:49 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
+- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: body, labels
+- 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-17 09:24 settle by ly:orch: cancel --remove
+- 12-17 09:24 board-write by operator: changed T20 gate-package-ratchet: status starting · Seed-Child → draft
+- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:22 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released
+- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
+- 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
 
 ## T9 host-step-one-confinement
 
@@ -31,21 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: released, status draft → none, because triage release: light darn task from note lens-test-rule-pointer, waiting on test-rule-one-place
 - 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: depends_on, because the note points the lenses at the fragment test-rule-one-place ships, which is not on main yet
 - 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
-
-## T20 gate-package-ratchet
-
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: body, labels
-- 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:24 settle by ly:orch: cancel --remove
-- 12-17 09:24 board-write by operator: changed T20 gate-package-ratchet: status starting · Seed-Child → draft
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released
-- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
-- 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
 
 ## step-loop-idle-stalled-unbounded
 
@@ -794,7 +795,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:19 settle by ly:orch: decision add: F9: an own-user runner serves no sender that also has a farm user, because The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
 - 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
 - 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
-- 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
 
 ## review-branch-ow-followup-9b92b1
 
@@ -895,26 +895,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:10 settle by ly:AUTONOMY: started an answerer for question #8567 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 10:05 settle by ly:AUTONOMY: dropped the answerer of question #8555, because the question is settled, moved to the orch or gone
 - 12-16 09:53 settle by ly:AUTONOMY: started an answerer for question #8555 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 09:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8543 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
-- 12-16 09:39 settle by ly:AUTONOMY: handed question #8543 on to ly:orch, because the answerer escalated: The run's records do not answer the question. The decision record's Decisions, Constraints and Scope sections are empty, the run has no `_lym/plan`, and the board entry says only to run steps 4 to 7 of the first trial's plan on the lyt sandbox hub, "under the same caps and rules as the first", with a report of its own. I did not find the text of the first trial's plan; `docs/research/area-trial-lyt.md` only summarizes it. (1) Telling lyt:orch not to hold this run's trial tasks is a post to another hub's orch and concerns that hub's state, so it needs a view across runs; the answerer also posts nothing. The first report does record that lyt's orch held a task because an agent of another hub had filed it. (2) Who sets task speed, or whether to file on the default profile, is a choice the records leave open. The first report records both: `glyph-shout-test` was filed on the default profile because the writer's session may not set a profile, and the orch set `speed` on `glyph-farm-gate`. (3) Who restarts the lyt hub, including ending lyt:orch's session, and setting lyt's `landing.deploy` for one landing are not granted by the entry or the record. The report's step 5 line names "a hub restart or a landing with its deploy" as not run, but says nothing on who performs the restart or on changing lyt's config. Both act on another hub, so allowing them from the run's pane would need the orch.
-- 12-16 09:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 09:39 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 09:38 settle by ly:AUTONOMY: batched the held-turn notice #8544 of ly:area-trial-lyt-steps-4-7:darn, because an answerer works on its question #8543
-- 12-16 09:38 settle by ly:AUTONOMY: started an answerer for question #8543 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 09:35 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: released
-- 12-16 09:35 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 sampler-land-key-constant
 
 - 12-16 11:46 board-write by ly:orch: created E2 sampler-land-key-constant (note)
-
-## peer-own-user-runner
-
-- 12-16 09:47 landing by ly:DOBBY: peer-own-user-runner: landed as f893022d35f5
-
-## U1 lyt-tenter-approve
-
-- 12-16 09:35 board-write by ly:orch: changed U1 lyt-tenter-approve: status none → done
 
 ## Events with no entry
 
@@ -1038,5 +1022,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:07 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 10:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 10:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-16 09:47 board-write by operator: changed T8 peer-ssh-entry-link: depends_on; changed T3 area-trial-lyt-steps-4-7: depends_on; removed T7 peer-own-user-runner; removed U1 lyt-tenter-approve
 
