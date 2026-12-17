@@ -2,10 +2,10 @@
 
 **Create:**
 - `lymnet/go.mod`
-- `plan:lymnet/testkit/tiercheck#EnvVar` -> `const EnvVar = "LYM_TEST_TIER"`
-- `plan:lymnet/testkit/tiercheck#Require` -> `func Require(t testing.TB, tier int)`
-- `plan:lymnet/testkit/tiercheck#selected` -> `func selected() (low, high int, err error)`
-- `plan:internal/impactset#ModuleRequireImportPath` -> `const ModuleRequireImportPath = "github.com/Knatte18/lymnet/testkit/tiercheck"`
+- `lymnet/testkit/tiercheck#EnvVar`
+- `lymnet/testkit/tiercheck#Require`
+- `lymnet/testkit/tiercheck#selected`
+- `internal/impactset#ModuleRequireImportPath`
 
 **Edit:**
 - `go.mod`
