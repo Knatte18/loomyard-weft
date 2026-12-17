@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-peer-start-root-steps.md)
 
-Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md)
+Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`farm-boot-restart`](design-farm-boot-restart.md)
 
 Filed from the Sketch `farm-own-boundary`.
 
