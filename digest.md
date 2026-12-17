@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:10:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:10:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T18 arras-hint-lacks-motif-reason
@@ -871,6 +871,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 08:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 08:05 board-write by operator: changed T5 step-loop-idle-stalled-unbounded: depends_on; changed T19 skills-only-load-sources: depends_on; changed F3 one-instruction-178ec6-decisions: depends_on; removed T2 tenter-check-slow-loose-objects; removed T18 one-instruction-per-job
