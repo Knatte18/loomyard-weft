@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## step-loops-sigterm-unrecorded
 
+- 12-17 10:12 settle by ly:AUTONOMY: handed question #8910 on to ly:orch, because the answerer escalated: The question is a design choice the record leaves open: how to report a loop that lym ended on purpose. The board entry's "What to do" says "Record the cause where lym itself stops a loop, so the halt names it and a deliberate stop is not reported as a failure." It does not say whether the run state stays failed, whether a new anomaly kind such as 'deliberate-stop' is added, or whether part 2 may be dropped to a board note. The decision record's Decisions, Scope and Acceptance criteria sections are empty, and it has no "Added after Discussion" entry. Dropping part 2 would also leave out something the entry asks for. The asker also asks for the call to be recorded with lym loom decision add, which the answerer may not do.
 - 12-17 10:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 10:11 settle by ly:AUTONOMY: started an answerer for question #8910 from ly:step-loops-sigterm-unrecorded:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 10:04 run-start by ly:DOBBY: started the run's first pass
