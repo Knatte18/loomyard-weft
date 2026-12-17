@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:59:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:59:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 design-finding-no-parent-handoff
+
+- 12-17 07:59 intake-import by ly:orch: imported issue #483 as note B4 design-finding-no-parent-handoff
 
 ## B3 guards-refused-scoper-none
 
