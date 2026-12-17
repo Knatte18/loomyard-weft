@@ -1,6 +1,6 @@
 # The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts
 
-`lymnet-farm-layer` · Task · enhancement, farm, gate, testkit, pattern · starting · Open-Window
+`lymnet-farm-layer` · Task · enhancement, farm, gate, testkit, pattern · starting · Seed-IDE
 
 Decision record: [Sketch](decision-lymnet-farm-layer.md)
 
