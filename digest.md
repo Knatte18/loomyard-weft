@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:14:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:16:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-prune-heavy-followup-e53fa5
 
+- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
