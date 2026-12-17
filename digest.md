@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:06:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:06:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-check-slow-loose-objects
+
+- 12-17 08:06 landing by ly:DOBBY: tenter-check-slow-loose-objects: landed as f2aade5692f0
+- 12-17 07:34 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:33 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: depends_on
+- 12-16 18:30 board-write by ly:triage: changed T2 tenter-check-slow-loose-objects: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note tenter-check-slow-loose-objects alone, its work is in internal/tenting; one note per package makes a draft darn task, profile light
 
 ## one-instruction-per-job
 
@@ -163,14 +172,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
 - 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 alone, a tenting host git bug, becomes its own light darn task
-
-## tenter-check-slow-loose-objects
-
-- 12-17 07:34 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:33 run-start by ly:DOBBY: started the run's first pass
-- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: released, status draft → none
-- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: depends_on
-- 12-16 18:30 board-write by ly:triage: changed T2 tenter-check-slow-loose-objects: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note tenter-check-slow-loose-objects alone, its work is in internal/tenting; one note per package makes a draft darn task, profile light
 
 ## area-trial-sandboxes-round-3
 
