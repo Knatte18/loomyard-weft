@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:56:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:56:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-full-module
 
+- 12-17 07:56 settle by ly:AUTONOMY: handed question #8862 on to ly:orch, because the answerer escalated: The question asks to approve run autonomy-full-module's raddle proposal, or to name what to change in it. A raddle split's approval is the orch's alone, so an answerer may not give it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/autonomy-full-module/_lym/raddle/proposal.yaml. I did not review its contents.
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 07:56 settle by ly:AUTONOMY: started an answerer for question #8862 from ly:autonomy-full-module:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-17 07:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
