@@ -3,7 +3,7 @@
 Rendered 2026-12-17 09:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-speed`](design-gate-speed.md) · Age 41m · Lane `fast` · Owner `neve`
+[`gate-speed`](design-gate-speed.md) · Age 42m · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Record-Write | neve |  | 52m<br>26m | gate, testkit |
+| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Drift-Baseline | neve |  | 52m<br>26m | gate, testkit |
 | T33 | **Merge or drop redundant tests in the heaviest packages**<br>• Every test rule judges only the diff, so old tests never get revised; prune the heaviest packages in the order the gate weight study ranks | [`test-prune-heavy-packages`](design-test-prune-heavy-packages.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 43m<br>31m | testkit, gate |
 
 ## Layer A (1)
