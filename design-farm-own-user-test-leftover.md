@@ -2,6 +2,8 @@
 
 `farm-own-user-test-leftover` · Task · bug, farm, cleanup · draft
 
+Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`farm-release-swap-back`](design-farm-release-swap-back.md)
+
 ## Seen
 
 In run lymnet-farm-layer, two cleanupcli tests failed at the landing gate.
