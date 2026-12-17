@@ -12,6 +12,6 @@ To check on a farm machine such as Septim:
 4. If the farm does not answer, read `%ProgramData%\lymfarm\keeper.log`. A missing log may mean the task cannot write there or did not start.
 
 If `wsl.exe` does not start under S4U, the script's principal needs another logon type, such as a stored password.
-The note `septim-unattended-setup` has the operator create a startup task by hand in its step 2, which this script's task is meant to replace.
+Step 2 of the note `septim-unattended-setup` is the run of this script on Septim.
 
 The arbiter of run farm-boot-restart left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the boot claim without a Windows run, and keep the sentences that say the farm comes back after a reboot, in the docs, the comments and the script's Ready line, since the board entry asks for them. The fixer makes one edit, in docs/gate-farm.md right after the sentence that names `%ProgramData%\lymfarm\keeper.log`: say that, should the farm not answer after a reboot, the operator reads that log, and that where it shows `wsl.exe` does not start with no one logged on, the task `lymfarm SSH` may need to run with the account's stored password, set in Task Scheduler, which a later run of the setup script sets back. This ruling replaces the finding's "The fixer makes neither change on its own". Keep the "To check by hand" section of the change description, which says the script was not run on Windows.
