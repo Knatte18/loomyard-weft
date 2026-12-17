@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:56:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:56:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T14 lymnet-farm-layer
@@ -917,6 +917,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 09:50 board-write by operator: changed P2 gate-speed: order; changed T5 lens-test-rule-pointer: depends_on; removed T32 test-rule-one-place
 - 12-17 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:34 settle by ly:AUTONOMY: dropped ly:test-prune-heavy-packages:darn's reply #8907, because its forward has no entry in the relay record
