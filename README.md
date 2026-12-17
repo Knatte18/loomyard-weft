@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 13:16 UTC; every age below is as of then.
+Rendered 2026-12-17 13:17 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -64,7 +64,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Count direct process starts and timer waits in tests** | [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md) | darn · solid | T14<br>T15<br>T30<br>T32 |  |  | 2h<br>2h | testkit, gate |
 
-## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (17)
+## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (18)
 
 `unattended-nights` · Age 3h · Lane `fast` · Owner `neve`
 
@@ -131,6 +131,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: keep the farm up overnight with no one watching**<br>• On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB | [`septim-unattended-setup`](design-septim-unattended-setup.md) |  | 4h<br>3h | farm |
+
+### Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E2 |  | **Check on a Windows farm machine that the farm comes back after a reboot with no one logged on** | [`farm-boot-restar-followup-f717e5`](design-farm-boot-restar-followup-f717e5.md) |  | 0m<br>0m | farm, deploy |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
