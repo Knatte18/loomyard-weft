@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:30:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:33:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## entry-type-rule-set
+
+- 12-17 07:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule; the run's parent widened the task to it mid-run, and it serves the goal that the triage texts point at the rule set and never restate it. No fixer work from the ruling. Continue because the judge's verdict is CONTINUE: the fixes for the open MEDIUM design findings F3-F6 and the rest still need a review round.
+- 12-17 06:56 settle by ly:AUTONOMY: dropped the answerer of question #8817, because the question is settled, moved to the orch or gone
+- 12-16 20:34 settle by ly:AUTONOMY: started an answerer for question #8817 from ly:entry-type-rule-set:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 20:25 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
+- 12-16 20:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: body
+- 12-16 20:25 settle by ly:orch: cancel --remove
+- 12-16 20:25 board-write by operator: changed T4 entry-type-rule-set: status running · Darn-Write → draft
+- 12-16 20:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
+- 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
 
 ## sandbox-verb-broker
 
@@ -179,21 +195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 20:26 settle by ly:AUTONOMY: started an answerer for question #8807 from ly:lymnet-module-base:plan, because the answerer-start row gives lym the start at the run's level
 - 12-16 19:59 run-start by ly:DOBBY: started the run's first pass
-
-## entry-type-rule-set
-
-- 12-17 06:56 settle by ly:AUTONOMY: dropped the answerer of question #8817, because the question is settled, moved to the orch or gone
-- 12-16 20:34 settle by ly:AUTONOMY: started an answerer for question #8817 from ly:entry-type-rule-set:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 20:25 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
-- 12-16 20:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: body
-- 12-16 20:25 settle by ly:orch: cancel --remove
-- 12-16 20:25 board-write by operator: changed T4 entry-type-rule-set: status running · Darn-Write → draft
-- 12-16 20:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
-- 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
 
 ## T18 one-instruction-per-job
 
