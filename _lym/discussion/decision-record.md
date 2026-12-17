@@ -49,4 +49,11 @@ The cause, a push that races the landing record, is inferred from the times abov
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - live-run-landing-seam-untested (class design, severity MEDIUM, open in rounds 1)
+  - refusal-recorded-when-run-finishes-between-liveness-reads (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
