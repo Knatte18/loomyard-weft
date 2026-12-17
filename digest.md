@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:22:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:23:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 one-instruction-178ec6-decisions
+
+- 12-17 15:23 board-write by ly:orch: removed F3 one-instruction-178ec6-decisions
 
 ## T44 stencil-shared-run-calls
 
