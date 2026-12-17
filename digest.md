@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:16:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:16:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T21 tenting-dotnet-nuget-denied
 
+- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
 - 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
