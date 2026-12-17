@@ -1,0 +1,16 @@
+{
+  "slug": "test-rule-one-place",
+  "handle": "T32",
+  "title": "State the few-broad-tests rule once, in shipped lym, for every reader",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a53d6ba5f9f2976448212f7beb50373bc1811461",
+  "landing_time": "2026-12-17T09:49:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
