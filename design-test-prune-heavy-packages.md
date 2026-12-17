@@ -1,6 +1,6 @@
 # Merge or drop redundant tests in the heaviest packages
 
-`test-prune-heavy-packages` · Note · enhancement, testkit, gate
+`test-prune-heavy-packages` · Task · enhancement, testkit, gate · draft
 
 Depends on: [`gate-package-weight-study`](design-gate-package-weight-study.md)
 

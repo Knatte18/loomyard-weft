@@ -1125,24 +1125,27 @@
     },
     {
       "id": 2975,
-      "handle": "E5",
+      "handle": "T33",
       "slug": "test-prune-heavy-packages",
       "title": "Merge or drop redundant tests in the heaviest packages",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "testkit",
         "gate"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "gate-package-weight-study"
       ],
       "isolated": false,
       "brief": "Every test rule judges only the diff, so old tests never get revised; prune the heaviest packages in the order the gate weight study ranks",
       "body": "Every test rule judges only the tests a diff adds or changes, so tests already in the tree are never revised, and the gates have grown heavy again.\n`internal/fabricengine` ran its full suite in under 20 s after the restructuring, down from about 2.5 min, and now runs over 60 s in a whole-tree finalize call on Neve.\n\nIdea: take the packages in the order `gate-package-weight-study` ranks them, and in each merge narrow tests into broad ones,\ndrop tests whose coverage another test already holds, and move slow tests to a later tier, as `PATTERN-test-speed` asks.",
+      "status": "draft",
       "created": "2026-12-17T09:07:08Z",
-      "revised": "2026-12-17T09:07:08Z"
+      "revised": "2026-12-17T09:08:22Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
