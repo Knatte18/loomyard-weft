@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-17 15:13 UTC; every age below is as of then.
+Rendered 2026-12-17 15:14 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -21,8 +21,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Make a self-driven beam root-driven again**<br>• The reverse of lym adopt: stop the beam dobby and orch and hand its tasks to the dobby above. | [`beam-to-root-driven`](design-beam-to-root-driven.md) | darn · solid |  | 4 |  | 3h<br>3h | dobby, orch, cli |
-| T21 | **Find why dotnet restore and build fail inside a tent on the C# hub**<br>• Research: name what the tent refuses a dotnet build on cs and the smallest grant that cures it, with no policy change. | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) | darn · research |  | 6 |  | 8h<br>57m | dotnet |
+| T20 | **Make a self-driven beam root-driven again**<br>• The reverse of lym adopt: stop the beam dobby and orch and hand its tasks to the dobby above. | [`beam-to-root-driven`](design-beam-to-root-driven.md) | darn · solid |  | 3 |  | 3h<br>3h | dobby, orch, cli |
+| T21 | **Find why dotnet restore and build fail inside a tent on the C# hub**<br>• Research: name what the tent refuses a dotnet build on cs and the smallest grant that cures it, with no policy change. | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) | darn · research |  | 5 |  | 8h<br>57m | dotnet |
 
 ## Layer A (1)
 
