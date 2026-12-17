@@ -25,5 +25,6 @@
       "title": "F2: farmkit may import the module kit until lymnet-farm-layer moves it",
       "digest": "2abfb4e4a862423463de85a094b3d9fddb2e1c7972b43dca57598fccf7d16169"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
