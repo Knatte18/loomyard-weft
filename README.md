@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 12:40 UTC; every age below is as of then.
+Rendered 2026-12-17 12:41 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -151,7 +151,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T35 | **Agents get their output paths from lym, never from memory or a handoff**<br>• A lym loom verb prints the current row output paths; stencils tell agents to ask it before writing and keep paths out of handoffs | [`row-output-paths-from-lym`](design-row-output-paths-from-lym.md) | darn · solid | Describe | neve | `B [2]` | 2h<br>2h | stencil, loom, darn, cli |
+| T35 | **Agents get their output paths from lym, never from memory or a handoff**<br>• A lym loom verb prints the current row output paths; stencils tell agents to ask it before writing and keep paths out of handoffs | [`row-output-paths-from-lym`](design-row-output-paths-from-lym.md) | darn · solid | PR-Review | neve | `B [2]` | 2h<br>2h | stencil, loom, darn, cli |
 
 ### Ready (5)
 
