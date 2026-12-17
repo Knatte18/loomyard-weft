@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:31:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:32:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T23 tented-stuck-writer-no-revive
+## tented-stuck-writer-no-revive
 
+- 12-17 15:32 landing by ly:DOBBY: tented-stuck-writer-no-revive: landed as 8f35ed38e8c4
 - 12-17 15:31 board-write by operator: removed T23 tented-stuck-writer-no-revive
 - 12-17 15:25 settle by ly:orch: resume
 - 12-17 15:24 knock-off by ly:DOBBY: knock-off tented-stuck-writer-no-revive Finalize/20261217T152414.417479000Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/tendercli, after merging parent branch "main", so no r; way forward: reply here with how to settle it
@@ -1044,7 +1045,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tented-orch-restart-refused
 
 - 12-16 16:46 landing by ly:DOBBY: tented-orch-restart-refused: landed as 6c412d41270e
-- 12-16 15:31 run-start by ly:DOBBY: started the run's first pass
 
 ## T4 farm-setup-script-stale-copy
 
