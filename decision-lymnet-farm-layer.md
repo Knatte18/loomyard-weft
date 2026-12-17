@@ -115,6 +115,66 @@ Decision: Accept D9 as written: the entry's at most once means never for a new p
 
 Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root out of lym's hands on the farm; a farm lacking a package still serves and names it.
 
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-language-table for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: The declared entries grow PATTERN.md by 431 bytes past the headroom line; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-lym-files for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: Headroom for the declared entries; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-gate-farm for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: Headroom for the declared entries; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-fabric-boundary for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: Headroom for the declared entries; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-run-records for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: Headroom for the declared entries; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-github-auth for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: Headroom for the declared entries; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-config-layers for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: Headroom for the declared entries; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Shorten PATTERN-pair-remote for headroom
+
+Decision: Shorten the entry to the plan's proposed text; card 19 moves any detail its background file lacks there.
+
+Rationale: Headroom for the declared entries; the cut drops only wording its background file holds.
+
+### Added after Discussion (parent, 2026-12-17): Boot id file path stays out of this part
+
+Decision: This part hands in no boot id file path at start; the peer service's part (peer-service-pairing) adds it with its first reader.
+
+Rationale: No code this part moves reads a boot id; its one reader is internal/proc, so the field would have no reader. The narrower reading.
+
+### Added after Discussion (parent, 2026-12-17): Farm lease client moves into the module
+
+Decision: internal/gateslot/farmlease.go, the client of the farm listener's socket, moves into the module beside the listener; gateslot keeps its pool, chooser and config as the hub side. Update pattern/PATTERN-gate-farm.md, which says gateslot holds the lease and talks to the listener.
+
+Rationale: The moved tests lease through this client and cannot import it from lym; moving one file beside the listener it speaks to is narrower than a fourth stand-in, and the client speaks the listener's protocol rather than choosing slots for the hub.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
@@ -148,3 +208,11 @@ Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root
 - `PATTERN-network-module` — adds: Writing network or farm code: in the `lymnet` module, importing no lym package, its network layer never its farm layer; lym reaches it through its API and its two interfaces; each owner a lym rule names has one module counterpart; tests use the module's test main. (test)
 - `PATTERN-test-stand-ins` — changes: A stand-in: never for a repository module's state, records, config or output, save `lymnet`'s contract-tested stand-ins for lym; drive that module or move the test. Outside: below the one module reaching it, one per boundary, only recordings, held by a contract test.
 - `PATTERN-test-isolation` — changes: Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin`; in `lymnet`, its counterparts. (test)
+- `PATTERN-language-table` — changes: Choosing behaviour by a hub's language: only `langtable`'s rows; code only behind a declared kind, in one registry per concern that covers every kind; no row's file-name literal or named glyph alphabet elsewhere. (test) — added after Discussion (parent, 2026-12-17)
+- `PATTERN-lym-files` — changes: Placing a file, temp dir, lock or link: tracked under `_lym`; cache under `.lym`; machine-wide and session-unreachable state under the user state dir; names only in `lymdirs`; temp via `lymtemp`; locks via `lock`, links via `fslink`. (test) — added after Discussion (parent, 2026-12-17)
+- `PATTERN-gate-farm` — changes: Peer tier runs: only `farmlisten` to `farmserve` over `farmwire`, both machines approving the hub; only the run's inputs travel; RAM and loopback only, no `/run`, vsock or root; forced-command logins; home masked; own-user: subuids. (test) — added after Discussion (parent, 2026-12-17)
+- `PATTERN-fabric-boundary` — changes: Running git on warp or weft: only `internal/fabricengine`, in-process; destroying only in `destroy.go`, gc and expiry only in `housekeeping.go`, the board branch's rewrite only in `boltsquash.go`; hub writes via a hub `os.Root`. (test) — added after Discussion (parent, 2026-12-17)
+- `PATTERN-run-records` — changes: Writing a run's friction note, usage or project record: only its one writer; findings, ask answers, fixer records and reports, landing record and index row are tracked. (test) — added after Discussion (parent, 2026-12-17)
+- `PATTERN-github-auth` — changes: Calling GitHub: auth and gh only via internal/githubclient; issues only via lym selfreport create; pull requests and `internal/pullrequest` only in PR-Review, Finalize, `lym beam pr`, `lym beam ready` and pair teardown; no beam verb merges. (test) — added after Discussion (parent, 2026-12-17)
+- `PATTERN-config-layers` — changes: Changing config: layers only via `configengine`; a hub base file holds only tuned units; a meaning change ships a reinterpretation, a key move a move table, run by `hubreconcile`; a per-task setting is read only via `dobbyengine`'s lookup. — added after Discussion (parent, 2026-12-17)
+- `PATTERN-pair-remote` — changes: Record pushes, pair teardown, tag deletion: hub-round background push per repo on milestone or max age, records then code, yielding only to Bolt holds; only locked `pairteardown` tears down; only housekeeping expires archive tags. (test) — added after Discussion (parent, 2026-12-17)
