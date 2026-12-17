@@ -7,11 +7,12 @@ Depends on: [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-u
 ## Seen
 
 Found in docs/research/area-trial-sandboxes-round-3.md:
-cs-quantity-iszero's gate fixer, opened at 20:30:59, was blocked by the orch's account and its session shows an expired login;
-it accounts for about 5 minutes of awake time, not the 17 the run stood after its commit,
-10 of which were the gate's own failing build.
-The sb-closed-reach writer waited on a question its orch held back for the operator's choice on the test tier.
-By the orch's account revive refused the first and skipped the second.
+cs-quantity-iszero stood for about 17 minutes of awake time after its commit, 10 of them in the gate's own failing build.
+Its gate fixer, opened at 20:30:59, ran its own gate call until the hibernation at 20:34:20
+and stopped on an expired login 2 minutes after the wake.
+That a draft in its input box had a revive refused is the orch's account; the session does not show it.
+The sb-closed-reach writer waited on a question its orch held back for the operator's choice on the test tier,
+and by the orch's account a revive skipped it.
 `lym tender revive` skips a pane holding a draft, and a session not stalled on an API error, by design.
 
 ## Idea
