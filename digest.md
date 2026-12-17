@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:55:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:56:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-prune-heavy-packages
 
+- 12-17 09:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 09:55 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: internal/gatecli over the 60 s bar is accepted for this run under the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks); the round's fixer already applied F1 and F3, no BLOCKING finding is open and the live gate is green
 - 12-17 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8898 to ly:test-prune-heavy-packages:darn, because the orch answered the forward of the question
 - 12-17 09:33 settle by ly:orch: decision add: Prune only; the host confinement change is its own task, because The serial tenter chain (HostMerge, HostGitRequest, HostGit) sets a floor of about 60 s that pruning cannot pass; parallelising it is fragile under process-wide HOME, XDG_STATE_HOME, PATH and gitexec.StopReflogs. The operator judged this task too big for one darn: the cuts go as a series of smaller tasks.
