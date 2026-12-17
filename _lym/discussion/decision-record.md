@@ -63,7 +63,7 @@ Every mechanism below runs at every level, decided by its own facts and settings
   and `RuleBudget` in `internal/arbiterstop/budget.go` closes the accept on any other verdict;
   so the accept stays as it is at `halts` and opens at `full`.
   The segment's one continue past a spent budget stays, and the arbiter's budget rules keep their order:
-  a round with an unreadable input, and one whose every open BLOCKING finding is deferred while the accept is closed, go to the run's parent at once;
+  a round with an unreadable input, and one whose every open BLOCKING finding is deferred while the accept is closed, go to the run's parent at once: RuleBudget in internal/arbiterstop/budget.go closes both options only for the unreadable input and leaves the continue open over the deferred round, as its rows `live red closes the accept at halts` and `deferred blocking closes the accept at full` pin, but the arbiter's budget rules hand the deferred round on before the rule that uses the continue;
   any other round goes there only once that continue is spent or refused.
   What is new at `halts` is the escalation: `blocking-escalate` reads `none` there today,
   so on a Bouncer row that does not set `blocking_escalates`,
@@ -124,13 +124,21 @@ A run waiting on an operator-only step reaches the operator by Slack and on the 
 Such a step is one the operator's terminal or hands must take, such as `lym tenter approve`;
 its halt is of class `operator-step` (`stopclass.ClassOperatorStep`), which `stopclass.Settle` stamps `settle: operator`.
 
-- A launch tenter refuses with an error matching `tenting.ErrRefused` whose way forward names `lym tenter approve`
-  halts its run as class `operator-step`, classed by the driver in `classOf` in `internal/sheddriver/stopidentity.go`.
-  Today the driver's `classOf` gives that class only to an awaiting stop that awaits the operator,
-  so a tenter refusal reaches the operator only where the orch classes the stop itself and relays its knock-off.
-  The failed launch reaches the driver as a stop of the run; where it leaves none, the launch path makes one,
-  and the plan reads which it does today.
-  An `ErrRefused` from a socket probe names no approval and keeps its class, since its way forward is no operator step.
+- A launch tenter refuses for want of the operator's approval halts its run as class `operator-step`.
+  The carrier is a new refusal kind, `shedengine.RefusalOperatorApproval` (new), beside `RefusalPause` in `internal/shedengine/refusal.go`.
+  `refusedStart` in `internal/shuttleengine/tenter.go`, which builds the refusal naming `lym tenter approve`, marks its error with it through `shedengine.MarkRefusal`.
+  The socket probe's refusal and a refusal in the prime name no approval and take no mark.
+  The failed launch reaches the driver as a failed stop:
+  the producer's error is persisted by `persistFailed` with `RefusalOf` of the error, into the status's `refusal` field (`internal/shedengine/run.go`).
+  The driver's `Stop` gains a `Refusal` field, read from that field in `stopFromStatus`
+  and from a `refusal` key the step's error envelope adds beside `transient` (`stepErrFields` in `internal/shedverbs/step.go`).
+  `classOf` in `internal/sheddriver/stopidentity.go` classes a stop carrying the kind `operator-step`, after its hand-over and `lymClassOf` cases;
+  `decideDrive` in `internal/sheddriver/driverules.go` hands it back ahead of its hand-over and tackler rules, since no re-step, newer build or tackler gives the approval.
+  Today such a stop reads as a failed `producer` stop with no transient class, so it goes to the tackler and `classOf` gives it `unnamed`;
+  `classOf` gives `operator-step` only to an awaiting stop that awaits the operator.
+  The kind is no transient class: a transient class is one a re-step can clear,
+  the loop re-steps once every transient class its driver does not settle,
+  and callers of `shedtransient.Class` read any class as a failure to retry.
 - On such a halt the run relay holds the run with `lym tender pause <slug> --hold <reason>`, the reason naming the step,
   as it holds a `settle: operator` halt today.
   The pause record keeps the reason on the run's entry, and only a resume naming the slug lifts it.
@@ -140,8 +148,19 @@ its halt is of class `operator-step` (`stopclass.ClassOperatorStep`), which `sto
   The note's slug is built from the run's slug and the halt's key,
   and the run relay reads it with `lym board get` first, so a note already standing for the same run and halt is not filed again.
   The run relay runs both verbs as children through `selfexec.LymBinary` and `internal/runproc`, under its own program name.
-- The Slack post is the halt's knock-off, which D2 posts at every level; its body names the same commands.
-  The hold does not keep it back, since the knock-off watch posts a halt outside its pause-cover branch.
+- The Slack post is the halt's knock-off, which D2 posts at every level.
+  Today `knockOffHaltLine` in `internal/dobbyengine/knockoff.go` ends in the fixed way forward `reply here with how to settle it`
+  and adds the child's error cut to `runNoticeErrorMax`, 200 characters, while `refusedStart` puts the approve command after tenter's output,
+  so the post names no command.
+  The change has the knock-off of a halt of class `operator-step` carry its way forward whole and uncut, in place of the fixed way forward:
+  the text after the last `way forward:` of `ChildReading.Error`, the child status's error,
+  followed by the commands the last bullet names for closing the user note, lifting the hold and resuming the run.
+  The run relay reads the way forward from the same child status error for the user note.
+  The hold does not keep the post back.
+  `lym tender pause <slug> --hold` writes the pause record entry and the run's pause intent on its batten status,
+  and neither sets batten's state nor its `pause_requested`;
+  so batten's state stays as it was, `knockOffs` does not take its `paused` branch,
+  and `knockOffRun` posts the halt outside its `pause.Covered` branch.
   While no Slack reach stands, the user note is the step's one channel to the operator.
 - The pause record's cover keeps the stall chain off the held run (D2), and the dobby's other runs and the board work go on.
 - The operator takes the step, closes the user note done, lifts the hold with `lym tender resume <slug>`
@@ -274,12 +293,19 @@ It asks `stopclass.Decide` per item, at the level of the item's entry, and acts 
 - `operator`: it mails the orch the item with the instruction to put it to the operator.
   The intake timer is the exception: on `operator` it does nothing and mails no one (D7).
 
-Every instruction to put an item to the operator names the channel by the item's level.
-At `full` it is a user note on the board, filed with `lym board upsert` under the `user` type label,
-and a post to Slack opening with the operator marker `slackengine.OperatorPostPrefix`, never the knock-off prefix a run's stop takes;
-both name the item and the exact commands the operator runs, and the orch's chat or pane report does not count as putting it to the operator.
+Every instruction to put an item to the operator names the channel `stopclass.OperatorReach` (new) answers for the item's level,
+so no level compare lands outside `stopclass`.
+At `full` it answers a user note on the board, filed with `lym board upsert` under the `user` type label,
+and the keyless knock-off line the orch role already has for an entry's step left to the operator,
+`[operator] knock-off <item slug>:`, posted with `lym creel post` to `<shortname>:SLACK`.
+The user note goes one per entry; the knock-off goes one per instruction, its slug the first entry's and its body naming every entry, so a line of many notes notifies the operator once.
+Both name the item and the exact commands the operator runs, and the orch's chat or pane report does not count as putting it to the operator.
+The Slack relay mentions the operator on a knock-off first line, one opening `slackengine.KnockOffPrefix` or its earlier phrase, and on no other (`postMessages` in `internal/slackengine/outbound.go`),
+and `creelengine.ParseKnockOffHeader` reads a keyless post with any slug word, so the post notifies the operator.
+lym tracks and reminds only a knock-off about a listed run (`trackOperatorPosts` in `internal/dobbyengine/operatorposts.go`),
+so such a post notifies the operator once and is never reminded; the user note is the lasting channel, and it stands until the operator closes it.
 The Slack relay carries the orch's post only while its slack button is on, so while it is off the user note is the one channel.
-At `halts` the orch puts the item to the operator in its pane, as today.
+At `halts` it answers the orch's pane, as today.
 D7's instructions and D8's ways forward to put notes to the operator follow this rule.
 
 A verb that refuses because the same work already runs, such as a triage record whose strand is live, drops the item;
@@ -485,6 +511,12 @@ The status bar's autonomy button and the hub view toggle between `halts` and `fu
 `TestAutonomyLevels_ComparedOnlyInStopclass` drops `off` from the levels it matches and keeps every other form.
 The orch's role files and the board-policy skill drop every rule that names a removed row, name `note-to-task` where they named the note rows,
 and name the run relay's mail beside the module's, in the same change as the sender.
+The `Knock-offs` section of `contracts/orchrole/orch-role.md` already counts the entry's step left to the operator as a knock-off's item;
+it gains the rule that an item an instruction of the module or the run relay puts to the operator at `full`, a triage note, a draft or a tidy removal,
+is that item, relayed as one keyless knock-off per instruction beside the user note D6 gives,
+and that lym's reminder until the settling event holds only for a knock-off about a run.
+Its clause that relays a knock-off the autonomy module's instruction names as a keyed line `[operator] knock-off <slug> <key>:` goes,
+since the module's items carry no halt key.
 Rationale: PATTERN-autonomy-table has every overview rendered from the resolved table and no prose restating a cell.
 
 ### D12 — Glossary lines
@@ -562,6 +594,12 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 
 None is open.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 4: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-4-review.md; fixer report: _lym/reviews/discussion/round-4-fixer-report.md.
+  - operator-step-classing-reads-error-text (class design, severity BLOCKING, open in rounds 4)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1, D4: a tier0 test in `internal/stopclass` pins the level set as `halts` and `full`, the verdict set as `operator`, `orch` and `module`,
@@ -581,10 +619,17 @@ None is open.
 - D2, D9: one broad tier1 `internal/dobbyengine` flow test at `halts` takes an idle stall through nudge, piecer and chase,
   checks a knock-off on a gate or dead-driver stall, and checks the piecer's prompt names every verb.
   The idle stall's knock-off is checked once `stall-watch-fixes` has landed.
-- D2, D3: one broad tier1 arbiter test at `halts` and at `full` checks that a round past its budget whose every open BLOCKING finding the fixer report defers is accepted,
-  that one with an undeferred BLOCKING finding goes to the parent once the segment's one continue is spent or refused,
-  that a red-gate round whose open BLOCKING findings are all deferred goes to the parent at once,
-  and that the hard cap grants its extra round and then hands a held round to the parent.
+- D2, D3: the accept and the hand-on are the arbiter agent's verdict, and no Go test drives that verdict, so the criterion pins the two parts Go holds.
+  Rows of the `RuleBudget` table test in `internal/arbiterstop/budget_test.go` check, at `halts` and at `full`,
+  that a round past its budget whose every open BLOCKING finding the fixer report defers has its accept open,
+  that one with an undeferred BLOCKING finding has its continue open until the continue is spent and then neither option,
+  that a red-gate round whose open BLOCKING findings are all deferred has its accept closed and its continue open,
+  and that a grant at the escalated round, the hard cap's extra round, opens a spent continue.
+  `TestPrompt` in `internal/shedarbiter/prompt_test.go` checks that the rendered arbiter prompt states the budget rules in order:
+  an unreadable input hands on, then a round whose every open BLOCKING entry is deferred hands on when the accept is closed, and only then the continue;
+  so that a red-gate round whose open BLOCKING findings are all deferred goes to the parent at once, by the arbiter's hand-on rule, while RuleBudget leaves its continue open,
+  and a held round past the hard cap's extra round goes to the parent.
+  On unchanged code the deferred-round row at `full` fails, since RuleBudget closes the accept there.
 - D2: a tier0 loom config test checks that `motif.discussion.interactive`, `loom.raddle.auto_approve`, `drift.judge_ask_parent`
   and `drift.judge_interactive` apply at both levels, with the defaults giving today's `halts` behaviour.
 - D5: a tier1 run relay flow test at `halts` checks a run's question goes to an answerer,
@@ -603,10 +648,11 @@ None is open.
   A triage line holding a decision-titled note starts the agent over its other notes,
   and a note under `note-to-task@full: operator` reaches the orch on a line of its own with the operator instruction.
   At `halts` the same lines reach the orch and no child runs.
-- D3: a row of the tier0 `internal/sheddriver` test of `classOf` checks a stop from a launch tenter refuses with `lym tenter approve`
-  as its way forward is classed `operator-step`, and one from a socket probe's `ErrRefused` is not.
-  One tier1 `internal/dobbyengine` flow test at `full` takes a halt stamped `class: operator-step; settle: operator`
-  and checks the knock-off post and the `user` note name the commands,
+- D3: a row of the tier0 `internal/sheddriver` test of `classOf` builds a failed `producer` `Stop` whose `Refusal` field is `shedengine.RefusalOperatorApproval` (new),
+  and checks it is classed `operator-step` and handed back; a row with the same error text and an empty `Refusal`, as a socket probe's refusal leaves, is not.
+  A row of the `internal/shuttleengine` test that drives `checkStart` checks the approval refusal's error carries the kind and the socket probe's does not.
+  One tier1 `internal/dobbyengine` flow test at `full` takes a halt stamped `class: operator-step; settle: operator`, with the run's hold already in place,
+  and checks the knock-off post and the `user` note name the commands of the way forward whole,
   the run reads as held with the step as its hold's reason, and no nudge, piecer start or chase fires over it.
   A second relay tick files no second note.
 - D6: a tier0 test pins the module package's import set.
@@ -618,7 +664,8 @@ None is open.
   and that the board refuses a write of a strand whose record is marked ended.
 - D11: `TestOverviewAutonomyTable_MatchesTheRenderer` and `TestAutonomyLevels_ComparedOnlyInStopclass` pass on the new table and levels.
 - Review: D3: `contracts/orchrole/orch-role.md` states the one rule for a run's stops and what the orch reports, and names no removed row.
-- Review: D6: `contracts/orchrole/orch-role.md` states that at `full` the orch puts an item to the operator by a user note and an operator-marked Slack post,
+- Review: D6: `contracts/orchrole/orch-role.md` states that at `full` the orch puts an item to the operator by a user note
+  and a keyless knock-off line `[operator] knock-off <item slug>:` posted with `lym creel post` to `<shortname>:SLACK`,
   and that its chat does not count.
 - Review: D11: the role files and the board-policy skill name `note-to-task`, the run relay's mail and no removed row, and restate no cell.
 - Review: D12: the glossary and core glossary carry the lines D12 gives.
