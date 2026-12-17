@@ -1,0 +1,18 @@
+status: OK
+head_sha: d863b05591a36e0323093b2e27f0e8ddafb20584
+journal: |
+  lymnet/spawn (SetLog, Command, Run, IsBusy), lymnet/internal/links (Create, Copy) and lymnet/internal/watch are in.
+  cmd/lym's main calls spawn.SetLog(logger.Info) before the farm modes.
+  `go mod tidy` in lymnet again added the gopkg.in/check.v1 indirect line; it was removed by hand.
+  A card gate over a lymnet card ran no tier1 test of the module; `lym gate test --tier 1 --card 6-module-spawn` ran the spawn test.
+  links.Create, links.Copy and watch have no production caller yet, and no test-only guard entry was added here.
+reads:
+  - path: lymnet/spawn/spawn.go
+    holds: "the module's process start owner: SetLog, Command, Run and IsBusy"
+  - path: lymnet/internal/links/links.go
+    holds: "Create and Copy, symbolic links only"
+  - path: lymnet/internal/watch/watch.go
+    holds: "Watch, Watcher, Event: the module's file watch over fsnotify"
+  - path: cmd/lym/main.go
+    lines: 82-105
+    holds: "main: tenter dispatch, spawn.SetLog, farm modes, then the cobra root"

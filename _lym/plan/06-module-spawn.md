@@ -1,12 +1,12 @@
 # Card 6 — module-spawn
 
 **Create:**
-- `plan:lymnet/spawn#SetLog` -> `func SetLog(log func(msg string, args ...any))`
-- `plan:lymnet/spawn#Command` -> `func Command(ctx context.Context, program string, args ...string) *exec.Cmd`
-- `plan:lymnet/spawn#Run` -> `func Run(cmd *exec.Cmd, what string) error`
-- `plan:lymnet/spawn#IsBusy` -> `func IsBusy(err error) bool`
-- `plan:lymnet/spawn_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/spawn_test#TestRunLogsTheStartAndTheEnd` -> `func TestRunLogsTheStartAndTheEnd(t *testing.T)`
+- `lymnet/spawn#SetLog`
+- `lymnet/spawn#Command`
+- `lymnet/spawn#Run`
+- `lymnet/spawn#IsBusy`
+- `lymnet/spawn_test#TestMain`
+- `lymnet/spawn_test#TestRunLogsTheStartAndTheEnd`
 
 **Edit:**
 - `cmd/lym#main`

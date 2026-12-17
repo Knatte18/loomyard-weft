@@ -1,15 +1,15 @@
 # Card 8 — module-watch
 
 **Create:**
-- `plan:lymnet/internal/watch#Event` -> `type Event struct`
-- `plan:lymnet/internal/watch#Watcher` -> `type Watcher struct`
-- `plan:lymnet/internal/watch#Watch` -> `func Watch(dir string, names ...string) (*Watcher, error)`
-- `plan:lymnet/internal/watch#Watcher.Events` -> `func (w *Watcher) Events() <-chan Event`
-- `plan:lymnet/internal/watch#Watcher.Close` -> `func (w *Watcher) Close() error`
-- `plan:lymnet/internal/watch#Watcher.forward` -> `func (w *Watcher) forward(wanted map[string]struct{})`
-- `plan:lymnet/internal/watch#operationName` -> `func operationName(op fsnotify.Op) string`
-- `plan:lymnet/internal/watch_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/internal/watch_test#TestWatchDeliversTheNamedEntriesUntilClosed` -> `func TestWatchDeliversTheNamedEntriesUntilClosed(t *testing.T)`
+- `lymnet/internal/watch#Event`
+- `lymnet/internal/watch#Watcher`
+- `lymnet/internal/watch#Watch`
+- `lymnet/internal/watch#Watcher.Events`
+- `lymnet/internal/watch#Watcher.Close`
+- `lymnet/internal/watch#Watcher.forward`
+- `lymnet/internal/watch#operationName`
+- `lymnet/internal/watch_test#TestMain`
+- `lymnet/internal/watch_test#TestWatchDeliversTheNamedEntriesUntilClosed`
 
 **Edit:**
 - `lymnet/go.mod`

@@ -49,3 +49,17 @@ The card commit carries a Pattern-Departure trailer for PATTERN-tolerant-records
 Reads:
 - `lymnet/internal/records/records.go`: the module's record owner: ReadJSON, WriteJSON, UpdateJSON, WriteFile and the package contract
 - `lymnet/internal/filelock/filelock.go`: Lock with Acquire, TryAcquire, AcquireShared and Release
+
+## Batch 06-module-spawn, attempt 1
+
+lymnet/spawn (SetLog, Command, Run, IsBusy), lymnet/internal/links (Create, Copy) and lymnet/internal/watch are in.
+cmd/lym's main calls spawn.SetLog(logger.Info) before the farm modes.
+`go mod tidy` in lymnet again added the gopkg.in/check.v1 indirect line; it was removed by hand.
+A card gate over a lymnet card ran no tier1 test of the module; `lym gate test --tier 1 --card 6-module-spawn` ran the spawn test.
+links.Create, links.Copy and watch have no production caller yet, and no test-only guard entry was added here.
+
+Reads:
+- `lymnet/spawn/spawn.go`: the module's process start owner: SetLog, Command, Run and IsBusy
+- `lymnet/internal/links/links.go`: Create and Copy, symbolic links only
+- `lymnet/internal/watch/watch.go`: Watch, Watcher, Event: the module's file watch over fsnotify
+- `cmd/lym/main.go` lines 82-105: main: tenter dispatch, spawn.SetLog, farm modes, then the cobra root

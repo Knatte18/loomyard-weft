@@ -1,10 +1,10 @@
 # Card 7 — module-links
 
 **Create:**
-- `plan:lymnet/internal/links#Create` -> `func Create(link, target string) error`
-- `plan:lymnet/internal/links#Copy` -> `func Copy(source, link string) error`
-- `plan:lymnet/internal/links_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/internal/links_test#TestLinks` -> `func TestLinks(t *testing.T)`
+- `lymnet/internal/links#Create`
+- `lymnet/internal/links#Copy`
+- `lymnet/internal/links_test#TestMain`
+- `lymnet/internal/links_test#TestLinks`
 
 **After:**
 - `4-module-test-main`
