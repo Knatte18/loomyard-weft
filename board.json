@@ -1040,7 +1040,7 @@
     {
       "id": 2972,
       "handle": "T20",
-      "slug": "gate-package-weight-study",
+      "slug": "gate-package-ratchet",
       "title": "Hold each test package to its own speed per machine, so gates cannot grow slow again",
       "kind": "task",
       "labels": [
@@ -1129,7 +1129,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "gate-package-weight-study"
+        "gate-package-ratchet"
       ],
       "isolated": false,
       "brief": "Every test rule judges only the diff, so old tests never get revised; prune the heaviest packages in the order the gate weight study ranks",
@@ -1158,7 +1158,7 @@
       "created": "2026-12-17T09:08:58Z",
       "revised": "2026-12-17T09:09:17Z",
       "order": [
-        "gate-package-weight-study",
+        "gate-package-ratchet",
         "test-rule-one-place",
         "test-prune-heavy-packages"
       ],
