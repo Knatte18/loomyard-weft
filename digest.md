@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:57:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:57:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 raddle-filed-line-false-park
@@ -935,5 +935,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:01 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 07:59 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 07:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-16 07:57 board-write by operator: changed T5 darn-live-session-read-dead: depends_on; removed T2 creel-inject-external-no-stamp
 
