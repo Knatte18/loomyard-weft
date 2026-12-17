@@ -308,7 +308,9 @@
       "status": "running · Discussion-Bouncer",
       "created": "2026-12-16T19:04:20Z",
       "revised": "2026-12-16T19:09:27Z",
-      "released": "2026-12-16T19:09:33Z"
+      "released": "2026-12-16T19:09:33Z",
+      "discussed": true,
+      "record_body_sha256": "3ad96ae58d4938e11bc7744be353df9d9ce975b70b62ca795dbb76644e23e9de"
     },
     {
       "id": 2925,

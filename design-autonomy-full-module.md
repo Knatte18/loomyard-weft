@@ -2,6 +2,8 @@
 
 `autonomy-full-module` · Task · feature, dobby, orch, arbiter, shed · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-autonomy-full-module.md)
+
 ## Seen
 
 `lym beam autonomy` prints one table of many rows, each with a cell per level `off`, `halts` and `full`.
