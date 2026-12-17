@@ -1,0 +1,258 @@
+diff --git a/internal/hubregistry/hubregistry.go b/internal/hubregistry/hubregistry.go
+index 784e98a83..c2c038b18 100644
+--- a/internal/hubregistry/hubregistry.go
++++ b/internal/hubregistry/hubregistry.go
+@@ -35,6 +35,10 @@ const lockFileName = "hubs.lock"
+ // A record that cannot be read does not match it.
+ var ErrUnresolved = errors.New("creel: shortname does not name exactly one hub")
+ 
++// ErrSharedShortname is wrapped by the refusal of a shortname that several hubs on this machine read.
++// Such a refusal matches ErrUnresolved too.
++var ErrSharedShortname = errors.New("creel: several hubs read one shortname")
++
+ // unresolvedError carries a refusal's own text and matches ErrUnresolved.
+ type unresolvedError string
+ 
+@@ -42,6 +46,28 @@ func (e unresolvedError) Error() string { return string(e) }
+ 
+ func (e unresolvedError) Is(target error) bool { return target == ErrUnresolved }
+ 
++// sharedShortnameError carries a refusal's own text and matches ErrSharedShortname and ErrUnresolved.
++type sharedShortnameError string
++
++func (e sharedShortnameError) Error() string { return string(e) }
++
++func (e sharedShortnameError) Is(target error) bool {
++	return target == ErrSharedShortname || target == ErrUnresolved
++}
++
++// SharedShortnameWayForward is the way forward of a refusal of a shortname that several hubs on this machine read.
++// No lym verb removes a hub or changes a recorded shortname, so the operator removes every hub but one by hand.
++const SharedShortnameWayForward = "way forward: the operator keeps the hub in use and deletes or moves the directory of each other hub, " +
++	"from a shell outside any lym session; no lym verb removes a hub or changes a recorded shortname, " +
++	"and a hub whose directory is gone no longer counts"
++
++// SharedShortnameRefusal answers the refusal of a shortname that every hub at paths reads.
++// It names the paths and the way forward.
++func SharedShortnameRefusal(shortname string, paths []string) string {
++	return fmt.Sprintf("hubs need distinct shortnames, but %d hubs on this machine read the shortname %q: %s; %s",
++		len(paths), shortname, strings.Join(paths, ", "), SharedShortnameWayForward)
++}
++
+ // Entry is one hub of the machine record.
+ type Entry struct {
+ 	// HubPath is the absolute path of the hub.
+@@ -137,7 +163,7 @@ func (r Records) Lookup(shortname string) (string, error) {
+ 	case 0:
+ 		return "", unresolvedError(fmt.Sprintf("creel: no hub with the shortname %q is recorded on this machine; way forward: run lym creel inbox in that hub once", shortname))
+ 	default:
+-		return "", unresolvedError(fmt.Sprintf("creel: mail across hubs needs distinct shortnames, but %d hubs on this machine read the shortname %q; way forward: remove the extra clone, since a recorded shortname never changes; the hubs are %s", len(paths), shortname, strings.Join(paths, ", ")))
++		return "", sharedShortnameError("creel: " + SharedShortnameRefusal(shortname, paths))
+ 	}
+ }
+ 
+diff --git a/internal/hubregistry/hubregistry_test.go b/internal/hubregistry/hubregistry_test.go
+index a884c273a..8e6652757 100644
+--- a/internal/hubregistry/hubregistry_test.go
++++ b/internal/hubregistry/hubregistry_test.go
+@@ -335,8 +335,12 @@ func TestLookup(t *testing.T) {
+ 			record(t, records, path, "aa", now)
+ 		}
+ 		_, err := records.Lookup("aa")
+-		if !errors.Is(err, hubregistry.ErrUnresolved) || !strings.Contains(err.Error(), first) || !strings.Contains(err.Error(), second) || !strings.Contains(err.Error(), "distinct shortnames") {
+-			t.Errorf("Lookup(aa) error = %v; want ErrUnresolved naming distinct shortnames and both paths", err)
++		want := `creel: hubs need distinct shortnames, but 2 hubs on this machine read the shortname "aa": ` + first + ", " + second +
++			"; way forward: the operator keeps the hub in use and deletes or moves the directory of each other hub, " +
++			"from a shell outside any lym session; no lym verb removes a hub or changes a recorded shortname, " +
++			"and a hub whose directory is gone no longer counts"
++		if !errors.Is(err, hubregistry.ErrUnresolved) || !errors.Is(err, hubregistry.ErrSharedShortname) || err.Error() != want {
++			t.Errorf("Lookup(aa) error = %v; want ErrUnresolved and ErrSharedShortname reading %q", err, want)
+ 		}
+ 	})
+ 
+diff --git a/internal/hubview/pages.go b/internal/hubview/pages.go
+index 7cc6c8703..d42b6cecb 100644
+--- a/internal/hubview/pages.go
++++ b/internal/hubview/pages.go
+@@ -178,8 +178,9 @@ func (s *Server) lookupHub(w http.ResponseWriter, r *http.Request) (Hub, []Hub,
+ 		}
+ 		writeRefusal(w, s.dev, http.StatusConflict, refusalPage{
+ 			Title: "Two hubs of one shortname",
+-			Lines: append(lines, "Way forward: remove the extra clone, since a recorded shortname never changes."),
+-			Hubs:  otherHubLinks(hubs, shortname),
++			Lines: append(lines, "Way forward: keep the hub in use and delete or move the directory of each other hub from a shell; "+
++				"no lym verb removes a hub or changes a recorded shortname."),
++			Hubs: otherHubLinks(hubs, shortname),
+ 		})
+ 	case named[0].Cause != "":
+ 		writeRefusal(w, s.dev, http.StatusUnprocessableEntity, refusalPage{
+diff --git a/internal/peercli/link.go b/internal/peercli/link.go
+index 191ba7141..ade51b555 100644
+--- a/internal/peercli/link.go
++++ b/internal/peercli/link.go
+@@ -175,10 +175,9 @@ func hubToLink(hubs []linkedHub, name, peer string) (linkedHub, string) {
+ 	case len(named) > 1:
+ 		paths := make([]string, len(named))
+ 		for at, hub := range named {
+-			paths[at] = hub.Prime.WorktreePath()
++			paths[at] = hub.Prime.HubPath
+ 		}
+-		return linkedHub{}, fmt.Sprintf("%d live hubs of this machine have the short name %s, so none is linked; way forward: remove the extra clone; the hubs are %s",
+-			len(named), name, strings.Join(paths, ", "))
++		return linkedHub{}, "no hub is linked, since " + hubregistry.SharedShortnameRefusal(name, paths)
+ 	}
+ 	hub := named[0]
+ 	if !hub.Enabled {
+diff --git a/internal/sandboxhub/judge.go b/internal/sandboxhub/judge.go
+index 7bb711cfc..8395d69a3 100644
+--- a/internal/sandboxhub/judge.go
++++ b/internal/sandboxhub/judge.go
+@@ -4,6 +4,7 @@
+ package sandboxhub
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"path/filepath"
+ 	"slices"
+@@ -14,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+@@ -87,6 +89,10 @@ func Judge(caller string, req Request, facts Facts) (Admission, error) {
+ 		return Admission{}, err
+ 	}
+ 	if facts.HubPathErr != nil {
++		// The machine record's refusal of a shortname several hubs read names its own way forward.
++		if errors.Is(facts.HubPathErr, hubregistry.ErrSharedShortname) {
++			return Admission{}, fmt.Errorf("sandbox: find the hub %s on this machine: %w", req.Target, facts.HubPathErr)
++		}
+ 		return Admission{}, fmt.Errorf("sandbox: find the hub %s on this machine: %w; way forward: name a hub this machine records under that shortname", req.Target, facts.HubPathErr)
+ 	}
+ 	// The flags are judged first: a refused flag may have taken the word the row's positional needs.
+@@ -144,6 +150,9 @@ func rowOf(req Request) (Row, error) {
+ func judgeCaller(caller, target string, facts Facts) error {
+ 	listKey := creelconfig.KeyName(creelconfig.SandboxHubsKey)
+ 	permitted, err := Permits(caller, target, func(string) ([]string, error) { return facts.Sandboxes, facts.SandboxesErr })
++	if errors.Is(err, hubregistry.ErrUnresolved) {
++		return fmt.Errorf("sandbox: read %s of the caller's hub: %w", listKey, err)
++	}
+ 	if err != nil {
+ 		return fmt.Errorf("sandbox: read %s of the caller's hub: %w; way forward: fix that hub's config file the error names, then re-run", listKey, err)
+ 	}
+diff --git a/internal/sandboxhub/sandboxhub.go b/internal/sandboxhub/sandboxhub.go
+index e3fa32093..2a9efe62d 100644
+--- a/internal/sandboxhub/sandboxhub.go
++++ b/internal/sandboxhub/sandboxhub.go
+@@ -52,8 +52,11 @@ func RunMayWrite(strandName, hubPath string) (bool, error) {
+ 		return false, err
+ 	}
+ 	if filepath.Clean(recorded) != filepath.Clean(hubPath) {
+-		return false, fmt.Errorf("the machine record holds the hub %s at %s, not at %s; way forward: write the recorded hub, or remove the extra clone",
+-			target, recorded, hubPath)
++		return false, fmt.Errorf("two hubs on this machine read the shortname %s: %s, which the machine record holds, and %s; "+
++			"way forward: write the hub at %s instead; or, to keep %s, the operator deletes or moves the directory %s "+
++			"from a shell outside any lym session and runs lym creel inbox once in a worktree of %s, "+
++			"since no lym verb removes a hub or changes a recorded shortname",
++			target, recorded, hubPath, recorded, hubPath, recorded, hubPath)
+ 	}
+ 	return true, nil
+ }
+diff --git a/internal/sandboxhub/sandboxhub_test.go b/internal/sandboxhub/sandboxhub_test.go
+index a3a78c5a7..b1c9a6621 100644
+--- a/internal/sandboxhub/sandboxhub_test.go
++++ b/internal/sandboxhub/sandboxhub_test.go
+@@ -162,21 +162,27 @@ func TestRunMayWrite(t *testing.T) {
+ 		strandName string
+ 		hubPath    string
+ 		want       bool
+-		wantErr    bool
++		// wantErr is a text the error holds, its way forward for a refusal; empty for no error.
++		wantErr string
+ 	}{
+ 		{name: "RunOfOwnerWritesListedSandbox", strandName: "ly:some-task:darn", hubPath: sandbox, want: true},
+ 		{name: "RunOfOwnerOnUnlistedHub", strandName: "ly:some-task:darn", hubPath: other},
+-		{name: "SecondCloneOfAListedSandbox", strandName: "ly:some-task:darn", hubPath: secondClone, wantErr: true},
+-		{name: "ListedSandboxTheRecordLacks", strandName: "ly:some-task:darn", hubPath: unrecorded, wantErr: true},
++		{
++			name: "SecondCloneOfAListedSandbox", strandName: "ly:some-task:darn", hubPath: secondClone,
++			wantErr: "way forward: write the hub at " + sandbox + " instead; or, to keep " + secondClone +
++				", the operator deletes or moves the directory " + sandbox + " from a shell outside any lym session and runs lym creel inbox once in a worktree of " +
++				secondClone + ", since no lym verb removes a hub or changes a recorded shortname",
++		},
++		{name: "ListedSandboxTheRecordLacks", strandName: "ly:some-task:darn", hubPath: unrecorded, wantErr: "way forward: run lym creel inbox in that hub once"},
+ 		{name: "HubWithNoShortnameRecord", strandName: "ly:some-task:darn", hubPath: filepath.Join(t.TempDir(), "bare")},
+-		{name: "RunOfHubTheRecordLacks", strandName: "zz:some-task:darn", hubPath: sandbox, wantErr: true},
++		{name: "RunOfHubTheRecordLacks", strandName: "zz:some-task:darn", hubPath: sandbox, wantErr: "way forward: run lym creel inbox in that hub once"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			got, err := sandboxhub.RunMayWrite(tt.strandName, tt.hubPath)
+ 
+-			if got != tt.want || (err != nil) != tt.wantErr {
+-				t.Errorf("RunMayWrite(%q, %s) = %v, %v; want %v and an error %v", tt.strandName, tt.hubPath, got, err, tt.want, tt.wantErr)
++			if got != tt.want || (err == nil) != (tt.wantErr == "") || (err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Errorf("RunMayWrite(%q, %s) = %v, %v; want %v and an error holding %q", tt.strandName, tt.hubPath, got, err, tt.want, tt.wantErr)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/slackengine/keeper.go b/internal/slackengine/keeper.go
+index e6ca27e95..fe77dc58c 100644
+--- a/internal/slackengine/keeper.go
++++ b/internal/slackengine/keeper.go
+@@ -214,9 +214,10 @@ func (k *channelKeeper) adopt(ctx context.Context, orch, name string) (ChannelEn
+ 	switch {
+ 	case strings.HasPrefix(holder, heldByHubPrefix):
+ 		return ChannelEntry{}, k.refuse(refusalKey, name, fmt.Sprintf(
+-			"the channel %s (%s) is held by the hub %s, which records the same shortname %q; "+
+-				"way forward: remove the extra clone of the hub, since a recorded shortname never changes",
+-			name, info.ID, strings.TrimPrefix(holder, heldByHubPrefix), k.geom.Shortname))
++			"the channel %s (%s) is held by the hub %s, which records the same shortname %q as this hub %s; "+
++				"way forward: the operator keeps the hub in use and deletes or moves the directory of the other hub, "+
++				"from a shell outside any lym session; no lym verb removes a hub or changes a recorded shortname",
++			name, info.ID, strings.TrimPrefix(holder, heldByHubPrefix), k.geom.Shortname, k.geom.HubPath))
+ 	case holder != "":
+ 		return ChannelEntry{}, k.refuse(refusalKey, name, fmt.Sprintf(
+ 			"the channel %s (%s) is held by %s of this hub; way forward: rename that channel in Slack, which frees the name",
+diff --git a/internal/slackengine/keeper_test.go b/internal/slackengine/keeper_test.go
+index cf3e316d8..10077ec90 100644
+--- a/internal/slackengine/keeper_test.go
++++ b/internal/slackengine/keeper_test.go
+@@ -370,7 +370,7 @@ func TestChannelKeeper(t *testing.T) {
+ 			{"ChannelOfTheSecondHubsMap", func(k *keeperHarness) {
+ 				k.slack.seedChannel(slackengine.ChannelInfo{ID: "CX", Name: primeChannelName, Creator: "UBOT", IsMember: true})
+ 				k.seedEntry(k.other, primeOrch, slackengine.ChannelEntry{ID: "CX", Name: primeChannelName})
+-			}, []string{"", "remove the extra clone of the hub"}},
++			}, []string{"", "deletes or moves the directory of the other hub"}},
+ 			{"ChannelOfAnotherOrchOfThisHub", func(k *keeperHarness) {
+ 				k.slack.seedChannel(slackengine.ChannelInfo{ID: "CX", Name: primeChannelName, Creator: "UBOT", IsMember: true})
+ 				k.seedEntry(k.geom, paymentsOrch, slackengine.ChannelEntry{ID: "CX", Name: primeChannelName})
+diff --git a/internal/testkit/creelfake/hubs.go b/internal/testkit/creelfake/hubs.go
+index b79243edd..d0b6339cd 100644
+--- a/internal/testkit/creelfake/hubs.go
++++ b/internal/testkit/creelfake/hubs.go
+@@ -6,10 +6,10 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"slices"
+-	"strings"
+ 	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
+ )
+ 
+ var _ creelengine.HubDirectory = (*Hubs)(nil)
+@@ -144,7 +144,7 @@ func (h *Hubs) Lookup(shortname string) (string, error) {
+ 	case 0:
+ 		return "", creelengine.NewHubUnresolved(fmt.Sprintf("creel: no hub with the shortname %q is recorded on this machine; way forward: run lym creel inbox in that hub once", shortname))
+ 	default:
+-		return "", creelengine.NewHubUnresolved(fmt.Sprintf("creel: mail across hubs needs distinct shortnames, but %d hubs on this machine read the shortname %q; way forward: remove the extra clone, since a recorded shortname never changes; the hubs are %s", len(paths), shortname, strings.Join(paths, ", ")))
++		return "", creelengine.NewHubUnresolved("creel: " + hubregistry.SharedShortnameRefusal(shortname, paths))
+ 	}
+ }
+ 
