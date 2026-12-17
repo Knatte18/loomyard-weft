@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:34:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T06:56:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## entry-type-rule-set
 
+- 12-17 06:56 settle by ly:AUTONOMY: dropped the answerer of question #8817, because the question is settled, moved to the orch or gone
 - 12-16 20:34 settle by ly:AUTONOMY: started an answerer for question #8817 from ly:entry-type-rule-set:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 20:25 run-start by ly:DOBBY: started the run's first pass
 - 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
