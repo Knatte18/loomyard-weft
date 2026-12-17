@@ -2,7 +2,7 @@
 
 `gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate
 
-Depends on: [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`test-prune-heavy-followup-e53fa5`](design-test-prune-heavy-followup-e53fa5.md)
+Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`test-prune-heavy-followup-e53fa5`](design-test-prune-heavy-followup-e53fa5.md)
 
 The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:
 

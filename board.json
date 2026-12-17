@@ -150,7 +150,6 @@
       "recipe": "darn",
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
-        "lymnet-farm-layer",
         "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing"
@@ -163,34 +162,6 @@
       "released": "2026-12-16T20:13:08Z",
       "profile": "solid",
       "project": "peer-machines"
-    },
-    {
-      "id": 2935,
-      "handle": "T14",
-      "slug": "lymnet-farm-layer",
-      "title": "The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate",
-        "testkit",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record and lymnet-module-base's module, counterparts, test main, tier check and plain test-support package. Code facts the record does not state: internal/farmserve (12258 lines, tests 9506) imports gaterun (trim.go, namespace_linux.go, serve.go, runner.go), gateslot (runner.go), langtable (six files) and base packages; internal/farmlisten (6683, tests 4654) imports configengine, gaterun and gateslot in run.go and langtable in eight files; internal/farmwire (1775, tests 1050) imports langtable in runmessages.go and dependency.go; internal/testkit/farmkit (579) imports langtable. TestKindRegistries_CoverEveryDeclaredKind sits in farmlisten/language_test.go:12 and farmserve/language_test.go:68 (gatecli's copy stays); the route test is TestFarmRunRoute in farmwire/route_enforcement_test.go:36; cmd/lym/farm.go dispatches the farm modes ahead of cobra (farmModeArgs :77, runFarm :186).\nDelivers: D2's layer split: farmwire, farmlisten, farmserve, farmkit and farmcore's farm decisions placed in the network and farm layers, the network layer never importing the farm layer (peerengine's import of farmcore resolved), the CLI packages and gateslot's hub side staying in lym; the route test's allowed list for the moved packages (the peer service's admission is peer-service-pairing's). D3's job interface built by cmd/lym on gaterun.Attempt, its stand-in in the starter package and the contract half that compares result frames; the language facts as plain data by kind, the farm layer's exported kind lists and their tier0 tests, the named language fact sets in the plain test-support package and their contract test in lym; plain start data for base dirs, settings, machine name, lym path and boot id file. The hub facts reader, its stand-in and its contract half are peer-service-pairing's, since the peer service is its one production caller. D4's slot-pool counterpart. D5's starter package and the re-executed helper roles that replace lymbin.StartFarm for module tests, with D7's testkit scan exempting the starter alone and failing on a test-support package that imports it. D6 whole: the namespace container with a real sshd, tested against the SSH entry, forced command, permitlisten and reverse forward through today's authorized_keys lines. Moves the packages with a tool and rewires cmd/lym, gatecli, gateslot, hubview, viewcli and lymbin. PATTERN-network-module, PATTERN-test-stand-ins and PATTERN-test-isolation, whose module counterparts are complete once the starter package and helper roles land here.\nExports: The job interface, implemented by cmd/lym and called by the farm runner in this part; the farm layer's kind lists and the language-facts type, built by cmd/lym from langtable.Shipped() and read by the kind registries in this part; the server, runner, listener and entry entry points, called by cmd/lym's farm modes and gatecli in this part; the starter package and the sshd container, called by module tests in this part.\n\nThe part changes these packages:\n\n- lymnet (about 3000 changed lines)\n- cmd/lym (about 450 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/gateslot (about 80 changed lines)\n- internal/hubview (about 40 changed lines)\n- internal/viewcli (about 20 changed lines)\n- internal/testkit/lymbin (about 40 changed lines)\n- . (about 10 changed lines)\n- pattern (about 30 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-17T09:56:31Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "solid",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "f8d58c33624dbfb7b38cb78d7d8fe60a5816242292a502e02c9ce1a6dbf0c8a7"
     },
     {
       "id": 2936,
@@ -207,7 +178,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "lymnet-farm-layer",
         "farm-release-swap-back"
       ],
       "isolated": false,
@@ -728,7 +698,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "lymnet-farm-layer",
         "farm-slots-from-approval",
         "run-machinery-core",
         "autonomy-two-levels"
@@ -900,9 +869,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "lymnet-farm-layer"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A deploy copies the verified lym to the farm through a login path that runs no lym, starts the server, checks it serves, and restores the previous lym when it does not",
       "body": "## Aim\n\nA farm machine and the machines linked to it run overnight under full autonomy with no one watching.\nA new lym on the farm must never strand it until the operator runs the peer setup script by hand.\n\n## What holds today\n\nThe calling machine reaches the farm over SSH, but the login's forced command is the farm's own `lym`\n(`lymnet/peerengine/linkline.go`), and a new release reaches the farm through that same `lym`.\nA `lym` there that starts but cannot serve, or cannot take the next release, leaves no way in:\nthe fix the caller pushes next goes through the broken binary.\n`PATTERN-lym-release`'s probe catches only a `lym` that fails to start.\n\n## What to build\n\nThe calling machine drives the update, not the farm:\n\n- The farm's login gets one path that runs no `lym`: a small root-owned script, written by the peer setup script,\n  that takes a binary on stdin from the paired caller's key, checks it against the release signature the farm trusts,\n  installs it beside the old one and swaps it in.\n- On a deploy, the caller copies its verified release over that path, starts the farm server on it,\n  and checks that the server serves within a bounded time: it starts, accepts the caller's peer link and reports its release.\n- When the check fails, the caller copies back the release the farm ran before, which it keeps, and starts the server on it.\n  It posts the failed release and the swap back to its hub's orch as a status line,\n  and pushes no release older than or equal to the failed one to that farm again.\n- The path takes only a release the farm's trusted key signed and runs nothing else,\n  so it grants no more than the login already does.\n- `docs/gate-farm.md` and `PATTERN-lym-release` describe the caller-driven update and the swap back.\n\n## Tests\n\nExtend the existing broad swap tests in `internal/farmserve` and `internal/farmlisten`,\n`TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` and `TestAProbedReleaseIsInstalled`,\nwith a release whose server starts but fails the caller's check, and one that is unsigned.\n",
@@ -945,9 +912,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "lymnet-farm-layer"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "`internal/gatecli`'s tests cost about 4 100 git calls, 4 200 processes and 23 s of sleep at tier 2,\nby `lym gate report`'s `package_costs` on 2026-12-17.\nPart of that is the package's farm tests, which move out with the lymnet farm layer.\n\nOnce that move lands, read the package's counts again,\nand cut the tests that repeat coverage by merging, dropping or moving them to a later tier, as PATTERN-test-speed asks.\nThe sleep goes first: a test that waits on a timer waits on the event instead.\n\nState the aim and the result in git calls, processes and sleep seconds, never in wall seconds.\nNo test is replaced by a recording, snapshot or replay of git, a hub or a repository (PATTERN-test-stand-ins).\n",
@@ -987,7 +952,6 @@
         "stall-watch-open-concerns",
         "account-cap-after-quota-reset",
         "step-loop-idle-s-followup-bb9e53",
-        "lymnet-farm-layer",
         "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing",
@@ -1010,7 +974,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "lymnet-farm-layer",
         "farm-slots-from-approval",
         "guards-refused-scoper-none",
         "test-prune-heavy-followup-e53fa5"
@@ -1181,7 +1144,6 @@
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
         "creel-machine-mail-peer-links",
-        "lymnet-farm-layer",
         "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing",

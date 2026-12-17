@@ -2,8 +2,6 @@
 
 `test-prune-heavy-followup-e53fa5` · Task · enhancement, testkit, gate
 
-Depends on: [`lymnet-farm-layer`](design-lymnet-farm-layer.md)
-
 `internal/gatecli`'s tests cost about 4 100 git calls, 4 200 processes and 23 s of sleep at tier 2,
 by `lym gate report`'s `package_costs` on 2026-12-17.
 Part of that is the package's farm tests, which move out with the lymnet farm layer.
