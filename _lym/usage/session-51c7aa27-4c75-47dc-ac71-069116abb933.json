@@ -1,0 +1,94 @@
+{
+  "session_id": "51c7aa27-4c75-47dc-ac71-069116abb933",
+  "row": "Raddle-Write",
+  "role": "raddle",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 162,
+  "cache_write_tokens": 556311,
+  "cache_read_tokens": 4434232,
+  "output_tokens": 89191,
+  "cost_usd": 4.1301449,
+  "started": "2026-12-17T07:47:58Z",
+  "ended": "2026-12-17T07:56:57Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 56,
+      "cache_write_tokens": 208458,
+      "cache_read_tokens": 2528570,
+      "output_tokens": 43903,
+      "cost_usd": 2.426288
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 106,
+      "cache_write_tokens": 347853,
+      "cache_read_tokens": 1905662,
+      "output_tokens": 45288,
+      "cost_usd": 1.7038569000000001
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a2138ca5a79cd4f6b.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 20,
+      "cache_write_tokens": 61810,
+      "cache_read_tokens": 413494,
+      "output_tokens": 5468,
+      "cost_usd": 0.2919438
+    },
+    {
+      "id": "agent-a85784d327779f4e1.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 16,
+      "cache_write_tokens": 45477,
+      "cache_read_tokens": 218053,
+      "output_tokens": 6184,
+      "cost_usd": 0.21917509999999998
+    },
+    {
+      "id": "agent-a8ad107a4ea4be50d.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 24,
+      "cache_write_tokens": 62194,
+      "cache_read_tokens": 430180,
+      "output_tokens": 9185,
+      "cost_usd": 0.333419
+    },
+    {
+      "id": "agent-a9591cb4341f1d187.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 72711,
+      "cache_read_tokens": 275680,
+      "output_tokens": 9615,
+      "cost_usd": 0.33309150000000004
+    },
+    {
+      "id": "agent-adce027b911024a43.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 24,
+      "cache_write_tokens": 67222,
+      "cache_read_tokens": 504769,
+      "output_tokens": 9478,
+      "cost_usd": 0.36383680000000007
+    },
+    {
+      "id": "agent-ae4ad414b09d35e2f.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 38439,
+      "cache_read_tokens": 63486,
+      "output_tokens": 5358,
+      "cost_usd": 0.1623907
+    }
+  ]
+}
