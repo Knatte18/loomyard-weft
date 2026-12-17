@@ -195,3 +195,18 @@ Reads:
 - `internal/gatecli/tiers.go` lines 332-400: scopeInvocations: the invocations of a whole, narrowed or explicit-target scope
 - `internal/gatecli/run.go` lines 50-260: runTest: green record, nested modules, scope and plan
 - `internal/gatecli/scopes_integration_test.go`: scopesHub fixture, the nested-module step of TestGateTest_ScopeFlows and greenCarrySteps
+
+## Batch 20-farm-provisions-every-module, attempt 1
+
+A farm Go run now names the go.sum versions of the root module and of each module impactset.NestedModules gives.
+The farm test rig's hub has scoper `none`, under which no nested module runs and no note says so;
+a subtest that needs nested modules sets `scoper: go` and restores `none`.
+A card gate runs no farm flow test; `lym gate test --tier 1 ./internal/gatecli -- -run '^TestFarmWorktreeFlowsOnOneLiveFarm$'`
+was run separately and passed. The gate's other left-out farm tests of internal/gatecli were not run.
+The card gate's comment lint cold fixer rewrote comments in runmessages.go, langtable.go and the farm module test.
+
+Reads:
+- `internal/farmlisten/dependencies.go` lines 66-140: WorktreeDependencies and worktreeModules, which reads every module's go.sum
+- `internal/gatecli/nestedmodules.go`: nestedModuleDirs, empty under a scoper without Go's extras
+- `internal/gatecli/farmmodules_integration_linux_test.go` lines 100-225: getTheModulesItLacks and its nested-module subtest
+- `internal/gatecli/farmrun_integration_linux_test.go` lines 185-246: newFarmRig, declareTier and the rig's write helper

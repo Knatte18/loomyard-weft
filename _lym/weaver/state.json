@@ -854,7 +854,7 @@
         "20-farm-provisions-every-module"
       ],
       "profile": "dag",
-      "estimate": 164894,
+      "estimate": 165110,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -870,7 +870,7 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 44768,
+        "read_union": 44984,
         "cards": [
           {
             "card": 20,
@@ -879,7 +879,7 @@
               "file:docs/languages.md": 2868,
               "file:internal/farmlisten/doc.go": 3204,
               "file:internal/farmwire/doc.go": 2256,
-              "file:internal/gatecli/doc.go": 11376,
+              "file:internal/gatecli/doc.go": 11592,
               "file:internal/gatecli/farmdoc.go": 4296,
               "file:internal/langtable/doc.go": 228,
               "package:docs": 2000,
@@ -1296,6 +1296,30 @@
         "8da25a14f3412f595bfcf5656d61c7c4331f5914"
       ]
     },
+    "20": {
+      "slug": "farm-provisions-every-module",
+      "cards": [
+        "20-farm-provisions-every-module"
+      ],
+      "cardHashes": {
+        "20-farm-provisions-every-module": "eb02ceaaa988efc47563bac58d06f2ad02c0b1b805f9ffa5a90bc37728378928"
+      },
+      "startSha": "192a68a2870ff606df93c355921611dc42224854",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T09:26:26Z",
+      "begunAt": "2026-12-17T09:26:26Z",
+      "endedAt": "2026-12-17T09:36:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "20-farm-provisions-every-module",
+        "status": "done",
+        "head_sha": "dc6008b51e6498a539e06a30e42d17df45068f87"
+      },
+      "cardShas": [
+        "dc6008b51e6498a539e06a30e42d17df45068f87"
+      ]
+    },
     "4": {
       "slug": "module-test-main",
       "cards": [
@@ -1571,6 +1595,16 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T09:13:20Z"
+    },
+    {
+      "batch": 20,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/20-farm-provisions-every-module-a1.yaml",
+      "strandGuid": "4bbc9b6980efd2697c48c35b75d6dd59",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T09:26:26Z"
     }
   ],
   "batchEnds": {
@@ -1584,10 +1618,11 @@
     "16": "90081cf9a300f9318e0c0c1896401453d912c74c",
     "18": "192a68a2870ff606df93c355921611dc42224854",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
+    "20": "dc6008b51e6498a539e06a30e42d17df45068f87",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "192a68a2870ff606df93c355921611dc42224854"
+  "lastEnd": "dc6008b51e6498a539e06a30e42d17df45068f87"
 }
