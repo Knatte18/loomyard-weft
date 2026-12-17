@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:22:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:22:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T44 stencil-shared-run-calls
+
+- 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
 
 ## T43 stencil-shared-code-rules
 
@@ -65,10 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: handle E2 → T19, kind note → task, profile none → light, recipe none → motif, status none → draft, because Note skills-only-load-sources needs a Discussion before any code (how rules split into shipped files and what is cut), so it becomes a motif task of its own.
 - 12-16 20:24 board-write by ly:orch: changed E2 skills-only-load-sources: depends_on
 - 12-16 20:24 board-write by ly:orch: created E2 skills-only-load-sources (note)
-
-## T44 stencil-shared-run-calls
-
-- 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
 
 ## F1 area-trial-sand-a8d11e-decisions
 
