@@ -1,6 +1,6 @@
 # Make a commit through the git shim fast
 
-`gitshim-faster-commit` · Task · enhancement, git · halted · Code-Bouncer
+`gitshim-faster-commit` · Task · enhancement, git · running · Code-Bouncer
 
 ## Seen
 
