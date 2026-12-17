@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:56:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:56:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 septim-unattended-setup
@@ -933,6 +933,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:56 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-followup-e53fa5` (`test-prune-heavy-followup-e53fa5`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn task with profile light (T32), left unreleased with no depends_on set, because it is in project gate-speed, which the triage rules leave to the draft offer. Before release it needs waits on lymnet-module-base, lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, test-prune-heavy-packages and host-step-one-confinement.
 - 12-17 09:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 09:50 board-write by operator: changed P2 gate-speed: order; changed T5 lens-test-rule-pointer: depends_on; removed T32 test-rule-one-place
 - 12-17 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
