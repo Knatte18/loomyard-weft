@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:22:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:23:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-shim-only
+
+- 12-17 09:23 landing by ly:DOBBY: tenting-shim-only: landed as 2761c65396a3
+- 12-17 08:24 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:33 board-write by ly:orch: changed T9 tenting-shim-only: released, status draft → none
+- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: profile none → solid, recipe none → darn
+- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: handle E3 → T9, kind note → task, status none → draft
+- 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
+- 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
 
 ## gate-package-ratchet
 
@@ -98,15 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: depends_on, because waits the triage line names for the note
 - 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: body, handle B1 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of lone bug note shuttle-run-no-skill-flag: entry-types makes a bug a darn task, profile light for an ordinary change
 - 12-17 08:25 board-write by ly:orch: created B1 shuttle-run-no-skill-flag (note)
-
-## tenting-shim-only
-
-- 12-17 08:24 run-start by ly:DOBBY: started the run's first pass
-- 12-16 18:33 board-write by ly:orch: changed T9 tenting-shim-only: released, status draft → none
-- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: profile none → solid, recipe none → darn
-- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: handle E3 → T9, kind note → task, status none → draft
-- 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
-- 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
 
 ## gitshim-faster-commit
 
