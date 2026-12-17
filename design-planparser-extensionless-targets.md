@@ -2,6 +2,8 @@
 
 `planparser-extensionless-targets` · Task · bug, loom · draft
 
+Depends on: [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`loomcli-test-restructure`](design-loomcli-test-restructure.md)
+
 ## Seen
 
 In run lymnet-farm-layer, card 16 renamed extensionless data files such as `lymnet/farmserve/testdata/dpkg/neve-status`
