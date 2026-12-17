@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:25:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:25:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 shuttle-run-no-skill-flag
@@ -866,6 +866,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 08:25 board-write by operator: changed T4 run-machinery-core: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T20 tenting-git-policy-missing
 - 12-17 08:17 board-write by operator: changed T9 tenting-shim-only: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T8 gitshim-faster-commit
 - 12-17 08:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
