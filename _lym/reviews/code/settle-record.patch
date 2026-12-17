@@ -1,0 +1,883 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index c89da4a13..c2761ca32 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -22,7 +22,7 @@
+ - `PATTERN-hub-view` — Serving a browser page: only `lym view`'s one machine-wide loopback server, cookie token, own-origin CSP; its actions run lym verbs as children from its action table, board writes in process. (test) — [background](pattern/PATTERN-hub-view.md)
+ - `PATTERN-config-layers` — Changing config: layers only via `configengine`; a hub base file holds only tuned units; a meaning change ships a reinterpretation, a key move a move table, across modules too, run by `hubreconcile`; a per-task setting is read only via `dobbyengine`'s lookup up the project chain. — [background](pattern/PATTERN-config-layers.md)
+ - `PATTERN-config-key-names` — Naming a config key in a message, comment, doc or stencil: in full, `<module>.<dotted path>`, rendered in Go by `configengine`'s one key-name helper from named constants. (test)
+-- `PATTERN-refusal-way-forward` — Adding webster, shed or loom refusal: message names the way forward; broad tests reach refusals, never one test per refusal; no refusal, stencil or spec names a step agents' settings deny. (test) — [background](pattern/PATTERN-refusal-way-forward.md)
++- `PATTERN-refusal-way-forward` — Adding webster, shed or loom refusal: message names the way forward; reaching tests as the shipped test-economy stencil rules; no refusal, stencil or spec names a step agents' settings deny. (test) — [background](pattern/PATTERN-refusal-way-forward.md)
+ 
+ ## Fabric and git
+ 
+@@ -72,7 +72,7 @@
+ 
+ ## Testing
+ 
+-- `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget. (test) — [background](pattern/PATTERN-test-speed.md)
++- `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; which tests to write as the shipped test-economy stencil rules; a package within the gate's time budget. (test) — [background](pattern/PATTERN-test-speed.md)
+ - `PATTERN-test-stand-ins` — A stand-in: never for a repository module's state, records, config or output; drive that module or move the test there. Outside: below the one module reaching it, one per boundary, only recordings, held by a contract test. — [background](pattern/PATTERN-test-stand-ins.md)
+ - `PATTERN-test-isolation` — Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin`. (test) — [background](pattern/PATTERN-test-isolation.md)
+ - `PATTERN-test-only-code` — Writing a function only tests call: it lives in a `_test.go` file or a test-support package, never a production file; every other function is reachable from a `main` package. (test) — [background](pattern/PATTERN-test-only-code.md)
+diff --git a/contracts/specs/refusal-spec.md b/contracts/specs/refusal-spec.md
+index 11204e870..bd81ac414 100644
+--- a/contracts/specs/refusal-spec.md
++++ b/contracts/specs/refusal-spec.md
+@@ -40,12 +40,9 @@ A test run that ends in go's own exit code is not a refusal either.
+ 
+ ## Reaching tests
+ 
+-Refusals are tested broadly, never one test per refusal.
+-A broad test drives a verb through the states a run produces and asserts the message of each refusal it meets, way forward included;
+-one table-driven test may reach many refusals.
+-A refusal gets a test or a row of its own only when it broke before, or when it guards something critical:
+-a correctness halt whose miss would land wrong code, lose data or corrupt a record or run state.
+-A refusal no test reaches is never a blocking review finding.
++A test that reaches a refusal asserts its message, way forward included.
++Which refusals a test reaches, which get a test or a row of their own and what a review raises about them is the test-economy rule,
++in the shipped stencil `loom/loom-fragment-test-economy.md`.
+ Two kinds of refusal take no reaching test at all:
+ 
+ - a transient raw I/O failure (`stat`, `mkdir`, `read`, `write`, `rename`, `remove`) propagated with its context;
+diff --git a/contracts/stencils/burler/burler-fix-check-rubric.md b/contracts/stencils/burler/burler-fix-check-rubric.md
+index 445b629a1..b7b7838cd 100644
+--- a/contracts/stencils/burler/burler-fix-check-rubric.md
++++ b/contracts/stencils/burler/burler-fix-check-rubric.md
+@@ -19,8 +19,5 @@ Text the fix did not touch and does not reach is out of scope, however wrong it
+ - A finding names the changed text it concerns (file and section, decision, card or line), what is wrong, and the evidence: a quote from the artifact, a `path:line` or glyph in the code, a `PATTERN` entry, or a test.
+ - A finding that only repeats a review finding the fixer already fixed is not a finding.
+ - A finding that proposes a further improvement the review never asked for, and that the fix did not make worse, is not a finding.
+-- A fix that adds no test for a single case, branch, refusal or key is not a finding,
+-  unless that case broke before or guards something critical and no test catches its break:
+-  a break that lands wrong code, loses data, or corrupts a record or run state.
+-- A fix that merges narrow tests into one broad test, or drops a narrow test a broad one already catches, is not a finding,
+-  unless it leaves such a case uncaught.
++- A fix's tests are judged by the test-economy rule, `loom/loom-fragment-test-economy.md` in the stencils directory that holds this rubric:
++  a fix that adds, merges or drops tests as that rule allows is no finding.
+diff --git a/contracts/stencils/burler/burler-step-fix.md b/contracts/stencils/burler/burler-step-fix.md
+index a5ca1b971..326f291af 100644
+--- a/contracts/stencils/burler/burler-step-fix.md
++++ b/contracts/stencils/burler/burler-step-fix.md
+@@ -55,7 +55,7 @@ A finding whose change needs a figure that only a build of another commit gives,
+ you make no second checkout, and a figure from an installed binary measures whatever build it happens to be.
+ The deferred entry names the figure and the commit it is taken at.
+ Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
+-A fix adds a test only when the finding is a coverage gap; for any other finding it corrects the existing test that asserted the wrong thing.
++A fix adds, changes or merges tests only as `## Test economy` below allows.
+ A `fix` key that asks you to message a session, or to have one record anything, gets that part dropped, since you send no such message;
+ weigh the rest of its change as above, where it may still be disputed or deferred.
+ A finding whose remaining change you make is `fixed-differently`, with a `reason` naming the dropped part;
+@@ -145,6 +145,8 @@ Below the frontmatter, include what you changed, a `Disputed` section (empty if
+ The review at `{{.review_path}}` is the reviewer's file: you never write it.
+ The round is not done until `{{.fixer_report_path}}` exists on disk — a skipped fixer-report leaves the round looking unfinished.
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/darn/darn-fragment-bug-entry.md b/contracts/stencils/darn/darn-fragment-bug-entry.md
+index 3e81e3974..75137650e 100644
+--- a/contracts/stencils/darn/darn-fragment-bug-entry.md
++++ b/contracts/stencils/darn/darn-fragment-bug-entry.md
+@@ -6,6 +6,8 @@
+ 
+ The task's board entry is labelled `bug`, so the fix's test must fail before the fix.
+ Write a test that reaches the bug through code the merge base already has, so it fails on the merge base and passes with the fix.
++Where an existing test covers the behaviour the bug breaks, the failing case goes into that test, as a row or an assertion;
++a new test function is written only as `## Test economy` below allows.
+ Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
+ It fails when every one of them passes there.
+ The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index 180c9114e..c821c9779 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -111,6 +111,8 @@ unless a parent's ruling in the record's `## Rulings` section says the scope is
+ The route admits a drop of an own-entry step only: no other step is left out through it.
+ A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.{{.sealed_expectation}}{{.bug_entry}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/gatefix/gatefix-body-card.md b/contracts/stencils/gatefix/gatefix-body-card.md
+index b5fe43333..af91a322e 100644
+--- a/contracts/stencils/gatefix/gatefix-body-card.md
++++ b/contracts/stencils/gatefix/gatefix-body-card.md
+@@ -57,4 +57,6 @@ You never run a Bash call in the background.
+ 
+ {{template "gatefix-fragment-stale-allowlist"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/gatefix/gatefix-body-darn.md b/contracts/stencils/gatefix/gatefix-body-darn.md
+index 5f41e0c4b..5b816404e 100644
+--- a/contracts/stencils/gatefix/gatefix-body-darn.md
++++ b/contracts/stencils/gatefix/gatefix-body-darn.md
+@@ -34,6 +34,8 @@ You never run a Bash call in the background.
+ 
+ {{template "gatefix-fragment-stale-allowlist"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/gatefix/gatefix-body-guards.md b/contracts/stencils/gatefix/gatefix-body-guards.md
+index 549a19594..573916e63 100644
+--- a/contracts/stencils/gatefix/gatefix-body-guards.md
++++ b/contracts/stencils/gatefix/gatefix-body-guards.md
+@@ -34,6 +34,8 @@ You never run a Bash call in the background.
+ 
+ {{template "gatefix-fragment-stale-allowlist"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/harden/harden-rubric-review.md b/contracts/stencils/harden/harden-rubric-review.md
+index 20f97df36..7eae9145f 100644
+--- a/contracts/stencils/harden/harden-rubric-review.md
++++ b/contracts/stencils/harden/harden-rubric-review.md
+@@ -2,8 +2,8 @@
+      The Harden-Bouncer row and the Harden-Burler-Review row read it, in the hardener recipe.
+      The Harden-Bouncer row interpolates it as the rubric marker value of harden-template-seed.md and bouncer-template-judge.md,
+      and the Harden-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
+-     It is a marker VALUE, never a template: it carries no top-level stencil markers,
+-     and internal/stencil's StripLeadingComment removes this comment before either consumer sees it. -->
++     Both prompts take it as a marker value.
++     shedadapters.ReadRubric first removes this comment and fills the one marker the text carries, stencils_dir. -->
+ 
+ # Hardener rubric
+ 
+@@ -111,11 +111,10 @@ and the paths of the round's focus file, the charter, and of the decision record
+ - **Record every finding, large or small.**
+   Severity decides how a finding is reported, never whether it is fixed.
+   A finding whose fix is large, such as a feature, a subsystem or a refactor outside the modules, is recorded like any other.
+-- **No finding for a missing test alone.**
++- **A fault the drive found carries a regression test.**
+   A case the drive found no fault in needs no test of its own, so a missing test is never a finding by itself.
+-  A fault the drive found broke, so its fix carries a regression test,
+-  as a row of an existing broad test where one fits.
+-  A finding may ask to merge narrow tests into one broad test, or to drop a narrow test a broad one already catches.
++  Where that test goes, which other tests a fix adds or merges and what a finding about tests names is the test-economy rule,
++  `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging tests.
+ 
+ ## The judge
+ 
+@@ -127,7 +126,7 @@ and the paths of the round's focus file, the charter, and of the decision record
+   It reads both from the round's facts.
+ - **Re-seed from the residue.**
+   The focus file derives the next round's assignment from what this round left standing, never "review it again":
+-  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test, a row of an existing broad test where one fits;
++  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test;
+   - an enumeration sweep when the open findings repeat a shape: every site of that shape counted, before the judge rules CIRCLING;
+   - the regions no round has driven, once the countable classes are closed;
+   - a safety pass once no residual is known: a clean-room pass to find what every round missed, or to confirm the campaign converged,
+diff --git a/contracts/stencils/landing/landing-template-fixer.md b/contracts/stencils/landing/landing-template-fixer.md
+index f8079a669..7782876dd 100644
+--- a/contracts/stencils/landing/landing-template-fixer.md
++++ b/contracts/stencils/landing/landing-template-fixer.md
+@@ -43,6 +43,8 @@ When the landing failure record holds `build: true`, the gate failed in its buil
+ - Never push, whatever the editing passage above permits: lym pushes the task branch's commits for you.
+ - Leave the working tree clean when you end your turn.
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/loom/loom-block-plan-cards.md b/contracts/stencils/loom/loom-block-plan-cards.md
+index 31fceb59b..d9134b5d4 100644
+--- a/contracts/stencils/loom/loom-block-plan-cards.md
++++ b/contracts/stencils/loom/loom-block-plan-cards.md
+@@ -3,7 +3,9 @@
+      The fill hands it the including seat's value map,
+      so it declares two required markers: {{.specs_dir}} and {{.gate_tiers}}.
+      It names no step of the stencil around it;
+-     each including stencil states its own rule for the lines this block leaves out. -->
++     each including stencil states its own rule for the lines this block leaves out.
++     Its test rules point at the `## Test economy` heading of loom-fragment-test-economy, which each including stencil includes,
++     since a block's own includes would resolve two levels deep. -->
+ 
+ A symbol `Rename` needs the hub's `language.rename_tools`; the plan gate refuses one when the list is empty.
+ 
+@@ -18,7 +20,7 @@ a required, multi-line `**Intent:**` (prose — what, and why);
+ optionally `**Commit:**` (must start `N: `) and `**Verify:**`.
+ 
+ An implementation card lists the implementation's member glyphs under `**Edit:**`, beside the test members it changes or the `**Create:**` handles of the tests it adds.
+-A new test file is a `**Create:**` path, written only for a surface no existing test file covers.
++A new test file is a `**Create:**` path, and a card plans a new test file or function only as `## Test economy` allows.
+ 
+ `**Edit:**` lists the member glyphs the card changes, and a file path only for a file with no symbol to name: a non-Go file, a file `lym quarry toc` lists with no symbol, or a whole file the card creates or deletes.
+ A `_test.go` path with a symbol to name under `**Edit:**` is refused by `edit-test-file` in `{{.specs_dir}}/loom/loom-plan-checks-spec.md`, which holds the way forward.
+@@ -47,11 +49,9 @@ A card that introduces a new verb, flag, escape hatch or routing edge, or remove
+ Plan-Review flags one left unbounded.
+ 
+ A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes.
+-It names a test that reaches the refusal only when the refusal broke before or guards something critical;
+-one broad test may reach many refusals, and no refusal needs a test of its own otherwise.
++It names a test that reaches the refusal only where `## Test economy` gives the refusal a test of its own.
+ A propagated raw I/O error, which `refusal-spec.md` exempts as transient, needs no named input and no test.
+ A branch that upstream validation already rules out is not prescribed: drop it, or, when it guards an invariant, write it as a fail-loud wiring guard in `refusal-spec.md`'s sense, which takes no reaching test.
+-A test that calls only the refusal's error constructor does not reach it.
+ 
+ A card whose `**Intent:**` covers every instance of one kind across the repository lists every file holding one.
+ Its Intent names the repository search that found them, so a reviewer can re-run it to prove the list complete.
+diff --git a/contracts/stencils/loom/loom-fragment-test-economy.md b/contracts/stencils/loom/loom-fragment-test-economy.md
+new file mode 100644
+index 000000000..bec91cbe6
+--- /dev/null
++++ b/contracts/stencils/loom/loom-fragment-test-economy.md
+@@ -0,0 +1,39 @@
++<!-- This is the test-economy rule: which tests a change adds, keeps or merges, and what a review raises about them.
++     It is the rule's one statement in the shipped stencils, and it holds for every repository.
++     It ships for a brief to include by name, with no pipeline,
++     and for a review rubric to point at; neither restates it.
++     It declares no marker and no engine block. -->
++
++## Test economy
++
++The repository keeps few broad tests that catch most breaks, never a test for every corner.
++A test exists for a behaviour, not for a symbol, and no two tests cover the same behaviour.
++
++- A broad test drives a module's public surface, its exported API, a CLI verb or a file contract,
++  through many behaviours, branches and refusals, and asserts what each one produces.
++  An unexported helper is tested through the surface that uses it.
++- A new test function or file covers a behaviour no existing test covers.
++  Otherwise the case becomes a row in an existing table-driven test, or an assertion in an existing test of that behaviour.
++- Many items of one kind, such as refusals, rows, verbs or keys, share one table-driven or contract-level test, never one test each,
++  and that test need not hold a row for every item.
++- A case gets a test or a row of its own only when it broke before or guards something critical.
++  Critical means a break that lands wrong code, loses data, or corrupts a record or run state.
++  Any other case, branch, refusal or key is caught by a broad test or goes untested.
++- One broad test may reach many refusals.
++  A test that calls only a refusal's error constructor does not reach the refusal.
++- No test asserts the static prose of a stencil, spec, doc or other text: reading the text judges its wording.
++- A test takes its expected value from a literal, a worked example or the spec,
++  never from the code under test, a helper it shares or the same formula.
++- A review fix adds a test only when the finding is a coverage gap:
++  a case that broke before or guards something critical, with no test that catches its break.
++  For any other finding it corrects the existing test that asserted the wrong thing.
++
++A review raises these, each naming what grounds it:
++
++- A redundant test is a finding that names the existing test already covering its behaviour, so it is fixed by folding or deleting;
++  a vague "seems redundant" is no finding.
++- Narrow tests one broad test could hold are a finding that names the broad test to merge them into,
++  or the test that already catches what one to drop pins.
++- A test the rule above does not admit is a finding that names the rule it breaks.
++- A missing test for a single case, branch, refusal or key is no finding, unless that case broke before or guards something critical;
++  the finding it then raises is never BLOCKING.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index 085174241..88a6e7772 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -165,25 +165,14 @@ Do not flag any of the following as a finding:
+   With a plan, the criteria are the decision record's `## Acceptance criteria`; with a decision record alone, they are what the amended board entry expects.
+   A wording the criterion asks for that the text does not carry is a finding naming the criterion; a test asserting the prose never stands in for this check.
+ - **Test economy.**
+-  The repository keeps few broad tests, never one test per case.
+-  A case gets a test of its own only when it broke before or guards something critical:
+-  a break that lands wrong code, loses data, or corrupts a record or run state.
+-  Each of these is a finding, and each names what grounds it:
+-  - a new test that duplicates an existing test's coverage, naming the covering test;
+-  - a per-helper test the public surface's test already covers, naming that public-surface test;
+-  - a review-fix test added for a finding that was not a coverage gap, naming that finding;
+-  - a new assertion on the static prose of a stencil, spec, doc or other text, naming the assertion;
+-  - a tautological test, whose expected value is computed the way the code computes it,
+-    by calling the code under test, a helper it shares or the same formula,
+-    naming the test and the independent value it should assert, from a literal, a worked example or the spec;
+-  - narrow tests the diff adds or changes that one broad test could hold,
+-    naming the tests and the broad test to merge them into, or the test that already catches what one to drop pins;
++  The test-economy rule is `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging the diff's tests.
++  A test the diff adds or changes that the rule does not admit is a finding, raised and grounded as that rule's review list says.
++  On top of that list:
++  - a per-helper test names the public-surface test that already covers the helper;
++  - a review-fix test added for a finding that was not a coverage gap names that finding;
++  - a tautological test names the independent value it should assert;
+   - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
+-    naming the uncovered behavior; the static prose of a stencil, spec, doc or other text is exempt;
+-    such a finding is MEDIUM at most, never BLOCKING.
+-
+-  A missing test for any other single case, branch, refusal or key is no finding, so it is never BLOCKING.
+-  A redundancy finding is raised only by naming the existing test that covers the behavior, so it cannot block on a vague suspicion.
++    names the uncovered behavior and is MEDIUM at most.
+ 
+ ## Amendment
+ 
+diff --git a/contracts/stencils/loom/loom-rubric-discussion-review.md b/contracts/stencils/loom/loom-rubric-discussion-review.md
+index 5548e207e..659dafdda 100644
+--- a/contracts/stencils/loom/loom-rubric-discussion-review.md
++++ b/contracts/stencils/loom/loom-rubric-discussion-review.md
+@@ -24,11 +24,8 @@ Do not flag any of the following as a finding:
+ - **Incomplete call-site or cross-reference enumeration.**
+   That enumeration belongs to the compiler and to `Plan-Write`'s own quarry lookups, not to `Discussion-Review`.
+ - **A missing test for a single case.**
+-  A record that asks for no test of a single case, branch, refusal or key is not deficient,
+-  unless that case broke before or guards something critical:
+-  a break that lands wrong code, loses data, or corrupts a record or run state;
+-  the finding it then raises is never BLOCKING.
+-  The repository keeps few broad tests, never one test per case.
++  A record that asks for no test of a single case, branch, refusal or key is deficient only where the test-economy rule,
++  `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`, makes its absence a finding.
+ 
+ ## Also flag
+ 
+@@ -65,9 +62,8 @@ Do not flag any of the following as a finding:
+   One that names the command alone is a finding,
+   because a command that reads a cached or saved record skips the work it is meant to measure.
+ - **A test asked per case.**
+-  A Decision or acceptance criterion that asks for a test of its own for each case, branch, refusal or key is a finding,
+-  and so is one that asks for narrow tests one broad test could hold.
+-  Its fix asks for the broad test, keeping a test of its own only for a case that broke before or guards something critical.
++  A Decision or acceptance criterion that asks for a test the test-economy rule does not admit is a finding,
++  raised and grounded as that rule's review list says; its fix asks for the test the rule admits.
+ - **A Decision that edits the task's own board entry.**
+   A Decision that asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, is a finding, because the run's board lock refuses such a change.
+   A Decision that writes another entry, the entry's status or its `run_settings`, or changes board-module code is not flagged by this bullet.
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 5dd20c9b0..139f4114c 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -99,16 +99,9 @@ Do not flag any of the following as a finding:
+   The reviewer runs the card's search, or one of its own when the card names none;
+   the finding names each instance the search finds outside the card's targets.
+ - **Test economy.**
+-  A card that plans a new test function or file for behavior an existing test already covers, one test per symbol,
+-  or a test or row per case, branch, refusal or key that one broad test could reach, is a finding;
+-  so is a card that plans a test asserting the static prose of a stencil, spec, doc or other text.
+-  The finding names the existing test that covers the behavior, for a per-symbol test the public-surface test that covers the symbol,
+-  and for narrow tests the broad test to merge them into or the test that already catches what one to drop pins;
+-  a vague "seems redundant" is not a finding.
+-  A card that plans no test for a single case, branch, refusal or key is no finding, so it is never BLOCKING,
+-  unless that case broke before or guards something critical:
+-  a break that lands wrong code, loses data, or corrupts a record or run state;
+-  the finding it then raises is never BLOCKING.
++  The test-economy rule is `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging a card's tests.
++  A card that plans a test the rule does not admit is a finding, raised and grounded as that rule's review list says;
++  a per-symbol test's finding names the public-surface test that covers the symbol.
+   An acceptance criterion about wording in such text, whether or not its bullet opens with `Review:`, is met by the code review reading the text:
+   a card plans no test for it, a card that does is a finding whose fix cuts the test, and a criterion of that kind with no planned test is never a finding.
+   Before a finding relies on a claim, the plan's or the reviewer's own, that an existing scan or test already covers a wording, the reviewer reads that scan or test in the code and confirms it checks that wording;
+@@ -178,10 +171,8 @@ Do not flag any of the following as a finding:
+ - **Reachability of a prescribed refusal.**
+   A card that prescribes a refusal or guard branch with no named input that reaches it is a finding.
+   A card whose named input an upstream check rejects is a finding too; the finding names that upstream check.
+-  A card that names no test reaching the refusal is no finding, unless the refusal broke before or guards something critical:
+-  one broad test may reach many refusals, and the finding it then raises is never BLOCKING.
++  Whether the refusal needs a reaching test of its own is the test-economy rule's call, never this bullet's.
+   A propagated raw I/O error, which `refusal-spec.md` exempts as transient, is exempt, and so is a fail-loud wiring guard in that file's sense, which takes no reaching test.
+-  A test that calls only the refusal's error constructor does not reach the refusal.
+ - **The writer/reviewer symmetry note.**
+   The plan writer's own stencil is `{{.stencils_dir}}/loom/loom-template-plan.md`, which includes the plan-format blocks `{{.stencils_dir}}/loom/loom-block-plan-format.md`, `{{.stencils_dir}}/loom/loom-block-plan-overview.md` and `{{.stencils_dir}}/loom/loom-block-plan-cards.md`.
+   Whatever it says not to write, this rubric must not flag as missing.
+diff --git a/contracts/stencils/loom/loom-template-discussion-chair.md b/contracts/stencils/loom/loom-template-discussion-chair.md
+index 1fa12cdee..fc7010c52 100644
+--- a/contracts/stencils/loom/loom-template-discussion-chair.md
++++ b/contracts/stencils/loom/loom-template-discussion-chair.md
+@@ -8,14 +8,16 @@
+      It declares no marker of its own;
+      every marker reaches it through the blocks it includes, each rendered whole from that same map:
+      loom-template-discussion, the interview prompt, and seat-directive-chair.
+-     It also includes loom-fragment-no-record-later, which carries no marker;
+-     it sits here, since a block's own plain includes are not read. -->
++     It also includes loom-fragment-no-record-later and loom-fragment-test-economy, which carry no marker;
++     they sit here, since a block's own plain includes are not read. -->
+ 
+ {{template "loom-template-discussion"}}
+ {{template "seat-directive-chair"}}
+ 
+ {{template "loom-fragment-no-record-later"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ ## Working with your advisors
+ 
+ If your seat directive names advisors, you are not a single agent in this step: you use them as the rest of this section says, and that replaces the single-agent framing at the top of this prompt.
+diff --git a/contracts/stencils/loom/loom-template-part-writer.md b/contracts/stencils/loom/loom-template-part-writer.md
+index 120292329..19ec5b20f 100644
+--- a/contracts/stencils/loom/loom-template-part-writer.md
++++ b/contracts/stencils/loom/loom-template-part-writer.md
+@@ -58,6 +58,8 @@ Create `{{.plan_dir}}` if it does not exist, and write your part there as a plan
+ {{template "loom-block-plan-overview"}}
+ {{template "loom-block-plan-cards"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ ## Step 4 — Write `{{.overview_path}}` last, then check your part
+ 
+ Write `{{.overview_path}}` only after every card file of your part exists.
+diff --git a/contracts/stencils/loom/loom-template-parts-chair.md b/contracts/stencils/loom/loom-template-parts-chair.md
+index 4b3928e0b..6eee63984 100644
+--- a/contracts/stencils/loom/loom-template-parts-chair.md
++++ b/contracts/stencils/loom/loom-template-parts-chair.md
+@@ -72,6 +72,8 @@ The verbs above are the whole of what `lym quarry` offers you — there is no fu
+ {{template "loom-block-plan-overview"}}
+ {{template "loom-block-plan-cards"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ ## Step 5 — Check the plan, then write the join record last
+ 
+ Run `lym loom validate-plan`, which takes no arguments, and fix what it reports until it passes.
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index ab9cd5b4a..8523333b2 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -97,6 +97,8 @@ Insert or remove a card only with `lym loom insert-card` or `lym loom remove-car
+ When the decision record has a `## PATTERN changes` section, copy its bullets into the overview's `## PATTERN changes` section, one per entry, without the added-after-Discussion suffix; the plan gate refuses a mismatch.
+ {{template "loom-block-plan-cards"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ ## Step 4 — Write `{{.overview_path}}` LAST
+ 
+ Write `{{.overview_path}}` only after every `NN-<card-slug>.md` card file already exists on disk — its existence is the sole signal that the plan is complete.
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 2b949c373..d4328c314 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -48,6 +48,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"loom-fragment-loosened-check", LoomFragmentLoosenedCheck, nil},
+ 		{"loom-fragment-tooling-names", LoomFragmentToolingNames, nil},
+ 		{"loom-fragment-no-record-later", LoomFragmentNoRecordLater, nil},
++		{"loom-fragment-test-economy", LoomFragmentTestEconomy, nil},
+ 		{"loom-template-part-writer", LoomTemplatePartWriter, []string{"decision_record_path", "edit_directive", "friction_directive", "overview_path", "parent_directive", "part_name", "parts_path", "pattern_directive", "plan_dir", "relevant_path", "specs_dir"}},
+ 		{"loom-template-parts-chair", LoomTemplatePartsChair, []string{"decision_record_path", "edit_directive", "friction_directive", "join_path", "overview_path", "parent_directive", "parts_dir", "parts_path", "pattern_directive", "plan_dir", "specs_dir"}},
+ 		{"seat-directive-chair", SeatDirectiveChair, []string{"advisor_names", "inputs", "output_files"}},
+diff --git a/contracts/stencils/sampler/sampler-template-agent.md b/contracts/stencils/sampler/sampler-template-agent.md
+index a66972fdb..6c10872fb 100644
+--- a/contracts/stencils/sampler/sampler-template-agent.md
++++ b/contracts/stencils/sampler/sampler-template-agent.md
+@@ -51,6 +51,8 @@ The name never opens with `lym-`, the prefix every hub's server carries.
+ Kill that server before you run `lym loom sampler-done`.
+ Commit what the trial settled as an ordinary change.
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 23e64b07e..6d2fb8ac1 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -266,6 +266,12 @@ var LoomFragmentToolingNames []byte
+ //go:embed loom/loom-fragment-no-record-later.md
+ var LoomFragmentNoRecordLater []byte
+ 
++// LoomFragmentTestEconomy is the rule on which tests a change adds, keeps or merges, and what a review raises about them.
++// A brief includes it by name, and a review rubric points at it, so neither restates it.
++//
++//go:embed loom/loom-fragment-test-economy.md
++var LoomFragmentTestEconomy []byte
++
+ // LoomRubricDiscussionReview is the Discussion-Review rubric, read by every row of the Discussion-Review perch.
+ //
+ //go:embed loom/loom-rubric-discussion-review.md
+@@ -1213,6 +1219,7 @@ var entries = []registryEntry{
+ 	{"loom-fragment-loosened-check", &LoomFragmentLoosenedCheck},
+ 	{"loom-fragment-tooling-names", &LoomFragmentToolingNames},
+ 	{"loom-fragment-no-record-later", &LoomFragmentNoRecordLater},
++	{"loom-fragment-test-economy", &LoomFragmentTestEconomy},
+ 	{"loom-rubric-discussion-review", &LoomRubricDiscussionReview},
+ 	{"loom-rubric-plan-review", &LoomRubricPlanReview},
+ 	{"loom-rubric-code-review", &LoomRubricCodeReview},
+diff --git a/contracts/stencils/weaver/weaver-body-verify-fix.md b/contracts/stencils/weaver/weaver-body-verify-fix.md
+index b8018e2ed..7032e5798 100644
+--- a/contracts/stencils/weaver/weaver-body-verify-fix.md
++++ b/contracts/stencils/weaver/weaver-body-verify-fix.md
+@@ -43,6 +43,8 @@ You never run a Bash call in the background, and you end your turn only after yo
+ 
+ {{template "gatefix-fragment-stale-allowlist"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index 7734d5c30..9e65f1061 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -113,6 +113,8 @@ For each card above, in the order listed:
+ 
+ A card that departs from its own text because a PATTERN entry forbids the card's way records the departure as a `Pattern-Departure:` trailer in that card's commit.
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/webster/webster-body-implementer.md b/contracts/stencils/webster/webster-body-implementer.md
+index e73c9887e..88cf6dcd8 100644
+--- a/contracts/stencils/webster/webster-body-implementer.md
++++ b/contracts/stencils/webster/webster-body-implementer.md
+@@ -104,6 +104,8 @@ Make exactly the changes the card describes, in exactly the targets its type lab
+ 
+ A card that departs from its own text because a PATTERN entry forbids the card's way records the departure as a `Pattern-Departure:` trailer in that card's commit, in the shape the `## Pattern-Departure trailer` section of `{{.specs_dir}}/loom/loom-plan-spec.md` defines.
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/webster/webster-body-verify-fix.md b/contracts/stencils/webster/webster-body-verify-fix.md
+index 3b79e97d3..2421ce70a 100644
+--- a/contracts/stencils/webster/webster-body-verify-fix.md
++++ b/contracts/stencils/webster/webster-body-verify-fix.md
+@@ -46,6 +46,8 @@ You never run a Bash call in the background, and you end your turn only after yo
+ 
+ {{template "gatefix-fragment-stale-allowlist"}}
+ 
++{{template "loom-fragment-test-economy"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 9622d7914..90d1076c3 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -310,7 +310,7 @@ and leaves the rest of the report as it was.
+ ## loom — planning and agent instructions
+ 
+ - [one-instruction-per-job](one-instruction-per-job.md) — the jobs lym's stencils, orch role, specs and skills each instruct in more than one place, where the copies disagree, one shared text and its loading per job, and a PATTERN entry with a scan against new copies.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`, and the other jobs are not yet acted on.
+ - [one-shot-comparison](one-shot-comparison.md) — a one-shot Opus agent against LoomYard's landed result on three tasks: tests, a blind review, size, time and spend.
+   Outcome: open; nothing has yet acted on the study.
+ - [lean-arras-vs-darn-bench](lean-arras-vs-darn-bench.md) — the `lean` arras profile, a one-shot Opus plan and a Sonnet Weaver, against an Opus darn writer on two landed tasks: cost, time, tests and a blind review.
+diff --git a/docs/research/one-instruction-per-job.md b/docs/research/one-instruction-per-job.md
+index 72de8199e..3e48ea469 100644
+--- a/docs/research/one-instruction-per-job.md
++++ b/docs/research/one-instruction-per-job.md
+@@ -6,7 +6,7 @@ commit: f3a30d6b2
+ by: one-instruction-per-job, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`, and the other jobs are not yet acted on.
+ ```
+ 
+ ## Result
+diff --git a/internal/burlerengine/template_test.go b/internal/burlerengine/template_test.go
+index e9af8e063..4026c779a 100644
+--- a/internal/burlerengine/template_test.go
++++ b/internal/burlerengine/template_test.go
+@@ -74,6 +74,7 @@ func fixStepIncludes() map[string][]byte {
+ 	return map[string][]byte{
+ 		"loom-fragment-loosened-check": stencils.LoomFragmentLoosenedCheck,
+ 		"loom-fragment-tooling-names":  stencils.LoomFragmentToolingNames,
++		"loom-fragment-test-economy":   stencils.LoomFragmentTestEconomy,
+ 	}
+ }
+ 
+diff --git a/internal/lenses/config_test.go b/internal/lenses/config_test.go
+index eb4ea6d8e..71f5c9c9d 100644
+--- a/internal/lenses/config_test.go
++++ b/internal/lenses/config_test.go
+@@ -429,7 +429,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 
+ 	for lensName, wantSentences := range map[string][]string{
+ 		"coverage": {
+-			"a missing test for any other branch is no finding.",
++			"`loom-fragment-test-economy`",
+ 			"uses the operand the record names, not a near one",
+ 		},
+ 		"forced-edits": {"a registration no card lists is a finding"},
+diff --git a/internal/lenses/sets/csharp.yaml b/internal/lenses/sets/csharp.yaml
+index 7cf227077..31350ca18 100644
+--- a/internal/lenses/sets/csharp.yaml
++++ b/internal/lenses/sets/csharp.yaml
+@@ -12,14 +12,13 @@ lenses:
+     they forbid guards or try/catch around the repository's own code, ask for
+     none. Report anything else you notice too — emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage in the xUnit or NUnit style, kept to few broad
+-    tests: a behavior that broke before or guards something critical (a break
+-    that lands wrong code, loses data, or corrupts a record or run state) with
+-    no test that would catch its break, narrow tests one [Theory] or
+-    [TestCase] data set could hold, async code tested without awaiting the
+-    result, and assertions weak enough to pass even if the code under test
+-    regressed. A missing test for any other single case, branch or edge is no
+-    finding. Report anything else you notice too — emphasis, never exclusion.
++    Focus on test coverage in the xUnit or NUnit style, judged by the
++    test-economy rule, the stencil `loom-fragment-test-economy`, whose path
++    `lym stencil list` prints: read it first. Look for a missing test the rule
++    makes a finding, narrow tests one [Theory] or [TestCase] data set could
++    hold, async code tested without awaiting the result, and assertions weak
++    enough to pass even if the code under test regressed. Report anything else
++    you notice too — emphasis, never exclusion.
+   performance: |
+     Focus on performance: allocations on hot paths such as boxing, closures and
+     string concatenation in loops, LINQ chains that enumerate more than once or
+diff --git a/internal/lenses/sets/go.yaml b/internal/lenses/sets/go.yaml
+index e40cb8b25..91b201ed4 100644
+--- a/internal/lenses/sets/go.yaml
++++ b/internal/lenses/sets/go.yaml
+@@ -6,14 +6,12 @@ lenses:
+     and failure paths that leave state inconsistent. Report anything else you
+     notice too — emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage, kept to few broad table-driven tests: a behavior
+-    that broke before or guards something critical (a break that lands wrong
+-    code, loses data, or corrupts a record or run state) with no test that
+-    would catch its break, narrow test functions one table-driven test could
+-    hold as rows, and assertions weak enough to pass even if the code under
+-    test regressed. A missing test for any other single case, branch or edge
+-    is no finding. Report anything else you notice too — emphasis, never
+-    exclusion.
++    Focus on test coverage, judged by the test-economy rule, the stencil
++    `loom-fragment-test-economy`, whose path `lym stencil list` prints: read
++    it first. Look for a missing test the rule makes a finding, narrow test
++    functions one table-driven test could hold as rows, and assertions weak
++    enough to pass even if the code under test regressed. Report anything else
++    you notice too — emphasis, never exclusion.
+   performance: |
+     Focus on performance: unnecessary allocations or copies in hot paths,
+     quadratic or worse patterns over data that can grow, blocking calls where a
+diff --git a/internal/lenses/sets/python.yaml b/internal/lenses/sets/python.yaml
+index ae5233410..10e183cf1 100644
+--- a/internal/lenses/sets/python.yaml
++++ b/internal/lenses/sets/python.yaml
+@@ -10,14 +10,13 @@ lenses:
+     state inconsistent. Report anything else you notice too — emphasis, never
+     exclusion.
+   test-gaps: |
+-    Focus on test coverage in the pytest style, kept to few broad tests: a
+-    behavior that broke before or guards something critical (a break that
+-    lands wrong code, loses data, or corrupts a record or run state) with no
+-    test that would catch its break, narrow tests one parametrized test could
+-    hold, fixtures that leak state between tests, and assertions weak enough
+-    to pass even if the code under test regressed. A missing test for any
+-    other single case, branch or edge is no finding. Report anything else you
+-    notice too — emphasis, never exclusion.
++    Focus on test coverage in the pytest style, judged by the test-economy
++    rule, the stencil `loom-fragment-test-economy`, whose path
++    `lym stencil list` prints: read it first. Look for a missing test the rule makes
++    a finding, narrow tests one parametrized test could hold, fixtures that
++    leak state between tests, and assertions weak enough to pass even if the
++    code under test regressed. Report anything else you notice too — emphasis,
++    never exclusion.
+   performance: |
+     Focus on interpreter-level performance: loops that a comprehension, a
+     builtin or a library call does faster, repeated attribute or global lookups
+diff --git a/internal/lenses/sets/rust.yaml b/internal/lenses/sets/rust.yaml
+index 8eee13e1c..76538ec49 100644
+--- a/internal/lenses/sets/rust.yaml
++++ b/internal/lenses/sets/rust.yaml
+@@ -11,15 +11,13 @@ lenses:
+     leave state inconsistent. Report anything else you notice too —
+     emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage in the cargo test style, kept to few broad tests:
+-    a behavior that broke before or guards something critical (a break that
+-    lands wrong code, loses data, or corrupts a record or run state) with no
+-    test that would catch its break, narrow tests one table of cases could
+-    hold, tests that share files, environment or global state and so fail
+-    when run in parallel, and assertions weak enough to pass even if the code
+-    under test regressed. A missing test for any other single case, branch
+-    or edge is no finding. Report anything else you notice too — emphasis,
+-    never exclusion.
++    Focus on test coverage in the cargo test style, judged by the test-economy
++    rule, the stencil `loom-fragment-test-economy`, whose path
++    `lym stencil list` prints: read it first. Look for a missing test the rule makes
++    a finding, narrow tests one table of cases could hold, tests that share
++    files, environment or global state and so fail when run in parallel, and
++    assertions weak enough to pass even if the code under test regressed.
++    Report anything else you notice too — emphasis, never exclusion.
+   performance: |
+     Focus on runtime performance: clones and allocations in a hot loop where
+     a borrow serves, a collect into a Vec only to iterate it once, a Vec or
+diff --git a/internal/lenses/sets/typescript.yaml b/internal/lenses/sets/typescript.yaml
+index 73b2eaa00..cb34c235b 100644
+--- a/internal/lenses/sets/typescript.yaml
++++ b/internal/lenses/sets/typescript.yaml
+@@ -10,15 +10,13 @@ lenses:
+     strings or plain objects, and failure paths that leave state inconsistent.
+     Report anything else you notice too — emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage in the vitest style, kept to few broad tests: a
+-    behavior that broke before or guards something critical (a break that
+-    lands wrong code, loses data, or corrupts a record or run state) with no
+-    test that would catch its break, narrow tests one test.each table could
+-    hold, async code tested without awaiting the result, mocks and timers left
+-    installed between tests, and assertions weak enough to pass even if the
+-    code under test regressed. A missing test for any other single case, branch
+-    or edge is no finding. Report anything else you notice too — emphasis,
+-    never exclusion.
++    Focus on test coverage in the vitest style, judged by the test-economy
++    rule, the stencil `loom-fragment-test-economy`, whose path
++    `lym stencil list` prints: read it first. Look for a missing test the rule makes
++    a finding, narrow tests one test.each table could hold, async code tested
++    without awaiting the result, mocks and timers left installed between tests,
++    and assertions weak enough to pass even if the code under test regressed.
++    Report anything else you notice too — emphasis, never exclusion.
+   performance: |
+     Focus on runtime performance: independent awaits run one after another
+     where Promise.all runs them together, quadratic work over growing arrays
+diff --git a/internal/lenses/template.yaml b/internal/lenses/template.yaml
+index b23834590..f82025cc1 100644
+--- a/internal/lenses/template.yaml
++++ b/internal/lenses/template.yaml
+@@ -64,13 +64,12 @@ lenses:
+     and failure paths that leave state inconsistent. Report anything else you
+     notice too — emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage, kept to few broad tests: a behavior that broke
+-    before or guards something critical (a break that lands wrong code, loses
+-    data, or corrupts a record or run state) with no test that would catch its
+-    break, narrow tests one broad test could hold, and assertions weak enough
+-    to pass even if the code under test regressed. A missing test for any
+-    other single case, branch or edge is no finding. Report anything else you
+-    notice too — emphasis, never exclusion.
++    Focus on test coverage, judged by the test-economy rule, the stencil
++    `loom-fragment-test-economy`, whose path `lym stencil list` prints: read
++    it first. Look for a missing test the rule makes a finding, tests the rule
++    would merge or drop, and assertions weak enough to pass even if the code
++    under test regressed. Report anything else you notice too — emphasis,
++    never exclusion.
+   security: |
+     Focus on security-relevant issues: unchecked or unsanitized input, injection
+     surfaces (command, path, query), unsafe deserialization, secrets or
+@@ -168,12 +167,11 @@ lenses:
+     each, find the card whose Intent carries it and the planned test that
+     reaches it; one broad test may reach many. A criterion the plan argues
+     holds without a test, waives or defers is a finding, and so is a decision
+-    no card carries. The repository keeps few broad tests, never one test per
+-    case: a branch, exit or refusal the cards introduce or change needs a test
+-    of its own only when it broke before or guards something critical, a
+-    break that lands wrong code, loses data, or corrupts a record or run
+-    state. Such a branch no planned test reaches is a finding, never BLOCKING;
+-    a missing test for any other branch is no finding. Apply the Plan-Review
++    no card carries. Which branches, exits and refusals the cards introduce or
++    change need a test is the test-economy rule's call, the stencil
++    `loom-fragment-test-economy`, whose path `lym stencil list` prints: read
++    it first, and raise a missing test only where it makes one a finding.
++    Apply the Plan-Review
+     rubric's "Fidelity to the answer key". Check that each path, comparison or
+     default a card states uses the operand the record names, not a near one,
+     such as the current directory's parent where the record names the
+@@ -190,8 +188,7 @@ lenses:
+     that a zero-value or nil seam of a new field has a stated meaning where a
+     hand-built receiver drives the code. Then, for every new top-level test
+     and every new row, open the existing tests of the same function, and
+-    report a new top-level test that should be a row of an existing test and
+-    a row that repeats a behavior an existing test already reaches. Apply the
++    report each one the test-economy rule does not admit. Apply the
+     Plan-Review rubric's "Reachability of a prescribed refusal", "Verify
+     coverage" and "Test economy". Your list: per row, reaches and
+     fails-if-wrong, or not; per new test, new or repeat. Report anything else
+@@ -266,8 +263,7 @@ lenses:
+     to reach it. Say whether the state it guards can occur at that point, and
+     whether the guarded site recurs elsewhere on a path the card does not
+     guard. A guard whose state cannot occur, and a guarded site that recurs
+-    unguarded, are findings. A guard needs no test of its own: one broad test
+-    may reach many guards, and a guard no planned test reaches is no finding
++    unguarded, are findings. A guard no planned test reaches is no finding
+     here. Your list: per guard, reachable or not.
+   repo-invariants: |
+     Own the repository invariants a card breaks without touching the line that
+@@ -308,15 +304,13 @@ lenses:
+     and "Commit messages and departures" where this round's rubric carries
+     them. Your list: per change, the set you found, covered or not.
+   code-tests: |
+-    Own the tests of the diff. The repository keeps few broad tests, never one
+-    test per case. For each behaviour the diff adds or fixes that broke before
+-    or guards something critical, a break that lands wrong code, loses data,
+-    or corrupts a record or run state, find the test that would fail if it
+-    broke; such a behaviour with no such test is a finding, never BLOCKING, a
+-    stencil's static prose exempt. A missing test for any other single case,
+-    branch, refusal or key is no finding. Narrow tests the diff adds that one
+-    broad test could hold are a finding naming the broad test. Your list: per
+-    critical behaviour, the test that pins it, or none.
++    Own the tests of the diff, judged by the test-economy rule, the stencil
++    `loom-fragment-test-economy`, whose path `lym stencil list` prints: read
++    it first. For each behaviour the diff adds or fixes that the rule calls
++    critical or that broke before, find the test that would fail if it broke,
++    and raise a missing one as the rule says. A test the diff adds that the
++    rule would merge or drop is a finding too. Your list: per critical
++    behaviour, the test that pins it, or none.
+   code-scope: |
+     Own the diff's trace to the decisions that ask for it. List the decisions:
+     where a plan is the answer key, each `### D<n> — <title>` heading of the
+diff --git a/pattern/PATTERN-refusal-way-forward.md b/pattern/PATTERN-refusal-way-forward.md
+index 718a9c0de..b13af3aa8 100644
+--- a/pattern/PATTERN-refusal-way-forward.md
++++ b/pattern/PATTERN-refusal-way-forward.md
+@@ -6,10 +6,8 @@ Another module joins by a change to this entry.
+ - Every refusal reachable through a bound module's verbs names its way forward in a trailing `way forward:` clause.
+   `contracts/specs/refusal-spec.md` defines that clause.
+ - A guard in a bound module that does not protect correctness warns and records rather than halts.
+-- Refusals are tested broadly, never one test per refusal:
+-  a broad test drives a verb through the states a run produces and asserts the messages of the refusals it meets.
+-  A refusal gets a test or a row of its own only when it broke before or guards something critical, per that spec.
+-- A new refusal no test reaches is never a blocking review finding.
++- A test that reaches a refusal asserts its message, way forward included.
++  Which refusals get a test follows [PATTERN-test-speed](PATTERN-test-speed.md#test-economy).
+ - The message is the record: no table lists the refusals.
+ - Enforcement is review discipline; there is no scan.
+ 
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index b1bd062a6..4c1664c5f 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -319,43 +319,23 @@ its test binaries' run times summed over the run's commands, builds and cached r
+ 
+ ## Test economy
+ 
+-The repository keeps few broad tests that catch most breaks, never a test for every corner.
+-A test exists for a behavior, not for a symbol, and no two tests cover the same behavior.
++The rule on which tests a change adds, keeps or merges, and what a review raises about them,
++holds for every repository and stands once, in the shipped stencil `contracts/stencils/loom/loom-fragment-test-economy.md`.
++A brief includes it by name, and a review rubric points at it, so neither restates it.
+ Enforcement is review discipline, not a test.
+-The general rules live in `scribe:testing` and `scribe:golang-testing`;
+-this section keeps what is project-specific, and it wins where it differs from them:
+-no rule here asks to cover every path, case or edge.
+-
+-- A broad test drives a module's public surface through many behaviors, branches and refusals,
+-  and it asserts what each one produces.
+-  The surface is the exported API, a CLI verb or a file contract.
+-  An unexported helper is tested through the surface that uses it.
+-- A case gets a test or a row of its own only when it broke before or guards something critical.
+-  Critical means a break that lands wrong code, loses data, or corrupts a record or run state.
+-  Any other case, branch, refusal or key is caught by a broad test or goes untested.
+-- A missing test for a single case, branch, refusal or key is never a blocking review finding,
+-  and it is no finding at all unless that case broke before or guards something critical.
+-  A review may ask to merge narrow tests into a broad one, or to drop a narrow test a broad one already catches.
++That rule wins where `scribe:testing` and `scribe:golang-testing` differ from it:
++no rule asks to cover every path, case or edge.
++This section keeps only this repository's own parts.
++
+ - A behavior is tested at the lowest tier its real modules run in.
+   An in-memory or temp-dir fixture of the module's own state, or a stand-in for something outside the repository,
+   keeps it at `tier0`; such a behavior is never tested through a real hub.
+   Another module is never faked to lower a tier:
+   when the real one spawns, the test takes its tier, per [PATTERN-test-stand-ins](PATTERN-test-stand-ins.md).
+-- A new test function or file must cover a behavior no existing test covers.
+-  Otherwise it becomes a row in an existing table-driven test, or an assertion in an existing test of that behavior.
+-- Many items of one kind (refusals, claims, rows, verbs, keys) are covered by one table-driven or contract-level test.
+-  They never get one test each, and that test need not hold a row for every item.
+-- No test pins a stencil's static prose.
+-  A stencil test may pin only:
++- A stencil test may pin only:
+   a marker set, a Fill round-trip or a Go-filled marker's position;
+   a value Go fills, reads or names, a fragment Go chooses, or a rule across a stencil family.
+   Review guards the wording.
+-- A review fix adds a test only when the finding is a coverage gap:
+-  a case that broke before or guards something critical, with no test that catches its break.
+-  For any other finding it corrects the existing test that asserted the wrong thing.
+-- A redundant test is a finding, as a missing test for a case that broke before or guards something critical is.
+-  The finding names the existing test that already covers the behavior,
+-  so it stays grounded and fixable by folding or deleting.
+ - `go run ./cmd/testtiming -redundancy` writes the per-test coverage report, `docs/benchmarks/test-redundancy.md`.
+   A run narrowed with `-pkg` rewrites the header and only its own packages' sections of the existing report,
+   so parallel tasks pruning different packages merge cleanly.
