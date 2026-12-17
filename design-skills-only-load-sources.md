@@ -19,3 +19,9 @@ Split board-policy into short shipped files by topic, each loaded only where nee
 
 Operator decision (2026-12-17): no universal rule that a skill is never a source;
 the rule is that content a stencil or another reader also needs moves to a shared place.
+
+
+## The board texts from the instruction study
+
+The report `docs/research/one-instruction-per-job.md` gives jobs 18, 19 and 22, the board texts, to this task:
+state each once, as its shared texts give them.
