@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "a18e1e2ddb3f8c6116c15c8a13c30cb85f585e86",
+  "added_decisions": [
+    {
+      "title": "One runner per host step, with leftovers ended after each git",
+      "digest": "781393780a17ec5def3cd376f9d4b4a31f62ff90007ff8f5b0bd22eb6d10f757"
+    },
+    {
+      "title": "One more after measurement",
+      "digest": "82260c5b40bd39d468c2433dbe522d76500e67b1ee0f6b62781ca52c56f62f86"
+    }
+  ]
+}
