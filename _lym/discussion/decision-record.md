@@ -13,6 +13,12 @@ The run stops once `internal/fabricengine` runs within 30 s on Neve and the next
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-17): Prune only; the host confinement change is its own task
+
+Decision: Take (b), not (a). This run keeps to merge, drop and move-to-later-tier, and does not restructure the fabricengine host tests to run in parallel. It finishes the pruning in hand, measures, and lands; fabricengine within 30 s is no longer this run's bar. The parent files the production change, one host step reusing one tenter confinement, as its own entry in gate-speed. Leave granted for three one-at-a-time foreground calls, no repeats: lym gate test --host local --tier 2 for ./internal/fabricengine, ./internal/creelcli and ./internal/gatecli.
+
+Rationale: The serial tenter chain (HostMerge, HostGitRequest, HostGit) sets a floor of about 60 s that pruning cannot pass; parallelising it is fragile under process-wide HOME, XDG_STATE_HOME, PATH and gitexec.StopReflogs. The operator judged this task too big for one darn: the cuts go as a series of smaller tasks.
+
 ## Constraints
 
 ## Auto-mode assumptions
