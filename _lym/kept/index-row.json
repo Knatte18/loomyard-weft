@@ -1,0 +1,16 @@
+{
+  "slug": "sandbox-verb-broker",
+  "handle": "T10",
+  "title": "lym sandbox from a tent: the sandbox broker request, placement and docs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ee6c43ed7c28048ee55ccd8a591a7039e272d691",
+  "landing_time": "2026-12-17T07:30:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
