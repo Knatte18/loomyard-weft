@@ -660,6 +660,24 @@
       "created": "2026-12-17T07:05:41Z",
       "revised": "2026-12-17T07:05:41Z",
       "filed_by": "area-trial-sandboxes-round-3"
+    },
+    {
+      "id": 2947,
+      "handle": "B2",
+      "slug": "tenting-dotnet-nuget-denied",
+      "title": "dotnet restore and build fail inside a tent: no NuGet cache grant",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md. The capture child also needed 57 s to record its start against a 30 s limit on three rounds. Read from the hub orch post and the capture log, not reproduced.",
+      "created": "2026-12-17T07:05:43Z",
+      "revised": "2026-12-17T07:05:43Z",
+      "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
   "prime_owner": "neve",
