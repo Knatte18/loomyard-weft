@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:09:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:09:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 gitshim-faster-c-followup-2ceaf8
+
+- 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
+- 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
 ## E3 drift-defer-parent-only
 
@@ -27,10 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
 - 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
 - 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
-
-## E2 gitshim-faster-c-followup-2ceaf8
-
-- 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
 ## tenter-check-slow-loose-objects
 
