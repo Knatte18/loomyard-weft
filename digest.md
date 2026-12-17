@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T12:07:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T12:07:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## row-output-paths-from-lym
+## T11 lym-dir-outside-anchor
 
-- 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
-- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
-
-## lym-dir-outside-anchor
-
+- 12-17 12:07 board-write by operator: removed T11 lym-dir-outside-anchor
 - 12-17 11:58 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 11:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 11:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -25,6 +20,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
 - 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
 - 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
+
+## row-output-paths-from-lym
+
+- 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
+- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
 
 ## host-step-one-confinement
 
