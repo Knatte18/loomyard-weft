@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## entry-type-rule-set
 
+- 12-17 07:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 07:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-17 07:37 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F2): the arbiter's round-1 ruling arbiter-r1-ff2a9f, recorded in the decision record's Rulings section, keeps the single triage instruction (contracts/specs/beam-triage-spec.md), lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule, and it settles the finding; the code matches it and no fixer work follows. Round 2 is at the hard cap with no open BLOCKING finding, a green live gate and verdict CONVERGED, so accept.
 - 12-17 07:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
