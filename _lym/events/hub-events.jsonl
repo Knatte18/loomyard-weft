@@ -9178,3 +9178,4 @@
 {"time":"2026-12-17T15:25:08.019264657Z","id":"415fe6d4f8905725","machine":"neve","actor":"ly:orch","slug":"tented-stuck-writer-no-revive","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-17T15:31:08.279443537Z","id":"49a2480faf3e2a13","machine":"neve","actor":"ly:DOBBY","slug":"farm-release-swap-back","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-17T15:31:22.419299752Z","id":"576b0153493438e4","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-17T15:31:49.801851378Z","id":"252d7ac8280c1d75","machine":"neve","actor":"operator","handle":"T23","slug":"tented-stuck-writer-no-revive","kind":"board-write","what":"removed T23 tented-stuck-writer-no-revive","why":""}
