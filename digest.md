@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:37:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:37:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T35 row-output-paths-from-lym
@@ -969,6 +969,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 10:37 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: released; changed T34 farm-release-swap-back: released; changed T33 farm-boot-restart: released; changed T35 row-output-paths-from-lym: released
 - 12-17 10:23 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T14 lymnet-farm-layer: depends_on; changed T19 skills-only-load-sources: depends_on; changed T30 guards-refused-scoper-none: depends_on; removed T11 lymnet-module-base
 - 12-17 10:13 settle by ly:AUTONOMY: dropped ly:step-loops-sigterm-unrecorded:darn's reply #8915, because its forward has no entry in the relay record
 - 12-17 10:04 board-write by operator: changed P2 gate-speed: order; changed T9 host-step-one-confinement: depends_on; removed T33 test-prune-heavy-packages
