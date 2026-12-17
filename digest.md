@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:09:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:09:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 gate-speed
+
+- 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
+- 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
 
 ## T33 test-prune-heavy-packages
 
@@ -25,10 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
 - 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
 - 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
-
-## P2 gate-speed
-
-- 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
 
 ## T31 step-loop-idle-s-followup-bb9e53
 
