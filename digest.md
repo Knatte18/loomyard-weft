@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:05:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:06:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## one-instruction-per-job
+
+- 12-17 08:06 landing by ly:DOBBY: one-instruction-per-job: landed as a4e8d66bbb55
+- 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:33 board-write by ly:orch: changed T18 one-instruction-per-job: released, status draft → none
+- 12-16 20:33 board-write by ly:orch: changed T18 one-instruction-per-job: depends_on
+- 12-16 20:33 board-write by ly:orch: created T18 one-instruction-per-job (task)
 
 ## T30 guards-refused-scoper-none
 
@@ -126,13 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:47 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:21 board-write by ly:triage: changed T20 tenting-git-policy-missing: released, status draft → none, because triage agent: releasing the darn task made from note tenting-git-policy-missing
 - 12-17 07:20 board-write by ly:triage: changed T20 tenting-git-policy-missing: body, handle B1 → T20, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note tenting-git-policy-missing is a group of one (tented start), made a darn light task
-
-## one-instruction-per-job
-
-- 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:33 board-write by ly:orch: changed T18 one-instruction-per-job: released, status draft → none
-- 12-16 20:33 board-write by ly:orch: changed T18 one-instruction-per-job: depends_on
-- 12-16 20:33 board-write by ly:orch: created T18 one-instruction-per-job (task)
 
 ## entry-type-rule-set
 
