@@ -1,6 +1,6 @@
 # Arras release refusal names a motif upsert the motif rule refuses
 
-`arras-hint-lacks-motif-reason` · Note · bug, board
+`arras-hint-lacks-motif-reason` · Task · bug, board · draft
 
 Seen in the entry-type-rule-set landing (f3a30d6b2), under To check by hand, and in the board tidy of 2026-12-17.
 
