@@ -20,7 +20,7 @@
      or with darn-fragment-make-change-gated when a cold fixer clears the row's verify gate.
      report_directive holds darn-fragment-report, led by a blank line, when darn.report_dir is set.
      It shares make_change's line, so an empty value leaves the prompt's bytes unchanged.
-lym-stencil: sha256=a9a1f7b4a2ed38b46b5a50f70b2b22f323da50c0f574529597facb4c45b27576 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=04d905aaec7ca83e91abb76c6a6100234dda90e9a537f12002c9065c3929fb59 build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
 
 # Darn — make the change a board entry asks for, in one session
 
@@ -79,7 +79,8 @@ Check whether landed work, another board entry or another run overtook or contra
 
 ## Step 5 — Write the change description
 
-Write the change description to `{{.description_path}}`, in the format the final-summary spec defines at `{{.specs_dir}}/loom/loom-final-summary-spec.md`.
+Write the change description, `{{.description_path}}`, in the format the final-summary spec defines at `{{.specs_dir}}/loom/loom-final-summary-spec.md`.
+Take its path from `lym loom output-paths` right before you write it, as a stop report too.
 Read that spec for the format; it is authoritative and this prompt does not restate it.
 Write the description for a reviewer who knows the codebase but has not seen this session, and never describe the session's own process.
 That reviewer knows nothing of the tooling that ran this session: name nothing of it that the repository itself does not hold, such as LoomYard, lym, the board, the task, the Sketch, the decision record, the parent, an orch, a gate or a tier, and never "item N of the task"; state the requirement or the decision itself.
