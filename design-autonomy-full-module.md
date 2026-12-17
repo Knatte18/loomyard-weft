@@ -1,6 +1,6 @@
 # Make full autonomy a module that works through lym verbs
 
-`autonomy-full-module` · Task · feature, dobby, orch, arbiter, shed · running · Discussion-Bouncer
+`autonomy-full-module` · Task · feature, dobby, orch, arbiter, shed · halted · Discussion-Bouncer
 
 ## Seen
 
