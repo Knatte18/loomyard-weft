@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:03:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:03:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T31 step-loop-idle-s-followup-bb9e53
+
+- 12-17 09:03 board-write by ly:triage: changed T31 step-loop-idle-s-followup-bb9e53: handle E2 → T31, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because triage: lone note step-loop-idle-s-followup-bb9e53, enhancement, so a darn task; solid because it widens the usage-limit wait machinery beside the API-error re-send and account switch
+- 12-17 09:03 board-write by operator: created E2 step-loop-idle-s-followup-bb9e53 (note)
 
 ## step-loop-idle-stalled-unbounded
 
@@ -13,10 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
 - 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
-
-## E2 step-loop-idle-s-followup-bb9e53
-
-- 12-17 09:03 board-write by operator: created E2 step-loop-idle-s-followup-bb9e53 (note)
 
 ## T20 gate-package-weight-study
 
