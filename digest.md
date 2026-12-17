@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-17T14:04:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 loomcli-test-restructure
+## loomcli-test-restructure
 
+- 12-17 14:04 landing by ly:DOBBY: loomcli-test-restructure: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get loomcli-test-restructure shows it
 - 12-17 14:03 board-write by operator: changed S1 loomcli-test-restructure: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
 - 12-17 13:54 settle by ly:orch: decision add: D, E and F wait on run-machinery-core and autonomy-two-levels, because Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
