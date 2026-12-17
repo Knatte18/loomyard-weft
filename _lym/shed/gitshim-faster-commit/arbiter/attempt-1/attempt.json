@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-17T09:08:19.771008575+01:00",
+  "deadline": "2026-12-17T09:38:19.771008575+01:00",
+  "strand_guid": "4d2dd5e954c7ab9cc91d2ba9681ed228",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/gitshim-faster-commit/_lym/shed/gitshim-faster-commit/drive-reports/drive-envelope-20261217-090819-a7c2.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/gitshim-faster-commit/_lym/shed/gitshim-faster-commit/drive-reports/drive-report-20261217-090819-816b.md",
+  "snapshot": {
+    "head": "ae8aced713dbd00e071d3da7e2af8e80867a297f",
+    "branch": "gitshim-faster-commit",
+    "dirty": {}
+  }
+}

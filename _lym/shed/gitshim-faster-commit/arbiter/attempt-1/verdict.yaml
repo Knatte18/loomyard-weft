@@ -1,0 +1,25 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, below the hard cap, with no open BLOCKING finding, live gate not red, and every input read.
+  The one decision finding, F2, asks whether the change description may give host-side figures alone, without the whole brokered commit and the hooks' share.
+  Neither the board entry nor the decision record settles that, and the task's scope is closed, so I ruled it: the gap is accepted.
+  The diff changes only the host side (open, facts, run, close). The shim's steps, the hooks, the socket round trip and the broker's placement reads are unchanged, so the whole commit's before/after delta is the host delta the Figures table gives.
+  summary.md lines 44-52 say plainly what the figures leave out.
+  A before figure for the whole commit would also need the merge base built and run as a live shim and broker, which the run's fixer cannot do.
+  The whole-commit, hooks-apart measurement that would show what is left to cut goes to a board note as follow-up.
+  The round's fixer already fixed F1, F3 and F4. The rulings leave no fixer work, so the round is accepted, not continued.
+verbs:
+  - |-
+    lym loom circling accept gitshim-faster-commit --why "Arbiter ruling F2: accept the gap. The before/after figures cover the host side, the only part the diff changes; the shim, hooks, socket round trip and broker placement reads are unchanged, so the whole commit's delta equals the host delta, and summary.md says plainly what is left out. The whole-commit measurement with the hooks apart goes to a board note as follow-up. F1, F3, F4 were fixed by the round's fixer; no BLOCKING finding open, live gate not red."
+rulings:
+  - finding: F2
+    call: Accept that the Figures table covers the host's part of the commit alone. The diff changes only that part, so the whole commit's before/after delta equals the host delta, and the change description says plainly what it leaves out.
+    follow_up:
+      title: Measure the whole brokered commit step by step
+      body: |-
+        The board entry for making a commit through the git shim fast asked to measure where the time goes step by step, with the hooks apart from the broker.
+        The change that started tenter once in place of three times measured only the host side (393.7 ms before, 140.2 ms after, on Neve).
+        Still unmeasured: the whole brokered `git commit -m` of one changed file, split into the shim's steps inside the tent (its rev-parse and git config lookups), the repository's commit hooks, the socket round trip, the broker's placement reads (tmux pane listing, git worktree list, identity records, config reads) and the host part.
+        Take that measurement at the current tip under one setup, so the next cut targets the largest remaining step. The one tenter start, at about 140 ms, is likely the largest of them.
+      labels:
+        - git
