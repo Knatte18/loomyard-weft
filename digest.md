@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:45:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:52:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-git-call-sources
