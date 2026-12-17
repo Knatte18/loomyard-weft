@@ -1,10 +1,12 @@
-<!-- This is the template for the orch note, rendered to a file by RenderNoteTemplateFile (internal/orchengine/prompt.go).
+<!-- This is the template for the orch note.
+     RenderNoteTemplateFile (internal/orchengine/prompt.go) renders it to a file.
      The session fills it in at the path the note request names and ends its turn.
      It carries no markers.
-lym-stencil: sha256=96013389ab01b4f040eec20dfd5d63890d751601b8803019c6513ac122e73bb2 build=ef912d4155479098331ad98253e9a38250450e09 time=2026-10-27T07:47:27Z -->
+lym-stencil: sha256=2ea3a5d0b93359a61407e58115faef100293abf7e06ec7688cacb29e2b4b9908 build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
 # Orch note
 
 Runs, the board and anything else `lym` can read stay out of this note: the next session reads them from `lym`.
+The path of an output file stays out too: whoever writes the file gets it from `lym loom output-paths`, run in the run's worktree right before writing.
 
 ## Doing now
 

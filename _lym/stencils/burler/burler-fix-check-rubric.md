@@ -2,7 +2,7 @@
      The fixer reads it from its deployed path before it spawns the forks, so every fork inherits it.
      `selfCheckBlock` (internal/burlerengine/prompt.go) names that path in the self-check part.
      It declares no marker.
-lym-stencil: sha256=41b1d328a24b7da5b6e16a57d3109bd38b335a799552f88b8e88428f5c1cc184 build=7fed718b6887c314771dc4e595e0a58f793221c4 time=2026-12-02T07:41:35Z -->
+lym-stencil: sha256=89d8632e0b5b6dff5664a9cdd3d374651fa1f960f2ec75966d245c51ae957c44 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 # Fix-check rubric
 
 This rubric is for checking a fix you just made to a reviewed artifact, never for reviewing the artifact afresh.
@@ -20,8 +20,5 @@ Text the fix did not touch and does not reach is out of scope, however wrong it 
 - A finding names the changed text it concerns (file and section, decision, card or line), what is wrong, and the evidence: a quote from the artifact, a `path:line` or glyph in the code, a `PATTERN` entry, or a test.
 - A finding that only repeats a review finding the fixer already fixed is not a finding.
 - A finding that proposes a further improvement the review never asked for, and that the fix did not make worse, is not a finding.
-- A fix that adds no test for a single case, branch, refusal or key is not a finding,
-  unless that case broke before or guards something critical and no test catches its break:
-  a break that lands wrong code, loses data, or corrupts a record or run state.
-- A fix that merges narrow tests into one broad test, or drops a narrow test a broad one already catches, is not a finding,
-  unless it leaves such a case uncaught.
+- A fix's tests are judged by the test-economy rule, `loom/loom-fragment-test-economy.md` in the stencils directory that holds this rubric:
+  a fix that adds, merges or drops tests as that rule allows is no finding.

@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=379373dd896c3bd6196aebdb44f2422161ba1ab4e1588d0bcc916ce257b36318 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
+<!-- lym-stencil: sha256=eb2196975e4cf4be682bd18ae86cc6c5605c34126104dcc6bac64ff319e8ab47 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Webster implementer job — read your cards, implement, commit, report
 
@@ -105,6 +105,8 @@ Make exactly the changes the card describes, in exactly the targets its type lab
    Never amend, squash, rebase or reset a commit already made: a status push may have published it, and a rewritten commit leaves the task branch diverged from origin.
 
 A card that departs from its own text because a PATTERN entry forbids the card's way records the departure as a `Pattern-Departure:` trailer in that card's commit, in the shape the `## Pattern-Departure trailer` section of `{{.specs_dir}}/loom/loom-plan-spec.md` defines.
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-loosened-check"}}
 

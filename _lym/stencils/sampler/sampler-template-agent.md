@@ -11,7 +11,7 @@
      It is empty when the worktree has no PATTERN overview.
      The prompt carries paths only, never file content, bar the PATTERN overview inside pattern_directive.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=c6340822777bcc1b1929964333737d9ef023351a8768ba7714e4446b3ae9a7b9 build=f078d3757ade5c15b77e406b16880417e46079ed time=2026-12-14T07:26:16Z -->
+lym-stencil: sha256=32f72d634758e6a1ce587b86015cfcf2c775a0f30d30a25d101135b951a7f3d5 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Sampler — work out a change with the operator
 
@@ -51,6 +51,8 @@ Start any tmux a trial needs outside lym, on a server of its own: `tmux -L <name
 The name never opens with `lym-`, the prefix every hub's server carries.
 Kill that server before you run `lym loom sampler-done`.
 Commit what the trial settled as an ordinary change.
+
+{{template "loom-fragment-test-economy"}}
 
 {{template "loom-fragment-loosened-check"}}
 

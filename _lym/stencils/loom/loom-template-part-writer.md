@@ -7,7 +7,7 @@
      It includes seat-directive-writer and the plan-format blocks loom-block-plan-glyphs, loom-block-plan-format,
      loom-block-plan-overview and loom-block-plan-cards, each rendered from the same map.
      The blocks' gate_tiers and specs_dir come from the table.
-lym-stencil: sha256=89a0bd52bdd71b0d88c495cfa5f92e24c824f59c18325606de6df563fe752bd3 build=40c66912c08839dc8d46483f325e6474c3062a7d time=2026-11-17T14:20:00Z -->
+lym-stencil: sha256=5b17c3154c7a43a4d369b365e210d6ea0de01da21575b37baa9c86edbe8d3db0 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Part writer — turn one part's contract into plan cards
 
@@ -58,6 +58,8 @@ Create `{{.plan_dir}}` if it does not exist, and write your part there as a plan
 
 {{template "loom-block-plan-overview"}}
 {{template "loom-block-plan-cards"}}
+
+{{template "loom-fragment-test-economy"}}
 
 ## Step 4 — Write `{{.overview_path}}` last, then check your part
 

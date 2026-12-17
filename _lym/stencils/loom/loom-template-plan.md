@@ -21,7 +21,7 @@
      self_check is a required marker, the body of Step 5, filled by internal/loomengine's PlanTable.
      It carries the fragment that has the writer run the validator or, when the row's gate has a cold fixer, the one that has it run none.
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
-lym-stencil: sha256=2b2b5b7a5eb5239f5cec41a8a87f14584e94eddde32fa45a0420e188fe0ef9ef build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
+lym-stencil: sha256=207f0380e104fbfd3fbd97494c8c5c898ac24a6ba3e09d263cb1702437b29188 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 # Plan — read the decision record, write a plan-format flat-card plan
 
@@ -97,6 +97,8 @@ Insert or remove a card only with `lym loom insert-card` or `lym loom remove-car
 {{template "loom-block-plan-overview"}}
 When the decision record has a `## PATTERN changes` section, copy its bullets into the overview's `## PATTERN changes` section, one per entry, without the added-after-Discussion suffix; the plan gate refuses a mismatch.
 {{template "loom-block-plan-cards"}}
+
+{{template "loom-fragment-test-economy"}}
 
 ## Step 4 — Write `{{.overview_path}}` LAST
 

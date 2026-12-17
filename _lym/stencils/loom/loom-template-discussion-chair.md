@@ -8,14 +8,16 @@
      It declares no marker of its own;
      every marker reaches it through the blocks it includes, each rendered whole from that same map:
      loom-template-discussion, the interview prompt, and seat-directive-chair.
-     It also includes loom-fragment-no-record-later, which carries no marker;
-     it sits here, since a block's own plain includes are not read.
-lym-stencil: sha256=b4e353e58cf6ed119babf17cb6b52b22ffef77ac3fb3102c9a99809f48624e37 build=818b14c0258ee88e1c1403f3a2cddf0d5b9caa95 time=2026-12-04T07:51:59Z -->
+     It also includes loom-fragment-no-record-later and loom-fragment-test-economy, which carry no marker;
+     they sit here, since a block's own plain includes are not read.
+lym-stencil: sha256=0bcf292d172684803b5693e5953893b614a150dfc3ba69392c4c45ee9283b9d7 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
 
 {{template "loom-template-discussion"}}
 {{template "seat-directive-chair"}}
 
 {{template "loom-fragment-no-record-later"}}
+
+{{template "loom-fragment-test-economy"}}
 
 ## Working with your advisors
 
