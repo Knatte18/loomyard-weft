@@ -1,0 +1,55 @@
+# Plan: the lymnet farm layer
+
+## Batches
+
+- `01-ssh-destination`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `02-spawn-lifecycle`: done after 1 attempt(s)
+  - Files changed outside its targets: `lymnet/internal/gitstore/gitstore.go`, `lymnet/spawn/spawn.go`
+  - Pattern departures: none
+- `03-shared-file-locks`: done after 1 attempt(s)
+  - Files changed outside its targets: `lymnet/internal/filelock/filelock.go`
+  - Pattern departures: none
+- `06-farm-names`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `07-farm-language-facts`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `08-farmwire-move`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/farmlisten/cargolock_test.go`, `internal/farmlisten/dependencies_test.go`, `internal/farmlisten/export_test.go`, `internal/farmlisten/forward_integration_linux_test.go`, `internal/farmlisten/node_launch_linux_test.go`, `internal/farmlisten/npmlock_test.go`, `internal/farmlisten/provision_caller_test.go`, `internal/farmlisten/provision_frames_test.go`, `internal/farmlisten/provision_test.go`, `internal/farmlisten/relay_linux_test.go`, `internal/farmlisten/relay_test.go`, `internal/farmlisten/release_probe_test.go`, `internal/farmlisten/release_test.go`, `internal/farmlisten/run_test.go`, `internal/farmlisten/server_linux_test.go`, `internal/farmlisten/socket_integration_linux_test.go`, `internal/farmlisten/socket_test.go`, `internal/farmlisten/state_test.go`, `internal/farmlisten/tentpeer_linux_test.go`, `internal/farmlisten/update_test.go`, `internal/farmlisten/uvlock_test.go`, `internal/farmserve/language_test.go`, `internal/farmserve/npmlock_integration_test.go`, `internal/gatecli/farm_integration_linux_test.go`, `internal/gatecli/farm_test.go`, `internal/gatecli/farmattempt_integration_linux_test.go`, `internal/gatecli/farmattempt_test.go`, `internal/gatecli/farmchoice_test.go`, `internal/gatecli/farmlink_integration_linux_test.go`, `internal/gatecli/farmpeerlink_integration_linux_test.go`, `internal/gatecli/farmresults_test.go`, `internal/gatecli/farmroute_integration_linux_test.go`, `internal/gatecli/farmroute_test.go`, `internal/gatecli/farmrun_integration_linux_test.go`, `internal/gatecli/pair_integration_linux_test.go`, `internal/hubview/gateruns_integration_linux_test.go`, `internal/testkit/farmkit/receive_test.go`
+  - Pattern departures: none
+- `09-link-channels`: done after 2 attempt(s)
+  - Files changed outside its targets: `internal/farmlisten/accept.go`, `internal/farmlisten/cargolock_test.go`, `internal/farmlisten/language.go`, `internal/farmlisten/provision.go`, `internal/gatecli/farmchoice_test.go`
+  - Pattern departures: none
+- `10-job-interface`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `11-farm-starter`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/testkit/enforcement_test.go`, `lymnet/go.mod`
+  - Pattern departures: none
+- `12-farm-server-seams`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/farmserve/installedrelease_integration_linux_test.go`, `internal/farmserve/language.go`, `internal/farmserve/peerruns.go`, `internal/farmserve/runner.go`, `internal/farmserve/trim.go`
+  - Pattern departures: none
+- `13-farm-modes`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `14-live-farm-tests`: done after 2 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `15-tests-onto-the-starter`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/farmserve/ramroot_integration_linux_test.go`, `internal/farmserve/runsession_integration_linux_test.go`, `internal/farmserve/starthost_other_test.go`
+  - Pattern departures: none
+- `16-farm-packages-move`: done after 2 attempt(s)
+  - Files changed outside its targets: `cmd/lym/testonlycode_linux_test.go`, `internal/farmlive/commands_integration_linux_test.go`, `internal/farmlive/ownuser_integration_linux_test.go`, `internal/farmlive/releaseprobe_integration_linux_test.go`, `internal/farmlive/support_test.go`, `internal/farmlive/testmain_test.go`, `internal/farmlive/update_integration_linux_test.go`, `internal/farmserve/starthost_other_test.go`, `internal/farmserve/testdata/dpkg/neve-status`, `internal/farmserve/testdata/probes/neve-mounts`, `internal/farmserve/testdata/probes/neve-swaps`, `internal/farmserve/testdata/probes/septim-mounts`, `internal/farmserve/trim_unix_test.go`, `internal/gatecli/farm_integration_linux_test.go`, `internal/gatecli/farm_test.go`, `internal/gatecli/farmattempt_integration_linux_test.go`, `internal/gatecli/farmattempt_test.go`, `internal/gatecli/farmdotnet_integration_linux_test.go`, `internal/gatecli/farmlink_integration_linux_test.go`, `internal/gatecli/farmmodules_integration_linux_test.go`, `internal/gatecli/farmpeerlink_integration_linux_test.go`, `internal/gatecli/farmroute_integration_linux_test.go`, `internal/gatecli/farmrun_integration_linux_test.go`, `internal/gatecli/pair_integration_linux_test.go`, `internal/hubview/gateruns_integration_linux_test.go`, `internal/hubview/gateruns_test.go`, `internal/testkit/farmkit/releases.go`, `lymnet/farmserve/starthost_other_test.go`, `lymnet/farmserve/testdata/dpkg/neve-status`, `lymnet/farmserve/trim_unix_test.go`, `lymnet/testkit/farmkit/probes/neve-mounts`, `lymnet/testkit/farmkit/probes/neve-swaps`, `lymnet/testkit/farmkit/probes/septim-mounts`, `lymnet/testkit/farmkit/releases.go`, `pattern/PATTERN-cli-cobra.md`, `tools/deploy/release_test.go`
+  - Pattern departures: 16: farm-packages-move (fix): PATTERN-test-only-code — lymdirs.FarmToolchainDirName stays with no production caller until the next step of the change deletes it, since that step names it as its own deletion
+- `17-retire-root-copies`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/gitrepoboundary_test.go`, `internal/gitrepo/treepack_integration_test.go`, `internal/langtable/langtable.go`
+  - Pattern departures: none
+- `18-sshd-container`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `19-module-layer-guard`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/networkmodule_test.go`
+  - Pattern departures: none
