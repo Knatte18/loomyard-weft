@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:49:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:49:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-package-ratchet
@@ -902,6 +902,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:34 settle by ly:AUTONOMY: dropped ly:test-prune-heavy-packages:darn's reply #8907, because its forward has no entry in the relay record
 - 12-17 09:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:25 settle by ly:triage: the triage agent settled its line: tasks made: `lens-test-rule-pointer` (`lens-test-rule-pointer`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `lens-test-rule-pointer`, because Made the enhancement note lens-test-rule-pointer a light darn task and released it, waiting on test-rule-one-place, which ships the fragment the lenses are to point at and is not on main yet.
