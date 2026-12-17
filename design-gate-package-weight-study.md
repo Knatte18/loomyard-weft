@@ -4,6 +4,9 @@
 
 The operator finds the gates far too heavy, heavier than a while ago, and suspects `internal/fabricengine` has grown again after the cut that brought it down.
 `gate.yaml` still exempts `internal/fabricengine` with a budget of 345 s against the default `package_budget_sec` of 60.
+After the restructuring, the full `fabricengine` suite ran in under 20 s, down from about 2.5 min for weeks (operator, 2026-12-17).
+`lym gate report --since 2026-12-17` lists the `fabriccli`, `gatecli` and `loomcli` exemptions as droppable, measured within 60 s by a whole-tree finalize call on Neve, but not `fabricengine`.
+So `fabricengine` ran over 60 s in that call: find whether it has grown back, and since which change.
 
 ## What to find
 
