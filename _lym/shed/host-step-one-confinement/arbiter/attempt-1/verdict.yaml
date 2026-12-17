@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Round 1 is below the hard cap, and F1 still needs a fix, so the segment continues with F1 ruled in scope.
+  F1: the board entry asks for one tenter start per step with the confinement's reach unchanged, and the parent's decision asks that no process a git leaves behind outlives that git. The review's two options each give up one of these. A third keeps both: a secret known only to the host and the runner's shell, on every request and answer line.
+  I checked the parts of it on this machine, outside tenter. A child of a dash shell could write the shell's stdout through /proc/<pid>/fd/1, as F1 says. It could not open the shell's /proc/<pid>/mem, with Yama's ptrace_scope at 1, and the shell's unexported variable was not in its environ. I have not run the protocol under tenter or in the Runner; the fixer's test does that.
+  The request lines need the secret too: a git's child can write the shell's stdin the same way, and so queue a script that runs after the kill.
+  F3: the gate report shows both allowed after runs were made, at 12:34 and 12:40 on 2026-12-17, and both failed. The record allows no further repeat, so I accept the gap. The before run took 29.4 s and the last after run 25.4 s, about 5 s of it one failing subtest's wait. The change description already says the after figures come from a failing run.
+  Not ruled, since no decision finding raises it: the round's fixer added two cases where a step makes another tenter start, a wait on a lock another process holds and a git-checking start that registers mid-step. Its report asks that the one-start line be read with those two exceptions.
+verbs:
+  - |-
+    lym loom circling continue host-step-one-confinement --in-scope F1 --why "F1 ruled in scope: the record asks for one start per step and for no process outliving its git, and a per-shell secret on every request and answer line meets both. F3 ruled: accept the missing passing after figure, with no further measurement."
+rulings:
+  - finding: F1
+    call: |-
+      Fix it inside the one start, with neither of the finding's two options: in internal/gitexec/runner.go, Runner makes a fresh random secret for each shell start and writes it as the first line on the shell's stdin, before the ready line; the shell reads it into an unexported variable, never in argv, the environment or a file; every request line and every answer line carries it; the shell exits non-zero on a request line without it, before running any script, and the host treats an answer without it as a broken runner; extend the existing runner or host git test so that a git's child writing a forged answer to the shell's /proc fd 1, and one writing a forged request to its fd 0, each make the step fail; state in Runner's doc comment that the secret relies on the kernel refusing a git's child the shell's memory, as Yama's ptrace_scope of 1 or more does, and on tenter's PID namespace for the kill, and accept the gap on a host without either.
+  - finding: F3
+    call: |-
+      Accept the gap: the 30 s line stays without a passing after figure, no further measurement run is made, and the change description keeps its figures, labelled as coming from a failing run of earlier code.
