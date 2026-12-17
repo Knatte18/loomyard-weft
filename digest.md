@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:12:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:12:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## step-loops-sigterm-unrecorded
 
+- 12-17 10:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8910 to ly:step-loops-sigterm-unrecorded:darn, because the orch answered the forward of the question
 - 12-17 10:12 settle by ly:orch: decision add: A loop lym ended on purpose halts as deliberate-stop, because It meets the entry's ask that a deliberate stop is not reported as a failure, with the smallest change and no risk of a re-step; leaving the status unwritten risks a restarted loop.
 - 12-17 10:12 settle by ly:AUTONOMY: handed question #8910 on to ly:orch, because the answerer escalated: The question is a design choice the record leaves open: how to report a loop that lym ended on purpose. The board entry's "What to do" says "Record the cause where lym itself stops a loop, so the halt names it and a deliberate stop is not reported as a failure." It does not say whether the run state stays failed, whether a new anomaly kind such as 'deliberate-stop' is added, or whether part 2 may be dropped to a board note. The decision record's Decisions, Scope and Acceptance criteria sections are empty, and it has no "Added after Discussion" entry. Dropping part 2 would also leave out something the entry asks for. The asker also asks for the call to be recorded with lym loom decision add, which the answerer may not do.
 - 12-17 10:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
