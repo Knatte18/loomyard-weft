@@ -1,6 +1,6 @@
 # Intake trusts the operator's other GitHub accounts listed in hub config
 
-`intake-trusted-logins` · Task · enhancement, board, config · draft
+`intake-trusted-logins` · Task · enhancement, board, config
 
 ## Seen
 
