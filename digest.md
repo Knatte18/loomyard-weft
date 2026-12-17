@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:54:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:54:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-test-restructure
 
+- 12-17 13:54 settle by ly:orch: decision add: D, E and F wait on run-machinery-core and autonomy-two-levels, because Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
 - 12-17 13:54 settle by ly:orch: decision add: Aim 2 answered by D8; engine reads stay out, because Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
 - 12-17 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 13:54 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
@@ -855,7 +856,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 17:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.
 - 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
 
 ## F1 farm-peer-start-and-go
 
