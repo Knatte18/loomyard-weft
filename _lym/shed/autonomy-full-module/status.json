@@ -297,7 +297,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-full-module/_lym/reviews/discussion/round-4-bouncer-ledger.md",
       "at": "2026-12-17T07:07:41Z",
-      "started_at": "2026-12-17T07:05:55Z"
+      "started_at": "2026-12-17T07:05:55Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 2,
+      "halt": "Discussion-Bouncer/20261217T070744.085692263Z-4"
     }
   ],
   "product": {
