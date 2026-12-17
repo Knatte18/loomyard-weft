@@ -385,28 +385,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 2957,
-      "handle": "F3",
-      "slug": "one-instruction-178ec6-decisions",
-      "title": "Decisions from the study of instructions stated more than once",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "stencil",
-        "orch",
-        "heddle",
-        "pattern"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Five open calls and six tasks from docs/research/one-instruction-per-job.md",
-      "body": "The report `docs/research/one-instruction-per-job.md` lists the jobs lym's agent texts state more than once, one shared text for each, and six tasks.\n\n## Findings that ask for a decision\n\n- May the rule on a whole tmux-tier run stand in two places, one for the stencils and one for the orch?\n  Recommended: yes.\n- Does Weaver report `OK` over a batch gate failure its cards did not cause, as Webster does?\n  Recommended: yes, with each such failure listed.\n- Where does the orch file a lym bug in LoomYard's own hub?\n  Its main file says `lym selfreport create`, its findings file says the board.\n  Recommended: the board.\n- Does the 72-character title cap hold for every change description?\n  Recommended: yes, stated in the spec and checked by `lym loom validate-description`.\n- Does the scan against new copies start with a list of today's repeats that may only shrink?\n  Recommended: yes.\n\n## Findings that ask for tasks\n\nThe report's section \"The tasks\" gives six, in order.\nJob 4 (test economy), part of the third, landed in a53d6ba5f as the shipped fragment `loom-fragment-test-economy`;\nthe third's other jobs are not built.\nThe fifth rewrites the same rules as the tasks filed from the Sketch `autonomy-full-module`, which recorded a design and built nothing; whoever files it sets those waits in `depends_on`.\nThe sixth fits in `skills-only-load-sources`.\n",
-      "created": "2026-12-17T07:56:29Z",
-      "revised": "2026-12-17T11:25:03Z",
-      "filed_by": "one-instruction-per-job"
-    },
-    {
       "id": 2958,
       "handle": "T4",
       "slug": "run-machinery-core",
