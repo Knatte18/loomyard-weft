@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:18:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:19:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## gate-package-weight-study
+## T20 gate-package-weight-study
 
+- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-weight-study: body, brief, labels, profile research → solid, title
 - 12-17 09:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 09:18 settle by ly:orch: cancel --remove
 - 12-17 09:18 board-write by operator: changed T20 gate-package-weight-study: status running · Darn-Write → draft
