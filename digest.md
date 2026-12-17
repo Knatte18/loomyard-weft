@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:25:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:25:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T34 farm-release-swap-back
 
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
 - 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
 - 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
 - 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
