@@ -1,23 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:31:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:31:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-release-swap-back
+## T23 tented-stuck-writer-no-revive
 
-- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
-- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
-- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
-- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
-- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
-
-## tented-stuck-writer-no-revive
-
+- 12-17 15:31 board-write by operator: removed T23 tented-stuck-writer-no-revive
 - 12-17 15:25 settle by ly:orch: resume
 - 12-17 15:24 knock-off by ly:DOBBY: knock-off tented-stuck-writer-no-revive Finalize/20261217T152414.417479000Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/tendercli, after merging parent branch "main", so no r; way forward: reply here with how to settle it
 - 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -34,6 +22,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
 - 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
 - 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
+
+## farm-release-swap-back
+
+- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
+- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
+- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
+- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
+- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## F3 one-instruction-178ec6-decisions
 
@@ -1200,6 +1201,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 15:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 15:43 board-write by operator: changed T9 peer-placement-keep-off: depends_on; changed T1 fake-farm-end-read-deadline: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T8 peer-ssh-entry-link
 - 12-16 15:37 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
