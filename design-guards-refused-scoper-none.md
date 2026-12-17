@@ -1,18 +1,35 @@
-# Fix-scope rules ask for lym gate test --guards, which is refused while gate.scoper is none
+# Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent
 
-`guards-refused-scoper-none` · Note · bug, gate, burler
+`guards-refused-scoper-none` · Task · bug, gate, burler, shed · draft
+
+Two fixes in the burler fix half (`internal/burlerengine`).
+
+## The guard instruction under a scoper that refuses it
 
 Imported from [issue #482](https://github.com/Knatte18/loomyard/issues/482).
 
-A code-review fix round reported that the guard run its fix-scope rules require is refused.
+The `source` fix-scope rules (`fixScopeRules` in `internal/burlerengine/prompt.go`) tell every fixer
+that green is a passing `lym gate test --guards` call.
+`lym gate test` refuses `--guards` under any `gate.scoper` but `go`.
+The rules add "Under a scoper that refuses `--guards`, run the call without it",
+yet a fixer on a hub with scoper `none` still hit the refusal and reported it.
 
-Evidence, quoted from the agent's friction note:
+Render the rules by the hub's scoper, so a fixer under a scoper that refuses `--guards` is told a call without it.
 
-> `lym gate test --guards` is refused while `gate.scoper` is `none`, which the fix-scope rules ask every round to use.
+## A design finding no fix round can build
 
-This is abnormal: the instructions given to a fixer name a verb form that the same configuration refuses, so every round in such a repository hits the refusal and has to work out a substitute.
+Imported from [issue #483](https://github.com/Knatte18/loomyard/issues/483).
 
-What to do: make the fix-scope rules and the fixer brief agree with the gate config.
-Either omit the `--guards` instruction when `gate.scoper` is `none`, or let `--guards` run with a documented fallback scope.
+A fixer that gets a `design` finding it cannot resolve, such as one whose premise does not hold for this codebase
+or whose fix is a redesign, has only `disputed` (on its two grounds) or `deferred`.
+Only `decision`-class findings are routed to the run's parent for a ruling.
+A carried finding deferred in two rounds in a row already escalates (`redeferredCarriedDetail`
+in `internal/shedadapters/bouncerstalemate.go`),
+but a finding deferred once can close with no ruling.
 
-Provenance: td-bit-rotation-swing-decisions/burler-code-r1.md
+Give the fixer a way to hand such a finding and its reason to the run's parent, and record the parent's ruling.
+Build it on the existing routing of `decision`-class findings and its rulings.
+
+Evidence, quoted from the fixer's friction note:
+
+> F1 asked for a port of a reference's hoisting limit as if it were a change at the string top, but the reference's limit lives in two extra cells of its banded solve and a PID-driven motor, which Models' chain has none of; no fix round can build that, and the finding class `design` gave no way to hand it to the parent but deferral.
