@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:23:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:23:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 tenting-approved-followup-6eea60
+
+- 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
 
 ## tenting-approved-policy-refused
 
