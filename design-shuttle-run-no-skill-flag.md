@@ -2,6 +2,8 @@
 
 `shuttle-run-no-skill-flag` · Task · bug, shuttle · draft
 
+Depends on: [`tenting-shim-only`](design-tenting-shim-only.md), [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md), [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md), [`run-machinery-core`](design-run-machinery-core.md)
+
 Reported by the Models hub orch on osl46, 2026-12-17.
 
 ## Problem
