@@ -1,0 +1,16 @@
+{
+  "slug": "gitshim-faster-commit",
+  "handle": "T8",
+  "title": "Make a commit through the git shim fast",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bf543fcd5a6fa4b7e30f99f0195b7f058ee18155",
+  "landing_time": "2026-12-17T08:17:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
