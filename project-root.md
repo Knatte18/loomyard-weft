@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) | darn · light | Darn-Write | neve | `B [2]` | 13h<br>13h | drift, shuttle |
-| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | PR-Review | neve | `B [2]` | 11h<br>11h | board, dobby, orch, stencil, heddle |
+| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | landing · Finalize | neve | `B [2]` | 11h<br>11h | board, dobby, orch, stencil, heddle |
 
 ## Ready (5)
 
@@ -32,7 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T2 |  |  | 13h<br>12h | shuttle, shed |
-| T13 | **Check the open concerns the stall watch landing left** | [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md) | darn · light | T12<br>T4 |  |  | 12m<br>12m | dobby, orch, tender, hibernate |
+| T13 | **Check the open concerns the stall watch landing left** | [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md) | darn · light | T12<br>T4 |  |  | 13m<br>12m | dobby, orch, tender, hibernate |
 | T18 | **Find every instruction lym states more than once, and plan one shared text for each** | [`one-instruction-per-job`](design-one-instruction-per-job.md) | darn · research | T4 |  |  | 11h<br>11h | stencil, orch, heddle, pattern |
 
 ## Layer B (2)
@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T18<br>T4<br>T11<br>T16<br>T17 |  |  | 11h<br>21m | heddle, docs |
+| T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T18<br>T4<br>T11<br>T16<br>T17 |  |  | 11h<br>22m | heddle, docs |
 
 ## Bugs (1)
 
@@ -67,4 +67,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decisions from the third tenter trial on lyt, cs and sbone**<br>• Report docs/research/area-trial-sandboxes-round-3.md: which findings ask for a call before tenting goes on | [`area-trial-sand-a8d11e-decisions`](design-area-trial-sand-a8d11e-decisions.md) |  | 33m<br>13m |  |
-| F2 |  | **Decisions from the finalize and webster gate time study**<br>• Placement on Septim, the two-machine split, the Septim coverage gap, Neve parallelism and the tmuxkit closure | [`finalize-webste-bac171-decisions`](design-finalize-webste-bac171-decisions.md) |  | 32m<br>31m |  |
+| F2 |  | **Decisions from the finalize and webster gate time study**<br>• Placement on Septim, the two-machine split, the Septim coverage gap, Neve parallelism and the tmuxkit closure | [`finalize-webste-bac171-decisions`](design-finalize-webste-bac171-decisions.md) |  | 32m<br>32m |  |
