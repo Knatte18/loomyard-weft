@@ -1,6 +1,6 @@
 # Make full autonomy a module that works through lym verbs
 
-`autonomy-full-module` · Task · sketch, dobby, orch, arbiter, shed · starting · Open-IDE
+`autonomy-full-module` · Task · sketch, dobby, orch, arbiter, shed · running · Record-Write
 
 Decision record: [Sketch](decision-autonomy-full-module.md)
 
