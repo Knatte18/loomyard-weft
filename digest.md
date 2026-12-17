@@ -864,6 +864,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 08:05 board-write by operator: changed T5 step-loop-idle-stalled-unbounded: depends_on; changed T19 skills-only-load-sources: depends_on; changed F3 one-instruction-178ec6-decisions: depends_on; removed T2 tenter-check-slow-loose-objects; removed T18 one-instruction-per-job
 - 12-17 08:02 settle by ly:triage: the triage agent settled its line: tasks made: `guards-refused-scoper-none` (`guards-refused-scoper-none`, `design-finding-no-parent-handoff`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `guards-refused-scoper-none`, because B3 and B4 both change the burler fix half, so they are bundled into one solid darn task, T30, released with the waits the line named; the board's sibling notices need no further chaining, since those siblings are already waits of T30.
