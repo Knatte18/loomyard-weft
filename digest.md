@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:45:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:45:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-git-call-sources
+
+- 12-17 14:45 landing by ly:DOBBY: test-git-call-sources: landed as 8487cdd3e27e
+- 12-17 14:09 settle by ly:AUTONOMY: relayed the answerer's answer to question #8986 to ly:test-git-call-sources:darn, because the answerer answered within the run's records
+- 12-17 14:09 settle by ly:AUTONOMY: started an answerer for question #8986 from ly:test-git-call-sources:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
+- 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
 
 ## intake-trusted-logins
 
@@ -49,14 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 - 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
-
-## test-git-call-sources
-
-- 12-17 14:09 settle by ly:AUTONOMY: relayed the answerer's answer to question #8986 to ly:test-git-call-sources:darn, because the answerer answered within the run's records
-- 12-17 14:09 settle by ly:AUTONOMY: started an answerer for question #8986 from ly:test-git-call-sources:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
-- 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
 
 ## T5 loomcli-test-restructure
 
