@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:09:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:09:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-git-call-sources
 
+- 12-17 14:09 settle by ly:AUTONOMY: relayed the answerer's answer to question #8986 to ly:test-git-call-sources:darn, because the answerer answered within the run's records
 - 12-17 14:09 settle by ly:AUTONOMY: started an answerer for question #8986 from ly:test-git-call-sources:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
