@@ -1,0 +1,17 @@
+{
+  "slug": "entry-type-rule-set",
+  "handle": "T4",
+  "title": "One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f3a30d6b2335baee396300173acb9c84280d4e75",
+  "landing_time": "2026-12-17T07:44:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
