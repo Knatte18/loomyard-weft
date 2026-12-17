@@ -113,3 +113,14 @@ The installed-plugins contract test now lives in internal/farmlisten; it is tier
 
 Reads:
 - `internal/farmlisten/installed_contract_test.go`: the tier3 Claude Code contract test of the installed-plugins recording; it imports releasekit, which a kit move must retarget
+
+## Batch 13-farmcore-move, attempt 1
+
+farmcore now lives at lymnet/farmcore; lym imports github.com/Knatte18/lymnet/farmcore, which gofmt sorts after the loomyard imports, so run gofmt after retargeting.
+docs/overview.md's package tree now has a lymnet/ line with farmcore/ nested under it; later moves add their lines there.
+The card gate ran farmcore's tier0 tests; `lym gate test --tier 0 ./cmd/lym` was run separately and passed.
+
+Reads:
+- `lymnet/farmcore/doc.go`: package contract of the farm's pure decisions
+- `docs/overview.md` lines 299-306: package tree entries for cmd/lym and lymnet/
+- `pattern/PATTERN-leaf-packages.md` lines 194-200: the lymnet/farmcore import rule section

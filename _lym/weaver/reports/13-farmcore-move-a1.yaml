@@ -1,0 +1,15 @@
+status: OK
+head_sha: c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f
+journal: |
+  farmcore now lives at lymnet/farmcore; lym imports github.com/Knatte18/lymnet/farmcore, which gofmt sorts after the loomyard imports, so run gofmt after retargeting.
+  docs/overview.md's package tree now has a lymnet/ line with farmcore/ nested under it; later moves add their lines there.
+  The card gate ran farmcore's tier0 tests; `lym gate test --tier 0 ./cmd/lym` was run separately and passed.
+reads:
+  - path: lymnet/farmcore/doc.go
+    holds: "package contract of the farm's pure decisions"
+  - path: docs/overview.md
+    lines: 299-306
+    holds: "package tree entries for cmd/lym and lymnet/"
+  - path: pattern/PATTERN-leaf-packages.md
+    lines: 194-200
+    holds: "the lymnet/farmcore import rule section"

@@ -1115,6 +1115,30 @@
         "677893382d1d6da36e000538093b30762da00258"
       ]
     },
+    "13": {
+      "slug": "farmcore-move",
+      "cards": [
+        "13-farmcore-move"
+      ],
+      "cardHashes": {
+        "13-farmcore-move": "66df09c1e54eb0259f4f9670054535acb833a9abd1dffaab03d5ad1a9f251c1b"
+      },
+      "startSha": "677893382d1d6da36e000538093b30762da00258",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T08:33:33Z",
+      "begunAt": "2026-12-17T08:33:33Z",
+      "endedAt": "2026-12-17T08:38:16Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-farmcore-move",
+        "status": "done",
+        "head_sha": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f"
+      },
+      "cardShas": [
+        "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f"
+      ]
+    },
     "2": {
       "slug": "module-go-mod-guard",
       "cards": [
@@ -1361,6 +1385,16 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T08:32:30Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/13-farmcore-move-a1.yaml",
+      "strandGuid": "908150a43bcdd017a91ddbaa1ed83a95",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T08:33:33Z"
     }
   ],
   "batchEnds": {
@@ -1368,11 +1402,12 @@
     "10": "6a74ff6a93d717bcd9c925a3639212148c279ae0",
     "11": "6035c2a31ffcc5c37eceac2704ca41bd4dbd22b3",
     "12": "677893382d1d6da36e000538093b30762da00258",
+    "13": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "677893382d1d6da36e000538093b30762da00258"
+  "lastEnd": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f"
 }
