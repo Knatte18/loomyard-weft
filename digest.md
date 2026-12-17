@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:16:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:16:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 septim-unattended-setup
@@ -891,6 +891,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:16 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-unattended-setup`; notes waiting: none; notes gone: none; tasks released: none, because septim-unattended-setup is a user note, which never becomes a task, so I set a triage_skip on it; the triage line lists it as waiting on eight entries, but its depends_on is empty.
 - 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T33 test-prune-heavy-packages: released
 - 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T32 test-rule-one-place: released
 - 12-17 09:09 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-packages` (`test-prune-heavy-packages`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-prune-heavy-packages`, because Made the lone enhancement note E5 a darn task of profile solid, since it changes tests across several packages, set its waits to the five entries the triage line named, and released it.
