@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 13:08 UTC; every age below is as of then.
+Rendered 2026-12-17 13:09 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,9 +39,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T17 |  | 1d<br>17h | farm, gate |
 
-## [P2 Make the gates fast again](project-gate-speed.md) (2)
+## [P2 Make the gates fast again](project-gate-speed.md) (3)
 
-[`gate-speed`](design-gate-speed.md) · Age 3h · Lane `fast` · Owner `neve`
+[`gate-speed`](design-gate-speed.md) · Age 4h · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
@@ -57,6 +57,12 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Count direct process starts and timer waits in tests** | [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md) | darn · solid | T14<br>T15<br>T30<br>T32 |  |  | 2h<br>1h | testkit, gate |
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T5 | `draft` **Cut the git calls of loomcli tests through a pure loom core and in-process reads**<br>• Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests | [`loomcli-test-restructure`](design-loomcli-test-restructure.md) | motif |  |  |  | 0m<br>0m | loom, testkit, gate |
+
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (17)
 
 `unattended-nights` · Age 3h · Lane `fast` · Owner `neve`
@@ -69,7 +75,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | **The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts** | [`lymnet-farm-layer`](design-lymnet-farm-layer.md)<br>[Sketch](decision-lymnet-farm-layer.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 17h<br>3h | farm, gate, testkit, pattern |
 | T21 | **A drift config left holding {skip_file} halts Preflight after a reinterpretation**<br>• The repair is a hub-wide write only the hub prime or a sandbox writer can make | [`drift-config-stale-reinterpret`](design-drift-config-stale-reinterpret.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 5h<br>3h | drift, reconcile, config |
-| T33 | **A Windows farm comes back after a reboot with no window open**<br>• The farm setup script registers a startup task that keeps WSL up and re-points the port proxy, in place of the keeper window | [`farm-boot-restart`](design-farm-boot-restart.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | farm, deploy, docs |
+| T33 | **A Windows farm comes back after a reboot with no window open**<br>• The farm setup script registers a startup task that keeps WSL up and re-points the port proxy, in place of the keeper window | [`farm-boot-restart`](design-farm-boot-restart.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | farm, deploy, docs |
 
 ### Ready (1)
 
@@ -135,7 +141,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Measure the whole brokered commit step by step** | [`gitshim-faster-c-followup-2ceaf8`](design-gitshim-faster-c-followup-2ceaf8.md) | darn · research | T3 |  |  | 4h<br>4h | git |
+| T2 | **Measure the whole brokered commit step by step** | [`gitshim-faster-c-followup-2ceaf8`](design-gitshim-faster-c-followup-2ceaf8.md) | darn · research | T3 |  |  | 5h<br>4h | git |
 
 ## [P0 Root: entries under no project](project-root.md) (18)
 
@@ -193,7 +199,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 11d<br>2d | codex, shuttle |
-| E3 |  | **lym drift defer on a sandbox hub is still refused to the listing hub orch**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 6h<br>4h |  |
+| E3 |  | **lym drift defer on a sandbox hub is still refused to the listing hub orch**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 6h<br>5h |  |
 | E4 |  | **A task writer cannot set the profile of a task it files**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) |  | 5h<br>5h |  |
 
 ### Features (3)
