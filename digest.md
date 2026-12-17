@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:56:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:58:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-package-weight-study
+
+- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## tenting-git-policy-missing
 
@@ -831,7 +835,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-gate-refused-account-grant
 
 - 12-16 09:33 landing by ly:DOBBY: tent-gate-refused-account-grant: landed as ec61c79ff40f
-- 12-16 08:57 settle by ly:AUTONOMY: batched the held-turn notice #8536 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
 
 ## Events with no entry
 
