@@ -127,7 +127,7 @@
       "isolated": false,
       "brief": "A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement",
       "body": "## Seen\n\nThe git shim sits on an agent's PATH only while `shuttle.tenting` is on, so its git rules cannot be tried apart from tenter's file and network confinement.\nMost of what can stall a run in daily use under tenting is git: refused `push`, `rebase`, `stash` and `--amend`, and commits through the broker.\n\n## Idea\n\nGive `shuttle.tenting` a third state, `shim`, that puts the git shim on the agent's PATH and sends git writes through the broker,\nwith no tenter confinement.\nA hub can then run its agents on the shim's git rules first and turn the full tent on later.\nThe shim stays a convenience and never the boundary: without the tent, an agent that calls the real git by its path skips it.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-16T17:58:54Z",
       "revised": "2026-12-16T18:32:57Z",
       "released": "2026-12-16T18:33:06Z",
