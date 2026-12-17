@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:23:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:23:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 tenting-approved-followup-6eea60
+
+- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: handle E5 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone enhancement note E5 (tenting-approved-followup-6eea60) becomes a darn task of profile light by the entry-types rule; buildable in this repository by routing pane starts through the replacement retry.
+- 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
 
 ## tenting-approved-policy-refused
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:01 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
 - 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 alone, a tenting host git bug, becomes its own light darn task
-
-## E5 tenting-approved-followup-6eea60
-
-- 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
 
 ## T21 tenting-dotnet-nuget-denied
 
@@ -947,8 +948,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 14:29 settle by ly:orch: goto Darn-Write, because landing budget finding twice: creelcli 102.7s and 67.3s re-run, over its 60s budget; TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker alone takes 61.6s. The task's acceptance is the package within 60s with no exemption: find where that one flow waits (keep-warm caps, daemon and tenter approval start-up, polls) and cut those waits through test seams, keeping every path it covers
 - 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 14:23 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-16 14:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## code-rubric-comments-scribe
 
