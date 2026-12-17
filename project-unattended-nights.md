@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto overnight with no one watching
 
-Rendered 2026-12-17 13:26 UTC; every age below is as of then.
+Rendered 2026-12-17 13:30 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 3h · Lane `fast` · Owner `neve`
@@ -10,12 +10,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | **The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts** | [`lymnet-farm-layer`](design-lymnet-farm-layer.md)<br>[Sketch](decision-lymnet-farm-layer.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 17h<br>3h | farm, gate, testkit, pattern |
-| T33 | **A Windows farm comes back after a reboot with no window open**<br>• The farm setup script registers a startup task that keeps WSL up and re-points the port proxy, in place of the keeper window | [`farm-boot-restart`](design-farm-boot-restart.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3h<br>3h | farm, deploy, docs |
 
 ## Ready (1)
 
@@ -42,7 +41,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | T15<br>T33 |  |  | 17h<br>3h | farm, cwd, docs |
+| T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | T15 |  |  | 17h<br>3h | farm, cwd, docs |
 | T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | T4<br>T10<br>T24 |  |  | 5h<br>3h | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
 
 ## Layer D (2)
@@ -75,4 +74,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Check on a Windows farm machine that the farm comes back after a reboot with no one logged on** | [`farm-boot-restar-followup-f717e5`](design-farm-boot-restar-followup-f717e5.md) |  | 9m<br>9m | farm, deploy |
+| E2 |  | **Check on a Windows farm machine that the farm comes back after a reboot with no one logged on** | [`farm-boot-restar-followup-f717e5`](design-farm-boot-restar-followup-f717e5.md) |  | 13m<br>13m | farm, deploy |
