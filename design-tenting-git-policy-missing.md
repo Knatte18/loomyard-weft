@@ -9,7 +9,8 @@ On `cs` and `sbone` the hub's host git policy directory under `tenter-git/<hub i
 `lym` accepted `shuttle.tenting=true` and started tented writers.
 The refusal came only at the first commit, after the writer had done its work,
 and the handoff check then re-prompted the writer in a loop.
-It held each hub for under two hours.
+It held `cs` from 18:36 until the approval and hold lift at 20:18.
+On `sbone` the commit was still refused after the approval.
 
 ## What to build
 
