@@ -1,13 +1,13 @@
 {
   "runGuid": "78be1db7683311ba58cb4418b44a3d05",
   "planRecordsCommit": "bcdbb24940c50897867ca46783da28f153be8842",
-  "planFingerprint": "7639f7c2d5ed2639abac5615e84ba9cd95d268c30f84c6209b2dacf2675e605c",
+  "planFingerprint": "3a143dad681c0b4fe7befa13f1323397b87ab6c3b056e998c0d0039f34cbe9f5",
   "planFileHashes": {
     "00-overview.md": "1e65c4c9c36b7f96f65ad8f96a6265494d3e6c827912d40544b34b4fd7a77c43",
     "01-module-and-tier-check.md": "398cf1226480a80999a96dc417ca5aeca468beb0c3929935f6aec43d8cc8b031",
     "02-module-go-mod-guard.md": "21b3cdec39f96b6d606b9623cc7893eb90a0063d11e2ecff572d1ad4669dcfe3",
     "03-scans-take-module-owners.md": "99982f6df02a89765307c54f4f8662069f5be9cb9d6faf8c9a177e3300813ae1",
-    "04-module-test-main.md": "c5d3abd0a416885d1509c0be04e49b172df3125649620b918dbe1d2090fba317",
+    "04-module-test-main.md": "3782e2df645139d721470be1e24f13686c9d8092292110ce6f92ce32b56c18fc",
     "05-module-records.md": "b872a757de169289dfb6f0a51cacfb99f118453bfb079e2fb6928be4b92b4195",
     "06-module-spawn.md": "716b50b4b219e008143c2386fb7680c89402ad17e378ab905634a0b1dc134441",
     "07-module-links.md": "4bc059872ad11b785ce17a15484a660d90c3060f92e92fe50562b2e2b554ca8e",
@@ -559,7 +559,7 @@
         "14-lymrelease-move"
       ],
       "profile": "dag",
-      "estimate": 370312,
+      "estimate": 370336,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -575,7 +575,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 134176,
+        "read_union": 134200,
         "cards": [
           {
             "card": 14,
@@ -610,7 +610,7 @@
               "file:internal/testkit/releasekit/installed_plugins.json": 168,
               "file:internal/testkit/releasekit/releasekit.go": 1944,
               "file:pattern/PATTERN-cli-cobra.md": 1176,
-              "file:pattern/PATTERN-lym-files.md": 2928,
+              "file:pattern/PATTERN-lym-files.md": 2952,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:internal/farmlisten": 2000,
@@ -737,7 +737,7 @@
         "23-upkeep-guards-over-the-module"
       ],
       "profile": "dag",
-      "estimate": 187128,
+      "estimate": 187152,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -753,14 +753,14 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 17604,
+        "read_union": 17628,
         "cards": [
           {
             "card": 16,
             "card_text": 384,
             "reads": {
               "file:internal/lymdirs/doc.go": 636,
-              "file:pattern/PATTERN-lym-files.md": 2928,
+              "file:pattern/PATTERN-lym-files.md": 2952,
               "package:internal/lymdirs": 2000,
               "package:pattern": 2000,
               "tests:internal/lymdirs": 2000,
@@ -1072,6 +1072,39 @@
       "cardShas": [
         "8da25a14f3412f595bfcf5656d61c7c4331f5914"
       ]
+    },
+    "4": {
+      "slug": "module-test-main",
+      "cards": [
+        "04-module-test-main"
+      ],
+      "cardHashes": {
+        "04-module-test-main": "3782e2df645139d721470be1e24f13686c9d8092292110ce6f92ce32b56c18fc"
+      },
+      "startSha": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T08:06:27Z",
+      "begunAt": "2026-12-17T08:06:27Z",
+      "endedAt": "2026-12-17T08:10:59Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-module-test-main",
+        "status": "done",
+        "head_sha": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
+        "deviations": [
+          "lymnet/internal/filelock/filelock_test.go",
+          "lymnet/internal/tempdir/tempdir.go",
+          "lymnet/testkit/testmain/env.go",
+          "lymnet/testkit/testmain/leftover_test.go",
+          "lymnet/testkit/testmain/leftovers.go",
+          "lymnet/testkit/testmain/testmain.go",
+          "lymnet/testkit/testmain/testmain_test.go"
+        ]
+      },
+      "cardShas": [
+        "a1254e7c822d0688119d4cc14f8d302cf49985a9"
+      ]
     }
   },
   "attempts": [
@@ -1094,11 +1127,22 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T07:58:34Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/04-module-test-main-a1.yaml",
+      "strandGuid": "d2b277775ac76ee7442578d1891b161d",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T08:06:27Z"
     }
   ],
   "batchEnds": {
     "1": "855d498929f6acb6ec9e069cb39ff06b7aeebe5f",
-    "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914"
+    "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
+    "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9"
   },
-  "lastEnd": "8da25a14f3412f595bfcf5656d61c7c4331f5914"
+  "lastEnd": "a1254e7c822d0688119d4cc14f8d302cf49985a9"
 }

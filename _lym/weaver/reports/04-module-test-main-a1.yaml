@@ -1,0 +1,19 @@
+status: OK
+head_sha: a1254e7c822d0688119d4cc14f8d302cf49985a9
+journal: |
+  `go mod tidy` in lymnet adds `gopkg.in/check.v1` as indirect (a test dependency of flock) which the root go.mod does not list,
+  so the module go.mod guard refuses it. Card 4 removed that require line after tidy; the build and vet pass without it.
+  Cards that tidy lymnet (versions-and-go-sum) must remove the line again.
+  New owners: filelock.Acquire/TryAcquire/AcquireShared, tempdir.Make(base, pattern) and tempdir.NewRun; a module test package's
+  TestMain calls testmain.Main and may not import any loomyard path.
+  The installed `lym gate test --tier 1 ./lymnet/...` refuses module paths; `--tier 1 --card <id>` runs them.
+reads:
+  - path: lymnet/testkit/testmain/testmain.go
+    holds: "Main and run: the module's test entry point"
+  - path: lymnet/internal/tempdir/tempdir.go
+    holds: "Make, NewRun, openRoot, sweep and removeTree"
+  - path: lymnet/internal/filelock/filelock.go
+    holds: "the module's Lock and its three acquires"
+  - path: cmd/lym/networkmodule_test.go
+    lines: 27-80
+    holds: "networkModuleFailures: the bounds on lymnet/go.mod's requirements and versions"

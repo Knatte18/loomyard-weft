@@ -2,32 +2,32 @@
 
 **Create:**
 - `lymnet/go.sum`
-- `plan:lymnet/internal/filelock#Lock` -> `type Lock struct`
-- `plan:lymnet/internal/filelock#Acquire` -> `func Acquire(path string) (*Lock, error)`
-- `plan:lymnet/internal/filelock#TryAcquire` -> `func TryAcquire(path string) (*Lock, bool, error)`
-- `plan:lymnet/internal/filelock#AcquireShared` -> `func AcquireShared(path string) (*Lock, error)`
-- `plan:lymnet/internal/filelock#Lock.Release` -> `func (l *Lock) Release() error`
-- `plan:lymnet/internal/filelock_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/internal/filelock_test#TestLocksExcludeEachOther` -> `func TestLocksExcludeEachOther(t *testing.T)`
-- `plan:lymnet/internal/tempdir#Make` -> `func Make(base, pattern string) (string, error)`
-- `plan:lymnet/internal/tempdir#NewRun` -> `func NewRun() (dir string, remove func() error, err error)`
-- `plan:lymnet/internal/tempdir#openRoot` -> `func openRoot(systemTemp string) (string, error)`
-- `plan:lymnet/internal/tempdir#sweep` -> `func sweep(root string, now time.Time)`
-- `plan:lymnet/internal/tempdir#removeTree` -> `func removeTree(dir string) error`
-- `plan:lymnet/internal/tempdir_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/internal/tempdir#TestRunDirectories` -> `func TestRunDirectories(t *testing.T)`
-- `plan:lymnet/testkit/testmain#Main` -> `func Main(m *testing.M) int`
-- `plan:lymnet/testkit/testmain#run` -> `func run(stderr io.Writer, args []string, grace time.Duration, tests func() int) int`
-- `plan:lymnet/testkit/testmain#setEnv` -> `func setEnv(dir string) error`
-- `plan:lymnet/testkit/testmain#hermeticGitEnv` -> `func hermeticGitEnv(dir string) error`
-- `plan:lymnet/testkit/testmain#killLeftovers` -> `func killLeftovers(stderr io.Writer, dir string, grace time.Duration) bool`
-- `plan:lymnet/testkit/testmain#Run` -> `var Run = run`
-- `plan:lymnet/testkit/testmain_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:lymnet/testkit/testmain_test#TestAPositionalArgumentRunsNoTest` -> `func TestAPositionalArgumentRunsNoTest(t *testing.T)`
-- `plan:lymnet/testkit/testmain_test#TestTheRunIsCutOffFromTheOperatorsFiles` -> `func TestTheRunIsCutOffFromTheOperatorsFiles(t *testing.T)`
-- `plan:lymnet/testkit/testmain_test#TestEveryTestPackageCallsTheTestMain` -> `func TestEveryTestPackageCallsTheTestMain(t *testing.T)`
-- `plan:lymnet/testkit/testmain_test#testPackageFailures` -> `func testPackageFailures(root string) ([]string, error)`
-- `plan:lymnet/testkit/testmain_test#TestALeftProcessFailsThePackage` -> `func TestALeftProcessFailsThePackage(t *testing.T)`
+- `lymnet/internal/filelock#Lock`
+- `lymnet/internal/filelock#Acquire`
+- `lymnet/internal/filelock#TryAcquire`
+- `lymnet/internal/filelock#AcquireShared`
+- `lymnet/internal/filelock#Lock.Release`
+- `lymnet/internal/filelock_test#TestMain`
+- `lymnet/internal/filelock_test#TestLocksExcludeEachOther`
+- `lymnet/internal/tempdir#Make`
+- `lymnet/internal/tempdir#NewRun`
+- `lymnet/internal/tempdir#openRoot`
+- `lymnet/internal/tempdir#sweep`
+- `lymnet/internal/tempdir#removeTree`
+- `lymnet/internal/tempdir_test#TestMain`
+- `lymnet/internal/tempdir#TestRunDirectories`
+- `lymnet/testkit/testmain#Main`
+- `lymnet/testkit/testmain#run`
+- `lymnet/testkit/testmain#setEnv`
+- `lymnet/testkit/testmain#hermeticGitEnv`
+- `lymnet/testkit/testmain#killLeftovers`
+- `lymnet/testkit/testmain#Run`
+- `lymnet/testkit/testmain_test#TestMain`
+- `lymnet/testkit/testmain_test#TestAPositionalArgumentRunsNoTest`
+- `lymnet/testkit/testmain_test#TestTheRunIsCutOffFromTheOperatorsFiles`
+- `lymnet/testkit/testmain_test#TestEveryTestPackageCallsTheTestMain`
+- `lymnet/testkit/testmain_test#testPackageFailures`
+- `lymnet/testkit/testmain_test#TestALeftProcessFailsThePackage`
 
 **Edit:**
 - `lymnet/go.mod`

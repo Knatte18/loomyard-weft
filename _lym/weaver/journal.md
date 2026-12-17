@@ -23,3 +23,18 @@ Reads:
 - `cmd/lym/tmuxisolation_test.go`: underNetworkModule, testMainKitOf, the test main scan and its fixture rows
 - `cmd/lym/networkmodule_test.go`: networkModuleFailures and the module go.mod guard
 - `internal/testkit/scankit/scankit.go` lines 30-40: NetworkModuleDir and NetworkModulePath
+
+## Batch 04-module-test-main, attempt 1
+
+`go mod tidy` in lymnet adds `gopkg.in/check.v1` as indirect (a test dependency of flock) which the root go.mod does not list,
+so the module go.mod guard refuses it. Card 4 removed that require line after tidy; the build and vet pass without it.
+Cards that tidy lymnet (versions-and-go-sum) must remove the line again.
+New owners: filelock.Acquire/TryAcquire/AcquireShared, tempdir.Make(base, pattern) and tempdir.NewRun; a module test package's
+TestMain calls testmain.Main and may not import any loomyard path.
+The installed `lym gate test --tier 1 ./lymnet/...` refuses module paths; `--tier 1 --card <id>` runs them.
+
+Reads:
+- `lymnet/testkit/testmain/testmain.go`: Main and run: the module's test entry point
+- `lymnet/internal/tempdir/tempdir.go`: Make, NewRun, openRoot, sweep and removeTree
+- `lymnet/internal/filelock/filelock.go`: the module's Lock and its three acquires
+- `cmd/lym/networkmodule_test.go` lines 27-80: networkModuleFailures: the bounds on lymnet/go.mod's requirements and versions
