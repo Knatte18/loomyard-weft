@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:13:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:23:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## host-step-one-confinement
+
+- 12-17 11:23 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
+- 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
 
 ## T6 gate-package-rat-followup-6a6f0c
 
@@ -232,11 +238,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
 - 12-17 09:07 board-write by ly:orch: created E2 test-rule-one-place (note)
-
-## T9 host-step-one-confinement
-
-- 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
-- 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
 
 ## T5 lens-test-rule-pointer
 
@@ -905,10 +906,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 15:44 landing by ly:DOBBY: peer-ssh-entry-link: landed as 9ef51765f0a3
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
-- 12-16 11:19 settle by ly:orch: decision add: F9: an own-user runner serves no sender that also has a farm user, because The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
-- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
-- 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
 
 ## review-branch-ow-followup-9b92b1
 
