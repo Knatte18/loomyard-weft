@@ -1,0 +1,16 @@
+{
+  "slug": "host-step-one-confinement",
+  "handle": "T9",
+  "title": "One tenter confinement per host step",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "617043b7722633e9c0ca086a54be48a5edbf06af",
+  "landing_time": "2026-12-17T12:54:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
