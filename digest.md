@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gitshim-faster-commit
 
+- 12-17 07:49 settle by ly:AUTONOMY: relayed the answerer's answer to question #8857 to ly:gitshim-faster-commit:darn, because the answerer answered within the run's records
 - 12-17 07:49 settle by ly:AUTONOMY: batched the held-turn notice #8858 of ly:gitshim-faster-commit:darn, because an answerer works on its question #8857
 - 12-17 07:48 settle by ly:AUTONOMY: started an answerer for question #8857 from ly:gitshim-faster-commit:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
