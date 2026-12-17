@@ -2,6 +2,8 @@
 
 `loomcli-test-restructure` · Task · enhancement, loom, testkit, gate · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-loomcli-test-restructure.md)
+
 `internal/loomcli`'s tests run about 21 700 git calls at tier 2 and 19 400 at tier 1,
 by the package costs `lym gate report` prints.
 Folding its tier1 tests into broad family tests over hub templates (2e40ce8b3) left those counts high.

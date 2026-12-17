@@ -1111,6 +1111,8 @@
       "revised": "2026-12-17T13:21:33Z",
       "released": "2026-12-17T13:09:28Z",
       "project": "gate-speed",
+      "discussed": true,
+      "record_body_sha256": "cc60a2217db52d4091a01e5558b87fd8b5b4bd3f53dd3ab84a867d4c7f300f2b",
       "motif_reason": "New design: which rules move into loomcore and which reads move in process is open, and the work splits into several tasks as the fabric restructure did"
     },
     {
