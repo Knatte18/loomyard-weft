@@ -1,11 +1,11 @@
 {
-  "current_producer": "Run-Shed",
+  "current_producer": "Close-Window",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Run-Shed",
-    "last": "Run-Shed → bounced to Run-Shed",
+    "now": "Close-Window",
+    "last": "Run-Shed → done",
     "wait": ""
   },
   "history": [
@@ -113,6 +113,36 @@
       "budget_exempt": true,
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Discussion-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Discussion-Bouncer",
+      "at": "2026-12-17T07:07:43Z",
+      "started_at": "2026-12-17T07:07:43Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → awaiting at Discussion-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → done at Discussion-Bouncer",
+      "at": "2026-12-17T07:08:16Z",
+      "started_at": "2026-12-17T07:08:16Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → done at Discussion-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-17T07:08:32Z",
+      "started_at": "2026-12-17T07:08:32Z",
       "machine": "neve"
     }
   ]
