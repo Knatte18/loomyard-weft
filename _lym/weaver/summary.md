@@ -1,0 +1,55 @@
+# Plan: the lymnet module
+
+## Batches
+
+- `01-module-and-tier-check`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/testkit/tiergate/tiergate_test.go`, `internal/tierlint/lint.go`
+  - Pattern departures: none
+- `02-module-go-mod-guard`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/baretemp_test.go`, `cmd/lym/networkmodule_test.go`, `cmd/lym/tmuxisolation_test.go`, `internal/fslink/linkcalls_enforcement_test.go`
+  - Pattern departures: none
+- `04-module-test-main`: done after 1 attempt(s)
+  - Files changed outside its targets: `lymnet/internal/filelock/filelock_test.go`, `lymnet/internal/tempdir/tempdir.go`, `lymnet/testkit/testmain/env.go`, `lymnet/testkit/testmain/leftover_test.go`, `lymnet/testkit/testmain/leftovers.go`, `lymnet/testkit/testmain/testmain.go`, `lymnet/testkit/testmain/testmain_test.go`
+  - Pattern departures: none
+- `05-module-records`: done after 1 attempt(s)
+  - Files changed outside its targets: `lymnet/internal/records/keep.go`, `lymnet/internal/records/records.go`, `lymnet/internal/records/records_test.go`
+  - Pattern departures: 5: module-records: PATTERN-tolerant-records — the module's records are rewritten by lymnet/internal/records, not internal/state, which the module cannot import; it keeps unknown keys by the same merge rules
+- `06-module-spawn`: done after 1 attempt(s)
+  - Files changed outside its targets: `lymnet/internal/links/links_test.go`, `lymnet/spawn/spawn.go`
+  - Pattern departures: none
+- `09-module-tree-store-git`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `10-module-names`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `11-state-handed-in`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `12-contract-test-home`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `13-farmcore-move`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `14-lymrelease-move`: done after 2 attempt(s)
+  - Files changed outside its targets: `internal/lymdirs/dirs.go`
+  - Pattern departures: 14: lymrelease-move: PATTERN-tolerant-records — the release pin and refusal records are rewritten by lymnet/internal/records, not internal/state, which the module cannot import; it keeps unknown keys by the same merge rules
+- `15-peerengine-move`: done after 1 attempt(s)
+  - Files changed outside its targets: `go.mod`
+  - Pattern departures: 15: peerengine-move: PATTERN-tolerant-records — the peer record and the forward claims are rewritten by lymnet/internal/records, not internal/state, which the module cannot import; it keeps unknown keys by the same merge rules
+- `16-lymdirs-names-retired`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/networkowner_test.go`, `cmd/lym/testonlycode_linux_test.go`
+  - Pattern departures: none
+- `18-gate-runs-nested-modules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/gatecli/gateenv.go`, `internal/gatecli/nestedmodules.go`, `internal/gatecli/scopes_integration_test.go`, `internal/gatecore/green.go`
+  - Pattern departures: none
+- `20-farm-provisions-every-module`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `21-scans-walk-the-module`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/checkedcall_test.go`, `cmd/lym/removestrand_test.go`, `cmd/lym/spawnobservability_test.go`, `internal/testkit/enforcement_test.go`
+  - Pattern departures: none
+- `24-file-length-over-the-module`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
