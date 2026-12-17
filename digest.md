@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:23:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:24:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-stuck-writer-no-revive
+
+- 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 14:59 settle by ly:orch: resume
+- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 14:59 settle by ly:orch: goto Darn-Write, because landing gate twice: internal/tendercli rose past its cost baseline (CPU 6.6 s over 3.8, 5.7 allowed) through the new stopped_integration_test.go; fold its cases into one broad test or an existing test under PATTERN-test-speed until the package holds to its baseline
+- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
+- 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
 
 ## F3 one-instruction-178ec6-decisions
 
@@ -176,21 +192,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: depends_on, because waits the triage line names for farm-own-user-test-leftover
 - 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of bug note farm-own-user-test-leftover alone: a bug becomes a darn task, profile solid since the fix removes sub-uid trees under the shared temp root (data risk)
 - 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
-
-## tented-stuck-writer-no-revive
-
-- 12-17 14:59 settle by ly:orch: resume
-- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 14:59 settle by ly:orch: goto Darn-Write, because landing gate twice: internal/tendercli rose past its cost baseline (CPU 6.6 s over 3.8, 5.7 allowed) through the new stopped_integration_test.go; fold its cases into one broad test or an existing test under PATTERN-test-speed until the package holds to its baseline
-- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
-- 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
 
 ## test-git-call-sources
 
