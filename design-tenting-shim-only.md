@@ -1,6 +1,6 @@
 # Run agents on the git shim without the rest of tenting
 
-`tenting-shim-only` · Task · enhancement, shuttle, git · starting · Open-Window
+`tenting-shim-only` · Task · enhancement, shuttle, git · starting · Seed-IDE
 
 ## Seen
 
