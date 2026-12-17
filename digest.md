@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:46:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:46:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 planparser-extensionless-targets
+
+- 12-17 13:46 board-write by ly:orch: created B1 planparser-extensionless-targets (note)
 
 ## lymnet-farm-layer
 
