@@ -1,6 +1,8 @@
 # Measure the whole brokered commit step by step
 
-`gitshim-faster-c-followup-2ceaf8` · Note · enhancement, git
+`gitshim-faster-c-followup-2ceaf8` · Task · enhancement, git · draft
+
+Depends on: [`gitshim-faster-commit`](design-gitshim-faster-commit.md), [`tenting-shim-only`](design-tenting-shim-only.md), [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md), [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md)
 
 The board entry for making a commit through the git shim fast asked to measure where the time goes step by step, with the hooks apart from the broker.
 The change that started tenter once in place of three times measured only the host side (393.7 ms before, 140.2 ms after, on Neve).
