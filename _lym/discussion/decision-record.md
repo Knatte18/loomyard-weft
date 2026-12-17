@@ -48,4 +48,12 @@ Rationale: It meets the entry's ask that a deliberate stop is not reported as a 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - go-driver-resteps-deliberate-stop (class design, severity MEDIUM, open in rounds 1)
+  - no-test-joins-end-sequence-to-deliberate-halt (class scope, severity MEDIUM, open in rounds 1)
+  - teardown-stop-not-classed-deliberate (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
