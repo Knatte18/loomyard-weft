@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-check-slow-loose-objects",
+  "handle": "T2",
+  "title": "Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f2aade5692f0e3f8656811b42800f132eddcdfbe",
+  "landing_time": "2026-12-17T07:58:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
