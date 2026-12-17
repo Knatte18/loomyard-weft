@@ -2,8 +2,6 @@
 
 `one-instruction-per-job` · Task · research, stencil, orch, heddle, pattern
 
-Depends on: [`entry-type-rule-set`](design-entry-type-rule-set.md)
-
 ## Operator decision (2026-12-16)
 
 Every instruction for one job exists once in lym, as one text shared by every agent and session that needs it.

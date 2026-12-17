@@ -459,32 +459,6 @@
       "record_body_sha256": "342f69ba7181320dc31e29d4bca0a7025a4c5d5b30839aac5bc3ec4ebbc76af1"
     },
     {
-      "id": 2941,
-      "handle": "T4",
-      "slug": "entry-type-rule-set",
-      "title": "One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "board",
-        "dobby",
-        "orch",
-        "stencil",
-        "heddle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn 2026-12-16 the triage agent at full made motif tasks of two enhancement notes, `creel-machine-mail-peer-links` and `peer-watch-relea-followup-e1f1b8`, against the operator rule that a motif is for new design only.\nThe rules for what an entry becomes are written several times in differing words: the Recipes and Profiles sections of `internal/heddleengine/board-policy.md`, `contracts/stencils/beam/beam-template-triage-agent.md`, `contracts/stencils/autonomy/autonomy-kind-triage.md`, `contracts/orchrole/role-triage.md`, and the raddle texts.\nEach reader follows its own copy, and run agents such as the triage agent never load board-policy.\n\n## What to build\n\nOne rule set in shipped lym, stated once, saying for each entry type what it becomes and with which recipe and profile:\n\n- `bug` (B) and `enhancement` (E): darn, profile `light`, or `solid` where it needs more review. A motif only on an extremely good reason recorded on the entry.\n- `feature` (F): motif only when it is new design whose scope needs real planning or whose design needs a Discussion with the operator, else darn; making a task of one stays the `feature-note` row.\n- `research` (R): darn, profile `research`, or `driver` for a trial against a real hub.\n- `sketch` (S): only a raddle task, by promote.\n- `user` (U): never a task.\n- Every other type the hub adds: darn unless its description says otherwise.\n\nThe set also holds the shared profile choices (`speed`, `light`, `solid`, `wide`, `lean`, `docs`, `research`, `driver`) and the bundling rule (one task for notes touching the same packages).\n\nEvery agent and session that makes, promotes, bundles or changes a task reads this one set: the orch, board sessions, the triage agent, raddle, intake, the autonomy module and run agents.\nThe other texts point at it, or render it in, and never restate it.\n\nThe board verbs enforce the parts a program can check: a write that leaves a `bug` or `enhancement` task with recipe `motif` is refused unless it carries a stated reason, which the board stores on the entry and which no run agent may give. A run agent that believes an entry needs a Discussion reports it to the orch with its reason instead.\n\n## Where\n\nOperator decision (2026-12-16): the rule set lives in a short shipped file of its own under `contracts/`, the one source.\nNo skill is a source: a skill is only a wrapper that loads text into an agent when it needs it.\n`board-policy` and `ly:board` only load or point at the file; the rule set never lives inside a skill body.\nlym prints the file through a board verb, so run agents and stencils can read or render it.\n\n- The new file under `contracts/` for the set; the Recipes and Profiles sections of `internal/heddleengine/board-policy.md` shrink to a pointer.\n- `internal/boardengine` for the refusal and the verb that prints the set.\n- The triage, autonomy and raddle stencils and `contracts/orchrole/role-triage.md`, to point at the set or render it.\n",
-      "status": "done",
-      "created": "2026-12-16T20:21:41Z",
-      "revised": "2026-12-16T20:25:20Z",
-      "released": "2026-12-16T20:25:24Z",
-      "profile": "solid"
-    },
-    {
       "id": 2942,
       "handle": "T19",
       "slug": "skills-only-load-sources",
@@ -499,7 +473,6 @@
       "recipe": "darn",
       "depends_on": [
         "one-instruction-per-job",
-        "entry-type-rule-set",
         "lymnet-module-base",
         "peer-start-root-steps",
         "peer-service-pairing"
@@ -527,9 +500,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "entry-type-rule-set"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Operator decision (2026-12-16)\n\nEvery instruction for one job exists once in lym, as one text shared by every agent and session that needs it.\nToday the same job is often written in several stencils, orch role files, heddle files and skills, each in its own words, so readers drift apart. Triage was one case: the triage agent prompt, the autonomy module triage text and the orch triage role.\n\n## Work\n\n- Survey `contracts/stencils/`, `contracts/orchrole/`, `internal/heddleengine/` and the shipped skills for instructions that cover the same job in more than one place.\n- For each, list the copies, where they differ, and who reads each.\n- Propose for each one shared text, where it lives (a shipped file, never a skill body), and how each reader loads or renders it.\n- Propose a PATTERN entry and a scan that keeps a job from being written twice again.\n- Commit the report under `docs/research/`; the fixes are filed as tasks from it.\n\n## Bounds\n\nRead only; no code change and no gate or trial run beyond what its own recipe rows run.\nLeave out the triage and entry-type texts that `entry-type-rule-set` merges, and the autonomy texts that `autonomy-full-module` redesigns, beyond noting them.",
@@ -763,8 +734,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "autonomy-full-module",
-        "entry-type-rule-set"
+        "autonomy-full-module"
       ],
       "isolated": false,
       "brief": "",
