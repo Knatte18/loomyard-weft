@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:25:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:25:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-git-policy-missing
+
+- 12-17 08:25 landing by ly:DOBBY: tenting-git-policy-missing: landed as d6867fced2ce
+- 12-17 07:47 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:21 board-write by ly:triage: changed T20 tenting-git-policy-missing: released, status draft → none, because triage agent: releasing the darn task made from note tenting-git-policy-missing
+- 12-17 07:20 board-write by ly:triage: changed T20 tenting-git-policy-missing: body, handle B1 → T20, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note tenting-git-policy-missing is a group of one (tented start), made a darn light task
 
 ## T8 shuttle-run-no-skill-flag
 
@@ -185,12 +192,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 20:26 settle by ly:AUTONOMY: started an answerer for question #8807 from ly:lymnet-module-base:plan, because the answerer-start row gives lym the start at the run's level
 - 12-16 19:59 run-start by ly:DOBBY: started the run's first pass
-
-## tenting-git-policy-missing
-
-- 12-17 07:47 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:21 board-write by ly:triage: changed T20 tenting-git-policy-missing: released, status draft → none, because triage agent: releasing the darn task made from note tenting-git-policy-missing
-- 12-17 07:20 board-write by ly:triage: changed T20 tenting-git-policy-missing: body, handle B1 → T20, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note tenting-git-policy-missing is a group of one (tented start), made a darn light task
 
 ## entry-type-rule-set
 
