@@ -1,41 +1,43 @@
-# Shared-shortname refusals name the operator's step and why no verb can
+# Name the way forward when several hubs read one shortname
 
-When two hubs on one machine read the same shortname, every lookup of that shortname is refused.
-The refusal named both paths but gave only "remove the extra clone" as its way forward.
-It did not say who removes it or how, or that nothing in `lym` can.
-A session that met it, for example a hub-wide config write from a sandbox run, had nothing to act on.
+When two hubs on a machine read the same shortname, for example a hub and a leftover clone,
+writes and lookups across hubs are refused.
+The old refusals said to remove the extra clone, but not who does it, how, or that no `lym` verb does.
+They now say to keep one hub and delete or move the directory of each other hub,
+and that no `lym` verb removes a hub or changes a recorded shortname.
+All but the hub view's conflict page also say that the operator takes the step.
+No verb is added, and no agent gains a way to delete a hub.
 
-## What changes
+The changed refusals:
 
-- `hubregistry` gains `SharedShortnameWayForward` and `SharedShortnameRefusal`, the one text for this refusal.
-  It names the clashing hub paths and says the operator keeps the hub in use and deletes or moves each other hub's directory from a shell outside any lym session.
-  It also says why: no lym verb removes a hub or changes a recorded shortname, and a hub whose directory is gone stops counting at once.
-  `Records.Lookup` uses it, and so does the creel stand-in in `testkit/creelfake`, so the two cannot drift apart.
-- `sandboxhub.RunMayWrite`, for a hub whose shortname the machine record holds at another path, names both paths.
-  Its way forward is to write the recorded hub instead.
-  To keep the unrecorded one instead, the operator deletes or moves the recorded hub's directory and runs `lym creel inbox` in the kept hub once, which records it.
-- The sandbox judge no longer appends its own way forward to a machine-record refusal (`hubregistry.ErrUnresolved`).
-  Before, a clash in the caller's or target's shortname got a second, wrong step after the record's own: "fix that hub's config file" or "name a hub this machine records".
-- `lym peer link`'s refusal of a shared shortname now uses the shared text, and lists hub paths instead of prime worktree paths, since a hub directory is what gets removed.
-- The Slack channel keeper's refusal and the hub view's "Two hubs of one shortname" page give the same step in their own words.
-  Those packages do not import `hubregistry`.
+- `hubregistry.Records.Lookup` and the `creelfake` hub directory share one text,
+  `hubregistry.SharedShortnameRefusal`, which lists the clashing paths and the way forward.
+- `lym peer link` uses the same text, and lists hub paths where it listed prime worktree paths.
+- `sandboxhub.RunMayWrite` names both hubs.
+  It says to write the recorded hub instead,
+  or, to keep the other one, to delete or move the recorded hub's directory
+  and run `lym creel inbox` once in a worktree of the kept hub.
+- The Slack channel keeper now names this hub's path as well as the holder's.
+- The hub view's conflict page says to delete or move the other hubs' directories from a shell.
+  It does not name the operator, although every such refusal is meant to.
 
 ## Design decisions
 
-- No new verb, and nothing gains a way to delete a hub: the step stays the operator's, done by hand.
-  The refusal says outright that no lym verb clears the clash, because none does.
-  `lym fabric shortname` refuses to change a recorded shortname, and no verb removes a hub.
-- The `viewcli` refusal for a hub whose prime worktree does not resolve still mentions an unused clone.
-  It refuses something else, not a shared shortname, so it is unchanged.
+- `hubregistry.ErrSharedShortname` is new and marks only the several-hubs refusal, which still matches `ErrUnresolved`.
+- `sandboxhub.Judge` passes a shared-shortname refusal through without appending its own way forward.
+  A shortname that no hub records keeps the judge's "name a hub this machine records under that shortname".
+- When reading the caller's sandbox list fails with `ErrUnresolved`,
+  `Judge` no longer appends "fix that hub's config file", since the refusal already names its own way forward.
 
-## Tests
+## To check by hand
 
-- `hubregistry`'s shared-shortname row now checks the whole refusal text, way forward included, against a literal.
-- `TestRunMayWrite` checks each refusal's way forward instead of only that an error came back.
-  That covers the new second-clone text and the record-lacks-hub text.
-- The Slack keeper row checks for the new wording.
+- `RunMayWrite`'s way forward in `internal/sandboxhub/sandboxhub.go`:
+  check that "runs lym creel inbox once in a worktree of" the kept hub is a step the operator can follow,
+  since the hub container is no git worktree and no `lym` verb resolves there.
+- No test reaches the hub view's conflict page, the peer link's shared-shortname refusal
+  or the changed error branches of `sandboxhub.Judge`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** hubregistry
+**Blast radius:** refusals
