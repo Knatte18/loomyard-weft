@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:04:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:04:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-git-call-sources
+## T5 loomcli-test-restructure
 
-- 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
-- 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
-
-## loomcli-test-restructure
-
+- 12-17 14:04 board-write by ly:orch: changed T5 loomcli-test-restructure: handle S1 → T5, kind note → task, recipe none → raddle, released
 - 12-17 14:04 landing by ly:DOBBY: loomcli-test-restructure: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get loomcli-test-restructure shows it
 - 12-17 14:03 board-write by operator: changed S1 loomcli-test-restructure: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
@@ -26,6 +21,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
 - 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
 - 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
+
+## test-git-call-sources
+
+- 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
+- 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
 
 ## tenting-approved-policy-refused
 
@@ -913,7 +914,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 16:58 landing by ly:DOBBY: weaver-spent-ladder-stop-reason: landed as bc777b6353b5
 - 12-16 16:14 run-start by ly:DOBBY: started the run's first pass
-- 12-16 14:04 board-write by ly:orch: changed T17 weaver-spent-ladder-stop-reason: released, status draft → none
 
 ## tented-orch-restart-refused
 
