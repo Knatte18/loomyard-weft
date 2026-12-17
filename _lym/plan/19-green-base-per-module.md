@@ -1,9 +1,9 @@
 # Card 19 — green-base-per-module
 
 **Create:**
-- `plan:internal/gatecli#greenRun.allTargetsOf` -> `func (g *greenRun) allTargetsOf(tier gateslot.Tier, key string) ([]string, bool)`
-- `plan:internal/gatecli#greenRun.wholeBase` -> `func (g *greenRun) wholeBase(tier gateslot.Tier, heldTests []string, isAncestor func(commit, of string) bool) (greenEntry, bool)`
-- `plan:internal/gatecli#TestGreenRun_WholeBase` -> `func TestGreenRun_WholeBase(t *testing.T)`
+- `internal/gatecli#greenRun.allTargetsOf`
+- `internal/gatecli#greenRun.wholeBase`
+- `internal/gatecli#TestGreenRun_WholeBase`
 
 **Edit:**
 - `internal/gatecli#greenRun`

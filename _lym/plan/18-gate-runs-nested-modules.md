@@ -1,9 +1,9 @@
 # Card 18 — gate-runs-nested-modules
 
 **Create:**
-- `plan:internal/gatecli#nestedAllTargets` -> `const nestedAllTargets = "./..."`
-- `plan:internal/gatecli#nestedModuleDirs` -> `func nestedModuleDirs(cfg gateslot.Config, root string, stderr io.Writer) map[string][]string`
-- `plan:internal/gatecli#splitNestedTargets` -> `func splitNestedTargets(root, tierDir string, nested, targets []string) (own []string, modules []moduleTargets)`
+- `internal/gatecli#nestedAllTargets`
+- `internal/gatecli#nestedModuleDirs`
+- `internal/gatecli#splitNestedTargets`
 
 **Edit:**
 - `internal/gatecli#scope`

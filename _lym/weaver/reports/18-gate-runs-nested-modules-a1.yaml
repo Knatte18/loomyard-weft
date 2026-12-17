@@ -1,0 +1,23 @@
+status: OK
+head_sha: 192a68a2870ff606df93c355921611dc42224854
+journal: |
+  A tier now runs the modules its go.mod replaces inside it: scope.nested and greenRun.nested hold them per tier dir,
+  set in runTest; splitNestedTargets splits explicit targets.
+  run.go was at the 1000-line cap, so gateEnv and withBuildServerOff moved unchanged to internal/gatecli/gateenv.go.
+  runTest reads the nested modules before the scope but holds their stderr notes until the scope is accepted,
+  so a refused call's stdout stays one JSON envelope.
+  The card gates name five tier1 farm tests of internal/gatecli, held back by //lym:only, as edited and not run; they were not run.
+  The card gate's comment lint cold fixer rewrapped comment lines in both cards.
+reads:
+  - path: "internal/gatecli/nestedmodules.go"
+    holds: "nestedAllTargets, nestedModuleDirs, splitNestedTargets"
+  - path: "internal/gatecli/green.go"
+    holds: "greenRun with nested, allTargetsOf, wholeBase, subtract, recordPass, coversAllTargets"
+  - path: "internal/gatecli/tiers.go"
+    lines: "332-400"
+    holds: "scopeInvocations: the invocations of a whole, narrowed or explicit-target scope"
+  - path: "internal/gatecli/run.go"
+    lines: "50-260"
+    holds: "runTest: green record, nested modules, scope and plan"
+  - path: "internal/gatecli/scopes_integration_test.go"
+    holds: "scopesHub fixture, the nested-module step of TestGateTest_ScopeFlows and greenCarrySteps"

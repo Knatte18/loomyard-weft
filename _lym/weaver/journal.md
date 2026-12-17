@@ -178,3 +178,20 @@ Reads:
 - `cmd/lym/networkowner_test.go`: the module's owner guard: owner constants, allowedNetworkEncoders and networkOwnerFindings
 - `cmd/lym/testonlycode_linux_test.go` lines 25-100: repositoryDirectory, the test-support packages and the test-only allowlist, temporary module entries included
 - `internal/lymdirs/doc.go`: lymdirs package doc, which points to lymnet/netdirs for the module's names
+
+## Batch 18-gate-runs-nested-modules, attempt 1
+
+A tier now runs the modules its go.mod replaces inside it: scope.nested and greenRun.nested hold them per tier dir,
+set in runTest; splitNestedTargets splits explicit targets.
+run.go was at the 1000-line cap, so gateEnv and withBuildServerOff moved unchanged to internal/gatecli/gateenv.go.
+runTest reads the nested modules before the scope but holds their stderr notes until the scope is accepted,
+so a refused call's stdout stays one JSON envelope.
+The card gates name five tier1 farm tests of internal/gatecli, held back by //lym:only, as edited and not run; they were not run.
+The card gate's comment lint cold fixer rewrapped comment lines in both cards.
+
+Reads:
+- `internal/gatecli/nestedmodules.go`: nestedAllTargets, nestedModuleDirs, splitNestedTargets
+- `internal/gatecli/green.go`: greenRun with nested, allTargetsOf, wholeBase, subtract, recordPass, coversAllTargets
+- `internal/gatecli/tiers.go` lines 332-400: scopeInvocations: the invocations of a whole, narrowed or explicit-target scope
+- `internal/gatecli/run.go` lines 50-260: runTest: green record, nested modules, scope and plan
+- `internal/gatecli/scopes_integration_test.go`: scopesHub fixture, the nested-module step of TestGateTest_ScopeFlows and greenCarrySteps
