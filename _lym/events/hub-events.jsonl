@@ -9157,3 +9157,4 @@
 {"time":"2026-12-17T15:21:36.782499479Z","id":"28fb88f936d00487","machine":"neve","actor":"ly:orch","handle":"T42","slug":"stencil-shared-review-rules","kind":"board-write","what":"created T42 stencil-shared-review-rules (task)","why":""}
 {"time":"2026-12-17T15:21:42.075246953Z","id":"392d0d484fe4cdba","machine":"neve","actor":"ly:orch","handle":"T43","slug":"stencil-shared-code-rules","kind":"board-write","what":"created T43 stencil-shared-code-rules (task)","why":""}
 {"time":"2026-12-17T15:21:47.454275625Z","id":"3b6a6c06d962e111","machine":"neve","actor":"ly:orch","handle":"T44","slug":"stencil-shared-run-calls","kind":"board-write","what":"created T44 stencil-shared-run-calls (task)","why":""}
+{"time":"2026-12-17T15:22:00.579222652Z","id":"db5b48bd7881a01c","machine":"neve","actor":"ly:orch","handle":"T19","slug":"skills-only-load-sources","kind":"board-write","what":"changed T19 skills-only-load-sources: body","why":""}
