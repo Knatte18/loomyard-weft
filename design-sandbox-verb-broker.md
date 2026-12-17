@@ -1,6 +1,6 @@
 # lym sandbox from a tent: the sandbox broker request, placement and docs
 
-`sandbox-verb-broker` · Task · feature, creel, drift, shuttle, pattern, docs · running · PR-Review
+`sandbox-verb-broker` · Task · feature, creel, drift, shuttle, pattern, docs · landing · Finalize
 
 Decision record: [Sketch](decision-sandbox-verb-broker.md)
 
