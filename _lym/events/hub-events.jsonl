@@ -8925,3 +8925,4 @@
 {"time":"2026-12-17T10:25:05.804453984Z","id":"34f4f7a6011b2246","machine":"neve","actor":"ly:orch","handle":"T33","slug":"farm-boot-restart","kind":"board-write","what":"changed T33 farm-boot-restart: released","why":""}
 {"time":"2026-12-17T10:25:09.883105005Z","id":"581076a4f4a37c72","machine":"neve","actor":"ly:orch","handle":"T34","slug":"farm-release-swap-back","kind":"board-write","what":"changed T34 farm-release-swap-back: released","why":""}
 {"time":"2026-12-17T10:25:28.947688757Z","id":"741d99630d28ad88","machine":"neve","actor":"ly:orch","handle":"T34","slug":"farm-release-swap-back","kind":"board-write","what":"changed T34 farm-release-swap-back: depends_on","why":""}
+{"time":"2026-12-17T10:25:35.422139688Z","id":"54dcd4110cde7018","machine":"neve","actor":"ly:orch","handle":"T15","slug":"farm-slots-from-approval","kind":"board-write","what":"changed T15 farm-slots-from-approval: depends_on","why":""}
