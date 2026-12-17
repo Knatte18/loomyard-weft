@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:14:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:15:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 peer-start-root-steps
+
+- 12-17 10:15 board-write by ly:orch: changed T16 peer-start-root-steps: depends_on
+- 12-17 09:56 board-write by ly:orch: changed T16 peer-start-root-steps: project peer-machines → unattended-nights
 
 ## T34 farm-release-swap-back
 
@@ -128,10 +133,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T17 peer-service-pairing
 
 - 12-17 09:56 board-write by ly:orch: changed T17 peer-service-pairing: project peer-machines → unattended-nights
-
-## T16 peer-start-root-steps
-
-- 12-17 09:56 board-write by ly:orch: changed T16 peer-start-root-steps: project peer-machines → unattended-nights
 
 ## T15 farm-slots-from-approval
 
