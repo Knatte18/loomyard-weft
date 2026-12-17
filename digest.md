@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:09:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:09:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-webster-gate-time
+
+- 12-17 07:09 landing by ly:DOBBY: finalize-webster-gate-time: landed as 0c6f6f677c87
+- 12-16 20:30 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:29 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:29 board-write by ly:orch: changed T20 finalize-webster-gate-time: released, status draft → none
+- 12-16 20:29 board-write by ly:orch: created T20 finalize-webster-gate-time (task)
 
 ## T12 autonomy-full-module
 
@@ -137,13 +145,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:13 board-write by ly:triage: changed T18 operator-step-wait-unseen: depends_on, because dobby triage: the waits the line names for note operator-step-wait-unseen
 - 12-16 20:12 board-write by ly:triage: changed T18 operator-step-wait-unseen: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because dobby triage: note operator-step-wait-unseen is a single dobby bug note, so it is a darn task with profile light
 - 12-16 20:12 board-write by ly:orch: created B1 operator-step-wait-unseen (note)
-
-## finalize-webster-gate-time
-
-- 12-16 20:30 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:29 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:29 board-write by ly:orch: changed T20 finalize-webster-gate-time: released, status draft → none
-- 12-16 20:29 board-write by ly:orch: created T20 finalize-webster-gate-time (task)
 
 ## stall-watch-fixes
 
@@ -728,7 +729,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-link-core
 
 - 12-16 08:38 landing by ly:DOBBY: peer-link-core: landed as b461454afad3
-- 12-16 07:09 board-write by operator: replaced the decision record of T6 peer-link-core
 
 ## darn-live-session-read-dead
 
