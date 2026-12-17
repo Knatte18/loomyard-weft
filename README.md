@@ -55,7 +55,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Measure how much of the heaviest test packages git calls come from fixtures**<br>• Split the git calls of seven git-heavy test packages into fixture building and code under test, and recommend where to restructure | [`test-git-call-sources`](design-test-git-call-sources.md) | darn · research |  | 4 |  | 49m<br>49m | testkit, gate |
+| T9 | **Measure how much of the heaviest test packages git calls come from fixtures**<br>• Split the git calls of seven git-heavy test packages into fixture building and code under test, and recommend where to restructure | [`test-git-call-sources`](design-test-git-call-sources.md) | darn · research |  | 4 |  | 50m<br>50m | testkit, gate |
 
 ### Layer A (1)
 
@@ -161,7 +161,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **An approved host git policy still refused a tented commit**<br>• On sbone the commit was refused for a missing namespaces layer after the policy was approved | [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md) | darn · light | starting · Open-Window | neve |  | 6h<br>6h | shuttle, git |
+| T3 | **An approved host git policy still refused a tented commit**<br>• On sbone the commit was refused for a missing namespaces layer after the policy was approved | [`tenting-approved-policy-refused`](design-tenting-approved-policy-refused.md) | darn · light | starting · Seed-IDE | neve |  | 6h<br>6h | shuttle, git |
 | T23 | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6h<br>6h |  |
 
 ### Ready (2)
