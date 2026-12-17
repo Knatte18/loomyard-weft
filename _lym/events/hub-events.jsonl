@@ -9130,3 +9130,4 @@
 {"time":"2026-12-17T15:12:39.732351859Z","id":"aeef7542c417e1be","machine":"neve","actor":"ly:orch","handle":"T33","slug":"neve-gate-parallelism-bench","kind":"board-write","what":"changed T33 neve-gate-parallelism-bench: released, status draft → none","why":""}
 {"time":"2026-12-17T15:12:43.268290356Z","id":"55e32f72bc140510","machine":"neve","actor":"ly:orch","handle":"T35","slug":"tmuxkit-closure-cut","kind":"board-write","what":"changed T35 tmuxkit-closure-cut: released, status draft → none","why":""}
 {"time":"2026-12-17T15:12:46.512329882Z","id":"eba33e1ba1e01262","machine":"neve","actor":"ly:orch","handle":"F2","slug":"finalize-webste-bac171-decisions","kind":"board-write","what":"removed F2 finalize-webste-bac171-decisions","why":""}
+{"time":"2026-12-17T15:13:18.767596107Z","id":"ab41c95369b68696","machine":"neve","actor":"ly:DOBBY","slug":"test-prune-heavy-followup-e53fa5","kind":"run-start","what":"started the run's first pass","why":""}

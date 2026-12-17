@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:12:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:13:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-prune-heavy-followup-e53fa5
+
+- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
+- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
+- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## F2 finalize-webste-bac171-decisions
 
@@ -170,14 +179,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
 - 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
 - 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
-
-## T32 test-prune-heavy-followup-e53fa5
-
-- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
-- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
-- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## E2 farm-boot-restar-followup-f717e5
 
