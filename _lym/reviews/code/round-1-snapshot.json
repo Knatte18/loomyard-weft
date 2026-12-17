@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "632c9e9a72fc3612bd0219776883ee69e07d1b8b",
+  "added_decisions": [
+    {
+      "title": "A loop lym ended on purpose halts as deliberate-stop",
+      "digest": "cdde803c0bd7f1963daee095c0b95c1feae718bc3ff4a8b3327deebe2b584da5"
+    }
+  ]
+}
