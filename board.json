@@ -1295,6 +1295,28 @@
       "status": "draft",
       "created": "2026-12-17T15:21:23Z",
       "revised": "2026-12-17T15:21:23Z"
+    },
+    {
+      "id": 3003,
+      "handle": "T41",
+      "slug": "stencil-fragment-includes",
+      "title": "Let every stencil include a fragment",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "stencil-repeats-settle"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 2 of five that change `contracts/stencils` in series.\n\n## What to build\n\nLet every stencil include a fragment.\n`ReadRubric`, the Bouncer and `internal/shedarbiter` read through `stencilstore.ReadForEngine`,\neach given the engine of the seat it renders for.\nA fragment may include one more level.\n",
+      "status": "draft",
+      "created": "2026-12-17T15:21:28Z",
+      "revised": "2026-12-17T15:21:28Z"
     }
   ],
   "prime_owner": "neve",
