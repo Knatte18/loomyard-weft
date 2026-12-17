@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:09:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:14:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-webster-gate-time
@@ -735,23 +735,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:17 landing by ly:DOBBY: darn-live-session-read-dead: landed as 29fe13af810e
 - 12-16 07:57 run-start by ly:DOBBY: started the run's first pass
 - 12-16 07:15 board-write by ly:orch: changed T5 darn-live-session-read-dead: project none → closed-area
-- 12-16 07:11 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
 
 ## creel-inject-external-no-stamp
 
 - 12-16 07:58 landing by ly:DOBBY: creel-inject-external-no-stamp: landed as cef0d227abca
 - 12-16 07:50 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-16 07:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
-- 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
 
 ## readme-drop-done-section
 
 - 12-16 07:34 landing by ly:DOBBY: readme-drop-done-section: landed as c5e685f77a35
 - 12-16 07:34 board-write by operator: removed T11 readme-drop-done-section
-- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
-- 12-16 07:11 board-write by ly:orch: changed T11 readme-drop-done-section: released, status draft → none
-- 12-16 07:11 board-write by ly:orch: created T11 readme-drop-done-section (task)
 
 ## Events with no entry
 
