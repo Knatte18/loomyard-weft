@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:56:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:56:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T34 farm-release-swap-back
+
+- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
+- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
+- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
@@ -140,12 +147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
 - 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
-
-## T34 farm-release-swap-back
-
-- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
-- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## P2 gate-speed
 
