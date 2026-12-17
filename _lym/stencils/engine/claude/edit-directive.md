@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Claude.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=085a2d98a73027e25d061896bcd9196d7678c5f2d9f69394e98d8bd2c3e23107 build=1ab8c53b598e417c3b30b754c17cfbdeb84a182d time=2026-12-11T16:07:53Z -->
+lym-stencil: sha256=795250461b9c0f0fc66c95826491fda3f3de332c3bb12e5ee87ff944bfa9f37d build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
 
 ## Editing files
 
@@ -24,3 +24,11 @@ Work only in your own worktree: never edit, commit or push in another, and never
 You may push your own worktree's commits.
 A failed push needs no action from you, since lym pushes your commits later.
 When work belongs in another worktree, say so to your parent instead.
+
+### Output files
+
+Right before you write an output file, run `lym loom output-paths` and write to the absolute path it prints beside the file's name.
+It answers from any directory of your worktree, so never write an output file to a path you remember, shortened or made relative.
+A file your instructions tell you to write that it does not list has its path in the prompt file it names as `prompt_path`, or in an instruction file that prompt names: read the path there again.
+When it refuses, read the path in your instructions again.
+Never copy an output path into a handoff, a note or a summary of your context: name the verb there instead.

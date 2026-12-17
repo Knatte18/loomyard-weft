@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Codex.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=f0464b94245ac1576c68a9e19180ad00dc7614204cee431e50d49d5c4615517d build=1ab8c53b598e417c3b30b754c17cfbdeb84a182d time=2026-12-11T16:07:53Z -->
+lym-stencil: sha256=e47ad9558fa797100a74d39563423253490a5869757b48b67c5c69fb09d1cea7 build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
 
 ## Editing files
 
@@ -24,3 +24,11 @@ Work only in your own worktree: never edit, commit or push in another, and never
 Pushing your own worktree's commits is allowed.
 If such a push fails, leave it: lym pushes your commits later, so a failed push asks nothing of you.
 When work belongs in another worktree, say so to your parent instead.
+
+### Output files
+
+Right before you write an output file, run `lym loom output-paths` and write to the absolute path it prints beside the file's name.
+It answers from any directory of your worktree, so never write an output file to a path you remember, shortened or made relative.
+A file your instructions tell you to write that it does not list has its path in the prompt file it names as `prompt_path`, or in an instruction file that prompt names: read the path there again.
+When it refuses, read the path in your instructions again.
+Never copy an output path into a handoff, a note or a summary of your context: name the verb there instead.

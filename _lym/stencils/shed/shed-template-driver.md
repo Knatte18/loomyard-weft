@@ -15,7 +15,7 @@
      The body is recipe-blind: it names no recipe, no state-directory path and no recipe-owned command,
      which arrive only through the markers.
      Refusal text and its ways forward live in the refusal messages and are quoted from them, never restated.
-lym-stencil: sha256=1dcfc5b3723536462ba10ac40ac15af0e88c3ce7c6429bbf9c3679a9e7372efa build=ce423aa8ff9a56197efb05e274f770c813661e58 time=2026-12-17T10:56:23Z -->
+lym-stencil: sha256=0bca9aee378de0bdc5f5cd84abb38a74d9534e0c1ad9e7ca7148b90c51987f93 build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
 
 # Driver for run `{{.run_id}}`
 
@@ -164,6 +164,7 @@ On every wake (a resume line, a background job's exit, a context compaction), th
 
 A resume line names a report path.
 On it, stop your own watch job, remove the marker if still present, reset the repair budget, write every later stop report of this attempt to that path, and launch the loop at once.
+That path replaces, for the stop report, the one the edit directive's `output-paths` verb prints, which stays the first attempt's: write to the path of the latest resume line.
 At a resume line over an `awaiting` run the driver launches the loop at once and never inspects the pull request or judges a decision, since the gate reads the recorded decision.
 A resume line that arrives while the loop job is in flight starts no second loop; its report path and budget reset apply to the next stop.
 
