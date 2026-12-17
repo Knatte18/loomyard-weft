@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:33:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:34:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 beam-to-root-driven
 
+- 12-17 11:34 board-write by ly:orch: changed T20 beam-to-root-driven: released, status draft → none
 - 12-17 11:33 board-write by ly:orch: created T20 beam-to-root-driven (task)
 
 ## host-step-one-confinement
