@@ -1,0 +1,16 @@
+{
+  "slug": "one-instruction-per-job",
+  "handle": "T18",
+  "title": "Find every instruction lym states more than once, and plan one shared text for each",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a4e8d66bbb557cd23430b3e5c43a1134e99e9a0b",
+  "landing_time": "2026-12-17T07:58:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
