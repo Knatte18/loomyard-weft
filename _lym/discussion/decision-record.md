@@ -24,4 +24,15 @@ The shim stays a convenience and never the boundary: without the tent, an agent 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - boolean-spellings-refused-by-tenting-switch (class design, severity MEDIUM, open in rounds 1)
+  - creel-daemon-upkeep-at-shim (class design, severity MEDIUM, open in rounds 1)
+  - merge-danger-understated (class consistency, severity MEDIUM, open in rounds 1)
+  - on-to-shim-restart-stops-before-host-git-check (class design, severity MEDIUM, open in rounds 1)
+  - overview-and-gui-spec-describe-old-switch (class consistency, severity MEDIUM, open in rounds 1)
+  - rule-documents-tie-shim-to-tent (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
