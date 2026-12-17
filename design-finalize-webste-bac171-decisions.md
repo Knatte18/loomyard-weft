@@ -2,6 +2,8 @@
 
 `finalize-webste-bac171-decisions` · Note · feature
 
+Depends on: [`finalize-webster-gate-time`](design-finalize-webster-gate-time.md)
+
 The study `docs/research/finalize-webster-gate-time.md` landed with `finalize-webster-gate-time`.
 These findings ask for a decision:
 
