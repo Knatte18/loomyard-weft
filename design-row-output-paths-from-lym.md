@@ -1,6 +1,6 @@
 # Agents get their output paths from lym, never from memory or a handoff
 
-`row-output-paths-from-lym` · Task · bug, stencil, loom, darn, cli · landing · Finalize
+`row-output-paths-from-lym` · Task · bug, stencil, loom, darn, cli · done
 
 ## Problem
 
