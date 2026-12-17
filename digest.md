@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:10:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:10:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 drift-defer-parent-only
+
+- 12-17 08:10 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage of note drift-defer-parent-only: the rules skip a note that needs much manual input from the operator
+- 12-17 08:09 board-write by ly:orch: changed E3 drift-defer-parent-only: triage_skip
+- 12-17 07:21 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage agent: note is covered by task sandbox-verb-broker
 
 ## T18 arras-hint-lacks-motif-reason
 
@@ -14,11 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
 - 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
 - 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
-
-## E3 drift-defer-parent-only
-
-- 12-17 08:09 board-write by ly:orch: changed E3 drift-defer-parent-only: triage_skip
-- 12-17 07:21 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage agent: note is covered by task sandbox-verb-broker
 
 ## gitshim-faster-commit
 
