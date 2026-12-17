@@ -61,7 +61,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Count direct process starts and timer waits in tests** | [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md) | darn · solid | T14<br>T15<br>T30<br>T9<br>T32 |  |  | 55m<br>45m | testkit, gate |
+| T6 | **Count direct process starts and timer waits in tests** | [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md) | darn · solid | T14<br>T15<br>T30<br>T9<br>T32 |  |  | 56m<br>45m | testkit, gate |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (17)
 
@@ -133,7 +133,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
-[`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
+[`closed-area`](design-closed-area.md) · Age 3w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
@@ -151,7 +151,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse _lym and .lym at a worktree root that is not the anchor**<br>• The shell guard and a commit guard refuse paths under <root>/_lym and <root>/.lym when the root is not the anchor | [`lym-dir-outside-anchor`](design-lym-dir-outside-anchor.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 1h<br>1h | cwd, darn, shuttle |
+| T11 | **Refuse _lym and .lym at a worktree root that is not the anchor**<br>• The shell guard and a commit guard refuse paths under <root>/_lym and <root>/.lym when the root is not the anchor | [`lym-dir-outside-anchor`](design-lym-dir-outside-anchor.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1h<br>1h | cwd, darn, shuttle |
 
 ### Ready (6)
 
@@ -193,7 +193,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | T13<br>T4<br>T10<br>T24<br>T25<br>T26<br>T12 |  |  | 3h<br>3h | dobby, loom |
+| T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | T13<br>T4<br>T10<br>T24<br>T25<br>T26<br>T12 |  |  | 4h<br>3h | dobby, loom |
 
 ### Bugs (1)
 

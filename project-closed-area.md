@@ -3,7 +3,7 @@
 Rendered 2026-12-17 11:58 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
+[`closed-area`](design-closed-area.md) · Age 3w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
