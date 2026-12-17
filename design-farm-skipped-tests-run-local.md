@@ -1,6 +1,6 @@
 # Run locally the tests a farm finalize call skipped
 
-`farm-skipped-tests-run-local` · Task · enhancement, gate, farm · draft
+`farm-skipped-tests-run-local` · Task · enhancement, gate, farm
 
 ## Seen
 
