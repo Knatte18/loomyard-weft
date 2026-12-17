@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:07:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:07:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T32 test-rule-one-place
 
+- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
 - 12-17 09:07 board-write by ly:orch: created E2 test-rule-one-place (note)
 
