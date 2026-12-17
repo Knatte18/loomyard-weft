@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 10h<br>10h | board, dobby, orch, stencil, heddle |
+| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 10h<br>10h | board, dobby, orch, stencil, heddle |
 | T13 | **Held-back push notice during a landing in progress advises resume or rebase** | [`held-back-push-during-landing`](design-held-back-push-during-landing.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 10h<br>10h | landing, fabric |
 
 ## Ready (1)
@@ -52,16 +52,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 5m<br>5m |  |
-| B2 |  | **dotnet restore and build fail inside a tent: no NuGet cache grant**<br>• A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) |  | 5m<br>5m |  |
-| B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 5m<br>5m |  |
+| B1 |  | **A tented task cannot commit on a hub whose host git policy is not approved**<br>• Turning shuttle.tenting on accepts the hub; the refusal comes only at the writer's first commit and costs hours | [`tenting-git-policy-missing`](design-tenting-git-policy-missing.md) |  | 6m<br>6m |  |
+| B2 |  | **dotnet restore and build fail inside a tent: no NuGet cache grant**<br>• A tented drift capture on the C# hub fails The build failed with no error; the shipped agent policy grants no ~/.nuget | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) |  | 6m<br>6m |  |
+| B3 |  | **A stuck tented writer or gate fixer is not recovered by a revive**<br>• A fixer blocked on a draft in its input box left a run in gate verify for over ten hours | [`tented-stuck-writer-no-revive`](design-tented-stuck-writer-no-revive.md) |  | 6m<br>6m |  |
 
 ## Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
-| E2 |  | **A shortname clash refuses hub-wide writes and names no verb to clear it**<br>• The refusal names the leftover clone but only the operator can remove it | [`dup-shortname-refusal-no-verb`](design-dup-shortname-refusal-no-verb.md) |  | 5m<br>5m |  |
+| E2 |  | **A shortname clash refuses hub-wide writes and names no verb to clear it**<br>• The refusal names the leftover clone but only the operator can remove it | [`dup-shortname-refusal-no-verb`](design-dup-shortname-refusal-no-verb.md) |  | 6m<br>6m |  |
 | E3 |  | **lym drift defer is refused to every caller but the run orch**<br>• A stale drift config and a slow tented capture needed mail to the sandbox hub orch for one defer | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) |  | 5m<br>5m |  |
 
 ## Features (2)
