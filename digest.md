@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:03:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:03:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 step-loop-idle-s-followup-bb9e53
+
+- 12-17 09:03 board-write by operator: created E2 step-loop-idle-s-followup-bb9e53 (note)
 
 ## step-loop-idle-stalled-unbounded
 
