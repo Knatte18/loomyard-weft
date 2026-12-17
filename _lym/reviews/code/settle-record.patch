@@ -1,0 +1,1665 @@
+diff --git a/cmd/lym/tierpurity_test.go b/cmd/lym/tierpurity_test.go
+index 24c7fd9a1..e50d0fc16 100644
+--- a/cmd/lym/tierpurity_test.go
++++ b/cmd/lym/tierpurity_test.go
+@@ -89,7 +89,6 @@ var bannedTokens = []string{
+ 	"gitexec.RunStdin",
+ 	"gitexec.RunWithin",
+ 	"gitexec.RunWithEnv",
+-	"gitexec.RunWrapped",
+ 	"exec.Command",
+ 	"exec.CommandContext",
+ 	"hubforge.NewHub",
+diff --git a/internal/fabricengine/broadhostgit_linux_test.go b/internal/fabricengine/broadhostgit_linux_test.go
+index a61ab705d..664ae21a7 100644
+--- a/internal/fabricengine/broadhostgit_linux_test.go
++++ b/internal/fabricengine/broadhostgit_linux_test.go
+@@ -1,5 +1,6 @@
+ // broadhostgit_linux_test.go pins the host git verbs on a pair's own branch under the shipped policy:
+ // the refusals while the policy is not in force, a stage, a commit, the two kinds of reset, and the stage sweep.
++// It also pins that no process a confined git leaves outlives that git.
+ 
+ package fabricengine_test
+ 
+@@ -12,6 +13,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -149,6 +151,19 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 			t.Fatalf("ReadHostGitFacts(commit) = %v; want nil", err)
+ 		}
+ 		tipBefore := branchTip(t)
++		// Under tenter's freeze verb the refused start reads as the verb's refusal, holding tenter's own line.
++		confinement, err := tenting.ForHostGit(tenter, configDir, worktree, t.TempDir())
++		if err != nil {
++			t.Fatalf("ForHostGit() = %v", err)
++		}
++		_, checkErr := confinement.CheckLine(worktree, "true")
++		if checkErr == nil {
++			t.Fatal("CheckLine(true) with the policy not approved = nil; want a refusal")
++		}
++		underVerb := fabricengine.AsHostGitRefusalForTest(host, &gitexec.FreezeRefusedError{Stderr: checkErr.Error()})
++		if !strings.Contains(underVerb.Error(), "hostgitpolicy/grants.yaml") {
++			t.Errorf("the refusal of a start under the freeze verb = %v; want it naming the policy to copy", underVerb)
++		}
+ 		got := fabricengine.RunHostGitOperation(host, l, commit, facts)
+ 		if err := host.Close(); err != nil {
+ 			t.Errorf("Close() = %v; want nil", err)
+@@ -234,6 +249,33 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("NoProcessAConfinedGitLeavesOutlivesThatGit", func(t *testing.T) {
++		confinement, err := tenting.ForHostGit(tenter, configDir, worktree, t.TempDir())
++		if err != nil {
++			t.Fatalf("ForHostGit() = %v", err)
++		}
++		check, err := confinement.CheckLine(worktree, "true")
++		if err != nil {
++			t.Fatalf("CheckLine(true) = %v; want nil", err)
++		}
++		if strings.Contains(check.NotEnforced, "namespaces") {
++			t.Skipf("tenter does not enforce here: %s", check.NotEnforced)
++		}
++		runner := open(t).Runner()
++		leave := []string{"-c", "alias.leave=!sleep 300 >/dev/null 2>&1 & echo $!", "leave"}
++		out, err := runner.Run(leave, worktree, "", nil)
++		pid := strings.TrimSpace(out)
++		if err != nil || pid == "" {
++			t.Fatalf("Runner.Run(a git leaving a process) = %q, %v; want its pid, nil", out, err)
++		}
++
++		// The namespace's init reaps the killed process, so the probe waits up to 5 s for it to go.
++		probe := "!i=0; while kill -0 " + pid + " 2>/dev/null; do i=$((i+1)); [ $i -lt 50 ] || exit 1; sleep 0.1; done"
++		if _, err := runner.Run([]string{"-c", "alias.gone=" + probe, "gone"}, worktree, "", nil); err != nil {
++			t.Errorf("the next git found the process the last one left, pid %s: %v; want it gone", pid, err)
++		}
++	})
++
+ 	t.Run("AStageReachingARepositoryOrALinkedIndexLeavesTheIndex", func(t *testing.T) {
+ 		host := open(t)
+ 		requireUnchanged := func(t *testing.T, pathspec, state string) {
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index a61b1e345..a5fc9a35f 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -87,9 +87,16 @@
+ //
+ // `ReadHostGitFacts` reads what an admission rule judges one such stage, commit or reset by, running no filter.
+ // `RunHostGitOperation` runs the admitted operation and answers as git would, with an exit status and two streams.
+-// Each confined git run starts tenter, which costs far more than the git it runs,
+-// so `OpenHostGitFor` lets a stage or a commit skip the policy check whose refusal its first confined run already gives,
+-// and a commit writes its tree once.
++// A tenter start costs far more than the git it runs,
++// so the confined git runs of one `HostGit` share a tenter start, which runs them one after another.
++// The exception is a stage's add, in the index stage and in the records commit, which has a start of its own.
++// That start has exited before the gitlink check that follows the add, so the add cannot answer for the check.
++// A later start otherwise follows only a wait on a lock another process holds,
++// or a registering start that checks git trees.
++// Inside tenter's PID namespace, no process a git leaves behind outlives that git.
++// `OpenHostGitFor` makes that start as it opens for any kind but a stage or a commit.
++// A refused policy so changes nothing.
++// A stage or a commit makes it at its first confined run, whose refusal is the same, and a commit writes its tree once.
+ //
+ // `OpenHostRecordsGit` and `ReadHostRecordsFacts` do the same for the pair's records worktree.
+ // Its own branch is the records branch of the own code branch.
+diff --git a/internal/fabricengine/export_test.go b/internal/fabricengine/export_test.go
+index 479a9210a..a2ef0a4a1 100644
+--- a/internal/fabricengine/export_test.go
++++ b/internal/fabricengine/export_test.go
+@@ -26,6 +26,11 @@ func SetHostStageHook(hook func(stageDir string)) {
+ 	hostStageHook.Store(&hook)
+ }
+ 
++// AsHostGitRefusalForTest returns what h answers for err, the error of one of its confined git runs.
++func AsHostGitRefusalForTest(h *HostGit, err error) error {
++	return h.asRefusal(err)
++}
++
+ // SnapshotReaderForTest is a snapshot reader of no hub and no store, with its ref and HEAD reads exposed.
+ type SnapshotReaderForTest struct{ reader *snapshotReader }
+ 
+diff --git a/internal/fabricengine/hostgit.go b/internal/fabricengine/hostgit.go
+index 74c251e6d..29c582fb2 100644
+--- a/internal/fabricengine/hostgit.go
++++ b/internal/fabricengine/hostgit.go
+@@ -83,6 +83,10 @@ const (
+ 
+ // HostGit runs git on the host for one operation on a linked worktree that a confined session writes.
+ // Every run that reads or writes the worktree or its index is confined under the hub's host git policy.
++// Those runs go through one start of tenter, made at the first of them or when the HostGit opens.
++// A stage's add is the exception: it has a start of its own, so the add has ended when that start has.
++// Another start is made only after a wait on a lock another process holds ended the first.
++// One is also made to put the runs under tenter's freeze verb once a start that checks git trees registers.
+ // Ref moves and commit objects are made outside that confinement, on the common git dir.
+ // It is not safe for concurrent use, and the caller must call Close.
+ type HostGit struct {
+@@ -91,6 +95,7 @@ type HostGit struct {
+ 	commonDir   string
+ 	stageDir    string
+ 	confinement tenting.Confinement
++	runner      *gitexec.Runner
+ 	confined    *gitrepo.Repo
+ 	store       *gitrepo.Repo
+ 	stageLock   *lock.FileLock
+@@ -131,14 +136,22 @@ func checkHostGitStart(confinement tenting.Confinement, dir string) error {
+ }
+ 
+ // openHostGitAt prepares a HostGit for the worktree at worktree, which belongs to the hub at hubPath.
+-// With checkStart set, it starts tenter once under the policy, so a policy tenter refuses is refused here.
+-// That start costs about as much as one confined git run.
++// With checkStart set, it makes the first tenter start of its confined git runs now,
++// so a policy tenter refuses is refused here with nothing changed.
+ func openHostGitAt(hubPath, worktree string, checkStart bool) (*HostGit, error) {
+-	var check HostGitCheck
+-	if checkStart {
+-		check = checkHostGitStart
++	host, err := openHostGitUnder(tenting.Look(), hubPath, worktree, nil)
++	if err != nil || !checkStart {
++		return host, err
++	}
++	if err := host.runner.Start(); err != nil {
++		refusal := host.asRefusal(err)
++		// Only here is it known that a start out of time left everything unchanged.
++		if errors.Is(err, tenting.ErrCheckTimedOut) {
++			refusal = startTimedOutRefusal(err)
++		}
++		return nil, errors.Join(refusal, host.Close())
+ 	}
+-	return openHostGitUnder(tenting.Look(), hubPath, worktree, check)
++	return host, nil
+ }
+ 
+ // openHostGitUnder prepares a HostGit for the worktree at worktree, which belongs to the hub at hubPath.
+@@ -178,10 +191,25 @@ func openHostGitUnder(tenterPath, hubPath, worktree string, check HostGitCheck)
+ 			return nil, errors.Join(err, h.Close())
+ 		}
+ 	}
+-	h.confined = gitrepo.NewConfined(worktree, h.confinement.Wrap)
++	h.runner = h.newRunner()
++	h.confined = gitrepo.NewThroughRunner(worktree, h.runner)
+ 	return h, nil
+ }
+ 
++// newRunner returns a runner whose tenter start runs git in the worktree under the confinement.
++func (h *HostGit) newRunner() *gitexec.Runner {
++	return gitexec.NewRunner(h.confinement.Wrap, h.confinement.KeptEnv, h.worktree, h.stageDir, h.confinement.StartLimit())
++}
++
++// addInOwnStart runs add, which stages pathspecs into the index file indexPath, in a tenter start of its own.
++// It returns once that start has exited.
++// Inside tenter's PID namespace, no process the add left runs after it returns.
++func (h *HostGit) addInOwnStart(add func(*gitrepo.Repo, string, []string) error, indexPath string, pathspecs []string) error {
++	runner := h.newRunner()
++	err := add(gitrepo.NewThroughRunner(h.worktree, runner), indexPath, pathspecs)
++	return errors.Join(err, runner.Close())
++}
++
+ // checkHostGitStartUnder makes check's start under confinement from worktree, before any wrapped git,
+ // so an unapproved policy in configDir refuses with nothing changed.
+ func checkHostGitStartUnder(check HostGitCheck, confinement tenting.Confinement, worktree, configDir string) error {
+@@ -190,11 +218,16 @@ func checkHostGitStartUnder(check HostGitCheck, confinement tenting.Confinement,
+ 		return fmt.Errorf("%w: %w", tenting.HostGitRefusal(configDir), err)
+ 	}
+ 	if errors.Is(err, tenting.ErrCheckTimedOut) {
+-		return fmt.Errorf("fabricengine: check the host git start, with nothing changed: %w; way forward: run the same command again once the machine is less busy", err)
++		return startTimedOutRefusal(err)
+ 	}
+ 	return err
+ }
+ 
++// startTimedOutRefusal is the refusal of a host git start that its time limit ended.
++func startTimedOutRefusal(err error) error {
++	return fmt.Errorf("fabricengine: check the host git start, with nothing changed: %w; way forward: run the same command again once the machine is less busy", err)
++}
++
+ // hostStageRoot returns the host-private directory holding the stage directories of the hub at hubPath.
+ func hostStageRoot(hubPath string) (string, error) {
+ 	stateDir, err := standalonestate.UserStateDir()
+@@ -232,20 +265,28 @@ func makeStageDir(hubPath string) (string, *lock.FileLock, error) {
+ 	return dir, stageLock, nil
+ }
+ 
+-// Close removes the operation's private directory and releases its lock.
++// Close ends the tenter start of the confined git runs, removes the operation's private directory and releases its lock.
+ func (h *HostGit) Close() error {
+-	return errors.Join(removeStageDir(nil, h.stageDir), h.stageLock.Release())
++	var runnerErr error
++	if h.runner != nil {
++		runnerErr = h.runner.Close()
++	}
++	return errors.Join(runnerErr, removeStageDir(nil, h.stageDir), h.stageLock.Release())
+ }
+ 
+-// Wrap returns the wrapper that starts a git child of the worktree inside the confinement.
+-func (h *HostGit) Wrap() gitexec.Wrap {
+-	return h.confinement.Wrap
++// Runner returns the runner that runs every git child of the worktree inside the confinement.
++func (h *HostGit) Runner() *gitexec.Runner {
++	return h.runner
+ }
+ 
+-// asRefusal turns a confined git's exit on a start tenter refused into the policy's refusal.
++// asRefusal turns the error of a start tenter refused into the policy's refusal.
++// Under tenter's freeze verb a refused start exits as a refusal of the verb does, so its output tells them apart.
+ func (h *HostGit) asRefusal(err error) error {
+ 	var gitErr *gitexec.GitError
+-	if errors.As(err, &gitErr) && gitErr.ExitCode == tenting.RefusedExitStatus {
++	var verbErr *gitexec.FreezeRefusedError
++	switch {
++	case errors.As(err, &gitErr) && gitErr.ExitCode == tenting.RefusedExitStatus,
++		errors.As(err, &verbErr) && tenting.RefusesPolicy(verbErr.Stderr):
+ 		return fmt.Errorf("%w: %w", tenting.HostGitRefusal(h.confinement.ConfigDir), err)
+ 	}
+ 	return err
+@@ -479,18 +520,18 @@ var hostStageHook atomic.Pointer[func(stageDir string)]
+ // It refuses the same way an index that is not a regular file.
+ // Pathspecs that reach a submodule or a nested repository are refused too.
+ func (h *HostGit) Stage(rec *Mutations, pathspecs []string) error {
+-	return h.stageThroughCopy(rec, pathspecs, h.confined.StageIntoIndex)
++	return h.stageThroughCopy(rec, pathspecs, (*gitrepo.Repo).StageIntoIndex)
+ }
+ 
+ // StageUpdate stages the changes of the tracked files under pathspecs into the worktree's index, adding no new file.
+ // An empty list stages nothing.
+ // It locks, refuses and replaces the index as a stage of every change does.
+ func (h *HostGit) StageUpdate(rec *Mutations, pathspecs []string) error {
+-	return h.stageThroughCopy(rec, pathspecs, h.confined.StageUpdateIntoIndex)
++	return h.stageThroughCopy(rec, pathspecs, (*gitrepo.Repo).StageUpdateIntoIndex)
+ }
+ 
+ // stageThroughCopy runs add on a private copy of the index under the index lock and renames the copy over the index.
+-func (h *HostGit) stageThroughCopy(rec *Mutations, pathspecs []string, add func(indexFile string, pathspecs []string) error) (err error) {
++func (h *HostGit) stageThroughCopy(rec *Mutations, pathspecs []string, add func(*gitrepo.Repo, string, []string) error) (err error) {
+ 	if len(pathspecs) == 0 {
+ 		return nil
+ 	}
+@@ -517,7 +558,7 @@ func (h *HostGit) stageThroughCopy(rec *Mutations, pathspecs []string, add func(
+ 	if err := h.refuseGitlinks(copyPath, pathspecs); err != nil {
+ 		return err
+ 	}
+-	if err := add(copyPath, pathspecs); err != nil {
++	if err := h.addInOwnStart(add, copyPath, pathspecs); err != nil {
+ 		return h.asRefusal(err)
+ 	}
+ 	if err := h.refuseGitlinks(copyPath, pathspecs); err != nil {
+diff --git a/internal/fabricengine/hostgitrequest.go b/internal/fabricengine/hostgitrequest.go
+index 435c7087f..496ca9ad1 100644
+--- a/internal/fabricengine/hostgitrequest.go
++++ b/internal/fabricengine/hostgitrequest.go
+@@ -138,9 +138,10 @@ func ReadUnfinishedOperations(gitDir string) (HostGitFacts, error) {
+ 
+ // OpenHostGitFor prepares a HostGit for running an operation of kind in the worktree of l.
+ // It refuses the prime worktree and a missing host git policy with nothing changed.
+-// A stage or a commit starts no tenter before its first confined git run, which changes nothing:
++// The confined git runs of the operation share a tenter start, but for a stage's add, which has one of its own.
++// A stage or a commit makes that start at its first confined git run, which changes nothing:
+ // a policy tenter refuses is refused at that run, with the same refusal.
+-// Every other kind first starts tenter once to check the policy, which costs about as much as a confined git run.
++// Every other kind makes it here, so a policy tenter refuses is refused before any read.
+ func OpenHostGitFor(l *lymcwd.Location, kind HostGitOpKind) (*HostGit, error) {
+ 	return openHostGitAt(l.HubPath, l.WorktreePath(), kind != HostGitStage && kind != HostGitCommit)
+ }
+diff --git a/internal/fabricengine/hostmerge.go b/internal/fabricengine/hostmerge.go
+index 9556fc620..3ce9186e1 100644
+--- a/internal/fabricengine/hostmerge.go
++++ b/internal/fabricengine/hostmerge.go
+@@ -209,9 +209,9 @@ func writeTentJSON[T any](dir, name string, value T) error {
+ }
+ 
+ // recordHostCorrespondence upserts entry into the correspondence index at path without following a link.
+-func recordHostCorrespondence(path string, entry corrEntry) (err error) {
++func (f *Fabric) recordHostCorrespondence(path string, entry corrEntry) (err error) {
+ 	dir, name := filepath.Dir(path), filepath.Base(path)
+-	held, err := lock.AcquireWriteLockNoFollow(dir, name+".lock")
++	held, err := f.lockHostFile(dir, name+".lock")
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -255,13 +255,26 @@ func (f *Fabric) lockHostRecords() (*lock.FileLock, error) {
+ 	}
+ 	rel := filepath.Join(fabriclayout.RecordsLockDirName, weftWriteLockFile)
+ 	signalLockWait(filepath.Join(f.weftPath, rel))
+-	held, err := lock.AcquireWriteLockNoFollow(f.weftPath, rel)
++	held, err := f.lockHostFile(f.weftPath, rel)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: acquire weft write lock: %w", err)
+ 	}
+ 	return held, nil
+ }
+ 
++// lockHostFile takes the exclusive lock on the file rel below dir without following a link.
++// Before it waits for a holder, it ends the start of the host git, which may hold that holder frozen.
++func (f *Fabric) lockHostFile(dir, rel string) (*lock.FileLock, error) {
++	held, acquired, err := lock.TryAcquireWriteLockNoFollow(dir, rel)
++	if err != nil || acquired {
++		return held, err
++	}
++	if err := f.host.runner.Suspend(); err != nil {
++		return nil, err
++	}
++	return lock.AcquireWriteLockNoFollow(dir, rel)
++}
++
+ // fetchHostParent fetches origin into the code repository, on its common git dir.
+ // A failed fetch is logged and never fatal, while a linked git file the fetch would write refuses.
+ func (f *Fabric) fetchHostParent() error {
+diff --git a/internal/fabricengine/hostrecords.go b/internal/fabricengine/hostrecords.go
+index c10af43a2..7493bc9d4 100644
+--- a/internal/fabricengine/hostrecords.go
++++ b/internal/fabricengine/hostrecords.go
+@@ -10,6 +10,7 @@ import (
+ 	"path/filepath"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+@@ -88,6 +89,19 @@ func runHostRecordsPull(rec *Mutations, host *HostGit, own OwnBranch) error {
+ 	if err := refuseLinkedRecordsGitFiles(host.worktree); err != nil {
+ 		return err
+ 	}
++	// The fetch waits for the remote-refs lock, whose holder the host git's start may hold frozen.
++	release, free, err := host.store.TryHoldRemoteRefs()
++	if err != nil {
++		return err
++	}
++	if free {
++		err = release()
++	} else {
++		err = host.runner.Suspend()
++	}
++	if err != nil {
++		return err
++	}
+ 	if err := host.store.Fetch(); err != nil {
+ 		return fmt.Errorf("fabricengine: fetch the records store for %s: %w", own.Name, err)
+ 	}
+@@ -153,7 +167,7 @@ func (h *HostGit) treeOverTip(tipTree string, pathspecs []string) (string, error
+ 	if err := h.confined.ReadTreeIntoIndex(indexPath, tipTree); err != nil {
+ 		return "", h.asRefusal(err)
+ 	}
+-	if err := h.confined.StageIntoIndex(indexPath, pathspecs); err != nil {
++	if err := h.addInOwnStart((*gitrepo.Repo).StageIntoIndex, indexPath, pathspecs); err != nil {
+ 		return "", h.asRefusal(err)
+ 	}
+ 	if err := h.refuseGitlinks(indexPath, pathspecs); err != nil {
+diff --git a/internal/fabricengine/index.go b/internal/fabricengine/index.go
+index 1467d5ba4..68d5a8bd1 100644
+--- a/internal/fabricengine/index.go
++++ b/internal/fabricengine/index.go
+@@ -69,7 +69,7 @@ func (f *Fabric) RecordCorrespondence(warpSHA, weftSHA string) error {
+ 	}
+ 	entry := corrEntry{WarpSHA: warpSHA, WeftSHA: weftSHA, WarpSeq: seq}
+ 	if f.hostRecords {
+-		return recordHostCorrespondence(path, entry)
++		return f.recordHostCorrespondence(path, entry)
+ 	}
+ 	ix, err := loadCorrIndex(path)
+ 	if err != nil {
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index b3cf4b016..e5903db79 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -108,13 +108,22 @@
+ //
+ // # Wrapped runs
+ //
+-// RunWrapped starts a local git child through a program its caller's Wrap answers, such as a confinement.
+-// The wrapper is handed git's whole argument list, so lym's hooks directory and overrides reach git.
+-// The wrapper's variables are added to the child's environment.
++// A Runner runs many local git commands through one start of a program its caller's Wrap answers, such as a confinement.
++// That program runs a POSIX shell, and the wrapper's variables are added to the shell's environment.
++// The shell runs each git it is handed, with git's whole argument list, so lym's hooks directory and overrides reach git.
++// It takes each command through files in a spool directory, and answers its exit status on a pipe.
++// Each request and answer line carries a secret of that shell's start, against a line forged by a git's child.
++// The secret holds while the kernel refuses that child the shell's memory.
++// Yama's ptrace_scope of 1 or more refuses it.
++// It also takes a PID namespace of the wrapper's own, in which the shell ends the child before the next request.
+ // A remote subcommand is refused there.
+ // Tenter's freeze verb goes around the wrapper, since tenter refuses a hold from inside a confinement,
+ // and the verb hands the wrapper its own environment.
+ // Under the verb, the wrapper's own refusal with the verb's refusal status reads as the verb's.
++// Each git gets the extra variables that the Runner's filter keeps, such as those a start of the wrapper would pass on.
++// The freeze verb goes around that one start, so it holds a matching start for as long as the shell runs.
++// A shell started outside the verb is replaced by one under it at the first run after a start registers.
++// Inside a PID namespace of the wrapper's own, the shell ends every process a git left once that git has ended.
+ // StopReflogs makes every git child, wrapped or not, create no reflog while it is on.
+ //
+ // # Tented starts
+diff --git a/internal/gitexec/freeze_linux_test.go b/internal/gitexec/freeze_linux_test.go
+index 65f9bf532..d51a7f223 100644
+--- a/internal/gitexec/freeze_linux_test.go
++++ b/internal/gitexec/freeze_linux_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -87,9 +88,10 @@ func TestRun_RunsGitUnderTenterFreezeWhileAStartIsRegistered(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRunWrapped_RunsTheWrapperUnderTenterFreeze runs a wrapped commit while a start's registration stands.
++// TestRunner_RunsTheWrapperUnderTenterFreeze runs a commit through a Runner while a start's registration stands.
++// A shell started before the registration meets it too.
+ // Not parallel: it sets XDG_RUNTIME_DIR and the tent mark, and swaps the binary that runs the verb.
+-func TestRunWrapped_RunsTheWrapperUnderTenterFreeze(t *testing.T) {
++func TestRunner_RunsTheWrapperUnderTenterFreeze(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	self, err := os.Executable()
+ 	if err != nil {
+@@ -100,10 +102,12 @@ func TestRunWrapped_RunsTheWrapperUnderTenterFreeze(t *testing.T) {
+ 	tests := []struct {
+ 		name          string
+ 		startOverRepo bool
++		startedBefore bool
+ 		wantRefused   bool
+ 	}{
+-		{"StartOverTheRepository", true, true},
+-		{"StartOverAnotherTree", false, false},
++		{"StartOverTheRepository", true, false, true},
++		{"StartOverAnotherTree", false, false, false},
++		{"AShellStartedBeforeTheStart", true, true, true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -121,23 +125,30 @@ func TestRunWrapped_RunsTheWrapperUnderTenterFreeze(t *testing.T) {
+ 			if tt.startOverRepo {
+ 				tree = repo
+ 			}
++			runner := gitexec.NewRunner(envWrap(nil, nil), nil, repo, t.TempDir(), time.Minute)
++			t.Cleanup(func() { _ = runner.Close() })
++			if tt.startedBefore {
++				if err := runner.Start(); err != nil {
++					t.Fatalf("Start() = %v; want nil", err)
++				}
++			}
+ 			tenterkit.RegisterStaleStart(t, runtimeDir, tree)
+ 
+-			_, err = gitexec.RunWrapped(envWrap(nil, nil), []string{"commit", "--allow-empty", "-q", "-m", "frozen"}, repo, "", nil)
++			_, err = runner.Run([]string{"commit", "--allow-empty", "-q", "-m", "frozen"}, repo, "", nil)
+ 
+ 			var refused *gitexec.FreezeRefusedError
+ 			if refusedGot := errors.As(err, &refused); refusedGot != tt.wantRefused {
+-				t.Fatalf("RunWrapped(commit) = %v; want a *FreezeRefusedError: %t", err, tt.wantRefused)
++				t.Fatalf("Runner.Run(commit) = %v; want a *FreezeRefusedError: %t", err, tt.wantRefused)
+ 			}
+ 			if !tt.wantRefused && err != nil {
+-				t.Fatalf("RunWrapped(commit) = %v; want nil", err)
++				t.Fatalf("Runner.Run(commit) = %v; want nil", err)
+ 			}
+ 			branches, err := os.ReadDir(filepath.Join(repo, ".git", "refs", "heads"))
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+ 			if committed := len(branches) > 0; committed == tt.wantRefused {
+-				t.Errorf("after RunWrapped(commit), a branch exists: %t; want %t", committed, !tt.wantRefused)
++				t.Errorf("after Runner.Run(commit), a branch exists: %t; want %t", committed, !tt.wantRefused)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index 02c8afd2e..b1b56a04e 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -279,7 +279,7 @@ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline
+ 		return "", "", -1, floorErr
+ 	}
+ 	if !remoteSubcommands[subcommand(args)] {
+-		stdout, stderr, exitCode, _, err = runSpawning(nil, args, cwd, stdin, extraEnv, false, deadline)
++		stdout, stderr, exitCode, _, err = runSpawning(args, cwd, stdin, extraEnv, false, deadline)
+ 		return stdout, stderr, exitCode, err
+ 	}
+ 
+@@ -318,12 +318,12 @@ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline
+ // runRemote runs the remote command args under deadline and the stall bound, once more after a first stall.
+ // A second stall returns a *GitError whose Stalled is set.
+ func runRemote(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+-	stdout, stderr, exitCode, stalled, err := runSpawning(nil, args, cwd, stdin, extraEnv, true, deadline)
++	stdout, stderr, exitCode, stalled, err := runSpawning(args, cwd, stdin, extraEnv, true, deadline)
+ 	if !stalled {
+ 		return stdout, stderr, exitCode, err
+ 	}
+ 	logger.Warn("gitexec: remote sent no answer, retrying once", "subcommand", subcommand(args), "dir", cwd, "stall_bound", stallBound)
+-	stdout, stderr, exitCode, stalled, err = runSpawning(nil, args, cwd, stdin, extraEnv, true, deadline)
++	stdout, stderr, exitCode, stalled, err = runSpawning(args, cwd, stdin, extraEnv, true, deadline)
+ 	if stalled {
+ 		return stdout, stderr, -1, &GitError{Args: args, Dir: cwd, ExitCode: -1, Stderr: stderr, Timeout: stallBound, Stalled: true}
+ 	}
+@@ -335,10 +335,10 @@ func runRemote(args []string, cwd, stdin string, extraEnv []string, deadline tim
+ // It returns the first attempt that is not such a failure, or the last one.
+ // Each EAGAIN failure is noted in proc's spawn-refusal record, and each retry is logged at Warn;
+ // git never ran on such a failure, so a retry repeats no side effect, local or remote.
+-func runSpawning(wrap Wrap, args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
++func runSpawning(args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
+ 	delay := spawnAgainFirstDelay
+ 	for try := 1; ; try++ {
+-		stdout, stderr, exitCode, stalled, err = runAttempt(wrap, args, cwd, stdin, extraEnv, remote, deadline)
++		stdout, stderr, exitCode, stalled, err = runAttempt(args, cwd, stdin, extraEnv, remote, deadline)
+ 		if !proc.NoteSpawnAgain(err) || try == spawnAgainAttempts {
+ 			return stdout, stderr, exitCode, stalled, err
+ 		}
+@@ -355,25 +355,19 @@ func runSpawning(wrap Wrap, args []string, cwd, stdin string, extraEnv []string,
+ // the attempt is killed and reports stalled, with a nil err and exit code -1.
+ // git starts with the overrides that keep the repository's hooks and program-running config from running;
+ // an attempt that cannot build them starts no git and returns the failure as its err.
+-// A non-nil wrap, of a local attempt, starts git through the program it answers.
+-// The wrapper's variables are added to the environment.
+ // While a tenter start that checks git trees is registered, git runs under tenter's freeze verb, as doc.go says.
+ // There stallBound runs from git's own start, which a second trace file reports.
+ // A refusal of the verb returns a *FreezeRefusedError as err, with exit code -1.
+ // A git the verb could not start for EAGAIN returns an err that wraps syscall.EAGAIN, with exit code -1.
+ // Under the verb, a git ended by a signal returns 128 plus the signal's number, as tenter's verb reports it, and not -1.
+-func runAttempt(wrap Wrap, args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
++func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
+ 	logger.Debug("gitexec: spawn", "subcommand", subcommand(args), "dir", cwd)
+ 	argv, err := confinedArgs(args, cwd)
+ 	if err != nil {
+ 		return "", "", -1, false, err
+ 	}
+-	// A wrapper is handed the bare name, which it resolves inside its own environment.
+-	program := "git"
+-	var wrapperEnv []string
+-	if wrap != nil {
+-		program, argv, wrapperEnv = wrap(program, argv)
+-	} else if program, err = RealGit(); err != nil {
++	program, err := RealGit()
++	if err != nil {
+ 		return "", "", -1, false, err
+ 	}
+ 	program, programArgs, frozen, err := gitCommandLine(program, argv)
+@@ -431,7 +425,7 @@ func runAttempt(wrap Wrap, args []string, cwd, stdin string, extraEnv []string,
+ 		}
+ 	} else {
+ 		cmd = exec.Command(program, programArgs...)
+-		cmd.Env = append(childEnv(extraEnv), wrapperEnv...)
++		cmd.Env = childEnv(extraEnv)
+ 	}
+ 	cmd.Dir = cwd
+ 	if stdin != "" {
+@@ -465,7 +459,6 @@ func runAttempt(wrap Wrap, args []string, cwd, stdin string, extraEnv []string,
+ 			tenting.HostCommand, tenting.Program, freezeVerb, strings.TrimSpace(errBuf.String()), syscall.EAGAIN)
+ 	}
+ 	// git exits with the verb's refusal status for no command lym runs.
+-	// A wrapper that refuses with that status reads as the verb's refusal, and Stderr holds its lines.
+ 	if frozen && exitCode == freezeRefusedStatus {
+ 		return "", "", -1, false, &FreezeRefusedError{Args: args, Dir: cwd, Stderr: errBuf.String()}
+ 	}
+diff --git a/internal/gitexec/hostgate.go b/internal/gitexec/hostgate.go
+index 43bb91e15..c901a96d1 100644
+--- a/internal/gitexec/hostgate.go
++++ b/internal/gitexec/hostgate.go
+@@ -210,7 +210,7 @@ func probeHostWithLsRemote(repository, cwd string) bool {
+ 	args := []string{"ls-remote", repository, "HEAD"}
+ 	_, done := pauserecord.Network(subcommand(args))
+ 	defer done()
+-	_, stderr, exitCode, stalled, err := runSpawning(nil, args, cwd, "", nil, true, probeDeadline)
++	_, stderr, exitCode, stalled, err := runSpawning(args, cwd, "", nil, true, probeDeadline)
+ 	if err != nil || stalled {
+ 		return false
+ 	}
+diff --git a/internal/gitexec/runner.go b/internal/gitexec/runner.go
+new file mode 100644
+index 000000000..af4336226
+--- /dev/null
++++ b/internal/gitexec/runner.go
+@@ -0,0 +1,440 @@
++// runner.go runs many local git commands through one wrapper start.
++// The wrapper starts a POSIX shell once, which runs each git it is handed and answers its exit status.
++
++package gitexec
++
++import (
++	"bufio"
++	"bytes"
++	"crypto/rand"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"os/exec"
++	"regexp"
++	"strconv"
++	"strings"
++	"sync"
++	"syscall"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// Wrap maps a program and its arguments onto the program and arguments that run it wrapped.
++// Its third result holds NAME=value entries for the wrapper's own environment.
++type Wrap func(program string, args []string) (string, []string, []string)
++
++// runnerShell is the POSIX shell a Runner's wrapper starts.
++const runnerShell = "sh"
++
++// runnerReady is the line the runner's shell prints once it reads requests.
++const runnerReady = "ready"
++
++// runnerScript is the runner's shell: $1 is the spool directory.
++// Its first line of input is a secret, which it holds only in variables it does not export.
++// Each request line is the secret and the request's name.
++// For each, it runs that request's script with the request's input and output files.
++// It then answers the secret, the name and the exit status on a line.
++// A request line without the secret ends the shell with a failure before it runs any script.
++// Inside a PID namespace of the wrapper's own, the shell's parent is the namespace's init, PID 1.
++// There it kills every other process of the namespace but the init after each git.
++// Nothing a git leaves behind so outlives that git.
++// The parent is read once, at the start, when it is the live process that started the shell.
++// Outside such a namespace that parent is never PID 1, so nothing is killed there.
++const runnerScript = `spool=$1
++own_namespace=
++if [ "$PPID" = 1 ]; then own_namespace=1; fi
++unset secret key
++IFS= read -r secret || exit 1
++echo ` + runnerReady + `
++while read -r key n; do
++	if [ "$key" != "$secret" ]; then exit 1; fi
++	sh "$spool/$n.sh" <"$spool/$n.in" >"$spool/$n.out" 2>"$spool/$n.err"
++	status=$?
++	if [ -n "$own_namespace" ]; then kill -s KILL -- -1 2>/dev/null; fi
++	echo "$secret $n $status"
++done
++`
++
++// The suffixes of a request's files in the spool directory.
++const (
++	requestScriptSuffix = ".sh"
++	requestInputSuffix  = ".in"
++	requestOutputSuffix = ".out"
++	requestErrorSuffix  = ".err"
++)
++
++// requestFilePrefix opens the name of each request file in the spool directory.
++const requestFilePrefix = "git-run-"
++
++// envName matches a variable name a request's script can export.
++var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
++
++// Runner runs local git commands, one at a time, inside one long-lived start of a wrapper such as a confinement.
++// A wrapper whose start costs far more than git is so started once for many commands.
++// The wrapper runs a POSIX shell, which the Runner hands each command through files in a spool directory.
++// The wrapper's variables are added to the shell's environment.
++// Each command takes lym's hooks directory and overrides.
++// The shell starts at the first Run, or at Start, under tenter's freeze verb when a git child would.
++// A Run that finds a git child would now run under the verb, while the shell does not, starts another shell under it.
++// The shell and every git it runs write the spool directory, so the Runner opens its files without following a link;
++// that needs Linux.
++// A process a git starts can open the shell's pipes, so every request and answer line carries a secret of that start.
++// The secret holds only while the kernel refuses such a process the shell's memory.
++// Yama's ptrace_scope of 1 or more refuses it.
++// It also takes a PID namespace of the wrapper's own, such as tenter's.
++// There the shell ends every process a git left before that process can read the next request line.
++// It is safe for concurrent use, running one command at a time, and the caller must call Close.
++type Runner struct {
++	wrap       Wrap
++	keptEnv    func(env []string) []string
++	dir        string
++	spool      string
++	startLimit time.Duration
++
++	mu       sync.Mutex
++	cmd      *exec.Cmd
++	requests io.WriteCloser
++	answers  *bufio.Reader
++	stderr   bytes.Buffer
++	// secret marks the running shell's request and answer lines.
++	secret string
++	frozen bool
++	next   int
++	// broken is why the shell can take no more requests, nil while it can.
++	broken error
++}
++
++// NewRunner returns a Runner whose shell wrap starts from dir.
++// keptEnv answers which entries of a command's extra environment a start of the wrapper would pass on to git;
++// nil passes on every entry.
++// spool is a directory private to this Runner, which the shell and every git it runs may write.
++// startLimit bounds the wait for a started shell to read requests.
++// It performs no I/O.
++func NewRunner(wrap Wrap, keptEnv func(env []string) []string, dir, spool string, startLimit time.Duration) *Runner {
++	return &Runner{wrap: wrap, keptEnv: keptEnv, dir: dir, spool: spool, startLimit: startLimit}
++}
++
++// Start starts the Runner's shell, unless it already runs.
++// The error of a shell that exits before it reads requests holds a *GitError with its exit status and standard error,
++// or a *FreezeRefusedError when tenter's freeze verb refused it.
++// A shell not ready within the Runner's start limit is an error matching tenting.ErrCheckTimedOut.
++func (r *Runner) Start() error {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	return r.start()
++}
++
++// runnerStartError reports a Runner's shell that did not start.
++// It names no git command, since the shell runs none before it is ready.
++type runnerStartError struct {
++	dir   string
++	cause error
++}
++
++// Error renders the start's directory and why the shell stopped.
++func (e *runnerStartError) Error() string {
++	reason := e.cause.Error()
++	var gitErr *GitError
++	var refused *FreezeRefusedError
++	switch {
++	case errors.As(e.cause, &gitErr):
++		reason = fmt.Sprintf("exit %d: %s", gitErr.ExitCode, strings.TrimSpace(gitErr.Stderr))
++	case errors.As(e.cause, &refused):
++		reason = fmt.Sprintf("`%s %s %s` refused it: %s", tenting.HostCommand, tenting.Program, freezeVerb, strings.TrimSpace(refused.Stderr))
++	}
++	return fmt.Sprintf("gitexec: start the git runner in %s: %s", e.dir, reason)
++}
++
++// Unwrap returns why the shell stopped.
++func (e *runnerStartError) Unwrap() error {
++	return e.cause
++}
++
++// start starts the shell unless it runs.
++func (r *Runner) start() error {
++	if r.broken != nil {
++		return r.broken
++	}
++	if r.cmd != nil {
++		return nil
++	}
++	delay := spawnAgainFirstDelay
++	for try := 1; ; try++ {
++		err := r.startOnce()
++		if !proc.NoteSpawnAgain(err) || try == spawnAgainAttempts {
++			if err == nil {
++				return nil
++			}
++			startErr := &runnerStartError{dir: r.dir, cause: err}
++			// A refusal of the freeze verb passes once what it refused for ends, so a later Run starts again.
++			var refused *FreezeRefusedError
++			if !errors.As(err, &refused) {
++				r.broken = startErr
++			}
++			return startErr
++		}
++		logger.Warn("gitexec: the git runner could not be started, retrying", "dir", r.dir, "attempt", try, "delay", delay, "error", err)
++		sleepBeforeRetry(delay)
++		delay *= 2
++	}
++}
++
++// startOnce makes one start of the shell and waits for its ready line.
++func (r *Runner) startOnce() error {
++	program, argv, wrapperEnv := r.wrap(runnerShell, []string{"-c", runnerScript, runnerShell, r.spool})
++	program, programArgs, frozen, err := gitCommandLine(program, argv)
++	if err != nil {
++		return err
++	}
++	cmd := exec.Command(program, programArgs...)
++	cmd.Dir = r.dir
++	cmd.Env = append(childEnv(nil), wrapperEnv...)
++	r.stderr.Reset()
++	cmd.Stderr = &r.stderr
++	requests, err := cmd.StdinPipe()
++	if err != nil {
++		return fmt.Errorf("gitexec: open the git runner's request pipe: %w", err)
++	}
++	answers, err := cmd.StdoutPipe()
++	if err != nil {
++		return fmt.Errorf("gitexec: open the git runner's answer pipe: %w", err)
++	}
++	proc.HideWindow(cmd)
++	logger.Info("gitexec: spawning a git runner", "exe", program, "dir", r.dir, "frozen", frozen)
++	if err := cmd.Start(); err != nil {
++		return err
++	}
++	r.cmd, r.requests, r.answers, r.frozen = cmd, requests, bufio.NewReader(answers), frozen
++	r.secret = rand.Text()
++	// The write fails only for a shell that exited, which the read of its ready line reports.
++	_, _ = io.WriteString(requests, r.secret+"\n")
++	// The answer pipe is closed too, since a process the killed one started can hold it open.
++	limit := time.AfterFunc(r.startLimit, func() {
++		_ = cmd.Process.Kill()
++		_ = answers.Close()
++	})
++	line, err := r.answers.ReadString('\n')
++	if !limit.Stop() {
++		// Such a process can hold the standard error open too, which Wait would otherwise wait on.
++		cmd.WaitDelay = time.Second
++		ended := r.endedShell(nil, "start")
++		return fmt.Errorf("gitexec: the shell was not ready within %s: %w: %v", r.startLimit, tenting.ErrCheckTimedOut, ended)
++	}
++	if err == nil && line == runnerReady+"\n" {
++		return nil
++	}
++	return r.endedShell(nil, "start")
++}
++
++// endedShell waits for a shell that stopped answering and forgets it.
++// It returns why the shell stopped, reported against args and the step it stopped at.
++func (r *Runner) endedShell(args []string, step string) error {
++	r.requests.Close()
++	waitErr := r.cmd.Wait()
++	r.cmd = nil
++	logger.Info("gitexec: the git runner ended", "dir", r.dir, "step", step, "error", waitErr)
++	exitCode := -1
++	var exitErr *exec.ExitError
++	if errors.As(waitErr, &exitErr) {
++		exitCode = exitErr.ExitCode()
++	}
++	stderr := r.stderr.String()
++	switch {
++	case r.frozen && freezeStartRefusedForEAGAIN(exitCode, stderr):
++		return fmt.Errorf("gitexec: `%s %s %s` could not start the git runner: %s: %w",
++			tenting.HostCommand, tenting.Program, freezeVerb, strings.TrimSpace(stderr), syscall.EAGAIN)
++	case r.frozen && exitCode == freezeRefusedStatus:
++		return &FreezeRefusedError{Args: args, Dir: r.dir, Stderr: stderr}
++	case exitCode > 0:
++		return &GitError{Args: args, Dir: r.dir, ExitCode: exitCode, Stderr: stderr}
++	}
++	return fmt.Errorf("gitexec: the git runner in %s ended at its %s without an answer: %v: %s", r.dir, step, waitErr, strings.TrimSpace(stderr))
++}
++
++// Run runs a local git command in cwd through the Runner's shell, and returns its stdout.
++// stdin is fed to git's standard input.
++// git gets the entries of extraEnv the Runner's keptEnv answers, each of whose names must be a shell variable name.
++// A non-zero exit is returned as a *GitError beside the stdout.
++// A git that could not run returns the raw error, and a git below lym's floor returns the *toolfloor.FloorError.
++// A subcommand that reaches a remote is refused.
++// A shell that cannot start, or that ended unasked, fails every later Run.
++// A start tenter's freeze verb refused is the exception: the next Run starts again.
++func (r *Runner) Run(args []string, cwd, stdin string, extraEnv []string) (string, error) {
++	if r.keptEnv != nil {
++		extraEnv = r.keptEnv(extraEnv)
++	}
++	if remoteSubcommands[subcommand(args)] {
++		return "", fmt.Errorf("gitexec: `git %s` reaches a remote, which no wrapped git child does; way forward: run it unwrapped with gitexec.Run", subcommand(args))
++	}
++	if err := checkFloor(); err != nil {
++		return "", err
++	}
++	argv, err := confinedArgs(args, cwd)
++	if err != nil {
++		return "", err
++	}
++	// A directory git cannot start in is the start's error, as for a child of its own, and no exit of git's.
++	info, err := os.Stat(cwd)
++	if err != nil {
++		return "", err
++	}
++	if !info.IsDir() {
++		return "", &os.PathError{Op: "chdir", Path: cwd, Err: syscall.ENOTDIR}
++	}
++	script, err := requestScript(argv, cwd, extraEnv)
++	if err != nil {
++		return "", err
++	}
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if err := r.endUnfrozenShell(); err != nil {
++		return "", err
++	}
++	if err := r.start(); err != nil {
++		return "", err
++	}
++	logger.Debug("gitexec: run through the git runner", "subcommand", subcommand(args), "dir", cwd)
++	stdout, stderr, exitCode, err := r.exchange(args, script, stdin)
++	return checkedResult(args, cwd, stdout, stderr, exitCode, err)
++}
++
++// requestScript returns the shell script that runs git with argv in cwd, with extraEnv exported.
++func requestScript(argv []string, cwd string, extraEnv []string) (string, error) {
++	var script strings.Builder
++	for _, entry := range extraEnv {
++		name, value, _ := strings.Cut(entry, "=")
++		if !envName.MatchString(name) {
++			return "", fmt.Errorf("gitexec: %q names no shell variable, so the git runner cannot set it", entry)
++		}
++		fmt.Fprintf(&script, "export %s=%s\n", name, shellQuote(value))
++	}
++	fmt.Fprintf(&script, "cd -- %s || exit 126\nexec git", shellQuote(cwd))
++	for _, arg := range argv {
++		script.WriteString(" " + shellQuote(arg))
++	}
++	script.WriteString("\n")
++	return script.String(), nil
++}
++
++// exchange hands the shell one request and reads its answer, its output and its error output.
++func (r *Runner) exchange(args []string, script, stdin string) (stdout, stderr string, exitCode int, err error) {
++	r.next++
++	name := requestFilePrefix + strconv.Itoa(r.next)
++	files := []string{name + requestScriptSuffix, name + requestInputSuffix, name + requestOutputSuffix, name + requestErrorSuffix}
++	defer func() {
++		for _, file := range files {
++			if removeErr := fsx.RemoveBelow(r.spool, file); removeErr != nil {
++				err = errors.Join(err, removeErr)
++			}
++		}
++	}()
++	if err := r.writeSpoolFile(files[0], script); err != nil {
++		return "", "", -1, err
++	}
++	if err := r.writeSpoolFile(files[1], stdin); err != nil {
++		return "", "", -1, err
++	}
++	if _, err := io.WriteString(r.requests, r.secret+" "+name+"\n"); err != nil {
++		r.broken = r.endedShell(args, "request")
++		return "", "", -1, r.broken
++	}
++	line, readErr := r.answers.ReadString('\n')
++	status, found := strings.CutPrefix(strings.TrimSuffix(line, "\n"), r.secret+" "+name+" ")
++	if readErr != nil || !found {
++		r.broken = r.endedShell(args, "answer")
++		return "", "", -1, r.broken
++	}
++	if exitCode, err = strconv.Atoi(status); err != nil {
++		return "", "", -1, fmt.Errorf("gitexec: the git runner answered the status %q: %w", status, err)
++	}
++	if stdout, err = r.readSpoolFile(files[2]); err != nil {
++		return "", "", -1, err
++	}
++	if stderr, err = r.readSpoolFile(files[3]); err != nil {
++		return "", "", -1, err
++	}
++	return stdout, stderr, exitCode, nil
++}
++
++// writeSpoolFile creates the file name in the spool directory, holding content, in place of any file there.
++func (r *Runner) writeSpoolFile(name, content string) (err error) {
++	if err := fsx.RemoveBelow(r.spool, name); err != nil {
++		return err
++	}
++	file, err := fsx.OpenBelow(r.spool, name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
++	if err != nil {
++		return fmt.Errorf("gitexec: create the git runner's %s: %w", name, err)
++	}
++	defer func() { err = errors.Join(err, file.Close()) }()
++	if _, err := io.WriteString(file, content); err != nil {
++		return fmt.Errorf("gitexec: write the git runner's %s: %w", name, err)
++	}
++	return nil
++}
++
++// readSpoolFile returns the content of the file name in the spool directory.
++func (r *Runner) readSpoolFile(name string) (string, error) {
++	file, err := fsx.OpenBelow(r.spool, name, os.O_RDONLY, 0)
++	if err != nil {
++		return "", fmt.Errorf("gitexec: open the git runner's %s: %w", name, err)
++	}
++	defer file.Close()
++	content, err := io.ReadAll(file)
++	if err != nil {
++		return "", fmt.Errorf("gitexec: read the git runner's %s: %w", name, err)
++	}
++	return string(content), nil
++}
++
++// endUnfrozenShell ends a running shell that is outside tenter's freeze verb once a git child would run under it.
++func (r *Runner) endUnfrozenShell() error {
++	if r.cmd == nil || r.frozen || r.broken != nil {
++		return nil
++	}
++	_, _, frozen, err := gitCommandLine(runnerShell, nil)
++	if err != nil || !frozen {
++		return err
++	}
++	return r.end("freeze")
++}
++
++// Suspend ends the Runner's shell, once its running command has ended, and keeps the Runner usable:
++// the next Run starts another.
++// A caller suspends a Runner before a wait on a process that the shell's start may hold frozen.
++func (r *Runner) Suspend() error {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	return r.end("suspend")
++}
++
++// Close ends the Runner's shell, once its running command has ended, and waits for it.
++// A Runner whose shell never started has nothing to end.
++func (r *Runner) Close() error {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if r.broken == nil {
++		r.broken = errors.New("gitexec: the git runner is closed")
++	}
++	return r.end("close")
++}
++
++// end closes a running shell's requests and waits for it, for the reason step names.
++func (r *Runner) end(step string) error {
++	if r.cmd == nil {
++		return nil
++	}
++	r.requests.Close()
++	err := r.cmd.Wait()
++	r.cmd = nil
++	logger.Info("gitexec: the git runner ended", "dir", r.dir, "step", step, "error", err)
++	if err != nil {
++		return fmt.Errorf("gitexec: end the git runner in %s: %w: %s", r.dir, err, strings.TrimSpace(r.stderr.String()))
++	}
++	return nil
++}
+diff --git a/internal/gitexec/wrapped.go b/internal/gitexec/wrapped.go
+deleted file mode 100644
+index 3988fc90d..000000000
+--- a/internal/gitexec/wrapped.go
++++ /dev/null
+@@ -1,27 +0,0 @@
+-// wrapped.go runs a local git child through a wrapper program, such as a confinement.
+-
+-package gitexec
+-
+-import "fmt"
+-
+-// Wrap maps a program and its arguments onto the program and arguments that run it wrapped.
+-// Its third result holds NAME=value entries for the wrapper's own environment.
+-type Wrap func(program string, args []string) (string, []string, []string)
+-
+-// RunWrapped runs a local git command in cwd through the program wrap answers, and returns its stdout.
+-// The child takes lym's hooks directory and config overrides, and runs under tenter's freeze as any local git child does.
+-// stdin is fed to git's standard input; an empty one leaves it unset.
+-// extraEnv is appended to the child's environment, and the wrapper's variables after it.
+-// A non-zero exit, the wrapper's own included, is returned as a *GitError beside the stdout.
+-// A git that could not run returns the raw error, and a git below lym's floor returns the *toolfloor.FloorError.
+-// A subcommand that reaches a remote is refused.
+-func RunWrapped(wrap Wrap, args []string, cwd, stdin string, extraEnv []string) (string, error) {
+-	if remoteSubcommands[subcommand(args)] {
+-		return "", fmt.Errorf("gitexec: `git %s` reaches a remote, which no wrapped git child does; way forward: run it unwrapped with gitexec.Run", subcommand(args))
+-	}
+-	if err := checkFloor(); err != nil {
+-		return "", err
+-	}
+-	stdout, stderr, exitCode, _, err := runSpawning(wrap, args, cwd, stdin, extraEnv, false, 0)
+-	return checkedResult(args, cwd, stdout, stderr, exitCode, err)
+-}
+diff --git a/internal/gitexec/wrapped_unix_test.go b/internal/gitexec/wrapped_unix_test.go
+index a4523a065..aaa99b022 100644
+--- a/internal/gitexec/wrapped_unix_test.go
++++ b/internal/gitexec/wrapped_unix_test.go
+@@ -6,13 +6,19 @@ package gitexec_test
+ 
+ import (
+ 	"errors"
++	"fmt"
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
++	"slices"
+ 	"strings"
++	"sync/atomic"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -25,7 +31,7 @@ func envWrap(assignments, wrapperEnv []string) gitexec.Wrap {
+ 	}
+ }
+ 
+-func TestRunWrapped_StartsGitThroughTheWrapperWithLymsOverrides(t *testing.T) {
++func TestRunner_StartsGitThroughTheWrapperWithLymsOverrides(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	repo := t.TempDir()
+@@ -47,20 +53,127 @@ func TestRunWrapped_StartsGitThroughTheWrapperWithLymsOverrides(t *testing.T) {
+ 		{"RunsTheWrappersArgumentList", []string{"var", "GIT_EDITOR"}, "argument-marker"},
+ 		{"TakesTheWrappersVariables", []string{"var", "GIT_PAGER"}, "wrapper-marker"},
+ 	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			out, err := gitexec.RunWrapped(wrap, tt.args, repo, "", nil)
+-			if err != nil || strings.TrimSpace(out) != tt.want {
+-				t.Errorf("RunWrapped(%q) = %q, %v; want %q, nil", tt.args, out, err, tt.want)
++	t.Run("ARunnerRunsEveryCommandThroughOneWrapperStart", func(t *testing.T) {
++		t.Parallel()
++		if runtime.GOOS != "linux" {
++			t.Skip("a runner opens its spool files without following a link, which needs Linux")
++		}
++		var starts atomic.Int32
++		counted := func(program string, args []string) (string, []string, []string) {
++			starts.Add(1)
++			return wrap(program, args)
++		}
++		dropPager := func(env []string) []string {
++			return slices.DeleteFunc(slices.Clone(env), func(entry string) bool { return strings.HasPrefix(entry, "GIT_PAGER=") })
++		}
++		runner := gitexec.NewRunner(counted, dropPager, repo, t.TempDir(), time.Minute)
++		t.Cleanup(func() {
++			if err := runner.Close(); err != nil {
++				t.Errorf("Close() = %v; want nil", err)
+ 			}
+ 		})
+-	}
+-	t.Run("RefusesARemoteSubcommand", func(t *testing.T) {
++		for _, tt := range tests {
++			out, err := runner.Run(tt.args, repo, "", nil)
++			if err != nil || strings.TrimSpace(out) != tt.want {
++				t.Errorf("Runner.Run(%q) = %q, %v; want %q, nil", tt.args, out, err, tt.want)
++			}
++		}
++		if out, err := runner.Run([]string{"hash-object", "--stdin"}, repo, "fed\n", nil); err != nil || strings.TrimSpace(out) != "3b63050a8529c2e5d269afac7290cd4d81a2c393" {
++			t.Errorf("Runner.Run(hash-object --stdin) = %q, %v; want the blob of its input, nil", out, err)
++		}
++		extra := []string{"GIT_EDITOR=it's-extra", "GIT_PAGER=dropped"}
++		if out, err := runner.Run([]string{"var", "GIT_EDITOR"}, repo, "", extra); err != nil || strings.TrimSpace(out) != "it's-extra" {
++			t.Errorf("Runner.Run(var GIT_EDITOR) with an extra variable = %q, %v; want %q, nil", out, err, "it's-extra")
++		}
++		if out, err := runner.Run([]string{"var", "GIT_PAGER"}, repo, "", extra); err != nil || strings.TrimSpace(out) != "wrapper-marker" {
++			t.Errorf("Runner.Run(var GIT_PAGER) with an extra variable the filter drops = %q, %v; want %q, nil", out, err, "wrapper-marker")
++		}
++		_, err := runner.Run([]string{"rev-parse", "--verify", "--quiet", "refs/heads/none"}, repo, "", nil)
++		var gitErr *gitexec.GitError
++		if !errors.As(err, &gitErr) || gitErr.ExitCode != 1 {
++			t.Errorf("Runner.Run(rev-parse of a missing ref) = %v; want a *GitError with exit code 1", err)
++		}
++		if _, err := runner.Run([]string{"fetch"}, repo, "", nil); err == nil || !strings.Contains(err.Error(), "unwrapped with gitexec.Run") {
++			t.Errorf("Runner.Run(fetch) = %v; want a refusal naming the unwrapped run", err)
++		}
++		// A config call reads no repository config first, so nothing but the Runner meets the missing directory.
++		_, err = runner.Run([]string{"config", "--list"}, filepath.Join(repo, "missing"), "", nil)
++		if !errors.Is(err, fs.ErrNotExist) || errors.As(err, &gitErr) && gitErr.ExitCode == 126 {
++			t.Errorf("Runner.Run in a missing directory = %v; want the start's own error", err)
++		}
++		if got := starts.Load(); got != 1 {
++			t.Errorf("wrapper starts = %d; want 1", got)
++		}
++		if err := runner.Suspend(); err != nil {
++			t.Fatalf("Suspend() = %v; want nil", err)
++		}
++		if out, err := runner.Run(tests[1].args, repo, "", nil); err != nil || strings.TrimSpace(out) != tests[1].want {
++			t.Errorf("Runner.Run after Suspend = %q, %v; want %q, nil", out, err, tests[1].want)
++		}
++		if got := starts.Load(); got != 2 {
++			t.Errorf("wrapper starts after Suspend and a run = %d; want 2", got)
++		}
++	})
++	t.Run("ALineAGitsChildWritesOnTheShellsPipesFailsTheRunner", func(t *testing.T) {
+ 		t.Parallel()
+-		_, err := gitexec.RunWrapped(wrap, []string{"fetch"}, repo, "", nil)
+-		if err == nil || !strings.Contains(err.Error(), "unwrapped with gitexec.Run") {
+-			t.Errorf("RunWrapped(fetch) = %v; want a refusal naming the unwrapped run", err)
++		if runtime.GOOS != "linux" {
++			t.Skip("the alias reaches the shell's pipes through /proc")
++		}
++		// The alias walks up from git to the runner's shell, the ancestor whose last argument is the spool directory.
++		// A git on PATH that is itself a script puts a process between the two.
++		const toShell = `alias.forge=!p=$PPID
++			while [ "$(tr '\0' '\n' </proc/$p/cmdline | tail -n 1)" != '%s' ]; do
++				p=$(sed -n 's/^PPid:[[:space:]]*//p' /proc/$p/status)
++				[ "$p" -gt 1 ] || exit 1
++			done
++			for pipe in $(find /proc/$p/fd -lname 'pipe:*' -perm -u=%s); do echo '%s' >$pipe; done`
++		// The shell may hold its pipes under any descriptor while a git runs, so each is found by its direction.
++		forgeries := []struct {
++			name string
++			// end is the direction of the shell's descriptors written to: w for answers, r for requests.
++			end  string
++			line string
++		}{
++			{"Answer", "w", "git-run-1 0"},
++			{"Request", "r", "forged git-run-9"},
++		}
++		for _, tt := range forgeries {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				spool := t.TempDir()
++				runner := gitexec.NewRunner(envWrap(nil, nil), nil, repo, spool, time.Minute)
++				_, runErr := runner.Run([]string{"-c", fmt.Sprintf(toShell, spool, tt.end, tt.line), "forge"}, repo, "", nil)
++				// The shell meets a forged request only after it answers, so the runner's end reports that one.
++				if err := errors.Join(runErr, runner.Close()); err == nil {
++					t.Errorf("Run and Close with the forged line %q = nil; want an error", tt.line)
++				}
++			})
++		}
++	})
++	t.Run("AGitsChildGetsNoVariableTheShellReadsTheSecretInto", func(t *testing.T) {
++		t.Parallel()
++		if runtime.GOOS != "linux" {
++			t.Skip("a runner opens its spool files without following a link, which needs Linux")
++		}
++		// A variable the shell inherits stays exported through a read, unless the shell unsets it first.
++		inherited := envWrap(nil, []string{"secret=inherited", "key=inherited"})
++		runner := gitexec.NewRunner(inherited, nil, repo, t.TempDir(), time.Minute)
++		t.Cleanup(func() { _ = runner.Close() })
++		out, err := runner.Run([]string{"-c", `alias.seen=!echo "${secret-unset} ${key-unset}"`, "seen"}, repo, "", nil)
++		if err != nil || strings.TrimSpace(out) != "unset unset" {
++			t.Errorf("Runner.Run(a child printing the shell's variables) = %q, %v; want %q, nil", out, err, "unset unset")
++		}
++	})
++	t.Run("ARunnerWhoseShellIsNeverReadyGivesUpAtItsStartLimit", func(t *testing.T) {
++		t.Parallel()
++		silent := func(string, []string) (string, []string, []string) {
++			return "sleep", []string{"60"}, nil
++		}
++		runner := gitexec.NewRunner(silent, nil, repo, t.TempDir(), 100*time.Millisecond)
++		t.Cleanup(func() { _ = runner.Close() })
++		err := runner.Start()
++		if !errors.Is(err, tenting.ErrCheckTimedOut) || !strings.HasPrefix(err.Error(), "gitexec: start the git runner in ") {
++			t.Errorf("Start() = %v; want the runner's start matching ErrCheckTimedOut", err)
+ 		}
+ 	})
+ }
+@@ -89,14 +202,21 @@ func TestStopReflogs_LaterGitWritesNoReflog(t *testing.T) {
+ 	restore := gitexec.StopReflogs()
+ 	defer restore()
+ 	run("update-ref", "refs/heads/unwrapped", "HEAD")
+-	args := []string{"update-ref", "refs/heads/wrapped", "HEAD"}
+-	if _, err := gitexec.RunWrapped(envWrap(nil, nil), args, repo, "", nil); err != nil {
+-		t.Fatalf("RunWrapped(%q) = %v; want nil", args, err)
++	wantReflogs := map[string]bool{"unwrapped": false, "restored": true}
++	// A runner opens its spool files without following a link, which needs Linux.
++	if runtime.GOOS == "linux" {
++		runner := gitexec.NewRunner(envWrap(nil, nil), nil, repo, t.TempDir(), time.Minute)
++		defer runner.Close()
++		args := []string{"update-ref", "refs/heads/wrapped", "HEAD"}
++		if _, err := runner.Run(args, repo, "", nil); err != nil {
++			t.Fatalf("Runner.Run(%q) = %v; want nil", args, err)
++		}
++		wantReflogs["wrapped"] = false
+ 	}
+ 	restore()
+ 	run("update-ref", "refs/heads/restored", "HEAD")
+ 
+-	for branch, want := range map[string]bool{"unwrapped": false, "wrapped": false, "restored": true} {
++	for branch, want := range wantReflogs {
+ 		if got := hasReflog(branch); got != want {
+ 			t.Errorf("reflog of %s exists: %t; want %t", branch, got, want)
+ 		}
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 2ea5b41f7..02e68b785 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -100,7 +100,7 @@
+ //
+ // # Confined and git-dir handles, and plumbing writes
+ //
+-// NewConfined returns a handle whose every local git starts through a wrapper program.
++// NewThroughRunner returns a handle whose every local git runs inside a wrapper program that a Runner starts for many.
+ // The wrapper can, for one, confine git to a worktree and its index.
+ // NewAtGitDir returns a handle on a git directory, named with --git-dir on every run;
+ // on a common git dir, HEAD is the main worktree's, and no linked worktree's reflog is written.
+diff --git a/internal/gitrepo/gitrepo.go b/internal/gitrepo/gitrepo.go
+index 2c391ddc2..ead562bbe 100644
+--- a/internal/gitrepo/gitrepo.go
++++ b/internal/gitrepo/gitrepo.go
+@@ -65,9 +65,11 @@ type Repo struct {
+ 	// it is nil in every handle New and NewBare return and set only by this package's tests.
+ 	pushSleep func(time.Duration)
+ 
+-	// wrap, when set, is the program every local git run of this handle starts through, such as a confinement.
++	// wrapped, when set, runs every local git of this handle through a wrapper program, such as a confinement.
++	// It takes a command's arguments, directory, standard input and extra variables.
++	// It answers stdout, with a *gitexec.GitError for a non-zero exit.
+ 	// It is nil in every handle New and NewBare return.
+-	wrap gitexec.Wrap
++	wrapped func(args []string, cwd, stdin string, extraEnv []string) (string, error)
+ }
+ 
+ // bareGitDirArgs name the directory git runs in as the repository, which every git run in a bare repository needs.
+@@ -85,10 +87,11 @@ func NewBare(path string) *Repo {
+ 	return &Repo{path: path, gitDirArgs: bareGitDirArgs}
+ }
+ 
+-// NewConfined returns a Repo wrapping the git checkout at path whose every local git run starts through wrap.
++// NewThroughRunner returns a Repo wrapping the git checkout at path whose every local git run goes through runner.
++// The runner's wrapper start runs them, one after another.
+ // It performs no I/O.
+-func NewConfined(path string, wrap gitexec.Wrap) *Repo {
+-	return &Repo{path: path, wrap: wrap}
++func NewThroughRunner(path string, runner *gitexec.Runner) *Repo {
++	return &Repo{path: path, wrapped: runner.Run}
+ }
+ 
+ // NewAtGitDir returns a Repo on the git directory gitDir, which every git run names with --git-dir and runs in.
+@@ -106,11 +109,11 @@ func NewAtGitDir(gitDir string) *Repo {
+ // run executes a git subcommand against this Repo's checkout.
+ // Through a wrapper, a successful run answers no stderr.
+ func (r *Repo) run(args ...string) (stdout, stderr string, code int, err error) {
+-	if r.wrap == nil {
++	if r.wrapped == nil {
+ 		//gitexec:raw — the raw half of the gitrepo checked/raw pair, by design; each of its callers carries its own justification
+ 		return gitexec.RunGit(slices.Concat(r.gitDirArgs, args), r.path)
+ 	}
+-	stdout, err = gitexec.RunWrapped(r.wrap, slices.Concat(r.gitDirArgs, args), r.path, "", nil)
++	stdout, err = r.wrapped(slices.Concat(r.gitDirArgs, args), r.path, "", nil)
+ 	var gitErr *gitexec.GitError
+ 	switch {
+ 	case err == nil:
+@@ -126,8 +129,8 @@ func (r *Repo) run(args ...string) (stdout, stderr string, code int, err error)
+ // A non-zero exit is a failure;
+ // it returns *gitexec.GitError, recoverable via errors.As, when git ran and rejected the command.
+ func (r *Repo) runChecked(args ...string) (string, error) {
+-	if r.wrap != nil {
+-		return gitexec.RunWrapped(r.wrap, slices.Concat(r.gitDirArgs, args), r.path, "", nil)
++	if r.wrapped != nil {
++		return r.wrapped(slices.Concat(r.gitDirArgs, args), r.path, "", nil)
+ 	}
+ 	return gitexec.Run(slices.Concat(r.gitDirArgs, args), r.path)
+ }
+@@ -135,8 +138,8 @@ func (r *Repo) runChecked(args ...string) (string, error) {
+ // runCheckedStdin executes a git subcommand against this Repo's checkout with stdin on its standard input.
+ // It fails as runChecked does.
+ func (r *Repo) runCheckedStdin(stdin string, args ...string) (string, error) {
+-	if r.wrap != nil {
+-		return gitexec.RunWrapped(r.wrap, slices.Concat(r.gitDirArgs, args), r.path, stdin, nil)
++	if r.wrapped != nil {
++		return r.wrapped(slices.Concat(r.gitDirArgs, args), r.path, stdin, nil)
+ 	}
+ 	return gitexec.RunStdin(slices.Concat(r.gitDirArgs, args), r.path, stdin)
+ }
+@@ -144,8 +147,8 @@ func (r *Repo) runCheckedStdin(stdin string, args ...string) (string, error) {
+ // runCheckedEnv executes a git subcommand against this Repo's checkout with env added to its environment.
+ // It fails as runChecked does.
+ func (r *Repo) runCheckedEnv(env []string, args ...string) (string, error) {
+-	if r.wrap != nil {
+-		return gitexec.RunWrapped(r.wrap, slices.Concat(r.gitDirArgs, args), r.path, "", env)
++	if r.wrapped != nil {
++		return r.wrapped(slices.Concat(r.gitDirArgs, args), r.path, "", env)
+ 	}
+ 	return gitexec.RunWithEnv(slices.Concat(r.gitDirArgs, args), r.path, env)
+ }
+diff --git a/internal/gitrepo/ownbranch_integration_test.go b/internal/gitrepo/ownbranch_integration_test.go
+index 050470966..d9071634b 100644
+--- a/internal/gitrepo/ownbranch_integration_test.go
++++ b/internal/gitrepo/ownbranch_integration_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -46,11 +47,20 @@ func TestOwnBranchPlumbing(t *testing.T) {
+ 
+ 	t.Run("ConfinedHandleStartsGitThroughTheWrap", func(t *testing.T) {
+ 		t.Parallel()
++		if runtime.GOOS != "linux" {
++			t.Skip("a runner opens its spool files without following a link, which needs Linux")
++		}
+ 		dir, _, _, _ := twoCommits(t)
+ 		absentIndex := filepath.Join(t.TempDir(), "absent-index")
+-		confined := gitrepo.NewConfined(dir, func(program string, args []string) (string, []string, []string) {
++		runner := gitexec.NewRunner(func(program string, args []string) (string, []string, []string) {
+ 			return "env", append([]string{"GIT_INDEX_FILE=" + absentIndex, program}, args...), nil
++		}, nil, dir, t.TempDir(), time.Minute)
++		t.Cleanup(func() {
++			if err := runner.Close(); err != nil {
++				t.Errorf("Close() = %v; want nil", err)
++			}
+ 		})
++		confined := gitrepo.NewThroughRunner(dir, runner)
+ 
+ 		tree, err := confined.WriteTreeFromIndex()
+ 		if err != nil || tree != emptyTreeSHA {
+diff --git a/internal/tenting/grantssections.go b/internal/tenting/grantssections.go
+index d3eac39f6..4b25b7d94 100644
+--- a/internal/tenting/grantssections.go
++++ b/internal/tenting/grantssections.go
+@@ -1,4 +1,5 @@
+-// grantssections.go reads the sections of a grants file that an agent's start acts on before tenter reads the file.
++// grantssections.go reads the sections of a grants file that lym acts on itself for a start under that file:
++// an agent's start, and a host git child for env.keep.
+ // It also creates the Go caches the file's env section points the started program at.
+ 
+ package tenting
+@@ -21,7 +22,8 @@ const (
+ 	goModuleCacheEnv = "GOMODCACHE"
+ )
+ 
+-// grantsSections holds what an agent's start reads from a grants file before tenter reads it.
++// grantsSections holds what lym reads from a grants file itself:
++// for an agent's start before tenter reads the file, and for a host git child the variables env.keep names.
+ type grantsSections struct {
+ 	// declared holds the name of each placeholder the file declares.
+ 	declared map[string]bool
+@@ -29,9 +31,12 @@ type grantsSections struct {
+ 	gitCheck bool
+ 	// envSet maps each variable the file's env.set gives the started program to its value, as the file writes it.
+ 	envSet map[string]string
++	// envKeep lists the names, or the prefixes ending in `*`, of the variables the file's env.keep passes on.
++	envKeep []string
+ }
+ 
+-// readGrantsSections answers the placeholders, the `git_check` section and the env.set of the grants file in configDir.
++// readGrantsSections reads the grants file in configDir.
++// It answers the file's placeholders, its `git_check` section and its env section.
+ // It reads those sections alone and leaves every other check of the file to tenter.
+ // A missing config directory or grants file declares nothing and holds no section.
+ // Tenter refuses the start that finds either one missing.
+@@ -48,7 +53,8 @@ func readGrantsSections(configDir string) (grantsSections, error) {
+ 		Placeholders map[string]yaml.Node `yaml:"placeholders"`
+ 		GitCheck     yaml.Node            `yaml:"git_check"`
+ 		Env          struct {
+-			Set map[string]string `yaml:"set"`
++			Set  map[string]string `yaml:"set"`
++			Keep []string          `yaml:"keep"`
+ 		} `yaml:"env"`
+ 	}
+ 	if err := yaml.Unmarshal(data, &file); err != nil {
+@@ -62,6 +68,7 @@ func readGrantsSections(configDir string) (grantsSections, error) {
+ 		declared: declared,
+ 		gitCheck: !file.GitCheck.IsZero() && file.GitCheck.ShortTag() != "!!null",
+ 		envSet:   file.Env.Set,
++		envKeep:  file.Env.Keep,
+ 	}, nil
+ }
+ 
+diff --git a/internal/tenting/hostgit.go b/internal/tenting/hostgit.go
+index 661d4af31..d8a4df52a 100644
+--- a/internal/tenting/hostgit.go
++++ b/internal/tenting/hostgit.go
+@@ -9,6 +9,9 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/tenter/tenter"
+ 
+ 	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -88,6 +91,10 @@ func ForHostGit(tenterPath, configDir, worktreeRoot, stageDir string) (Confineme
+ 	if err != nil {
+ 		return Confinement{}, fmt.Errorf("tenting: look for the host git policy: %w; way forward: make %s readable", err, configDir)
+ 	}
++	sections, err := readGrantsSections(configDir)
++	if err != nil {
++		return Confinement{}, err
++	}
+ 	geometry, err := dotgit.Read(worktreeRoot)
+ 	if err != nil {
+ 		return Confinement{}, fmt.Errorf("tenting: find the git data of %s: %w; way forward: repair the .git entry of %s", worktreeRoot, err, worktreeRoot)
+@@ -101,9 +108,23 @@ func ForHostGit(tenterPath, configDir, worktreeRoot, stageDir string) (Confineme
+ 			PlaceholderGitCommonDir: geometry.CommonDir,
+ 			PlaceholderStageDir:     stageDir,
+ 		},
++		envKeep: sections.envKeep,
+ 	}, nil
+ }
+ 
++// KeptEnv returns the NAME=value entries of env that the policy's env.keep passes on to a program started under c.
++// A process already inside the start, which sets them for a program of its own, so gets no variable a start would drop.
++// It reads the policy a Confinement of ForHostGit read; any other Confinement keeps no entry.
++func (c Confinement) KeptEnv(env []string) []string {
++	return tenter.KeptEnvironment(env, c.envKeep)
++}
++
++// RefusesPolicy reports whether output, a refused start's standard error, refuses its config directory for its approval.
++// It serves a caller whose exit status does not tell tenter's refusal from another program's.
++func RefusesPolicy(output string) bool {
++	return strings.Contains(output, "run tenter approve")
++}
++
+ // HostGitRefusal returns the refusal of a host git operation while the policy in configDir is missing or not approved.
+ // Its way forward installs and approves the shipped policy.
+ func HostGitRefusal(configDir string) error {
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 6de6a43ed..17ddc01ad 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -25,6 +25,7 @@
+ // A test holds it to tenter's lym-agent test data at the tenter version go.mod requires.
+ // tenter's escape tests then prove the policy lym ships.
+ // Its hostgitpolicy directory holds lym's policy for a git it runs outside every session on a worktree a session writes.
++// A host git Confinement reads that policy's env.keep, so a process inside its start can pass on only what a start would.
+ package tenting
+ 
+ import (
+@@ -199,6 +200,8 @@ type Confinement struct {
+ 	GitCheck bool
+ 	// checkLimit bounds a check start and the wait for the probe's lock; zero takes checkTimeout.
+ 	checkLimit time.Duration
++	// envKeep is the policy's env.keep, read for a host git child alone.
++	envKeep []string
+ }
+ 
+ // Inside reports whether this process runs inside a tent an agent session was started in.
+@@ -776,6 +779,11 @@ func (c Confinement) CheckLine(dir, line string) (Check, error) {
+ 	return report, err
+ }
+ 
++// StartLimit answers the bound of a start under c that a caller waits on.
++func (c Confinement) StartLimit() time.Duration {
++	return c.timeLimit()
++}
++
+ // timeLimit answers the bound of a check start under c and of its wait for the probe's lock.
+ func (c Confinement) timeLimit() time.Duration {
+ 	if c.checkLimit == 0 {
+diff --git a/internal/webstercli/reset.go b/internal/webstercli/reset.go
+index 4262fd4da..75fad82b7 100644
+--- a/internal/webstercli/reset.go
++++ b/internal/webstercli/reset.go
+@@ -117,12 +117,26 @@ func (c *websterCLI) reset(cmd *cobra.Command, target websterengine.ResetTarget,
+ 			target, strings.Join(names, ", "), websterengine.ResetToReportHead, websterengine.ResetToBatchStart))
+ 	}
+ 
++	// The lease is taken before the host git opens, since that git's start may hold the lease's holder frozen.
++	acquireLease := websterengine.AcquireStateMutation
++	if c.hostReset != nil {
++		acquireLease = websterengine.AcquireStateMutationNoFollow
++	}
++	mutateLock, err := acquireLease(c.geom.ScratchDir)
++	if err != nil {
++		return fail(err.Error())
++	}
++	mutateHeld := true
++	defer func() {
++		if mutateHeld {
++			_ = mutateLock.Release()
++		}
++	}()
++
+ 	var host *fabricengine.HostGit
+ 	var own fabricengine.OwnBranch
+-	acquireLease := websterengine.AcquireStateMutation
+ 	openFabric := c.openFabric
+ 	if c.hostReset != nil {
+-		var err error
+ 		if own, err = fabricengine.HostHeadOnOwn(c.hostReset); err != nil {
+ 			return fail(err.Error())
+ 		}
+@@ -138,9 +152,8 @@ func (c *websterCLI) reset(cmd *cobra.Command, target websterengine.ResetTarget,
+ 		recordsAnchor := filepath.Join(fabricengine.RecordsWorktree(c.hostReset), c.hostReset.AnchorRel)
+ 		c.geom.WebsterDir = websterengine.Dir(recordsAnchor)
+ 		c.geom.ReportsDir = websterengine.ReportsDir(recordsAnchor)
+-		c.geom.Git = websterengine.NewWrappedGit(host.Wrap())
++		c.geom.Git = websterengine.NewWrappedGit(host.Runner())
+ 		c.geom.NoFollow = true
+-		acquireLease = websterengine.AcquireStateMutationNoFollow
+ 		openFabric = func() (*fabricengine.Fabric, error) {
+ 			f, err := c.openFabric()
+ 			if err != nil {
+@@ -153,17 +166,6 @@ func (c *websterCLI) reset(cmd *cobra.Command, target websterengine.ResetTarget,
+ 		}
+ 	}
+ 
+-	mutateLock, err := acquireLease(c.geom.ScratchDir)
+-	if err != nil {
+-		return fail(err.Error())
+-	}
+-	mutateHeld := true
+-	defer func() {
+-		if mutateHeld {
+-			_ = mutateLock.Release()
+-		}
+-	}()
+-
+ 	st, err := c.loadResetState()
+ 	if err != nil {
+ 		return fail(err.Error())
+@@ -274,7 +276,14 @@ func (c *websterCLI) reset(cmd *cobra.Command, target websterengine.ResetTarget,
+ 	if c.runID != "" {
+ 		transition = append(transition, fabriclayout.Trailer{Key: fabriclayout.TransitionTrailerKey, Value: c.runID})
+ 	}
+-	if committed, syncErr := fabricSync(openFabric, c.anchorRel, c.syncOptions, "reset", transition...); syncErr != nil {
++	committed, syncErr := fabricSync(openFabric, c.anchorRel, c.syncOptions, "reset", transition...)
++	// The push below waits without bound for a push of the pair, whose holder the host git's start may hold frozen.
++	if host != nil {
++		if err := host.Runner().Suspend(); err != nil {
++			logger.Warn("webstercli: the host git of the reset was not suspended", "error", err)
++		}
++	}
++	if syncErr != nil {
+ 		msg := fmt.Sprintf("webster: the branch was reset but the fabric sync failed: %v; %s", syncErr, fabricSyncWayForward)
+ 		if !committed {
+ 			return fail(msg)
+diff --git a/internal/websterengine/gitwrap.go b/internal/websterengine/gitwrap.go
+index d68da7c73..a4ced0d66 100644
+--- a/internal/websterengine/gitwrap.go
++++ b/internal/websterengine/gitwrap.go
+@@ -722,26 +722,26 @@ func isHex(s string) bool {
+ 	return s != ""
+ }
+ 
+-// wrappedGit implements Git over the repository on disk with every git process started through wrap.
++// wrappedGit implements Git over the repository on disk with every git process run through runner.
+ // No read is answered in process from the git dirs, where a link planted by another writer would be followed.
+ type wrappedGit struct {
+-	wrap gitexec.Wrap
++	runner *gitexec.Runner
+ }
+ 
+ var _ Git = wrappedGit{}
+ 
+-// NewWrappedGit returns the Git over the repository on disk whose every git process starts through wrap.
+-// wrap is, for example, a confinement.
+-func NewWrappedGit(wrap gitexec.Wrap) Git {
+-	return wrappedGit{wrap: wrap}
++// NewWrappedGit returns the Git over the repository on disk whose every git process runs through runner.
++// The runner's one wrapper start, such as a confinement, runs them all.
++func NewWrappedGit(runner *gitexec.Runner) Git {
++	return wrappedGit{runner: runner}
+ }
+ 
+ func (g wrappedGit) run(args []string, cwd, stdin string) (string, error) {
+-	return gitexec.RunWrapped(g.wrap, args, cwd, stdin, nil)
++	return g.runner.Run(args, cwd, stdin, nil)
+ }
+ 
+ func (g wrappedGit) repo(worktree string) *gitrepo.Repo {
+-	return gitrepo.NewConfined(worktree, g.wrap)
++	return gitrepo.NewThroughRunner(worktree, g.runner)
+ }
+ 
+ // resolve returns the object rev names in worktree, and "" when git resolves none.
