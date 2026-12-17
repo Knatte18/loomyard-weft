@@ -1,0 +1,17 @@
+{
+  "slug": "step-loops-sigterm-unrecorded",
+  "handle": "T6",
+  "title": "Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ce423aa8ff9a56197efb05e274f770c813661e58",
+  "landing_time": "2026-12-17T10:56:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
