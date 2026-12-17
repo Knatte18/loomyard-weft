@@ -1,6 +1,6 @@
 # Find every instruction lym states more than once, and plan one shared text for each
 
-`one-instruction-per-job` · Task · research, stencil, orch, heddle, pattern · running · Drift-Await
+`one-instruction-per-job` · Task · research, stencil, orch, heddle, pattern · running · Drift-Expect
 
 ## Operator decision (2026-12-16)
 
