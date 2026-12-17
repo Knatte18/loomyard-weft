@@ -1,6 +1,6 @@
 # Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded
 
-`step-loops-sigterm-unrecorded` · Task · bug, shed · running · Darn-Write
+`step-loops-sigterm-unrecorded` · Task · bug, shed · running · Drift-Verify
 
 Imported from [issue #477](https://github.com/Knatte18/loomyard/issues/477).
 
