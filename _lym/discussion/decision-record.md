@@ -54,3 +54,10 @@ and its change description gives the figures before and after.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-2ceaf8 -->
+- Ruled by arbiter on 2026-12-17, on finding F2, at round 1 at Code-Bouncer of run gitshim-faster-commit: Accept that the Figures table covers the host's part of the commit alone. The diff changes only that part, so the whole commit's before/after delta equals the host delta, and the change description says plainly what it leaves out.
+  Follow-up work outside the run, filed as the board note gitshim-faster-c-followup-2ceaf8 (Measure the whole brokered commit step by step).
+<!-- /lym:ruling arbiter-r1-2ceaf8 -->
