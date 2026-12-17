@@ -35,6 +35,10 @@ The trust verdict's table test gains rows for a listed login in another letter c
 an outsider's comment on a listed account's issue, and an unnamed author beside a blank entry.
 The config guard's table gains a refused write by the orch and an allowed write by the operator.
 
+`internal/boardcli`'s `TestCLI` now seeds its boards with one `upsert-batch` instead of one `upsert` per entry.
+Its lookup, render-failure and account cases share a board instead of rebuilding one per row.
+The aim is fewer command runs in a package near its CPU allowance; every case is kept.
+
 ## Merge danger
 
 **Door:** two-way
