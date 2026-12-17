@@ -1,4 +1,4 @@
-# Move creel machine mail from the Slack relay onto peer links
+# Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback
 
 `creel-machine-mail-peer-links` · Task · enhancement, creel, farm
 
@@ -13,4 +13,9 @@ The Sketch kept creel machine mail on the Slack relay to bound its scope.
 
 ## Idea
 
-Move creel machine mail onto the network module peer links, and retire the Slack relay for it.
+Send creel mail to another machine over a `lymnet` peer link when one reaches that machine,
+and over the Slack relay when none does.
+The Slack relay stays as the route that reaches every machine,
+such as one outside the tailnet or one whose peer link is down.
+
+Operator decision (2026-12-17): the Slack relay is never retired for creel machine mail; it stays the fallback.
