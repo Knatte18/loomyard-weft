@@ -1,0 +1,16 @@
+status: OK
+head_sha: 394b2ab05dd84af1442f25e9609f9b39a32486ca
+journal: |
+  lymrelease is now lymnet/lymrelease and releasekit is lymnet/testkit/netkit (Signer, Machine, OwnKey, Pin, Plugin, Release, Hold, RecordPlugin, ProbedCommit).
+  internal/testkit/farmkit/peers.go imports netkit.
+  The six release names lymdirs no longer had a reader for are deleted from it; netdirs holds them.
+  A nested-module package is vetted with `go -C lymnet vet ./lymrelease`, not from the root by path.
+  The card gate ran lymrelease's tier0 tests; `lym gate test --tier 0 ./cmd/lym` was run separately and passed.
+reads:
+  - path: "lymnet/testkit/netkit/releases.go"
+    holds: "the module's release test support, the kit farmkit imports"
+  - path: "lymnet/lymrelease/dirs.go"
+    holds: "Dirs and UserDirs, over netdirs names"
+  - path: "internal/testkit/farmkit/peers.go"
+    lines: "1-100"
+    holds: "farmkit's imports of lymrelease and netkit, and its release key setup"

@@ -560,7 +560,7 @@
         "14-lymrelease-move"
       ],
       "profile": "dag",
-      "estimate": 370396,
+      "estimate": 370408,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -576,13 +576,13 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 134260,
+        "read_union": 134272,
         "cards": [
           {
             "card": 14,
             "card_text": 1044,
             "reads": {
-              "file:docs/overview.md": 35208,
+              "file:docs/overview.md": 35220,
               "file:internal/lymrelease/decide.go": 984,
               "file:internal/lymrelease/dirs.go": 384,
               "file:internal/lymrelease/doc.go": 528,
@@ -656,7 +656,7 @@
         "15-peerengine-move"
       ],
       "profile": "dag",
-      "estimate": 313500,
+      "estimate": 313512,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -672,7 +672,7 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 122208,
+        "read_union": 122220,
         "cards": [
           {
             "card": 15,
@@ -681,7 +681,7 @@
               "file:cmd/lym/farm.go": 5856,
               "file:cmd/lym/farmownuser.go": 2580,
               "file:cmd/lym/farmwatch.go": 540,
-              "file:docs/overview.md": 35208,
+              "file:docs/overview.md": 35220,
               "file:internal/peerengine/claim.go": 744,
               "file:internal/peerengine/claim_test.go": 456,
               "file:internal/peerengine/dirs.go": 900,
@@ -959,7 +959,7 @@
         "25-test-speed-names-the-module"
       ],
       "profile": "dag",
-      "estimate": 163090,
+      "estimate": 163102,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -975,7 +975,7 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 57712,
+        "read_union": 57724,
         "cards": [
           {
             "card": 24,
@@ -998,7 +998,7 @@
             "card_text": 360,
             "reads": {
               "file:PATTERN.md": 936,
-              "file:docs/overview.md": 35208,
+              "file:docs/overview.md": 35220,
               "file:pattern/PATTERN-test-speed.md": 4608,
               "package:.": 2000,
               "package:docs": 2000,
@@ -1138,6 +1138,22 @@
       "cardShas": [
         "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f"
       ]
+    },
+    "14": {
+      "slug": "lymrelease-move",
+      "cards": [
+        "14-lymrelease-move"
+      ],
+      "cardHashes": {
+        "14-lymrelease-move": "59e210ba7c3d077df9ef5d9b9e1c4b5f8173292bb4de9f15cb26f5f1e3d8bc77"
+      },
+      "startSha": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T08:38:18Z",
+      "begunAt": "2026-12-17T08:38:18Z",
+      "terminal": false,
+      "status": "",
+      "laterTargetsReturned": true
     },
     "2": {
       "slug": "module-go-mod-guard",
@@ -1395,6 +1411,18 @@
       "strandName": "ly:lymnet-module-base:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T08:33:33Z"
+    },
+    {
+      "batch": 14,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/reports/14-lymrelease-move-a1.yaml",
+      "strandGuid": "d780eda6319a46ed29695170128c4286",
+      "strandName": "ly:lymnet-module-base:weaver",
+      "inFlight": true,
+      "outcome": "failed",
+      "cause": "runplan: the batch removed a symbol a later card names: batch 14-lymrelease-move: later-target-removed/16-lymdirs-names-retired[blocking]: card 16 names \"internal/lymdirs#ReleaseKeyFileName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; later-target-removed/16-lymdirs-names-retired[blocking]: card 16 names \"internal/lymdirs#ReleaseManifestFileName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; later-target-removed/16-lymdirs-names-retired[blocking]: card 16 names \"internal/lymdirs#ReleaseSignatureFileName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; later-target-removed/16-lymdirs-names-retired[blocking]: card 16 names \"internal/lymdirs#ReleasePinDirName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; later-target-removed/16-lymdirs-names-retired[blocking]: card 16 names \"internal/lymdirs#ReleasePinFileName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; later-target-removed/16-lymdirs-names-retired[blocking]: card 16 names \"internal/lymdirs#ReleaseRefusedFileName\", which the batch removed without reporting a rename; keep the name, or list the rename under the report's renames; way forward: the next attempt of this batch is told this finding: restore the removed symbol or report its rename",
+      "beganAt": "2026-12-17T08:38:18Z"
     }
   ],
   "batchEnds": {
@@ -1403,11 +1431,12 @@
     "11": "6035c2a31ffcc5c37eceac2704ca41bd4dbd22b3",
     "12": "677893382d1d6da36e000538093b30762da00258",
     "13": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f",
+    "14": "394b2ab05dd84af1442f25e9609f9b39a32486ca",
     "2": "8da25a14f3412f595bfcf5656d61c7c4331f5914",
     "4": "a1254e7c822d0688119d4cc14f8d302cf49985a9",
     "5": "fa549579ee3bc356c7afa3cee048a173c6e57001",
     "6": "d863b05591a36e0323093b2e27f0e8ddafb20584",
     "9": "c21d5c567594349a32bb6aae02cfa37ba86dabed"
   },
-  "lastEnd": "c5cd3fb44a863fc1742b4e7bed11b25aae2c7e6f"
+  "lastEnd": "394b2ab05dd84af1442f25e9609f9b39a32486ca"
 }

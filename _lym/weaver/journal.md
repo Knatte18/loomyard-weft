@@ -124,3 +124,16 @@ Reads:
 - `lymnet/farmcore/doc.go`: package contract of the farm's pure decisions
 - `docs/overview.md` lines 299-306: package tree entries for cmd/lym and lymnet/
 - `pattern/PATTERN-leaf-packages.md` lines 194-200: the lymnet/farmcore import rule section
+
+## Batch 14-lymrelease-move, attempt 1
+
+lymrelease is now lymnet/lymrelease and releasekit is lymnet/testkit/netkit (Signer, Machine, OwnKey, Pin, Plugin, Release, Hold, RecordPlugin, ProbedCommit).
+internal/testkit/farmkit/peers.go imports netkit.
+The six release names lymdirs no longer had a reader for are deleted from it; netdirs holds them.
+A nested-module package is vetted with `go -C lymnet vet ./lymrelease`, not from the root by path.
+The card gate ran lymrelease's tier0 tests; `lym gate test --tier 0 ./cmd/lym` was run separately and passed.
+
+Reads:
+- `lymnet/testkit/netkit/releases.go`: the module's release test support, the kit farmkit imports
+- `lymnet/lymrelease/dirs.go`: Dirs and UserDirs, over netdirs names
+- `internal/testkit/farmkit/peers.go` lines 1-100: farmkit's imports of lymrelease and netkit, and its release key setup
