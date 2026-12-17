@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Start-path coverage: enumerate every path that starts an agent session inside tenter (launch, resume, revival, restart into tenter, and any caller outside internal/shuttleengine/tenter.go) and settle whether each reaches checkHostGit before a session, pane or strand exists; also whether code runs, which are not meant to be refused, stay clear of checkTenterStart and reviveLine."
+  - "Refusal aftermath: follow each caller of checkTenterStart and reviveLine with a host git refusal and settle what is left behind (run record, strand state, tented marker, replayed line), and whether any caller retries or re-prompts on it, as in the loop the record's Seen section describes."
+  - "Non-policy failures of CheckHostGit: openHostGitUnder also fails for the prime, a worktree with no git data and other geometry or setup errors. Settle which session starts in a hub are now refused that were not meant to be, whether the prime's own refusal and its way forward still win, and whether the wrapper text in checkHostGit (internal/shuttleengine/tenterreach.go) is true for those errors. The test changes that add linkedCheckout to existing cases are one place to look."
+  - "Errors that are not tenting.ErrRefused from the second check start, such as a timed-out check: settle whether the operator still gets the right cause and way forward, and what the added check start costs on each launch and revival."
+  - "CheckHostGit side effects in internal/fabricengine/hostgit.go: openHostGitUnder was written to prepare git operations. Settle what it creates, locks or removes before Close, whether that can collide with a concurrent HostGit operation or another launch on the same worktree, and whether the doc comment's claim of changing nothing holds."
+  - "Guard conditions in checkHostGit: settle whether skipping on an empty cfg.BoltDir or insideTent, and the HostGitCheck built from seams.check with nil paths, match how the real host git commit later resolves the hub, the tenter binary, the config directory and the worktree (also from a subdirectory or a pane directory that differs from the worktree root)."
+  - "Tests: settle whether the new cases in tenter_test.go and broadhostgit_linux_test.go fail without the change for the reason they name, including restart into tenter and the not-approved case on revival, and whether existing cases and tentingrestart_test.go still test what their names say after the fixture changes."
+  - "Prose against code: compare the statements in docs/overview.md, pattern/PATTERN-tent-git-writes.md, both doc.go files, the research doc's outcome and its README entry, and the commit messages with what the code does, in particular which start kinds are named as refused and which tests are named as holding the rule."
+---
+
+Seed for round 1. The answer key is the decision record's Goal section; its other sections are empty and the run has no plan.
