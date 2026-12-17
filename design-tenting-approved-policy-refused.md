@@ -1,6 +1,6 @@
 # An approved host git policy still refused a tented commit
 
-`tenting-approved-policy-refused` · Task · bug, shuttle, git · starting · Seed-Child
+`tenting-approved-policy-refused` · Task · bug, shuttle, git · starting · Open-Window
 
 ## Seen
 
