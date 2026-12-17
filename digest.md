@@ -3,18 +3,19 @@
 The important events of the 24 hours up to 2026-12-17T13:17:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 farm-boot-restar-followup-f717e5
-
-- 12-17 13:17 board-write by operator: created E2 farm-boot-restar-followup-f717e5 (note)
-
 ## farm-boot-restart
 
+- 12-17 13:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 13:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 13:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept that the boot claim has no Windows run behind it, keep the claim the board entry asks for, and have the fixer add to docs/gate-farm.md what to do when the farm does not answer after a reboot; the Windows check is filed as follow-up work.
 - 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
 - 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
 - 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
 - 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
+
+## E2 farm-boot-restar-followup-f717e5
+
+- 12-17 13:17 board-write by operator: created E2 farm-boot-restar-followup-f717e5 (note)
 
 ## T9 test-git-call-sources
 
