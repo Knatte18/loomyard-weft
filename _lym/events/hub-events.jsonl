@@ -8767,3 +8767,4 @@
 {"time":"2026-12-17T08:17:30.118773571Z","id":"fec15e309638743f","machine":"neve","actor":"ly:DOBBY","slug":"step-loop-idle-stalled-unbounded","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-17T08:17:55.190508372Z","id":"874c6390dbcc1b4d","machine":"neve","actor":"operator","kind":"board-write","what":"changed T9 tenting-shim-only: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T8 gitshim-faster-commit","why":""}
 {"time":"2026-12-17T08:18:41.879156355Z","id":"c1e6929c65fc09ab","machine":"neve","actor":"ly:DOBBY","slug":"gitshim-faster-commit","kind":"landing","what":"gitshim-faster-commit: landed as bf543fcd5a6f","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-17T08:24:34.934329771Z","id":"03e334ee6ef9dfa7","machine":"neve","actor":"ly:DOBBY","slug":"tenting-shim-only","kind":"run-start","what":"started the run's first pass","why":""}

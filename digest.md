@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:18:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:24:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-shim-only
+
+- 12-17 08:24 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:33 board-write by ly:orch: changed T9 tenting-shim-only: released, status draft → none
+- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: profile none → solid, recipe none → darn
+- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: handle E3 → T9, kind note → task, status none → draft
+- 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
+- 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
 
 ## gitshim-faster-commit
 
@@ -491,14 +500,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:04 board-write by ly:triage: changed T15 format-after-gate-csharp-imports: handle E2 → T15, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note format-after-gate-csharp-imports (E2) is the only note of the format step, so it is a task of its own
 - 12-16 13:03 intake-import by ly:orch: imported issue #474 as note E2 format-after-gate-csharp-imports
 
-## T9 tenting-shim-only
-
-- 12-16 18:33 board-write by ly:orch: changed T9 tenting-shim-only: released, status draft → none
-- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: profile none → solid, recipe none → darn
-- 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: handle E3 → T9, kind note → task, status none → draft
-- 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
-- 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
-
 ## T6 step-loops-sigterm-unrecorded
 
 - 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released, status draft → none
@@ -853,13 +854,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## reed-attach-help-boots
 
 - 12-16 08:48 landing by ly:DOBBY: reed-attach-help-boots: landed as 058df91edd49
-- 12-16 08:20 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8507 to ly:reed-attach-help-boots:darn, because the orch answered the forward of the question
-- 12-16 08:20 settle by ly:orch: decision add: No bug fixed for --help; attach refuses positional words instead, because The writer showed the reported bug does not reproduce, but 'reed attach help' and 'reed attach -- --help' do get past help and attach, which is the same harm the entry names. A small real fix beats closing with no change, and the trial report should not keep a false finding.
-- 12-16 08:19 settle by ly:AUTONOMY: handed question #8507 on to ly:orch, because the answerer escalated: The records do not answer what the run should do when the reported bug does not reproduce. The decision record holds only the board entry's text under Goal. Its Scope, Decisions and Acceptance criteria are empty, it has no "Added after Discussion" entry, and the run has no plan. The entry's one ask is its Idea line: "`--help` on `lym reed attach` prints the verb's help and starts nothing, as on every other verb." It states nothing about ending with no fix. Cases that hold: - Design choice left open: correct the trial report and add a test row, close with no change, or make attach refuse positional words. - Scope: refusing positional words goes beyond the entry, which names `--help` only. Editing docs/research/area-trial-lyt.md is also not something the entry asks for. The asker recommends the first option, recorded with `lym loom decision add` under a title opening "No bug fixed". I did not check the asker's evidence (the help runs, the unchanged files, the trial transcript, the killed tmux client).
-- 12-16 08:19 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 08:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 08:19 settle by ly:AUTONOMY: batched the held-turn notice #8508 of ly:reed-attach-help-boots:darn, because an answerer works on its question #8507
-- 12-16 08:19 settle by ly:AUTONOMY: started an answerer for question #8507 from ly:reed-attach-help-boots:darn, because the answerer-start row gives lym the start at the run's level
 
 ## peer-link-core
 
@@ -981,5 +975,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 08:48 board-write by operator: removed T4 reed-attach-help-boots; removed T2 tented-session-holder-unseen
 - 12-16 08:38 board-write by operator: changed T7 peer-own-user-runner: depends_on; changed T3 tent-gate-refused-account-grant: depends_on; removed T6 peer-link-core
-- 12-16 08:21 settle by ly:AUTONOMY: dropped ly:reed-attach-help-boots:darn's reply #8514, because its forward has no entry in the relay record
 
