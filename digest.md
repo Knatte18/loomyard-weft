@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:21:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:21:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T44 stencil-shared-run-calls
+
+- 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
 
 ## T43 stencil-shared-code-rules
 
