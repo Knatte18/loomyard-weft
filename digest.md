@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## host-step-one-confinement
 
+- 12-17 12:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 12:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 12:20 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the record asks for one start per step and for no process outliving its git, and a per-shell secret on every request and answer line meets both. F3 ruled: accept the missing passing after figure, with no further measurement.
 - 12-17 11:43 settle by ly:AUTONOMY: relayed the answerer's answer to question #8945 to ly:host-step-one-confinement:darn, because the answerer answered within the run's records
