@@ -665,20 +665,23 @@
     },
     {
       "id": 2948,
-      "handle": "B3",
+      "handle": "T23",
       "slug": "tented-stuck-writer-no-revive",
       "title": "A stuck tented writer or gate fixer is not recovered by a revive",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "step-loop-idle-stalled-unbounded"
+      ],
       "isolated": false,
       "brief": "A fixer blocked on a draft in its input box and a writer with an unanswered question were not recovered",
       "body": "## Seen\n\nFound in docs/research/area-trial-sandboxes-round-3.md:\ncs-quantity-iszero sat behind a blocked gate fixer for about 17 minutes of awake time,\nand the sb-closed-reach writer waited on a question its orch never answered; revive refused or skipped both.\n`lym tender revive` skips a pane holding a draft, and a session not stalled on an API error, by design.\n\n## Idea\n\nKeep revive's guard as it is, and make its skip visible:\nwhen revive skips such a session, its output names why and the way out,\nand it tells the run's parent through creel, so a stop no one can see does not stand.\nRevive types nothing new into the pane.\n",
+      "status": "draft",
       "created": "2026-12-17T07:05:44Z",
-      "revised": "2026-12-17T07:22:07Z",
+      "revised": "2026-12-17T07:22:20Z",
       "filed_by": "area-trial-sandboxes-round-3"
     },
     {
