@@ -1,6 +1,6 @@
 # Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent
 
-`guards-refused-scoper-none` · Task · bug, gate, burler, shed · draft
+`guards-refused-scoper-none` · Task · bug, gate, burler, shed
 
 Depends on: [`lymnet-module-base`](design-lymnet-module-base.md), [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md), [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md), [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md)
 
