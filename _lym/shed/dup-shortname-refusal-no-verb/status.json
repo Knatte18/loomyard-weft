@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-17T13:31:47Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dup-shortname-refusal-no-verb/_lym/landing/summary.md",
+      "at": "2026-12-17T13:36:35Z",
+      "started_at": "2026-12-17T13:31:48Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-17T13:35:33.558798062Z",
+          "end": "2026-12-17T13:35:33.580227698Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-17T13:35:33.652592029Z",
+          "end": "2026-12-17T13:36:34.353401577Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-17T13:36:34.394363812Z",
+          "end": "2026-12-17T13:36:34.397439043Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-17T13:36:34.44066437Z",
+          "end": "2026-12-17T13:36:34.590082292Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-17T13:36:34.637926326Z",
+          "end": "2026-12-17T13:36:34.638053374Z"
+        }
+      ]
     }
   ],
   "product": {
