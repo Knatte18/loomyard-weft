@@ -1,6 +1,6 @@
 # Prune internal/gatecli to within 60 s
 
-`test-prune-heavy-followup-e53fa5` · Task · enhancement, testkit, gate · draft
+`test-prune-heavy-followup-e53fa5` · Task · enhancement, testkit, gate
 
 Depends on: [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`gate-package-ratchet`](design-gate-package-ratchet.md)
 
