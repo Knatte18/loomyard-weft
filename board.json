@@ -1208,9 +1208,9 @@
       "isolated": false,
       "brief": "TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-\u003cuid\u003e when killed, and every lym cleanup --apply fails on it.",
       "body": "## Seen\n\nIn run lymnet-farm-layer, two cleanupcli tests failed at the landing gate.\nThe cleanup verb's temp segment sweeps the shared `/tmp/lym-1000` root,\nand it could not remove `/tmp/lym-1000/r24hl/TestAnOwnUserRunnerTakesRunsOverThePeerLink…/010/lym/farm-own-user/stores/neve`,\nowned by sub-uid 100000 with mode 0700.\nA killed run of that farm test left it, since its `t.Cleanup` never ran.\nUntil the tree is removed with `unshare --map-auto --map-root-user rm -rf`, every `lym cleanup --apply` on the machine fails on it.\n\n## Idea\n\nThe cleanup verb's temp sweep removes a dead run's sub-uid tree itself, through the same user namespace mapping the test used,\nor the own-user farm test creates its store so that the user who owns `/tmp/lym-\u003cuid\u003e` can remove it.\nCleanup tests never depend on what other runs left in the shared temp root.\n",
-      "status": "draft",
       "created": "2026-12-17T15:05:14Z",
       "revised": "2026-12-17T15:05:42Z",
+      "released": "2026-12-17T15:05:48Z",
       "profile": "solid"
     }
   ],
