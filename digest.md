@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:47:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:48:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gitshim-faster-commit
+
+- 12-17 07:48 settle by ly:AUTONOMY: started an answerer for question #8857 from ly:gitshim-faster-commit:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
+- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
+- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
+- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## lymnet-module-base
 
@@ -96,16 +107,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
 - 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
 - 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
-
-## gitshim-faster-commit
-
-- 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
-- 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
-- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
-- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
-- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## T3 tenting-approved-policy-refused
 
