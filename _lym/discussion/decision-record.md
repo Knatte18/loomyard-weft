@@ -36,3 +36,10 @@ no new test file.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-f717e5 -->
+- Ruled by arbiter on 2026-12-17, on finding F3, at round 1 at Code-Bouncer of run farm-boot-restart: Accept the boot claim without a Windows run, and keep the sentences that say the farm comes back after a reboot, in the docs, the comments and the script's Ready line, since the board entry asks for them. The fixer makes one edit, in docs/gate-farm.md right after the sentence that names \`%ProgramData%\lymfarm\keeper.log\`: say that, should the farm not answer after a reboot, the operator reads that log, and that where it shows \`wsl.exe\` does not start with no one logged on, the task \`lymfarm SSH\` may need to run with the account's stored password, set in Task Scheduler, which a later run of the setup script sets back. This ruling replaces the finding's "The fixer makes neither change on its own". Keep the "To check by hand" section of the change description, which says the script was not run on Windows.
+  Follow-up work outside the run, filed as the board note farm-boot-restar-followup-f717e5 (Check on a Windows farm machine that the farm comes back after a reboot with no one logged on).
+<!-- /lym:ruling arbiter-r1-f717e5 -->
