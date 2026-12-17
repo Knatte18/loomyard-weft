@@ -1,0 +1,388 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index def2bfb92..59a8b83af 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -869,6 +869,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and names the layers on the strand's status bar button.
+   A launch or revival in a hub is also refused while the hub's host git policy, which the host runs a tented session's commits under,
+   is missing or not approved, and the refusal names its directory and how the operator installs and approves it.
++  An approved policy whose approval had a layer the machine lacks now is refused under a text of its own, naming the layer and its repair.
+   So is a launch or revival at `shim`, whose forwarded writes run under that policy.
+   A worktree root that holds no git checkout has no host git, so a start from it is not refused for that policy.
+   The prime's dobby also tells the orch when the policy's content changes.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 08f4a0b79..51fe158a6 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -397,6 +397,7 @@ and leaves the rest of the report as it was.
+ - [area-trial-sandboxes-round-3](area-trial-sandboxes-round-3.md) — a third trial of tenter on the sandbox hubs `lyt`, `cs` and `sbone`: daily use and cost on `lyt`, and steps 1 to 5 on the other two.
+   Outcome: open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
+   a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
++  the commit refused under an approved policy met a `lym` binary replaced while tenter started, which is now started again;
+   nothing has yet acted on the other findings; `lyt` pause, resume and a hub restart are green and a tenting-on run took 6.6 min against 5.3 min off,
+   while step 3 is red on `cs` and `sbone`, where no tented writer could commit before the host git policy was approved;
+   after the approval a tented dotnet build failed the gate on `cs`, and on `sbone` the commit was refused again;
+diff --git a/docs/research/area-trial-sandboxes-round-3.md b/docs/research/area-trial-sandboxes-round-3.md
+index 0d617b682..de26f21e0 100644
+--- a/docs/research/area-trial-sandboxes-round-3.md
++++ b/docs/research/area-trial-sandboxes-round-3.md
+@@ -8,6 +8,7 @@ status: open
+ outcome: >-
+   open; a tented start is now refused while the hub's host git policy is missing or not approved, before any session starts;
+   a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
++  the commit refused under an approved policy met a `lym` binary replaced while tenter started, which is now started again;
+   nothing has yet acted on the other findings.
+ ```
+ 
+diff --git a/internal/fabricengine/broadhostgit_linux_test.go b/internal/fabricengine/broadhostgit_linux_test.go
+index 664ae21a7..239784512 100644
+--- a/internal/fabricengine/broadhostgit_linux_test.go
++++ b/internal/fabricengine/broadhostgit_linux_test.go
+@@ -1,5 +1,6 @@
+ // broadhostgit_linux_test.go pins the host git verbs on a pair's own branch under the shipped policy:
+ // the refusals while the policy is not in force, a stage, a commit, the two kinds of reset, and the stage sweep.
++// It pins the refusal for a layer missing since the approval, and the new start of a binary replaced while it starts.
+ // It also pins that no process a confined git leaves outlives that git.
+ 
+ package fabricengine_test
+@@ -188,6 +189,69 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 		t.Errorf("CheckHostGit() with the policy approved = %v; want nil", err)
+ 	}
+ 
++	t.Run("AReplacedBinaryIsStartedAgainAndAMissingLayerIsNamed", func(t *testing.T) {
++		confinement, err := tenting.ForHostGit(tenter, configDir, worktree, t.TempDir())
++		if err != nil {
++			t.Fatalf("ForHostGit() = %v", err)
++		}
++		check, err := confinement.CheckLine(worktree, "true")
++		if err != nil {
++			t.Fatalf("CheckLine(true) = %v; want nil", err)
++		}
++		if strings.Contains(check.NotEnforced, "namespaces") {
++			t.Skipf("tenter does not enforce here: %s", check.NotEnforced)
++		}
++		kept := tenter + ".kept"
++		if err := os.Rename(tenter, kept); err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() {
++			// A rename between two links of one file does nothing, so the name at tenter goes first.
++			if err := os.RemoveAll(tenter); err != nil {
++				t.Error(err)
++			}
++			if err := os.Rename(kept, tenter); err != nil {
++				t.Error(err)
++			}
++		})
++		// Each start runs the binary from a file unlinked by then, as one replaced after its exec is.
++		// tenter's namespaces probe cannot mount such a file, so tenter reports the layer missing.
++		writeStart := func(t *testing.T, replace string) {
++			t.Helper()
++			script := "#!/bin/sh\nln '" + kept + "' '" + tenter + ".gone'\nexec 9<'" + tenter + ".gone'\nrm '" + tenter + ".gone'\n" +
++				replace + "exec /proc/self/fd/9 \"$@\"\n"
++			if err := os.WriteFile(tenter+".script", []byte(script), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.Rename(tenter+".script", tenter); err != nil {
++				t.Fatal(err)
++			}
++		}
++		calls := map[string]func() error{
++			"OpenHostGit": func() error {
++				host, err := fabricengine.OpenHostGit(l)
++				if err != nil {
++					return err
++				}
++				return host.Close()
++			},
++			"CheckHostGit": func() error { return fabricengine.CheckHostGit(tenter, l.HubPath, worktree, nil) },
++		}
++		for call, run := range calls {
++			writeStart(t, "")
++			err := run()
++			if err == nil || !strings.Contains(err.Error(), "is installed and approved, but this machine does not enforce the namespaces layer now") ||
++				strings.Contains(err.Error(), "missing or not approved") {
++				t.Errorf("%s() with the namespaces layer missing = %v; want a refusal naming the layer and an approved policy", call, err)
++			}
++
++			writeStart(t, "ln '"+kept+"' '"+tenter+".new'\nmv -f '"+tenter+".new' '"+tenter+"'\n")
++			if err := run(); err != nil {
++				t.Errorf("%s() with the binary replaced while it starts = %v; want nil", call, err)
++			}
++		}
++	})
++
+ 	t.Run("StagesThroughACopyInAHostPrivateDirectory", func(t *testing.T) {
+ 		writeUntracked(t, worktree, "staged.txt", "staged\n")
+ 		var stageDir string
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index a5fc9a35f..7c10fceaa 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -81,6 +81,7 @@
+ // `HostGit` commits, resets and stages on it for a confined session, whose worktree, index and admin dir it writes.
+ // What reads or writes the worktree or its index runs confined under the hub's host git policy.
+ // `CheckHostGit` tells ahead of any operation whether that policy is installed and approved.
++// An approved policy gets a refusal of its own while the machine lacks a layer it enforced at the approval.
+ // Ref moves and commit objects are made outside it, on the common git dir.
+ // Each move is a compare-and-swap from the tip read.
+ // Every file the session can write is opened without following a symlink, and a linked git file of the branch refuses.
+diff --git a/internal/fabricengine/hostgit.go b/internal/fabricengine/hostgit.go
+index 29c582fb2..3c22a078b 100644
+--- a/internal/fabricengine/hostgit.go
++++ b/internal/fabricengine/hostgit.go
+@@ -108,7 +108,7 @@ func OpenHostGit(l *lymcwd.Location) (*HostGit, error) {
+ 	return openHostGitAt(l.HubPath, l.WorktreePath(), true)
+ }
+ 
+-// HostGitCheck makes one check start of tenter under confinement from dir.
++// HostGitCheck makes a check start of tenter under confinement from dir.
+ // A start tenter refuses is an error matching tenting.ErrRefused.
+ type HostGitCheck func(confinement tenting.Confinement, dir string) error
+ 
+@@ -116,6 +116,7 @@ type HostGitCheck func(confinement tenting.Confinement, dir string) error
+ // It lets a caller refuse a confined session before the session does work it could never commit.
+ // tenterPath is the lym binary that runs tenter, and a nil check makes the start every host git operation makes.
+ // The error for a host git policy missing or not approved names the config directory and how to install and approve it.
++// The error for an approved policy whose approval had a layer the machine lacks now names that layer and its repair.
+ // The prime worktree and one with no git data are errors too.
+ // It changes nothing in the worktree or its repository.
+ func CheckHostGit(tenterPath, hubPath, worktree string, check HostGitCheck) error {
+@@ -215,7 +216,7 @@ func (h *HostGit) addInOwnStart(add func(*gitrepo.Repo, string, []string) error,
+ func checkHostGitStartUnder(check HostGitCheck, confinement tenting.Confinement, worktree, configDir string) error {
+ 	err := check(confinement, worktree)
+ 	if errors.Is(err, tenting.ErrRefused) {
+-		return fmt.Errorf("%w: %w", tenting.HostGitRefusal(configDir), err)
++		return tenting.HostGitStartRefusal(configDir, err)
+ 	}
+ 	if errors.Is(err, tenting.ErrCheckTimedOut) {
+ 		return startTimedOutRefusal(err)
+@@ -287,7 +288,7 @@ func (h *HostGit) asRefusal(err error) error {
+ 	switch {
+ 	case errors.As(err, &gitErr) && gitErr.ExitCode == tenting.RefusedExitStatus,
+ 		errors.As(err, &verbErr) && tenting.RefusesPolicy(verbErr.Stderr):
+-		return fmt.Errorf("%w: %w", tenting.HostGitRefusal(h.confinement.ConfigDir), err)
++		return tenting.HostGitStartRefusal(h.confinement.ConfigDir, err)
+ 	}
+ 	return err
+ }
+diff --git a/internal/gitexec/runner.go b/internal/gitexec/runner.go
+index af4336226..54ab4e20e 100644
+--- a/internal/gitexec/runner.go
++++ b/internal/gitexec/runner.go
+@@ -185,10 +185,18 @@ func (r *Runner) start() error {
+ 	}
+ }
+ 
+-// startOnce makes one start of the shell and waits for its ready line.
++// startOnce starts the shell through the wrapper.
++// A wrapper tenter refused because its binary was replaced on disk meanwhile is started again.
+ func (r *Runner) startOnce() error {
+ 	program, argv, wrapperEnv := r.wrap(runnerShell, []string{"-c", runnerScript, runnerShell, r.spool})
+-	program, programArgs, frozen, err := gitCommandLine(program, argv)
++	return tenting.StartThroughReplacement(program, func() error {
++		return r.startShell(program, argv, wrapperEnv)
++	})
++}
++
++// startShell makes one start of the shell, which wrapper runs with argv, and waits for its ready line.
++func (r *Runner) startShell(wrapper string, argv, wrapperEnv []string) error {
++	program, programArgs, frozen, err := gitCommandLine(wrapper, argv)
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 9fee9284a..caa6a32b1 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -12,7 +12,7 @@
+ // GateSlots is the one constructor of a hub's gate-slot pool, over the Bolt checkout's slot directory.
+ // Its limits are read from the Bolt checkout's gate.yaml and this machine's override at each acquire.
+ // CodeRunConfiner tells an engine the reader of the tenter a worktree's code runs inside;
+-// that reader starts tenter once for a check each time it is called.
++// that reader makes a check start of tenter each time it is called.
+ // TentAccounts tells a start inside tenter the reader of the account it runs on, through the engine that keeps accounts.
+ //
+ // ReedGeometry also tells reed the hub's spawn order (spawnorder.go), a lazy closure over the Location.
+diff --git a/internal/tenting/hostgit.go b/internal/tenting/hostgit.go
+index d8a4df52a..2405b55da 100644
+--- a/internal/tenting/hostgit.go
++++ b/internal/tenting/hostgit.go
+@@ -134,6 +134,23 @@ func HostGitRefusal(configDir string) error {
+ 		configDir, hostGitPolicyFile, configDir, Confinement{ConfigDir: configDir}.ApproveLine())
+ }
+ 
++// HostGitStartRefusal returns the refusal of a host git operation whose start tenter refused.
++// The start ran under the policy in configDir.
++// cause is the start's error, which holds tenter's output.
++// A layer missing since the approval is named as such, with the repair of the machine as its way forward.
++// Any other cause gets the refusal of a policy missing or not approved.
++func HostGitStartRefusal(configDir string, cause error) error {
++	layer := MissingLayer(cause.Error())
++	if layer == "" {
++		return fmt.Errorf("%w: %w", HostGitRefusal(configDir), cause)
++	}
++	return fmt.Errorf("tenting: the host git policy in %s is installed and approved, but this machine does not enforce the %s layer now, "+
++		"which it did at the approval, so nothing was changed; "+
++		"way forward: run the same command again, and if it is refused again, make the machine enforce the layer as before; "+
++		"%s from a host shell shows why the layer is missing: answer no there, since yes approves starts without it: %w",
++		configDir, layer, Confinement{ConfigDir: configDir}.ApproveLine(), cause)
++}
++
+ // Wrap returns the program and arguments that run program with args inside c,
+ // and the NAME=value entries of tenter's own environment, which name c's ConfigDir.
+ // The zero Confinement returns program and args unchanged and no entry.
+diff --git a/internal/tenting/missinglayer.go b/internal/tenting/missinglayer.go
+new file mode 100644
+index 000000000..fcedaf8f9
+--- /dev/null
++++ b/internal/tenting/missinglayer.go
+@@ -0,0 +1,54 @@
++// missinglayer.go reads tenter's refusal of a start that lacks a layer its approval had.
++// It starts tenter again where the cause is a binary replaced on disk while the start ran.
++
++package tenting
++
++import (
++	"os"
++	"regexp"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// missingLayerLine matches the line tenter refuses a start with when a layer enforced at the approval is missing.
++var missingLayerLine = regexp.MustCompile(`tenter: ([a-z]+) was enforced when config .* was approved and is missing now`)
++
++// replacedBinaryStarts is how many starts StartThroughReplacement makes at most.
++const replacedBinaryStarts = 3
++
++// MissingLayer answers the layer whose absence output, a refused start's standard error, names as the refusal's cause.
++// The start's config directory is then approved, and the approval had the layer.
++// It answers "" for every other output.
++func MissingLayer(output string) string {
++	match := missingLayerLine.FindStringSubmatch(output)
++	if match == nil {
++		return ""
++	}
++	return match[1]
++}
++
++// StartThroughReplacement runs start, which starts tenter through the binary at program, and answers its error.
++// tenter tries its layers in a child that mounts tenter's own binary by its file name.
++// A binary replaced on disk since tenter started has no file of that name left to mount.
++// tenter then reports a layer missing that the machine enforces.
++// A start refused for a missing layer is therefore made again when the file at program was replaced meanwhile.
++// The new start runs the new binary, which tries every layer and reads the approval afresh.
++// start's error must hold tenter's output, and a refused start must have left nothing to undo.
++func StartThroughReplacement(program string, start func() error) error {
++	for try := 1; ; try++ {
++		before, statErr := os.Stat(program)
++		err := start()
++		if err == nil || statErr != nil || try == replacedBinaryStarts {
++			return err
++		}
++		layer := MissingLayer(err.Error())
++		if layer == "" {
++			return err
++		}
++		after, statErr := os.Stat(program)
++		if statErr != nil || os.SameFile(before, after) {
++			return err
++		}
++		logger.Info("tenting: the binary was replaced while tenter started, so the start is made again", "exe", program, "layer", layer, "attempt", try)
++	}
++}
+diff --git a/internal/tenting/sockets.go b/internal/tenting/sockets.go
+index 145788f49..c25fa8bc1 100644
+--- a/internal/tenting/sockets.go
++++ b/internal/tenting/sockets.go
+@@ -58,7 +58,7 @@ type SocketProbe struct {
+ 	Bind []string
+ }
+ 
+-// CheckSockets starts tenter under c once from dir, running the socket probe verb of the lym binary at lym inside it.
++// CheckSockets starts tenter under c from dir, running the socket probe verb of the lym binary at lym inside it.
+ // It answers each path the started program reaches: a canary's directory when it connects to that canary.
+ // It also answers each other socket it connects to, and each directory it binds a socket in.
+ // The paths come once each, connects first, in the order the probe gives them.
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 17ddc01ad..57e6da83e 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -10,6 +10,7 @@
+ // It also creates the Go caches the policy's env points the agent at.
+ // It writes the directory whose `git` script stands in for git in the agent's session.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
++// It makes a start again that tenter refused only because its binary was replaced on disk meanwhile.
+ // It asks the kernel whether it offers the Landlock ABI tenter needs to enforce file grants at all.
+ // The check also probes, from inside tenter, which of the paths it is given the started program can write or read.
+ // A socket check probes which unix sockets the started program can connect to and which directories it can bind in.
+@@ -704,7 +705,7 @@ func KernelEnforces() bool {
+ 	return kernelEnforces()
+ }
+ 
+-// Check starts tenter under c once from dir, as a session's start from dir would.
++// Check starts tenter under c from dir, as a session's start from dir would.
+ // It probes guarded and readGuarded from inside it.
+ // A relative path of guarded starts at dir, and each path of readGuarded is absolute.
+ // It answers the layers tenter reports it does not enforce,
+@@ -767,7 +768,7 @@ func (c Confinement) Check(dir string, guarded, readGuarded []string) (Check, er
+ 	return report, nil
+ }
+ 
+-// CheckLine starts tenter under c once from dir, running line through a POSIX shell.
++// CheckLine starts tenter under c from dir, running line through a POSIX shell.
+ // A caller can so prove what a start from dir may reach before code depends on it.
+ // It answers the layers tenter reports it does not enforce.
+ // A start tenter refuses, or a line that exits non-zero, is an error that matches ErrRefused.
+@@ -792,13 +793,23 @@ func (c Confinement) timeLimit() time.Duration {
+ 	return c.checkLimit
+ }
+ 
+-// runCheck starts tenter under c once from dir, running checker with checkerArgs, within c's time limit.
++// runCheck starts tenter under c from dir, running checker with checkerArgs, within c's time limit.
+ // It answers the layers tenter reports it does not enforce, and the checker's standard output.
+ // A start tenter refuses, or whose checker exits non-zero, is an error that matches ErrRefused and holds tenter's output.
+ // A start the limit kills is an error that matches ErrCheckTimedOut and names the limit and the time it ran.
+ // A tenter that cannot be started at all is an error that does not match ErrRefused.
+ // The start runs in the caller's environment less any inherited ConfigDirEnv, with c's ConfigDir set in its place.
+-func (c Confinement) runCheck(dir, checker string, checkerArgs []string) (Check, string, error) {
++// A start refused because its binary was replaced on disk meanwhile is made again, within a limit of its own.
++func (c Confinement) runCheck(dir, checker string, checkerArgs []string) (report Check, stdout string, err error) {
++	err = StartThroughReplacement(c.Tenter, func() error {
++		report, stdout, err = c.runCheckOnce(dir, checker, checkerArgs)
++		return err
++	})
++	return report, stdout, err
++}
++
++// runCheckOnce makes one check start of runCheck.
++func (c Confinement) runCheckOnce(dir, checker string, checkerArgs []string) (Check, string, error) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), c.timeLimit())
+ 	defer cancel()
+ 	program, args := c.Argv(checker, checkerArgs, nil)
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+index 2acbce599..6c06494b8 100644
+--- a/pattern/PATTERN-tent-git-writes.md
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -103,6 +103,10 @@ no host git follows the worktree's HEAD.
+   read from its config directory under `tenter-git` in lym's per-user state directory, one per hub.
+   It grants no write on the store's `refs` or `logs`, and no network.
+   While that policy is missing or not approved, each operation refuses with nothing changed, naming the copy and `lym tenter approve`.
++- A layer the machine enforced at the approval and lacks now refuses each operation too.
++  That refusal names the layer and the machine's repair, and never calls the policy missing or not approved.
++  Only a refusal whose lym binary was replaced on disk during the start is tried again, under the same policy and approval:
++  tenter cannot mount a replaced binary by its name, and so reports a layer missing that the machine enforces.
+ - A stage runs `git add` against a private copy of the index in a stage directory under `lym-host`,
+   and refuses a gitlink under its pathspecs before and after the add.
+ - The host opens a file the tent can write without following a link, and takes only a regular file.
+@@ -139,6 +143,9 @@ naming the host shell or `shuttle.tenting` off.
+ A tented launch or revival in a hub is refused while the hub's host git policy is missing or not approved,
+ naming its directory, the copy and `lym tenter approve`; lym installs and approves no policy itself.
+ A launch or revival at shim in a hub is refused for a missing or unapproved host git policy too.
++A launch or revival in a hub, tented or at shim, is also refused under an approved policy
++whose approval had a layer the machine lacks now,
++and that refusal names the layer and the machine's repair.
+ The prime gets no shim and no such check.
+ 
+ - In tenting state n/a, on a kernel that cannot enforce tenter's file grants, no start makes a check start,
