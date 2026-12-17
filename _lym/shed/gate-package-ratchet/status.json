@@ -1,12 +1,12 @@
 {
   "current_producer": "Seed-Child",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "a cancel of gate-package-ratchet was interrupted; way forward: run \"lym batten cancel gate-package-ratchet --remove\" from the prime of machine neve to finish it",
   "pause_requested": false,
   "activity": {
     "now": "Seed-Child",
     "last": "Worktree-Create → done",
-    "wait": ""
+    "wait": "a cancel of gate-package-ratchet was interrupted; way forward: run \"lym batten cancel gate-package-ratchet --remove\" from the prime of machine neve to finish it"
   },
   "history": [
     {
