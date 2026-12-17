@@ -1,0 +1,1642 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index cef4c4ea7..454779fdd 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -25,7 +25,7 @@ var fileLengthRoots = []string{"internal", "cmd"}
+ // A listed file may only shrink: its entry is lowered to its new count as it does,
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+-	"internal/battencli/arm.go":               1157,
++	"internal/battencli/arm.go":               1122,
+ 	"internal/battencli/wire.go":              1699,
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1279,
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index afe3b56ae..3ca060978 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -152,6 +152,13 @@ a blocked stop at Finalize whose reason opens with the landing-escalate prefix.
+ A true key marks a halt the LLM driver's own build re-launch and binary watch leave alone;
+ it still goes to the arbiter first, and only the arbiter's `resume` or the orch's `lym loom resume` moves it.
+ 
++## The `deliberate_stop` key
++
++The loop's stop envelope carries `loop.deliberate_stop`, set to true, only when lym ended the loop on purpose; `lym loom status` carries no such key.
++It is set when the loop log marks a lym end of the run's processes as the sender of the loop's signal, and for the teardown's mark.
++A busy stop never carries it.
++A true key marks a stop every driver hands back, with no re-step and no re-launch.
++
+ ## The `waiting` key
+ 
+ `lym loom status` adds a `waiting` key to its envelope while the run's state is `running` and one of the waits below is present.
+diff --git a/contracts/stencils/shed/shed-template-driver-guide.md b/contracts/stencils/shed/shed-template-driver-guide.md
+index 9d0b3f76b..34f9fbe36 100644
+--- a/contracts/stencils/shed/shed-template-driver-guide.md
++++ b/contracts/stencils/shed/shed-template-driver-guide.md
+@@ -70,8 +70,9 @@ The `reinvoke` sub-case counts toward the cap.
+ 
+ The watch is a background shell loop that resolves the `lym` executable once, checks its modification time about once a minute, and exits when it changes.
+ It never runs a long-lived `lym` process, which would block a deploy's overwrite on Windows.
+-When it exits, read `lym shed status <run-id>` once, and re-step only if `binary_changed` is true, the clean-tree guard passes and neither `hand_back` nor `restep_hold` is true; otherwise re-arm the watch.
++When it exits, read `lym shed status <run-id>` once, and re-step only if `binary_changed` is true, the clean-tree guard passes and none of `hand_back`, `restep_hold` and `deliberate_stop` is true; otherwise re-arm the watch.
+ A stop marked `hand_back` starts no watch and is handed back to the parent; a stop marked `restep_hold` starts no watch and goes to the arbiter first.
++A stop marked `deliberate_stop` starts no watch and is handed back to the parent.
+ A watch job that ends by the harness timeout is re-armed, never read as a resume.
+ 
+ ## Interrupted invocations
+diff --git a/contracts/stencils/shed/shed-template-driver.md b/contracts/stencils/shed/shed-template-driver.md
+index af8c8346e..f64fcf384 100644
+--- a/contracts/stencils/shed/shed-template-driver.md
++++ b/contracts/stencils/shed/shed-template-driver.md
+@@ -75,6 +75,9 @@ so a fix to a halted run is made by the run's own agents, through `reject` or a
+ The error envelope carries `kind`, one of six values or empty, plus `transient`, `trace_file` and `envelope_path`, and its `loop.stop` is `error` or `interrupted`.
+ `transient` is a class name, or empty when the failure is not transient; read that key and never match error text.
+ 
++A stop whose `loop` object carries `deliberate_stop` is one lym made on purpose.
++It is handed back with no fork, no arbiter and no re-launch, whatever its `kind`.
++
+ - `producer`, `bootstrap`, `unseeded`, `interrupted`: spawn the one fork below, under the repair cap.
+ - `busy`: hand back.
+   The lock holder may be a live driver or a sibling fork, and you never pause, kill or unlock another driver.
+@@ -98,10 +101,10 @@ You re-launch the loop on your own in exactly these cases, a closed list:
+ 
+ - the fork's action is a re-launch;
+ - the arbiter's verdict is `resume`, whose envelope carries the `relaunch` line to run; this is allowed over a spent repair cap, and for this case it reverses the rule that a `blocked` stop is never repaired;
+-- `lym shed status`'s `last_step.binary_changed` is true at an eligible stop, which is a `blocked` stop or an escalated `producer`, `bootstrap`, `unseeded`, `interrupted` or transient error, and the stop is marked neither `hand_back` nor `restep_hold`;
++- `lym shed status`'s `last_step.binary_changed` is true at an eligible stop, which is a `blocked` stop or an escalated `producer`, `bootstrap`, `unseeded`, `interrupted` or transient error, and the stop is marked none of `hand_back`, `restep_hold` and `deliberate_stop`;
+   the guide's binary watch states the watch and the clean-tree guard that gate it.
+ 
+-Never re-launch over an `awaiting`, `paused` or `busy` stop, an `ownership` stop, a no-kind refusal, a stop marked `hand_back` or `restep_hold`, or an `interrupted` stop under `interrupt_policy: handback`.
++Never re-launch over an `awaiting`, `paused` or `busy` stop, an `ownership` stop, a no-kind refusal, a stop marked `hand_back`, `restep_hold` or `deliberate_stop`, or an `interrupted` stop under `interrupt_policy: handback`.
+ A stop marked `hand_back` goes to the parent with no arbiter and no re-step, since only the parent's resume lifts it.
+ A stop marked `restep_hold` goes to the arbiter first and is never re-launched on a build change; only the arbiter's `resume` or the parent's resume moves it.
+ Before any self-initiated re-launch, remove the park marker.
+@@ -147,7 +150,7 @@ At a hand-back, which is every stop other than `done` and a `busy` refusal, you
+ 
+ 1. write your stop report to `{{.report_path}}`, unless the fork already wrote it there, in which case you add your own lines to it;
+ 2. run the park command `{{.park_command}}`, which commits the run records and writes the park marker, named `driver-parked`, under `scratch_dir`, holding the stop report's path;
+-3. start the binary watch the guide describes as a background job when the stop is binary-change eligible and marked neither `hand_back` nor `restep_hold`.
++3. start the binary watch the guide describes as a background job when the stop is binary-change eligible and marked none of `hand_back`, `restep_hold` and `deliberate_stop`.
+ 
+ Never write the park marker by hand: the park command owns it.
+ `scratch_dir`, and `next_interrupt_policy` where it applies, come from the file at `envelope_path`, or from the printed envelope when it carries no `envelope_path`.
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index 21a96b09f..5785880bc 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -29,7 +29,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+-	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -469,40 +468,6 @@ func (c *battenCLI) specFor(verb string) shedverbs.Spec {
+ 	return spec
+ }
+ 
+-// battenLoopSpec builds the loop arming of the batten run slug under location.
+-// It leaves IdleTimeout zero and Activity nil: Run-Shed waits idle by design, so the watchdog stays disarmed.
+-// A wedged step is ended only by the operator's pause or by ending the detached loop job.
+-// OnStart registers the loop process and the keeper that starts it in the hub's owner record.
+-// They register under slug with the role loop.
+-// A failed registration is logged and the loop runs on.
+-func battenLoopSpec(location *lymcwd.Location, slug string) shedverbs.LoopSpec {
+-	executable, err := selfexec.LymBinary()
+-	if err != nil {
+-		logger.Warn("battencli: could not resolve the running binary, so the loop has no executable", "error", err.Error())
+-	}
+-	return shedverbs.LoopSpec{
+-		LockPath:     shedrun.LoopLock(location, slug),
+-		PIDPath:      shedrun.LoopPIDFile(location, slug),
+-		LogPath:      shedrun.LoopLog(location, slug),
+-		EnvelopePath: shedrun.LoopEnvelope(location, slug),
+-		JobName:      shedrun.LoopJobName(location, slug),
+-		Delivered:    func(loopID string) string { return shedrun.LoopDelivered(location, slug, loopID) },
+-		StopFiles: func(traceID string) (string, string) {
+-			return shedrun.StepTraceCopy(location, slug, traceID), shedrun.StepStderr(location, slug, traceID)
+-		},
+-		TraceFiles:    func(traceID string) ([]string, error) { return logger.TraceFilesFor(logger.TraceDir(), traceID) },
+-		LoopTraceFile: logger.TraceFile,
+-		Executable:    executable,
+-		// Batten's own run is always Go-driven.
+-		LeavesToDriver: shedengine.TransientClass.DriverBounded,
+-		OnStart: func() {
+-			if err := runproc.Register(fabriclayout.RunProcDir(location.HubPath), slug, runproc.SelfRecord(runproc.RoleLoop)); err != nil {
+-				logger.Warn("battencli: could not register the loop process", "slug", slug, "error", err.Error())
+-			}
+-		},
+-	}
+-}
+-
+ // battenInterruptPolicy returns the interrupt policy for a step that ended without an envelope at row.
+ // Run-Shed gets InterruptPolicyReinvoke, since its wait reattaches to the child run;
+ // that step is stepped again under the repair cap.
+diff --git a/internal/battencli/looparm.go b/internal/battencli/looparm.go
+new file mode 100644
+index 000000000..3c9497ec4
+--- /dev/null
++++ b/internal/battencli/looparm.go
+@@ -0,0 +1,52 @@
++// looparm.go builds the step-loop arming of a batten run.
++
++package battencli
++
++import (
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shedverbs"
++)
++
++// battenLoopSpec builds the loop arming of the batten run slug under location.
++// It leaves IdleTimeout zero and Activity nil: Run-Shed waits idle by design, so the watchdog stays disarmed.
++// A wedged step is ended only by the operator's pause or by ending the detached loop job.
++// OnStart registers the loop process and the keeper that starts it in the hub's owner record.
++// They register under slug with the role loop.
++// A failed registration is logged and the loop runs on.
++func battenLoopSpec(location *lymcwd.Location, slug string) shedverbs.LoopSpec {
++	executable, err := selfexec.LymBinary()
++	if err != nil {
++		logger.Warn("battencli: could not resolve the running binary, so the loop has no executable", "error", err.Error())
++	}
++	return shedverbs.LoopSpec{
++		LockPath:     shedrun.LoopLock(location, slug),
++		PIDPath:      shedrun.LoopPIDFile(location, slug),
++		LogPath:      shedrun.LoopLog(location, slug),
++		EnvelopePath: shedrun.LoopEnvelope(location, slug),
++		JobName:      shedrun.LoopJobName(location, slug),
++		Delivered:    func(loopID string) string { return shedrun.LoopDelivered(location, slug, loopID) },
++		StopFiles: func(traceID string) (string, string) {
++			return shedrun.StepTraceCopy(location, slug, traceID), shedrun.StepStderr(location, slug, traceID)
++		},
++		TraceFiles:    func(traceID string) ([]string, error) { return logger.TraceFilesFor(logger.TraceDir(), traceID) },
++		LoopTraceFile: logger.TraceFile,
++		Executable:    executable,
++		// Batten's own run is always Go-driven.
++		LeavesToDriver: shedengine.TransientClass.DriverBounded,
++		OnStart: func() {
++			if err := runproc.Register(fabriclayout.RunProcDir(location.HubPath), slug, runproc.SelfRecord(runproc.RoleLoop)); err != nil {
++				logger.Warn("battencli: could not register the loop process", "slug", slug, "error", err.Error())
++			}
++		},
++		EndedBy: func() (string, bool) {
++			notice, found := runproc.ReadOwnEndNotice(fabriclayout.RunProcDir(location.HubPath), slug)
++			return notice.String(), found
++		},
++	}
++}
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index fe50e0f93..c457e5b39 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -10,6 +10,9 @@
+ // A `blocked` or `failed` halt and an interrupted stop write their Go halt note and spawn no reflection,
+ // so no stop holds the driver lock for a friction session and `lym loom resume` never waits on one.
+ // An interrupted stop's note carries the `interrupted-stop` anomaly kind, never `producer-hard-failure`.
++// A lym end of the run's processes, as a cancel, a teardown or a hand-over, stops a loop on purpose.
++// The note of such a stop carries `deliberate-stop` instead.
++// Its run still reads failed, and a driver hands the stop back.
+ // A failed halt carries `build-skew` when it is on a board stencil that a newer lym build wrote.
+ // So does one on a config refusal of a hub such a build reconciled.
+ // In both, the run's lym was older than a board stencil or a config it read.
+diff --git a/internal/loomcli/halt.go b/internal/loomcli/halt.go
+index a3e90fffd..39f5bec40 100644
+--- a/internal/loomcli/halt.go
++++ b/internal/loomcli/halt.go
+@@ -33,6 +33,8 @@ type haltNote struct {
+ 	TraceFile string
+ 	// Interrupted is true for the halt of a step that ended without an envelope.
+ 	Interrupted bool
++	// Deliberate is true for an interrupted halt whose loop a lym end of the run's processes signalled on purpose.
++	Deliberate bool
+ 	// BuildSkew is true for a failed halt on a board stencil that a lym build newer than the running one wrote.
+ 	// It is also true for one on a config refusal of a hub such a build reconciled.
+ 	BuildSkew bool
+@@ -73,7 +75,7 @@ func writeHaltNote(frictionDir string, n haltNote) error {
+ 		HistoryEntries: len(n.History),
+ 		TraceFile:      n.TraceFile,
+ 	}
+-	if kind, ok := loomengine.ClassifyHalt(n.State, n.Reason, n.Interrupted, n.BuildSkew, n.Transient); ok {
++	if kind, ok := loomengine.ClassifyHalt(n.State, n.Reason, n.Interrupted, n.Deliberate, n.BuildSkew, n.Transient); ok {
+ 		note.Anomaly = string(kind)
+ 	}
+ 	for _, h := range n.History {
+diff --git a/internal/loomcli/halt_test.go b/internal/loomcli/halt_test.go
+index 99563b72d..76303d04c 100644
+--- a/internal/loomcli/halt_test.go
++++ b/internal/loomcli/halt_test.go
+@@ -604,13 +604,25 @@ func TestLoomAfterInterrupt_WritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name       string
+-		state      shedengine.State
+-		unseeded   bool
+-		errText    string
+-		want       []string
+-		wantAbsent string
++		name     string
++		state    shedengine.State
++		unseeded bool
++		errText  string
++		// cause is the cause the hook receives; empty selects a watchdog kill's.
++		cause string
++		want  []string
++		// wantAnomaly is the note's anomaly kind; empty selects the interrupted stop's.
++		wantAnomaly loomengine.AnomalyKind
++		wantAbsent  string
+ 	}{
++		{
++			name:        "LoopEndedByLym_DeliberateStop",
++			state:       shedengine.StateFailed,
++			errText:     "shedverbs: step Plan-Write interrupted (loop-ended-by-lym); way forward: re-run",
++			cause:       shedverbs.DeliberateStopCause + ": loop 1 ended without an envelope",
++			want:        []string{"loom halted failed at Plan-Write", "state: failed"},
++			wantAnomaly: loomengine.AnomalyDeliberateStop,
++		},
+ 		{
+ 			name:       "FailedByTheStop",
+ 			state:      shedengine.StateFailed,
+@@ -646,13 +658,21 @@ func TestLoomAfterInterrupt_WritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 				f.seedStatus(t, "Plan-Write", tt.state, tt.errText)
+ 			}
+ 
+-			got := f.c.specFor("step").Hooks.AfterInterrupt(t.Context(), "Plan-Write", "watchdog", "/logs/child.log")
++			cause := tt.cause
++			if cause == "" {
++				cause = "watchdog"
++			}
++			anomaly := tt.wantAnomaly
++			if anomaly == "" {
++				anomaly = loomengine.AnomalyInterrupted
++			}
++			got := f.c.specFor("step").Hooks.AfterInterrupt(t.Context(), "Plan-Write", cause, "/logs/child.log")
+ 
+ 			if got != frictionengine.StatusSkipped {
+ 				t.Errorf("AfterInterrupt() = %q; want %q", got, frictionengine.StatusSkipped)
+ 			}
+ 			note := readNote(t, filepath.Join(f.frictionDir, "loom-halt.md"))
+-			for _, want := range append(tt.want, "anomaly: "+string(loomengine.AnomalyInterrupted), "watchdog", "trace_file: /logs/child.log") {
++			for _, want := range append(tt.want, "anomaly: "+string(anomaly), cause, "trace_file: /logs/child.log") {
+ 				if !strings.Contains(note, want) {
+ 					t.Errorf("halt note %q does not contain %q", note, want)
+ 				}
+diff --git a/internal/loomcli/looparm.go b/internal/loomcli/looparm.go
+index 9b8d4d6aa..c0acb489a 100644
+--- a/internal/loomcli/looparm.go
++++ b/internal/loomcli/looparm.go
+@@ -59,6 +59,10 @@ func loopSpecFor(loc *lymcwd.Location, runID, executable string, idle time.Durat
+ 		IdleTimeout:   idle,
+ 		Activity:      activity,
+ 		OnStart:       func() { registerRunProcess(loc, loc.WorktreeName, runproc.RoleLoop) },
++		EndedBy: func() (string, bool) {
++			notice, found := runproc.ReadOwnEndNotice(fabriclayout.RunProcDir(loc.HubPath), loc.WorktreeName)
++			return notice.String(), found
++		},
+ 		// Only a Go-driven run has a rule table to settle these; a prompt-driven one keeps the loop's re-step.
+ 		LeavesToDriver: func(class shedengine.TransientClass) bool {
+ 			seed, found, err := shedrun.ReadSeed(loc, runID)
+@@ -298,6 +302,7 @@ func runWaitsOnOperator(loc *lymcwd.Location, runID string) bool {
+ 
+ // loomAfterInterrupt is loom's AfterInterrupt hook and returns the envelope's "friction" key.
+ // It writes a halt note classified as an interrupted stop, with the cause as the reason;
++// a cause opening with shedverbs.DeliberateStopCause classifies the note as a deliberate stop instead;
+ // it spawns no reflection, and the note stays in the run's friction directory.
+ // The note records the state the status file holds after the stop, or `failed` when the file is unreadable.
+ // When the file holds an error the stop did not write, such as the child's own producer failure;
+@@ -310,6 +315,7 @@ func (c *loomCLI) loomAfterInterrupt(_ context.Context, producer, cause, traceFi
+ 		Reason:      cause,
+ 		TraceFile:   traceFile,
+ 		Interrupted: true,
++		Deliberate:  strings.HasPrefix(cause, shedverbs.DeliberateStopCause+":"),
+ 	}
+ 	if st, found, err := state.ReadJSON[shedengine.Status](c.shedPaths.StatusPath, c.shedPaths.StatusLockPath); err == nil && found {
+ 		note.State = st.State
+diff --git a/internal/loomengine/anomaly.go b/internal/loomengine/anomaly.go
+index 215d68945..b4451edde 100644
+--- a/internal/loomengine/anomaly.go
++++ b/internal/loomengine/anomaly.go
+@@ -42,6 +42,9 @@ const (
+ 	// AnomalyInterrupted marks a non-blocked halt of a step that ended without an envelope, from outside its producer.
+ 	// That covers a killed or crashed step, a stalled one the watchdog killed, or a loop that died under it.
+ 	AnomalyInterrupted AnomalyKind = "interrupted-stop"
++	// AnomalyDeliberateStop marks a non-blocked halt of a step whose loop lym ended on purpose.
++	// A cancel, a teardown or a hand-over ends a loop that way, so neither a producer nor the infrastructure failed.
++	AnomalyDeliberateStop AnomalyKind = "deliberate-stop"
+ )
+ 
+ // EntryObservation is the entry-time observation of a task, gathered by the caller before any read.
+@@ -89,13 +92,14 @@ func DetectCrashResume(entry EntryObservation) bool {
+ 
+ // ClassifyHalt names the kind of a run's final halt, and reports whether one applies.
+ // It reads the final state, the reason the state was persisted with, and whether the stop was interrupted.
++// deliberate reports whether a lym end of the run's processes interrupted the stop on purpose.
+ // buildSkew reports whether the failure is a board stencil that a lym build newer than the running one wrote,
+ // or a config refusal of a hub such a build reconciled.
+ // transient reports whether the failure carries a transient class.
+ // At most one kind fires, since the cases partition the state.
+ // A blocked state with shedengine.ReasonBounceBudgetExhausted is budget-exhausted.
+ // Any other blocked state is an escalation, and the interrupted flag changes no blocked kind.
+-// Otherwise an interrupted stop is AnomalyInterrupted.
++// Otherwise an interrupted stop is AnomalyDeliberateStop when deliberate is set, and AnomalyInterrupted when it is not.
+ // A failed state is AnomalyBuildSkew when buildSkew is set.
+ // With buildSkew unset, a failed state is AnomalyTransientStop when transient is set.
+ // With both unset, a failed state is AnomalyProducerFailure.
+@@ -108,12 +112,14 @@ func DetectCrashResume(entry EntryObservation) bool {
+ // The budget prefix is the one text still matched, with strings.HasPrefix.
+ // The persisted reason carries the exhausted row and the way forward after it.
+ // A producer reason starting with the prefix would read as budget exhaustion, and no shipped producer returns one.
+-func ClassifyHalt(state shedengine.State, reason string, interrupted, buildSkew, transient bool) (AnomalyKind, bool) {
++func ClassifyHalt(state shedengine.State, reason string, interrupted, deliberate, buildSkew, transient bool) (AnomalyKind, bool) {
+ 	switch {
+ 	case state == shedengine.StateBlocked && strings.HasPrefix(reason, shedengine.ReasonBounceBudgetExhausted):
+ 		return AnomalyBudgetExhausted, true
+ 	case state == shedengine.StateBlocked:
+ 		return AnomalyEscalation, true
++	case interrupted && deliberate:
++		return AnomalyDeliberateStop, true
+ 	case interrupted:
+ 		return AnomalyInterrupted, true
+ 	case state == shedengine.StateFailed && buildSkew:
+diff --git a/internal/loomengine/anomaly_test.go b/internal/loomengine/anomaly_test.go
+index 2c3df2067..03c6a149a 100644
+--- a/internal/loomengine/anomaly_test.go
++++ b/internal/loomengine/anomaly_test.go
+@@ -119,11 +119,30 @@ func TestClassifyHalt(t *testing.T) {
+ 		state       shedengine.State
+ 		reason      string
+ 		interrupted bool
++		deliberate  bool
+ 		buildSkew   bool
+ 		transient   bool
+ 		wantKind    AnomalyKind
+ 		wantOK      bool
+ 	}{
++		{
++			name:        "FailedInterruptedDeliberate_DeliberateStop",
++			state:       shedengine.StateFailed,
++			reason:      "loop-ended-by-lym: loop 1 ended without an envelope",
++			interrupted: true,
++			deliberate:  true,
++			wantKind:    AnomalyDeliberateStop,
++			wantOK:      true,
++		},
++		{
++			name:        "BlockedInterruptedDeliberate_Escalation",
++			state:       shedengine.StateBlocked,
++			reason:      "webster stuck on batch 3",
++			interrupted: true,
++			deliberate:  true,
++			wantKind:    AnomalyEscalation,
++			wantOK:      true,
++		},
+ 		{
+ 			name:     "BlockedGenericFallback_Escalation",
+ 			state:    shedengine.StateBlocked,
+@@ -277,9 +296,9 @@ func TestClassifyHalt(t *testing.T) {
+ 
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			kind, ok := ClassifyHalt(tt.state, tt.reason, tt.interrupted, tt.buildSkew, tt.transient)
++			kind, ok := ClassifyHalt(tt.state, tt.reason, tt.interrupted, tt.deliberate, tt.buildSkew, tt.transient)
+ 			if kind != tt.wantKind || ok != tt.wantOK {
+-				t.Errorf("ClassifyHalt(%q, %q, %v, %v, %v) = (%q, %v); want (%q, %v)", tt.state, tt.reason, tt.interrupted, tt.buildSkew, tt.transient, kind, ok, tt.wantKind, tt.wantOK)
++				t.Errorf("ClassifyHalt(%q, %q, %v, %v, %v, %v) = (%q, %v); want (%q, %v)", tt.state, tt.reason, tt.interrupted, tt.deliberate, tt.buildSkew, tt.transient, kind, ok, tt.wantKind, tt.wantOK)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 3df477a99..0f902cbe1 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -74,6 +74,7 @@
+ // It forms one Stop classed by the anomaly.
+ // A change with no note is a no-note stop; an unmatched note is a stop of its own class without a change.
+ // A change into awaiting is an awaiting stop and no failure.
++// A deliberate stop, one lym made on purpose, is a stop of its own class and no failure.
+ // Without the halt-note source, Stops and Failures are absent whatever the batten changes.
+ //
+ // Automatic steps are batten's own.
+diff --git a/internal/reportengine/stops.go b/internal/reportengine/stops.go
+index ba7b240fb..21b2e07ae 100644
+--- a/internal/reportengine/stops.go
++++ b/internal/reportengine/stops.go
+@@ -35,6 +35,7 @@ const (
+ // Change is true when batten recorded the halt as a child state change.
+ // Note is the tree path of the halt note, empty when the stop has none.
+ // Failure is the failure class of the note's reason.
++// It is empty for a deliberate stop, one lym made on purpose, which is a stop of its own class and no failure.
+ type Stop struct {
+ 	Class    string `json:"class"`
+ 	State    string `json:"state"`
+@@ -151,11 +152,15 @@ func noteStop(held haltNote, change bool) Stop {
+ 	if class == "" {
+ 		class = stopClassUnclassified
+ 	}
++	failure := ""
++	if class != string(loomengine.AnomalyDeliberateStop) {
++		failure = failureClass(held.note.Producer, held.note.Reason)
++	}
+ 	return Stop{
+ 		Class:    class,
+ 		State:    held.note.State,
+ 		Producer: held.note.Producer,
+-		Failure:  failureClass(held.note.Producer, held.note.Reason),
++		Failure:  failure,
+ 		Change:   change,
+ 		Note:     held.file,
+ 	}
+diff --git a/internal/runproc/doc.go b/internal/runproc/doc.go
+index efa3a8de8..bfb39756e 100644
+--- a/internal/runproc/doc.go
++++ b/internal/runproc/doc.go
+@@ -37,6 +37,8 @@
+ // End, EndSparing, EndRole, EndRecord, EndSubject and QuitRecord are the only ways registered processes are signalled;
+ // End is the base sequence.
+ // For an owner's live records, leaving out the caller and its ancestors, End reads every process once.
++// Before its first signal it writes an EndNotice for each record it ends and each process below one.
++// The notice file is `<pid>-<start time>.end`.
+ // It then sends SIGTERM to each recorded leader's group and each recorded non-leader by pid.
+ // It sends SIGTERM to every process below a record too.
+ // It waits up to `endGrace` for the signalled processes to disappear, then sends SIGKILL to what is left.
+@@ -46,6 +48,12 @@
+ // A pid that is a zombie, absent or carries another start time counts as gone.
+ // End re-lists the owner up to `endPasses` times, so a process registered during the end is reached.
+ // It returns each process it ended and, for processes that survive SIGKILL, a SurvivorsError that names them.
++// A notice is written under the ended owner, and under every other owner whose live record names the same process.
++// It names the caller's pid and command line and the time.
++// A process that catches the signal reads its own notice through `ReadOwnEndNotice`, so it can name its sender;
++// a signal with no notice came from outside lym's ends.
++// List prunes a notice with its record, and Remove removes it.
++// The end itself removes a notice of a process with no record under the ended owner once that process is gone.
+ // EndSparing is End with named roles left alone, the processes below them included.
+ // The session end that is not a teardown uses it to spare `RoleDobby`.
+ // EndRole is End for one role.
+diff --git a/internal/runproc/end.go b/internal/runproc/end.go
+index c59a7a92f..34508d70e 100644
+--- a/internal/runproc/end.go
++++ b/internal/runproc/end.go
+@@ -8,6 +8,7 @@ package runproc
+ import (
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"runtime"
+ 	"slices"
+ 	"strconv"
+@@ -55,6 +56,8 @@ func (e *SurvivorsError) Error() string {
+ 
+ // End ends every live process registered under owner in dir.
+ // It also ends the processes below them, except callerPID and its ancestors.
++// Before the first signal it writes an EndNotice naming the caller for each process it is about to signal,
++// so a process that catches the signal reads who sent it.
+ // Each process is sent SIGTERM and, once the grace is spent, SIGKILL.
+ // A signal reaches a pid only while its start time matches the last reading.
+ // A process group receives a signal only while a live process still reports it.
+@@ -180,10 +183,13 @@ type ender struct {
+ 	sleep         func(time.Duration)
+ 	now           func() time.Time
+ 	goos          string
++	// callerArgv is the command line an end notice names the caller by.
++	callerArgv []string
+ }
+ 
+ func productionEnder() ender {
+ 	return ender{
++		callerArgv:    os.Args,
+ 		stats:         proc.ListStats,
+ 		startTime:     proc.StartTime,
+ 		isAlive:       proc.IsAlive,
+@@ -230,6 +236,8 @@ func (e ender) end(dir, owner string, callerPID int, ends func(Record) bool) ([]
+ 	list := e.recordLister()
+ 	attempted := map[string]bool{}
+ 	var ended, survivors []Ended
++	var unrecorded []watched
++	defer func() { e.removeNotices(dir, owner, unrecorded) }()
+ 	for pass := 0; pass < endPasses; pass++ {
+ 		records, err := list.list(dir, owner)
+ 		if err != nil {
+@@ -261,7 +269,9 @@ func (e ender) end(dir, owner string, callerPID int, ends func(Record) bool) ([]
+ 			return ended, fmt.Errorf("runproc: read processes: %w", err)
+ 		}
+ 		skip := func(pid int) bool { return pid == callerPID || e.isAncestor(pid) || spared[pid] }
+-		passEnded, passSurvivors, err := e.runUnits(planRecords(todo, stats, skip), stats)
++		units := planRecords(todo, stats, skip)
++		unrecorded = append(unrecorded, e.writeNotices(dir, owner, records, todo, units, callerPID)...)
++		passEnded, passSurvivors, err := e.runUnits(units, stats)
+ 		ended = append(ended, passEnded...)
+ 		for _, survivor := range passSurvivors {
+ 			if !slices.Contains(survivors, survivor) {
+diff --git a/internal/runproc/end_test.go b/internal/runproc/end_test.go
+index c0db9aa11..dd2dbee93 100644
+--- a/internal/runproc/end_test.go
++++ b/internal/runproc/end_test.go
+@@ -179,6 +179,13 @@ func TestEnd(t *testing.T) {
+ 		wantEnded     []Ended
+ 		wantSurvivors []Ended
+ 		wantSpent     time.Duration
++		// otherRecords are registered under a second owner.
++		otherRecords []Record
++		// wantNotices lists the pids of the table that hold an end notice naming the caller under the ended owner.
++		// It is read at the first signal, or after the end when none is sent; nil leaves the notices unchecked.
++		wantNotices []int
++		// wantOtherNotices lists the pids of otherRecords that hold one under the second owner; nil leaves them unchecked.
++		wantOtherNotices []int
+ 	}{
+ 		{
+ 			name:        "a recorded leader ends with one group signal",
+@@ -186,6 +193,18 @@ func TestEnd(t *testing.T) {
+ 			records:     []Record{{PID: 10, PGID: 10, StartTime: "100", Role: RoleLoop}},
+ 			wantSignals: []string{"term group 10"},
+ 			wantEnded:   []Ended{{10, RoleLoop}, {11, "descendant of loop"}},
++			wantNotices: []int{10, 11},
++		},
++		{
++			name:             "a loop registered under a second owner below an ended record gets a notice under both owners",
++			table:            []proc.StatEntry{entry(190, 1, 5, "1900"), entry(191, 190, 191, "1910")},
++			records:          []Record{{PID: 190, StartTime: "1900", Role: RoleDobby}},
++			otherRecords:     []Record{{PID: 191, PGID: 191, StartTime: "1910", Role: RoleLoop}},
++			role:             RoleDobby,
++			wantSignals:      []string{"term pid 190", "term group 191"},
++			wantEnded:        []Ended{{190, RoleDobby}, {191, "descendant of dobby"}},
++			wantNotices:      []int{190, 191},
++			wantOtherNotices: []int{191},
+ 		},
+ 		{
+ 			name:        "a group member that ignores SIGTERM after its leader exits gets the group SIGKILL",
+@@ -235,6 +254,7 @@ func TestEnd(t *testing.T) {
+ 			caller:      41,
+ 			wantSignals: []string{"term pid 42"},
+ 			wantEnded:   []Ended{{42, RoleLoop}},
++			wantNotices: []int{42},
+ 		},
+ 		{
+ 			name:        "a spared role is left alone with the processes below it",
+@@ -243,6 +263,7 @@ func TestEnd(t *testing.T) {
+ 			spare:       []string{RoleDobby},
+ 			wantSignals: []string{"term pid 66"},
+ 			wantEnded:   []Ended{{66, RoleBatten}},
++			wantNotices: []int{66},
+ 		},
+ 		{
+ 			name:        "an owner ended with no spared role reaches its dobby and the processes below it",
+@@ -361,10 +382,11 @@ func TestEnd(t *testing.T) {
+ 			wantSpent:     endGrace + killBound,
+ 		},
+ 		{
+-			name:    "Windows signals nothing",
+-			table:   []proc.StatEntry{entry(160, 1, 160, "1600")},
+-			records: []Record{{PID: 160, PGID: 160, StartTime: "1600", Role: RoleLoop}},
+-			goos:    "windows",
++			name:        "Windows signals nothing",
++			table:       []proc.StatEntry{entry(160, 1, 160, "1600")},
++			records:     []Record{{PID: 160, PGID: 160, StartTime: "1600", Role: RoleLoop}},
++			goos:        "windows",
++			wantNotices: []int{},
+ 		},
+ 		{
+ 			name:     "an unsupported process listing signals nothing",
+@@ -431,14 +453,46 @@ func TestEnd(t *testing.T) {
+ 			for _, current := range tt.table {
+ 				w.table[current.PID] = current
+ 			}
+-			if tt.onFirstSignal != nil {
+-				w.onFirstSignal = func(w *world) { tt.onFirstSignal(w, dir) }
++			// The notices are read while the signalled processes still live: a listing prunes a gone process's notice.
++			var noticed, otherNoticed []int
++			tableProcesses := []Record{}
++			for _, current := range tt.table {
++				tableProcesses = append(tableProcesses, Record{PID: current.PID, StartTime: current.StartTime})
++			}
++			noticedUnder := func(owner string, processes []Record) []int {
++				pids := []int{}
++				for _, process := range processes {
++					notice, found := readEndNotice(dir, owner, process)
++					if !found {
++						continue
++					}
++					pids = append(pids, process.PID)
++					if notice.CallerPID != tt.caller || !notice.At.Equal(begin) {
++						t.Errorf("end notice of %d under %s = %+v; want caller %d at %v", process.PID, owner, notice, tt.caller, begin)
++					}
++				}
++				return pids
++			}
++			readNotices := func() {
++				noticed = noticedUnder("slug", tableProcesses)
++				otherNoticed = noticedUnder("beam", tt.otherRecords)
++			}
++			w.onFirstSignal = func(w *world) {
++				readNotices()
++				if tt.onFirstSignal != nil {
++					tt.onFirstSignal(w, dir)
++				}
+ 			}
+ 			for _, record := range tt.records {
+ 				if err := Register(dir, "slug", record); err != nil {
+ 					t.Fatalf("Register(%+v): %v", record, err)
+ 				}
+ 			}
++			for _, record := range tt.otherRecords {
++				if err := Register(dir, "beam", record); err != nil {
++					t.Fatalf("Register(%+v): %v", record, err)
++				}
++			}
+ 
+ 			e := w.ender(tt.goos, tt.ancestors)
+ 			var ended []Ended
+@@ -475,6 +529,25 @@ func TestEnd(t *testing.T) {
+ 			if spent := w.clock.Sub(w.start); spent < tt.wantSpent {
+ 				t.Errorf("clock advanced %v; want at least %v", spent, tt.wantSpent)
+ 			}
++			if len(w.signals) == 0 {
++				readNotices()
++			}
++			if tt.wantNotices != nil && !slices.Equal(noticed, tt.wantNotices) {
++				t.Errorf("processes with an end notice = %v; want %v", noticed, tt.wantNotices)
++			}
++			if tt.wantOtherNotices != nil && !slices.Equal(otherNoticed, tt.wantOtherNotices) {
++				t.Errorf("processes with an end notice under the second owner = %v; want %v", otherNoticed, tt.wantOtherNotices)
++			}
++			// No listing prunes the notice of a process the ended owner holds no record of, so the end removes it.
++			for _, process := range tableProcesses {
++				_, live := w.table[process.PID]
++				if live || slices.ContainsFunc(tt.records, func(record Record) bool { return record.PID == process.PID }) {
++					continue
++				}
++				if _, found := readEndNotice(dir, "slug", process); found {
++					t.Errorf("end notice of the unrecorded %d is left after it ended", process.PID)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/runproc/notice.go b/internal/runproc/notice.go
+new file mode 100644
+index 000000000..7d877bf8f
+--- /dev/null
++++ b/internal/runproc/notice.go
+@@ -0,0 +1,149 @@
++// notice.go holds the end notice: the record of which process ended another, written before the signal.
++// A signalled process reads its own notice to name its sender.
++
++package runproc
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// endNoticeSuffix ends the name of an end notice file.
++// The file sits in an owner's directory under the name a record of the signalled process has there.
++// It is not the record suffix, so a listing never reads a notice as a record.
++const endNoticeSuffix = ".end"
++
++// EndNotice records the process that ran an end sequence over a process it signals.
++// The sequence writes it before its first signal, so a process that catches the signal can read who sent it.
++type EndNotice struct {
++	// CallerPID is the pid of the process that ran the end sequence.
++	CallerPID int `json:"caller_pid"`
++	// CallerArgv is that process's command line.
++	CallerArgv []string `json:"caller_argv"`
++	// At is when the sequence wrote the notice.
++	At time.Time `json:"at"`
++}
++
++// String names the ending process by its pid and command line, and the time of the end.
++func (n EndNotice) String() string {
++	return fmt.Sprintf("process %d (%s) at %s", n.CallerPID, strings.Join(n.CallerArgv, " "), n.At.UTC().Format(time.RFC3339))
++}
++
++// ReadOwnEndNotice returns the end notice of the calling process under owner in dir.
++// It reports false when no end sequence of lym has named the process there, as when a signal came from outside lym.
++func ReadOwnEndNotice(dir, owner string) (EndNotice, bool) {
++	pid := os.Getpid()
++	startTime, _ := proc.StartTime(pid)
++	return readEndNotice(dir, owner, Record{PID: pid, StartTime: startTime})
++}
++
++// writeNotices writes the end notice of each process a pass is about to signal, and of each record in todo it ends.
++// Each is written under owner, and under every other owner in dir whose live record names the same process.
++// records are the live records of owner.
++// It returns the processes with no record under owner, whose notices there no listing prunes.
++func (e ender) writeNotices(dir, owner string, records, todo []Record, units []unit, callerPID int) (unrecorded []watched) {
++	var targets []watched
++	for _, record := range todo {
++		targets = append(targets, watched{pid: record.PID, startTime: record.StartTime})
++	}
++	for _, u := range units {
++		for _, member := range u.members {
++			if !contains(targets, member) {
++				targets = append(targets, member)
++			}
++		}
++	}
++	owners, err := e.recordLister().owners(dir)
++	if err != nil {
++		logger.Warn("runproc: could not list the other owners for the end notices", "owner", owner, "error", err.Error())
++	}
++	notice := EndNotice{CallerPID: callerPID, CallerArgv: e.callerArgv, At: e.now()}
++	for _, target := range targets {
++		rec := Record{PID: target.pid, StartTime: target.startTime}
++		writeEndNotice(dir, owner, rec, notice)
++		if !holdsRecord(records, target) {
++			unrecorded = append(unrecorded, target)
++		}
++		for other, otherRecords := range owners {
++			if other != owner && holdsRecord(otherRecords, target) {
++				writeEndNotice(dir, other, rec, notice)
++			}
++		}
++	}
++	return unrecorded
++}
++
++// removeNotices deletes the end notices under owner in dir of those processes that no longer run.
++func (e ender) removeNotices(dir, owner string, processes []watched) {
++	if len(processes) == 0 {
++		return
++	}
++	stats, err := e.stats()
++	if err != nil {
++		logger.Warn("runproc: could not read processes to remove the end notices", "owner", owner, "error", err.Error())
++		return
++	}
++	for _, process := range processes {
++		if hasRunning(process, stats) {
++			continue
++		}
++		if err := removeEndNotice(dir, owner, Record{PID: process.pid, StartTime: process.startTime}); err != nil {
++			logger.Warn("runproc: could not remove an end notice", "owner", owner, "pid", process.pid, "error", err.Error())
++		}
++	}
++}
++
++// holdsRecord reports whether records name the process, by pid and start time.
++func holdsRecord(records []Record, process watched) bool {
++	return slices.ContainsFunc(records, func(record Record) bool {
++		return record.PID == process.pid && record.StartTime == process.startTime
++	})
++}
++
++// readEndNotice returns the end notice of rec's process under owner in dir.
++// It reports false when there is none or it does not decode.
++func readEndNotice(dir, owner string, rec Record) (EndNotice, bool) {
++	path := endNoticePath(dir, owner, rec)
++	notice, found, err := state.ReadJSON[EndNotice](path, path+".lock")
++	if err != nil {
++		logger.Warn("runproc: could not read an end notice", "path", path, "error", err.Error())
++		return EndNotice{}, false
++	}
++	return notice, found
++}
++
++// writeEndNotice writes notice for rec's process under owner in dir.
++// A failure is logged and never stops the end, since the notice only names the sender.
++func writeEndNotice(dir, owner string, rec Record, notice EndNotice) {
++	path := endNoticePath(dir, owner, rec)
++	if err := state.WriteJSON(path, path+".lock", notice); err != nil {
++		logger.Warn("runproc: could not write an end notice", "owner", owner, "pid", rec.PID, "error", err.Error())
++	}
++}
++
++// removeEndNotice deletes the end notice beside rec's record under owner in dir, with its lock file.
++// A notice already gone is no error.
++func removeEndNotice(dir, owner string, rec Record) error {
++	path := endNoticePath(dir, owner, rec)
++	for _, name := range []string{path, path + ".lock"} {
++		if err := os.Remove(name); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			return fmt.Errorf("runproc: remove the end notice of %s: %w", owner, err)
++		}
++	}
++	return nil
++}
++
++// endNoticePath returns the end notice file of rec under owner's directory in dir.
++func endNoticePath(dir, owner string, rec Record) string {
++	return filepath.Join(dir, owner, fmt.Sprintf("%d-%s%s", rec.PID, rec.StartTime, endNoticeSuffix))
++}
+diff --git a/internal/runproc/record.go b/internal/runproc/record.go
+index a4b7e12f2..ea3a6956d 100644
+--- a/internal/runproc/record.go
++++ b/internal/runproc/record.go
+@@ -159,7 +159,7 @@ func Register(dir, owner string, rec Record) error {
+ 	return nil
+ }
+ 
+-// Remove deletes the record of one process of owner under dir, with its lock file.
++// Remove deletes the record of one process of owner under dir, with its lock file and its end notice.
+ // It is for the process that waited on a registered child and saw it end; it signals nothing.
+ // A file already gone is no error, since a listing may have pruned it first.
+ func Remove(dir, owner string, rec Record) error {
+@@ -169,7 +169,7 @@ func Remove(dir, owner string, rec Record) error {
+ 			return fmt.Errorf("runproc: remove the %s record of %s: %w", rec.Role, owner, err)
+ 		}
+ 	}
+-	return nil
++	return removeEndNotice(dir, owner, rec)
+ }
+ 
+ // recordPath returns the file holding rec under owner's directory in dir.
+@@ -193,8 +193,8 @@ func productionLister() lister {
+ }
+ 
+ // List returns the live records of one owner, ordered by pid.
+-// It removes, with its lock file, every record whose process is gone or whose pid now carries another start time;
+-// a record file that does not decode is skipped.
++// It removes every record whose process is gone or whose pid now carries another start time.
++// It removes the record's lock file and end notice with it, and skips a record file that does not decode.
+ // A record whose process is a zombie is left out of the result but kept on disk.
+ // Members of its group may still run and an end must still reach them,
+ // so the record is removed once the zombie is reaped.
+@@ -255,6 +255,7 @@ func (l lister) list(dir, owner string) ([]Record, error) {
+ 		if !present {
+ 			_ = os.Remove(path)
+ 			_ = os.Remove(path + ".lock")
++			_ = removeEndNotice(dir, owner, record)
+ 			continue
+ 		}
+ 		if running {
+diff --git a/internal/runproc/record_test.go b/internal/runproc/record_test.go
+index 9f8bc1bd8..7cc4a6596 100644
+--- a/internal/runproc/record_test.go
++++ b/internal/runproc/record_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -78,11 +79,12 @@ func TestRegisterAndList(t *testing.T) {
+ 	if err := Register(dir, "removed", self); err != nil {
+ 		t.Fatalf("Register(removed): %v", err)
+ 	}
++	writeEndNotice(dir, "removed", self, EndNotice{CallerPID: 1})
+ 	if err := Remove(dir, "removed", self); err != nil {
+ 		t.Fatalf("Remove: %v", err)
+ 	}
+ 	if files := dirEntries(t, filepath.Join(dir, "removed")); len(files) != 0 {
+-		t.Errorf("owner directory after Remove = %v; want the record file and its lock file gone", files)
++		t.Errorf("owner directory after Remove = %v; want the record file, its lock file and its end notice gone", files)
+ 	}
+ 	if listed, err := List(dir, "removed"); err != nil || len(listed) != 0 {
+ 		t.Errorf("List(removed) after Remove = %+v, %v; want nothing", listed, err)
+@@ -91,6 +93,24 @@ func TestRegisterAndList(t *testing.T) {
+ 		t.Errorf("Remove of a removed record = %v; want nil", err)
+ 	}
+ 
++	if _, found := ReadOwnEndNotice(dir, "slug"); found {
++		t.Errorf("ReadOwnEndNotice(slug) before any end = found; want none")
++	}
++	sent := EndNotice{CallerPID: 77, CallerArgv: []string{"lym", "tender", "reap"}, At: time.Unix(1_000_000, 0).UTC()}
++	writeEndNotice(dir, "slug", self, sent)
++	if got, found := ReadOwnEndNotice(dir, "slug"); !found || got.CallerPID != sent.CallerPID || !slices.Equal(got.CallerArgv, sent.CallerArgv) || !got.At.Equal(sent.At) {
++		t.Errorf("ReadOwnEndNotice(slug) = %+v, %v; want %+v", got, found, sent)
++	}
++	if files := dirEntries(t, filepath.Join(dir, "slug")); len(files) != 4 {
++		t.Errorf("owner directory with an end notice = %v; want the record and the notice, each with its lock file", files)
++	}
++	if listed, err := List(dir, "slug"); err != nil || len(listed) != 1 {
++		t.Errorf("List(slug) beside an end notice = %+v, %v; want the one record, the notice not read as one", listed, err)
++	}
++	if err := removeEndNotice(dir, "slug", self); err != nil {
++		t.Fatalf("removeEndNotice: %v", err)
++	}
++
+ 	child := ChildRecord(os.Getpid(), RolePush, []string{"git", "push"})
+ 	if child.PGID != os.Getpid() || child.StartTime != self.StartTime || child.Role != RolePush {
+ 		t.Errorf("ChildRecord = %+v; want its own group, the pid's start time and the role", child)
+@@ -104,13 +124,15 @@ func TestRegisterAndList(t *testing.T) {
+ 		if err := Register(dir, "slug", record); err != nil {
+ 			t.Fatalf("Register(%+v): %v", record, err)
+ 		}
++		writeEndNotice(dir, "slug", record, EndNotice{CallerPID: 1})
+ 	}
+ 	if listed, err = List(dir, "slug"); err != nil || !slices.Equal(listPIDs(t, listed), []int{os.Getpid()}) {
+ 		t.Errorf("List(slug) with a dead pid and a reused pid = %v, %v; want only the live record", listed, err)
+ 	}
+ 	for _, record := range stale {
+ 		path := recordPath(dir, "slug", record)
+-		for _, name := range []string{path, path + ".lock"} {
++		notice := endNoticePath(dir, "slug", record)
++		for _, name := range []string{path, path + ".lock", notice, notice + ".lock"} {
+ 			if _, err := os.Stat(name); !os.IsNotExist(err) {
+ 				t.Errorf("Stat(%s) after the read = %v; want the stale record's file removed", name, err)
+ 			}
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 1a4f0c819..2746be58d 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -32,6 +32,7 @@
+ //   - a step that reported another holder of the run: exit and leave the run to the holder;
+ //   - an ownership error, or an error with no kind: hand back;
+ //   - a paused run: hold, and hand back;
++//   - a stop the loop's envelope marks `deliberate_stop`, a loop lym ended on purpose: hand back;
+ //   - a landing halt whose status records a kind the told `Deps.TransientLandingHalt` check marks transient,
+ //     where the `landing-rerun` row gives lym the call at the run's level, the row's visit holds no re-run yet,
+ //     and the settlement table gives the landing class at the row's halt count to no operator: re-run it once;
+diff --git a/internal/sheddriver/driverules.go b/internal/sheddriver/driverules.go
+index c3350b8d6..bc4946483 100644
+--- a/internal/sheddriver/driverules.go
++++ b/internal/sheddriver/driverules.go
+@@ -77,6 +77,8 @@ type Stop struct {
+ 	Restep bool
+ 	// HandBack is true on a blocked stop that is a landing halt only the orch's resume lifts, as the loop's envelope marks it or the driver's told check answers for a status.
+ 	HandBack bool
++	// DeliberateStop is true when the loop's envelope marks the stop as one lym made on purpose.
++	DeliberateStop bool
+ 	// HaltStamp and HaltKey are the stamps and the halt key a hand-back recorded for the stop, for a recipe's notify seam.
+ 	// Both are empty before the hand-back and for a stop outside the settlement table.
+ 	HaltStamp string
+@@ -110,6 +112,7 @@ func parseDriveStop(envelope []byte) (Stop, error) {
+ 			StderrPath      string `json:"stderr_path"`
+ 			PauseReason     string `json:"pause_reason"`
+ 			HandBack        bool   `json:"hand_back"`
++			DeliberateStop  bool   `json:"deliberate_stop"`
+ 		} `json:"loop"`
+ 	}
+ 	if err := json.Unmarshal(envelope, &decoded); err != nil {
+@@ -140,6 +143,7 @@ func parseDriveStop(envelope []byte) (Stop, error) {
+ 		TraceCopy:       decoded.Loop.TraceCopy,
+ 		StderrPath:      decoded.Loop.StderrPath,
+ 		HandBack:        decoded.Loop.HandBack,
++		DeliberateStop:  decoded.Loop.DeliberateStop,
+ 		Raw:             envelope,
+ 	}, nil
+ }
+@@ -292,6 +296,8 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 		return driveDecision{Action: driveActionHandBack, Rule: "an ownership error, or an error with no kind: hand back"}
+ 	case state == string(shedengine.StatePaused):
+ 		return driveDecision{Action: driveActionHandBack, Rule: "the run is paused: hold and hand back", FrictionNote: stop.Reason == ""}
++	case stop.DeliberateStop:
++		return driveDecision{Action: driveActionHandBack, Rule: "lym ended the loop on purpose: hand back"}
+ 	case stop.HandBack && state == string(shedengine.StateBlocked) && facts.LandingRerun:
+ 		return driveDecision{Action: driveActionLandingRerun, Rule: "a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once"}
+ 	case stop.HandBack && state == string(shedengine.StateBlocked):
+diff --git a/internal/sheddriver/driverules_test.go b/internal/sheddriver/driverules_test.go
+index 2adc924b1..fcce8bf12 100644
+--- a/internal/sheddriver/driverules_test.go
++++ b/internal/sheddriver/driverules_test.go
+@@ -27,6 +27,8 @@ func TestDecideDrive(t *testing.T) {
+ 		stop.InterruptPolicy = policy
+ 		return stop
+ 	}
++	deliberateStop := interruptedStop(shedverbs.InterruptPolicyReinvoke)
++	deliberateStop.DeliberateStop = true
+ 	awaitingStop := func(notice string) Stop {
+ 		return Stop{OK: true, State: "awaiting", LoopState: "awaiting", ParentNotice: notice}
+ 	}
+@@ -150,6 +152,7 @@ func TestDecideDrive(t *testing.T) {
+ 			},
+ 			want: driveActionTackler,
+ 		},
++		{name: "a deliberate stop under reinvoke on a changed build hands back", stop: deliberateStop, facts: driveFacts{BuildChanged: true}, want: driveActionHandBack},
+ 		{name: "interrupted under handback hands back", stop: interruptedStop(shedverbs.InterruptPolicyHandback), want: driveActionHandBack},
+ 		{name: "interrupted with an empty policy hands back", stop: interruptedStop(""), want: driveActionHandBack},
+ 		{name: "producer error goes to the tackler", stop: errorStop(shedverbs.KindProducer, ""), want: driveActionTackler},
+@@ -216,9 +219,9 @@ func TestParseDriveStop(t *testing.T) {
+ 		},
+ 		{
+ 			name:     "interrupted loop object with its trace paths",
+-			envelope: `{"ok":false,"error":"interrupted","kind":"interrupted","state":"failed","loop":{"stop":"interrupted","current_producer":"Plan-Write","history_length":2,"interrupt_policy":"reinvoke","status_moved":true,"trace_copy":"/t.log","stderr_path":"/s.log"}}`,
++			envelope: `{"ok":false,"error":"interrupted","kind":"interrupted","state":"failed","loop":{"stop":"interrupted","current_producer":"Plan-Write","history_length":2,"interrupt_policy":"reinvoke","status_moved":true,"trace_copy":"/t.log","stderr_path":"/s.log","deliberate_stop":true}}`,
+ 			want: Stop{
+-				State: "failed", Error: "interrupted", Kind: "interrupted",
++				State: "failed", Error: "interrupted", Kind: "interrupted", DeliberateStop: true,
+ 				Stop: "interrupted", CurrentProducer: "Plan-Write", HistoryLength: 2, InterruptPolicy: "reinvoke", StatusMoved: true, TraceCopy: "/t.log", StderrPath: "/s.log",
+ 			},
+ 			wantKey: StopKey{CurrentProducer: "Plan-Write", HistoryLength: 2, State: "failed"},
+diff --git a/internal/shedverbs/doc.go b/internal/shedverbs/doc.go
+index a84ebaf4a..605e0aa46 100644
+--- a/internal/shedverbs/doc.go
++++ b/internal/shedverbs/doc.go
+@@ -96,6 +96,7 @@
+ // and the stop is interrupted with the cause loop-panicked.
+ // A terminating signal received through Spec.Loop.Signals is marked in the loop log,
+ // and the process ends through Spec.Loop.Raise with no failed stop, no interrupt hook and no envelope.
++// The mark names the sender: the lym process Spec.Loop.EndedBy reports, or a sender outside lym's ends.
+ // Every such end marks its reason in the loop log, with marks opening "lym shed: loop <loop id> ".
+ // The loop appends a finished child's output to the loop log, each line opening "lym shed: step <trace id> output: ".
+ //
+@@ -113,6 +114,10 @@
+ // It writes the run failed while the status file still reads running.
+ // A failed write makes the stop a hard one, with no kind.
+ // It reports an interrupted stop with cause loop-exited, which Spec.Hooks.AfterInterrupt receives with the detail.
++// A loop whose signal mark names a lym end as its sender stops with DeliberateStopCause instead.
++// So does the teardown's mark, which is a deliberate stop too.
++// The envelope's loop object then carries deliberate_stop, and its way forward says the loop was ended on purpose.
++// The run is still written failed, and a driver hands a deliberate stop back.
+ // loop.detail names the loop log, the in-flight child, how the loop ended and an excerpt of the child's stderr;
+ // after a failed write it opens with the stop's error.
+ // How the loop ended comes from the marks in the loop log.
+diff --git a/internal/shedverbs/loop.go b/internal/shedverbs/loop.go
+index 8da15a4e4..5ef642c6c 100644
+--- a/internal/shedverbs/loop.go
++++ b/internal/shedverbs/loop.go
+@@ -125,6 +125,10 @@ type LoopSpec struct {
+ 	Signals func() (<-chan os.Signal, func())
+ 	// Raise ends the loop process by sig once the loop has recorded it in the loop log; nil restores sig's default action and sends it to the process again, and exits with status 128 plus sig's number if the process outlives a second.
+ 	Raise func(sig os.Signal)
++	// EndedBy names the lym process whose end of the run's processes signalled the loop.
++	// It reports false when no such end named the loop, and nil reports false.
++	// The loop's mark of a terminating signal names that sender, or says the signal came from outside lym's ends.
++	EndedBy func() (string, bool)
+ 	// LockGrace is how long the loop waits for the loop lock before it ends without an envelope.
+ 	// Zero selects the default of a few seconds.
+ 	LockGrace time.Duration
+@@ -180,6 +184,21 @@ const (
+ 	LoopStopBusy LoopStop = "busy"
+ )
+ 
++// DeliberateStopCause is the cause of an interrupted stop whose loop lym ended on purpose.
++// A cancel, a teardown or a hand-over to another machine ends a loop that way.
++const DeliberateStopCause = "loop-ended-by-lym"
++
++// loopExitedCause is the cause of an interrupted stop whose loop is gone without an envelope.
++// No lym end signalled such a loop.
++const loopExitedCause = "loop-exited"
++
++// endedByLymMarkText opens the sender clause of a signal mark when a lym end signalled the loop.
++// The name of the ending process follows it.
++const endedByLymMarkText = " from lym's end of the run's processes by "
++
++// outsideLymMarkText is the sender clause of the signal mark of a loop that no lym end of the run's processes named.
++const outsideLymMarkText = " from a sender outside lym's ends of the run's processes, as the host, the operator or a stray kill,"
++
+ // childResult is what one child iteration left behind.
+ // It holds the step's full envelope and the path it was read from, or the cause the child is reported interrupted for when it left none.
+ type childResult struct {
+@@ -498,6 +517,7 @@ func stepUntilStop(ctx context.Context, spec *Spec, loopID string, argv []string
+ 
+ // recordTerminatingSignals watches for a terminating signal until the function it returns first is called.
+ // A signal that arrives is written to the loop log as a mark of loopID, and then ends the process through LoopSpec.Raise.
++// The mark names the lym process LoopSpec.EndedBy reports as the sender, or says the sender was outside lym's ends.
+ // Such a signal comes from whatever ends the run's processes, as a cancel, a teardown or a reap does, and it reaches the step child too, so the loop writes no envelope and leaves the stop to the waiter's dead-loop stop, which reads the mark.
+ // The second function reports whether a signal has arrived; once one has, it waits for Raise to return before it answers true, so the caller leaves the ending of the process to Raise.
+ func recordTerminatingSignals(loop LoopSpec, loopID string) (stop func(), signalled func() bool) {
+@@ -517,8 +537,9 @@ func recordTerminatingSignals(loop LoopSpec, loopID string) (stop func(), signal
+ 		select {
+ 		case sig := <-received:
+ 			arrived.Store(true)
+-			logger.Warn("shed: loop received a terminating signal and ends without an envelope", "loop_id", loopID, "signal", sig.String())
+-			appendLoopLogMark(loop.LogPath, loopLogMark(loopID, "received signal "+sig.String()+" and ends without an envelope"))
++			sender := signalSenderClause(loop)
++			logger.Warn("shed: loop received a terminating signal and ends without an envelope", "loop_id", loopID, "signal", sig.String(), "sender", sender)
++			appendLoopLogMark(loop.LogPath, loopLogMark(loopID, "received signal "+sig.String()+sender+" and ends without an envelope"))
+ 			raise(sig)
+ 			close(raised)
+ 		case <-done:
+@@ -538,6 +559,17 @@ func recordTerminatingSignals(loop LoopSpec, loopID string) (stop func(), signal
+ 	return stop, signalled
+ }
+ 
++// signalSenderClause returns the clause of a signal mark that names the signal's sender:
++// the lym process loop.EndedBy reports, or a sender outside lym's ends when it reports none.
++func signalSenderClause(loop LoopSpec) string {
++	if loop.EndedBy != nil {
++		if by, ok := loop.EndedBy(); ok {
++			return endedByLymMarkText + by
++		}
++	}
++	return outsideLymMarkText
++}
++
+ // notifyTerminatingSignals is the production Signals: SIGINT, SIGTERM and SIGHUP through os/signal.
+ func notifyTerminatingSignals() (<-chan os.Signal, func()) {
+ 	received := make(chan os.Signal, 1)
+diff --git a/internal/shedverbs/loop_integration_test.go b/internal/shedverbs/loop_integration_test.go
+index 8e6679180..57f8ec195 100644
+--- a/internal/shedverbs/loop_integration_test.go
++++ b/internal/shedverbs/loop_integration_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ 	"github.com/spf13/cobra"
+ )
+@@ -69,10 +70,24 @@ func runHelperRole() (int, bool) {
+ // It returns the command's exit code.
+ func executeHelperStep(dir string, args []string) int {
+ 	root := &cobra.Command{Use: "helper"}
+-	root.AddCommand(stepCmd(stepTexts(), helperSpec(dir, os.Args[0])))
++	spec := helperSpec(dir, os.Args[0])
++	procs := filepath.Join(dir, helperProcsDir)
++	spec.Loop.OnStart = func() {
++		if err := runproc.Register(procs, spec.RunID, runproc.SelfRecord(runproc.RoleLoop)); err != nil {
++			logger.Warn("helper: could not register the loop process", "error", err.Error())
++		}
++	}
++	spec.Loop.EndedBy = func() (string, bool) {
++		notice, found := runproc.ReadOwnEndNotice(procs, spec.RunID)
++		return notice.String(), found
++	}
++	root.AddCommand(stepCmd(stepTexts(), spec))
+ 	return clihelp.Execute(root, os.Stdout, args)
+ }
+ 
++// helperProcsDir is the directory in a helper directory that holds the records of the loop and its keeper.
++const helperProcsDir = "procs"
++
+ // runHelperChild is a step child that starts a grandchild, records its pid and the trace id it runs under, and never ends on its own.
+ func runHelperChild(dir string) int {
+ 	if err := os.WriteFile(filepath.Join(dir, "trace.id"), []byte(os.Getenv(logger.TraceIDEnv)), 0o644); err != nil {
+diff --git a/internal/shedverbs/loop_test.go b/internal/shedverbs/loop_test.go
+index ee2b11968..03fc53e0e 100644
+--- a/internal/shedverbs/loop_test.go
++++ b/internal/shedverbs/loop_test.go
+@@ -1597,29 +1597,55 @@ func TestLoop_ExitHookRunsOnceAtEveryStop(t *testing.T) {
+ 
+ func TestLoop_TerminatingSignalIsMarkedInTheLoopLog(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	received := make(chan os.Signal, 1)
+-	raised := make(chan os.Signal, 1)
+-	var raisedSignal os.Signal
+-	fx := newLoopFixture(t, func(fx *loopFixture, traceID string, req ChildRequest) error {
+-		received <- syscall.SIGTERM
+-		raisedSignal = <-raised
+-		return halting(shedengine.StateDone, "", 1)(fx, traceID, req)
+-	})
+-	fx.spec.Loop.Signals = func() (<-chan os.Signal, func()) { return received, func() {} }
+-	fx.spec.Loop.Raise = func(sig os.Signal) { raised <- sig }
++	tests := []struct {
++		name    string
++		endedBy func() (string, bool)
++		// wantSender is the mark's clause between the signal and the end of the mark.
++		wantSender string
++	}{
++		{
++			name:       "NoLymEnd_NamesASenderOutsideLym",
++			wantSender: " from a sender outside lym's ends of the run's processes, as the host, the operator or a stray kill,",
++		},
++		{
++			name:       "LymEndNamesNoSender_NamesASenderOutsideLym",
++			endedBy:    func() (string, bool) { return "", false },
++			wantSender: " from a sender outside lym's ends of the run's processes, as the host, the operator or a stray kill,",
++		},
++		{
++			name:       "LymEnd_NamesTheEndingProcess",
++			endedBy:    func() (string, bool) { return "process 77 (lym batten cancel run-1)", true },
++			wantSender: " from lym's end of the run's processes by process 77 (lym batten cancel run-1)",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			received := make(chan os.Signal, 1)
++			raised := make(chan os.Signal, 1)
++			var raisedSignal os.Signal
++			fx := newLoopFixture(t, func(fx *loopFixture, traceID string, req ChildRequest) error {
++				received <- syscall.SIGTERM
++				raisedSignal = <-raised
++				return halting(shedengine.StateDone, "", 1)(fx, traceID, req)
++			})
++			fx.spec.Loop.Signals = func() (<-chan os.Signal, func()) { return received, func() {} }
++			fx.spec.Loop.Raise = func(sig os.Signal) { raised <- sig }
++			fx.spec.Loop.EndedBy = tt.endedBy
+ 
+-	var out bytes.Buffer
+-	clihelp.Execute(stepCmd(stepTexts(), fx.spec), &out, detachedArgs(detachedLoopID))
++			var out bytes.Buffer
++			clihelp.Execute(stepCmd(stepTexts(), fx.spec), &out, detachedArgs(detachedLoopID))
+ 
+-	if raisedSignal != syscall.SIGTERM {
+-		t.Errorf("raised signal = %v; want SIGTERM, raised once the loop recorded it", raisedSignal)
+-	}
+-	if _, found := readLoopEnvelopeFile(fx.spec.Loop.EnvelopePath); found || out.Len() != 0 || !fileExists(fx.spec.Loop.PIDPath) {
+-		t.Errorf("envelope found %v, output %q, pid file present %v; want no envelope and the dead loop's pid file left for the waiter", found, out.String(), fileExists(fx.spec.Loop.PIDPath))
+-	}
+-	log, err := os.ReadFile(fx.spec.Loop.LogPath)
+-	if want := loopLogMark(detachedLoopID, "received signal "+syscall.SIGTERM.String()+" and ends without an envelope"); err != nil || string(log) != want {
+-		t.Errorf("loop log = %q, %v; want the signal's mark %q", log, err, want)
++			if raisedSignal != syscall.SIGTERM {
++				t.Errorf("raised signal = %v; want SIGTERM, raised once the loop recorded it", raisedSignal)
++			}
++			if _, found := readLoopEnvelopeFile(fx.spec.Loop.EnvelopePath); found || out.Len() != 0 || !fileExists(fx.spec.Loop.PIDPath) {
++				t.Errorf("envelope found %v, output %q, pid file present %v; want no envelope and the dead loop's pid file left for the waiter", found, out.String(), fileExists(fx.spec.Loop.PIDPath))
++			}
++			log, err := os.ReadFile(fx.spec.Loop.LogPath)
++			if want := "lym shed: loop " + detachedLoopID + " received signal terminated" + tt.wantSender + " and ends without an envelope\n"; err != nil || string(log) != want {
++				t.Errorf("loop log = %q, %v; want the signal's mark %q", log, err, want)
++			}
++		})
+ 	}
+ }
+ 
+diff --git a/internal/shedverbs/loop_unix_integration_test.go b/internal/shedverbs/loop_unix_integration_test.go
+index 80405bcd5..67ad160c4 100644
+--- a/internal/shedverbs/loop_unix_integration_test.go
++++ b/internal/shedverbs/loop_unix_integration_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -29,6 +30,41 @@ import (
+ 
+ func TestLoopIntegration_ChildTreeDiesWithLoop(t *testing.T) {
+ 	tiergate.Require(t, 1)
++	t.Run("a signal from outside lym stops the run as loop-exited", func(t *testing.T) {
++		dir, record := killWaiterOfStuckLoop(t)
++		if err := syscall.Kill(record.Loop.PID, syscall.SIGTERM); err != nil {
++			t.Fatalf("terminate the loop: %v", err)
++		}
++
++		loopObj := assertDeadLoopOfSignal(t, dir, record, "loop-exited")
++
++		detail, _ := loopObj["detail"].(string)
++		wantMark := strings.TrimSuffix(loopLogMark(record.LoopID, "received signal terminated"+outsideLymMarkText+" and ends without an envelope"), "\n")
++		if !strings.Contains(detail, "; loop exit: "+wantMark+" | ") || !strings.Contains(detail, "; its step tree was still running and was killed") {
++			t.Errorf("second waiter loop.detail = %q; want the outside signal mark %q and the killed step tree", detail, wantMark)
++		}
++	})
++	t.Run("a lym end stops the run as deliberate, naming the ending process", func(t *testing.T) {
++		dir, record := killWaiterOfStuckLoop(t)
++		if _, err := runproc.End(filepath.Join(dir, helperProcsDir), "run-1", os.Getpid()); err != nil {
++			t.Fatalf("end the run's processes: %v", err)
++		}
++
++		loopObj := assertDeadLoopOfSignal(t, dir, record, "loop-ended-by-lym")
++
++		detail, _ := loopObj["detail"].(string)
++		wantSender := fmt.Sprintf("received signal terminated from lym's end of the run's processes by process %d (", os.Getpid())
++		if loopObj["deliberate_stop"] != true || !strings.Contains(detail, wantSender) {
++			t.Errorf("second waiter loop deliberate_stop/detail = %v/%q; want true, naming %q", loopObj["deliberate_stop"], detail, wantSender)
++		}
++	})
++}
++
++// killWaiterOfStuckLoop starts a waiter whose loop runs a step that never ends and kills the waiter.
++// It checks that the loop and its step tree outlive it.
++// It returns the helper directory and the loop's pid record.
++func killWaiterOfStuckLoop(t *testing.T) (string, LoopPIDRecord) {
++	t.Helper()
+ 	dir := t.TempDir()
+ 	spec := helperSpec(dir, "")
+ 	status := shedengine.Status{CurrentProducer: "A", State: shedengine.StateRunning, History: []shedengine.HistoryEntry{}}
+@@ -88,9 +124,22 @@ func TestLoopIntegration_ChildTreeDiesWithLoop(t *testing.T) {
+ 	if loopLockFree(spec.Loop.LockPath) || processEnded(record.Loop.PID) || processEnded(record.Child.PID) || processEnded(grandchild) {
+ 		t.Fatalf("after the waiter's death the loop, its child or the grandchild ended; want all three to outlive the waiter")
+ 	}
++	return dir, record
++}
+ 
+-	if err := syscall.Kill(record.Loop.PID, syscall.SIGTERM); err != nil {
+-		t.Fatalf("terminate the loop: %v", err)
++// assertDeadLoopOfSignal waits for the signalled loop of dir to be gone and runs a second waiter over it.
++// It checks that the waiter stops the run failed with cause, names the in-flight step and leaves no step tree.
++// It returns the stop's loop object.
++func assertDeadLoopOfSignal(t *testing.T, dir string, record LoopPIDRecord, cause string) map[string]any {
++	t.Helper()
++	spec := helperSpec(dir, "")
++	grandchildData, err := os.ReadFile(filepath.Join(dir, "grandchild.pid"))
++	if err != nil {
++		t.Fatalf("read the grandchild's pid: %v", err)
++	}
++	grandchild, err := strconv.Atoi(string(grandchildData))
++	if err != nil {
++		t.Fatalf("decode the grandchild's pid %q: %v", grandchildData, err)
+ 	}
+ 	waitUntil(t, 30*time.Second, "the step child to die with the loop", func() bool { return processEnded(record.Child.PID) })
+ 	// The waiter that spawned the keeper is dead, so only the keeper can record the loop's exit status.
+@@ -106,7 +155,7 @@ func TestLoopIntegration_ChildTreeDiesWithLoop(t *testing.T) {
+ 	select {
+ 	case err := <-secondExit:
+ 		if err == nil {
+-			t.Errorf("the second waiter exited 0; want the loop-exited stop's exit 1")
++			t.Errorf("the second waiter exited 0; want the interrupted stop's exit 1")
+ 		}
+ 	case <-time.After(loopStepBound):
+ 		_ = second.Process.Kill()
+@@ -117,19 +166,19 @@ func TestLoopIntegration_ChildTreeDiesWithLoop(t *testing.T) {
+ 	if err := json.Unmarshal(bytes.TrimSpace(out.Bytes()), &env); err != nil {
+ 		t.Fatalf("decode the second waiter's envelope from %q: %v", out.String(), err)
+ 	}
+-	if env["kind"] != KindInterrupted || !strings.Contains(env["error"].(string), "(loop-exited)") {
+-		t.Errorf("second waiter kind/error = %v/%v; want the loop-exited stop", env["kind"], env["error"])
++	if errText, _ := env["error"].(string); env["kind"] != KindInterrupted || !strings.Contains(errText, "("+cause+")") {
++		t.Errorf("second waiter kind/error = %v/%v; want the %s stop", env["kind"], env["error"], cause)
+ 	}
+ 	loopObj, _ := env["loop"].(map[string]any)
+ 	detail, _ := loopObj["detail"].(string)
+-	wantExit := "; loop exit: " + strings.TrimSuffix(loopLogMark(record.LoopID, "received signal terminated and ends without an envelope"), "\n") + " | " + exitMark
+-	if !strings.Contains(detail, "; step A was in flight under trace "+record.TraceID) || !strings.Contains(detail, wantExit) || !strings.Contains(detail, "; its step tree was still running and was killed") {
+-		t.Errorf("second waiter loop.detail = %q; want the in-flight step with its trace, the loop's signal and exit marks and the killed step tree", detail)
++	if !strings.Contains(detail, "; step A was in flight under trace "+record.TraceID) || !strings.Contains(detail, " | "+exitMark) {
++		t.Errorf("second waiter loop.detail = %q; want the in-flight step with its trace and the loop's exit mark", detail)
+ 	}
+ 	waitUntil(t, 30*time.Second, "the dead loop's step tree to be killed", func() bool { return processEnded(grandchild) })
+ 	if st, found, err := state.ReadJSON[shedengine.Status](spec.StatusPath, spec.StatusLockPath); err != nil || !found || st.State != shedengine.StateFailed {
+ 		t.Errorf("status = %+v, %v, %v; want failed", st, found, err)
+ 	}
++	return loopObj
+ }
+ 
+ // groupChild is a Child whose record names a real process group.
+diff --git a/internal/shedverbs/loopenvelope.go b/internal/shedverbs/loopenvelope.go
+index c946fa2b4..0db6362ff 100644
+--- a/internal/shedverbs/loopenvelope.go
++++ b/internal/shedverbs/loopenvelope.go
+@@ -53,9 +53,11 @@ type loopObject struct {
+ 	TraceCopy       string
+ 	StderrPath      string
+ 	PauseReason     string
++	DeliberateStop  bool
+ }
+ 
+-// fields renders the object as its envelope keys; restep is omitted when no re-step ran.
++// fields renders the object as its envelope keys.
++// restep is omitted when no re-step ran, and deliberate_stop unless a lym end of the run's processes stopped the loop.
+ func (o loopObject) fields() map[string]any {
+ 	fields := map[string]any{
+ 		"steps":            o.Steps,
+@@ -76,6 +78,9 @@ func (o loopObject) fields() map[string]any {
+ 	if o.Restep != nil {
+ 		fields["restep"] = map[string]any{"producer": o.Restep.Producer, "error": o.Restep.Error, "transient": o.Restep.Transient}
+ 	}
++	if o.DeliberateStop {
++		fields["deliberate_stop"] = true
++	}
+ 	return fields
+ }
+ 
+@@ -91,8 +96,13 @@ func loopEnvelope(step map[string]any, loop loopObject) map[string]any {
+ 
+ // interruptedError returns the message of an interrupted stop and the way-forward clause that follows it.
+ // The envelope and the status file's error both name that way forward.
++// For DeliberateStopCause the way forward says lym ended the loop on purpose,
++// so the run is stepped again only when it is meant to go on.
+ func interruptedError(runID, producer, cause string) (string, string) {
+ 	message := fmt.Sprintf("shedverbs: step %s interrupted (%s)", producer, cause)
++	if cause == DeliberateStopCause {
++		return message, fmt.Sprintf("lym ended the loop on purpose, so re-run lym shed step %s --until-stop only when the run is meant to go on", runID)
++	}
+ 	wayForward := fmt.Sprintf("read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step %s --until-stop", runID)
+ 	return message, wayForward
+ }
+diff --git a/internal/shedverbs/loopwait.go b/internal/shedverbs/loopwait.go
+index e5a78d940..05c583f3d 100644
+--- a/internal/shedverbs/loopwait.go
++++ b/internal/shedverbs/loopwait.go
+@@ -272,6 +272,15 @@ func currentBootID(loop LoopSpec) (string, bool) {
+ 	return loop.BootID()
+ }
+ 
++// loopEndedByLym reports whether the loop log at logPath marks loop loopID as signalled by a lym end.
++func loopEndedByLym(logPath, loopID string) bool {
++	marks, _, _ := loopLogLinesOf(logPath, loopID)
++	prefix := loopLogMarkPrefix + loopID + " received signal "
++	return slices.ContainsFunc(marks, func(mark string) bool {
++		return strings.HasPrefix(mark, prefix) && strings.Contains(mark, endedByLymMarkText)
++	})
++}
++
+ // loopProcessExitRecorded reports whether the loop log at logPath holds the mark of the exit of loop loopID's process.
+ func loopProcessExitRecorded(logPath, loopID string) bool {
+ 	marks, _, _ := loopLogLinesOf(logPath, loopID)
+@@ -587,6 +596,9 @@ func awaitLoopProcessExitMark(ctx context.Context, loop LoopSpec, loopID string)
+ }
+ 
+ // deadLoopStop reports a loop that is gone without an envelope, or the teardown's mark, as an interrupted stop with cause loop-exited.
++// The cause is DeliberateStopCause instead for the teardown's mark,
++// and when the loop log marks a lym end as the loop's sender.
++// The envelope's loop object then carries deliberate_stop.
+ // It first kills what is left of the loop's step tree, then writes the run failed while the status file reads running.
+ // The stop's detail names the step the pid file records in flight, with its trace id.
+ // It also names the status file's step when the status file has moved to another producer since that child started.
+@@ -602,8 +614,10 @@ func awaitLoopProcessExitMark(ctx context.Context, loop LoopSpec, loopID string)
+ // Another holder of the run lock makes the stop busy: nothing is written and the pid file stays for the next invocation to retry.
+ func deadLoopStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, out io.Writer) int {
+ 	teardown := rec.LoopID == TeardownLoopID
++	cause := loopExitedCause
+ 	detail := fmt.Sprintf("loop %s ended without an envelope; its output is in %s", rec.LoopID, spec.Loop.LogPath)
+ 	if teardown {
++		cause = DeliberateStopCause
+ 		detail = "the pair's session end stopped the loop; no loop runs again until the pair is removed"
+ 	} else {
+ 		status, _ := readStatusFile(spec)
+@@ -618,6 +632,9 @@ func deadLoopStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, out io.Wri
+ 			}
+ 		}
+ 		awaitLoopProcessExitMark(ctx, spec.Loop, rec.LoopID)
++		if loopEndedByLym(spec.Loop.LogPath, rec.LoopID) {
++			cause = DeliberateStopCause
++		}
+ 		detail += loopExitEvidence(spec.Loop, rec.LoopID, rec.BootID)
+ 		if inFlight {
+ 			if _, stderrPath := recordedStopFiles(spec.Loop, rec); stderrPath != "" {
+@@ -636,7 +653,7 @@ func deadLoopStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, out io.Wri
+ 		}
+ 	}
+ 
+-	envelope, busy := loopExitStop(ctx, spec, rec, detail)
++	envelope, busy := loopExitStop(ctx, spec, rec, cause, detail)
+ 	if busy || teardown {
+ 		_, _ = out.Write(envelope)
+ 		return 1
+@@ -651,23 +668,30 @@ func deadLoopStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, out io.Wri
+ }
+ 
+ // loopExitedEarlyStop reports a loop the waiter spawned that exited before it recorded itself, as an interrupted stop with cause loop-exited.
++// The cause is DeliberateStopCause instead when the loop log marks a lym end as the loop's sender.
+ // Its detail names the loop log and how the loop ended, from the loop log.
+ // The waiter saw its own keeper exit, so the keeper's exit mark is already written and no wait for it is needed.
+ // It writes the run failed while the status file reads running, writes no loop envelope and leaves no pid file to retire.
+ func loopExitedEarlyStop(ctx context.Context, spec *Spec, loopID string, out io.Writer) int {
+ 	detail := fmt.Sprintf("loop %s exited before it recorded itself; its output is in %s", loopID, spec.Loop.LogPath) + loopExitEvidence(spec.Loop, loopID, "")
+-	envelope, _ := loopExitStop(ctx, spec, LoopPIDRecord{LoopID: loopID}, detail)
++	cause := loopExitedCause
++	if loopEndedByLym(spec.Loop.LogPath, loopID) {
++		cause = DeliberateStopCause
++	}
++	envelope, _ := loopExitStop(ctx, spec, LoopPIDRecord{LoopID: loopID}, cause, detail)
+ 	_, _ = out.Write(envelope)
+ 	return 1
+ }
+ 
+ // loopExitStop writes failed over a run a gone loop left reading running and builds the interrupted envelope of that stop.
++// cause is the stop's cause, loop-exited or DeliberateStopCause; the latter sets the loop object's deliberate_stop.
++// The teardown's mark has a way forward of its own, since no re-run steps such a run.
+ // A status file in any other state is left as it is and the stop is reported all the same.
+ // A failed write makes the stop a hard one.
+ // Its error names the write's error and ends with a way forward to the run's parent;
+ // loop.detail opens with that error.
+ // The envelope then carries no kind, so a driver hands the stop back instead of re-launching it.
+-// The interrupt hook gets loop-exited and detail as the cause.
++// The interrupt hook gets cause and detail as the cause.
+ // It also gets the first trace file of the child rec records in flight.
+ // It gets the loop log when rec records no child in flight or that child has no trace file.
+ // loop.stderr_path names that child's captured stderr, and loop.trace_copy a copy of its trace files when it has any.
+@@ -675,10 +699,13 @@ func loopExitedEarlyStop(ctx context.Context, spec *Spec, loopID string, out io.
+ // With a child in flight under a trace id it also keeps that child's interrupted record in the steps directory.
+ // It writes none when one exists.
+ // It reports busy, with the busy stop as its envelope, when another holder has the run lock; nothing is written then.
+-func loopExitStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, detail string) (envelope []byte, busy bool) {
++func loopExitStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, cause, detail string) (envelope []byte, busy bool) {
+ 	before, _ := readStatusFile(spec)
+ 	producer := cmp.Or(before.CurrentProducer, rec.CurrentProducer)
+-	message, wayForward := interruptedError(spec.RunID, producer, "loop-exited")
++	message, wayForward := interruptedError(spec.RunID, producer, cause)
++	if rec.LoopID == TeardownLoopID {
++		wayForward = "no re-run steps the run, since no loop runs until the pair is removed"
++	}
+ 	failed, err := shedengine.WriteFailedStop(shedengine.FailedStopRequest{
+ 		StatusPath:     spec.StatusPath,
+ 		LockPath:       spec.LockPath,
+@@ -701,6 +728,7 @@ func loopExitStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, detail str
+ 		HistoryLength:   len(after.History),
+ 		State:           string(after.State),
+ 		PauseReason:     after.PauseReason,
++		DeliberateStop:  cause == DeliberateStopCause,
+ 	}
+ 	if unrecorded {
+ 		obj.Detail = "error: " + errText + "\n" + detail
+@@ -720,7 +748,8 @@ func loopExitStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, detail str
+ 	var buf bytes.Buffer
+ 	if failed.Busy {
+ 		text := fmt.Sprintf("shedverbs: the run lock is held, so the dead loop of run %s is not yet stopped; way forward: re-run lym shed step %s --until-stop once the holder ends", spec.RunID, spec.RunID)
+-		obj.Stop, obj.Detail = LoopStopBusy, text
++		// A busy stop stopped nothing, so it is no deliberate stop.
++		obj.Stop, obj.Detail, obj.DeliberateStop = LoopStopBusy, text, false
+ 		step := map[string]any{"kind": KindBusy, "transient": "", "run_id": spec.RunID, "trace_file": logger.TraceFile(), "envelope_path": ""}
+ 		output.ErrFields(&buf, text, loopEnvelope(step, obj))
+ 		return buf.Bytes(), true
+@@ -734,7 +763,7 @@ func loopExitStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, detail str
+ 		}
+ 	}
+ 	if rec.LoopID != TeardownLoopID && spec.Hooks.AfterInterrupt != nil {
+-		friction = spec.Hooks.AfterInterrupt(ctx, producer, "loop-exited: "+detail, traceFile)
++		friction = spec.Hooks.AfterInterrupt(ctx, producer, cause+": "+detail, traceFile)
+ 	}
+ 	// The in-flight child died before it wrote its record.
+ 	// The stop keeps one under its trace id, as an interrupted child in the loop gets.
+diff --git a/internal/shedverbs/loopwait_test.go b/internal/shedverbs/loopwait_test.go
+index 99127f84d..76f2344dc 100644
+--- a/internal/shedverbs/loopwait_test.go
++++ b/internal/shedverbs/loopwait_test.go
+@@ -448,14 +448,33 @@ func deadLoopWorld(t *testing.T) *waitWorld {
+ // assertLoopExited checks env is the interrupted loop-exited stop and the status file records it.
+ func assertLoopExited(t *testing.T, w *waitWorld, env map[string]any, code int) {
+ 	t.Helper()
+-	wantError := "shedverbs: step " + w.readStatus().CurrentProducer + " interrupted (loop-exited); way forward: read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step run-1 --until-stop"
++	assertLoopStop(t, w, env, code, "loop-exited")
++}
++
++// assertLoopStop checks env is the interrupted stop of cause and the status file records it.
++// Only a stop of cause loop-ended-by-lym carries deliberate_stop.
++func assertLoopStop(t *testing.T, w *waitWorld, env map[string]any, code int, cause string) {
++	t.Helper()
++	deliberate := cause == "loop-ended-by-lym"
++	wayForward := "read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step run-1 --until-stop"
++	if deliberate {
++		wayForward = "lym ended the loop on purpose, so re-run lym shed step run-1 --until-stop only when the run is meant to go on"
++	}
++	// The teardown's mark stays in the pid file, and no re-run steps such a run.
++	if record, found, err := ReadLoopPIDRecord(w.spec.Loop.PIDPath); err == nil && found && record.LoopID == TeardownLoopID {
++		wayForward = "no re-run steps the run, since no loop runs until the pair is removed"
++	}
++	wantError := "shedverbs: step " + w.readStatus().CurrentProducer + " interrupted (" + cause + "); way forward: " + wayForward
+ 	loop := loopOf(t, env)
+ 	if code != 1 || env["kind"] != KindInterrupted || env["error"] != wantError || loop["stop"] != string(LoopStopInterrupted) {
+-		t.Errorf("exit/kind/error/stop = %d/%v/%v/%v; want the interrupted loop-exited stop", code, env["kind"], env["error"], loop["stop"])
++		t.Errorf("exit/kind/error/stop = %d/%v/%v/%v; want the interrupted %s stop", code, env["kind"], env["error"], loop["stop"], cause)
+ 	}
+ 	if st := w.readStatus(); st.State != shedengine.StateFailed || st.Error != wantError {
+ 		t.Errorf("status state/error = %s/%q; want failed with the stop's text", st.State, st.Error)
+ 	}
++	if got, set := loop["deliberate_stop"]; set != deliberate || (set && got != true) {
++		t.Errorf("loop deliberate_stop = %v, present %v; want present and true only for a deliberate stop (%v)", got, set, deliberate)
++	}
+ }
+ 
+ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+@@ -478,6 +497,36 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a dead loop a lym end signalled stops as deliberate, still failed, naming the ending process", func(t *testing.T) {
++		w := deadLoopWorld(t)
++		loopLog := loopLogMark("dead-1", loopStartingMark) +
++			loopLogMark("dead-1", "received signal terminated from lym's end of the run's processes by process 77 (lym batten cancel run-1) and ends without an envelope") +
++			loopLogMark("dead-1", "process 9 exited: signal: terminated")
++		if err := os.WriteFile(w.spec.Loop.LogPath, []byte(loopLog), 0o644); err != nil {
++			t.Fatalf("write the loop log: %v", err)
++		}
++		var cause string
++		w.spec.Hooks.AfterInterrupt = func(_ context.Context, _, gotCause, _ string) string {
++			cause = gotCause
++			return "noted"
++		}
++
++		env, code := w.wait()
++
++		const wantError = "shedverbs: step B interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step run-1 --until-stop only when the run is meant to go on"
++		loop := loopOf(t, env)
++		if code != 1 || env["kind"] != KindInterrupted || env["error"] != wantError || loop["stop"] != string(LoopStopInterrupted) || loop["deliberate_stop"] != true {
++			t.Errorf("exit/kind/error/stop/deliberate_stop = %d/%v/%v/%v/%v; want the interrupted deliberate stop", code, env["kind"], env["error"], loop["stop"], loop["deliberate_stop"])
++		}
++		if st := w.readStatus(); st.State != shedengine.StateFailed || st.Error != wantError {
++			t.Errorf("status state/error = %s/%q; want failed with the stop's text, so no driver restarts the loop", st.State, st.Error)
++		}
++		const wantSender = "by process 77 (lym batten cancel run-1)"
++		if !strings.HasPrefix(cause, "loop-ended-by-lym: loop dead-1 ended without an envelope") || !strings.Contains(cause, wantSender) {
++			t.Errorf("AfterInterrupt cause = %q; want the deliberate stop's cause naming %q", cause, wantSender)
++		}
++	})
++
+ 	t.Run("a dead loop's stop hands its in-flight step to OnStepOrphaned and keeps that step's interrupted record", func(t *testing.T) {
+ 		w := newWaitWorld(t)
+ 		w.setStatus("A", shedengine.StateRunning, 0)
+@@ -620,11 +669,11 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 				traceID: "trace-10",
+ 				loopLog: "lym shed: loop old-1 starting\npanic: old crash\nlym shed: loop old-1 process 7 exited: exit status 2\n" +
+ 					"lym shed: loop dead-1 starting\nlym shed: loop old-1 process 8 exited: exit status 1\n{\"ok\":true}\npanic: boom\n\ngoroutine 1 [running]:\nmain.main()\n\tmain.go:3\n" +
+-					"lym shed: loop dead-1 received signal terminated and ends without an envelope\nlym shed: loop dead-1 process 9 exited: signal: terminated\n",
++					"lym shed: loop dead-1 received signal terminated from a sender outside lym's ends of the run's processes, as the host, the operator or a stray kill, and ends without an envelope\nlym shed: loop dead-1 process 9 exited: signal: terminated\n",
+ 				stepStderr:   "one\ntwo\nthree\nfour\n",
+ 				wantProducer: "A",
+ 				wantCause: "; step A was in flight under trace trace-10" +
+-					"; loop exit: lym shed: loop dead-1 received signal terminated and ends without an envelope | lym shed: loop dead-1 process 9 exited: signal: terminated" +
++					"; loop exit: lym shed: loop dead-1 received signal terminated from a sender outside lym's ends of the run's processes, as the host, the operator or a stray kill, and ends without an envelope | lym shed: loop dead-1 process 9 exited: signal: terminated" +
+ 					"; loop log: panic: boom | goroutine 1 [running]: | main.main()" +
+ 					"; step stderr: two | three | four",
+ 				wantFile: func(w *waitWorld) string { return w.spec.Loop.LogPath },
+@@ -926,7 +975,7 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 			for invocation := 1; invocation <= 3; invocation++ {
+ 				env, code := w.wait()
+ 
+-				assertLoopExited(t, w, env, code)
++				assertLoopStop(t, w, env, code, "loop-ended-by-lym")
+ 				if !strings.Contains(loopOf(t, env)["detail"].(string), "session end") {
+ 					t.Errorf("invocation %d detail = %v; want the teardown named", invocation, loopOf(t, env)["detail"])
+ 				}
+@@ -965,7 +1014,7 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 
+ 		env, code := w.wait()
+ 
+-		assertLoopExited(t, w, env, code)
++		assertLoopStop(t, w, env, code, "loop-ended-by-lym")
+ 		if len(w.spawnedIDs()) != 0 {
+ 			t.Errorf("spawned loops = %v; want none beside the mark", w.spawnedIDs())
+ 		}
