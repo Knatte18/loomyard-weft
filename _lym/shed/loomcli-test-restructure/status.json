@@ -1,14 +1,31 @@
 {
-  "current_producer": "Discussion-Write",
+  "current_producer": "Discussion-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Write",
-    "last": "",
+    "now": "Discussion-Bouncer",
+    "last": "Discussion-Write → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Discussion-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/loomcli-test-restructure/_lym/discussion/decision-record.md",
+      "at": "2026-12-17T13:38:26Z",
+      "started_at": "2026-12-17T13:24:45Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-12-17T13:38:25.751466071Z",
+          "end": "2026-12-17T13:38:26.215365685Z"
+        }
+      ]
+    }
+  ],
   "product": {
     "slug": "loomcli-test-restructure",
     "parent": "main",
