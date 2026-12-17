@@ -1,6 +1,8 @@
 # A stuck tented writer or gate fixer is not recovered by a revive
 
-`tented-stuck-writer-no-revive` · Note · bug
+`tented-stuck-writer-no-revive` · Task · bug · draft
+
+Depends on: [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md)
 
 ## Seen
 
