@@ -1,90 +1,98 @@
 # Hold each Go test package to a cost baseline beside its time budget
 
-Wall seconds make a poor ratchet for a test package.
-They depend on the machine, which can make one roughly three times as fast as another, and on its load.
-A generous `gate.package_budget_exempt` entry also lets a package grow back unnoticed.
-This change adds a second check beside the wall-second budget.
-Each package is held to what it costs, measured in counts that do not depend on the machine or its load,
-and in CPU time compared only on the same machine.
+Test packages grow slow again weeks after each cut, since nothing holds a package to the cost it reached,
+and a generous `gate.package_budget_exempt` entry lets one grow back unnoticed.
+Wall seconds cannot hold it: they depend on the machine and its load.
+This change adds a cost ratchet beside the wall-second budget.
+A package the change touches fails `lym gate test` when it costs clearly more than it did,
+measured in counts of costly operations and in CPU time compared only on the same machine.
 
-## Measuring a test binary
+## What is measured
 
-- `internal/testcost` is a new stdlib-only leaf package.
-  It declares the cost line a test binary prints once its tests have run, `lym test cost: {…}`, and is its sole parser.
-- `internal/testkit/costkit` is a new kit, and `tmuxkit.Main` starts it before the tests and prints its line after them.
-  Every package whose `TestMain` runs through `tmuxkit.Main` is measured. The line holds:
-  - **git calls**: every git process anywhere in the binary's process tree.
-    The kit points `GIT_TRACE2_EVENT` at a datagram socket in the run directory and counts each process's `start` event.
-  - **processes**: those git processes, plus every process a kit starts itself.
-    These are tmuxkit's tmux commands and lymbin's builds, lym runs, farm starts and tenter approvals.
-  - **tmux servers**: every server tmuxkit starts.
-  - **sleep seconds**: goroutines asleep in `time.Sleep`, sampled from `runtime.Stack` once a second.
-  - **CPU time**: user and system time of the binary and of every child it waited for (`getrusage`), on Linux and macOS.
-- Limits on what is counted:
-  - A process that the code under test starts outside git and the kits is not counted.
-  - A git started with an environment that drops the trace variable is not counted.
-  - A timer wait inside a `select` is not counted as sleep.
+- `tmuxkit.Main` now starts the new `internal/testkit/costkit` and prints one line after the tests, `lym test cost: {…}`.
+  `internal/testcost`, a new leaf package, declares that line and is its sole parser.
+- **git calls**: git processes in the binary's process tree, counted through `GIT_TRACE2_EVENT` on a datagram socket.
+  A git that sets its own event target, or runs without the variable, goes uncounted.
+  On Windows the socket does not open and the line is still printed, with no git call counted.
+- **processes**: those git processes plus every process a test kit starts itself.
+- **tmux servers**: every server `tmuxkit` starts.
+- **sleep seconds**: goroutines asleep in `time.Sleep`, sampled from their stacks once a second.
+- **CPU time**: user and system time of the binary and the children it waited for, on Linux and macOS,
+  less the time of the `go build` runs a test discounts.
+- Not counted: a non-git process that a test or the code under test starts directly,
+  and a timer wait in a `select` or channel receive.
+  CPU time is the only measure that sees them, and it sees waited-for processes, never waiting.
+- A binary that inherits a `GIT_TRACE2_EVENT` value, or cannot open the socket off Windows, prints no cost line
+  and is judged by its time budget alone.
 
-## Judging and keeping baselines
+## How a package is judged
 
-- The go-json counter adds a package's cost line to its measurement the same way it adds its time.
-  It skips cached results and failed runs.
-- `gateslot` gains the cost baseline record, `package-baselines.json` in the hub's gate directory under Bolt's `.lym`.
-  For each package and tier it keeps the lowest counts measured, and the lowest CPU time per machine.
-  - `RecordMeasurements` only lowers a baseline. It sets a missing one.
-  - `RaiseBaselines` is the only way up.
-  - A record that does not decode is replaced.
-- After the time budget, `checkBudget` now runs the cost check (`internal/gatecli/ratchet.go`):
-  - A count fails when it rises past its baseline by more than both `gate.package_count_margin` (template 0.2) and a small fixed floor:
-    2 processes, 2 git calls, 1 tmux server or 1 second of sleep.
-  - CPU time fails when it rises past both `gate.package_cpu_factor` (template 1.5) times the baseline and the baseline plus one second.
-    It is judged only against the baseline of the machine that ran the tests.
-  - A package the change touches that fails either check gets a cost finding.
-    The finding fails the run as a budget-only failure, and the closing budget line names the package.
-  - A package the change does not touch gets a notice line instead.
-  - A package with no baseline is judged by `gate.package_budget_sec` alone, which stays the wall-second upper bound on every machine.
-  - Both new keys are guard keys.
-- A passing `finalize` run folds its measured costs into the baselines.
-- `lym gate baseline raise <package>... --reason <why>` states a needed rise.
-  It drops the packages' baselines and keeps them open for the worktree's task.
-  Until that task's own passing `finalize` run sets them again, no other task's measurement can set them.
-  A rise whose task never lands lapses after 14 days.
-- Run records gain `package_costs`, `cost_findings` and `cost_notices`.
-  `lym gate report` gains `package_costs`: per package and tier, the baseline, any stated rise, and the newest measured cost with its host.
+- A count fails past its baseline by more than both `gate.package_count_margin` (template 0.2) and a floor:
+  2 processes, 2 git calls, 1 tmux server, or `3*sqrt(baseline+1)` seconds of sleep.
+- CPU time fails past both `gate.package_cpu_factor` (template 1.5) times the baseline and the baseline plus one second.
+- A tier with no baseline of a package is judged against that of the lowest tier covering it.
+- A touched package past its baseline runs once more and fails for the measures past their allowance in both runs.
+  The first run stands alone when the re-run judged no cost of the package,
+  and a CPU rise stands when the re-run landed on another machine.
+  An untouched package gets a notice.
+- A call whose words after `--` filter tests or change a run's cost is not judged.
+- `gate.package_budget_sec` stays as the wall-second upper bound, and alone judges a package with no baseline.
+- Both new keys are guard keys.
+- Verify halts now say "time budget or their cost baseline" and name the raise verb.
+
+## How baselines move
+
+- A passing `finalize` call keeps what its runs measured, and the task's landing folds it into the baselines.
+  A baseline follows its package down and never rises by itself.
+- Only a run of a whole package is kept.
+- `lym gate baseline raise <package>... --reason <why>` is the one way up.
+  It drops the packages' baselines and holds them open until every task that raised them lands,
+  or for 14 days if a task never does.
+  A baseline set under a rise names it in `raised_by`.
+- The record is `package-baselines.json` in the hub's gate directory, so each machine's hub keeps its own,
+  and a rise is stated in the one it applies to.
+- `lym gate report` gains `package_costs`: baseline, stated rises and newest measured cost per package and tier.
 
 ## Design decisions
 
-- **A separate baseline record.**
-  Baselines live in their own record, not derived from the tier run records.
-  The run records are pruned after two weeks, and a baseline must outlive that.
-- **Only finalize lowers baselines.**
-  Only a passing `finalize` run sets or lowers a baseline.
-  If any branch could lower one, a task that deletes a slow test would make every sibling task touching that package fail.
-- **Per-count floors.**
-  Each count's fixed floor keeps small counts and the sampled sleep time from failing on noise.
-- **How a rise is stated.**
-  A rise must go through an explicit step, so it is a verb with a required reason, and the baseline record names the task that stated it.
-  The rise holds the package open for that task only, so a sibling task's `finalize` run cannot lock in the old, lower baseline before the rise lands.
-- **`gate.package_budget_exempt` stays.**
-  It goes once baselines hold every package, which takes finalize runs after this lands.
-- **`runlog.go` split.**
-  `runlog.go` lost its budget-line renderers to `budgetrecord.go`.
-  That keeps it under the file-length cap, so its ratchet entry is removed.
+- **A separate record**, since tier run records are pruned and a baseline must outlive them.
+- **A measurement sets or lowers a baseline only at landing**,
+  so a task that deletes tests and never lands cannot fail its siblings.
+  A stated rise drops baselines at once.
+- **A rise is held open until its task lands**, so a sibling on the old code cannot set the lower baseline back.
+- **`gate.package_budget_exempt` stays** until baselines hold every package, which takes `finalize` runs after this lands.
+- `internal/gateslot/runlog.go` gave its budget line renderers to `budgetrecord.go` and left the file-length ratchet.
 
-## Tests
+## Check by hand
 
-- `TestBudgetJudgment` gains rows for:
-  - a touched package whose git calls rise past their margin (a finding);
-  - an untouched one (a notice);
-  - CPU time past the factor on the machine that holds the baseline (a finding);
-  - the same CPU time on a machine whose own baseline allows it (passes);
-  - a package with no baseline;
-  - a passing `finalize` run lowering a count and a CPU time.
-- `TestPackageBaselines` walks one record through setting, lowering, a raise, another task's measurement leaving it open,
-  the raising task setting it again, a lapsed raise, and a malformed file.
-- The gate config test gains rows refusing a negative margin and a factor between 0 and 1.
-- `TestGateReport` gains the `package_costs` rows.
-- `TestMeasurement` (tier1) checks the kit's git, process and tmux-server counts, its sleep sampling and its line.
+Untested behaviour includes:
+
+- an inherited trace target (`costkit.Start`), a socket that does not open, and `costkit.DiscountBuild`;
+- the cost-changing flags (`changesCost`), the raise refusals (`runBaselineRaise`)
+  and a report over a malformed record (`runReportVerb`);
+- the landing's call to `Deps.SettleBaselines`, and a batch landing settling its other tasks (`landed`, `landPrefix`);
+- a raise dropping its package from a pending measurement (`RaiseBaselines`),
+  and the expiry of a pending measurement (`dropStalePending`).
+
+To check:
+
+- [ ] `internal/gatecli/ratchet.go` (`baselineOf`): a lower tier with no baseline is judged against a covering tier's,
+  which is lenient for a package with tests of the higher tier.
+- [ ] `internal/gatecli/ratchet.go` (`addMeasurement`): a package with a missing-program skip is not kept,
+  nor is anything from a run that skipped watched tests.
+  A package whose tests always skip on a host gets no baseline there, after a raise too.
+- [ ] `internal/testkit/costkit/costkit.go` (`sampleSleep`): sleep is sampled,
+  and `gateslot.SleepSlack` with the re-run absorbs the noise.
+  Whether the slack covers sleeps correlated across parallel tests is unmeasured.
+- [ ] `internal/gateslot/baseline.go` (`KeepMeasurement`): a later passing `finalize` call replaces
+  the task's pending measurement, so a tier it carried is not lowered.
+  A worktree with no task keeps a measurement that no landing settles.
+- [ ] `internal/testkit/costkit/costkit.go` (`Start`): an inherited `GIT_TRACE2_EVENT` is kept,
+  so `go run ./cmd/testtiming -resources -pkg ./internal/gitkit -tags tier1` should list git processes.
+- [ ] `internal/testkit/costkit/cpu_unix.go`: `go build` runs outside the `DiscountBuild` sites count toward CPU time,
+  and how much a build's CPU time varies with the build cache is unmeasured.
+- [ ] `internal/testkit/costkit/costkit.go` (package doc): processes and timer waits are counted only in part,
+  as listed under "What is measured".
 
 ## Merge danger
 
