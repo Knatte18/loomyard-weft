@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:00:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:01:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T35 row-output-paths-from-lym
+
+- 12-17 13:01 board-write by operator: removed T35 row-output-paths-from-lym
+- 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
+- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
 
 ## drift-config-stale-reinterpret
 
@@ -64,12 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
 - 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
 - 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
-
-## row-output-paths-from-lym
-
-- 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
-- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
 
 ## T5 lens-test-rule-pointer
 
@@ -810,7 +811,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
 - 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
 - 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
-- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
 
 ## F1 farm-peer-start-and-go
 
