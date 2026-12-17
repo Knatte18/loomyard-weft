@@ -1010,6 +1010,27 @@
       "body": "Imported from [issue #482](https://github.com/Knatte18/loomyard/issues/482).\n\nA code-review fix round reported that the guard run its fix-scope rules require is refused.\n\nEvidence, quoted from the agent's friction note:\n\n\u003e `lym gate test --guards` is refused while `gate.scoper` is `none`, which the fix-scope rules ask every round to use.\n\nThis is abnormal: the instructions given to a fixer name a verb form that the same configuration refuses, so every round in such a repository hits the refusal and has to work out a substitute.\n\nWhat to do: make the fix-scope rules and the fixer brief agree with the gate config.\nEither omit the `--guards` instruction when `gate.scoper` is `none`, or let `--guards` run with a documented fallback scope.\n\nProvenance: td-bit-rotation-swing-decisions/burler-code-r1.md",
       "created": "2026-12-17T07:59:22Z",
       "revised": "2026-12-17T07:59:22Z"
+    },
+    {
+      "id": 2967,
+      "handle": "B4",
+      "slug": "design-finding-no-parent-handoff",
+      "title": "Code-review finding class design has no hand-off to the parent except deferral",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "shed"
+      ],
+      "issues": [
+        483
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #483](https://github.com/Knatte18/loomyard/issues/483).\n\nA code-review fixer received a finding it could not resolve in a fix round and found no way to pass it to the parent.\n\nEvidence, quoted from the agent's friction note:\n\n\u003e F1 asked for a port of a reference's hoisting limit as if it were a change at the string top, but the reference's limit lives in two extra cells of its banded solve and a PID-driven motor, which Models' chain has none of; no fix round can build that, and the finding class `design` gave no way to hand it to the parent but deferral.\n\nThis is abnormal: a finding that is valid but outside what a fix round can build (a design-class finding whose premise does not hold, or whose fix is a redesign) has only deferral as an outcome.\nThe parent never sees it as a question to decide, so it is closed without a ruling.\n\nWhat to do: give the fixer an outcome for a design-class finding it cannot fix, such as an escalate-to-parent disposition that posts the finding and its reason to the parent and records the parent's ruling.\n\nProvenance: td-bit-rotation-swing-decisions/burler-code-r1.md",
+      "created": "2026-12-17T07:59:30Z",
+      "revised": "2026-12-17T07:59:30Z"
     }
   ],
   "prime_owner": "neve",
