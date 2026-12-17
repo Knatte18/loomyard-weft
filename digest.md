@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:02:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:04:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## drift-config-stale-reinterpret
@@ -775,7 +775,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: released, status draft → none
 - 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: depends_on
 - 12-16 13:04 board-write by ly:triage: changed T15 format-after-gate-csharp-imports: handle E2 → T15, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note format-after-gate-csharp-imports (E2) is the only note of the format step, so it is a task of its own
-- 12-16 13:03 intake-import by ly:orch: imported issue #474 as note E2 format-after-gate-csharp-imports
 
 ## pattern-local-heddle
 
@@ -832,7 +831,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: released, status draft → none
 - 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
 - 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
-- 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
 
 ## tent-bashrc-denied
 
@@ -931,7 +929,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-ssh-entry-link
 
 - 12-16 15:44 landing by ly:DOBBY: peer-ssh-entry-link: landed as 9ef51765f0a3
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## review-branch-ow-followup-9b92b1
 
@@ -969,17 +966,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 13:11 landing by ly:DOBBY: account-ledger-lock-order: landed as 534f80fae5c6
 - 12-16 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## tenter-check-timeout
 
 - 12-16 13:10 landing by ly:DOBBY: tenter-check-timeout: landed as 8d642e8b5b5f
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## B4 cleanup-squash-merged-landed
-
-- 12-16 13:03 intake-import by ly:orch: imported issue #472 as note B4 cleanup-squash-merged-landed
 
 ## Events with no entry
 
@@ -1103,9 +1093,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 13:05 settle by ly:triage: the triage agent settled its line: tasks made: `cleanup-remote-weft-only` (`cleanup-remote-weft-only`, `cleanup-squash-merged-landed`), `format-after-gate-csharp-imports` (`format-after-gate-csharp-imports`); notes skipped: none; notes waiting: none; notes gone: none, because Bundled B3 and B4, both faults of `lym fabric cleanup` in `internal/fabricengine`, into one draft darn task with profile solid, and made E2 a draft darn task of its own with profile light and the added module label dotnet.
 - 12-16 13:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-16 13:03 settle by ly:triage: the triage agent settled its line: tasks made: `restart-cut-run-not-resumed` (`restart-cut-run-not-resumed`), `creel-sender-tented-by-process` (`creel-sender-tented-by-process`), `config-write-push-lock-wait` (`config-write-push-lock-wait`), `tented-gate-subdir-no-test` (`tented-gate-subdir-no-test`), `tent-bashrc-denied` (`tent-bashrc-denied`); notes skipped: none; notes waiting: none; notes gone: none, because Each note touches a different package (dobby, creel, config, gate, shuttle), so each became a draft darn task of its own, profile light, with no depends_on and nothing released.
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
