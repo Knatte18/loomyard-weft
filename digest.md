@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-17T09:56:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 test-prune-heavy-followup-e53fa5
-
-- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
-
 ## test-prune-heavy-packages
 
+- 12-17 09:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 09:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 09:55 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: internal/gatecli over the 60 s bar is accepted for this run under the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks); the round's fixer already applied F1 and F3, no BLOCKING finding is open and the live gate is green
 - 12-17 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8898 to ly:test-prune-heavy-packages:darn, because the orch answered the forward of the question
@@ -26,6 +23,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
 - 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
+
+## E2 test-prune-heavy-followup-e53fa5
+
+- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## test-rule-one-place
 
