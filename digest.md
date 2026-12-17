@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-trial-sandboxes-round-3
 
+- 12-17 07:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 07:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 07:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F4: the board entry keeps shuttle.tenting on only unless a step is red. Step 3 is red on cs and sbone, so the fixer sets shuttle.tenting to false in the default layer of both hubs, leaves lyt on, and makes the report and the change description say so.
 - 12-17 07:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8819 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
