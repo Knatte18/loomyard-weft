@@ -1170,7 +1170,13 @@
       "brief": "Find what makes the gates heavy, cut it, and keep the test rule in one place",
       "body": "The gates have grown heavy again; `internal/fabricengine` went from under 20 s back over 60 s.\nThe project measures where gate time goes, states the few-broad-tests rule once for every reader, and prunes the heaviest packages.",
       "created": "2026-12-17T09:08:58Z",
-      "revised": "2026-12-17T09:08:58Z"
+      "revised": "2026-12-17T09:09:17Z",
+      "order": [
+        "gate-package-weight-study",
+        "test-rule-one-place",
+        "test-prune-heavy-packages"
+      ],
+      "lane": "fast"
     }
   ],
   "prime_owner": "neve",
