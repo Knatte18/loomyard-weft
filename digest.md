@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:56:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:57:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-full-module
@@ -817,6 +817,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 07:57 board-write by operator: changed T13 stall-watch-open-concerns: depends_on; created T4 run-machinery-core (task); created T10 autonomy-two-levels (task); created T24 board-triage-start-verb (task); created T25 run-relay-split (task); created T26 autonomy-board-module (task)
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 07:45 board-write by operator: changed T19 skills-only-load-sources: depends_on; changed T18 one-instruction-per-job: depends_on; changed T13 stall-watch-open-concerns: depends_on; removed T4 entry-type-rule-set
