@@ -1,0 +1,3276 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index c89da4a13..3fe87cc8d 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -30,7 +30,7 @@
+ - `PATTERN-bolt-squash` — Rewriting Bolt's board branch: only fabric's daily squash, where the root is not owned elsewhere and the squash switch is on; trees kept and checked, pushed leased on the tip it read; a Bolt realigns onto a rewrite only from its last-held tip's twin or a folded day. (test) — [background](pattern/PATTERN-bolt-squash.md)
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+-- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via gitexec/gitrepo, raw if pinned; lym hooks only, no repo programs (tent shim: agent git, hooks in-tent), freeze while a `git_check` start runs; fabric parses no git output, gitrepo/dotgit do; fetch/pull/push under remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
++- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via gitexec/gitrepo, raw if pinned; lym hooks only, no repo programs (git shim: agent git and hooks), freeze while a `git_check` start runs; fabric parses no git output, gitrepo/dotgit do; fetch/pull/push under remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+ - `PATTERN-tent-git-writes` — Writing the code store's git from a tent: only a typed op from lym's git shim via the strand broker, run on the host in the caller's worktree on its own branch above its pushed tip, or a gated lym run; the tent holds no write grant on either store's objects, refs or logs. (test) — [background](pattern/PATTERN-tent-git-writes.md)
+ - `PATTERN-pair-remote` — Record pushes, pair teardown, tag deletion: hub-round background push per repo on milestone or max age, records then code, outages awaited, yields only to Bolt holds, no review pair; only locked `pairteardown` tears down; only housekeeping expires archive tags, origin's leased. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+diff --git a/docs/design/gui/spec.md b/docs/design/gui/spec.md
+index 59baaec2e..3c3a93b52 100644
+--- a/docs/design/gui/spec.md
++++ b/docs/design/gui/spec.md
+@@ -82,8 +82,9 @@ served as plain files with no Node build step.
+ - Autonomy: a switch in the top row of `off`, `halts` and `full`, the root orch's `beam.autonomy`.
+   A click writes the level as reed's status-bar buttons do, then redraws the switch from the setting.
+   A beam's own level is set in the beam list.
+-- Tenting: a switch in the top row with three states.
+-  `on` and `off` flip the hub's tenting with one click, which posts the change and redraws the switch from the setting.
++- Tenting: a switch in the top row with four states.
++  `on`, `shim` and `off` each set the hub's tenting with one click,
++  which posts the change and redraws the switch from the setting.
+   `n/a` shows where the kernel cannot enforce tenting, as on a machine without Landlock:
+   the switch is greyed, does nothing, and its tooltip names the reason.
+ - H4: per Claude account, a bar for the five-hour and the seven-day window.
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 87a3399d4..36bf2c136 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -168,7 +168,7 @@ A write that outlasts the request's wait shows as still running with the process
+ That child has no end action, so end the process if it hangs.
+ While it runs, a second write of the hub answers 422 naming the process id.
+ 
+-The tenting switch shows `shuttle.tenting`, `on` or `off`, and writes it in the hub's default layer,
++The tenting switch shows `shuttle.tenting`, `on`, `shim` or `off`, and writes it in the hub's default layer,
+ so it is the whole hub's.
+ On a machine whose kernel cannot enforce tenter it shows a plain `n/a` and offers no write,
+ and a write posted from a page drawn earlier is refused.
+diff --git a/docs/overview.md b/docs/overview.md
+index 17a0ed41d..ecf37e78d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -303,7 +303,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/adoptcli/            the adopt CLI command (`lym adopt`, the takeover of beam projects or root, and the runs under them, from another machine)
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+-├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request, bringing back the Slack relay and restarting creel's daemon while tenting is on)
++├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request, bringing back the Slack relay and restarting creel's daemon while tenting is on or at shim)
+ ├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, expires the records store's archive tags on origin daily behind `fabric.origin_archive_tag_retention_days`, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while tenting is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
+ ├── internal/boardcli/            the board CLI command, whose `intake close` refuses inside a tent
+ ├── internal/specverb/            the read-only verb that prints one deployed spec, the one text of a job several roles share, such as `lym board entry-types` and `lym beam triage-rules`
+@@ -413,7 +413,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/fswatch/             the one file-change event source over fsnotify, a leaf
+ ├── internal/configengine/        shared config resolution
+ ├── internal/gitexec/             shared git operations
+-├── internal/gitshim/             the git a tented session finds first on PATH: it passes each call to the real git, forwards a write of the session's repository to the strand broker after running the commit hooks, or refuses it
++├── internal/gitshim/             the git that a tented session, or one started with the shim, finds first on PATH: it passes each call to the real git, forwards a write of the session's repository to the strand broker after running the commit hooks, or refuses it
+ ├── internal/gitshimcli/          the hidden `lym gitshim` verb, which the session's git script runs
+ ├── internal/toolfloor/           the git and tmux version floor and its version-line parser, a stdlib-only leaf
+ ├── internal/gocmdenv/            the `GOTOOLCHAIN=local` and `-mod=readonly` pins of a go command run on a worktree's module, a stdlib-only leaf
+@@ -815,11 +815,14 @@ User-facing modules each get one `lym <module>` namespace:
+   While tenting is on, every such session but the orch's starts inside `lym tenter run` on Linux.
+   The orch starts outside tenter whatever the switch says, since no session starts under tenter in the prime,
+   and its run record keeps it outside through every resume, restart and revival.
+-  Tenting has three states: `on`, `shuttle.tenting` on (it is off by default) and a kernel that enforces tenter; `off`, the switch off;
++  Tenting has four states: `on`, `shuttle.tenting` on (it is off by default) and a kernel that enforces tenter;
++  `shim`, the switch at `shim` on such a kernel, where sessions start outside tenter with the git shim first on PATH;
++  `off`, the switch off;
+   and `n/a`, a kernel without the Landlock ABI tenter needs, older than Linux 7.1, or a host tenter does not run on.
+   lym asks the kernel once per process, and in state `n/a` every session and code run starts untented whatever the switch says,
+   with no check start, guard, refusal or warning.
+-  Reed's status bar shows the state after the autonomy buttons: an `on` and an `off` button, the current one lit, or a plain `n/a`;
++  Reed's status bar shows the state after the autonomy buttons:
++  an `on`, a `shim` and an `off` button, the current one lit, or a plain `n/a`;
+   a click on a button runs the hidden `lym shuttle tenting-set`, which writes `shuttle.tenting` in the hub's default layer, and does nothing in state `n/a`.
+   The hub view's tenting switch writes the same layer and shows `n/a` the same way.
+   tenter is part of the lym binary: `main` runs tenter's own command for a first argument `tenter`, before lym's root is built,
+@@ -842,6 +845,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and a tent writes nothing there.
+   That directory goes first on a tented session's PATH, so the `git` the session finds is the shim,
+   and it is off the PATH of every code run lym starts.
++  A start at `shim` makes the directory too and puts it first on that session's PATH.
+   A tented start also sets `SHLVL`, so no non-interactive bash inside on a socket reads `~/.bashrc`, which the shipped policy does not grant.
+   It also creates the Go build and module caches that `GOCACHE` and `GOMODCACHE` name in the policy's `env.set`.
+   The shipped policy points them at the sessions' own caches under `~/.cache/lym-agent`, apart from the host's,
+@@ -858,6 +862,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and names the layers on the strand's status bar button.
+   A launch or revival in a hub is also refused while the hub's host git policy, which the host runs a tented session's commits under,
+   is missing or not approved, and the refusal names its directory and how the operator installs and approves it.
++  So is a launch or revival at `shim`, whose forwarded writes run under that policy.
+   A worktree root that holds no git checkout has no host git, so a start from it is not refused for that policy.
+   The prime's dobby also tells the orch when the policy's content changes.
+   With the switch on and no lym binary to run tenter, the session starts without tenter and the launch logs a warning;
+@@ -1230,7 +1235,7 @@ User-facing modules each get one `lym <module>` namespace:
+   shows the commands that install what has a route, and runs them only at a terminal after the operator answers y or yes.
+   After an install it checks every item again,
+   and it exits non-zero while an item of its last check is missing, below its floor or refused (`internal/machinesetup`).
+-  For a hub with `shuttle.tenting` on, a kernel without the Landlock ABI tenter needs reads its kernel items `n/a`, not refused,
++  For a hub with `shuttle.tenting` on or shim, a kernel without the Landlock ABI tenter needs reads its kernel items `n/a`, not refused,
+   since tenting is `n/a` there and sessions start untented.
+   `lym machine release key` creates this machine's release key when it has none and prints its public key,
+   and `lym machine release trust <machine> <public-key>` pins another machine's key, which `--clear` removes;
+diff --git a/internal/beamcli/dobbydeps_integration_test.go b/internal/beamcli/dobbydeps_integration_test.go
+index 03cb51ab6..0c82f84f7 100644
+--- a/internal/beamcli/dobbydeps_integration_test.go
++++ b/internal/beamcli/dobbydeps_integration_test.go
+@@ -365,7 +365,7 @@ func TestHubDobbyDeps_TicksStartThePrimesPushersAndRunEveryModule(t *testing.T)
+ // TestHubDobbyDeps_PrimeTickEnsuresRelay pins that the prime's tick starts the Slack relay.
+ // It does so while the presence is slack and the relay is down.
+ // It starts nothing in the states `lym slack stop` and a gave-up relay leave.
+-// It also pins that the tick starts creel's daemon only while tenting is on.
++// It also pins that the tick starts creel's daemon only while tenting is on or at shim.
+ // The switch alone does not turn tenting on where the kernel cannot enforce tenter's grants.
+ // It redirects the credential directory with t.Setenv, which is process-global state, so it does not run in parallel.
+ func TestHubDobbyDeps_PrimeTickEnsuresRelay(t *testing.T) {
+@@ -438,20 +438,22 @@ func TestHubDobbyDeps_PrimeTickEnsuresRelay(t *testing.T) {
+ 		t.Errorf("prime Tick() with presence terminal = %v, %v; want false, nil", inFlight, err)
+ 	}
+ 
+-	// With tenting on and no creel daemon answering, the tick reaches the daemon's spawn.
++	// With tenting on or at shim and no creel daemon answering, the tick reaches the daemon's spawn.
+ 	// With the switch off it starts none, and with a daemon answering it returns no creel error.
+-	// On a kernel that cannot enforce tenter's grants the switch turned on starts none either.
+-	switchOn := []yamlengine.KV{{Key: shuttleengine.TentingKey, Value: "true"}}
+-	if _, err := configengine.Set(fabricengine.ConfigDirs(prime), shuttleengine.ConfigSpec(), configengine.LayerDefault, switchOn); err != nil {
+-		t.Fatalf("set the tenting switch on: %v", err)
+-	}
+-	_, err = primeDeps.Tick(t.Context(), dobbyengine.TickInput{})
+-	if tenting.KernelEnforces() {
+-		if !errors.Is(err, creelcli.ErrDaemonNotSpawnedUnderTest) {
+-			t.Errorf("prime Tick() with tenting on and no creel daemon = %v; want an error matching ErrDaemonNotSpawnedUnderTest", err)
+-		}
+-	} else if err != nil {
+-		t.Errorf("prime Tick() in tenting state n/a and no creel daemon = %v; want nil, since it starts no daemon", err)
++	// On a kernel that cannot enforce tenter's grants the switch turned on or to shim starts none either.
++	for _, value := range []string{"shim", "true"} {
++		set := []yamlengine.KV{{Key: shuttleengine.TentingKey, Value: value}}
++		if _, err := configengine.Set(fabricengine.ConfigDirs(prime), shuttleengine.ConfigSpec(), configengine.LayerDefault, set); err != nil {
++			t.Fatalf("set the tenting switch to %s: %v", value, err)
++		}
++		_, err = primeDeps.Tick(t.Context(), dobbyengine.TickInput{})
++		if tenting.KernelEnforces() {
++			if !errors.Is(err, creelcli.ErrDaemonNotSpawnedUnderTest) {
++				t.Errorf("prime Tick() with tenting %s and no creel daemon = %v; want an error matching ErrDaemonNotSpawnedUnderTest", value, err)
++			}
++		} else if err != nil {
++			t.Errorf("prime Tick() in tenting state n/a and no creel daemon = %v; want nil, since it starts no daemon", err)
++		}
+ 	}
+ 	startCreelDaemon(t, h, "ly:orch")
+ 	if _, err := primeDeps.Tick(t.Context(), dobbyengine.TickInput{}); errors.Is(err, creelcli.ErrDaemonNotSpawnedUnderTest) {
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+index 238c80121..1842b5eab 100644
+--- a/internal/beamcli/dobbyprime.go
++++ b/internal/beamcli/dobbyprime.go
+@@ -103,8 +103,8 @@ func hubTenterBudget(prime *lymcwd.Location) dobbyengine.TenterBudgetDeps {
+ 	}
+ }
+ 
+-// ensureCreelWhileTenting starts creel's daemon for prime's hub when none answers, while tenting is on.
+-// A tented session reaches creel's daemon for the strand broker.
++// ensureCreelWhileTenting starts creel's daemon for prime's hub when none answers, while tenting is on or at shim.
++// A tented session and the git shim of a session at shim reach creel's daemon for the strand broker.
+ // A daemon that exited on a binary replace must therefore come back.
+ // With tenting off or n/a it starts nothing, and a switch that does not read returns its error and starts nothing.
+ func ensureCreelWhileTenting(prime *lymcwd.Location) error {
+@@ -112,10 +112,11 @@ func ensureCreelWhileTenting(prime *lymcwd.Location) error {
+ 	if err != nil {
+ 		return shuttleengine.TentingUnreadable(err)
+ 	}
+-	if cfg.TentingState() != shuttleengine.TentingOn {
+-		return nil
++	switch cfg.TentingState() {
++	case shuttleengine.TentingOn, shuttleengine.TentingShim:
++		return creelcli.StartHubDaemon(prime)
+ 	}
+-	return creelcli.StartHubDaemon(prime)
++	return nil
+ }
+ 
+ // primeTick returns the prime dobby's Tick.
+@@ -123,7 +124,7 @@ func ensureCreelWhileTenting(prime *lymcwd.Location) error {
+ // It runs the autonomy module's tick.
+ // It also reads where the hub's terminal windows stand, at most every few minutes and off the tick.
+ // It carries the hub's hibernate request and keeps the Slack relay up.
+-// While tenting is on it also keeps creel's daemon up.
++// While tenting is on or at shim it also keeps creel's daemon up.
+ // It returns their errors joined.
+ func primeTick(prime *lymcwd.Location, module *autonomyengine.Module, carrier *hibernateengine.Carrier, startPusher func(runpusher.Target) (bool, error)) func(context.Context, dobbyengine.TickInput) (bool, error) {
+ 	var relayEpisodes logger.EpisodeSet
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 4a258b18e..cc7be4130 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -330,7 +330,7 @@
+ // `hubDobbyDeps` fills every seam of the engine from told paths.
+ // The dobby's working directory is the hub root and never a worktree.
+ // Only the prime's dobby carries the hub's hibernate request and Slack relay.
+-// Its tick also starts creel's daemon when none answers, while tenting is on,
++// Its tick also starts creel's daemon when none answers, while tenting is on or at shim,
+ // so a daemon that exited on a binary replace comes back with no creel verb run by hand.
+ // It alone also trims the build cache of the scoper the hub's gate config names.
+ // It alone watches the hub's tenter policy while tenting is on.
+diff --git a/internal/cardverify/runner.go b/internal/cardverify/runner.go
+index d64d05313..216da633a 100644
+--- a/internal/cardverify/runner.go
++++ b/internal/cardverify/runner.go
+@@ -79,6 +79,8 @@ func (r Runner) runLine(ctx context.Context, line, site string, out io.Writer) s
+ 		r.phase(false)
+ 		return r.execute(ctx, line, env, out, 0)
+ 	}
++	// Any other line runs the worktree's code, which reaches the real git.
++	env = tenting.StripGitShimEnv(env)
+ 	confinement, err := r.confinement()
+ 	if err != nil {
+ 		return fmt.Sprintf("failed to start: %v", err)
+diff --git a/internal/creelengine/brokercall.go b/internal/creelengine/brokercall.go
+index 8e4ba95bb..22e855de0 100644
+--- a/internal/creelengine/brokercall.go
++++ b/internal/creelengine/brokercall.go
+@@ -43,7 +43,7 @@ func (c *Client) Broker(verb string, request json.RawMessage, retryCap time.Dura
+ 			if !errors.As(err, &lost) {
+ 				return nil, err
+ 			}
+-			reason = fmt.Sprintf("%v; the prime dobby starts creel's daemon on its next tick while tenting is on,"+
++			reason = fmt.Sprintf("%v; the prime dobby starts creel's daemon on its next tick while shuttle.tenting is on or shim,"+
+ 				" and any lym creel verb run from a host shell, such as lym creel inbox, starts it", err)
+ 		} else {
+ 			// A connection that takes no deadline is already broken, which the exchange reports.
+diff --git a/internal/driftengine/steprun.go b/internal/driftengine/steprun.go
+index c4033e5e3..4dda174f5 100644
+--- a/internal/driftengine/steprun.go
++++ b/internal/driftengine/steprun.go
+@@ -134,7 +134,7 @@ func runStep(ctx context.Context, run stepRun) (stepOutcome, error) {
+ 	}
+ 	defer logFile.Close()
+ 
+-	environ := slices.Concat(os.Environ(), renderEnv(run.Step.Env))
++	environ := slices.Concat(tenting.StripGitShimEnv(os.Environ()), renderEnv(run.Step.Env))
+ 	if run.Slot.inherited != "" {
+ 		environ = append(environ, gateslot.InheritEnv+"="+run.Slot.inherited)
+ 	}
+diff --git a/internal/gatecli/gateenv.go b/internal/gatecli/gateenv.go
+new file mode 100644
+index 000000000..d4a21669b
+--- /dev/null
++++ b/internal/gatecli/gateenv.go
+@@ -0,0 +1,46 @@
++// gateenv.go builds the environment a gate call's children start from.
++
++package gatecli
++
++import (
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/envconfig"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// gateEnv returns the environment a gate call's children start from.
++// It is base without the strand name, this process's trace id, an inherited prebuilt `lym` and the session's git shim.
++// The shim goes because those children run the worktree's code.
++// The hub env module's variables follow, then the build-server switches.
++// Without the strand name a test driving `lym fabric` never meets a role guard that reads it.
++// The trace id is new at every run, and it would change the test cache key of every package that reads it.
++// The module's variables replace inherited ones of the same name.
++// A tier's or a build's own env, appended later, replaces them.
++// The build-server switches come last, so a variable of the module never undoes them.
++func gateEnv(base []string, hubEnv envconfig.Config) []string {
++	env := slices.DeleteFunc(slices.Clone(base), func(entry string) bool {
++		return strings.HasPrefix(entry, agentname.StrandNameEnv+"=") || strings.HasPrefix(entry, logger.TraceIDEnv+"=")
++	})
++	env = tenting.StripGitShimEnv(gateslot.StripPrebuilt(env))
++	env = append(env, hubEnv.Entries()...)
++	return withBuildServerOff(env)
++}
++
++// withBuildServerOff returns env with every proc.BuildServerOffEnv variable set to its value.
++// It replaces any inherited value of the same name.
++// This keeps any .NET build a run starts from leaving MSBuild servers behind.
++func withBuildServerOff(env []string) []string {
++	env = slices.DeleteFunc(env, func(entry string) bool {
++		return slices.ContainsFunc(proc.BuildServerOffEnv, func(v proc.EnvVar) bool { return strings.HasPrefix(entry, v.Name+"=") })
++	})
++	for _, v := range proc.BuildServerOffEnv {
++		env = append(env, v.Name+"="+v.Value)
++	}
++	return env
++}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index e17ec8aae..9cdf0c3cd 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -19,7 +19,6 @@ import (
+ 	"syscall"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/farmcore"
+@@ -32,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // siteLabelPrefix starts every holder and wait record this verb writes.
+@@ -123,7 +123,8 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if refusal := request.resolveConfinement("gate test", location, inHub, root); refusal != "" {
+ 		return output.Err(out, refusal)
+ 	}
+-	request.sessionEnv = os.Environ()
++	// The children's environment holds no git shim, so a comparison that did would read PATH as the call's own change.
++	request.sessionEnv = tenting.StripGitShimEnv(os.Environ())
+ 	request.tierTestsUnread = !scopeKindOf(cfg).readsTierTests
+ 
+ 	// The green record lives in the wait dir of location, the hub's worktree, beside the hub's record in its gate dir.
+@@ -968,33 +969,3 @@ func catchTerminatingSignals(ctx context.Context) (context.Context, *atomic.Int3
+ func exitAfterSignal(caught *atomic.Int32, code int) int {
+ 	return gatecore.ExitAfterSignal(int(caught.Load()), code)
+ }
+-
+-// gateEnv returns the environment a gate call's children start from.
+-// It is base without the strand name, this process's trace id and an inherited prebuilt `lym`.
+-// The hub env module's variables follow, then the build-server switches.
+-// Without the strand name a test driving `lym fabric` never meets a role guard that reads it.
+-// The trace id is new at every run, and it would change the test cache key of every package that reads it.
+-// The module's variables replace inherited ones of the same name.
+-// A tier's or a build's own env, appended later, replaces them.
+-// The build-server switches come last, so a variable of the module never undoes them.
+-func gateEnv(base []string, hubEnv envconfig.Config) []string {
+-	env := slices.DeleteFunc(slices.Clone(base), func(entry string) bool {
+-		return strings.HasPrefix(entry, agentname.StrandNameEnv+"=") || strings.HasPrefix(entry, logger.TraceIDEnv+"=")
+-	})
+-	env = gateslot.StripPrebuilt(env)
+-	env = append(env, hubEnv.Entries()...)
+-	return withBuildServerOff(env)
+-}
+-
+-// withBuildServerOff returns env with every proc.BuildServerOffEnv variable set to its value.
+-// It replaces any inherited value of the same name.
+-// This keeps any .NET build a run starts from leaving MSBuild servers behind.
+-func withBuildServerOff(env []string) []string {
+-	env = slices.DeleteFunc(env, func(entry string) bool {
+-		return slices.ContainsFunc(proc.BuildServerOffEnv, func(v proc.EnvVar) bool { return strings.HasPrefix(entry, v.Name+"=") })
+-	})
+-	for _, v := range proc.BuildServerOffEnv {
+-		env = append(env, v.Name+"="+v.Value)
+-	}
+-	return env
+-}
+diff --git a/internal/gatecli/run_test.go b/internal/gatecli/run_test.go
+index 96fb41b8c..ac2cb3a1c 100644
+--- a/internal/gatecli/run_test.go
++++ b/internal/gatecli/run_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -20,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -299,8 +301,16 @@ func TestGateEnv_DropsTheSessionsIdentityAndLaysTheHubsVariablesBeforeTheBuildSe
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	shimDir := t.TempDir()
++	if err := os.WriteFile(filepath.Join(shimDir, "git"), []byte(tenting.GitShimScriptHeader), 0o755); err != nil {
++		t.Fatalf("write the shim script: %v", err)
++	}
+ 	base := []string{
+ 		"KEEP=1",
++		"PATH=" + shimDir + string(os.PathListSeparator) + "/usr/bin",
++		tenting.GitShimDirEnv + "=" + shimDir,
++		tenting.WorktreeEnv + "=/hub/task",
++		tenting.CodeStoreEnv + "=/hub/store.git",
+ 		agentname.StrandNameEnv + "=a-strand",
+ 		logger.TraceIDEnv + "=0123456789abcdef",
+ 		gateslot.PrebuiltLymEnv + "=/stale/lym",
+@@ -312,6 +322,7 @@ func TestGateEnv_DropsTheSessionsIdentityAndLaysTheHubsVariablesBeforeTheBuildSe
+ 
+ 	want := []string{
+ 		"KEEP=1",
++		"PATH=/usr/bin",
+ 		"BUILD_MARK=inherited",
+ 		"BUILD_MARK=from-hub",
+ 		"MSBUILDDISABLENODEREUSE=1",
+diff --git a/internal/gitshim/doc.go b/internal/gitshim/doc.go
+index f3a0a48d7..5ae46dc0f 100644
+--- a/internal/gitshim/doc.go
++++ b/internal/gitshim/doc.go
+@@ -1,10 +1,11 @@
+-// Package gitshim is the git that lym puts first on PATH inside a tented session.
++// Package gitshim is the git that lym puts first on PATH in a session it starts inside tenter, or with the shim alone.
+ // It reads each call and passes, forwards or refuses it.
+ // A passed call replaces the process with the real git, so it costs no git process beyond the one it runs.
+ // A forwarded call is a typed operation on the session's worktree, which the broker judges and runs outside the tent.
+ // A refused call names a way forward.
+ //
+-// A forwarded commit runs the repository's pre-commit, prepare-commit-msg and commit-msg hooks inside the tent.
++// A forwarded commit runs the repository's pre-commit, prepare-commit-msg and commit-msg hooks in the session.
++// A tented session runs them inside its tent.
+ // The host that writes the commit runs none.
+ // The other hooks cannot stop a commit and do not run.
+ // commit -a forwards its stage before the hooks, so they see the index the commit writes,
+@@ -13,9 +14,10 @@
+ // It also stops there on a message it cannot read or that is empty.
+ //
+ // The shim is a convenience, never the boundary.
+-// A session that calls the real git by its path, clears PATH or starts a process with its own PATH skips it,
+-// and the session's filesystem grants then refuse every write to the code store.
+-// The list of refused forms is likewise a message aid: a write it misses fails on those grants with git's own error.
++// A session that calls the real git by its path, clears PATH or starts a process with its own PATH skips it.
++// Inside a tent the session's filesystem grants then refuse every write to the code store;
++// a session started with the shim alone has no such grants, so that git writes the store.
++// The list of refused forms is likewise a message aid: inside a tent, a write it misses fails on the grants.
+ // The shell guard's amend row refuses --amend in the agent's shell,
+ // and the shim refuses it for programs that guard does not see.
+ //
+diff --git a/internal/gitshimcli/cli.go b/internal/gitshimcli/cli.go
+index b46cd7e11..d14bb7de8 100644
+--- a/internal/gitshimcli/cli.go
++++ b/internal/gitshimcli/cli.go
+@@ -14,12 +14,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+-// Command returns the hidden gitshim verb, which runs its arguments as one git call of a tented session.
++// Command returns the hidden gitshim verb, which runs its arguments as one git call of a session that has the git shim.
+ // Every argument reaches the shim unparsed, and the process takes the call's exit status.
+ func Command() *cobra.Command {
+ 	return &cobra.Command{
+ 		Use:    "gitshim [<arg>...]",
+-		Short:  "run one git call of a tented session",
++		Short:  "run one git call of a session that has the git shim",
+ 		Hidden: true,
+ 		Annotations: map[string]string{
+ 			clihelp.AudienceAnnotation:        clihelp.AudienceInternal,
+diff --git a/internal/gitshimcli/doc.go b/internal/gitshimcli/doc.go
+index 05e7bf8f1..974d74728 100644
+--- a/internal/gitshimcli/doc.go
++++ b/internal/gitshimcli/doc.go
+@@ -1,2 +1,2 @@
+-// Package gitshimcli is the cobra module of the hidden gitshim verb, which the git script of a tented session runs.
++// Package gitshimcli is the cobra module of the hidden gitshim verb, which a session's git shim script runs.
+ package gitshimcli
+diff --git a/internal/hardencli/cli.go b/internal/hardencli/cli.go
+index 1295d37a2..38562a075 100644
+--- a/internal/hardencli/cli.go
++++ b/internal/hardencli/cli.go
+@@ -76,9 +76,10 @@ func deployDevBin(worktreeRoot string, confinement tenting.Confinement) error {
+ 	program, args := confinement.Argv(program, devDeployArgs, nil)
+ 	cmd := exec.Command(program, args...)
+ 	cmd.Dir = worktreeRoot
++	cmd.Env = tenting.StripGitShimEnv(os.Environ())
+ 	if confinement.ConfigDir != "" {
+ 		// The config directory is tenter's own variable, set on the process the deploy starts, which is tenter.
+-		cmd.Env = append(os.Environ(), tenting.ConfigDirEnv+"="+confinement.ConfigDir)
++		cmd.Env = append(cmd.Env, tenting.ConfigDirEnv+"="+confinement.ConfigDir)
+ 	}
+ 	logger.Info("hardencli: deploying the .dev-bin lym", "dir", worktreeRoot, "exe", program, "args", args)
+ 	if combined, err := cmd.CombinedOutput(); err != nil {
+diff --git a/internal/hubgeom/tentingset.go b/internal/hubgeom/tentingset.go
+index 24adac6aa..7e7740816 100644
+--- a/internal/hubgeom/tentingset.go
++++ b/internal/hubgeom/tentingset.go
+@@ -6,7 +6,6 @@ import (
+ 	"bytes"
+ 	"fmt"
+ 	"os/exec"
+-	"strconv"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -16,18 +15,18 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+-// SetTenting sets the hub's tenting switch to on in the hub's default layer, the one layer the key is taken in.
++// SetTenting sets the hub's tenting switch to value in the hub's default layer, the one layer the key is taken in.
+ // The write records why as its reason.
+ // It writes through a `config shuttle --layer default --set` child of the binary lymBinary resolves.
+ // The child runs in the anchor of prime, the hub's prime, and the set waits for it.
+ // A failed write is an error naming the child's first line of output and the way forward.
+-func SetTenting(prime *lymcwd.Location, on bool, why string, lymBinary func() (string, error)) error {
++func SetTenting(prime *lymcwd.Location, value shuttleengine.TentingSwitch, why string, lymBinary func() (string, error)) error {
+ 	exe, err := lymBinary()
+ 	if err != nil {
+ 		return err
+ 	}
+ 	module := shuttleengine.ConfigSpec().Name
+-	setting := shuttleengine.TentingKey + "=" + strconv.FormatBool(on)
++	setting := shuttleengine.TentingKey + "=" + value.ConfigValue()
+ 	layer := string(configengine.LayerDefault)
+ 	command := exec.Command(exe, "config", module, "--layer", layer, "--set", setting, "--why", why)
+ 	command.Dir = prime.AnchorPath()
+@@ -41,8 +40,8 @@ func SetTenting(prime *lymcwd.Location, on bool, why string, lymBinary func() (s
+ 	logger.Info("hubgeom: the tenting switch write ended", "output", combined.String(), "err", err)
+ 	if err != nil {
+ 		firstLine, _, _ := strings.Cut(strings.TrimSpace(combined.String()), "\n")
+-		return fmt.Errorf("%s was not set to %t: %v %s; way forward: run `lym config %s --layer %s --set %s` in %s",
+-			configengine.KeyName(module, shuttleengine.TentingKey), on, err, firstLine, module, layer, setting, command.Dir)
++		return fmt.Errorf("%s was not set to %s: %v %s; way forward: run `lym config %s --layer %s --set %s` in %s",
++			configengine.KeyName(module, shuttleengine.TentingKey), value.ConfigValue(), err, firstLine, module, layer, setting, command.Dir)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/hubview/actions.go b/internal/hubview/actions.go
+index c64ab0aaa..493425b4a 100644
+--- a/internal/hubview/actions.go
++++ b/internal/hubview/actions.go
+@@ -221,8 +221,8 @@ func checkTentingApplies(hub Hub) error {
+ // tentingArgs takes the value the tenting switch is set to.
+ func tentingArgs(_ InboxItem, form url.Values) (actionArgs, error) {
+ 	value := form.Get("tenting")
+-	if value != "true" && value != "false" {
+-		return actionArgs{}, errors.New("pick on or off")
++	if value != "true" && value != "shim" && value != "false" {
++		return actionArgs{}, errors.New("pick on, shim or off")
+ 	}
+ 	return actionArgs{words: []string{"tenting=" + value, "--why", ViewWhy}}, nil
+ }
+diff --git a/internal/hubview/header.go b/internal/hubview/header.go
+index 7d33f2a2f..f77d601b6 100644
+--- a/internal/hubview/header.go
++++ b/internal/hubview/header.go
+@@ -42,6 +42,9 @@ type HeaderFacts struct {
+ 	Autonomy stopclass.Level
+ 	// Tenting reports that sessions start inside tenter: the switch is on, on a kernel that enforces tenter.
+ 	Tenting bool
++	// TentingShim reports that sessions start outside tenter with the git shim alone:
++	// the switch is at shim, on a kernel that enforces tenter.
++	TentingShim bool
+ 	// TentingNotApplicable reports that the kernel cannot enforce tenter.
+ 	// Sessions then start outside it whatever the switch says, and the tenting switch shows n/a and offers no write.
+ 	TentingNotApplicable bool
+diff --git a/internal/hubview/templates/header.html b/internal/hubview/templates/header.html
+index eb18add9a..d90935e14 100644
+--- a/internal/hubview/templates/header.html
++++ b/internal/hubview/templates/header.html
+@@ -40,7 +40,8 @@ still running since {{.Age}}{{with .PID}} as pid {{.}}; end that process if it h
+ {{- else}}
+ <form hx-post="{{.TentingURL}}" hx-target="next .status">
+ <button name="tenting" value="true"{{if .Facts.Tenting}} class="current"{{end}}{{if .Tenting.Running}} disabled{{end}}>on</button>
+-<button name="tenting" value="false"{{if not .Facts.Tenting}} class="current"{{end}}{{if .Tenting.Running}} disabled{{end}}>off</button>
++<button name="tenting" value="shim"{{if .Facts.TentingShim}} class="current"{{end}}{{if .Tenting.Running}} disabled{{end}}>shim</button>
++<button name="tenting" value="false"{{if not (or .Facts.Tenting .Facts.TentingShim)}} class="current"{{end}}{{if .Tenting.Running}} disabled{{end}}>off</button>
+ </form>
+ {{- end}}
+ <span class="status">
+diff --git a/internal/languageconfig/renamecheck.go b/internal/languageconfig/renamecheck.go
+index b020d3b0a..568bd9067 100644
+--- a/internal/languageconfig/renamecheck.go
++++ b/internal/languageconfig/renamecheck.go
+@@ -67,7 +67,7 @@ func RenameCheckRunnerWithEnv(vars func() ([]string, error), confine func() (ten
+ 		for _, v := range proc.BuildServerOffEnv {
+ 			set = append(set, v.Name+"="+v.Value)
+ 		}
+-		return runRenameCheckIn(append(os.Environ(), set...), confinement.LineWithEnv(shell.Posix(), command, set), dir)
++		return runRenameCheckIn(append(tenting.StripGitShimEnv(os.Environ()), set...), confinement.LineWithEnv(shell.Posix(), command, set), dir)
+ 	}
+ }
+ 
+diff --git a/internal/machinecli/setup.go b/internal/machinecli/setup.go
+index f688b845a..fb80a249b 100644
+--- a/internal/machinecli/setup.go
++++ b/internal/machinecli/setup.go
+@@ -84,5 +84,6 @@ func hubSetupNeeds(hub string) (machinesetup.HubNeeds, error) {
+ 	if err != nil {
+ 		return machinesetup.HubNeeds{}, shuttleengine.TentingUnreadable(err)
+ 	}
+-	return machinesetup.HubNeeds{Scoper: gate.Scoper, Toolchains: gate.Farm.Toolchains, Tenting: shuttle.Tenting}, nil
++	tenting := shuttle.Tenting != shuttleengine.TentingSwitchOff
++	return machinesetup.HubNeeds{Scoper: gate.Scoper, Toolchains: gate.Farm.Toolchains, Tenting: tenting}, nil
+ }
+diff --git a/internal/machinesetup/doc.go b/internal/machinesetup/doc.go
+index f25d5f656..6de33a655 100644
+--- a/internal/machinesetup/doc.go
++++ b/internal/machinesetup/doc.go
+@@ -14,7 +14,7 @@
+ // The report-only items are the claude program, the GitHub token and the Claude accounts the machine-wide registry holds.
+ // A token that no source yields is missing.
+ // A token check that refuses to look reads refused, with the way forward the refusal names.
+-// While a live hub turns tenting on, the kernel's Landlock ABI and its legacy TIOCSTI setting are items too.
++// While a live hub's switch is on or shim, the kernel's Landlock ABI and its legacy TIOCSTI setting are items too.
+ // tenter judges both, and a refusal carries the way forward its owner names.
+ // A kernel whose Landlock tenter refuses puts tenting in state n/a: sessions start outside tenter there.
+ // Both kernel items then read n/a, which leaves the report complete.
+diff --git a/internal/machinesetup/items.go b/internal/machinesetup/items.go
+index f575124cf..aa623e7c2 100644
+--- a/internal/machinesetup/items.go
++++ b/internal/machinesetup/items.go
+@@ -227,7 +227,7 @@ func (c checker) accountItems() []Item {
+ 	return items
+ }
+ 
+-// kernelItems judges the kernel settings tenter needs, for the hubs that turn tenting on.
++// kernelItems judges the kernel settings tenter needs, for the hubs whose tenting switch is on or shim.
+ // A kernel whose Landlock tenter refuses puts tenting in state n/a, so both items read not applicable:
+ // sessions there start outside tenter, and tenter's terminal setting goes unjudged.
+ func (c checker) kernelItems(tented []string) []Item {
+diff --git a/internal/machinesetup/report.go b/internal/machinesetup/report.go
+index 78ac6e31b..9c17a4cdf 100644
+--- a/internal/machinesetup/report.go
++++ b/internal/machinesetup/report.go
+@@ -45,7 +45,8 @@ type HubNeeds struct {
+ 	Scoper string
+ 	// Toolchains name the rows whose toolchains a tier run of the hub needs besides its own.
+ 	Toolchains []string
+-	// Tenting reports whether the hub starts its sessions inside tenter, which needs the kernel items.
++	// Tenting reports whether the hub starts its sessions inside tenter or with the git shim.
++	// Either needs the kernel items, since the shim's writes run through the host's git, which runs inside tenter.
+ 	Tenting bool
+ }
+ 
+diff --git a/internal/reedcli/barpush.go b/internal/reedcli/barpush.go
+index b2affdcd2..fcc6b44e2 100644
+--- a/internal/reedcli/barpush.go
++++ b/internal/reedcli/barpush.go
+@@ -66,6 +66,7 @@ func productionBarSources() barSources {
+ // tentingStateWords maps each tenting state to the word of the tenting state line that draws it.
+ var tentingStateWords = map[shuttleengine.TentingState]string{
+ 	shuttleengine.TentingOn:            reedengine.TentingButtonOn,
++	shuttleengine.TentingShim:          reedengine.TentingButtonShim,
+ 	shuttleengine.TentingOff:           reedengine.TentingButtonOff,
+ 	shuttleengine.TentingNotApplicable: reedengine.TentingNotApplicableWord,
+ }
+diff --git a/internal/reedcli/barpush_test.go b/internal/reedcli/barpush_test.go
+index 8088e3daf..31e48cf3f 100644
+--- a/internal/reedcli/barpush_test.go
++++ b/internal/reedcli/barpush_test.go
+@@ -51,6 +51,7 @@ func TestAutonomyButtonWords_DrawsEachLevel(t *testing.T) {
+ 		want  string
+ 	}{
+ 		{"TentingOn", shuttleengine.TentingOn, "tenting-on"},
++		{"TentingShim", shuttleengine.TentingShim, "tenting-shim"},
+ 		{"TentingOff", shuttleengine.TentingOff, "tenting-off"},
+ 		{"TentingNotApplicable", shuttleengine.TentingNotApplicable, "tenting-n/a"},
+ 	}
+diff --git a/internal/reedengine/bar.go b/internal/reedengine/bar.go
+index 812acd50f..f78ecff97 100644
+--- a/internal/reedengine/bar.go
++++ b/internal/reedengine/bar.go
+@@ -64,12 +64,14 @@ const (
+ )
+ 
+ // The words of the tenting state line the tenting switch reads.
+-// TentingButtonOn and TentingButtonOff are each the word that lights its button, and the name of its button's user range.
++// TentingButtonOn, TentingButtonShim and TentingButtonOff are each the word that lights its button,
++// and the name of its button's user range.
+ // TentingNotApplicableWord draws a plain unlit n/a and no range.
+ // A state line with none of them draws no tenting switch.
+ // The state line is what the hub's watchdog pushes into @lym_tenting_state.
+ const (
+ 	TentingButtonOn          = "tenting-on"
++	TentingButtonShim        = "tenting-shim"
+ 	TentingButtonOff         = "tenting-off"
+ 	TentingNotApplicableWord = "tenting-n/a"
+ )
+@@ -307,24 +309,26 @@ const (
+ 
+ 	// Each tenting word's condition is true while the state line holds that word.
+ 	tentingOnCondition            = "#{m:*" + TentingButtonOn + "*," + tentingState + "}"
++	tentingShimCondition          = "#{m:*" + TentingButtonShim + "*," + tentingState + "}"
+ 	tentingOffCondition           = "#{m:*" + TentingButtonOff + "*," + tentingState + "}"
+ 	tentingNotApplicableCondition = "#{m:*" + TentingNotApplicableWord + "*," + tentingState + "}"
+ 
+-	// tentingSwitchShownCondition is true while the state line holds either button word: tenting can be on here.
+-	tentingSwitchShownCondition = "#{||:" + tentingOnCondition + "," + tentingOffCondition + "}"
++	// tentingSwitchShownCondition is true while the state line holds any button word: tenting can be on here.
++	tentingSwitchShownCondition = "#{||:" + tentingOnCondition + ",#{||:" + tentingShimCondition + "," + tentingOffCondition + "}}"
+ 
+-	// tentingOnButtonFormat and tentingOffButtonFormat are the tenting buttons:
++	// tentingOnButtonFormat, tentingShimButtonFormat and tentingOffButtonFormat are the tenting buttons:
+ 	// each a user range named by its word and labelled with its state.
+-	// Only the button of the current state is lit: on green and off white.
+-	tentingOnButtonFormat  = "#[range=user|" + TentingButtonOn + " #{?" + tentingOnCondition + ",bg=green fg=black bold," + unlitButtonStyle + "}] on #[norange list=on default] "
+-	tentingOffButtonFormat = "#[range=user|" + TentingButtonOff + " #{?" + tentingOffCondition + ",bg=white fg=black bold," + unlitButtonStyle + "}] off #[norange list=on default] "
++	// Only the button of the current state is lit: on green, shim yellow and off white.
++	tentingOnButtonFormat   = "#[range=user|" + TentingButtonOn + " #{?" + tentingOnCondition + ",bg=green fg=black bold," + unlitButtonStyle + "}] on #[norange list=on default] "
++	tentingShimButtonFormat = "#[range=user|" + TentingButtonShim + " #{?" + tentingShimCondition + ",bg=yellow fg=black bold," + unlitButtonStyle + "}] shim #[norange list=on default] "
++	tentingOffButtonFormat  = "#[range=user|" + TentingButtonOff + " #{?" + tentingOffCondition + ",bg=white fg=black bold," + unlitButtonStyle + "}] off #[norange list=on default] "
+ 
+ 	// tentingFormat is the tenting switch, after the plain label tenting.
+-	// While tentingSwitchShownCondition holds it is the on and off buttons.
++	// While tentingSwitchShownCondition holds it is the on, shim and off buttons.
+ 	// While the state line holds TentingNotApplicableWord it is a plain unlit n/a with no range.
+ 	// A click on it then dispatches nothing.
+ 	// It draws nothing while the state line is unset or empty.
+-	tentingFormat = "#{?" + tentingSwitchShownCondition + ",tenting " + tentingOnButtonFormat + tentingOffButtonFormat + ",#{?" + tentingNotApplicableCondition + ",tenting n/a ,}}"
++	tentingFormat = "#{?" + tentingSwitchShownCondition + ",tenting " + tentingOnButtonFormat + tentingShimButtonFormat + tentingOffButtonFormat + ",#{?" + tentingNotApplicableCondition + ",tenting n/a ,}}"
+ 
+ 	// statusFormatToggles is status-format[2].
+ 	// It holds the follow button, the slack toggle, the RC button and the away toggle.
+diff --git a/internal/reedengine/bar_test.go b/internal/reedengine/bar_test.go
+index 93671ccfc..6f9119693 100644
+--- a/internal/reedengine/bar_test.go
++++ b/internal/reedengine/bar_test.go
+@@ -54,7 +54,8 @@ func sessionLoopTwoFormats(format string, loopStart int) int {
+ // They are drawn only while that line holds an autonomy word, after the label auto, one button per level.
+ // Only the current level's button is lit: off white, halts green and full red.
+ // The tenting switch ends the line and reads the server-global tenting state line.
+-// While that line holds tenting-on or tenting-off it draws the on and off buttons, the matching one lit.
++// While that line holds tenting-on, tenting-shim or tenting-off it draws the on, shim and off buttons.
++// The button that matches the line is lit.
+ // While it holds tenting-n/a it draws a plain n/a with no range, and while it is empty nothing.
+ func TestStatusFormatToggles_TogglesFollowTheFollowButton(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -70,9 +71,10 @@ func TestStatusFormatToggles_TogglesFollowTheFollowButton(t *testing.T) {
+ 	const autonomyShownWhen = "#{?#{||:" + autonomyOff + ",#{||:" + autonomyHalts + "," + autonomyFull + "}},"
+ 	const tentingJob = "#{@lym_tenting_state}"
+ 	const tentingOn = "#{m:*tenting-on*," + tentingJob + "}"
++	const tentingShim = "#{m:*tenting-shim*," + tentingJob + "}"
+ 	const tentingOff = "#{m:*tenting-off*," + tentingJob + "}"
+ 	const tentingNotApplicable = "#{m:*tenting-n/a*," + tentingJob + "}"
+-	const tentingShownWhen = "#{?#{||:" + tentingOn + "," + tentingOff + "},"
++	const tentingShownWhen = "#{?#{||:" + tentingOn + ",#{||:" + tentingShim + "," + tentingOff + "}},"
+ 	markers := []string{"#[range=user|follow ", "#[range=user|slack ", rcShownWhen, "#[range=user|rc ", "#[range=user|away ", autonomyShownWhen, tentingShownWhen}
+ 	at := make([]int, len(markers))
+ 	for i, marker := range markers {
+@@ -95,6 +97,7 @@ func TestStatusFormatToggles_TogglesFollowTheFollowButton(t *testing.T) {
+ 
+ 	wantTenting := tentingShownWhen + "tenting " +
+ 		"#[range=user|tenting-on #{?" + tentingOn + ",bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] " +
++		"#[range=user|tenting-shim #{?" + tentingShim + ",bg=yellow fg=black bold,bg=colour236 fg=white}] shim #[norange list=on default] " +
+ 		"#[range=user|tenting-off #{?" + tentingOff + ",bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] " +
+ 		",#{?" + tentingNotApplicable + ",tenting n/a ,}}"
+ 	if got := statusFormatToggles[at[6]:]; got != wantTenting {
+@@ -105,6 +108,7 @@ func TestStatusFormatToggles_TogglesFollowTheFollowButton(t *testing.T) {
+ 		name, condition, wantDrawn string
+ 	}{
+ 		{"On", tentingOn, "#[range=user|tenting-on #{?" + tentingOn + ",bg=green"},
++		{"Shim", tentingShim, "#[range=user|tenting-shim #{?" + tentingShim + ",bg=yellow"},
+ 		{"Off", tentingOff, "#[range=user|tenting-off #{?" + tentingOff + ",bg=white"},
+ 		{"NotApplicable", tentingNotApplicable, ",tenting n/a ,}}"},
+ 	}
+diff --git a/internal/reedengine/bindings.go b/internal/reedengine/bindings.go
+index 7ad20ec81..331e9e6af 100644
+--- a/internal/reedengine/bindings.go
++++ b/internal/reedengine/bindings.go
+@@ -81,8 +81,9 @@ const farmClickCommandOption = "@lym_farm_click_command"
+ // The click reads it through `#{E:...}` inside run-shell, like followCommandOption.
+ const tentingClickCommandOption = "@lym_tenting_click_command"
+ 
+-// tentingButtonCondition is true for a click on either tenting button, and false for one on the n/a word.
+-const tentingButtonCondition = "#{||:#{==:#{mouse_status_range}," + TentingButtonOn + "},#{==:#{mouse_status_range}," + TentingButtonOff + "}}"
++// tentingButtonCondition is true for a click on any tenting button, and false for one on the n/a word.
++const tentingButtonCondition = "#{||:#{==:#{mouse_status_range}," + TentingButtonOn + "},#{||:#{==:#{mouse_status_range}," +
++	TentingButtonShim + "},#{==:#{mouse_status_range}," + TentingButtonOff + "}}}"
+ 
+ // bindingsBuildOption is the server-global user option naming the build whose bindings the server holds.
+ // Its value is the build's VCS commit time in RFC 3339 UTC, a space, then its revision label.
+@@ -171,7 +172,7 @@ func followClickCommand(followJump bool) string {
+ // When remoteControlClick holds, a click on the RC button then runs the line pinned in remoteControlClickCommandOption.
+ // When autonomyClick holds, a click on an autonomy button then runs the line pinned in autonomyClickCommandOption.
+ // When farmClick holds, a click on the farm field then runs the line pinned in farmClickCommandOption.
+-// When tentingClick holds, a click on either tenting button then runs the line pinned in tentingClickCommandOption.
++// When tentingClick holds, a click on any tenting button then runs the line pinned in tentingClickCommandOption.
+ // Each reports that its line is pinned; when false its branch is not bound.
+ func bindingArgvs(switchPrev, switchNext string, followJump, buttonClick, slackClick, remoteControlClick, autonomyClick, farmClick, tentingClick bool) [][]string {
+ 	argvs := [][]string{
+diff --git a/internal/reedengine/bindings_test.go b/internal/reedengine/bindings_test.go
+index 865e59b63..61eb16759 100644
+--- a/internal/reedengine/bindings_test.go
++++ b/internal/reedengine/bindings_test.go
+@@ -91,7 +91,7 @@ func TestBindingArgvs_BindsTheFiveAltKeysAndTheStatusClickInTheRootTableOnly(t *
+ 
+ 		click := clickArgv(t, bindingArgvs(prev, next, true, true, true, true, true, true, true))
+ 		joined := strings.Join(click, " ")
+-		for _, rangeType := range []string{"shell", "window", "session", "follow", "rc", "farm", "tenting-on", "tenting-off"} {
++		for _, rangeType := range []string{"shell", "window", "session", "follow", "rc", "farm", "tenting-on", "tenting-shim", "tenting-off"} {
+ 			if !strings.Contains(joined, "#{==:#{mouse_status_range},"+rangeType+"}") {
+ 				t.Errorf("status click binding %q does not dispatch on range %q", joined, rangeType)
+ 			}
+@@ -121,7 +121,7 @@ func TestBindingArgvs_BindsTheFiveAltKeysAndTheStatusClickInTheRootTableOnly(t *
+ 		rcBranch := []string{`\;`, "if-shell", "-F", "#{==:#{mouse_status_range},rc}", `run-shell -b "#{E:@lym_rc_click_command}"`}
+ 		autonomyBranch := []string{`\;`, "if-shell", "-F", "#{m:autonomy-*,#{mouse_status_range}}", `run-shell -b "#{E:@lym_autonomy_click_command}"`}
+ 		farmBranch := []string{`\;`, "if-shell", "-F", "#{==:#{mouse_status_range},farm}", `run-shell -b "#{E:@lym_farm_click_command}"`}
+-		tentingBranch := []string{`\;`, "if-shell", "-F", "#{||:#{==:#{mouse_status_range},tenting-on},#{==:#{mouse_status_range},tenting-off}}", `run-shell -b "#{E:@lym_tenting_click_command}"`}
++		tentingBranch := []string{`\;`, "if-shell", "-F", "#{||:#{==:#{mouse_status_range},tenting-on},#{||:#{==:#{mouse_status_range},tenting-shim},#{==:#{mouse_status_range},tenting-off}}}", `run-shell -b "#{E:@lym_tenting_click_command}"`}
+ 		tests := []struct {
+ 			name                                                                     string
+ 			buttonClick, slackClick, rcClick, autonomyClick, farmClick, tentingClick bool
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 2d82c8a77..4178eea66 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -228,8 +228,9 @@
+ // The bar only draws those options and runs no `#()` job, so a redraw starts no process.
+ // The farm field says whether the hub's farm is up, the prime's beam.gate_host and the farm machine's throttle;
+ // a click on it runs `lym gate farm throttle on`, or `off` while the field shows the throttle.
+-// The tenting switch says whether the hub's sessions start inside tenter: on, off, or n/a where tenting cannot be on.
+-// While it holds on or off it is a pair of buttons, and a click on one runs the hidden `lym shuttle tenting-set`.
++// The tenting switch says whether the hub's sessions start inside tenter: on, shim, off, or n/a.
++// At shim they start outside tenter with the git shim alone, and n/a is a machine where tenting cannot be on.
++// While it holds on, shim or off it is a row of buttons, and a click on one runs the hidden `lym shuttle tenting-set`.
+ // While it holds n/a it draws a plain n/a with no click range.
+ // A click on a toggle, an autonomy button or a tenting button writes the bar signal BarSignalFileName.
+ // So does a change of a farm machine's throttle, in every hub paired with the machine.
+diff --git a/internal/shuttlecli/tentingset.go b/internal/shuttlecli/tentingset.go
+index 4640b62c7..b32e663ab 100644
+--- a/internal/shuttlecli/tentingset.go
++++ b/internal/shuttlecli/tentingset.go
+@@ -21,9 +21,10 @@ import (
+ const tentingSetWhy = "the tenting switch on reed's status bar"
+ 
+ // tentingButtonValues maps the word of each tenting button on reed's status bar to the switch value a click on it sets.
+-var tentingButtonValues = map[string]bool{
+-	reedengine.TentingButtonOn:  true,
+-	reedengine.TentingButtonOff: false,
++var tentingButtonValues = map[string]shuttleengine.TentingSwitch{
++	reedengine.TentingButtonOn:   shuttleengine.TentingSwitchOn,
++	reedengine.TentingButtonShim: shuttleengine.TentingSwitchShim,
++	reedengine.TentingButtonOff:  shuttleengine.TentingSwitchOff,
+ }
+ 
+ // tentingSetCmd returns the hidden `shuttle tenting-set` verb.
+@@ -34,7 +35,7 @@ func tentingSetCmd() *cobra.Command {
+ 		Short:       "set the hub's tenting switch to the value of the clicked tenting button on reed's bar",
+ 		Hidden:      true,
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+-		Long: `tenting-set is what a click on reed's tenting switch, on or off, runs, from a
++		Long: `tenting-set is what a click on reed's tenting switch, on, shim or off, runs, from a
+ worktree of the clicked session's hub. <button> is the clicked button's word, as
+ the bar names its range. The verb sets ` + tentingName() + ` to that button's value in
+ the hub's default layer, the one layer the key is taken in, through
+@@ -77,9 +78,9 @@ the lym log are the only places the outcome shows.`,
+ // A button that is no tenting button's word, a directory in no hub and a failed write are errors with the way forward.
+ // A click in tenting state n/a writes nothing and answers a message that says so.
+ func setTentingFromClick(button string) (message, hubPath string, err error) {
+-	on, known := tentingButtonValues[button]
++	value, known := tentingButtonValues[button]
+ 	if !known {
+-		return "", "", fmt.Errorf("shuttle: no tenting button %q; way forward: click on or off on reed's bar", button)
++		return "", "", fmt.Errorf("shuttle: no tenting button %q; way forward: click on, shim or off on reed's bar", button)
+ 	}
+ 	dir, err := lymcwd.Getwd()
+ 	if err != nil {
+@@ -101,11 +102,11 @@ func setTentingFromClick(button string) (message, hubPath string, err error) {
+ 	switch {
+ 	case cfg.TentingState() == shuttleengine.TentingNotApplicable:
+ 		return fmt.Sprintf("lym: tenting is n/a on this machine, whose kernel cannot enforce tenter, so %s was not changed", name), location.HubPath, nil
+-	case cfg.Tenting == on:
+-		return fmt.Sprintf("lym: %s is already %t", name, on), location.HubPath, nil
++	case cfg.Tenting == value:
++		return fmt.Sprintf("lym: %s is already %s", name, value.ConfigValue()), location.HubPath, nil
+ 	}
+-	if err := hubgeom.SetTenting(prime, on, tentingSetWhy, selfexec.LymBinary); err != nil {
++	if err := hubgeom.SetTenting(prime, value, tentingSetWhy, selfexec.LymBinary); err != nil {
+ 		return "", location.HubPath, err
+ 	}
+-	return fmt.Sprintf("lym: %s is now %t", name, on), location.HubPath, nil
++	return fmt.Sprintf("lym: %s is now %s", name, value.ConfigValue()), location.HubPath, nil
+ }
+diff --git a/internal/shuttleengine/accountlinks_linux_test.go b/internal/shuttleengine/accountlinks_linux_test.go
+index 83150b8c9..445602a3c 100644
+--- a/internal/shuttleengine/accountlinks_linux_test.go
++++ b/internal/shuttleengine/accountlinks_linux_test.go
+@@ -78,7 +78,7 @@ func TestRunner_ChecksSharedAccountLinksBeforeATentedStart(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tentingCfg := fastConfig
+-	tentingCfg.Tenting = true
++	tentingCfg.Tenting = TentingSwitchOn
+ 	tests := []struct {
+ 		name string
+ 		// change alters the account directory before the start.
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index 7e8b09e99..2889d5926 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -478,7 +478,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 			events: "START\nSTOP:held\n",
+ 			setup: func(h *waitRelaunchHarness) {
+ 				h.reed.Screen = "IDLE"
+-				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.cfg.Tenting = TentingSwitchOn
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+ 				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{NotEnforced: "namespaces (user namespaces are restricted)"}, nil
+@@ -511,7 +511,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 			setup: func(h *waitRelaunchHarness) {
+ 				h.reed.Screen = "IDLE"
+ 				h.run.state.GuardedPaths = []string{"/home/u/.claude/settings.json"}
+-				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.cfg.Tenting = TentingSwitchOn
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+ 				h.fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths, _ []string) (tenting.Check, error) {
+ 					if slices.Contains(paths, "/home/u/.claude/settings.json") {
+@@ -531,7 +531,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 			events: "START\nSTOP:held\n",
+ 			setup: func(h *waitRelaunchHarness) {
+ 				h.reed.Screen = "IDLE"
+-				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.cfg.Tenting = TentingSwitchOn
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+ 				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, fmt.Errorf("%w: config directory not approved", tenting.ErrRefused)
+@@ -550,6 +550,30 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "ATentingSwitchTurnedToShimWithNoHostGitPolicyKeepsTheSessionRunningAndNoticesItOnce", timeout: 2 * time.Minute,
++			events: "START\nSTOP:held\n",
++			setup: func(h *waitRelaunchHarness) {
++				h.reed.Screen = "IDLE"
++				h.run.state.Tented = true
++				h.fx.Runner.cfg.Tenting = TentingSwitchShim
++				h.fx.Runner.cfg.BoltDir = boltWithNoHostGitPolicy(h.t, "grants: {}\n")
++				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
++				linkedCheckout(h.t, h.fx.Worktree)
++			},
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeTimeout {
++					t.Errorf("Wait() = outcome %q, error %v; want the run left waiting until it timed out", h.result.Outcome, h.err)
++				}
++				if got := callsOf(h.reed.CallLog, "EndStrandProcess") + callsOf(h.reed.CallLog, "RelaunchStrand"); got != 0 {
++					t.Errorf("reed calls = %v; want the session neither ended nor relaunched", h.reed.CallLog)
++				}
++				refusals := slices.DeleteFunc(slices.Clone(h.notices), func(notice string) bool { return !strings.HasPrefix(notice, "[tenter]") })
++				if len(refusals) != 1 || !strings.Contains(refusals[0], "lym tenter approve") {
++					t.Errorf("tenter notices = %q; want one naming lym tenter approve", refusals)
++				}
++			},
++		},
+ 		{
+ 			name: "AFailedLoginOfASessionInsideTenterRenewsTheLoginAndResumesTheSession", finishes: true,
+ 			events: "START\nAUTHERR:authentication_failed\n",
+@@ -573,7 +597,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 			setup: func(h *waitRelaunchHarness) {
+ 				h.run.state.Tented = true
+ 				// The tenting switch stays on, so the restart launches inside tenter again and its failed login is renewed too.
+-				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.cfg.Tenting = TentingSwitchOn
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+ 				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, nil
+@@ -611,7 +635,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 			setup: func(h *waitRelaunchHarness) {
+ 				h.run.state.Tented = true
+ 				// The tenting switch stays on, so no restart for a change of the switch ends the session during the retries.
+-				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.cfg.Tenting = TentingSwitchOn
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+ 				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, nil
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 4e39519f7..e6c6da411 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -347,7 +347,7 @@ const envFileName = "bash-env.sh"
+ // reed's pane prelude exports LYM_BIN as that binary's absolute path.
+ // It adds nothing when LYM_BIN is unset or empty.
+ // Its third statement prepends LYM_GIT_SHIM_DIR to PATH when that is set and not empty,
+-// so a tented session's git shim stays ahead of lym's install directory.
++// so the git shim of a session that has one stays ahead of lym's install directory.
+ // The file runs those three statements and nothing else.
+ // Every expansion is double-quoted, so a path with spaces holds.
+ // It changes only the default stdin and PATH of the tool's own shell.
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 65d44bca9..eaa3a2e63 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -40,7 +40,7 @@
+ // The file also prepends the parent directory of `agentname.LymBinEnv` to `PATH`,
+ // so the Bash tool shadows the executables the pane shell shadows;
+ // a resumed session follows its pane's latest binary.
+-// In a tented session it then prepends the git shim directory `tenting.GitShimDirEnv` names,
++// In a session with the git shim it then prepends the shim directory `tenting.GitShimDirEnv` names,
+ // so the shim stays ahead of that directory.
+ // It changes only the default stdin and `PATH` of the tool's own shell and grants or denies nothing.
+ // A `CLAUDE_ENV_FILE` the operator's own environment exports is overridden for lym-spawned sessions only.
+diff --git a/internal/shuttleengine/config.go b/internal/shuttleengine/config.go
+index e23b6f8d7..8a8124d5e 100644
+--- a/internal/shuttleengine/config.go
++++ b/internal/shuttleengine/config.go
+@@ -25,7 +25,7 @@ type configSource struct {
+ 
+ // tentingNow reads the tenting switch as the config's layers hold it now, so a change reaches a runner already running.
+ // A config built in code, with no source, answers the value it holds.
+-func (c Config) tentingNow() (bool, error) {
++func (c Config) tentingNow() (TentingSwitch, error) {
+ 	if c.source.module == "" {
+ 		return c.Tenting, nil
+ 	}
+@@ -33,13 +33,13 @@ func (c Config) tentingNow() (bool, error) {
+ 	spec.Name = c.source.module
+ 	resolved, err := configengine.LoadOrTemplate(c.source.dirs, spec)
+ 	if err != nil {
+-		return false, err
++		return "", err
+ 	}
+ 	var read struct {
+-		Tenting bool `yaml:"tenting"`
++		Tenting TentingSwitch `yaml:"tenting"`
+ 	}
+ 	if err := yaml.Unmarshal(resolved, &read); err != nil {
+-		return false, fmt.Errorf("unmarshal shuttle config: %w", err)
++		return "", fmt.Errorf("unmarshal shuttle config: %w", err)
+ 	}
+ 	return read.Tenting, nil
+ }
+@@ -86,9 +86,11 @@ type Config struct {
+ 	// Leave it off for a hub whose work needs Python.
+ 	DenyPython bool `yaml:"deny_python"`
+ 
+-	// Tenting switches starting every session inside tenter, the confinement the lym binary runs as `lym tenter`, on.
++	// Tenting is the tenting switch.
++	// On starts every session inside tenter, the confinement the lym binary runs as `lym tenter`.
++	// Shim starts every session outside tenter with lym's git shim first on its PATH.
+ 	// It is off by default, and only the hub's default layer sets it, so no worktree turns its own confinement off or on.
+-	Tenting bool `yaml:"tenting"`
++	Tenting TentingSwitch `yaml:"tenting"`
+ 
+ 	// EditLoopEdits is how many repeat edits of one file by one agent within EditLoopWindowS make an edit loop.
+ 	// A repeat is an edit that redoes content an earlier edit of the file in the window undid.
+diff --git a/internal/shuttleengine/config_test.go b/internal/shuttleengine/config_test.go
+index ab5e11ddc..4052f60a8 100644
+--- a/internal/shuttleengine/config_test.go
++++ b/internal/shuttleengine/config_test.go
+@@ -95,8 +95,8 @@ func TestLoadConfig_TemplateDefaultsResolve(t *testing.T) {
+ 	if !cfg.DenyPython {
+ 		t.Error("DenyPython = false, want true")
+ 	}
+-	if cfg.Tenting {
+-		t.Error("Tenting = true, want false")
++	if cfg.Tenting != shuttleengine.TentingSwitchOff {
++		t.Errorf("Tenting = %q, want %q", cfg.Tenting, shuttleengine.TentingSwitchOff)
+ 	}
+ 	for _, line := range strings.Split(shuttleengine.ConfigTemplate(), "\n") {
+ 		if strings.HasPrefix(line, "claude") {
+@@ -345,10 +345,20 @@ func TestLoadConfig_TentingOnlyFromTheHubDefault(t *testing.T) {
+ 		name                      string
+ 		defaultBody, worktreeBody string
+ 		localBody                 string
+-		wantTenting               bool
+-		wantErr                   bool
++		wantTenting               shuttleengine.TentingSwitch
++		// wantErr is set for a layer the key is refused in; wantErrText holds the texts of any other refusal.
++		wantErr     bool
++		wantErrText []string
+ 	}{
+-		{name: "the default layer turns it on", defaultBody: "tenting: true\n", worktreeBody: "# none\n", wantTenting: true},
++		{name: "the default layer turns it on", defaultBody: "tenting: true\n", worktreeBody: "# none\n", wantTenting: shuttleengine.TentingSwitchOn},
++		{name: "the default layer sets the shim alone", defaultBody: "tenting: shim\n", worktreeBody: "# none\n", wantTenting: shuttleengine.TentingSwitchShim},
++		{name: "another spelling of true turns it on", defaultBody: "tenting: on\n", worktreeBody: "# none\n", wantTenting: shuttleengine.TentingSwitchOn},
++		{
++			name:         "a value other than a boolean or shim is refused",
++			defaultBody:  "tenting: tent\n",
++			worktreeBody: "# none\n",
++			wantErrText:  []string{`shuttle.tenting must be true, false or shim, got "tent"`, "--set tenting=<value>"},
++		},
+ 		{name: "a worktree file turning it off is refused", defaultBody: "tenting: true\n", worktreeBody: "tenting: false\n", wantErr: true},
+ 		{name: "a local file turning it on is refused", defaultBody: "# none\n", worktreeBody: "# none\n", localBody: "tenting: true\n", wantErr: true},
+ 	}
+@@ -378,11 +388,19 @@ func TestLoadConfig_TentingOnlyFromTheHubDefault(t *testing.T) {
+ 				}
+ 				return
+ 			}
++			if len(tt.wantErrText) > 0 {
++				for _, want := range tt.wantErrText {
++					if err == nil || !strings.Contains(err.Error(), want) {
++						t.Errorf("LoadConfig err = %v; want it to hold %q", err, want)
++					}
++				}
++				return
++			}
+ 			if err != nil {
+ 				t.Fatalf("LoadConfig: %v", err)
+ 			}
+ 			if cfg.Tenting != tt.wantTenting {
+-				t.Errorf("LoadConfig Tenting = %v; want %v", cfg.Tenting, tt.wantTenting)
++				t.Errorf("LoadConfig Tenting = %q; want %q", cfg.Tenting, tt.wantTenting)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index e733f9a7c..9325f6122 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -129,7 +129,7 @@
+ // A trailing exit of the pane's shell, and the lines that end an opened session's strand, stay outside tenter.
+ // With the switch on and no lym binary to run tenter, the session starts without tenter after a warning.
+ // With the switch off, every session starts unconfined.
+-// Tenting has three states, which Config.TentingState answers: on, off and n/a.
++// Tenting has four states, which Config.TentingState answers: on, shim, off and n/a.
+ // State n/a is a kernel that cannot enforce tenter's file grants, one without Landlock at the ABI tenter needs,
+ // or a host tenter does not run on.
+ // There every session, revival and code run starts unconfined whatever the switch says.
+@@ -142,6 +142,8 @@
+ // It probes the engine's paths the session's latest launch recorded beside lym's own.
+ // A refusal leaves the session running as it is.
+ // So does a guarded path the session could write or redirect, or a socket it could reach.
++// A restart out of tenter at shim likewise gets the check of a launch with the git shim first,
++// so a missing or unapproved host git policy leaves the session running inside tenter.
+ // Any of these is noticed through the runner's notifier.
+ // An account the worktree resolves to since that launch is first probed at the restart's launch.
+ // A session opened with no run record is not compared.
+@@ -182,8 +184,8 @@
+ // It is logged at Warn when the session starts inside tenter.
+ //
+ // Runner.RequireTenter and RevivalWrapRequiringTenter are the required-tenter mode.
+-// With the switch on and no lym binary to run tenter, a launch or revival then fails.
+-// The error names the way forward, and no session starts without tenter.
++// With the switch on or at shim and no lym binary, a launch or revival then fails.
++// The error names the way forward, and no session starts without tenter or the git shim the switch asks for.
+ // With the switch off, sessions still start unconfined.
+ // Runner.RelaunchUnderAccount relaunches a held strand's session under the account its worktree resolves to now.
+ // It finds the strand's run from its run record and waits the run to its end.
+@@ -209,6 +211,15 @@
+ // So the `git` that the program and those its shells start find is the shim.
+ // Code lym runs gets a PATH with every shim directory removed, and no such variable.
+ //
++// The switch's third value, shim, starts a session outside tenter with that same shim directory first on its PATH.
++// The session gets the shim, worktree and code store variables a tented session gets, through `tenting.ShimLine`,
++// so the shim sends its git writes to the code store through the strand broker as it does inside tenter.
++// Nothing confines the session: a call of the real git by its path skips the shim.
++// A start at shim checks the hub's host git policy as a tented start does, since the broker's git runs under it.
++// A session of the prime's checkout gets no shim, since the broker runs no git there.
++// Neither does a run whose Spec keeps it outside tenter.
++// Code lym runs, and every rule that asks whether tenting is on, take shim as off.
++//
+ // CodeRunConfinement answers the tenter that lym's own programs run a worktree's code inside, under the same switch.
+ // That code is an LLM's even when a program outside every tent starts it.
+ // The code reads the same `_tenter/` policy with the same placeholder values, after a check start from the worktree root.
+diff --git a/internal/shuttleengine/gitshimstart.go b/internal/shuttleengine/gitshimstart.go
+new file mode 100644
+index 000000000..8299b212e
+--- /dev/null
++++ b/internal/shuttleengine/gitshimstart.go
+@@ -0,0 +1,102 @@
++// gitshimstart.go starts a session with lym's git shim first on its PATH and no tenter, while the switch is at shim.
++// The shim sends the session's git writes to its code store through the strand broker, as it does for a tented session.
++// Nothing confines the session, so a call of the real git by its path skips the shim and writes the store itself.
++
++package shuttleengine
++
++import (
++	"fmt"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// launchWithShim returns launch with its pane lines run outside tenter with lym's git shim first on their PATH.
++// It serves a launch while the tenting switch is at shim.
++// With no lym binary to run the shim, it logs a warning and returns launch unchanged;
++// on a runner RequireTenter set, it returns an error naming the way forward instead.
++// A start shimWrapper refuses is an error too, and no session starts.
++func (r *Runner) launchWithShim(launch Launch) (Launch, error) {
++	lymBinary := r.tenter.look()
++	if lymBinary == "" {
++		if r.tenter.required {
++			return Launch{}, tenterRequiredError(TentingSwitchShim, "no session starts")
++		}
++		logger.Warn("shuttle: "+keyName(TentingKey)+" is shim but "+tenting.Absence()+", so the session starts without the git shim", "key", TentingKey)
++		return launch, nil
++	}
++	wrap, err := shimWrapper(r.cfg, r.worktreeRoot, lymBinary, r.tenter)
++	if err != nil {
++		return Launch{}, err
++	}
++	sh := shell.ForGOOS()
++	launch.Cmd = wrap(sh, launch.Cmd)
++	launch.ResumeCmd = wrap(sh, launch.ResumeCmd)
++	return launch, nil
++}
++
++// reviveWithShim answers a revival's rewrite of line while the tenting switch is at shim, and what the line starts.
++// line is the stored line with its wrap removed, and it runs outside tenter with lym's git shim first on its PATH.
++// The worktree at worktreeRoot is the session's, and cfg holds the hub's Bolt checkout.
++// With no lym binary to run the shim, it logs a warning and the line runs as it is.
++// With seams.required set, that is an error instead, and the line starts nothing.
++// A start shimWrapper refuses is an error too.
++func reviveWithShim(sh shell.Shell, cfg Config, worktreeRoot, line string, seams tenterSeams) (string, revivalOutcome, bool, error) {
++	lymBinary := seams.look()
++	if lymBinary == "" {
++		if seams.required {
++			return "", revivalStartsNothing, false, tenterRequiredError(TentingSwitchShim, "the session is not revived")
++		}
++		logger.Warn("shuttle: "+keyName(TentingKey)+" is shim but "+tenting.Absence()+", so the revived session starts without the git shim", "key", TentingKey)
++		return line, revivalUntented, false, nil
++	}
++	wrap, err := shimWrapper(cfg, worktreeRoot, lymBinary, seams)
++	if err != nil {
++		return "", revivalStartsNothing, false, err
++	}
++	return wrap(sh, line), revivalUntented, false, nil
++}
++
++// shimWrapper checks a start from the worktree at worktreeRoot with the git shim of the lym binary at lymBinary.
++// It answers the rewrite that runs a pane line, in a shell's dialect, with that shim first on its PATH.
++// The line's programs also get the worktree root and, when its git data resolves, the code store it belongs to:
++// the shim routes that store's writes to the broker.
++// A rewritten line that ends by exiting the pane's shell keeps that exit outside.
++// A line that starts nothing comes back unchanged.
++// The prime's checkout is the code store itself, in which the broker runs no git,
++// so there the rewrite leaves every line as it is and the session runs as with the switch off.
++// Made outside every tent from a git checkout in a hub, the check refuses a host git policy missing or not approved.
++// The broker runs the shim's writes under that policy, and the error names how the operator installs and approves it.
++// The shim directory's script is written first, and a failed write is an error.
++func shimWrapper(cfg Config, worktreeRoot, lymBinary string, seams tenterSeams) (func(sh shell.Shell, line string) string, error) {
++	geometry, gitErr := dotgit.Read(worktreeRoot)
++	if gitErr == nil && geometry.GitDir == geometry.CommonDir {
++		return func(_ shell.Shell, line string) string { return line }, nil
++	}
++	if err := checkHostGit(cfg, worktreeRoot, lymBinary, seams); err != nil {
++		return nil, err
++	}
++	shimDir, err := seams.shimDir(lymBinary)
++	if err != nil {
++		return nil, fmt.Errorf("shuttle: prepare the git shim a session at %s starts with: %w", keyName(TentingKey), err)
++	}
++	env := map[string]string{tenting.GitShimDirEnv: shimDir, tenting.WorktreeEnv: worktreeRoot}
++	if gitErr == nil {
++		env[tenting.CodeStoreEnv] = filepath.Clean(geometry.CommonDir)
++	}
++	return func(sh shell.Shell, line string) string {
++		return wrapPaneLine(sh, line, func(body string) string { return tenting.ShimLine(sh, env, shimDir, body) })
++	}, nil
++}
++
++// shimDir answers the git shim directory of the lym binary at lymBinary for a start with the shim and no tenter.
++// The real one writes the directory's script first, since no tenter policy's placeholder writes it for such a start.
++func (s tenterSeams) shimDir(lymBinary string) (string, error) {
++	if s.gitShimDir != nil {
++		return s.gitShimDir(lymBinary)
++	}
++	return tenting.EnsureGitShimDir(lymBinary)
++}
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index e622ce191..2a3680df9 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -215,7 +215,7 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 	if err := os.MkdirAll(sessionDir, 0o755); err != nil {
+ 		return OpenResult{}, fmt.Errorf("shuttle: open: create the session directory: %w", err)
+ 	}
+-	launch, err = r.launchWithTenter(spec.Role, launch, engine, sessionDir, spec.Confined)
++	launch, err = r.launchWithTenter(spec.Role, launch, engine, sessionDir, spec.Confined, false)
+ 	if err != nil {
+ 		_ = os.RemoveAll(sessionDir)
+ 		return OpenResult{}, err
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index 861d54c6b..b688006fe 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -69,7 +69,7 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 	if err != nil {
+ 		return Result{}, false, fmt.Errorf("prepare the resumed session: %w", err)
+ 	}
+-	launch, err = runner.launchWithTenter(spec.Role, launch, run.engine, run.runDir, spec.Confined)
++	launch, err = runner.launchWithTenter(spec.Role, launch, run.engine, run.runDir, spec.Confined, spec.OutsideTenter)
+ 	if err != nil {
+ 		return Result{}, false, err
+ 	}
+diff --git a/internal/shuttleengine/template.yaml b/internal/shuttleengine/template.yaml
+index a2433ea96..0fce8150b 100644
+--- a/internal/shuttleengine/template.yaml
++++ b/internal/shuttleengine/template.yaml
+@@ -12,6 +12,6 @@ submit_settle_ms: 300  # milliseconds between the two input-box reads that must
+ submit_redraw_settle_ms: 300  # milliseconds for the first step of the doubling interval at which the input box is read after an Enter to confirm the send, so Claude Code has redrawn it; 0 reads at once, negative is a config error
+ engine: claude  # the engine for a spec that names none; must be a registered engine name, and an empty value is a config error
+ deny_python: true  # switches the python guard of internal/shellguard's table for every engine: a deny for the python interpreter (python, python3, python3.<minor>, optionally path-prefixed) run as a shell command in every lym-spawned session, and the system-prompt sentence announcing that deny; the hook reads this key from the hub's config on each matching call, so false lets Python through in running sessions at once, while the sentence follows the value a session launched with; on by default because what Python runs differs from machine to machine and it is often very slow; turn it off for a hub whose work needs Python, such as a Python target repo or OCR, with lym config shuttle --layer default --set deny_python=false from the prime worktree
+-tenting: false  # starts every LLM session lym launches, the orch's included, inside tenter, which the lym binary runs as lym tenter, every session reading the one policy in _tenter in the hub's Bolt checkout, with this machine's worktree and Bolt checkout paths, and the git common directories of both, given to the placeholders that policy declares; a start tenter refuses, such as one on a policy not approved with lym tenter approve, starts no session, and one tenter lets go on without some layers warns, and tells the run's parent where the launching program sends it notices; with it on and no lym binary to run tenter, as off Linux, a session starts without tenter and the launch logs a warning; off starts every session as before; a change of the switch restarts each running session lym waits on, the orch's included, with its session resumed, inside or outside tenter as the switch now says, once the session is idle, and a restart into tenter that tenter refuses leaves the session running as it is; the same switch starts lym claude's operator session under tenter, and runs the code lym's own programs start in a worktree inside tenter under that same _tenter policy: each tier command and build step of lym gate test and lym gate red-first on this machine, a plan card's Verify line that is not one gate call, drift's capture and compare, the hardener's dev deploy and the language rename checks; with it on and no tenter to run, or a check start tenter refuses, such a step fails with its way forward and never runs outside tenter, and a farm run is never wrapped; only the hub's default layer in Bolt sets it, and a worktree's tracked or local file that sets it is refused when loaded or written
++tenting: false  # starts every LLM session lym launches, the orch's included, inside tenter, which the lym binary runs as lym tenter, every session reading the one policy in _tenter in the hub's Bolt checkout, with this machine's worktree and Bolt checkout paths, and the git common directories of both, given to the placeholders that policy declares; a start tenter refuses, such as one on a policy not approved with lym tenter approve, starts no session, and one tenter lets go on without some layers warns, and tells the run's parent where the launching program sends it notices; with it on and no lym binary to run tenter, as off Linux, a session starts without tenter and the launch logs a warning; off starts every session as before; a change of the switch restarts each running session lym waits on, the orch's included, with its session resumed, inside or outside tenter as the switch now says, once the session is idle, and a restart into tenter that tenter refuses leaves the session running as it is; the same switch starts lym claude's operator session under tenter, and runs the code lym's own programs start in a worktree inside tenter under that same _tenter policy: each tier command and build step of lym gate test and lym gate red-first on this machine, a plan card's Verify line that is not one gate call, drift's capture and compare, the hardener's dev deploy and the language rename checks; with it on and no tenter to run, or a check start tenter refuses, such a step fails with its way forward and never runs outside tenter, and a farm run is never wrapped; shim, the third value, starts every session lym launches outside tenter with lym's git shim first on its PATH, so its git writes to its worktree's branch go through the strand broker under the shim's rules as they do inside tenter, but nothing confines the session: a call of the real git by its path skips the shim, the commit hooks run unconfined, and a session of the prime's checkout, the orch's included, gets no shim; at shim the code lym's own programs start, and lym claude's operator session, run as with the switch off; shim needs, as true does, a kernel that enforces tenter and the hub's approved host git policy, since the host's git the broker runs is confined by tenter, and a session whose start finds that policy missing or not approved does not start; a change between false and shim restarts no running session, and the shim reaches a session at its next launch or revival; only the hub's default layer in Bolt sets it, and a worktree's tracked or local file that sets it is refused when loaded or written
+ edit_loop_edits: 3  # edits of one file by one agent (the session, or one of its subagents or forks) within shuttle.edit_loop_window_s that make an edit loop, counting only an edit that redoes content an earlier edit of it in the window undid: an edit back to content the file held earlier undoes the edits since and never counts, so a break restored after a test check, edits walked back one by one, and a fixer or writer that edits one file many times while making progress never count; an autonomous run's wait then sends its parent one notice and the session keeps running, and the count restarts; 0 turns the watch off and installs no edit hook, negative is a config error
+ edit_loop_window_s: 300  # seconds the edits of an edit loop fall within; 0 or negative is a config error while shuttle.edit_loop_edits is above 0
+diff --git a/internal/shuttleengine/tentcredentials_test.go b/internal/shuttleengine/tentcredentials_test.go
+index 4cdc28c20..f3a274aba 100644
+--- a/internal/shuttleengine/tentcredentials_test.go
++++ b/internal/shuttleengine/tentcredentials_test.go
+@@ -31,7 +31,7 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 	}
+ 	const tenter = "/opt/bin/lym"
+ 	tentingCfg := fastConfig
+-	tentingCfg.Tenting = true
++	tentingCfg.Tenting = TentingSwitchOn
+ 	probeWithOwnReach := func(_ tenting.Confinement, dir string, _, readGuarded []string) (tenting.Check, error) {
+ 		return tenting.Confinement{}.Check(dir, nil, readGuarded)
+ 	}
+@@ -112,7 +112,7 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 			if tt.revive {
+ 				paneDir := t.TempDir()
+ 				seams := quietTentSockets(t, tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach})
+-				line, _, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
++				line, _, _, err = reviveLine(shell.Posix(), Config{Tenting: TentingSwitchOn}, paneDir, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
+ 			} else {
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+ 				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 68c2979c5..4ed26b3a9 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -7,6 +7,7 @@
+ // It also resolves the tenter lym's own programs run a worktree's code inside.
+ // Every start creates the hub directories a policy names read-only before tenter reads the policy.
+ // The shuttle config's tenting switch turns the sessions' tenter and the code's tenter on alike.
++// At shim it starts neither: a session then starts outside tenter with lym's git shim alone.
+ 
+ package shuttleengine
+ 
+@@ -43,7 +44,7 @@ const codeRunRefused = "lym runs no code of the worktree under it"
+ // Such code runs in the worktree at worktreeRoot, as a gate's tier commands do.
+ // dirs names the records worktree paired with it, and anchorPath is the anchor whose run directory root holds its runs.
+ // The tenting switch is read through the config layers under dirs.
+-// With it off the zero Confinement comes back, and the code runs outside tenter.
++// With it off or at shim the zero Confinement comes back, and the code runs outside tenter.
+ // So it does in tenting state n/a, on a kernel that cannot enforce tenter's file grants, whatever the switch says.
+ // With it on the code reads the policy every session of the hub reads, in the Bolt checkout dirs names,
+ // and a check start of tenter from worktreeRoot comes first.
+@@ -283,20 +284,22 @@ type tenterSeams struct {
+ 	inside func() bool
+ 	// path answers this process's PATH.
+ 	path func() string
+-	// gitShimDir names the git shim directory of the lym binary at a path.
++	// gitShimDir names the git shim directory of the lym binary at a path, whose script is in place.
++	// The real one writes that script first for a start with the shim and no tenter.
+ 	gitShimDir func(lymBinary string) (string, error)
+ 	// kernel reports whether the kernel enforces tenter's file grants, which tenting state on needs.
+ 	kernel func() bool
+-	// required makes a launch or revival that finds no tenter while tenting is on an error instead of a warning.
+-	// The zero value keeps the warning and starts the session without tenter.
++	// required makes a launch or revival that finds no lym binary at tenting on or shim an error instead of a warning.
++	// The zero value keeps the warning and starts the session without tenter or the git shim.
+ 	required bool
+ }
+ 
+-// tenterRequiredError is the refusal of a launch or revival that must run inside tenter and finds none.
+-// what names what the refusal stops.
+-func tenterRequiredError(what string) error {
+-	return fmt.Errorf("shuttle: %s is on but %s, so %s; way forward: restart creel's daemon from a host shell once the running lym binary's path resolves, or turn %s off",
+-		keyName(TentingKey), tenting.Absence(), what, keyName(TentingKey))
++// tenterRequiredError is the refusal of a launch or revival that finds no lym binary to run it.
++// Such a start must run inside tenter, or with the git shim.
++// value is the switch's value, and what names what the refusal stops.
++func tenterRequiredError(value TentingSwitch, what string) error {
++	return fmt.Errorf("shuttle: %s is %s but %s, so %s; way forward: restart creel's daemon from a host shell once the running lym binary's path resolves, or turn %s off",
++		keyName(TentingKey), value, tenting.Absence(), what, keyName(TentingKey))
+ }
+ 
+ // look answers the path of the binary that runs tenter through find, or the running lym binary while find is nil;
+@@ -331,9 +334,11 @@ func (s tenterSeams) look() string {
+ // The provider account's files a launch guards are not probed, since only the engine's launch names them.
+ // The shared account links the session's record names are put back first where its ended session ran inside tenter.
+ // While the switch is on, one that still does not name its target refuses the revival.
+-// The line runs without tenter, as a fresh launch's does, in four cases.
+-// They are the switch off, tenting state n/a, the switch on with no lym binary to run tenter,
++// The line runs without tenter and without the git shim, as a fresh launch's does, in four cases.
++// They are the switch off, tenting state n/a, the switch on or at shim with no lym binary to run either,
+ // and a strand whose run record keeps its session outside tenter.
++// At shim any other line runs outside tenter with lym's git shim first on its PATH.
++// A line of the prime's checkout is the exception, and runs as with the switch off.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
+ // Made outside every tent from a git checkout in a hub, it is also refused for a host git policy missing or not approved.
+ // That error names the policy's directory and how the operator installs and approves it.
+@@ -384,7 +389,7 @@ func revivalWrapUnder(dirs configengine.Dirs, worktreeRoot, paneDir string, filt
+ // A run record that keeps its session outside tenter revives the line as the switch off does.
+ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams, runRoot, strandGUID string) (string, bool, error) {
+ 	if strandKeptOutsideTenter(runRoot, strandGUID) {
+-		cfg.Tenting = false
++		cfg.Tenting = TentingSwitchOff
+ 	}
+ 	sessionOwner := worktreeRoot
+ 	on := seams.state(cfg.Tenting) == TentingOn
+@@ -532,6 +537,7 @@ const (
+ // Its temp directory lasts as long as sessionOwner.
+ // seams replace how tenter is found, the kernel checked and a start checked; a nil field keeps the real one.
+ // With seams.required set, a switch on that finds no tenter is an error and the line starts nothing.
++// At shim the line runs outside tenter with lym's git shim first on its PATH, as reviveWithShim rewrites it.
+ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, revivalOutcome, bool, error) {
+ 	unwrapped, _ := tenting.Unwrap(line)
+ 	// The filter reads the unwrapped line: inside a wrap the line is quoted, and an edit there can break the quoting.
+@@ -541,13 +547,17 @@ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner,
+ 	if unwrapped == "" || unwrapped == sh.Exit() {
+ 		return unwrapped, revivalStartsNothing, false, nil
+ 	}
+-	if seams.state(cfg.Tenting) != TentingOn {
++	switch seams.state(cfg.Tenting) {
++	case TentingShim:
++		return reviveWithShim(sh, cfg, worktreeRoot, unwrapped, seams)
++	case TentingOn:
++	default:
+ 		return unwrapped, revivalUntented, false, nil
+ 	}
+ 	tenterPath := seams.look()
+ 	if tenterPath == "" {
+ 		if seams.required {
+-			return "", revivalStartsNothing, false, tenterRequiredError("the session is not revived")
++			return "", revivalStartsNothing, false, tenterRequiredError(TentingSwitchOn, "the session is not revived")
+ 		}
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the revived session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return unwrapped, revivalUntented, false, nil
+@@ -579,14 +589,16 @@ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner,
+ 
+ // RequireTenter makes a launch or relaunch of this runner an error when no tenter is found.
+ // Without it the runner logs a warning and starts the session without tenter.
+-// The error names the way forward, and applies only while tenting is on.
+-// It is for a runner whose caller must never run outside tenter, and is set before the runner starts any session.
++// The error names the way forward, and applies only while tenting is on or at shim.
++// It is for a runner whose caller must never run without what the switch asks for.
++// It is set before the runner starts any session.
+ func (r *Runner) RequireTenter() {
+ 	r.tenter.required = true
+ }
+ 
+ // prepareLaunch prepares engine's launch of spec in runDir and runs it inside tenter while tenting is on.
+-// A spec that keeps the launch outside tenter runs it outside.
++// At shim it runs the launch with lym's git shim first on its PATH instead.
++// A spec that keeps the launch outside tenter runs it outside, with no git shim.
+ // The engine is told whether the launch runs inside tenter through spec.Confined.
+ // Where spec asks for it, the launch's lines mark the session's end.
+ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch, error) {
+@@ -596,7 +608,7 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ 	if err != nil {
+ 		return Launch{}, fmt.Errorf("shuttle: prepare run: %w", err)
+ 	}
+-	launch, err = r.launchWithTenter(spec.Role, launch, engine, runDir, spec.Confined)
++	launch, err = r.launchWithTenter(spec.Role, launch, engine, runDir, spec.Confined, spec.OutsideTenter)
+ 	if err != nil {
+ 		return Launch{}, err
+ 	}
+@@ -619,14 +631,20 @@ func (r *Runner) specConfined(spec Spec) bool {
+ // tentingSwitchOn reports whether tenting is on, with the switch as the config's layers hold it now.
+ // A switch that cannot be read again counts as the value the runner loaded, and logs a warning when logFailure is set.
+ func (r *Runner) tentingSwitchOn(logFailure bool) bool {
+-	on, err := r.cfg.tentingNow()
++	return r.tentingStateNow(logFailure) == TentingOn
++}
++
++// tentingStateNow answers the tenting state, with the switch as the config's layers hold it now.
++// A switch that cannot be read again counts as the value the runner loaded, and logs a warning when logFailure is set.
++func (r *Runner) tentingStateNow(logFailure bool) TentingState {
++	value, err := r.cfg.tentingNow()
+ 	if err != nil {
+ 		if logFailure {
+ 			logger.Warn("shuttle: "+keyName(TentingKey)+" could not be read again, so the launch keeps the value the runner loaded", "error", err)
+ 		}
+-		on = r.cfg.Tenting
++		value = r.cfg.Tenting
+ 	}
+-	return r.tenter.state(on) == TentingOn
++	return r.tenter.state(value)
+ }
+ 
+ // createGoCachesAhead makes the Go caches of the hub's tent policy while tenting is on.
+@@ -666,18 +684,24 @@ func (r *Runner) createGoCachesAhead() {
+ // tenter freezes and kills such a session through a child cgroup of the pane's scope.
+ // confined is the decision launchConfined made for this launch before its engine prepared it:
+ // the launch is wrapped exactly when it is set, so the wrap always matches the config directory the engine prepared.
++// With confined unset and the switch at shim, the launch gets lym's git shim first on its PATH from launchWithShim.
++// Set outside marks a launch its spec keeps outside tenter, which gets no shim and runs as with the switch off.
+ // With confined unset and the switch off, or in tenting state n/a, it returns launch unchanged.
+ // It makes no check start and logs no warning then.
+ // With confined unset and the switch on, no lym binary was found to run tenter.
+ // It then logs a warning and returns launch unchanged.
+ // On a runner RequireTenter set, it returns an error naming the way forward instead.
+-func (r *Runner) launchWithTenter(role string, launch Launch, engine Engine, recordDir string, confined bool) (Launch, error) {
++func (r *Runner) launchWithTenter(role string, launch Launch, engine Engine, recordDir string, confined, outside bool) (Launch, error) {
+ 	if !confined {
+-		if r.tenter.look() != "" || !r.tentingSwitchOn(true) {
++		state := r.tentingStateNow(true)
++		if state == TentingShim && !outside {
++			return r.launchWithShim(launch)
++		}
++		if r.tenter.look() != "" || state != TentingOn {
+ 			return launch, nil
+ 		}
+ 		if r.tenter.required {
+-			return Launch{}, tenterRequiredError("no session starts")
++			return Launch{}, tenterRequiredError(TentingSwitchOn, "no session starts")
+ 		}
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return launch, nil
+@@ -774,13 +798,21 @@ func launchInTenter(sh shell.Shell, confinement tenting.Confinement, launch Laun
+ // A line that ends by exiting the pane's shell keeps that exit outside tenter, so the pane's shell still exits after it.
+ // An empty line, or one that only exits the pane's shell, starts no session and is returned unchanged.
+ func lineInTenter(sh shell.Shell, confinement tenting.Confinement, line string) string {
++	return wrapPaneLine(sh, line, func(body string) string { return confinement.Line(sh, body) })
++}
++
++// wrapPaneLine returns the pane line, in sh's dialect, that runs line through wrap.
++// A line that ends by exiting the pane's shell keeps that exit outside the wrap.
++// So the pane's shell still exits after it.
++// An empty line, or one that only exits the pane's shell, starts no session and is returned unchanged.
++func wrapPaneLine(sh shell.Shell, line string, wrap func(body string) string) string {
+ 	if line == "" || line == sh.Exit() {
+ 		return line
+ 	}
+ 	const probe = "x"
+ 	exitTail := strings.TrimPrefix(sh.Chain(probe, sh.Exit()), probe)
+ 	body, endsWithExit := strings.CutSuffix(line, exitTail)
+-	wrapped := confinement.Line(sh, body)
++	wrapped := wrap(body)
+ 	if endsWithExit {
+ 		return sh.Chain(wrapped, sh.Exit())
+ 	}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index c5fba8d13..ee823a1c0 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -76,7 +76,15 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		return wrappedLine("resume-cmd", tentVars(worktree, codeStore))
+ 	}
+ 	tentingCfg := fastConfig
+-	tentingCfg.Tenting = true
++	tentingCfg.Tenting = TentingSwitchOn
++	shimCfg := fastConfig
++	shimCfg.Tenting = TentingSwitchShim
++	// shimmedLine is the pane line of a session at shim, which runs outside tenter with the shim first on its PATH.
++	shimmedLine := func(line string) func(string, string) string {
++		return func(worktree, codeStore string) string {
++			return shimLine(worktree, codeStore, line)
++		}
++	}
+ 
+ 	// Bolt is a linked worktree of the records store, whose main git dir and one other worktree hold a worktree config.
+ 	bolt := t.TempDir()
+@@ -126,6 +134,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 	inHubWithNoHostGitPolicy := inHub
+ 	inHubWithNoHostGitPolicy.BoltDir = boltWithNoHostGitPolicy(t, "grants: {}\n")
++	shimInHubWithNoHostGitPolicy := inHubWithNoHostGitPolicy
++	shimInHubWithNoHostGitPolicy.Tenting = TentingSwitchShim
+ 	// hostGitRefusal holds the texts that refuse a start for the host git policy of the hub whose Bolt checkout is at dir.
+ 	hostGitRefusal := func(dir string) []string {
+ 		hostGitDir := hostGitConfigDir(t, dir)
+@@ -174,6 +184,10 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		{name: "SwitchOnWithNoTenterStartsOutside", cfg: tentingCfg, wantCmd: fixed("launch-cmd"), wantResumeCmd: fixed("resume-cmd")},
+ 		{name: "SwitchOnWithNoTenterAndRequiredStartsNoSession", cfg: tentingCfg, required: true, wantErrText: []string{"is on but", "way forward: restart creel's daemon from a host shell"}},
+ 		{name: "SwitchOffAndRequiredStartsOutside", cfg: fastConfig, tenter: tenter, required: true, wantCmd: fixed("launch-cmd"), wantResumeCmd: fixed("resume-cmd")},
++		{name: "SwitchAtShimStartsOutsideTenterWithTheShim", cfg: shimCfg, tenter: tenter, wantCmd: shimmedLine("launch-cmd"), wantResumeCmd: shimmedLine("resume-cmd")},
++		{name: "SwitchAtShimWithNoLymBinaryStartsWithoutTheShim", cfg: shimCfg, wantCmd: fixed("launch-cmd"), wantResumeCmd: fixed("resume-cmd")},
++		{name: "SwitchAtShimWithNoLymBinaryAndRequiredStartsNoSession", cfg: shimCfg, required: true, wantErrText: []string{"is shim but", "way forward: restart creel's daemon from a host shell"}},
++		{name: "SwitchAtShimInAHubWithNoHostGitPolicyStartsNoSession", cfg: shimInHubWithNoHostGitPolicy, tenter: tenter, wantErrText: hostGitRefusal(shimInHubWithNoHostGitPolicy.BoltDir)},
+ 		{
+ 			name:          "InAHubReadsBoltsConfigWithThisMachinesPathsAndProbesTheGuardedPaths",
+ 			cfg:           inHub,
+@@ -430,7 +444,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+ 		name     string
+-		on       bool
++		tenting  TentingSwitch
+ 		tenter   string
+ 		checkErr error
+ 		// wantConfigDir is the confinement's config directory; empty wants the zero Confinement.
+@@ -438,10 +452,11 @@ func TestCodeRunConfinement(t *testing.T) {
+ 		// wantErr is a part of the error's text, which names its way forward; empty wants no error.
+ 		wantErr string
+ 	}{
+-		{name: "SwitchOffRunsOutsideAnInstalledTenter", tenter: tenter},
+-		{name: "SwitchOnRunsUnderTheHubsOnePolicy", on: true, tenter: tenter, wantConfigDir: filepath.Join(bolt, lymdirs.TenterConfigDirName)},
+-		{name: "SwitchOnWithNoTenterRunsNothing", on: true, wantErr: "way forward: run lym from its installed binary on Linux, or turn shuttle.tenting off"},
+-		{name: "ARefusedStartRunsNothing", on: true, tenter: tenter, checkErr: refusal, wantErr: "so lym runs no code of the worktree under it; way forward: for a config not approved"},
++		{name: "SwitchOffRunsOutsideAnInstalledTenter", tenting: TentingSwitchOff, tenter: tenter},
++		{name: "SwitchAtShimRunsOutsideAnInstalledTenter", tenting: TentingSwitchShim, tenter: tenter},
++		{name: "SwitchOnRunsUnderTheHubsOnePolicy", tenting: TentingSwitchOn, tenter: tenter, wantConfigDir: filepath.Join(bolt, lymdirs.TenterConfigDirName)},
++		{name: "SwitchOnWithNoTenterRunsNothing", tenting: TentingSwitchOn, wantErr: "way forward: run lym from its installed binary on Linux, or turn shuttle.tenting off"},
++		{name: "ARefusedStartRunsNothing", tenting: TentingSwitchOn, tenter: tenter, checkErr: refusal, wantErr: "so lym runs no code of the worktree under it; way forward: for a config not approved"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -455,7 +470,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 				},
+ 			})
+ 
+-			got, err := codeRunConfinement(Config{Tenting: tt.on, BoltDir: bolt, RecordsDir: records}, worktree, worktree, nil, nil, seams)
++			got, err := codeRunConfinement(Config{Tenting: tt.tenting, BoltDir: bolt, RecordsDir: records}, worktree, worktree, nil, nil, seams)
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got.Tenter != "" {
+@@ -485,7 +500,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRevivalLine pins that a replayed line runs inside the tenter rebuilt from the switch.
++// TestRevivalLine pins that a replayed line runs inside the tenter rebuilt from the switch, or with the shim at shim.
+ // That holds whatever wrap the stored line holds or lacks.
+ // The filter reads the line inside that wrap, and a line that starts nothing gets no check start.
+ func TestRevivalLine(t *testing.T) {
+@@ -495,6 +510,11 @@ func TestRevivalLine(t *testing.T) {
+ 	const wrapped = `'/opt/bin/lym' tenter run -- 'sh' -c 'claude --resume s1'`
+ 	paneDir := t.TempDir()
+ 	codeStore := linkedCheckout(t, paneDir)
++	// primeDir is a repository's prime checkout, whose git dir is its common dir.
++	primeDir := t.TempDir()
++	if err := os.MkdirAll(filepath.Join(primeDir, ".git"), 0o755); err != nil {
++		t.Fatalf("create the prime's git dir: %v", err)
++	}
+ 	bolt := boltDeclaringRecords(t)
+ 	gitCheckBolt := boltWithPolicy(t, "git_check:\n  trees: [src]\ngrants: {}\n")
+ 	noHostGitBolt := boltWithNoHostGitPolicy(t, "grants: {}\n")
+@@ -507,6 +527,10 @@ func TestRevivalLine(t *testing.T) {
+ 	tests := []struct {
+ 		name string
+ 		on   bool
++		// shim sets the switch at shim, where on is unset.
++		shim bool
++		// prime revives a strand of the prime's checkout.
++		prime bool
+ 		// inHub revives under the policy of a Bolt checkout, beside a records worktree.
+ 		inHub bool
+ 		// gitCheck revives under the policy of a Bolt checkout whose policy holds a git_check section.
+@@ -597,6 +621,19 @@ func TestRevivalLine(t *testing.T) {
+ 		{name: "AHubWithNoHostGitPolicyReplaysNothing", on: true, noHostGitPolicy: true, tenter: tenter, line: wrapped, wantErr: "TENTER_CONFIG_DIR=" + hostGitConfigDir(t, noHostGitBolt) + " lym tenter approve"},
+ 		{name: "SwitchOnWithNoTenterAndRequiredReplaysNothing", on: true, required: true, line: wrapped, wantErr: "way forward: restart creel's daemon from a host shell", record: true, startTented: true, wantTented: true},
+ 		{name: "SwitchOffAndRequiredRunsTheLineWithoutItsWrap", tenter: tenter, required: true, line: wrapped, want: "claude --resume s1"},
++		{
++			name:   "SwitchAtShimRunsTheLineOutsideTenterWithTheShimAndMarksTheRunUntented",
++			shim:   true,
++			tenter: tenter,
++			line:   wrapped,
++			want:   shimLine(paneDir, codeStore, "claude --resume s1"),
++			record: true, startTented: true,
++		},
++		{name: "SwitchAtShimRunsALineOfThePrimeWithoutTheShim", shim: true, prime: true, tenter: tenter, line: wrapped, want: "claude --resume s1"},
++		{name: "SwitchAtShimRevivesARunKeptOutsideTenterWithoutTheShim", shim: true, tenter: tenter, line: wrapped, want: "claude --resume s1", record: true, outside: true},
++		{name: "SwitchAtShimWithNoLymBinaryRunsTheLineWithoutItsWrap", shim: true, line: wrapped, want: "claude --resume s1"},
++		{name: "SwitchAtShimWithNoLymBinaryAndRequiredReplaysNothing", shim: true, required: true, line: wrapped, wantErr: "is shim but"},
++		{name: "SwitchAtShimInAHubWithNoHostGitPolicyReplaysNothing", shim: true, noHostGitPolicy: true, tenter: tenter, line: wrapped, wantErr: "TENTER_CONFIG_DIR=" + hostGitConfigDir(t, noHostGitBolt) + " lym tenter approve"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -611,7 +648,17 @@ func TestRevivalLine(t *testing.T) {
+ 				},
+ 			})
+ 
+-			cfg := Config{Tenting: tt.on}
++			cfg := Config{Tenting: TentingSwitchOff}
++			if tt.on {
++				cfg.Tenting = TentingSwitchOn
++			}
++			if tt.shim {
++				cfg.Tenting = TentingSwitchShim
++			}
++			worktree := paneDir
++			if tt.prime {
++				worktree = primeDir
++			}
+ 			if tt.inHub {
+ 				cfg.BoltDir, cfg.RecordsDir = bolt, records
+ 			}
+@@ -640,7 +687,7 @@ func TestRevivalLine(t *testing.T) {
+ 					t.Fatalf("write the damaged run record: %v", err)
+ 				}
+ 			}
+-			got, scopeRequired, err := reviveRecordingTented(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, nil, nil, seams, runRoot, "strand-1")
++			got, scopeRequired, err := reviveRecordingTented(shell.Posix(), cfg, worktree, worktree, tt.line, tt.filter, nil, nil, seams, runRoot, "strand-1")
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got != "" {
+@@ -834,7 +881,10 @@ func TestTentAccount(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			bolt := boltWithPolicy(t, tt.grants)
+-			cfg := Config{Tenting: !tt.off, BoltDir: bolt, RecordsDir: t.TempDir()}
++			cfg := Config{Tenting: TentingSwitchOn, BoltDir: bolt, RecordsDir: t.TempDir()}
++			if tt.off {
++				cfg.Tenting = TentingSwitchOff
++			}
+ 			root := t.TempDir()
+ 			for name, rs := range tt.runs {
+ 				runDir := filepath.Join(root, name)
+@@ -951,6 +1001,12 @@ func tentVars(worktree, codeStore string) string {
+ 	return words
+ }
+ 
++// shimLine returns the pane line of a session at shim that runs line in the worktree whose code store is codeStore.
++// The session runs outside tenter, with every lym binary's git shim directory, /shim/x, first on its PATH.
++func shimLine(worktree, codeStore, line string) string {
++	return "'env' 'LYM_CODE_STORE=" + codeStore + "' 'LYM_GIT_SHIM_DIR=/shim/x' 'LYM_WORKTREE=" + worktree + "' 'PATH=/shim/x':\"$PATH\" 'sh' -c '" + line + "'"
++}
++
+ // codeRunVars returns the words a tented code run gets for its worktree, code store, PATH and shell level.
+ // Each word is followed by a space.
+ func codeRunVars(worktree, codeStore string) string {
+@@ -983,8 +1039,8 @@ func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scripte
+ 	if len(reed.AddStrandCalls) != 1 {
+ 		t.Fatalf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
+ 	}
+-	if got := fake.PrepareCalls[0].Spec.Confined; got != cfg.Tenting {
+-		t.Errorf("prepared Spec.Confined = %v; want %v, whether the session starts inside tenter", got, cfg.Tenting)
++	if got, want := fake.PrepareCalls[0].Spec.Confined, cfg.Tenting == TentingSwitchOn; got != want {
++		t.Errorf("prepared Spec.Confined = %v; want %v, whether the session starts inside tenter", got, want)
+ 	}
+ 	return reed.AddStrandCalls[0].Cmd, fx.Worktree, codeStore, nil
+ }
+diff --git a/internal/shuttleengine/tenterreach.go b/internal/shuttleengine/tenterreach.go
+index 87808bd19..513616841 100644
+--- a/internal/shuttleengine/tenterreach.go
++++ b/internal/shuttleengine/tenterreach.go
+@@ -157,7 +157,7 @@ func outsideTentGuards(cfg Config, worktreeRoot, tenterPath string, seams tenter
+ }
+ 
+ // checkHostGit refuses a session's start in the worktree at worktreeRoot while the host can run no git for it.
+-// A session inside tenter commits only through git the host runs under the hub's host git policy.
++// A session inside tenter or at shim commits through git the host runs under the hub's host git policy.
+ // With that policy missing or not approved, the session would do its work and then fail at its first commit.
+ // A failed check is an error.
+ // For a missing or unapproved policy it names the policy's directory and how the operator installs and approves it.
+@@ -180,7 +180,7 @@ func checkHostGit(cfg Config, worktreeRoot, tenterPath string, seams tenterSeams
+ 		}
+ 	}
+ 	if err := fabricengine.CheckHostGit(tenterPath, hubOfBolt(cfg.BoltDir), worktreeRoot, check); err != nil {
+-		return fmt.Errorf("shuttle: no session starts inside %s, since the check that the host can run the git its commits go through failed: %w", tenting.Program, err)
++		return fmt.Errorf("shuttle: no session starts, since the check that the host can run the git its commits go through failed: %w", err)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/shuttleengine/tenterreach_test.go b/internal/shuttleengine/tenterreach_test.go
+index 84fd56545..b797cb79d 100644
+--- a/internal/shuttleengine/tenterreach_test.go
++++ b/internal/shuttleengine/tenterreach_test.go
+@@ -203,7 +203,7 @@ func TestTentReach(t *testing.T) {
+ 			switch tt.start {
+ 			case launch:
+ 				tentingCfg := fastConfig
+-				tentingCfg.Tenting = true
++				tentingCfg.Tenting = TentingSwitchOn
+ 				reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+ 				var runnerEngine Engine = engine
+@@ -219,10 +219,10 @@ func TestTentReach(t *testing.T) {
+ 				run, err = fx.Runner.Start(spec)
+ 			case revival:
+ 				checkoutIn(root)
+-				_, _, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
++				_, _, _, err = reviveLine(shell.Posix(), Config{Tenting: TentingSwitchOn}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
+ 			case codeRun:
+ 				checkoutIn(root)
+-				_, err = codeRunConfinement(Config{Tenting: true, BoltDir: boltDir}, root, root, nil, nil, seams)
++				_, err = codeRunConfinement(Config{Tenting: TentingSwitchOn, BoltDir: boltDir}, root, root, nil, nil, seams)
+ 			}
+ 
+ 			if tt.wantRefused != "" {
+diff --git a/internal/shuttleengine/tentingrestart.go b/internal/shuttleengine/tentingrestart.go
+index 0288d2d57..448916999 100644
+--- a/internal/shuttleengine/tentingrestart.go
++++ b/internal/shuttleengine/tentingrestart.go
+@@ -1,6 +1,8 @@
+ // tentingrestart.go restarts a running session when the tenting switch changed since its launch.
+ // A session that runs without tenter is resumed inside it once the switch turns on, and the other way once it turns off.
++// A change between off and shim restarts no session: the git shim reaches a session at its next launch or revival.
+ // A session is restarted only while it is idle, so a turn in progress ends first.
++// A restart for the switch first passes the check of the launch it would get, so that check's refusal ends no session.
+ 
+ package shuttleengine
+ 
+@@ -21,7 +23,7 @@ type tentingWatch struct {
+ 	nextCheck time.Time
+ 	// failures is the episode of failed reads of the switch, logged once per episode.
+ 	failures logger.Episode
+-	// refusals is the episode of restarts into tenter that tenter's check start refused, logged once per episode.
++	// refusals is the episode of restarts that the check of the next launch refused, logged once per episode.
+ 	refusals logger.Episode
+ 	// refusalNoticed is whether the refusal episode under way was already noticed to the run's parent.
+ 	refusalNoticed bool
+@@ -52,6 +54,7 @@ func (r *Runner) tentingTenter() (string, error) {
+ // A launch of a run whose record keeps it outside tenter would run outside, whatever the switch says.
+ // A session that would move inside tenter first gets a check start of tenter.
+ // It probes the paths lym guards, with the engine's paths the session's latest launch recorded.
++// A session inside tenter that a launch at shim would move out first gets that launch's check, of the host git policy.
+ // A refusal, or a guarded path the session could write or redirect, is returned as the error.
+ // Nothing is stopped for it.
+ // An account the record does not name is first probed at the restart's launch:
+@@ -80,17 +83,36 @@ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ 		if _, _, err := r.checkSessionStart(tenterPath, Launch{GuardedPaths: state.GuardedPaths, GuardedLinks: state.GuardedLinks}, engine, runDir); err != nil {
+ 			return false, err
+ 		}
++	} else if !state.OutsideTenter && r.tentingStateNow(false) == TentingShim {
++		if err := r.checkShimStart(); err != nil {
++			return false, err
++		}
+ 	}
+ 	return true, nil
+ }
+ 
++// checkShimStart makes the check a launch with the git shim makes now.
++// A runner that finds no lym binary has no check to make, unless it requires one, which is the error.
++func (r *Runner) checkShimStart() error {
++	lymBinary := r.tenter.look()
++	if lymBinary == "" {
++		if r.tenter.required {
++			return tenterRequiredError(TentingSwitchShim, "the session is not restarted")
++		}
++		return nil
++	}
++	_, err := shimWrapper(r.cfg, r.worktreeRoot, lymBinary, r.tenter)
++	return err
++}
++
+ // restartOnTentingChange resumes the run's session in its strand when the tenting switch changed since its launch.
+ // It compares at most once per tentingCheckEvery and leaves a run a pause covers, or one at a gated boundary, alone.
+ // It restarts only an idle session, so a session in a turn is compared again once the turn ended.
+ // A session the run cannot resume, with no recorded session or on an engine that resumes none, is never restarted.
+ // A failed read of the switch or of the session's idleness restarts nothing; the read failure is logged once per episode.
+-// A restart into tenter first gets a check start of tenter, before anything is stopped:
+-// a refusal, or a guarded path the session could write or redirect, leaves the session running as it is,
++// A restart into tenter first gets a check start of tenter, before anything is stopped,
++// and a restart out of tenter at shim gets the check of a launch with the git shim.
++// A refusal, or a guarded path the session could write or redirect, leaves the session running as it is,
+ // and the comparison runs again after tentingCheckEvery.
+ // The restart's first turn tells the session that nothing else changed.
+ // finished is true when the restart ended the run, and the Result and error are Wait's own.
+@@ -111,9 +133,10 @@ func (run *Run) restartOnTentingChange() (Result, bool, error) {
+ 	tented, sessionID, outside := run.state.Tented, run.state.SessionID, run.state.OutsideTenter
+ 	run.recordMu.Unlock()
+ 	want := tenterPath != "" && !outside
+-	if !want || tented {
+-		// No restart into tenter is wanted now, so a refusal episode under way is over.
+-		watch.refusals.Recover("shuttle: no restart into tenter is wanted any more", "strandGUID", run.state.StrandGUID)
++	toShim := tented && !outside && run.runner.tentingStateNow(false) == TentingShim
++	if (!want || tented) && !toShim {
++		// No restart that a check can refuse is wanted now, so a refusal episode under way is over.
++		watch.refusals.Recover("shuttle: no restart a check refused is wanted any more", "strandGUID", run.state.StrandGUID)
+ 		watch.refusalNoticed = false
+ 	}
+ 	if want == tented || !run.resumable(sessionID) {
+@@ -127,6 +150,9 @@ func (run *Run) restartOnTentingChange() (Result, bool, error) {
+ 	if want && !run.tenterAcceptsRestart(tenterPath) {
+ 		return Result{}, false, nil
+ 	}
++	if toShim && !run.shimAcceptsRestart() {
++		return Result{}, false, nil
++	}
+ 	logger.Info("shuttle: restarting the session to apply a change of the tenting switch", "strandGUID", run.state.StrandGUID, "sessionID", sessionID, "tented", want)
+ 	result, finished, err := run.relaunchUnderAccount(relaunchTenting, false)
+ 	if errors.Is(err, errRelaunchDeclined) {
+@@ -159,24 +185,37 @@ func (run *Run) resumable(sessionID string) bool {
+ // It is noticed through the runner's notifier once per episode too.
+ // A notice that fails to send is logged.
+ func (run *Run) tenterAcceptsRestart(tenterPath string) bool {
+-	watch := &run.tentingWatch
+ 	run.recordMu.Lock()
+ 	guarded := Launch{GuardedPaths: run.state.GuardedPaths, GuardedLinks: run.state.GuardedLinks}
+ 	run.recordMu.Unlock()
+ 	_, _, err := run.runner.checkSessionStart(tenterPath, guarded, run.engine, run.runDir)
+-	if err == nil {
+-		watch.refusals.Recover("shuttle: tenter accepts the restart of the session again", "strandGUID", run.state.StrandGUID)
++	return run.acceptsRestart(err, "outside", "into tenter")
++}
++
++// shimAcceptsRestart reports whether a launch with the git shim would start the session a restart takes out of tenter.
++// A refusal is logged and noticed once per episode.
++func (run *Run) shimAcceptsRestart() bool {
++	return run.acceptsRestart(run.runner.checkShimStart(), "inside", "out of tenter at shim")
++}
++
++// acceptsRestart reports whether checkErr, the outcome of the check of a restart, lets the restart go on.
++// A refusal is logged once per episode and noticed through the runner's notifier once per episode too.
++// runs says where the session keeps running, and restart names the restart held.
++func (run *Run) acceptsRestart(checkErr error, runs, restart string) bool {
++	watch := &run.tentingWatch
++	if checkErr == nil {
++		watch.refusals.Recover("shuttle: the check accepts the restart of the session again", "strandGUID", run.state.StrandGUID)
+ 		watch.refusalNoticed = false
+ 		return true
+ 	}
+-	watch.refusals.Fail("shuttle: the restart into tenter is held, and the session keeps running outside it", "strandGUID", run.state.StrandGUID, "error", err)
++	watch.refusals.Fail("shuttle: the restart of the session is held", "strandGUID", run.state.StrandGUID, "restart", restart, "error", checkErr)
+ 	if watch.refusalNoticed || run.runner.notifier == nil {
+ 		return false
+ 	}
+ 	watch.refusalNoticed = true
+-	line := fmt.Sprintf("[tenter] the session of strand %q keeps running outside tenter, since its restart into tenter is refused: %v", run.state.StrandGUID, err)
++	line := fmt.Sprintf("[tenter] the session of strand %q keeps running %s tenter, since its restart %s is refused: %v", run.state.StrandGUID, runs, restart, checkErr)
+ 	if notifyErr := run.runner.notifier(line); notifyErr != nil {
+-		logger.Warn("shuttle: the notice of a refused restart into tenter failed to send", "strandGUID", run.state.StrandGUID, "error", notifyErr)
++		logger.Warn("shuttle: the notice of a refused restart failed to send", "strandGUID", run.state.StrandGUID, "error", notifyErr)
+ 	}
+ 	return false
+ }
+diff --git a/internal/shuttleengine/tentingstate.go b/internal/shuttleengine/tentingstate.go
+index b7904ca1f..9efdc4f37 100644
+--- a/internal/shuttleengine/tentingstate.go
++++ b/internal/shuttleengine/tentingstate.go
+@@ -1,19 +1,77 @@
+-// tentingstate.go resolves the tenting state the sessions of a hub start in on this machine: on, off or n/a.
++// tentingstate.go reads the tenting switch, which is off, on or shim.
++// It resolves the tenting state the sessions of a hub start in on this machine: on, shim, off or n/a.
+ 
+ package shuttleengine
+ 
+-import "github.com/Knatte18/loomyard/internal/tenting"
++import (
++	"fmt"
+ 
+-// TentingState is whether sessions start inside tenter on this machine, as the operator sees it.
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// TentingSwitch is the value of the shuttle config's tenting switch.
++// The config file holds it as false, true or the word shim; the zero value reads as off.
++type TentingSwitch string
++
++const (
++	// TentingSwitchOff starts every session outside tenter, with no git shim.
++	TentingSwitchOff TentingSwitch = "off"
++	// TentingSwitchOn starts every session inside tenter, with lym's git shim first on its PATH.
++	TentingSwitchOn TentingSwitch = "on"
++	// TentingSwitchShim starts every session outside tenter with lym's git shim first on its PATH.
++	// A hub runs its agents on the shim's git rules this way before it takes on tenter's file and network confinement.
++	TentingSwitchShim TentingSwitch = "shim"
++)
++
++// UnmarshalYAML reads the switch as the config file holds it: false is off, true is on and the word shim is shim.
++// Every spelling yaml decodes into a bool, such as off, on, no and yes, counts as that bool.
++// Any other value is an error naming the three.
++func (s *TentingSwitch) UnmarshalYAML(node *yaml.Node) error {
++	if node.Kind == yaml.ScalarNode {
++		if node.Value == string(TentingSwitchShim) {
++			*s = TentingSwitchShim
++			return nil
++		}
++		var on bool
++		if err := node.Decode(&on); err == nil {
++			*s = TentingSwitchOff
++			if on {
++				*s = TentingSwitchOn
++			}
++			return nil
++		}
++	}
++	return fmt.Errorf("%s must be true, false or %s, got %q; way forward: set it with lym config shuttle --layer default --set %s=<value>",
++		keyName(TentingKey), TentingSwitchShim, node.Value, TentingKey)
++}
++
++// ConfigValue returns the switch as the config file holds it: false, true or shim.
++func (s TentingSwitch) ConfigValue() string {
++	switch s {
++	case TentingSwitchOn:
++		return "true"
++	case TentingSwitchShim:
++		return string(TentingSwitchShim)
++	}
++	return "false"
++}
++
++// TentingState is whether sessions start inside tenter, with the git shim alone or with neither, on this machine.
+ type TentingState string
+ 
+ const (
+ 	// TentingOn is the tenting switch on, on a kernel that enforces tenter's file grants: sessions start inside tenter.
+ 	TentingOn TentingState = "on"
++	// TentingShim is the tenting switch at shim, on a kernel that enforces tenter's file grants.
++	// Sessions start outside tenter with lym's git shim first on their PATH, and the code lym runs for them outside it.
++	// The host's git that the shim's forwarded writes run through runs inside tenter, so this state needs that kernel too.
++	TentingShim TentingState = "shim"
+ 	// TentingOff is the tenting switch off, on a kernel that could enforce it: sessions start outside tenter.
+ 	TentingOff TentingState = "off"
+ 	// TentingNotApplicable is a kernel that cannot enforce tenter's file grants, or a host tenter does not run on.
+-	// Sessions and the code lym runs for them start outside tenter whatever the switch says.
++	// Sessions and the code lym runs for them start outside tenter, with no git shim, whatever the switch says.
+ 	// No check start, guard or refusal of tenter's applies.
+ 	TentingNotApplicable TentingState = "n/a"
+ )
+@@ -23,9 +81,9 @@ func (c Config) TentingState() TentingState {
+ 	return tenterSeams{}.state(c.Tenting)
+ }
+ 
+-// state answers the tenting state the switch, on or off, resolves to under the kernel check of s.
++// state answers the tenting state the switch's value resolves to under the kernel check of s.
+ // The kernel check is kernel, or tenting.KernelEnforces while it is nil.
+-func (s tenterSeams) state(on bool) TentingState {
++func (s tenterSeams) state(value TentingSwitch) TentingState {
+ 	enforces := s.kernel
+ 	if enforces == nil {
+ 		enforces = tenting.KernelEnforces
+@@ -33,8 +91,10 @@ func (s tenterSeams) state(on bool) TentingState {
+ 	switch {
+ 	case !enforces():
+ 		return TentingNotApplicable
+-	case on:
++	case value == TentingSwitchOn:
+ 		return TentingOn
++	case value == TentingSwitchShim:
++		return TentingShim
+ 	}
+ 	return TentingOff
+ }
+diff --git a/internal/sourceformat/tool.go b/internal/sourceformat/tool.go
+index 0eebc3e0a..adc12d327 100644
+--- a/internal/sourceformat/tool.go
++++ b/internal/sourceformat/tool.go
+@@ -46,10 +46,7 @@ func (t Tool) Run(ctx context.Context) (int, error) {
+ 		}
+ 		quoted = append(quoted, q)
+ 	}
+-	var env []string
+-	if len(t.Env) > 0 {
+-		env = slices.Concat(os.Environ(), t.Env)
+-	}
++	env := slices.Concat(tenting.StripGitShimEnv(os.Environ()), t.Env)
+ 	line := t.Confinement.LineWithEnv(shell.Posix(), strings.Join(quoted, " "), t.Env)
+ 	ctx, cancel := context.WithTimeout(ctx, t.Timeout)
+ 	defer cancel()
+diff --git a/internal/strandbroker/decide.go b/internal/strandbroker/decide.go
+index 53bd03ee2..ab516bb94 100644
+--- a/internal/strandbroker/decide.go
++++ b/internal/strandbroker/decide.go
+@@ -202,7 +202,7 @@ func (s callerScope) outOfScope(subject string) error {
+ func (s callerScope) requireTenting() error {
+ 	if !s.facts.Tenting {
+ 		return refuse(RuleTenting,
+-			fmt.Sprintf("tenting is not on: %s is off, or this machine's kernel cannot enforce tenter; a tented caller lives only until the switch restart reaches it", s.facts.TentingKeyName),
++			fmt.Sprintf("tenting is not on: %s is off or shim, or this machine's kernel cannot enforce tenter; a tented caller lives only until the switch restart reaches it", s.facts.TentingKeyName),
+ 			"restart the session, or run the verb from a host shell")
+ 	}
+ 	if !s.facts.TenterFound {
+diff --git a/internal/tenting/gitshim.go b/internal/tenting/gitshim.go
+index 12d613412..c8b97afe1 100644
+--- a/internal/tenting/gitshim.go
++++ b/internal/tenting/gitshim.go
+@@ -17,7 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+-// GitShimDirEnv is the variable a tented session carries to name its git shim directory,
++// GitShimDirEnv is the variable a session started inside tenter or with the git shim carries to name its shim directory,
+ // so that whatever rebuilds the session's PATH can keep that directory first.
+ const GitShimDirEnv = "LYM_GIT_SHIM_DIR"
+ 
+@@ -125,6 +125,27 @@ func StripGitShimDirs(pathValue, root string) string {
+ 	return strings.Join(kept, string(os.PathListSeparator))
+ }
+ 
++// StripGitShimEnv returns env, NAME=value entries, with a session's git shim taken off.
++// The shim's variables are dropped, and no git shim directory stays on PATH.
++// It is the environment of a program that such a session starts and that reaches the real git.
++// env is left as it is.
++func StripGitShimEnv(env []string) []string {
++	// With no root, a shim directory is still known by its script.
++	root, _ := GitShimRoot()
++	stripped := make([]string, 0, len(env))
++	for _, entry := range env {
++		name, value, _ := strings.Cut(entry, "=")
++		switch name {
++		case GitShimDirEnv, WorktreeEnv, CodeStoreEnv:
++			continue
++		case "PATH":
++			entry = name + "=" + StripGitShimDirs(value, root)
++		}
++		stripped = append(stripped, entry)
++	}
++	return stripped
++}
++
+ // resolvedPath returns path cleaned, with its links resolved where it resolves.
+ func resolvedPath(path string) string {
+ 	resolved, err := filepath.EvalSymlinks(path)
+diff --git a/internal/tenting/hostgit.go b/internal/tenting/hostgit.go
+index 2fa2014bd..661d4af31 100644
+--- a/internal/tenting/hostgit.go
++++ b/internal/tenting/hostgit.go
+@@ -25,7 +25,7 @@ const RefusedExitStatus = refusedStatus
+ // hostGitPolicyFile is the shipped host git policy, relative to the root of lym's repository.
+ const hostGitPolicyFile = "internal/tenting/hostgitpolicy/" + grantsFileName
+ 
+-// The variables an agent session started inside tenter carries about the checkout it starts from.
++// The variables an agent session started inside tenter or with the git shim carries about the checkout it starts from.
+ const (
+ 	// CodeStoreEnv names the git common dir of the session's worktree; a worktree with no git data sets none.
+ 	CodeStoreEnv = "LYM_CODE_STORE"
+diff --git a/internal/tenting/paneline.go b/internal/tenting/paneline.go
+index 21477c9fa..56b5ae19b 100644
+--- a/internal/tenting/paneline.go
++++ b/internal/tenting/paneline.go
+@@ -1,5 +1,5 @@
+-// paneline.go renders the pane line that runs a shell line inside tenter.
+-// It reads such a line back to the line it runs.
++// paneline.go renders the pane line that runs a shell line inside tenter, or with the git shim and no tenter.
++// It reads either line back to the line it runs.
+ 
+ package tenting
+ 
+@@ -79,36 +79,38 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ // outerPathTail ends a PATH word with the PATH of the shell that runs the line, which that shell expands.
+ const outerPathTail = `:"$PATH"`
+ 
+-// Unwrap answers the line that line, a POSIX pane line, runs inside tenter, followed by what line runs after tenter.
+-// It also reports whether line opens with a tenter start.
++// ShimLine returns the line, in sh's dialect, that runs line through a POSIX shell outside every tent.
++// That shell gets env's variables, set in name order with their values.
++// Its PATH is shimDir followed by the PATH of the shell that runs the returned line.
++// It is the pane line of a session that finds lym's git shim first on its PATH and runs under no confinement.
++func ShimLine(sh shell.Shell, env map[string]string, shimDir, line string) string {
++	words := []string{sh.Quote(envProgram)}
++	for _, name := range slices.Sorted(maps.Keys(env)) {
++		words = append(words, sh.Quote(name+"="+env[name]))
++	}
++	words = append(words, sh.Quote("PATH="+shimDir)+outerPathTail, sh.Quote(innerShell), innerFlag, sh.Quote(line))
++	return strings.Join(words, " ")
++}
++
++// Unwrap answers the line that line, a POSIX pane line, runs inside its wrap, followed by what line runs after the wrap.
++// It also reports whether line opens with a wrap: a tenter start, or the shape ShimLine writes.
+ // It reads the start in the shape Line writes in the POSIX dialect.
+ // It also reads that shape without the Program verb, as a line stored when tenter was a program of its own holds it.
+ // Any binary path, config directory and placeholders are read past.
+ // So are the quoted variables set or removed inside the confinement, a PATH that ends in the shell's own included.
+-// A line that does not open with either shape comes back unchanged, with false.
+-// The answer starts no tenter: a caller that must keep it confined wraps it again.
++// A ShimLine shape's quoted variables are read past the same way.
++// A line that opens with none of these shapes comes back unchanged, with false.
++// The answer starts no tenter and puts no shim on PATH: a caller that must keep either wraps it again.
+ func Unwrap(line string) (string, bool) {
++	posix := shell.Posix()
++	envWord := posix.Quote(envProgram) + " "
+ 	rest, ok := line, true
+-	if after, found := strings.CutPrefix(rest, ConfigDirEnv+"="); found {
+-		rest, ok = skipQuoted(after, " ")
++	// A ShimLine shape opens with the env program, where a tenter start opens with tenter's binary.
++	if !strings.HasPrefix(line, envWord) {
++		rest, ok = cutTenterStart(line)
+ 	}
+-	if ok {
+-		rest, ok = skipQuoted(rest, "")
+-	}
+-	if ok {
+-		rest = strings.TrimPrefix(rest, " "+Program)
+-		rest, ok = strings.CutPrefix(rest, " run")
+-	}
+-	setWord := " " + setFlag + " "
+-	for ok && strings.HasPrefix(rest, setWord) {
+-		rest, ok = skipQuoted(strings.TrimPrefix(rest, setWord), "")
+-	}
+-	if ok {
+-		rest, ok = strings.CutPrefix(rest, " -- ")
+-	}
+-	posix := shell.Posix()
+ 	shellWords := posix.Quote(innerShell) + " " + innerFlag + " "
+-	if after, found := strings.CutPrefix(rest, posix.Quote(envProgram)+" "); ok && found {
++	if after, found := strings.CutPrefix(rest, envWord); ok && found {
+ 		rest = after
+ 		for ok && !strings.HasPrefix(rest, shellWords) {
+ 			rest, ok = skipQuoted(rest, "")
+@@ -130,6 +132,30 @@ func Unwrap(line string) (string, bool) {
+ 	return inner + tail, true
+ }
+ 
++// cutTenterStart drops a tenter start from the front of line, up to and including the `--` that ends its options.
++// It reports whether line opens with one.
++func cutTenterStart(line string) (string, bool) {
++	rest, ok := line, true
++	if after, found := strings.CutPrefix(rest, ConfigDirEnv+"="); found {
++		rest, ok = skipQuoted(after, " ")
++	}
++	if ok {
++		rest, ok = skipQuoted(rest, "")
++	}
++	if ok {
++		rest = strings.TrimPrefix(rest, " "+Program)
++		rest, ok = strings.CutPrefix(rest, " run")
++	}
++	setWord := " " + setFlag + " "
++	for ok && strings.HasPrefix(rest, setWord) {
++		rest, ok = skipQuoted(strings.TrimPrefix(rest, setWord), "")
++	}
++	if ok {
++		rest, ok = strings.CutPrefix(rest, " -- ")
++	}
++	return rest, ok
++}
++
+ // skipQuoted drops one POSIX-quoted word from the front of s, then next, and reports whether both were there.
+ func skipQuoted(s, next string) (string, bool) {
+ 	_, rest, ok := cutQuoted(s)
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index a33bb97f2..cda113203 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -196,6 +196,21 @@ func TestConfinement_Line(t *testing.T) {
+ 	}
+ }
+ 
++// TestShimLine pins the pane line of a session with the git shim and no tenter.
++func TestShimLine(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	env := map[string]string{"LYM_WORKTREE": "/w/it's", "LYM_GIT_SHIM_DIR": "/shim/x"}
++	const line = "claude --resume 's1'"
++	const want = `'env' 'LYM_GIT_SHIM_DIR=/shim/x' 'LYM_WORKTREE=/w/it'\''s' 'PATH=/shim/x':"$PATH" 'sh' -c 'claude --resume '\''s1'\'''`
++
++	got := tenting.ShimLine(shell.Posix(), env, "/shim/x", line)
++
++	if got != want {
++		t.Errorf("ShimLine(%q) = %q; want %q", line, got, want)
++	}
++}
++
+ func TestUnwrap(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -238,6 +253,13 @@ func TestUnwrap(t *testing.T) {
+ 			`claude; : > '/r/m'; 'lym' reed remove --name "$LYM_STRAND_NAME" --detach; exit`,
+ 			true,
+ 		},
++		{
++			"ReadsTheShimShapeAndKeepsWhatRunsAfterIt",
++			`'env' 'LYM_GIT_SHIM_DIR=/shim/x' 'LYM_WORKTREE=/w/it'\''s' 'PATH=/shim/x':"$PATH" 'sh' -c 'claude --resume '\''s1'\'''; exit`,
++			`claude --resume 's1'; exit`,
++			true,
++		},
++		{"AnEnvLineWithNoInnerShellIsNoStart", `'env' 'A=1' claude`, `'env' 'A=1' claude`, false},
+ 		{"AnUnclosedQuoteIsNoStart", `'/opt/bin/lym' tenter run -- 'sh' -c 'claude`, `'/opt/bin/lym' tenter run -- 'sh' -c 'claude`, false},
+ 		{
+ 			"AStartAfterAnotherCommandIsNoStart",
+diff --git a/internal/testkit/tmuxrec/testdata/session-ends.json b/internal/testkit/tmuxrec/testdata/session-ends.json
+index 3688018a8..ff7632663 100644
+--- a/internal/testkit/tmuxrec/testdata/session-ends.json
++++ b/internal/testkit/tmuxrec/testdata/session-ends.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-14",
++    "date": "2026-12-17",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -137,7 +137,7 @@
+         "#{window_id} #{pane_id} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 %0 tmux\n"
++      "out": "@0 %0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,7 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{||:#{m:*tenting-shim*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-shim #{?#{m:*tenting-shim*,#{@lym_tenting_state}},bg=yellow fg=black bold,bg=colour236 fg=white}] shim #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
+       ]
+     },
+     {
+@@ -503,7 +503,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -604,7 +604,7 @@
+         "#{window_id} #{window_index} #{?#{@lym_hidden},1,0} #{?#{@lym_shell_check_failed},1,0} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 0 0 0 tmux\n"
++      "out": "@0 0 0 0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -707,7 +707,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1026,7 +1026,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1069,7 +1069,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 179,
++      "age_ms": 490,
+       "known": true
+     },
+     {
+@@ -1090,7 +1090,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1150,12 +1150,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797278852 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797497900 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 189,
++      "age_ms": 570,
+       "known": true
+     },
+     {
+@@ -1176,7 +1176,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1219,7 +1219,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 209,
++      "age_ms": 640,
+       "known": true
+     },
+     {
+@@ -1240,7 +1240,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1283,7 +1283,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 219,
++      "age_ms": 700,
+       "known": true
+     },
+     {
+@@ -1295,12 +1295,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @1 1 0 1 %2 1 {pid:4} tr:pr-reviewer\tbash\t{shell}\n{session}\t$0 {pid:1} 1797278852 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @1 1 0 1 %2 1 {pid:4} tr:pr-reviewer\tbash\t{shell}\n{session}\t$0 {pid:1} 1797497900 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 219,
++      "age_ms": 710,
+       "known": true
+     },
+     {
+@@ -1321,7 +1321,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1364,7 +1364,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 229,
++      "age_ms": 760,
+       "known": true
+     },
+     {
+@@ -1385,7 +1385,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1428,7 +1428,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 250,
++      "age_ms": 820,
+       "known": true
+     },
+     {
+@@ -1449,7 +1449,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1556,12 +1556,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 270,
++      "age_ms": 950,
+       "known": true
+     },
+     {
+@@ -1582,7 +1582,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1625,7 +1625,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 290,
++      "age_ms": 980,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-not-started.json b/internal/testkit/tmuxrec/testdata/session-not-started.json
+index 2cd774636..c82c212c1 100644
+--- a/internal/testkit/tmuxrec/testdata/session-not-started.json
++++ b/internal/testkit/tmuxrec/testdata/session-not-started.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-14",
++    "date": "2026-12-17",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,7 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{||:#{m:*tenting-shim*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-shim #{?#{m:*tenting-shim*,#{@lym_tenting_state}},bg=yellow fg=black bold,bg=colour236 fg=white}] shim #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
+       ]
+     },
+     {
+@@ -503,7 +503,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -707,7 +707,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1026,7 +1026,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1069,7 +1069,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 179,
++      "age_ms": 539,
+       "known": true
+     },
+     {
+@@ -1090,7 +1090,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1159,7 +1159,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1266,12 +1266,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 239,
++      "age_ms": 789,
+       "known": true
+     },
+     {
+@@ -1292,7 +1292,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1335,7 +1335,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 250,
++      "age_ms": 849,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-paste.json b/internal/testkit/tmuxrec/testdata/session-paste.json
+index 854e16a00..8a8870567 100644
+--- a/internal/testkit/tmuxrec/testdata/session-paste.json
++++ b/internal/testkit/tmuxrec/testdata/session-paste.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-14",
++    "date": "2026-12-17",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -137,7 +137,7 @@
+         "#{window_id} #{pane_id} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 %0 tmux\n"
++      "out": "@0 %0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,7 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{||:#{m:*tenting-shim*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-shim #{?#{m:*tenting-shim*,#{@lym_tenting_state}},bg=yellow fg=black bold,bg=colour236 fg=white}] shim #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
+       ]
+     },
+     {
+@@ -503,7 +503,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -604,7 +604,7 @@
+         "#{window_id} #{window_index} #{?#{@lym_hidden},1,0} #{?#{@lym_shell_check_failed},1,0} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 0 0 0 tmux\n"
++      "out": "@0 0 0 0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -707,7 +707,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -872,7 +872,7 @@
+     },
+     {
+       "kind": "cap-memory",
+-      "err": "the memory cap could not be set: the scope lym-pane-{pid:4}.scope is inactive, so process {pid:4} never joined it",
++      "out": "/user.slice/user-{uid}.slice/user@{uid}.service/app.slice/lym-pane-{pid:4}.scope",
+       "pid": "{pid:4}",
+       "unit": "lym-pane-{pid:4}.scope",
+       "limit": 8589934592
+@@ -1026,7 +1026,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1069,7 +1069,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 540,
++      "age_ms": 380,
+       "known": true
+     },
+     {
+@@ -1090,7 +1090,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1150,12 +1150,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797278852 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797497900 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 569,
++      "age_ms": 510,
+       "known": true
+     },
+     {
+@@ -1176,7 +1176,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1219,7 +1219,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 579,
++      "age_ms": 559,
+       "known": true
+     },
+     {
+@@ -1240,7 +1240,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1312,12 +1312,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797278852 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797497900 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 599,
++      "age_ms": 689,
+       "known": true
+     },
+     {
+@@ -1338,7 +1338,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1381,7 +1381,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 609,
++      "age_ms": 750,
+       "known": true
+     },
+     {
+@@ -1402,7 +1402,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1445,7 +1445,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 619,
++      "age_ms": 799,
+       "known": true
+     },
+     {
+@@ -1466,7 +1466,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1573,12 +1573,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 670,
++      "age_ms": 959,
+       "known": true
+     },
+     {
+@@ -1599,7 +1599,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1642,7 +1642,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 679,
++      "age_ms": 1000,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-start-stop.json b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+index f729afd92..05965ad90 100644
+--- a/internal/testkit/tmuxrec/testdata/session-start-stop.json
++++ b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-14",
++    "date": "2026-12-17",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1797278852\n"
++      "out": "{pid:1} 1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,7 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}#{?#{||:#{m:*tenting-on*,#{@lym_tenting_state}},#{||:#{m:*tenting-shim*,#{@lym_tenting_state}},#{m:*tenting-off*,#{@lym_tenting_state}}}},tenting #[range=user|tenting-on #{?#{m:*tenting-on*,#{@lym_tenting_state}},bg=green fg=black bold,bg=colour236 fg=white}] on #[norange list=on default] #[range=user|tenting-shim #{?#{m:*tenting-shim*,#{@lym_tenting_state}},bg=yellow fg=black bold,bg=colour236 fg=white}] shim #[norange list=on default] #[range=user|tenting-off #{?#{m:*tenting-off*,#{@lym_tenting_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] ,#{?#{m:*tenting-n/a*,#{@lym_tenting_state}},tenting n/a ,}}"
+       ]
+     },
+     {
+@@ -503,7 +503,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -707,7 +707,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1026,7 +1026,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1069,7 +1069,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 170,
++      "age_ms": 529,
+       "known": true
+     },
+     {
+@@ -1090,7 +1090,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1150,12 +1150,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797278852 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797497900 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 189,
++      "age_ms": 630,
+       "known": true
+     },
+     {
+@@ -1176,7 +1176,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1219,7 +1219,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 199,
++      "age_ms": 689,
+       "known": true
+     },
+     {
+@@ -1240,7 +1240,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1283,7 +1283,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 209,
++      "age_ms": 729,
+       "known": true
+     },
+     {
+@@ -1304,7 +1304,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1411,12 +1411,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 260,
++      "age_ms": 849,
+       "known": true
+     },
+     {
+@@ -1437,7 +1437,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1480,7 +1480,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 270,
++      "age_ms": 909,
+       "known": true
+     },
+     {
+@@ -1526,7 +1526,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1845,7 +1845,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1888,7 +1888,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 359,
++      "age_ms": 1189,
+       "known": true
+     },
+     {
+@@ -1909,7 +1909,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1969,12 +1969,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @2 1 0 1 %3 0 {pid:5} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797278852 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @2 1 0 1 %3 0 {pid:5} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1797497900 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 380,
++      "age_ms": 1229,
+       "known": true
+     },
+     {
+@@ -1995,7 +1995,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2038,7 +2038,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 400,
++      "age_ms": 1279,
+       "known": true
+     },
+     {
+@@ -2059,7 +2059,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2102,7 +2102,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 410,
++      "age_ms": 1309,
+       "known": true
+     },
+     {
+@@ -2123,7 +2123,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2230,12 +2230,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1797278852 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1797497900 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 449,
++      "age_ms": 1429,
+       "known": true
+     },
+     {
+@@ -2256,7 +2256,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1797278852\n"
++      "out": "$0|{pid:1}|1797497900\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2299,7 +2299,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 469,
++      "age_ms": 1459,
+       "known": true
+     }
+   ],
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index f0e4f5c2c..bba95e32b 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -20,10 +20,12 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/cardverify"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+@@ -496,6 +498,11 @@ func runAndRecord(ctx context.Context, p Paths, site Site, command, tree, commit
+ 	// so a test driving `lym fabric` never meets a role guard that reads it.
+ 	// It never inherits the prebuilt-lym variable either: its own go test builds lym once per test binary.
+ 	env := slices.DeleteFunc(gateslot.StripPrebuilt(os.Environ()), func(entry string) bool { return strings.HasPrefix(entry, agentname.StrandNameEnv+"=") })
++	// A gate call is lym's own program: inside a tent it reaches the host through the shim's variables,
++	// and it takes them off what it runs itself.
++	if !cardverify.IsGateCall(command) {
++		env = tenting.StripGitShimEnv(env)
++	}
+ 
+ 	logPath, err := nextLogPath(p.Dir)
+ 	if err != nil {
+diff --git a/internal/viewcli/header.go b/internal/viewcli/header.go
+index 6b3e7178e..af9160e76 100644
+--- a/internal/viewcli/header.go
++++ b/internal/viewcli/header.go
+@@ -68,6 +68,7 @@ func readHeader(prime *lymcwd.Location) (hubview.HeaderFacts, error) {
+ 	}
+ 	state := shuttle.TentingState()
+ 	facts.Tenting = state == shuttleengine.TentingOn
++	facts.TentingShim = state == shuttleengine.TentingShim
+ 	facts.TentingNotApplicable = state == shuttleengine.TentingNotApplicable
+ 	return facts, nil
+ }
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 8759c927d..28d9d85c0 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -1,6 +1,6 @@
+ # PATTERN-gitrepo-client-boundary
+ 
+-Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; every git child of lym's takes lym's own hooks and runs no program of the repository's, the program-running keys gitexec's package doc lists being overridden, while the tent's git shim passes the agent's own git calls through and runs the commit hooks inside the tent; a git child runs under tenter's freeze while a `git_check` start runs; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push run under the remote-refs lock.
++Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; every git child of lym's takes lym's own hooks and runs no program of the repository's, the program-running keys gitexec's package doc lists being overridden, while the agent's git shim passes the agent's own git calls through and runs the commit hooks in the session, inside its tent where it has one; a git child runs under tenter's freeze while a `git_check` start runs; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push run under the remote-refs lock.
+ 
+ ## Git client boundary
+ 
+@@ -98,7 +98,7 @@ outside every tent.
+   and the verb cannot run inside a runner's namespaces.
+ - The tent's git shim is the one exception to the rule for a repository's own programs.
+   `lym gitshim` passes the agent's own git calls through to the real git, raw,
+-  and runs the repository's commit hooks inside the tent, while the host runs none.
++  and runs the repository's commit hooks in the session, inside its tent where it has one, while the host runs none.
+ - `internal/gitexec/freeze_linux_test.go` drives tenter's real verb over a registration that covers the repository.
+ 
+ ## Remote-refs lock
+diff --git a/pattern/PATTERN-strand-broker.md b/pattern/PATTERN-strand-broker.md
+index a840726da..2aed87ddb 100644
+--- a/pattern/PATTERN-strand-broker.md
++++ b/pattern/PATTERN-strand-broker.md
+@@ -107,7 +107,8 @@ Held by `TestRunner_Brokered` in `internal/shuttleengine/brokered_test.go`.
+ Rule: A tented verb that finds no daemon answering, or one that answers a broker verb as unknown, retries under its keep-warm cap and then fails naming the dobby and the host shell's creel start.
+ 
+ - The cap bounds the retries, and separately each exchange with a daemon that accepted.
+-- A tent starts no daemon; the dobby starts it while tenting is on: `shuttle.tenting` on, on a kernel that enforces tenter.
++- Neither a tent nor the git shim starts a daemon;
++  the dobby starts it while `shuttle.tenting` is on or shim, on a kernel that enforces tenter.
+ 
+ Held by `TestDaemon_Lifecycle` in `internal/creelengine/server_test.go`.
+ 
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+index 60a726fd2..2acbce599 100644
+--- a/pattern/PATTERN-tent-git-writes.md
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -18,8 +18,14 @@ code lym runs gets a PATH without it.
+ - The agent policy grants the directory `[read, exec]` through its `git_shim_dir` placeholder, and no grant writes it.
+ - Gate tiers, `lym gate test` and `lym gate card-verify` children, verify lines and every other code-run confinement
+   run with each shim directory taken off PATH.
++  A verify or card line that is one `lym gate test --wait` call keeps the session's environment,
++  and that call takes the shim off what it runs.
+ - The shim is a convenience, never the boundary:
+   a session that calls the real git by its full path skips it, and the grants refuse that git's writes.
++- With `shuttle.tenting` at shim, a session lym starts outside tenter finds the same shim first on its PATH,
++  written before each such start, and its code-store writes go through the broker the same way.
++  Nothing confines that session, so the real git called past the shim writes the store.
++  A session of the prime's checkout, and a run kept outside tenter, get no shim.
+ 
+ Held by `TestGitShimDirs` in `internal/tenting/gitshim_test.go`, `TestForAgent_FillsTheGitShimDir` in `internal/tenting/tenting_test.go`
+ and `TestTentAccount` in `internal/shuttleengine/tenter_test.go`.
+@@ -56,7 +62,8 @@ and passes every other subcommand to the real git.
+   The list is a message aid: a write form it misses fails on the grants.
+ - The shim rewrites each pathspec relative to the worktree root, reads a `-F` file or standard input itself,
+   and forwards `commit -a` as a stage and then a commit.
+-- Before it forwards a commit, it runs the repository's `pre-commit`, `prepare-commit-msg` and `commit-msg` hooks inside the tent;
++- Before it forwards a commit, it runs the repository's `pre-commit`, `prepare-commit-msg` and `commit-msg` hooks
++  in the session, inside its tent where it has one;
+   the host runs no hook, and `post-commit` does not run.
+ - A `reset` given paths, and every other form that writes only the worktree, the index and the worktree's admin dir, passes through.
+ 
+@@ -131,6 +138,8 @@ A tented launch or revival in the prime is refused whatever the probes find, and
+ naming the host shell or `shuttle.tenting` off.
+ A tented launch or revival in a hub is refused while the hub's host git policy is missing or not approved,
+ naming its directory, the copy and `lym tenter approve`; lym installs and approves no policy itself.
++A launch or revival at shim in a hub is refused for a missing or unapproved host git policy too.
++The prime gets no shim and no such check.
+ 
+ - In tenting state n/a, on a kernel that cannot enforce tenter's file grants, no start makes a check start,
+   so none of these refusals applies.

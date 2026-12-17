@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "At shuttle.tenting shim, list every run of worktree code that lym starts from a shim session: gate tiers (gateEnv in internal/gatecli/run.go), the worktree build (internal/gatecli/worktreebuild.go), internal/gatecli/build.go and the red-first checkout, drift steps (internal/driftengine/steprun.go), the dev deploy (internal/hardencli/cli.go), card verify lines (internal/verifytree/verify.go) and the language rename checks through internal/hubgeom/coderun.go. For each, does the child environment keep the git shim directory on PATH or the GitShimDirEnv, WorktreeEnv and CodeStoreEnv variables, and does a test fail if it does?"
+  - "When a running tented session's switch goes from on to shim (restartOnTentingChange in internal/shuttleengine/tentingrestart.go and Runner.TentingChanged), can a missing, unapproved or timed-out host git policy check stop or finalize the run, and is a refusal noticed once per episode rather than on every check?"
+  - "Does everything the shim depends on run at shim as well as at on, in particular the creel daemon upkeep in ensureCreelWhileTenting (internal/beamcli/dobbyprime.go), and do the failure messages and docs on that path (internal/creelengine/brokercall.go, pattern/PATTERN-strand-broker.md, internal/beamcli/doc.go) match what the code does?"
+  - "TentingSwitch.UnmarshalYAML in internal/shuttleengine/tentingstate.go: does every switch spelling that loaded while the field was a bool load with the same meaning, is any other non-shim value refused, and do the tests fail if either behaviour breaks?"
+  - "Do the statements about the switch states and the shim's scope agree with the code in PATTERN.md, pattern/PATTERN-gitrepo-client-boundary.md, pattern/PATTERN-tent-git-writes.md, docs/overview.md, docs/design/gui/spec.md, the Go comments in internal/shuttleengine, internal/tenting and internal/machinesetup, and the Merge danger section and Tests line of _lym/landing/summary.md?"
+---
