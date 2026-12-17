@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:59:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:59:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T29 account-cap-after-quota-reset
+
+- 12-17 07:59 board-write by ly:triage: changed T29 account-cap-after-quota-reset: handle B1 → T29, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1, a lone bug note, made a darn task by the by-type rule; solid since it changes session admission and what lym beam status reports
+- 12-17 07:59 intake-import by ly:orch: imported issue #481 as note B1 account-cap-after-quota-reset
 
 ## T28 intake-trusted-logins
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 guards-refused-scoper-none
 
 - 12-17 07:59 intake-import by ly:orch: imported issue #482 as note B3 guards-refused-scoper-none
-
-## B1 account-cap-after-quota-reset
-
-- 12-17 07:59 intake-import by ly:orch: imported issue #481 as note B1 account-cap-after-quota-reset
 
 ## T27 raddle-approval-twice-to-orch
 
