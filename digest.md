@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:20:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:20:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T38 git-lookups-in-process
+
+- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## T37 hubforge-pair-templates
 
