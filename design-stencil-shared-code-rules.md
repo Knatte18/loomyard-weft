@@ -1,6 +1,6 @@
 # State the rules for changing code once
 
-`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · draft
+`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter
 
 Depends on: [`stencil-shared-review-rules`](design-stencil-shared-review-rules.md)
 
