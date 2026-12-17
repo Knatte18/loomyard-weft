@@ -1,6 +1,6 @@
 # Cut the git calls of loomcli tests through a pure loom core and in-process reads
 
-`loomcli-test-restructure` · Task · enhancement, loom, testkit, gate · running · Discussion-Write
+`loomcli-test-restructure` · Task · enhancement, loom, testkit, gate · running · Discussion-Bouncer
 
 `internal/loomcli`'s tests run about 21 700 git calls at tier 2 and 19 400 at tier 1,
 by the package costs `lym gate report` prints.
