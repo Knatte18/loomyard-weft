@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T06:59:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T06:59:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-sandboxes-round-3
 
+- 12-17 06:59 settle by ly:AUTONOMY: handed question #8819 on to ly:orch, because the answerer escalated: The run's records do not answer this. Looking at, nudging or resuming the writers of the stuck cs-quantity-iszero and sb-closed-reach runs needs a view of other runs' state. Ending the wait and reporting cs and sbone steps 3 to 5 as "ran to the commit, not finished" is a choice the record leaves open: it says "Record for each step what ran, what was seen, and green or red" and "stop a hub's steps at its first red step; the other hubs go on" (decision-record.md, lines 20-21), but states no wait limit, no handling of a stuck run and no "not finished" outcome. darn is waiting for a reply saying which of the two to take. Its message also reports that sb-closed-reach has edits staged with no commit and no gate, so "ran to the commit" may not describe the sbone run; this is unchecked.
 - 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 06:59 settle by ly:AUTONOMY: batched the held-turn notice #8821 of ly:area-trial-sandboxes-round-3:darn, because an answerer works on its question #8819
