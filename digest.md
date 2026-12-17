@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:33:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:34:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 host-step-one-confinement
@@ -903,9 +903,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:38 settle by ly:AUTONOMY: started an answerer for question #8543 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 09:35 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: released
 - 12-16 09:35 run-start by ly:DOBBY: started the run's first pass
-- 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: released, status draft → none
-- 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: profile none → driver, recipe none → darn
-- 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: depends_on, handle R1 → T3, kind note → task, status none → draft
 
 ## E2 sampler-land-key-constant
 
@@ -918,11 +915,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 lyt-tenter-approve
 
 - 12-16 09:35 board-write by ly:orch: changed U1 lyt-tenter-approve: status none → done
-- 12-16 09:34 board-write by ly:triage: changed U1 lyt-tenter-approve: triage_skip, because lyt-tenter-approve has type user: an operator step that never runs and is never promoted (triage rule 8)
-- 12-16 09:33 board-write by ly:orch: created U1 lyt-tenter-approve (note)
 
 ## Events with no entry
 
+- 12-17 09:34 settle by ly:AUTONOMY: dropped ly:test-prune-heavy-packages:darn's reply #8907, because its forward has no entry in the relay record
 - 12-17 09:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:25 settle by ly:triage: the triage agent settled its line: tasks made: `lens-test-rule-pointer` (`lens-test-rule-pointer`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `lens-test-rule-pointer`, because Made the enhancement note lens-test-rule-pointer a light darn task and released it, waiting on test-rule-one-place, which ships the fragment the lenses are to point at and is not on main yet.
 - 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1043,5 +1039,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 10:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 09:47 board-write by operator: changed T8 peer-ssh-entry-link: depends_on; changed T3 area-trial-lyt-steps-4-7: depends_on; removed T7 peer-own-user-runner; removed U1 lyt-tenter-approve
-- 12-16 09:34 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lyt-tenter-approve`; notes waiting: none; notes gone: none, because lyt-tenter-approve has type user, an operator step that never runs and is never promoted, so I made no task and set triage_skip on it.
 
