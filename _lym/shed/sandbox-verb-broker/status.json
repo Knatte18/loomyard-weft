@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-17T06:58:14Z",
       "started_at": "2026-12-17T06:57:13Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/sandbox-verb-broker/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-17T07:04:47Z",
+      "started_at": "2026-12-17T06:58:15Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-17T07:04:46.293759389Z",
+          "end": "2026-12-17T07:04:46.29410779Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-17T07:04:46.369564287Z",
+          "end": "2026-12-17T07:04:46.369846364Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
