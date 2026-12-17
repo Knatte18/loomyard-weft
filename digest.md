@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:56:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:56:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 test-prune-heavy-followup-e53fa5
+
+- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## test-prune-heavy-packages
 
