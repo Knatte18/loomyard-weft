@@ -1,6 +1,6 @@
 # Arras release refusal names a motif upsert the motif rule refuses
 
-`arras-hint-lacks-motif-reason` · Task · bug, board · draft
+`arras-hint-lacks-motif-reason` · Task · bug, board
 
 Depends on: [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`intake-trusted-logins`](design-intake-trusted-logins.md)
 
