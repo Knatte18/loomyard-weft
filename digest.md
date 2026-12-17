@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:24:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:24:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 lens-test-rule-pointer
+
+- 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
 
 ## T20 gate-package-ratchet
 
