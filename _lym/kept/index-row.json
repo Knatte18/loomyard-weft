@@ -1,0 +1,17 @@
+{
+  "slug": "lymnet-module-base",
+  "handle": "T11",
+  "title": "The lymnet module: its base counterparts, test harness and gate, with the network-layer packages moved in",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "7e9da9515e0abdfa6ed006d6f0b1079c9422a5b9",
+  "landing_time": "2026-12-17T10:22:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
