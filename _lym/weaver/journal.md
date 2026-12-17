@@ -57,3 +57,19 @@ Reads:
 - `lymnet/testkit/netkit/languages.go`: FarmLanguageSets, ShippedFarmLanguages and NodeFarmLanguage
 - `internal/langtable/langtable.go` lines 326-372: the Farm block and Farm.Settings
 - `cmd/lym/testonlycode_linux_test.go` lines 62-95: testOnlyCodeAllowed and the rules for an entry
+
+## Batch 08-farmwire-move, attempt 1
+
+The protocol is `lymnet/farmwire`; the dependency layouts (`LayoutOf`, `DependencyLayout`, the file-name functions) are `lymnet/farmlang`.
+Until card 12, `farmserve` and `farmlisten` call `farmlang.LayoutOf(farmlang.DependencyKind(kind.String()))`.
+`farmwire` now declares `ResultsJUnit`, `GateSlotEnv` and `GateProcessEnv`; `TestFarmRunRoute` lives in `cmd/lym` and its allowlist is keyed by directory, so a new importer of `farmwire` needs an entry there.
+No rename tool moves a package across modules: each importer's import line was read and edited, then `gofmt -w` reordered the blocks.
+Not run by the card gate and not run here: the tier1 farm flow tests in `internal/gatecli` and `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain`.
+`internal/peercli/verbs.go` is not gofmt-clean at this head and no card 8 change touches it.
+
+Reads:
+- `lymnet/farmlang/layout.go`: DependencyLayout, its registry keyed by farmlang.DependencyKind, LayoutOf and the file-name functions of every dependency root
+- `lymnet/farmwire/dependency.go`: Language, LanguageGo, Toolchain, Dependency and Dependency.LanguageIn
+- `lymnet/farmwire/runmessages.go` lines 1-35: ResultsJUnit, the gate variables of a run and the run environment names
+- `cmd/lym/farmroute_enforcement_test.go`: TestFarmRunRoute and the directory allowlist of farmwire importers
+- `internal/farmserve/language.go` lines 60-95: serverDependencyKinds, still keyed by langtable kinds, and farmLanguages building each language's layout

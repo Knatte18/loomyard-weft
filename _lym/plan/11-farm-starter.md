@@ -20,7 +20,7 @@
 - `internal/testkit#testkitFindings`
 - `internal/testkit#TestTestkitFindings`
 - `internal/testkit/doc.go`
-- `plan:cmd/lym#TestFarmRunRoute`
+- `cmd/lym#TestFarmRunRoute`
 - `cmd/lym#bannedTokens`
 - `pattern/PATTERN-test-speed.md`
 - `pattern/PATTERN-test-isolation.md`

@@ -23,7 +23,7 @@
 - `lymnet/farmwire/dependency.go`
 - `lymnet/farmlang/testmain_test.go`
 - `cmd/lym/farmroute_enforcement_test.go`
-- `plan:cmd/lym#TestFarmRunRoute` -> `func TestFarmRunRoute(t *testing.T)`
+- `cmd/lym#TestFarmRunRoute`
 
 **Delete:**
 - `internal/farmwire/route_enforcement_test.go`

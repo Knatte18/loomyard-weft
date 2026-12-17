@@ -216,7 +216,7 @@
 - `cmd/lym#allowedNetworkEncoders`
 - `cmd/lym#testOnlyCodeAllowed`
 - `cmd/lym#unboundedWaitFiles`
-- `plan:cmd/lym#TestFarmRunRoute`
+- `cmd/lym#TestFarmRunRoute`
 - `internal/langtable_test#literalExemptions`
 - `internal/testkit#moduleTestkitImporter`
 - `internal/testkit#testkitFindings`

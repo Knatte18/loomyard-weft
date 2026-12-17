@@ -10,7 +10,7 @@
 
 **Edit:**
 - `docs/overview.md`
-- `plan:cmd/lym#TestFarmRunRoute`
+- `cmd/lym#TestFarmRunRoute`
 
 **After:**
 - `8-farmwire-move`
