@@ -8686,3 +8686,4 @@
 {"time":"2026-12-17T07:45:25.498663159Z","id":"5c21a2bed5ae734c","machine":"neve","actor":"ly:DOBBY","slug":"entry-type-rule-set","kind":"landing","what":"entry-type-rule-set: landed as f3a30d6b2335","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-17T07:46:51.389836227Z","id":"1e219f5705f3176f","machine":"neve","actor":"ly:orch","handle":"T12","slug":"autonomy-full-module","kind":"board-write","what":"changed T12 autonomy-full-module: released","why":""}
 {"time":"2026-12-17T07:46:58.064777042Z","id":"c10557d9f4cd6ff3","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 3 → 6 in the default layer","why":"let T12's raddle run start now; it runs no gates; set back to 3 once it starts"}
+{"time":"2026-12-17T07:46:59.597474106Z","id":"455333215c90f307","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-full-module","kind":"run-start","what":"started the run's first pass","why":""}
