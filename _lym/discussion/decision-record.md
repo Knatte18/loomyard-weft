@@ -60,3 +60,7 @@ Rationale: The approved after run failed on two bugs since fixed, so it gives no
 <!-- lym:ruling parent-6d8e82 -->
 - Ruled by parent on 2026-12-17, on finding F1: Take (b): run the stage adds (StageIntoIndex, StageUpdateIntoIndex, in stageThroughCopy and the records stage) through their own wrapped tenter start, so the end of that start marks the add's end; a stage step may start tenter twice, every other step once.
 <!-- /lym:ruling parent-6d8e82 -->
+
+<!-- lym:ruling parent-5b246e -->
+- Ruled by parent on 2026-12-17, on finding F2: Take the first path: map a refused runner start under the freeze verb to tenting.HostGitRefusal in openHostGitAt and asRefusal, keyed on tenter's actual refusal text; no extra tenter start.
+<!-- /lym:ruling parent-5b246e -->
