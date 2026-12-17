@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:52:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:53:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-test-restructure
+
+- 12-17 13:53 settle by arbiter: decision add: D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10), because The entry asks the Discussion to settle which git reads move in process and which must stay git processes, so "none" is an answer it allows when the code shows it. The code does: `ResolveSHA`, `RefSHA`, `HeadRef`, `CurrentBranch`, `CurrentSHA`, `UpstreamSHA` and `Upstream` of `internal/gitrepo` already read through go-git, and `IsAncestor` and `CommitsNotIn` are history walks. PATTERN-gitrepo-client-boundary keeps a walk that grows with the history, and a ref, config or worktree listing, as a git process, so the listings beneath the verbs may not move either. The entry restructures `internal/loomcli`; the engines are other packages.
+- 12-17 13:23 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
+- 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
+- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
 
 ## dup-shortname-refusal-no-verb
 
@@ -65,13 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
 - 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
 - 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
-
-## loomcli-test-restructure
-
-- 12-17 13:23 run-start by ly:DOBBY: started the run's first pass
-- 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
-- 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
-- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
 
 ## T32 test-prune-heavy-followup-e53fa5
 
@@ -851,7 +852,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
 - 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
 - 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
-- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
 
 ## F1 farm-peer-start-and-go
 
@@ -968,7 +968,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-16 13:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-16 13:53 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F5: keep the diff's form, as the round-1 ruling did; gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown at the leftover backoff meets the Goal's subject-gone behaviour, leaving no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red gate. The open MEDIUM F1 and LOW F4 are answered by the fix in place: daf70a778 and d8e3b004a delete the halted review's batten run record with its pair (Request.DropRunRecord, set in tearDownLeftover) with tests; 4b7bbb8c6 scopes the pattern's running clause to the settlement read from batten's state.
 
 ## creel-sender-tented-by-process
 
