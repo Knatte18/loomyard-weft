@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:56:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:57:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lymnet-farm-layer
@@ -973,6 +973,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 10:57 board-write by operator: changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; removed T6 step-loops-sigterm-unrecorded
 - 12-17 10:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 10:37 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: released; changed T34 farm-release-swap-back: released; changed T33 farm-boot-restart: released; changed T35 row-output-paths-from-lym: released
 - 12-17 10:23 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T14 lymnet-farm-layer: depends_on; changed T19 skills-only-load-sources: depends_on; changed T30 guards-refused-scoper-none: depends_on; removed T11 lymnet-module-base
