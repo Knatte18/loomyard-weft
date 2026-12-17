@@ -1,9 +1,9 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-17 09:15 UTC; every age below is as of then.
+Rendered 2026-12-17 09:16 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-speed`](design-gate-speed.md) · Age 6m · Lane `fast` · Owner `neve`
+[`gate-speed`](design-gate-speed.md) · Age 7m · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
@@ -17,8 +17,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Find which test packages make the gates heavy, and how to cut them**<br>• Per-package gate time now against before, fabricengine first, with ranked cuts | [`gate-package-weight-study`](design-gate-package-weight-study.md) | darn · research |  | 1 |  | 17m<br>6m | gate |
-| T32 | **State the few-broad-tests rule once, in shipped lym, for every reader**<br>• The test rule sits in four places and misses the bug fragment; move it to one shipped fragment that each reader includes | [`test-rule-one-place`](design-test-rule-one-place.md) | darn · solid |  | 2 |  | 8m<br>4m | stencil, darn, loom, burler, pattern |
+| T20 | **Find which test packages make the gates heavy, and how to cut them**<br>• Per-package gate time now against before, fabricengine first, with ranked cuts | [`gate-package-weight-study`](design-gate-package-weight-study.md) | darn · research |  | 1 |  | 18m<br>7m | gate |
+| T32 | **State the few-broad-tests rule once, in shipped lym, for every reader**<br>• The test rule sits in four places and misses the bug fragment; move it to one shipped fragment that each reader includes | [`test-rule-one-place`](design-test-rule-one-place.md) | darn · solid |  | 2 |  | 9m<br>4m | stencil, darn, loom, burler, pattern |
 
 ## Layer A (1)
 
