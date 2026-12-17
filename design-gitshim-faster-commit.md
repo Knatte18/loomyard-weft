@@ -1,6 +1,6 @@
 # Make a commit through the git shim fast
 
-`gitshim-faster-commit` · Task · enhancement, git · starting · Open-Window
+`gitshim-faster-commit` · Task · enhancement, git · starting · Seed-IDE
 
 ## Seen
 
