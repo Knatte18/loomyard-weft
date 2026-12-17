@@ -1,0 +1,18 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "f21fc31c5289d1fa33e457807fb451fffec183f097947b5ed9a6544191d83733",
+  "added_decisions": [
+    {
+      "title": "D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10)",
+      "digest": "fb8d97603840200e5591db8782b75d3aefb0515769b4bb6c620c28fe6b5a2d20"
+    },
+    {
+      "title": "Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)",
+      "digest": "1031dee63d98009be6d19ec5c7f53a62245d5fc3970780f2ef8e2a12712ed4c3"
+    }
+  ]
+}
