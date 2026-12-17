@@ -8835,3 +8835,4 @@
 {"time":"2026-12-17T09:19:29.137671819Z","id":"283b93522d75461f","machine":"neve","actor":"ly:orch","handle":"T33","slug":"test-prune-heavy-packages","kind":"board-write","what":"changed T33 test-prune-heavy-packages: body","why":""}
 {"time":"2026-12-17T09:19:35.438688355Z","id":"a937a4cde0fdbf75","machine":"neve","actor":"ly:orch","handle":"T33","slug":"test-prune-heavy-packages","kind":"board-write","what":"changed T33 test-prune-heavy-packages: depends_on","why":""}
 {"time":"2026-12-17T09:19:42.041787805Z","id":"2e35ca303fa91d35","machine":"neve","actor":"ly:orch","handle":"T20","slug":"gate-package-ratchet","kind":"board-write","what":"changed T20 gate-package-ratchet: released, status draft → none","why":""}
+{"time":"2026-12-17T09:19:46.828690421Z","id":"5d793266eeae7d28","machine":"neve","actor":"ly:orch","handle":"T20","slug":"gate-package-ratchet","kind":"board-write","what":"changed T20 gate-package-ratchet: released","why":""}
