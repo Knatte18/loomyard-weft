@@ -2,7 +2,7 @@
 
 `skills-only-load-sources` · Task · enhancement, heddle, docs
 
-Depends on: [`lymnet-module-base`](design-lymnet-module-base.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md)
+Depends on: [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md)
 
 ## Seen
 
