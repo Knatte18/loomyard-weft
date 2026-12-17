@@ -33,6 +33,12 @@ Decision: Run every confined git of a host step through one long-lived sh runner
 
 Rationale: The entry keeps the confinement's policy and what it allows as they are; ending leftovers after each git keeps today's per-git lifetime, which is the narrower reading, while still starting tenter once per step.
 
+### Added after Discussion (parent, 2026-12-17): One more after measurement
+
+Decision: Allow one more foreground call of lym gate test --host local --tier 2 ./internal/fabricengine on bad4b2fc0 or later as the after figure; the failing after run does not count. No further repeats.
+
+Rationale: The approved after run failed on two bugs since fixed, so it gives no after figure from a passing run.
+
 ## Constraints
 
 ## Auto-mode assumptions
