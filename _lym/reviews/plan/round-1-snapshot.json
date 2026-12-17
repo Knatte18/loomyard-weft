@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "94f439c0ac679694095879af69d7dbda1a93cb2d1295fe4e8f8bef32ce1ac3a2",
+  "added_decisions": [
+    {
+      "title": "creel's machine mail stays on its Slack relay in this task (F14)",
+      "digest": "42e3276cefd98b194ed7ca455cca4261bd22dd41adec89890ca29ab934c7ad93"
+    },
+    {
+      "title": "F15: later root steps on a farm machine",
+      "digest": "c5dc193f1aa0940705490e9521fbf598c2359201ce260fd875bf298102d269f6"
+    },
+    {
+      "title": "Shorter PATTERN-file-length text",
+      "digest": "7ec1859cb3002589121c29cb133af9a4ac2d490f5a80d2a6d32c8a00c26c042f"
+    },
+    {
+      "title": "Shorter PATTERN-test-speed text",
+      "digest": "8e333712f4c2ed7dbc2f7a0193c35683f0af4e1cb44fc1e30c2b4f4de3180f05"
+    }
+  ]
+}
