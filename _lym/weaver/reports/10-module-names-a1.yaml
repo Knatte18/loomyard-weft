@@ -1,0 +1,16 @@
+status: OK
+head_sha: 6a74ff6a93d717bcd9c925a3639212148c279ae0
+journal: |
+  lymnet/netdirs declares the module's path names, port range and farm account.
+  internal/lymdirs aliases only the fourteen constants card 10 lists and now imports netdirs; the other names keep their literals there.
+  When a later move leaves lymdirs as the last reader of a name, alias it or drop it rather than keep a second literal.
+  No tier0 test exists in either package; the card gate passed (vet and guard tests).
+reads:
+  - path: lymnet/netdirs/netdirs.go
+    holds: "the module's release, peer and farm path names"
+  - path: internal/lymdirs/dirs.go
+    lines: 26-80
+    holds: "credential and release names, some aliased to netdirs"
+  - path: internal/lymdirs/dirs.go
+    lines: 350-390
+    holds: "peer names, port range and farm policy names"

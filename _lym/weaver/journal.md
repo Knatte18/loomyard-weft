@@ -77,3 +77,15 @@ Reads:
 - `internal/impactset/derive.go`: listPackages per module, impactedFor with the go.mod and go.sum fallbacks, packageOfPath
 - `internal/impactset/graph.go`: pkg with ModuleDir, moduleGraph, impactedSet and moduleTargets
 - `lymnet/internal/gitstore/gitstore.go`: Run and environ: git on the farm's tree store
+
+## Batch 10-module-names, attempt 1
+
+lymnet/netdirs declares the module's path names, port range and farm account.
+internal/lymdirs aliases only the fourteen constants card 10 lists and now imports netdirs; the other names keep their literals there.
+When a later move leaves lymdirs as the last reader of a name, alias it or drop it rather than keep a second literal.
+No tier0 test exists in either package; the card gate passed (vet and guard tests).
+
+Reads:
+- `lymnet/netdirs/netdirs.go`: the module's release, peer and farm path names
+- `internal/lymdirs/dirs.go` lines 26-80: credential and release names, some aliased to netdirs
+- `internal/lymdirs/dirs.go` lines 350-390: peer names, port range and farm policy names

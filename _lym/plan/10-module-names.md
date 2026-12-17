@@ -1,32 +1,32 @@
 # Card 10 — module-names
 
 **Create:**
-- `plan:lymnet/netdirs#CredentialDirName` -> `const CredentialDirName = "lym-credentials"`
-- `plan:lymnet/netdirs#ReleaseKeyFileName` -> `const ReleaseKeyFileName = "release-key"`
-- `plan:lymnet/netdirs#ReleaseDirName` -> `const ReleaseDirName = "lym-release"`
-- `plan:lymnet/netdirs#ReleaseManifestFileName` -> `const ReleaseManifestFileName = "manifest.json"`
-- `plan:lymnet/netdirs#ReleaseSignatureFileName` -> `const ReleaseSignatureFileName = "manifest.sig"`
-- `plan:lymnet/netdirs#ReleasePluginTarFileName` -> `const ReleasePluginTarFileName = "plugin.tar"`
-- `plan:lymnet/netdirs#ReleaseInstallLockName` -> `const ReleaseInstallLockName = "install.lock"`
-- `plan:lymnet/netdirs#ReleasePinDirName` -> `const ReleasePinDirName = "lym-release-pin"`
-- `plan:lymnet/netdirs#ReleasePinFileName` -> `const ReleasePinFileName = "pin.json"`
-- `plan:lymnet/netdirs#ReleaseRefusedFileName` -> `const ReleaseRefusedFileName = "refused.json"`
-- `plan:lymnet/netdirs#PeersDirName` -> `const PeersDirName = "peers"`
-- `plan:lymnet/netdirs#PeerRecordName` -> `const PeerRecordName = "peers.json"`
-- `plan:lymnet/netdirs#PeerSetupScriptName` -> `const PeerSetupScriptName = "peer-setup.sh"`
-- `plan:lymnet/netdirs#PeerSetupAppliedName` -> `const PeerSetupAppliedName = "setup-applied"`
-- `plan:lymnet/netdirs#PeerKeyPrefix` -> `const PeerKeyPrefix = "peer-"`
-- `plan:lymnet/netdirs#PeerForwardsDirName` -> `const PeerForwardsDirName = "forwards"`
-- `plan:lymnet/netdirs#PeerPortFirst` -> `const PeerPortFirst = 42100`
-- `plan:lymnet/netdirs#PeerPortLast` -> `const PeerPortLast = 42999`
-- `plan:lymnet/netdirs#FarmPolicyDir` -> `const FarmPolicyDir = "/var/lib/lymfarm-policy"`
-- `plan:lymnet/netdirs#FarmPolicyFileName` -> `const FarmPolicyFileName = "policy.json"`
-- `plan:lymnet/netdirs#FarmStatusDir` -> `const FarmStatusDir = "/var/lib/lymfarm-status"`
-- `plan:lymnet/netdirs#FarmInstallDir` -> `const FarmInstallDir = "/var/lib/lymfarm"`
-- `plan:lymnet/netdirs#FarmUserName` -> `const FarmUserName = "lymfarm"`
-- `plan:lymnet/netdirs#FarmServerLockName` -> `const FarmServerLockName = "lymfarm.lock"`
-- `plan:lymnet/netdirs#FarmServerPidName` -> `const FarmServerPidName = "lymfarm.pid"`
-- `plan:lymnet/netdirs#FarmServerName` -> `const FarmServerName = "lym"`
+- `lymnet/netdirs#CredentialDirName`
+- `lymnet/netdirs#ReleaseKeyFileName`
+- `lymnet/netdirs#ReleaseDirName`
+- `lymnet/netdirs#ReleaseManifestFileName`
+- `lymnet/netdirs#ReleaseSignatureFileName`
+- `lymnet/netdirs#ReleasePluginTarFileName`
+- `lymnet/netdirs#ReleaseInstallLockName`
+- `lymnet/netdirs#ReleasePinDirName`
+- `lymnet/netdirs#ReleasePinFileName`
+- `lymnet/netdirs#ReleaseRefusedFileName`
+- `lymnet/netdirs#PeersDirName`
+- `lymnet/netdirs#PeerRecordName`
+- `lymnet/netdirs#PeerSetupScriptName`
+- `lymnet/netdirs#PeerSetupAppliedName`
+- `lymnet/netdirs#PeerKeyPrefix`
+- `lymnet/netdirs#PeerForwardsDirName`
+- `lymnet/netdirs#PeerPortFirst`
+- `lymnet/netdirs#PeerPortLast`
+- `lymnet/netdirs#FarmPolicyDir`
+- `lymnet/netdirs#FarmPolicyFileName`
+- `lymnet/netdirs#FarmStatusDir`
+- `lymnet/netdirs#FarmInstallDir`
+- `lymnet/netdirs#FarmUserName`
+- `lymnet/netdirs#FarmServerLockName`
+- `lymnet/netdirs#FarmServerPidName`
+- `lymnet/netdirs#FarmServerName`
 
 **Edit:**
 - `internal/lymdirs#CredentialDirName`
