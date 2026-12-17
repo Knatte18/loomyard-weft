@@ -1153,7 +1153,7 @@
       "isolated": false,
       "brief": "The shell guard and a commit guard refuse paths under \u003croot\u003e/_lym and \u003croot\u003e/.lym when the root is not the anchor",
       "body": "## What happened\n\nIn a hub whose anchor is a subdirectory of the repository (`src/csharp/NORCE.Models`), a darn writer wrote the change description to\n`\u003cworktree root\u003e/_lym/landing/summary.md` instead of `\u003canchor\u003e/_lym/landing/summary.md`, and committed it.\nIt removed the file three minutes later in a second commit.\nThe writer had carried the path in its own handoff as `_lym/landing/summary.md`,\nand the next session, working from the repository root, wrote it there.\n\n## Rule\n\n`_lym` and `.lym` live only under the anchor.\nWhen the worktree root is not the anchor, nothing may exist at `\u003croot\u003e/_lym` or `\u003croot\u003e/.lym`.\n\n## What to build\n\n- The shell guard refuses a write, a create or a move to `\u003croot\u003e/_lym` or `\u003croot\u003e/.lym` when the root is not the anchor,\n  naming the anchor path as the way forward.\n- A commit on a task branch that adds a path under `\u003croot\u003e/_lym` or `\u003croot\u003e/.lym` with the root not the anchor is refused before it lands,\n  as a second guard for writes the shell guard cannot see.\n\nHow an agent learns its output paths is the task `row-output-paths-from-lym`; this task only guards.\n\n## Tests\n\nExtend the existing shell-guard and commit-guard tests with a hub whose anchor is a subdirectory; no new test file.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-17T10:35:58Z",
       "revised": "2026-12-17T10:37:48Z",
       "released": "2026-12-16T18:31:54Z",
