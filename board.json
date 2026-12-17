@@ -748,6 +748,24 @@
       "created": "2026-12-17T07:07:01Z",
       "revised": "2026-12-17T07:07:07Z",
       "filed_by": "finalize-webster-gate-time"
+    },
+    {
+      "id": 2953,
+      "handle": "B4",
+      "slug": "drift-config-stale-reinterpret",
+      "title": "A drift config left holding {skip_file} halts Preflight after a reinterpretation",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The repair is a hub-wide write only the hub prime or a sandbox writer can make",
+      "body": "Found in docs/research/area-trial-sandboxes-round-3.md. The drift capture and compare commands of the C# hub still held --skip-file {skip_file}, which drift no longer renders, so Preflight halted.",
+      "created": "2026-12-17T07:14:18Z",
+      "revised": "2026-12-17T07:14:18Z",
+      "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
   "prime_owner": "neve",
