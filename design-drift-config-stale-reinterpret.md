@@ -1,6 +1,6 @@
 # A drift config left holding {skip_file} halts Preflight after a reinterpretation
 
-`drift-config-stale-reinterpret` · Task · bug, drift, reconcile, config · running · PR-Review
+`drift-config-stale-reinterpret` · Task · bug, drift, reconcile, config · landing · Finalize
 
 ## Seen
 
