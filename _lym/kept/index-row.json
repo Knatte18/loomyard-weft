@@ -1,0 +1,16 @@
+{
+  "slug": "farm-boot-restart",
+  "handle": "T33",
+  "title": "A Windows farm comes back after a reboot with no window open",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f0ded52f7042b42bf228145f9a8514dbe6fce242",
+  "landing_time": "2026-12-17T13:30:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
