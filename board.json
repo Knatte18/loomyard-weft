@@ -1053,10 +1053,9 @@
       "isolated": false,
       "brief": "A per-machine baseline per package; a touched package that runs over a factor of it fails the gate",
       "body": "The gates grow slow again weeks after each cut, since nothing holds a package to the speed it reached.\n`internal/fabricengine` went from about 2.5 min to under 20 s after the restructuring, and now runs over 60 s in a whole-tree finalize call on Neve;\nits `gate.package_budget_exempt` entry of 345 s let it grow back unnoticed.\nA fixed budget in seconds also means different things per machine: Septim runs about three times as fast as Neve,\nso a test that takes 180 s on Neve passes a 60 s budget on Septim, where most gate calls run.\n\nOperator decision (2026-12-17): build a per-machine ratchet in place of another study.\n\n## What to build\n\n- lym keeps a baseline of each Go test package's time per tier on each machine, from the tier run records.\n  A machine's baseline follows the package down when it runs faster, and never rises by itself.\n- A gate call fails when a package the change touches runs more than a set factor over its own baseline on the same machine, 1.5 by default.\n  The check re-runs such a package once alone with the test cache off before it fails the call, as the budget check does today.\n  A package the change does not touch, over its factor, gets a notice, as today.\n- A package with no baseline on the machine, or a machine with too few records for one, is judged by the fixed budget alone.\n- `package_budget_sec` stays as an upper bound on every machine.\n  `package_budget_exempt` goes away once the ratchet holds every package.\n- A change that must make a package slower, such as a new broad test, raises the baseline only through a stated step the run records, never silently.\n- `lym gate report` shows each package's baseline per machine and its latest time.\n\n## Tests\n\nExtend the existing budget tests in `internal/gateslot` and `internal/gatecli` with a package over its baseline on one machine and within it on another.\n",
-      "status": "draft",
       "created": "2026-12-17T08:57:59Z",
       "revised": "2026-12-17T09:19:06Z",
-      "released": "2026-12-16T18:31:41Z",
+      "released": "2026-12-17T09:19:39Z",
       "profile": "solid",
       "project": "gate-speed"
     },
