@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:48:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:49:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gitshim-faster-commit
 
+- 12-17 07:49 settle by ly:AUTONOMY: batched the held-turn notice #8858 of ly:gitshim-faster-commit:darn, because an answerer works on its question #8857
 - 12-17 07:48 settle by ly:AUTONOMY: started an answerer for question #8857 from ly:gitshim-faster-commit:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
