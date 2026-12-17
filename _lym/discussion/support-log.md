@@ -80,6 +80,9 @@ Every lens returned a report. Duplicates are merged and named under each lens th
   The parent answered F25 with the added entry `F25: D8 stands; the module promotes and releases through the triage agent`.
 - Round 3: F13 was disputed, since the arbiter's prompt hands on a deferred round whose accept is closed before its continue rule.
   F14 carried the added entry `Operator-only steps at full reach the operator, never only the orch` into D3, with the facts below.
+- Round 4: D3's carrier became a refusal kind in place of an error match, since a transient class would read as retryable;
+  the knock-off of an `operator-step` halt carries its way forward whole; D6's Slack channel became the keyless knock-off;
+  the arbiter's two clarifying edits to D2 and its criterion were applied. The facts marked round 4 below back them.
 
 ### Facts read for the operator-only step (round 3)
 
@@ -89,7 +92,19 @@ Every lens returned a report. Duplicates are merged and named under each lens th
   `classOf` in `internal/sheddriver/stopidentity.go` gives `operator-step` only to an awaiting stop that awaits the operator,
   so the driver detects no run waiting on an approval today;
   the orch may class such a stop itself and relay its knock-off (`ClassOperatorStep` in `internal/stopclass/stopclass.go`).
-  Unverified: how the failed launch surfaces as a stop of the run, which the plan must read before it adds the `classOf` case.
+- Carrier (round 4): a producer's error with a healthy context is classed by `Shed.Transient`, which is `shedtransient.Class`,
+  and persisted by `persistFailed` as a failed status with its transient class and `RefusalOf` of the error (`internal/shedengine/run.go`, `internal/shedengine/persist.go`).
+  `shedtransient.Class` gives a tenter refusal no class, so the step envelope reads kind `producer` with no transient,
+  the loop makes no re-step (`internal/shedverbs/loop.go`), and `decideDrive` sends the stop to the tackler.
+  The loop asks `LeavesToDriver`, and so `DriverBounded` (`internal/shedengine/transient.go`), of the empty class too,
+  but its one re-step needs a non-empty transient class, so this stop gets none.
+  `Stop` and `stopFromStatus` read no refusal kind today (`internal/sheddriver/driverules.go`), and `lymClassOf` reads no class from error text.
+  A transient class cannot carry the refusal: a transient class is one a re-step can clear,
+  the loop re-steps once any class `LeavesToDriver` does not claim,
+  and callers read `shedtransient.Class(err) != ""` as a failure to retry or a session to keep (`internal/landingshed/prsession.go`, `internal/loomshed/samplersession.go`, `internal/beamcli/pr.go`).
+  The refusal kind (`internal/shedengine/refusal.go`) names an outside condition a producer refused under, already reaches the status file,
+  and `shedengine` imports only `fsx`, `lymdirs`, `lock` and `state` (`go list -deps`), so `shuttleengine` can mark with it.
+  A new `classOf` case after `lymClassOf` keeps its order, since `lymClassOf` answers "" for a failed stop with no transient class.
 - Hold: `lym tender pause <slug> --hold <reason>` keeps the reason on the run's pause record entry, and only a resume naming the slug lifts it
   (`lym tender pause --help`, `internal/pauserecord/record.go`); today's module holds through the same seam (`internal/autonomyengine/module.go`).
 - User note: the board's built-in `user` type label, handle letter U, marks a note naming a step only the operator can take,
@@ -98,8 +113,16 @@ Every lens returned a report. Duplicates are merged and named under each lens th
 - Stall chain: with the run's pause record covering it, the knock-off watch reads no stall and chases none
   (`pause.Covered` in `internal/dobbyengine/knockoff.go`); the run notices read the cover too (`internal/dobbyengine/runnotice.go`).
   Unverified: that the run watch's stop line for a paused run reaches no piecer, which the D3 criterion's test pins.
+- Hold and the post (round 4): `lym tender pause <slug> --hold` writes the pause record entry (`tenderengine.Pause`)
+  and the run's pause intent on its batten status (`recordPauseIntent` in `internal/tendercli/runintents.go`, `shedrun.WritePauseIntent`);
+  neither writes batten's state, and only `internal/shedverbs/pause.go` sets `pause_requested`.
+  Under the cover batten's inner run yields (`holdSpawnWhileCovered` in `internal/battenshed/innerrun_pause.go`).
+  So `knockOffs` reaches `knockOffRun`, which posts a `settle: operator` halt outside its `pause.Covered` branch (`internal/dobbyengine/knockoff.go`).
 - Slack: a knock-off post opens with `slackengine.KnockOffPrefix`, lym's and an orch's alike (`internal/slackengine/knockoffmention.go`).
-  Unverified: that the halt's knock-off body carries the way forward's commands, and the verb an orch posts its knock-off through.
+  `knockOffHaltLine` ends in a fixed way forward and cuts the child's error to 200 characters, so today the post names no command.
+  The relay mentions the operator only on a first line opening that prefix (`internal/slackengine/outbound.go`),
+  and `ParseKnockOffHeader` reads a keyless post with any slug word (`internal/creelengine/slackpost.go`).
+  An orch posts its knock-off with `lym creel post` to `<shortname>:SLACK` (`contracts/orchrole/orch-role.md`, `Reaching Slack`).
 
 ## Question ledger
 
