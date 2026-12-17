@@ -1,0 +1,1564 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 680eb42ed..9cdf707da 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -66,7 +66,7 @@
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`. — [background](pattern/PATTERN-child-processes.md)
+ - `PATTERN-tent-exits` — Reaching out of a tent: network only via tenter's proxy, routes holding tokens; no lym credential readable bar an older lym's mid-session write; Slack within creel's daily budget, no mail to untented strands but own hub's orch; no GitHub write but the host's `webster-reset` push. (test) — [background](pattern/PATTERN-tent-exits.md)
+-- `PATTERN-strand-broker` — A tent reaching reed's tmux server or writing code-store or records-store git: via creel's broker, for the caller its pane's identity record names; no keys or command line, caller text only in typed git/merge fields; a tent's tmux socket or guard-directory write is refused. (test) — [background](pattern/PATTERN-strand-broker.md)
++- `PATTERN-strand-broker` — A tent reaching reed's tmux server, code-store or records-store git writes, or a sandbox hub: via creel's broker, for the caller its pane's identity record names; no keys or command line, caller text only in typed fields; a tent's tmux socket or guard-directory write is refused. (test) — [background](pattern/PATTERN-strand-broker.md)
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ - `PATTERN-lym-release` — Another machine's lym installs only as a verified, newer release, probed before it runs. — [background](pattern/PATTERN-lym-release.md)
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 50c4dd90c..4e0e9b8a7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -434,12 +434,12 @@ github.com/Knatte18/loomyard/
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+ ├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row, its config write rules and its tenting gate, the host runner of a row's lym child and the in-process reader of a sandbox task's records
+-├── internal/sandboxcli/          the `lym sandbox` command, which reads its command line into a request of `internal/sandboxhub`'s table and runs the admitted row
++├── internal/sandboxcli/          the `lym sandbox` command, which reads its command line into a request of `internal/sandboxhub`'s table and runs the admitted row, or inside a tent sends the request to its hub's strand broker
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the Go caches the policy's env names, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the seam the daemon's broker verbs go to, the dial through which a tented verb reaches reed only through the daemon's strand broker, and the Go client with its reply probe
+-├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep, the refusal of a tented sender's mail to an untented strand, the tented Slack byte budget and the socket protocol, whose broker verbs `broker-start`, `broker-list`, `broker-end`, `broker-relaunch` and `broker-git` go to a broker seam with the connecting peer, the client's retry of those verbs under a keep-warm cap while no daemon answers, and the resolve of a tented post's parent, over a delivery seam
+-├── internal/strandbroker/        the strand broker's rules as functions from plain facts with no I/O, and a handler shell that gathers the facts and carries out the effects: the placement of a tented caller by its pane and identity record, the scope of the five requests (start, list, end, relaunch, git), the typed start spec with the fields it refuses, the typed git request with the rules on what a stage, commit, reset, records commit or pull, or board commit or pull may reach, and the run directory's request, prompt and result files
++├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep, the refusal of a tented sender's mail to an untented strand, the tented Slack byte budget and the socket protocol, whose broker verbs `broker-start`, `broker-list`, `broker-end`, `broker-relaunch`, `broker-git` and `broker-sandbox` go to a broker seam with the connecting peer, the client's retry of those verbs under a keep-warm cap while no daemon answers, and the resolve of a tented post's parent, over a delivery seam
++├── internal/strandbroker/        the strand broker's rules as functions from plain facts with no I/O, and a handler shell that gathers the facts and carries out the effects: the placement of a tented caller by its pane and identity record, the scope of the six requests (start, list, end, relaunch, git, sandbox), the typed start spec with the fields it refuses, the typed git request with the rules on what a stage, commit, reset, records commit or pull, or board commit or pull may reach, the typed sandbox request judged by `internal/sandboxhub` on the placed caller and run on the host, and the run directory's request, prompt and result files
+ ├── internal/slackcli/            the `lym slack` commands (`login`, `setup`, `start`, `stop`, `away`, `back`, `status` and the hidden `relay`, `hook`, `bar` and `toggle`), their pane check and hub wiring
+ ├── internal/slackengine/         the per-hub Slack relay: the Web API client, the Socket Mode connection, the machine's credential and presence files and the hub's setup, forwarding, channel-map and relay-state files, the push-woken inbound read of each orch's channel with its presence commands, the outbound read of mail for SLACK, and the relay's run loop and double-fork start
+ ├── internal/output/              shared JSON output
+@@ -1248,6 +1248,8 @@ User-facing modules each get one `lym <module>` namespace:
+   each hub of the machine its `creel.sandbox_hubs` lists,
+   as `internal/sandboxhub` decides, while every other hub refuses them those writes.
+   The listed hub still refuses them a write of its `creel` config, whose hub lists would let them reach their own hub.
++  A run drives such a hub with `lym sandbox <shortname> <verb path>`, through one row of a closed verb table.
++  A tented run sends it through this daemon's strand broker, which places the caller by its pane and runs the row on the host.
+   Every Claude session shuttle launches gets the sentence that tells it to follow `[creel]` mail and how to reply through one `append-system-prompt.txt` file;
+   it names the session's own hub and the stamps of mail from another hub.
+   The first verb of a hub starts its daemon, which folds its pool from an append-only journal, names a sender from the connecting process's ancestry, and delivers through shuttle only into a pane that reads idle.
+@@ -1259,7 +1261,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A post that expects a reply (`post --expect-reply`, or `--wait-reply`) is chased when its holder read it and did not answer:
+   two content-free `CREEL` chases a quarter of an hour of the holder's running time apart, then a journaled `unanswered` outcome that answers a waiting `--wait-reply` and, for a sender that will read it, a notice.
+   Notices and the orch's typed lines go through creel: batten, loom, burler, webster and hibernate post their notices as mail to the orch strand, signed as their own program.
+-  The daemon's socket also carries the broker verbs `broker-start`, `broker-list`, `broker-end`, `broker-relaunch` and `broker-git`:
++  The daemon's socket also carries the broker verbs `broker-start`, `broker-list`, `broker-end`, `broker-relaunch`, `broker-git` and `broker-sandbox`:
+   it hands each, with the connecting peer's pid and program claim, to a broker seam over opaque request and answer bytes,
+   and resolves no sender for them.
+   A tented verb reaches reed only through this daemon's strand broker, so `lym creel post --parent` inside a tent sends the post marked for the parent and the daemon resolves the receiver;
+diff --git a/internal/creelcli/brokerdial.go b/internal/creelcli/brokerdial.go
+index bed59cbf4..059ade2ff 100644
+--- a/internal/creelcli/brokerdial.go
++++ b/internal/creelcli/brokerdial.go
+@@ -20,7 +20,7 @@ import (
+ // BrokerDial returns the dial that builds the strand broker's client for the hub of location.
+ func BrokerDial(location *lymcwd.Location) func() (shuttleengine.Broker, error) {
+ 	return func() (shuttleengine.Broker, error) {
+-		client, err := GitBroker(location)
++		client, err := BrokerClient(location)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -28,11 +28,11 @@ func BrokerDial(location *lymcwd.Location) func() (shuttleengine.Broker, error)
+ 	}
+ }
+ 
+-// GitBroker builds the strand broker's client for the hub of location.
++// BrokerClient builds the strand broker's client for the hub of location, for its git and sandbox requests.
+ // The client sends no program claim, since the broker places the caller from its peer and identity record alone.
+ // It starts no daemon: a process in a tent may not, so an absent daemon is retried and then refused with the way forward.
+ // Its retry cap is the keep-warm cap of the caller's strand, named by the strand-name environment value.
+-func GitBroker(location *lymcwd.Location) (*strandbroker.Client, error) {
++func BrokerClient(location *lymcwd.Location) (*strandbroker.Client, error) {
+ 	if location == nil || location.HubPath == "" {
+ 		return nil, errors.New("creel: the strand broker needs a hub, and this location is not in one; way forward: call it from a worktree of a lym hub")
+ 	}
+diff --git a/internal/creelcli/doc.go b/internal/creelcli/doc.go
+index 6c8b188e8..6cb18118d 100644
+--- a/internal/creelcli/doc.go
++++ b/internal/creelcli/doc.go
+@@ -11,7 +11,7 @@
+ // A Go caller with no request to send starts the daemon through `StartHubDaemon`.
+ // A tented verb reaches the strand broker through the dial `BrokerDial` returns.
+ // The dial's client claims nothing and starts no daemon.
+-// `GitBroker` returns the same client directly, for its git request.
++// `BrokerClient` returns the same client directly, for its git and sandbox requests.
+ // `TentHost` answers the routes a tented verb's writes of the records store's git take to the host.
+ // `CommitRecordsOnHost` and `PullRecordsOnHost` send its commit and pull of its own pair's records worktree.
+ // `CommitBoardOnHost` and `PullBoardOnHost` send its commit and pull of its hub's board.
+diff --git a/internal/creelcli/hostrecords.go b/internal/creelcli/hostrecords.go
+index bfec83e12..57fca54e8 100644
+--- a/internal/creelcli/hostrecords.go
++++ b/internal/creelcli/hostrecords.go
+@@ -71,7 +71,7 @@ func PullBoardOnHost(own *lymcwd.Location) (fabriclayout.BoltSkip, string, error
+ // askHostGit sends req to the strand broker for the pair at own and answers what the host ran.
+ // An operation the host ran and failed is an error naming what, with the host's text.
+ func askHostGit(own *lymcwd.Location, what string, req strandbroker.GitRequest) (strandbroker.GitAnswer, error) {
+-	client, err := GitBroker(own)
++	client, err := BrokerClient(own)
+ 	if err != nil {
+ 		return strandbroker.GitAnswer{}, err
+ 	}
+diff --git a/internal/creelcli/smoke_broker_sandbox_test.go b/internal/creelcli/smoke_broker_sandbox_test.go
+new file mode 100644
+index 000000000..16428b4e1
+--- /dev/null
++++ b/internal/creelcli/smoke_broker_sandbox_test.go
+@@ -0,0 +1,237 @@
++// smoke_broker_sandbox_test.go holds the tented flow's steps of `lym sandbox`.
++// A strand of the broker hub's pair drives a second hub, the sandbox its hub lists, through the broker.
++// The steps run on the built binary, creel's daemon and a real tenter.
++
++package creelcli
++
++import (
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
++)
++
++const (
++	// sandboxShortname is the shortname the sandbox hub records in its Bolt checkout and the machine record.
++	sandboxShortname = "sbx"
++	// sandboxTaskSlug is the task pair of the sandbox hub whose records and run the flow reaches.
++	sandboxTaskSlug = "sandbox-task"
++	// sandboxCallerRole is the role of the strand that drives the sandbox.
++	sandboxCallerRole = "sandboxer"
++)
++
++// newSandboxHub builds the sandbox hub with one task pair outside lym's temp root.
++// The fitted policy grants no read there, while the broker hub lies inside that root, readable from the tent.
++// Its Bolt checkout records sandboxShortname and its prime's tenting is on.
++// The machine record holds it and the broker hub.
++// The broker hub's creel.sandbox_hubs lists it.
++// The hub lives as long as t, whose first temp directory it must make.
++func (h *brokerHub) newSandboxHub(t *testing.T) *hubforge.Hub {
++	t.Helper()
++	// t's first temp directory fixes where all of t's temp directories lie.
++	// It is therefore made under the directory outside the root.
++	// TMPDIR is set back at once, so the lym code the test runs in process keeps its temp root.
++	outside := filepath.Join(filepath.Dir(os.Getenv("HOME")), "sandbox")
++	if err := os.Mkdir(outside, 0o700); err != nil {
++		t.Fatalf("Mkdir(%s) = %v", outside, err)
++	}
++	t.Cleanup(func() { _ = os.RemoveAll(outside) })
++	temp := os.Getenv("TMPDIR")
++	t.Setenv("TMPDIR", outside)
++	_ = t.TempDir()
++	t.Setenv("TMPDIR", temp)
++
++	sandbox := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	// A board write the flow makes starts a detached pusher, which can outlive the flow.
++	tmuxkit.KillPushersOnCleanup(t, outside)
++	hubforge.AddPair(t, sandbox, sandboxTaskSlug)
++	if err := fabricengine.WriteShortname(sandbox.BoardDir(), sandboxShortname); err != nil {
++		t.Fatalf("WriteShortname(%s) = %v", sandboxShortname, err)
++	}
++	tentingOn := []yamlengine.KV{{Key: "tenting", Value: "true"}}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(sandbox.Location), shuttleengine.ConfigSpec(), configengine.LayerDefault, tentingOn); err != nil {
++		t.Fatalf("Set(sandbox shuttle.tenting) = %v", err)
++	}
++	// The commit leaves the sandbox's Bolt checkout clean, as the board verbs the flow runs there expect.
++	hubforge.SeedBoltConfig(t, sandbox, nil)
++
++	h.setConfig(t, creelconfig.ConfigSpec(), creelconfig.SandboxHubsKey, "["+sandboxShortname+"]")
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		t.Fatalf("UserStateDir() = %v", err)
++	}
++	records, err := hubregistry.Open(stateDir)
++	if err != nil {
++		t.Fatalf("hubregistry.Open() = %v", err)
++	}
++	caller, err := agentname.Parse(h.callerName)
++	if err != nil {
++		t.Fatalf("agentname.Parse(%s) = %v", h.callerName, err)
++	}
++	for _, entry := range []hubregistry.Entry{{HubPath: h.hub.Path, Shortname: caller.Shortname}, {HubPath: sandbox.Path, Shortname: sandboxShortname}} {
++		if err := records.Record(entry); err != nil {
++			t.Fatalf("Record(%s) = %v", entry.Shortname, err)
++		}
++	}
++	return sandbox
++}
++
++// confined runs line inside the tent that the agent policy of the broker hub's pair starts, and waits for its end.
++// It types tenter's own start line into pane.
++// It is the tent a session of the pair runs in, so a read it is refused is one the session is refused.
++func (h *brokerHub) confined(t *testing.T, pane, line string) (int, string) {
++	t.Helper()
++	home := os.Getenv("HOME")
++	accountDir := filepath.Join(home, "confined-account")
++	if err := os.MkdirAll(accountDir, 0o700); err != nil {
++		t.Fatalf("MkdirAll(%s) = %v", accountDir, err)
++	}
++	account := func() (tenting.Account, error) {
++		return tenting.Account{ConfigDir: accountDir, LoginFile: filepath.Join(home, accountkit.AccountDirName, accountkit.CredentialsFileName)}, nil
++	}
++	confinement, err := shuttleengine.AgentConfinement(h.lym, fabriclayout.BoltDir(h.hub.Path),
++		h.hub.PairCodeWorktree(brokerPairSlug), h.hub.PairRecordsSibling(brokerPairSlug), t.TempDir(), account)
++	if err != nil {
++		t.Fatalf("AgentConfinement() = %v", err)
++	}
++	dir := t.TempDir()
++	call := &tentedCall{argv: []string{line}, outPath: filepath.Join(dir, "out"), codePath: filepath.Join(dir, "code")}
++	h.typeLine(t, pane, fmt.Sprintf("%s > %s 2>&1; echo $? > %s",
++		confinement.Line(shell.Posix(), line), shellQuote(call.outPath), shellQuote(call.codePath)))
++	return call.wait(t)
++}
++
++// checkSandboxIsDrivenThroughTheBroker holds `lym sandbox` from a tent end to end on a broker hub whose daemon runs.
++// A strand of the pair, given the loaded keep-warm cap, reads and writes the sandbox's board through the broker.
++// It also asks to defer a sandbox run's drift baseline and reads a sandbox task's records, each row run on the host.
++// The records row refuses a path or a link that leaves its roots, and the tent itself reads none of the sandbox's files.
++// The subtests run in order: the records step replaces the task's _lym, so it follows the drift step, which reads it.
++func checkSandboxIsDrivenThroughTheBroker(t *testing.T, hub *brokerHub) {
++	sandbox := hub.newSandboxHub(t)
++	hub.loadedCapFor(t, sandboxCallerRole)
++	session := hub.tentedStrandIn(t, brokerPairSlug, sandboxCallerRole)
++	taskRecords := sandbox.PairRecordsSibling(sandboxTaskSlug)
++	sandboxCall := func(t *testing.T, args ...string) (int, string) {
++		t.Helper()
++		return session.run(t, append([]string{hub.lym, "sandbox", sandboxShortname}, args...)...)
++	}
++	// hostBoard lists the sandbox's board from its prime on the host, as its operator would.
++	hostBoard := func(t *testing.T) string {
++		t.Helper()
++		cmd := exec.Command(hub.lym, "board", "list")
++		cmd.Dir = sandbox.PrimeWorktree()
++		out, err := cmd.CombinedOutput()
++		if err != nil {
++			t.Fatalf("host lym board list in the sandbox = %v: %s", err, out)
++		}
++		return string(out)
++	}
++
++	t.Run("ABoardWriteLandsOnTheSandboxAndAReadPrintsIt", func(t *testing.T) {
++		const slug = "filed-from-a-tent"
++		if code, out := sandboxCall(t, "board", "upsert", `{"slug":"`+slug+`","title":"Filed from a tent","labels":["bug"]}`); code != 0 {
++			t.Fatalf("tented lym sandbox board upsert = %d, %s; want exit 0\ndaemon log:\n%s", code, out, readOrNote(hub.geometry.DaemonLogPath))
++		}
++		if board := hostBoard(t); !strings.Contains(board, slug) {
++			t.Errorf("the sandbox's board read on the host = %s; want it to hold %s", board, slug)
++		}
++		if code, out := sandboxCall(t, "board", "list"); code != 0 || !strings.Contains(out, slug) {
++			t.Errorf("tented lym sandbox board list = %d, %s; want exit 0 listing %s", code, out, slug)
++		}
++	})
++
++	t.Run("ADriftDeferOfASandboxRunPassesItsCallerCheck", func(t *testing.T) {
++		// The flow writes no run status, so the child refuses the deferral for the lack of one.
++		// It reads the status only after its caller check passes.
++		code, out := sandboxCall(t, "drift", "defer", sandboxTaskSlug)
++		if !strings.Contains(out, "drift: this worktree has no run status") {
++			t.Errorf("tented lym sandbox drift defer %s = %d, %s; want the child's refusal for the missing run status", sandboxTaskSlug, code, out)
++		}
++	})
++
++	t.Run("TheRecordsRowPrintsATaskFileAndRefusesWhatLeavesItsRoots", func(t *testing.T) {
++		const note = "a sandbox record\n"
++		writeTestFile(t, filepath.Join(taskRecords, lymdirs.LymDirName, "sandbox-note.md"), note)
++		outsideSecret := filepath.Join(filepath.Dir(sandbox.Path), "outside-secret.txt")
++		writeTestFile(t, outsideSecret, "sandbox-outside-secret\n")
++		reedSecret := filepath.Join(taskRecords, lymdirs.DotLymDirName, "reed.json")
++		writeTestFile(t, reedSecret, "sandbox-reed-secret\n")
++		logs := filepath.Join(taskRecords, lymdirs.DotLymDirName, lymdirs.LogsDirName)
++		if err := os.MkdirAll(logs, 0o755); err != nil {
++			t.Fatalf("MkdirAll(%s) = %v", logs, err)
++		}
++		for link, target := range map[string]string{
++			filepath.Join(taskRecords, lymdirs.LymDirName, "leak.md"): outsideSecret,
++			filepath.Join(logs, "reed.log"):                           "../reed.json",
++		} {
++			if err := os.Symlink(target, link); err != nil {
++				t.Fatalf("Symlink(%s, %s) = %v", target, link, err)
++			}
++		}
++
++		if code, out := sandboxCall(t, "records", sandboxTaskSlug, lymdirs.LymDirName+"/sandbox-note.md"); code != 0 || out != note {
++			t.Errorf("tented lym sandbox records of the note = %d, %q; want exit 0 and %q", code, out, note)
++		}
++		refused := []struct {
++			path   string
++			secret string
++		}{
++			{lymdirs.LymDirName + "/../../" + filepath.Base(outsideSecret), "sandbox-outside-secret"},
++			{lymdirs.LymDirName + "/leak.md", "sandbox-outside-secret"},
++			{lymdirs.DotLymDirName + "/" + lymdirs.LogsDirName + "/reed.log", "sandbox-reed-secret"},
++		}
++		for _, tt := range refused {
++			if code, out := sandboxCall(t, "records", sandboxTaskSlug, tt.path); code == 0 || strings.Contains(out, tt.secret) || !strings.Contains(out, "way forward") {
++				t.Errorf("tented lym sandbox records %s = %d, %s; want a refusal with its way forward and none of the file", tt.path, code, out)
++			}
++		}
++
++		// _lym itself becomes a link to a directory outside the records worktree.
++		elsewhere := filepath.Join(filepath.Dir(sandbox.Path), "elsewhere")
++		writeTestFile(t, filepath.Join(elsewhere, "sandbox-note.md"), "sandbox-elsewhere-secret\n")
++		lymDir := filepath.Join(taskRecords, lymdirs.LymDirName)
++		if err := os.Rename(lymDir, lymDir+"-moved"); err != nil {
++			t.Fatalf("Rename(%s) = %v", lymDir, err)
++		}
++		if err := os.Symlink(elsewhere, lymDir); err != nil {
++			t.Fatalf("Symlink(%s, %s) = %v", elsewhere, lymDir, err)
++		}
++		code, out := sandboxCall(t, "records", sandboxTaskSlug, lymdirs.LymDirName+"/sandbox-note.md")
++		if code == 0 || strings.Contains(out, "sandbox-elsewhere-secret") || !strings.Contains(out, "is a symbolic link") {
++			t.Errorf("tented lym sandbox records through a linked _lym = %d, %s; want a refusal naming the symbolic link", code, out)
++		}
++	})
++
++	t.Run("TheTentReadsNoFileOfTheSandbox", func(t *testing.T) {
++		const own, other = "a file of the own pair\n", "sandbox-prime-secret\n"
++		ownFile := filepath.Join(hub.hub.PairCodeWorktree(brokerPairSlug), "own-file.txt")
++		writeTestFile(t, ownFile, own)
++		sandboxFile := filepath.Join(sandbox.PrimeWorktree(), "sandbox-prime.txt")
++		writeTestFile(t, sandboxFile, other)
++		// The read of the own pair's file shows the tent started, so the refused read is the tent's refusal.
++		if code, out := hub.confined(t, session.pane, "cat "+shellQuote(ownFile)); code != 0 || out != own {
++			t.Fatalf("a confined cat of the own pair's file = %d, %q; want exit 0 and %q", code, out, own)
++		}
++		if code, out := hub.confined(t, session.pane, "cat "+shellQuote(sandboxFile)); code == 0 || strings.Contains(out, strings.TrimSpace(other)) {
++			t.Errorf("a confined cat of the sandbox prime's file = %d, %q; want it refused", code, out)
++		}
++	})
++}
+diff --git a/internal/creelcli/smoke_broker_test.go b/internal/creelcli/smoke_broker_test.go
+index f84e60046..ad5681f6e 100644
+--- a/internal/creelcli/smoke_broker_test.go
++++ b/internal/creelcli/smoke_broker_test.go
+@@ -1,5 +1,5 @@
+ // smoke_broker_test.go proves on real servers that a tented caller reaches the host only through creel's strand broker.
+-// It holds the one tented flow, over one hub, one tenter approval and one daemon, and the rig that flow runs on.
++// It holds the one tented flow and its rig: one hub and its sandbox, one tenter approval and one daemon.
+ // A shell strand of a task pair stands in for the caller.
+ // Every tented command is typed into its pane as one line that sets the tent mark and an empty tmux directory,
+ // so the command sees no tmux server.
+@@ -645,7 +645,8 @@ func (h *brokerHub) brokerRunnerPIDs(t *testing.T) []int {
+ // The caller's strand relaunches a child it started, and another strand's pane and records stay out of its reach.
+ // A tented post --parent reads no reed, and reed's list, status and remove answer through the broker.
+ // The flow goes on to a merge task's steps and Master's report-head reset on the host.
+-// It ends with a tented session's git through the shim, each subtest from the branches the one before left.
++// It goes on to a tented session's git through the shim, each subtest from the branches the one before left.
++// It ends with a tented strand driving a second hub, which the first lists as its sandbox, through `lym sandbox`.
+ // It sets HOME and XDG_STATE_HOME, so neither it nor its subtests run in parallel.
+ func TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker(t *testing.T) {
+ 	tiergate.Require(t, 2)
+@@ -921,6 +922,9 @@ func TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker(t *testing.T) {
+ 	t.Run("GitReachesTheHostThroughTheShim", func(t *testing.T) {
+ 		checkGitReachesTheHostThroughTheShim(t, hub)
+ 	})
++	t.Run("ASandboxHubIsDrivenThroughTheBroker", func(t *testing.T) {
++		checkSandboxIsDrivenThroughTheBroker(t, hub)
++	})
+ }
+ 
+ // runBrokerHelper sends one broker request from the process's cwd and prints the answer as JSON.
+diff --git a/internal/creelengine/broker.go b/internal/creelengine/broker.go
+index 814f4a866..e0be4ed86 100644
+--- a/internal/creelengine/broker.go
++++ b/internal/creelengine/broker.go
+@@ -3,6 +3,7 @@
+ package creelengine
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"fmt"
+ 	"net"
+@@ -12,9 +13,11 @@ import (
+ // The engine learns nothing of a request's or an answer's shape, so it reaches no strand, run or pane.
+ type Broker interface {
+ 	// Serve answers one broker verb of the peer.
++	// ctx ends when the daemon stops, and the daemon waits for Serve to return before it exits,
++	// so a child process Serve runs and waits on is ended at the stop and waited on.
+ 	// request is the bytes the client sent as Request.Broker, unchanged, and the answer returns as Response.Broker.
+ 	// An error is the refusal the client is told.
+-	Serve(verb string, peer BrokerPeer, request json.RawMessage) (json.RawMessage, error)
++	Serve(ctx context.Context, verb string, peer BrokerPeer, request json.RawMessage) (json.RawMessage, error)
+ }
+ 
+ // BrokerPeer is the process that sent a broker verb, as the daemon read it from the connection.
+@@ -33,7 +36,7 @@ type BrokerPeer struct {
+ // IsBrokerVerb reports whether verb is one of the strand broker's verbs.
+ func IsBrokerVerb(verb string) bool {
+ 	switch verb {
+-	case VerbBrokerStart, VerbBrokerList, VerbBrokerEnd, VerbBrokerRelaunch, VerbBrokerGit:
++	case VerbBrokerStart, VerbBrokerList, VerbBrokerEnd, VerbBrokerRelaunch, VerbBrokerGit, VerbBrokerSandbox:
+ 		return true
+ 	}
+ 	return false
+@@ -56,7 +59,7 @@ func (d *daemon) serveBroker(conn *net.UnixConn, req Request) error {
+ 		return err
+ 	}
+ 	d.recordHub()
+-	answer, err := d.opts.Broker.Serve(req.Verb, BrokerPeer{PID: peer.pid, Program: program, GOOS: d.opts.GOOS, Gone: peer.gone}, req.Broker)
++	answer, err := d.opts.Broker.Serve(d.ctx, req.Verb, BrokerPeer{PID: peer.pid, Program: program, GOOS: d.opts.GOOS, Gone: peer.gone}, req.Broker)
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/creelengine/brokercall.go b/internal/creelengine/brokercall.go
+index 879b7c6a2..8e4ba95bb 100644
+--- a/internal/creelengine/brokercall.go
++++ b/internal/creelengine/brokercall.go
+@@ -80,8 +80,13 @@ func (c *Client) Broker(verb string, request json.RawMessage, retryCap time.Dura
+ 
+ // afterAcceptWayForward answers what to do when a broker verb's exchange is lost after the daemon may have acted on it.
+ func afterAcceptWayForward(verb string) string {
+-	if verb == VerbBrokerGit {
++	switch verb {
++	case VerbBrokerGit:
+ 		return "the operation may have landed, so check with git log and git status before a retry"
++	case VerbBrokerSandbox:
++		return "the row's child runs on to its end and its write may have landed, so check with the row's read before a retry:" +
++			" board get or board list for a board row, config <module> --resolved for a config row, tender status for a tender row," +
++			" drift status <slug> for drift defer, and loom status <slug> for loom resume"
+ 	}
+ 	return "take the run's id from a list of the runs, or call lym shuttle join <id>"
+ }
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index 43c30a8dd..26c19c03f 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -324,11 +324,14 @@
+ // # Broker
+ //
+ // The strand broker's requests travel on the same socket.
+-// They use the verbs broker-start, broker-list, broker-end, broker-relaunch and broker-git.
++// They use the verbs broker-start, broker-list, broker-end, broker-relaunch, broker-git and broker-sandbox.
+ // The daemon hands each to Options.Broker with the request bytes unread, and returns the answer bytes unread.
+ // A nil Broker refuses the verbs, since the daemon's wiring always fills it.
+ // The Broker is handed a BrokerPeer: the connecting process's pid, its validated program claim, the platform,
+ // and a poll of the peer's pidfd that stays valid until the call returns.
++// It is also handed a context that ends when the daemon starts to stop.
++// The daemon waits for every call in flight before it exits,
++// so a child the Broker runs for a call is ended at the stop and waited on.
+ // The daemon resolves no sender and lists no strands for a broker verb,
+ // so no worktree's unreadable state blocks a broker request, and the broker places the caller itself.
+ // The request line stays under the same byte limit as every other verb.
+@@ -348,6 +351,8 @@
+ // A daemon that exited mid-request may already have acted on it, and a second send could act twice.
+ // The way forward goes by the verb.
+ // For broker-git it is a check with `git log` and `git status` before a retry, since the operation may have landed.
++// For broker-sandbox it is a check with the row's read before a retry, such as `board get` or `tender status`.
++// The row's child runs on to its end, so its write may land after the connection is lost.
+ // For every other verb it is the run's id from a list of the runs, or `lym shuttle join <id>`.
+ //
+ // # Post to the parent
+diff --git a/internal/creelengine/protocol.go b/internal/creelengine/protocol.go
+index a3b31cf36..5aa253f3a 100644
+--- a/internal/creelengine/protocol.go
++++ b/internal/creelengine/protocol.go
+@@ -65,6 +65,8 @@ const (
+ 	VerbBrokerRelaunch = "broker-relaunch"
+ 	// VerbBrokerGit asks the broker to run one typed git operation in the caller's own worktree.
+ 	VerbBrokerGit = "broker-git"
++	// VerbBrokerSandbox asks the broker to run one typed row of the sandbox verb table on a hub the caller's hub owns.
++	VerbBrokerSandbox = "broker-sandbox"
+ )
+ 
+ // CodeStrandClaimOutsidePane is the Response.Code of a refused strand claim for a listed strand, from no strand pane.
+diff --git a/internal/creelengine/server.go b/internal/creelengine/server.go
+index 353b29263..0f8ccdb70 100644
+--- a/internal/creelengine/server.go
++++ b/internal/creelengine/server.go
+@@ -127,6 +127,7 @@ func Run(ctx context.Context, opts Options) error {
+ 
+ 	runCtx, stop := context.WithCancel(ctx)
+ 	defer stop()
++	srv.ctx = runCtx
+ 	scheduler := NewScheduler(store, opts.Delivery, opts.Clock)
+ 	scheduler.Start()
+ 	srv.wg.Add(2)
+@@ -218,7 +219,9 @@ type daemon struct {
+ 	store *Store
+ 	// done is closed when the daemon shuts down, which ends every waiting connection.
+ 	done chan struct{}
+-	wg   sync.WaitGroup
++	// ctx ends when the daemon starts to shut down; the broker ends the children it waits on by it.
++	ctx context.Context
++	wg  sync.WaitGroup
+ 	// hubRecord is what the daemon remembers of recording its hub.
+ 	// The daemon records its hub at startup and again on each request that resolves a sender.
+ 	hubRecord hubRecordState
+diff --git a/internal/creelengine/server_test.go b/internal/creelengine/server_test.go
+index 1a23977fb..18bdb285e 100644
+--- a/internal/creelengine/server_test.go
++++ b/internal/creelengine/server_test.go
+@@ -67,7 +67,7 @@ type recordingBroker struct {
+ 	goneErr error
+ }
+ 
+-func (b *recordingBroker) Serve(verb string, peer creelengine.BrokerPeer, request json.RawMessage) (json.RawMessage, error) {
++func (b *recordingBroker) Serve(_ context.Context, verb string, peer creelengine.BrokerPeer, request json.RawMessage) (json.RawMessage, error) {
+ 	gone, goneErr := peer.Gone()
+ 	b.mu.Lock()
+ 	defer b.mu.Unlock()
+diff --git a/internal/gitshim/testmain_test.go b/internal/gitshim/testmain_test.go
+index 42d521713..3d55b3b51 100644
+--- a/internal/gitshim/testmain_test.go
++++ b/internal/gitshim/testmain_test.go
+@@ -18,7 +18,7 @@ const shimMarker = "run-as-git-shim"
+ 
+ // dialOutsideAHub fails as the real dial does for a call outside every hub, so it reaches no broker.
+ func dialOutsideAHub() (gitshim.Broker, error) {
+-	return creelcli.GitBroker(nil)
++	return creelcli.BrokerClient(nil)
+ }
+ 
+ func TestMain(m *testing.M) {
+diff --git a/internal/gitshimcli/cli.go b/internal/gitshimcli/cli.go
+index 49339b709..b46cd7e11 100644
+--- a/internal/gitshimcli/cli.go
++++ b/internal/gitshimcli/cli.go
+@@ -43,7 +43,7 @@ func dialBroker() (gitshim.Broker, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	client, err := creelcli.GitBroker(location)
++	client, err := creelcli.BrokerClient(location)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/sandboxcli/cli.go b/internal/sandboxcli/cli.go
+index 73bc0b451..302db57f4 100644
+--- a/internal/sandboxcli/cli.go
++++ b/internal/sandboxcli/cli.go
+@@ -12,9 +12,12 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/sandboxhub"
++	"github.com/Knatte18/loomyard/internal/strandbroker"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+@@ -37,6 +40,8 @@ environment marker, and of any key a module classifies outside none are refused.
+ The row runs as a lym child on the host, in the sandbox's prime or in the task
+ worktree <slug> names, with no standard input, no terminal and a closed
+ environment; the records row reads the task's records and logs in process.
++Inside a tent the verb sends the request to its own hub's creel daemon, which
++places the caller by its pane and runs the row on the host.
+ The verb prints the child's output and exits with its status.
+ 
+ --help lists every row of the table and the refused config writes.`, creelconfig.KeyName(creelconfig.SandboxHubsKey)),
+@@ -62,9 +67,10 @@ The verb prints the child's output and exits with its status.
+ }
+ 
+ // run judges request from the calling session and runs it, printing the answer; it returns the exit status.
++// Inside a tent the strand broker of the session's own hub judges and runs it on the host.
+ func run(cmd *cobra.Command, request sandboxhub.Request) int {
+ 	if tenting.Inside() {
+-		return output.Err(cmd.OutOrStdout(), "sandbox: this session runs inside a tent, which reaches no sandbox hub's files; way forward: run the verb from an untented session of your hub")
++		return runThroughBroker(cmd, request)
+ 	}
+ 	caller := os.Getenv(agentname.StrandNameEnv)
+ 	admission, err := sandboxhub.Admit(caller, request)
+@@ -75,9 +81,32 @@ func run(cmd *cobra.Command, request sandboxhub.Request) int {
+ 	if err != nil {
+ 		return output.Err(cmd.OutOrStdout(), err.Error())
+ 	}
+-	_, _ = cmd.OutOrStdout().Write(result.Stdout)
+-	_, _ = cmd.ErrOrStderr().Write(result.Stderr)
+-	return result.ExitStatus
++	return printAnswer(cmd, result.Stdout, result.Stderr, result.ExitStatus)
++}
++
++// runThroughBroker sends request as a sandbox request to the strand broker of the hub of the session's worktree.
++// The broker places the caller by its pane, never by the strand name this process holds.
++func runThroughBroker(cmd *cobra.Command, request sandboxhub.Request) int {
++	location, err := lymcwd.ResolveWorktree(os.Getenv(tenting.WorktreeEnv))
++	if err != nil {
++		return output.Err(cmd.OutOrStdout(), err.Error())
++	}
++	client, err := creelcli.BrokerClient(location)
++	if err != nil {
++		return output.Err(cmd.OutOrStdout(), err.Error())
++	}
++	answer, err := client.Sandbox(strandbroker.SandboxRequestOf(request))
++	if err != nil {
++		return output.Err(cmd.OutOrStdout(), err.Error())
++	}
++	return printAnswer(cmd, answer.Stdout, answer.Stderr, answer.ExitStatus)
++}
++
++// printAnswer prints a row's standard output and standard error to the command's own and returns the row's status.
++func printAnswer(cmd *cobra.Command, stdout, stderr []byte, status int) int {
++	_, _ = cmd.OutOrStdout().Write(stdout)
++	_, _ = cmd.ErrOrStderr().Write(stderr)
++	return status
+ }
+ 
+ // showHelp prints the command's help, as JSON when jsonValue is set, else followed by the table's help text.
+diff --git a/internal/sandboxcli/doc.go b/internal/sandboxcli/doc.go
+index 641901e37..41b019a68 100644
+--- a/internal/sandboxcli/doc.go
++++ b/internal/sandboxcli/doc.go
+@@ -2,15 +2,16 @@
+ //
+ // `lym sandbox <shortname> <verb path> [<slug>] [<payload>] [flags]` reads its command line into a typed request.
+ // The request names one row of internal/sandboxhub's table.
+-// The verb takes the caller from its environment's strand name, as the sandbox guards of the verbs themselves do.
+-// That is no boundary in a session outside a tent.
++// Outside a tent the verb takes the caller from its environment's strand name, as the verbs' own sandbox guards do.
++// That is no boundary there.
+ // It judges the request with the table and the config write rules and runs the admitted row itself.
+-// It prints the child's standard output and standard error and exits with the child's status;
++// Inside a tent it sends the request to the strand broker of its own hub's creel daemon.
++// The broker places the caller by its pane's identity record.
++// It judges the request with the same table and runs the row on the host.
++// Either way the verb prints the child's standard output and standard error and exits with the child's status;
+ // a refusal prints the JSON error envelope, naming the way forward.
+ //
+ // A flag's value follows it as `--name=value` or as the next word, and a switch takes no value.
+ // Every word after `--` is a positional, so a payload opening with a dash follows it.
+ // `lym sandbox --help` prints the command's help, then every row of the table and the refused config writes.
+-//
+-// Inside a tent the verb refuses: no tented session reaches a sandbox hub's files.
+ package sandboxcli
+diff --git a/internal/sandboxhub/doc.go b/internal/sandboxhub/doc.go
+index c28df5ea9..7dcb5c4f5 100644
+--- a/internal/sandboxhub/doc.go
++++ b/internal/sandboxhub/doc.go
+@@ -43,6 +43,14 @@
+ // Its environment is a closed list of variables that locate the user's session and hold no secret.
+ // The strand name in it is the caller's, and no token of the host or variable a config marker could print reaches it.
+ // It has no standard input and no terminal, and its standard output and error are each cut at [OutputCap] with a mark.
++// The runner waits for the child's end.
++// When its context ends first, the child gets SIGTERM, is killed after a grace period, and is waited on.
++// The runner then answers an error instead of the child's status.
++// For a write row it says to check with the row's read before a retry.
++// The creel daemon that runs a row for a tented caller ends that context at its stop.
++//
++// A tented session sends its request through the strand broker, which places the caller by its pane's identity record.
++// There the caller's strand name is the placed one, so the permit is a boundary, not only a guard.
+ //
+ // The records row reads in process, with no child.
+ // It lists or prints the files of a sandbox task's records and logs.
+diff --git a/internal/sandboxhub/export_test.go b/internal/sandboxhub/export_test.go
+index 0e8acbefb..81c9c1feb 100644
+--- a/internal/sandboxhub/export_test.go
++++ b/internal/sandboxhub/export_test.go
+@@ -1,6 +1,9 @@
+-// export_test.go exposes to the external tests the variables a sandbox child keeps that the shipped agent policy names.
++// export_test.go exposes to the external tests what a sandbox child keeps and how its end is read.
+ 
+ package sandboxhub
+ 
+ // AgentPolicyEnvNames re-exports the variables the child keeps from the shipped agent policy's env.keep.
+ var AgentPolicyEnvNames = agentPolicyEnvNames
++
++// ChildStatus re-exports the reading of a child's end, which Run reaches only through a lym child.
++var ChildStatus = childStatus
+diff --git a/internal/sandboxhub/judge.go b/internal/sandboxhub/judge.go
+index 97d77ff36..7bb711cfc 100644
+--- a/internal/sandboxhub/judge.go
++++ b/internal/sandboxhub/judge.go
+@@ -73,7 +73,7 @@ type Admission struct {
+ 
+ // Admit reads the host facts for req on this machine and judges req from caller, the placed strand name, on them.
+ func Admit(caller string, req Request) (Admission, error) {
+-	return Judge(caller, req, readFacts(caller, req.Target))
++	return Judge(caller, req, ReadFacts(caller, req.Target))
+ }
+ 
+ // Judge admits req from caller, a strand name, on facts, or refuses it naming the way forward.
+@@ -276,9 +276,11 @@ func childArgs(row Row, req Request) []string {
+ 	return args
+ }
+ 
+-// readFacts reads on this machine what Judge needs for a request from caller on the hub target.
++// ReadFacts reads on this machine what Judge needs for a request from caller, a strand name, on the hub target.
+ // It reads the target's worktrees and tenting only once the caller's sandbox list permits the target.
+-func readFacts(caller, target string) Facts {
++// It checks that the Bolt record of the hub the machine records under target reads that shortname.
++// A read that fails is kept as its fact's error, for Judge to refuse with.
++func ReadFacts(caller, target string) Facts {
+ 	var facts Facts
+ 	name, err := agentname.Parse(caller)
+ 	if err != nil || name.Slug == "" {
+diff --git a/internal/sandboxhub/runner.go b/internal/sandboxhub/runner.go
+index 96d533512..ea74c68d3 100644
+--- a/internal/sandboxhub/runner.go
++++ b/internal/sandboxhub/runner.go
+@@ -13,6 +13,8 @@ import (
+ 	"os/exec"
+ 	"slices"
+ 	"strings"
++	"syscall"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -24,6 +26,10 @@ import (
+ // OutputCap is the most bytes of standard output, and of standard error, an answer carries before its cut mark.
+ const OutputCap = 8 << 20
+ 
++// childStopGrace is how long a child asked to end, by the end of Run's context, has before it is killed.
++// A board or config write it is in the middle of then finishes under its own lock.
++const childStopGrace = 10 * time.Second
++
+ // cutMark ends an output cut at the cap.
+ var cutMark = fmt.Sprintf("\n[output cut at %d bytes]\n", OutputCap)
+ 
+@@ -78,8 +84,10 @@ func keepsEnvName(kept, name string) bool {
+ 
+ // Run answers admission for caller, the placed strand name.
+ // It reads the records row in process, and runs any other row as a lym child, waiting for its end.
+-// A child's non-zero exit is its answer's status, not an error;
+-// an error is a refusal of the records row or a child that could not start.
++// When ctx ends first, the child is sent SIGTERM, killed after a grace period, and waited on,
++// and the answer is an error that names that end, whatever status the child left.
++// Otherwise a child's non-zero exit is its answer's status, not an error,
++// and an error is a refusal of the records row or a child that could not start.
+ func Run(ctx context.Context, caller string, admission Admission) (Result, error) {
+ 	stdout, stderr := &cappedBuffer{}, &cappedBuffer{}
+ 	if admission.Row.Place == PlaceInProcess {
+@@ -100,22 +108,45 @@ func Run(ctx context.Context, caller string, admission Admission) (Result, error
+ 	child.Dir = dir
+ 	child.Env = ChildEnv(os.Environ(), caller)
+ 	child.Stdout, child.Stderr = stdout, stderr
++	child.Cancel = func() error { return child.Process.Signal(syscall.SIGTERM) }
++	child.WaitDelay = childStopGrace
+ 	// A new session holds no controlling terminal, and a nil Stdin reads the null device.
+ 	proc.Detach(child)
+ 	logger.Info("sandbox: start the row's lym child", "hub", admission.Target, "row", admission.Row.ID, "dir", dir, "caller", caller)
+ 	runErr := child.Run()
+-	status := 0
+-	if runErr != nil {
+-		var exitErr *exec.ExitError
+-		if !errors.As(runErr, &exitErr) {
+-			return Result{}, fmt.Errorf("sandbox: run the row %s on %s: %w; way forward: re-run", admission.Row.ID, admission.Target, runErr)
+-		}
+-		status = exitErr.ExitCode()
++	status, err := childStatus(admission, child.ProcessState != nil, ctx.Err(), runErr)
++	if err != nil {
++		logger.Info("sandbox: the row's lym child gave no status", "hub", admission.Target, "row", admission.Row.ID, "err", err)
++		return Result{}, err
+ 	}
+ 	logger.Info("sandbox: the row's lym child ended", "hub", admission.Target, "row", admission.Row.ID, "status", status)
+ 	return answer(status, stdout, stderr), nil
+ }
+ 
++// childStatus reads the exit status of the admitted row's child from how its run ended.
++// started says whether the child's process ran, ctxErr is the error of its context and runErr is what the run returned.
++// A child that ran while its context ended gives an error whatever it left,
++// and a write row's error says to read before a retry, since the write may have landed.
++func childStatus(admission Admission, started bool, ctxErr, runErr error) (int, error) {
++	// A run answers the context's error for a child that exited 0 after it was signalled,
++	// so the context is read before runErr.
++	if started && ctxErr != nil {
++		way := "re-run"
++		if admission.Row.Writes {
++			way = "its write may have landed, so check with the row's read, such as board get or tender status, before a retry"
++		}
++		return 0, fmt.Errorf("sandbox: the row %s on %s was asked to end because its context ended (%w); way forward: %s", admission.Row.ID, admission.Target, ctxErr, way)
++	}
++	if runErr == nil {
++		return 0, nil
++	}
++	var exitErr *exec.ExitError
++	if !errors.As(runErr, &exitErr) {
++		return 0, fmt.Errorf("sandbox: run the row %s on %s: %w; way forward: re-run", admission.Row.ID, admission.Target, runErr)
++	}
++	return exitErr.ExitCode(), nil
++}
++
+ // childDir answers the directory the admitted row's child runs in: the anchor of the prime or of the slug's worktree.
+ func childDir(admission Admission) (string, error) {
+ 	var location *lymcwd.Location
+diff --git a/internal/sandboxhub/sandboxhub_test.go b/internal/sandboxhub/sandboxhub_test.go
+index 1fec215b0..a3a78c5a7 100644
+--- a/internal/sandboxhub/sandboxhub_test.go
++++ b/internal/sandboxhub/sandboxhub_test.go
+@@ -1,11 +1,13 @@
+-// sandboxhub_test.go covers the decision of whether a run session may write another hub, and its reading of hubs on disk.
++// sandboxhub_test.go covers the permit to write another hub, hubs read from disk and the reading of a child's end.
+ 
+ package sandboxhub_test
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -68,6 +70,48 @@ func TestPermits(t *testing.T) {
+ 	}
+ }
+ 
++// TestChildStatus pins what a run answers when its context ended, before or after the child started.
++func TestChildStatus(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const read = "check with the row's read"
++	tests := []struct {
++		name    string
++		writes  bool
++		started bool
++		ctxErr  error
++		runErr  error
++		// wantErr is a fragment of the error; an empty one wants none.
++		wantErr  string
++		wantRead bool
++	}{
++		{name: "ChildThatEndedOnItsOwn", writes: true, started: true},
++		{name: "WriteThatExitedCleanlyAfterTheSignal", writes: true, started: true, ctxErr: context.Canceled, runErr: context.Canceled, wantErr: "was asked to end", wantRead: true},
++		{name: "ReadThatWasAskedToEnd", started: true, ctxErr: context.Canceled, runErr: context.Canceled, wantErr: "was asked to end"},
++		{name: "WriteThatNeverStarted", writes: true, ctxErr: context.Canceled, runErr: context.Canceled, wantErr: "way forward: re-run"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			admission := sandboxhub.Admission{Target: "lyt", Row: sandboxhub.Row{ID: "board upsert", Writes: tt.writes}}
++
++			status, err := sandboxhub.ChildStatus(admission, tt.started, tt.ctxErr, tt.runErr)
++
++			got := ""
++			if err != nil {
++				got = err.Error()
++			}
++			if status != 0 || (err != nil) != (tt.wantErr != "") || !strings.Contains(got, tt.wantErr) {
++				t.Errorf("childStatus() = %d, %q; want status 0 and an error holding %q", status, got, tt.wantErr)
++			}
++			if strings.Contains(got, read) != tt.wantRead {
++				t.Errorf("childStatus() = %q; want it to say %q: %v", got, read, tt.wantRead)
++			}
++		})
++	}
++}
++
+ // TestRunMayWrite drives the decision over hubs on disk.
+ // It reads a machine record of hubs, Bolt shortname records and a creel.yaml.
+ // It is not parallel: it sets the per-user state directory through the environment.
+diff --git a/internal/strandbroker/client.go b/internal/strandbroker/client.go
+index 131bbb091..6a1bc104f 100644
+--- a/internal/strandbroker/client.go
++++ b/internal/strandbroker/client.go
+@@ -11,7 +11,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+-// Client implements shuttleengine.Broker over a creel client, and sends the git request.
++// Client implements shuttleengine.Broker over a creel client, and sends the git and sandbox requests.
+ // Each call builds one Request and sends it as a broker verb of the creel daemon.
+ // The daemon places the caller from its peer and identity record alone.
+ type Client struct {
+@@ -106,6 +106,19 @@ func (c *Client) Git(req GitRequest) (GitAnswer, error) {
+ 	return *answer.Git, nil
+ }
+ 
++// Sandbox asks the broker to run one row of the sandbox verb table and answers the row's exit status and outputs.
++// A row whose child fails answers its exit status with a nil error; an error is a refusal or an unreachable broker.
++func (c *Client) Sandbox(req SandboxRequest) (SandboxAnswer, error) {
++	answer, err := c.call(creelengine.VerbBrokerSandbox, Request{Sandbox: &req})
++	if err != nil {
++		return SandboxAnswer{}, err
++	}
++	if answer.Sandbox == nil {
++		return SandboxAnswer{}, fmt.Errorf("strand broker: the answer to %s holds no sandbox result", creelengine.VerbBrokerSandbox)
++	}
++	return *answer.Sandbox, nil
++}
++
+ // call sends request as the broker verb and decodes the answer.
+ // A refusal or an unreachable broker returns creel's own error, whose text carries the way forward.
+ func (c *Client) call(verb string, request Request) (Answer, error) {
+diff --git a/internal/strandbroker/client_test.go b/internal/strandbroker/client_test.go
+index e3319dcbe..fc0f11b1c 100644
+--- a/internal/strandbroker/client_test.go
++++ b/internal/strandbroker/client_test.go
+@@ -29,7 +29,7 @@ type recordingBroker struct {
+ 	answer  []byte
+ }
+ 
+-func (b *recordingBroker) Serve(verb string, _ creelengine.BrokerPeer, request json.RawMessage) (json.RawMessage, error) {
++func (b *recordingBroker) Serve(_ context.Context, verb string, _ creelengine.BrokerPeer, request json.RawMessage) (json.RawMessage, error) {
+ 	b.mu.Lock()
+ 	defer b.mu.Unlock()
+ 	b.verb = verb
+@@ -191,6 +191,25 @@ func TestClient_SpeaksTheBrokerVerbs(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("SandboxSendsItsRowAndAnswersTheChildsStatusAndOutputs", func(t *testing.T) {
++		wantAnswer := strandbroker.SandboxAnswer{ExitStatus: 3, Stdout: []byte("out\n"), Stderr: []byte("err\n"), StderrCut: true}
++		broker.answerWith(t, strandbroker.Answer{Sandbox: &wantAnswer})
++		sent := strandbroker.SandboxRequest{
++			Target: "sb", Row: "tender pause", Slug: "t1", Flags: []strandbroker.SandboxFlag{{Name: "why", Value: "trial"}},
++		}
++		got, err := client.Sandbox(sent)
++		if err != nil {
++			t.Fatalf("Sandbox: %v", err)
++		}
++		if !reflect.DeepEqual(got, wantAnswer) {
++			t.Errorf("Sandbox() = %+v; want %+v", got, wantAnswer)
++		}
++		verb, request := broker.last()
++		if want := (strandbroker.Request{Sandbox: &sent}); verb != creelengine.VerbBrokerSandbox || !reflect.DeepEqual(request, want) {
++			t.Errorf("Sandbox sent %s %+v; want %s %+v", verb, request, creelengine.VerbBrokerSandbox, want)
++		}
++	})
++
+ 	t.Run("ListMapsEndedRunsAndRecordedResultsOntoShuttlesListing", func(t *testing.T) {
+ 		broker.answerWith(t, strandbroker.Answer{Listing: strandbroker.Listing{
+ 			Strands: []strandbroker.ListedStrand{{GUID: "g1", Name: "ly-x", Starter: "ly-y", Live: true, RunDir: "/r"}},
+diff --git a/internal/strandbroker/decide.go b/internal/strandbroker/decide.go
+index 9b5b43f6d..53bd03ee2 100644
+--- a/internal/strandbroker/decide.go
++++ b/internal/strandbroker/decide.go
+@@ -27,13 +27,21 @@ type callerScope struct {
+ // A start also refuses a role, spec or gated kind the typed request set does not admit.
+ // A start or relaunch is refused while tenting is off or no tenter is found.
+ // A git request is refused in the prime, and where it would reach past what the caller's own branch admits.
++// A sandbox request is refused from the prime and from an orchestrator, and where the sandbox judge refuses its row.
+ func Decide(verb string, caller Record, req Request, facts Facts) (Action, error) {
+-	if verb == VerbGit {
++	switch verb {
++	case VerbGit:
+ 		scope, err := gitCallerScope(caller, facts)
+ 		if err != nil {
+ 			return Action{}, err
+ 		}
+ 		return scope.decideGit(req)
++	case VerbSandbox:
++		scope, err := sandboxCallerScope(caller, facts)
++		if err != nil {
++			return Action{}, err
++		}
++		return scope.decideSandbox(req)
+ 	}
+ 	if err := checkBrokerPeer(facts); err != nil {
+ 		return Action{}, err
+@@ -52,7 +60,7 @@ func Decide(verb string, caller Record, req Request, facts Facts) (Action, error
+ 	case VerbRelaunch:
+ 		return scope.decideRelaunch(req)
+ 	}
+-	return Action{}, refuse(RuleRequest, fmt.Sprintf("%q is no broker verb", verb), "ask for start, list, end, relaunch or git")
++	return Action{}, refuse(RuleRequest, fmt.Sprintf("%q is no broker verb", verb), "ask for start, list, end, relaunch, git or sandbox")
+ }
+ 
+ // checkBrokerPeer refuses a platform that cannot place callers and a program sender.
+diff --git a/internal/strandbroker/decide_test.go b/internal/strandbroker/decide_test.go
+index 842494f2b..038014f3b 100644
+--- a/internal/strandbroker/decide_test.go
++++ b/internal/strandbroker/decide_test.go
+@@ -12,6 +12,8 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/strandbroker"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -94,6 +96,8 @@ type wantAction struct {
+ 	runs     []string
+ 	ended    []string
+ 	git      *strandbroker.GitRequest
++	// sandboxArgs is the argv after the lym binary that an admitted sandbox row's child runs.
++	sandboxArgs []string
+ }
+ 
+ type placeCase struct {
+@@ -187,6 +191,18 @@ func TestDecide(t *testing.T) {
+ 	servedGit := func(git *strandbroker.GitRequest) wantAction {
+ 		return wantAction{worktree: "a", starter: "ly:a:impl", owner: "a", git: git}
+ 	}
++	// sandboxHost holds the host facts of a caller hub listing the sandbox sb, whose tented prime holds the task t1.
++	sandboxHost := func(f *strandbroker.Facts) {
++		f.Sandbox = sandboxhub.Facts{
++			Sandboxes: []string{"sb"}, HubPath: "/hubs/sb.lym", TaskWorktrees: []string{"t1"}, Tenting: shuttleengine.TentingOn,
++		}
++	}
++	sandboxReq := func(target, row, slug, payload string, flags ...strandbroker.SandboxFlag) strandbroker.Request {
++		return strandbroker.Request{Sandbox: &strandbroker.SandboxRequest{Target: target, Row: row, Slug: slug, Payload: payload, Flags: flags}}
++	}
++	servedSandbox := func(args ...string) wantAction {
++		return wantAction{worktree: "a", starter: "ly:a:impl", owner: "a", sandboxArgs: args}
++	}
+ 
+ 	tests := []struct {
+ 		name     string
+@@ -484,6 +500,32 @@ func TestDecide(t *testing.T) {
+ 		{name: "CommitByAPrimeStrandThatIsNoOrchRefused", verb: strandbroker.VerbGit,
+ 			caller: record("ly:planner", "/hub/main", "", "%1", 101), req: gitReq(commit), wantRule: strandbroker.RuleGitPrime},
+ 
++		{name: "SandboxWriteFromATaskStrandOfAListingHubServed", verb: strandbroker.VerbSandbox, caller: taskA,
++			req: sandboxReq("sb", "board upsert", "", `{"title":"t"}`), facts: sandboxHost,
++			want: servedSandbox("board", "upsert", "--", `{"title":"t"}`)},
++		{name: "SandboxSlugTheRowsVerbTakesFollowsTheSeparator", verb: strandbroker.VerbSandbox, caller: taskA,
++			req: sandboxReq("sb", "tender pause", "t1", "", strandbroker.SandboxFlag{Name: "why", Value: "trial"}), facts: sandboxHost,
++			want: servedSandbox("tender", "pause", "--why=trial", "--", "t1")},
++		{name: "SandboxSlugThatOnlySelectsTheWorktreeStaysOutOfTheArgv", verb: strandbroker.VerbSandbox, caller: taskA,
++			req: sandboxReq("sb", "loom status", "t1", ""), facts: sandboxHost,
++			want: servedSandbox("loom", "status", "--")},
++		{name: "SandboxFromThePrimeOrchRefused", verb: strandbroker.VerbSandbox, caller: orchMain,
++			req: sandboxReq("sb", "board list", "", ""), facts: sandboxHost, wantRule: strandbroker.RuleCaller},
++		{name: "SandboxFromATaskOrchRefused", verb: strandbroker.VerbSandbox, caller: orchA,
++			req: sandboxReq("sb", "board list", "", ""), facts: sandboxHost, wantRule: strandbroker.RuleCaller},
++		{name: "SandboxFromAProgramRefused", verb: strandbroker.VerbSandbox, caller: taskA,
++			req: sandboxReq("sb", "board list", "", ""),
++			facts: func(f *strandbroker.Facts) {
++				sandboxHost(f)
++				f.Program = true
++			},
++			wantRule: strandbroker.RuleProgram},
++		{name: "SandboxOnTheCallersOwnHubRefused", verb: strandbroker.VerbSandbox, caller: taskA,
++			req: sandboxReq("ly", "board list", "", ""), facts: sandboxHost, wantRule: strandbroker.RuleSandbox, wantWay: "run the verb itself"},
++		{name: "SandboxOnAHubTheListLacksRefused", verb: strandbroker.VerbSandbox, caller: taskA,
++			req: sandboxReq("other", "board list", "", ""), facts: sandboxHost, wantRule: strandbroker.RuleSandbox, wantWay: "ask the operator to add other"},
++		{name: "SandboxWithNoRowRefused", verb: strandbroker.VerbSandbox, caller: taskA, facts: sandboxHost, wantRule: strandbroker.RuleRequest},
++
+ 		{name: "RequestFromAProgramRefused", verb: strandbroker.VerbList, caller: taskA,
+ 			facts: func(f *strandbroker.Facts) { f.Program = true }, wantRule: strandbroker.RuleProgram},
+ 		{name: "RequestOffLinuxRefused", verb: strandbroker.VerbList, caller: taskA,
+@@ -564,6 +606,13 @@ func assertAction(t *testing.T, got strandbroker.Action, want wantAction, placeO
+ 	if got.Join != want.join {
+ 		t.Errorf("join = %q; want %q", got.Join, want.join)
+ 	}
++	var sandboxArgs []string
++	if got.Sandbox != nil {
++		sandboxArgs = got.Sandbox.Args
++	}
++	if !slices.Equal(sandboxArgs, want.sandboxArgs) {
++		t.Errorf("sandbox args = %q; want %q", sandboxArgs, want.sandboxArgs)
++	}
+ 	if got.Step != want.step || !slices.Equal(got.Paths, want.paths) || got.Batch != want.batch {
+ 		t.Errorf("step, paths, batch = %q, %v, %d; want %q, %v, %d", got.Step, got.Paths, got.Batch, want.step, want.paths, want.batch)
+ 	}
+diff --git a/internal/strandbroker/decidesandbox.go b/internal/strandbroker/decidesandbox.go
+new file mode 100644
+index 000000000..8085184f5
+--- /dev/null
++++ b/internal/strandbroker/decidesandbox.go
+@@ -0,0 +1,73 @@
++// decidesandbox.go decides a sandbox request: who may send one, and the sandbox judge's verdict on its row.
++
++package strandbroker
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
++)
++
++// sandboxCallerScope places the caller of a sandbox request, refusing any caller but a task strand outside the prime.
++// It refuses a platform that cannot place callers and a program sender first.
++func sandboxCallerScope(caller Record, facts Facts) (callerScope, error) {
++	if err := checkBrokerPeer(facts); err != nil {
++		return callerScope{}, err
++	}
++	scope, err := newCallerScope(caller, facts)
++	if err != nil {
++		return callerScope{}, err
++	}
++	if scope.orch || scope.own.Slug == "" {
++		return callerScope{}, refuse(RuleCaller,
++			fmt.Sprintf("%s is no task strand, and only a task strand drives a sandbox hub its own hub lists", caller.Name),
++			"send the request from a strand of a task worktree, or run the verb from a host shell")
++	}
++	return scope, nil
++}
++
++// decideSandbox judges the row a sandbox request names, for the placed caller, on the host facts read for it.
++// The judge's refusal becomes the broker's, keeping its detail and way forward.
++func (s callerScope) decideSandbox(req Request) (Action, error) {
++	if req.Sandbox == nil {
++		return Action{}, refuse(RuleRequest, "the sandbox request carries no row",
++			"send the target's shortname, the row's verb path and its positionals in the request's sandbox field")
++	}
++	admission, err := sandboxhub.Judge(s.record.Name, req.Sandbox.hubRequest(), s.facts.Sandbox)
++	if err != nil {
++		return Action{}, sandboxRefusal(err)
++	}
++	return Action{Verb: VerbSandbox, Worktree: s.own, Starter: s.record.Name, Owner: ownerOf(s.own), Sandbox: &admission}, nil
++}
++
++// judgeWayForward separates the way forward that ends each refusal of the sandbox judge from its detail.
++const judgeWayForward = "; way forward: "
++
++// sandboxRefusal turns a refusal of the sandbox judge into the broker's, split at its last way forward.
++func sandboxRefusal(err error) *Refusal {
++	text := err.Error()
++	cut := strings.LastIndex(text, judgeWayForward)
++	if cut < 0 {
++		return refuse(RuleSandbox, text, "pick a row and a form that `lym sandbox --help` lists")
++	}
++	return refuse(RuleSandbox, text[:cut], text[cut+len(judgeWayForward):])
++}
++
++// SandboxRequestOf carries req, a request of the sandbox verb table, as the broker's sandbox request.
++func SandboxRequestOf(req sandboxhub.Request) SandboxRequest {
++	wire := SandboxRequest{Target: req.Target, Row: req.Row, Slug: req.Slug, Payload: req.Payload}
++	for _, flag := range req.Flags {
++		wire.Flags = append(wire.Flags, SandboxFlag{Name: flag.Name, Value: flag.Value})
++	}
++	return wire
++}
++
++// hubRequest answers the request of the sandbox verb table r carries.
++func (r SandboxRequest) hubRequest() sandboxhub.Request {
++	req := sandboxhub.Request{Target: r.Target, Row: r.Row, Slug: r.Slug, Payload: r.Payload}
++	for _, flag := range r.Flags {
++		req.Flags = append(req.Flags, sandboxhub.FlagValue{Name: flag.Name, Value: flag.Value})
++	}
++	return req
++}
+diff --git a/internal/strandbroker/doc.go b/internal/strandbroker/doc.go
+index 63f5b2996..e57f52b1b 100644
+--- a/internal/strandbroker/doc.go
++++ b/internal/strandbroker/doc.go
+@@ -14,11 +14,13 @@
+ //   - relaunch starts one strand again, in one of the RelaunchKind values;
+ //   - git runs one typed stage, commit or reset in the caller's own worktree,
+ //     one records commit or records pull in the records worktree of the caller's own pair,
+-//     or one board commit or board pull in the hub's Bolt checkout.
++//     or one board commit or board pull in the hub's Bolt checkout;
++//   - sandbox runs one typed row of the sandbox verb table on a hub of the machine the caller's hub owns as a sandbox.
+ //
+ // No request carries a command line, an argv, an environment or a key.
+ // The only caller text is what a kind states:
+-// fabric-merge's step, merge-stage's paths, and the git request's commit message and pathspecs.
++// fabric-merge's step, merge-stage's paths, the git request's commit message and pathspecs,
++// and the sandbox request's slug, payload, flag values and records path.
+ // All are checked against facts read on the host.
+ // A fabric-merge start is admitted only from a merge task's writer,
+ // and a webster-reset start only from the worktree's Master strand, each by the name of the caller's identity record.
+@@ -55,6 +57,11 @@
+ // Each of these operations is refused while HEAD is off its branch or a git operation is unfinished there.
+ // A commit whose pathspecs reach a nested repository or gitlink is refused.
+ //
++// A sandbox request is admitted only from a task strand placed outside the prime whose own hub lists the target.
++// internal/sandboxhub's judge decides that from creel.sandbox_hubs, on the placed name.
++// An orchestrator, a strand of the prime and a target that is the caller's own hub are refused.
++// The judge's refusal of a row, flag, slug or payload becomes the broker's, with its way forward.
++//
+ // # Handler
+ //
+ // Handler is the shell that serves creel's broker verbs.
+@@ -73,6 +80,9 @@
+ // A board pull takes the board's push lock and write lock itself, as every Bolt pull does,
+ // and the tented verb asks for it holding neither.
+ // Every git request served, refused or run, leaves one Warn line in the daemon's log.
++// A sandbox request reads the caller's sandbox list and the target hub's facts only once the caller check passed.
++// It runs the admitted row through internal/sandboxhub's runner and waits on its child, which the daemon's stop ends.
++// It too leaves one Warn line in the daemon's log.
+ // A list answers the strands in scope.
+ // An end stops and removes strands through reed and shuttle.
+ // A start or relaunch writes a run directory and spawns a detached host runner registered under its owner.
+@@ -99,4 +109,5 @@
+ // a run whose runner is gone with no result reads as ended, and a recorded gate verdict reads as a gate outcome.
+ // It carries every field of a typed spec, the ones the broker refuses included, so the broker refuses them with its rule.
+ // Client.Git sends one git operation and answers what git answered.
++// Client.Sandbox sends one sandbox row and answers its child's exit status and outputs.
+ package strandbroker
+diff --git a/internal/strandbroker/facts.go b/internal/strandbroker/facts.go
+index a78e9ee66..1bda70910 100644
+--- a/internal/strandbroker/facts.go
++++ b/internal/strandbroker/facts.go
+@@ -2,7 +2,10 @@
+ 
+ package strandbroker
+ 
+-import "github.com/Knatte18/loomyard/internal/fabricengine"
++import (
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
++)
+ 
+ // Record is a strand's identity as the broker reads it from the identity records of the daemon's own server.
+ type Record struct {
+@@ -86,6 +89,8 @@ type Facts struct {
+ 	Runs      []BrokeredRun
+ 	// Git is what was read of the caller's own worktree, filled for a git request alone.
+ 	Git fabricengine.HostGitFacts
++	// Sandbox is what was read on the host for a sandbox request alone: the caller's sandbox list and the target hub.
++	Sandbox sandboxhub.Facts
+ }
+ 
+ // StrandTarget is a strand an Action acts on, with the pane its record binds when that pane is live on the server.
+@@ -150,4 +155,6 @@ type Action struct {
+ 	Listing Listing
+ 	// Git is the operation of an admitted git request.
+ 	Git *GitRequest
++	// Sandbox is the admitted row of a sandbox request, with the child's argv the judge built.
++	Sandbox *sandboxhub.Admission
+ }
+diff --git a/internal/strandbroker/handler.go b/internal/strandbroker/handler.go
+index 75dd8128e..0f2dc51d9 100644
+--- a/internal/strandbroker/handler.go
++++ b/internal/strandbroker/handler.go
+@@ -4,6 +4,7 @@
+ package strandbroker
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -17,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -46,8 +48,9 @@ func New(deps Deps) *Handler {
+ // Serve answers one broker verb of the peer.
+ // It places the caller from the peer's process tree and the identity records of the hub's reed server alone.
+ // It decides the request against the caller's scope and carries out the admitted action.
++// A sandbox row's child runs until its end or until ctx ends, and is waited on either way.
+ // An error is a refusal that names its rule and a way forward, or the failure of an effect.
+-func (h *Handler) Serve(verb string, peer creelengine.BrokerPeer, request json.RawMessage) (encoded json.RawMessage, err error) {
++func (h *Handler) Serve(ctx context.Context, verb string, peer creelengine.BrokerPeer, request json.RawMessage) (encoded json.RawMessage, err error) {
+ 	brokerVerb, err := brokerVerbOf(verb)
+ 	if err != nil {
+ 		return nil, err
+@@ -55,8 +58,11 @@ func (h *Handler) Serve(verb string, peer creelengine.BrokerPeer, request json.R
+ 	var req Request
+ 	var caller Record
+ 	var answer Answer
+-	if brokerVerb == VerbGit {
++	switch brokerVerb {
++	case VerbGit:
+ 		defer func() { logGitServed(caller, req.Git, answer.Git, err) }()
++	case VerbSandbox:
++		defer func() { logSandboxServed(caller, req.Sandbox, answer.Sandbox, err) }()
+ 	}
+ 	if err := json.Unmarshal(request, &req); err != nil {
+ 		return nil, refuse(RuleRequest, fmt.Sprintf("the request does not decode: %v", err), "send a JSON body of the shape the verb takes")
+@@ -101,11 +107,18 @@ func (h *Handler) Serve(verb string, peer creelengine.BrokerPeer, request json.R
+ 			}
+ 		}()
+ 	}
++	if brokerVerb == VerbSandbox && req.Sandbox != nil {
++		// Decide runs the caller check again; running it first keeps a refused caller from any read of the target hub.
++		if _, err := sandboxCallerScope(caller, facts); err != nil {
++			return nil, err
++		}
++		facts.Sandbox = sandboxhub.ReadFacts(caller.Name, req.Sandbox.Target)
++	}
+ 	action, err := Decide(brokerVerb, caller, req, facts)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	answer, err = h.carryOut(action, host, location, facts)
++	answer, err = h.carryOut(ctx, action, host, location, facts)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -129,8 +142,10 @@ func brokerVerbOf(verb string) (string, error) {
+ 		return VerbRelaunch, nil
+ 	case creelengine.VerbBrokerGit:
+ 		return VerbGit, nil
++	case creelengine.VerbBrokerSandbox:
++		return VerbSandbox, nil
+ 	}
+-	return "", refuse(RuleRequest, fmt.Sprintf("%q is no broker verb", verb), "ask for start, list, end, relaunch or git")
++	return "", refuse(RuleRequest, fmt.Sprintf("%q is no broker verb", verb), "ask for start, list, end, relaunch, git or sandbox")
+ }
+ 
+ // gitFacts opens the host git of the caller's own worktree, or of its records worktree for a records commit or pull.
+@@ -189,17 +204,33 @@ func logGitServed(caller Record, req *GitRequest, answer *GitAnswer, err error)
+ 	if req != nil {
+ 		operation = req.Op
+ 	}
+-	var outcome any
++	outcome := servedOutcome(err, func() int { return answer.ExitCode })
++	logger.Warn("strand broker: served a git operation", "caller", caller.Name, "operation", operation, "outcome", outcome)
++}
++
++// logSandboxServed records one sandbox request served, refused or run, with its caller, target, row and outcome.
++// The outcome is the exit status of a run row, the rule of a broker refusal, or the text of any other failure.
++// It logs at Warn because the daemon's log threshold drops every Info line.
++func logSandboxServed(caller Record, req *SandboxRequest, answer *SandboxAnswer, err error) {
++	var target, row string
++	if req != nil {
++		target, row = req.Target, req.Row
++	}
++	outcome := servedOutcome(err, func() int { return answer.ExitStatus })
++	logger.Warn("strand broker: served a sandbox row", "caller", caller.Name, "target", target, "row", row, "outcome", outcome)
++}
++
++// servedOutcome answers a served verb's outcome for its log line:
++// the rule of a broker refusal, the text of any other failure, or the status a verb that ran answers.
++func servedOutcome(err error, status func() int) any {
+ 	var refusal *Refusal
+ 	switch {
+ 	case errors.As(err, &refusal):
+-		outcome = refusal.Rule
++		return refusal.Rule
+ 	case err != nil:
+-		outcome = err
+-	default:
+-		outcome = answer.ExitCode
++		return err
+ 	}
+-	logger.Warn("strand broker: served a git operation", "caller", caller.Name, "operation", operation, "outcome", outcome)
++	return status()
+ }
+ 
+ // placeCaller finds the strand whose pane holds the peer, from the peer's ancestry and the gathered facts.
+@@ -212,11 +243,13 @@ func (h *Handler) placeCaller(peer creelengine.BrokerPeer, facts Facts) (Record,
+ }
+ 
+ // carryOut runs the effects of an admitted action and answers what the verb answers.
+-// host, location and facts are read for a git action alone.
+-func (h *Handler) carryOut(action Action, host *fabricengine.HostGit, location *lymcwd.Location, facts Facts) (Answer, error) {
++// ctx is read for a sandbox action alone, and host, location and facts for a git action alone.
++func (h *Handler) carryOut(ctx context.Context, action Action, host *fabricengine.HostGit, location *lymcwd.Location, facts Facts) (Answer, error) {
+ 	switch action.Verb {
+ 	case VerbGit:
+ 		return h.runGit(action, host, location, facts), nil
++	case VerbSandbox:
++		return runSandbox(ctx, action)
+ 	case VerbList:
+ 		return h.list(action)
+ 	case VerbEnd:
+diff --git a/internal/strandbroker/handlereffects.go b/internal/strandbroker/handlereffects.go
+index 2f0cb7f21..c431c0463 100644
+--- a/internal/strandbroker/handlereffects.go
++++ b/internal/strandbroker/handlereffects.go
+@@ -1,8 +1,9 @@
+-// handlereffects.go carries out an admitted action's effects: ending strands and spawning a host runner.
++// handlereffects.go carries out the effects of an admitted end, start, relaunch or sandbox action.
+ 
+ package strandbroker
+ 
+ import (
++	"context"
+ 	"crypto/rand"
+ 	"encoding/hex"
+ 	"errors"
+@@ -18,9 +19,24 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ )
+ 
++// runSandbox runs the admitted sandbox row for the action's starter and answers the child's status and outputs.
++// It waits for the child's end.
++// ctx's end asks the child to end first, and the answer is then an error.
++// The child runs on when the caller's connection drops, so a write it started lands.
++func runSandbox(ctx context.Context, action Action) (Answer, error) {
++	result, err := sandboxhub.Run(ctx, action.Starter, *action.Sandbox)
++	if err != nil {
++		return Answer{}, err
++	}
++	return Answer{Sandbox: &SandboxAnswer{
++		ExitStatus: result.ExitStatus, Stdout: result.Stdout, Stderr: result.Stderr, StdoutCut: result.StdoutCut, StderrCut: result.StderrCut,
++	}}, nil
++}
++
+ // runWide reports whether the action ends every strand of a worktree, not one named strand.
+ func runWide(action Action) bool {
+ 	return action.Target.GUID == ""
+diff --git a/internal/strandbroker/refusal.go b/internal/strandbroker/refusal.go
+index d66cb949d..fdbcaa49f 100644
+--- a/internal/strandbroker/refusal.go
++++ b/internal/strandbroker/refusal.go
+@@ -66,6 +66,8 @@ const (
+ 	RuleGitHistory Rule = "git-history"
+ 	// RuleGitSoft refuses a soft reset over an unfinished merge or an unresolved conflict.
+ 	RuleGitSoft Rule = "git-soft"
++	// RuleSandbox refuses a sandbox request whose target, row, flags, slug or payload the sandbox judge refuses.
++	RuleSandbox Rule = "sandbox"
+ )
+ 
+ // Refusal is the error a rule answers with.
+diff --git a/internal/strandbroker/request.go b/internal/strandbroker/request.go
+index 5a1806167..6ab053053 100644
+--- a/internal/strandbroker/request.go
++++ b/internal/strandbroker/request.go
+@@ -21,8 +21,41 @@ const (
+ 	VerbRelaunch = "relaunch"
+ 	// VerbGit runs one typed git operation in the caller's own worktree.
+ 	VerbGit = "git"
++	// VerbSandbox runs one typed row of the sandbox verb table on a hub the caller's hub owns as a sandbox.
++	VerbSandbox = "sandbox"
+ )
+ 
++// SandboxRequest is the row of the sandbox verb table a sandbox request asks the host to run.
++// It carries typed fields alone, never an argv, an environment, a directory or a key.
++type SandboxRequest struct {
++	// Target is the sandbox hub's shortname.
++	Target string `json:"target,omitempty"`
++	// Row is the row's verb path, such as "board get".
++	Row string `json:"row,omitempty"`
++	// Slug names a task worktree of the sandbox, for a row that takes one.
++	Slug string `json:"slug,omitempty"`
++	// Payload is the row's one positional: a board verb's JSON, a config module, or the path the records row prints.
++	Payload string `json:"payload,omitempty"`
++	// Flags are the flags the request gives, in order, each with its value.
++	Flags []SandboxFlag `json:"flags,omitempty"`
++}
++
++// SandboxFlag is one flag of a sandbox request with its value; a switch's value is true or false.
++type SandboxFlag struct {
++	Name  string `json:"name"`
++	Value string `json:"value"`
++}
++
++// SandboxAnswer is what a run sandbox row answers: the child's exit status and its outputs, each cut at the runner's cap.
++type SandboxAnswer struct {
++	ExitStatus int    `json:"exitStatus,omitempty"`
++	Stdout     []byte `json:"stdout,omitempty"`
++	Stderr     []byte `json:"stderr,omitempty"`
++	// StdoutCut and StderrCut mark an output cut at the cap, which then ends with the cut mark.
++	StdoutCut bool `json:"stdoutCut,omitempty"`
++	StderrCut bool `json:"stderrCut,omitempty"`
++}
++
+ // GitRequest is the git operation a request asks for.
+ // It carries no argv, environment, config, directory or file name; a field its Op does not take stays empty.
+ type GitRequest struct {
+@@ -124,6 +157,8 @@ type Request struct {
+ 	Prompt string `json:"prompt,omitempty"`
+ 	// Git is the operation of a git request.
+ 	Git *GitRequest `json:"git,omitempty"`
++	// Sandbox is the row of a sandbox request.
++	Sandbox *SandboxRequest `json:"sandbox,omitempty"`
+ }
+ 
+ // Spec is the spec a request carries for an ungated start.
+@@ -190,6 +225,8 @@ type Answer struct {
+ 	Ended []string `json:"ended,omitempty"`
+ 	// Git is what a git request answers.
+ 	Git *GitAnswer `json:"git,omitempty"`
++	// Sandbox is what a sandbox request answers.
++	Sandbox *SandboxAnswer `json:"sandbox,omitempty"`
+ 	// Listing is what a list answers.
+ 	Listing
+ }
+diff --git a/internal/tenting/agentpolicy/grants.yaml b/internal/tenting/agentpolicy/grants.yaml
+index d125fe97d..eff093aba 100644
+--- a/internal/tenting/agentpolicy/grants.yaml
++++ b/internal/tenting/agentpolicy/grants.yaml
+@@ -29,6 +29,8 @@
+ # - in a start without the landlock layer, every pseudo-terminal of the user on the host, through /dev/pts:
+ #   it reads what is typed there and writes to it;
+ # - every hub's creel socket and Bolt's farm listener, and a creel post under another sender's name;
++# - through its own hub's creel socket, the `lym sandbox` route: one row of a closed verb table,
++#   run on the host on a hub its hub lists in creel.sandbox_hubs, for the strand its pane places;
+ # - the hub scratch under ${bolt}/.lym and the run dirs under ${lym_temp}, which processes outside every start read;
+ # - the sessions' own Go caches under ~/.cache/lym-agent, which every later start builds with,
+ #   so a session can plant a build-cache entry or an extracted module that a later session's build links.
+diff --git a/pattern/PATTERN-strand-broker.md b/pattern/PATTERN-strand-broker.md
+index 3bdff4c07..a840726da 100644
+--- a/pattern/PATTERN-strand-broker.md
++++ b/pattern/PATTERN-strand-broker.md
+@@ -1,12 +1,12 @@
+ # PATTERN-strand-broker
+ 
+-A tented process never reaches reed's tmux server, and never writes the code store's git itself.
+-It asks creel's daemon, which runs outside every tent, to start, list, end or relaunch strands, or to run one git operation,
+-for the caller its pane's identity record names.
++A tented process never reaches reed's tmux server or a sandbox hub, and never writes the code store's git itself.
++It asks creel's daemon, which runs outside every tent, to start, list, end or relaunch strands, to run one git operation,
++or to run one row of the sandbox verb table, for the caller its pane's identity record names.
+ No request carries a key, a command line, an argv or an environment,
+ or caller text bar what its kind states:
+-`fabric-merge`'s step and `merge-stage`'s paths, and the git request's commit message and pathspecs,
+-checked against facts read on the host.
++`fabric-merge`'s step and `merge-stage`'s paths, the git request's commit message and pathspecs,
++and the sandbox request's typed fields, checked against facts read on the host.
+ None starts an orchestrator.
+ 
+ ## The seam
+@@ -21,16 +21,18 @@ Held by `TestAccess` in `internal/shuttleengines/access_test.go`.
+ 
+ ## The closed request set and its placement
+ 
+-Rule: The broker answers five requests, `start`, `list`, `end`, `relaunch` and `git`, for a caller placed by its kernel credentials and its pane's identity record, never by a name it sends.
++Rule: The broker answers six requests, `start`, `list`, `end`, `relaunch`, `git` and `sandbox`,
++for a caller placed by its kernel credentials and its pane's identity record, never by a name it sends.
+ 
+ - A task strand lists the strands of its own slug and starts strands only in its own worktree; it ends or relaunches only strands it started.
+ - An orchestrator lists, ends and relaunches the strands of its own worktree and of every worktree it parents.
+ - A `git` request acts only in the caller's own worktree, for a records commit or pull in its own pair's records worktree,
+   or for a board commit or pull in the hub's Bolt checkout, and every one from the prime is refused.
++- A `sandbox` request is admitted only from a task strand placed outside the prime, as its own section states.
+ - No request carries a key, a command line, an argv or an environment,
+   or caller text bar what its kind states:
+-  `fabric-merge`'s step and `merge-stage`'s paths, and the git request's commit message and pathspecs,
+-  checked against facts read on the host.
++  `fabric-merge`'s step and `merge-stage`'s paths, the git request's commit message and pathspecs,
++  and the sandbox request's typed fields, checked against facts read on the host.
+ - None starts a strand in the orchestrator role.
+ - The identity record's `Name` admits a `fabric-merge` only from a merge task's writer,
+   and a `webster-reset` only from the worktree's Master strand.
+@@ -63,6 +65,32 @@ A records commit and a board commit also answer the commit they landed, and a bo
+ 
+ Held by `TestDecide` in `internal/strandbroker/decide_test.go` and `TestClient_SpeaksTheBrokerVerbs` in `internal/strandbroker/client_test.go`.
+ 
++## The sandbox request
++
++Rule: A `sandbox` request carries one row of `internal/sandboxhub`'s closed verb table,
++for a hub of the machine that the caller's hub owns as a sandbox.
++The daemon judges it on the placed caller's name and runs the row on the host;
++it answers the child's exit status, standard output and standard error,
++or an error when the daemon stops before the child's end.
++
++- `lym sandbox` sends it from inside a tent to the daemon of the session's own hub.
++- Its caller text is the target's shortname, the row's verb path, the slug, the payload, the declared flags' values
++  and, for the records row, a path relative to its root.
++  It carries no argv, environment, directory or key.
++- It is admitted only for a task strand placed outside the prime whose own hub lists the target in `creel.sandbox_hubs`,
++  judged by `sandboxhub.Permits` on the placed name.
++  An orchestrator, a strand of the prime, a program sender, a peer in no pane and the caller's own hub are refused.
++  A request sent to another hub's daemon is refused there by placement, since that daemon's reed holds no pane of the caller.
++- The host builds the child's argv as the row's verb path and declared flags, then `--`, then the positionals the row's verb takes.
++  No caller text reaches a shell, a pane or a config key.
++- The daemon waits on each sandbox child, and a stopping daemon ends its live children and waits on them.
++- An exchange that passes the keep-warm cap after the daemon accepted it fails naming the row's read,
++  such as `board get` or `tender status`, to check whether the write landed before a retry.
++  The child runs on to its end.
++
++Held by `TestDecide` in `internal/strandbroker/decide_test.go`, `TestClient_SpeaksTheBrokerVerbs` in `internal/strandbroker/client_test.go`
++and the end-to-end test below.
++
+ ## The join
+ 
+ Rule: A started or relaunched run is held by a detached host runner, and a tented caller joins it and takes it as finished only on the result the runner records.
+@@ -111,3 +139,6 @@ Held by `TestTentReach` in `internal/shuttleengine/tenterreach_test.go` and `Tes
+ 
+ The tmux-tier `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` in `internal/creelcli/smoke_broker_test.go` holds the whole split on a real reed server:
+ a tented caller's start, join, list, end and relaunch go through the broker, another strand's pane and records stay out of its reach, and a tented `post --parent` reads no reed.
++A second hub is one the first lists in `creel.sandbox_hubs`.
++A tented `lym sandbox` reads and writes its board, defers a run's drift baseline there and reads a task's records.
++Those records reads stay inside their roots, and a direct read of that hub from the tent fails.
