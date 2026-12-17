@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-17 10:57 UTC; every age below is as of then.
+Rendered 2026-12-17 10:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | gate, testkit |
+| T20 | **Hold each test package to its own speed per machine, so gates cannot grow slow again**<br>• A per-machine baseline per package; a touched package that runs over a factor of it fails the gate | [`gate-package-ratchet`](design-gate-package-ratchet.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | gate, testkit |
 
 ### Ready (1)
 
@@ -102,7 +102,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | T15<br>T33 |  |  | 14h<br>42m | farm, cwd, docs |
+| T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | T15<br>T33 |  |  | 14h<br>43m | farm, cwd, docs |
 | T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | T4<br>T10<br>T24 |  |  | 3h<br>1h | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
 
 ### Layer D (2)
@@ -151,7 +151,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse _lym and .lym at a worktree root that is not the anchor**<br>• The shell guard and a commit guard refuse paths under <root>/_lym and <root>/.lym when the root is not the anchor | [`lym-dir-outside-anchor`](design-lym-dir-outside-anchor.md) | darn · solid | starting · Open-IDE | neve |  | 21m<br>20m | cwd, darn, shuttle |
+| T11 | **Refuse _lym and .lym at a worktree root that is not the anchor**<br>• The shell guard and a commit guard refuse paths under <root>/_lym and <root>/.lym when the root is not the anchor | [`lym-dir-outside-anchor`](design-lym-dir-outside-anchor.md) | darn · solid | Preflight | neve |  | 22m<br>20m | cwd, darn, shuttle |
 
 ### Ready (6)
 
@@ -174,7 +174,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T4<br>T10 |  |  | 3h<br>2h | loom |
+| T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T4<br>T10 |  |  | 3h<br>3h | loom |
 
 ### Layer C (1)
 
