@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T15:05:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T15:05:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-own-user-test-leftover
+
+- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of bug note farm-own-user-test-leftover alone: a bug becomes a darn task, profile solid since the fix removes sub-uid trees under the shared temp root (data risk)
+- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## lymnet-farm-layer
 
@@ -27,10 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:56 settle by ly:AUTONOMY: started an answerer for question #8923 from ly:lymnet-farm-layer:plan, because the answerer-start row gives lym the start at the run's level
 - 12-17 10:22 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T14 lymnet-farm-layer: project peer-machines → unattended-nights
-
-## B1 farm-own-user-test-leftover
-
-- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## tented-stuck-writer-no-revive
 
