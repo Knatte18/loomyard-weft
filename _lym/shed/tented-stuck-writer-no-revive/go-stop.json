@@ -1,6 +1,6 @@
 {
   "stop": {
-    "id": "20261217T143021.740746247Z-1",
+    "id": "20261217T145916.327652727Z-2",
     "stop_key": {
       "current_producer": "Finalize",
       "history_length": 15,
@@ -8,8 +8,13 @@
     },
     "history_index": 14,
     "class": "landing",
-    "facts": {}
+    "facts": {
+      "class": "landing",
+      "settle": "orch",
+      "halts_at_row": 2,
+      "halt": "Finalize/20261217T145916.327652727Z-2"
+    }
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }
