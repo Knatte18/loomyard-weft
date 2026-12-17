@@ -1,0 +1,18 @@
+{
+  "slug": "lymnet-farm-layer",
+  "handle": "T14",
+  "title": "The lymnet farm layer: the farm server, listener and runner moved in behind the job interface and language facts",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "56809e88bc1dcb802803447cb9e8a74b17dd8183",
+  "landing_time": "2026-12-17T15:12:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
