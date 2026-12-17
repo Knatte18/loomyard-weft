@@ -1,0 +1,10 @@
+_lym/plan/01-module-and-tier-check.md
+_lym/plan/02-module-go-mod-guard.md
+_lym/plan/03-scans-take-module-owners.md
+_lym/plan/06-module-spawn.md
+_lym/plan/11-state-handed-in.md
+_lym/plan/17-nested-modules-in-impactset.md
+_lym/plan/21-scans-walk-the-module.md
+_lym/plan/22-module-owner-guard.md
+_lym/plan/23-upkeep-guards-over-the-module.md
+_lym/plan/24-file-length-over-the-module.md
