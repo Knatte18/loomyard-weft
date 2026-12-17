@@ -42,3 +42,10 @@ Provenance: peer-ssh-entry-link/loom-halt.md
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-bb9e53 -->
+- Ruled by arbiter on 2026-12-17, on finding F9, at round 1 at Code-Bouncer of run step-loop-idle-stalled-unbounded: Accept the gap. A usage-limit stall stays out of the API-error stall bound, since no re-send or end before the limit's reset mends it, and the run deadline still bounds it. Keep the code as it is.
+  Follow-up work outside the run, filed as the board note step-loop-idle-s-followup-bb9e53 (Resume a StopFailure usage-limit stall at the limit's reset).
+<!-- /lym:ruling arbiter-r1-bb9e53 -->
