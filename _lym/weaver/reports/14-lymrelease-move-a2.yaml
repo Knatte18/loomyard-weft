@@ -1,0 +1,15 @@
+status: OK
+head_sha: 42e9f1bd2dae094ca6986e57f4c2040256b6b0f0
+journal: |
+  Attempt 1 moved lymrelease and netkit but deleted six release names from internal/lymdirs that card 16 retires.
+  They are back there as aliases of the netdirs constants, with no reader left in lym:
+  ReleaseKeyFileName, ReleaseManifestFileName, ReleaseSignatureFileName, ReleasePinDirName, ReleasePinFileName, ReleaseRefusedFileName.
+  Card 16 can delete them without retargeting a caller.
+  A name a later card targets must stay until that card, even when a move leaves it without a reader.
+reads:
+  - path: "internal/lymdirs/dirs.go"
+    lines: "28-81"
+    holds: "the credential and release names, the six restored aliases included"
+  - path: "lymnet/netdirs/netdirs.go"
+    lines: "1-50"
+    holds: "the module's release path names that lymdirs aliases"

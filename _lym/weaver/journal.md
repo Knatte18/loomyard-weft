@@ -137,3 +137,15 @@ Reads:
 - `lymnet/testkit/netkit/releases.go`: the module's release test support, the kit farmkit imports
 - `lymnet/lymrelease/dirs.go`: Dirs and UserDirs, over netdirs names
 - `internal/testkit/farmkit/peers.go` lines 1-100: farmkit's imports of lymrelease and netkit, and its release key setup
+
+## Batch 14-lymrelease-move, attempt 2
+
+Attempt 1 moved lymrelease and netkit but deleted six release names from internal/lymdirs that card 16 retires.
+They are back there as aliases of the netdirs constants, with no reader left in lym:
+ReleaseKeyFileName, ReleaseManifestFileName, ReleaseSignatureFileName, ReleasePinDirName, ReleasePinFileName, ReleaseRefusedFileName.
+Card 16 can delete them without retargeting a caller.
+A name a later card targets must stay until that card, even when a move leaves it without a reader.
+
+Reads:
+- `internal/lymdirs/dirs.go` lines 28-81: the credential and release names, the six restored aliases included
+- `lymnet/netdirs/netdirs.go` lines 1-50: the module's release path names that lymdirs aliases
