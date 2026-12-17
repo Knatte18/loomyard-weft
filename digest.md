@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:55:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:56:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-full-module
 
+- 12-17 07:56 settle by ly:AUTONOMY: started an answerer for question #8862 from ly:autonomy-full-module:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-17 07:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:46 board-write by ly:orch: changed T12 autonomy-full-module: released
