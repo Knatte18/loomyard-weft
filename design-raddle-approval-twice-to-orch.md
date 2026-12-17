@@ -1,6 +1,6 @@
 # A raddle approval question reaches the orch twice, once through the answerer
 
-`raddle-approval-twice-to-orch` · Note · bug, dobby
+`raddle-approval-twice-to-orch` · Task · bug, dobby, loom · draft
 
 Depends on: [`run-relay-split`](design-run-relay-split.md)
 
