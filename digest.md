@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:30:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:36:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## run-machinery-core
+
+- 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
 
 ## tented-stuck-writer-no-revive
 
@@ -353,10 +358,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 autonomy-two-levels
 
 - 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
-
-## T4 run-machinery-core
-
-- 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
 
 ## U1 septim-unattended-setup
 
