@@ -21,4 +21,5 @@ The report `docs/research/one-instruction-per-job.md` lists the jobs lym's agent
 ## Findings that ask for tasks
 
 The report's section "The tasks" gives six, in order.
-The fifth waits on `autonomy-full-module`, and the sixth fits in `skills-only-load-sources`.
+The fifth rewrites the same rules as the tasks filed from the Sketch `autonomy-full-module`, which recorded a design and built nothing; whoever files it sets those waits in `depends_on`.
+The sixth fits in `skills-only-load-sources`.
