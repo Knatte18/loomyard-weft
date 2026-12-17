@@ -1,6 +1,6 @@
 # A tented task cannot commit on a hub whose host git policy is not approved
 
-`tenting-git-policy-missing` · Task · bug, shuttle, git · running · Darn-Write
+`tenting-git-policy-missing` · Task · bug, shuttle, git · running · Drift-Verify
 
 ## Seen
 
