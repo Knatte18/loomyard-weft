@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, below the hard cap; the task's scope is closed, so the one decision finding F2 is ruled under the open rulings.
+  F2 (internal/gatecli unpruned at 70.6 s against the 60 s bar of the next two packages): the parent's added entry of 2026-12-17 tells the run to finish the pruning in hand, measure and land, and records the operator's call that the cuts go as a series of smaller tasks. That reaches the 60 s bar too, so the gap is accepted for this run. The change description's reason, a concurrent move of the farm code, matches the board's lymnet-farm-layer task (T14), which moves the farm server, listener and runner.
+  The round's fixer already applied F1 (commit 06c338fd6 puts back the refused continue with its unresolved assertion and checks committed on the remaining continue, exactly as the finding asked, with a red check reported) and F3 (the landing summary no longer claims every assertion is kept). The ruling leaves the fixer no work. The brief lists no open BLOCKING finding and the live gate is not red, so the round is accepted rather than spending a review round on no fixer work.
+verbs:
+  - |-
+    lym loom circling accept test-prune-heavy-packages --why "Arbiter ruling F2: internal/gatecli over the 60 s bar is accepted for this run under the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks); the round's fixer already applied F1 and F3, no BLOCKING finding is open and the live gate is green"
+rulings:
+  - finding: F2
+    call: Accept internal/gatecli over the 60 s bar for this run; the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks) reaches that bar as well as the 30 s bar of internal/fabricengine.
+    follow_up:
+      title: Prune internal/gatecli to within 60 s
+      body: |-
+        The run test-prune-heavy-packages left internal/gatecli unchanged at 70.6 s in a single-package run on Neve, over the 60 s budget its goal set for the next heaviest packages, because the package's farm tests were to move with the lymnet farm layer (T14 lymnet-farm-layer). Once that move lands, measure internal/gatecli again and, if it is still over 60 s, merge, drop or move to a later tier the tests that repeat coverage, as PATTERN-test-speed asks.
+      labels:
+        - testkit
+        - gate
