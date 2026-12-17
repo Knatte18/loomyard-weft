@@ -1063,6 +1063,11 @@
       "created": "2026-12-17T07:59:44Z",
       "revised": "2026-12-17T07:59:44Z",
       "released": "2026-12-17T07:59:49Z",
+      "run_settings": {
+        "beam": {
+          "land_notice": "on"
+        }
+      },
       "profile": "light"
     }
   ],
