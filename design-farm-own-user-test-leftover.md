@@ -1,6 +1,6 @@
 # A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup
 
-`farm-own-user-test-leftover` · Note · bug, farm, cleanup
+`farm-own-user-test-leftover` · Task · bug, farm, cleanup · draft
 
 ## Seen
 
