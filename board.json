@@ -917,21 +917,24 @@
     },
     {
       "id": 2963,
-      "handle": "B1",
+      "handle": "T12",
       "slug": "raddle-filed-line-false-park",
       "title": "Raddle filing line claims a parked task when none is",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "loom"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe raddle filing line in `internal/loomshed/raddlefile.go` always says \"every filed task is released, bar one under a park\",\nwhether or not any filed task stands under a park.\nFor autonomy-full-module (2026-12-17) none of the five filed tasks was parked, and the orch relayed the clause to the operator as a fact once before.\n\n## Idea\n\nName the parked tasks in the line, and leave the clause out when none is parked.\n",
+      "status": "draft",
       "created": "2026-12-17T07:57:27Z",
-      "revised": "2026-12-17T07:57:27Z"
+      "revised": "2026-12-17T07:57:52Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
