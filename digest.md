@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:34:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:34:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 tenting-approved-policy-refused
@@ -807,6 +807,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 07:34 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-policy-refused` (`tenting-approved-policy-refused`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-policy-refused`, because B1 was the only listed note; it became its own light darn task by the one-group rule and was released with no dependencies, as it named none and no board write asked for a chain.
 - 12-17 07:33 board-write by operator: changed T8 gitshim-faster-commit: depends_on; changed T9 tenting-shim-only: depends_on; changed T2 tenter-check-slow-loose-objects: depends_on; changed T5 step-loop-idle-stalled-unbounded: depends_on; changed F1 area-trial-sand-a8d11e-decisions: depends_on; removed T3 area-trial-sandboxes-round-3
 - 12-17 07:30 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T19 skills-only-load-sources: depends_on; changed E3 drift-defer-parent-only: depends_on; removed T10 sandbox-verb-broker
 - 12-17 07:27 settle by ly:triage: the triage agent settled its line: tasks made: `stall-watch-open-concerns` (`stall-watch-open-concerns`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stall-watch-open-concerns`, because Made the one listed bug note a darn task with profile light and released it, waiting on autonomy-full-module and entry-type-rule-set. Left the chain notice against one-instruction-per-job unchained, since that task is a read-only study that only commits a report.
