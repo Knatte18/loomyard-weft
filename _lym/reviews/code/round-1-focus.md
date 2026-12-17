@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Moved packages (lymnet/peerengine, lymnet/lymrelease, lymnet/farmcore) read against their old versions with rename detection: do record, lock, policy, script, key and release paths, file modes, lock exclusion against lym code that still uses internal/lock, error identity (errors.Is/As) and wrapping stay the same after the switch to records, filelock, tempdir, links, spawn and shellQuote (the root setup script and relay key line especially)?"
+  - "lymnet/internal/records against internal/state (keep.go, state.go) and fsx: does the restated contract match on unknown-key merging, locking around the rewrite, missing file or directory, decode failure and atomic replace, and do its tests pin the cases that differ easily?"
+  - "Process starts and logging: does every module spawn that was logged before still reach lym's trace in every binary and mode that runs it (cmd/lym dispatch order around spawn.SetLog, tools/deploy, re-executed test binaries), and does removing spawn-observability allowlist entries or adding banned tokens keep the scans seeing the starts they saw before?"
+  - "Gate over nested modules (internal/impactset, internal/gatecli scope, nestedmodules.go, tiers.go, green.go, internal/gatecore): can a module break go unrun or be recorded as passed? Check whole runs, explicit and mixed targets, -C, narrowed and carried shares, gate keys, guard steps, diff-base choice, inert carry-over, and behavior for a repository with no replaced nested module."
+  - "Card 20 and its fix commit: do worktreeModules and its callers name every go.sum version a farm run resolves from, including the MetadataOnly merge and the error path, and do the tier1 farm test's assertions still check what they say?"
+  - "Repository-wide scans widened to lymnet (cards 3, 21, 22, 23, 24): is any rooted or unrooted scan that a module file can break still blind to it, does each changed check let through anything it failed before on a lym file, is every such loosening declared in a commit trailer, and do the fixture rows fail for the reason they name?"
+  - "lymdirs and netdirs after card 14's fix commit and card 16: which names are declared once, aliased, or deleted, and do the lymdirs package doc, pattern/PATTERN-lym-files.md, docs/overview.md and the commit messages agree with that state and with the plan, with the departure recorded?"
+  - "The module's test harness (lymnet/testkit/testmain, tiercheck, netkit, lymnet/internal/tempdir): compare with tmuxkit.Main and gitkit.HermeticGitEnv for isolation gaps, and check what killLeftovers and sweep can kill or delete outside the run's own directory."
+  - "Do comments, package docs, PATTERN files and docs/*.md, in and outside the diff's files, still describe moved packages, changed owners and the tier and gate rules correctly, and do the two PATTERN.md lines match the text the decision record declares?"
+---
+
+Seed pass: no round has been judged. The entries follow the decision record's parts and the commit history of the diff, where the risk lies in code restated across the module boundary, in widened guards, and in gate logic that decides what runs.
