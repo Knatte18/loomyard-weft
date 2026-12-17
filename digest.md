@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:09:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:10:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 gitshim-faster-c-followup-2ceaf8
 
+- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
 - 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
 - 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
