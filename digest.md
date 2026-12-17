@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:37:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:44:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gitshim-faster-commit
+
+- 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
+- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
+- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
+- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## entry-type-rule-set
 
@@ -374,15 +384,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 19:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 19:08 board-write by ly:orch: changed T10 stall-watch-holes: released, status draft → none
 - 12-16 19:08 board-write by ly:orch: created T10 stall-watch-holes (task)
-
-## T8 gitshim-faster-commit
-
-- 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
-- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
-- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
-- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## tender-sandbox-hub-reach
 
