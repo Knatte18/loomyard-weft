@@ -2,8 +2,6 @@
 
 `host-step-one-confinement` · Task · enhancement, fabric, gate
 
-Depends on: [`test-prune-heavy-packages`](design-test-prune-heavy-packages.md)
-
 ## Problem
 
 `internal/fabricengine` spends most of its gate time in three non-parallel tenter tests:
