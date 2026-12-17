@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:12:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:13:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## step-loop-idle-stalled-unbounded
+
+- 12-17 09:13 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (carries F9): accept the gap, as round 1's ruling did; a usage-limit stall stays out of the API-error stall bound, the run deadline still bounds it, and the follow-up board note step-loop-idle-s-followup-bb9e53 already holds the reset-resume work. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and live_red false; the one open MEDIUM, F1, has the fixer's red-checked fix in 453e93a27, so the segment is accepted.
+- 12-17 09:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-17 09:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-17 09:03 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F9: the usage-limit stall exclusion is accepted as a gap (no re-send or end mends a limit before its reset; the run deadline still bounds it), with a follow-up note to resume such a stall at the reset. The ruling leaves no fixer work, but round 1's judge verdict is CONTINUE: the fixer's three commits for F2-F8, F10-F12 are unreviewed, and round 2's focus re-reviews them.
+- 12-17 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:28 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: body
+- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
+- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
 
 ## T34 farm-release-swap-back
 
@@ -46,17 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:03 board-write by ly:triage: changed T31 step-loop-idle-s-followup-bb9e53: depends_on, because triage: the waits of note step-loop-idle-s-followup-bb9e53, all open tasks
 - 12-17 09:03 board-write by ly:triage: changed T31 step-loop-idle-s-followup-bb9e53: handle E2 → T31, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because triage: lone note step-loop-idle-s-followup-bb9e53, enhancement, so a darn task; solid because it widens the usage-limit wait machinery beside the API-error re-send and account switch
 - 12-17 09:03 board-write by operator: created E2 step-loop-idle-s-followup-bb9e53 (note)
-
-## step-loop-idle-stalled-unbounded
-
-- 12-17 09:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 09:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 09:03 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F9: the usage-limit stall exclusion is accepted as a gap (no re-send or end mends a limit before its reset; the run deadline still bounds it), with a follow-up note to resume such a stall at the reset. The ruling leaves no fixer work, but round 1's judge verdict is CONTINUE: the fixer's three commits for F2-F8, F10-F12 are unreviewed, and round 2's focus re-reviews them.
-- 12-17 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:28 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: body
-- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: released, status draft → none
-- 12-16 18:31 board-write by ly:orch: changed T5 step-loop-idle-stalled-unbounded: depends_on
-- 12-16 18:30 board-write by ly:triage: changed T5 step-loop-idle-stalled-unbounded: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loop-idle-stalled-unbounded alone, its work is in internal/shuttleengine; one note per package makes a draft darn task, profile light
 
 ## tenting-git-policy-missing
 
