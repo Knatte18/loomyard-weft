@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:03:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:12:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-speed
+
+- 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-17 10:15 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
+- 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
 
 ## T6 gate-package-rat-followup-6a6f0c
 
@@ -116,12 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
 - 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
 - 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
-
-## gate-speed
-
-- 12-17 10:15 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
-- 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
 
 ## T16 peer-start-root-steps
 
