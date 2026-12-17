@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## step-loop-idle-stalled-unbounded
 
+- 12-17 09:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 09:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-17 09:13 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (carries F9): accept the gap, as round 1's ruling did; a usage-limit stall stays out of the API-error stall bound, the run deadline still bounds it, and the follow-up board note step-loop-idle-s-followup-bb9e53 already holds the reset-resume work. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and live_red false; the one open MEDIUM, F1, has the fixer's red-checked fix in 453e93a27, so the segment is accepted.
 - 12-17 09:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
