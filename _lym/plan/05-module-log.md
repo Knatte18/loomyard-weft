@@ -2,12 +2,12 @@
 
 **Create:**
 - `lymnet/netlog/netlog.go`
-- `plan:lymnet/netlog#Sink` -> `type Sink struct`
-- `plan:lymnet/netlog#Set` -> `func Set(sink Sink)`
-- `plan:lymnet/netlog#Debug` -> `func Debug(msg string, args ...any)`
-- `plan:lymnet/netlog#Info` -> `func Info(msg string, args ...any)`
-- `plan:lymnet/netlog#Warn` -> `func Warn(msg string, args ...any)`
-- `plan:lymnet/netlog#SetOutput` -> `func SetOutput(w io.Writer)`
+- `lymnet/netlog#Sink`
+- `lymnet/netlog#Set`
+- `lymnet/netlog#Debug`
+- `lymnet/netlog#Info`
+- `lymnet/netlog#Warn`
+- `lymnet/netlog#SetOutput`
 
 **Edit:**
 - `cmd/lym#main`

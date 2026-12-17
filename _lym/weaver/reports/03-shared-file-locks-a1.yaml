@@ -1,0 +1,13 @@
+status: OK
+head_sha: 91749db338281f46bae8c65fd9f2f3716572f871
+journal: |
+  `lymnet/internal/filelock` now has TryAcquireShared, AcquireWithin and ProbeGrace beside Acquire, TryAcquire and AcquireShared.
+  The module logs only through `lymnet/netlog` (Debug, Info, Warn, SetOutput); `cmd/lym`'s main hands lym's logger in with netlog.Set. Process start and end lines still go through spawn.SetLog.
+reads:
+  - path: lymnet/internal/filelock/filelock.go
+    holds: "the module's file locks: blocking, non-blocking and bounded acquires, ProbeGrace and Release"
+  - path: lymnet/netlog/netlog.go
+    holds: "Sink, Set and the module's Debug, Info, Warn and SetOutput"
+  - path: cmd/lym/main.go
+    lines: 85-107
+    holds: "main, where spawn.SetLog and netlog.Set run ahead of the farm modes"

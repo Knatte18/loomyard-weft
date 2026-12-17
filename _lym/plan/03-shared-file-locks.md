@@ -1,9 +1,9 @@
 # Card 3 — shared-file-locks
 
 **Create:**
-- `plan:lymnet/internal/filelock#ProbeGrace` -> `const ProbeGrace = 250 * time.Millisecond`
-- `plan:lymnet/internal/filelock#TryAcquireShared` -> `func TryAcquireShared(path string) (*Lock, bool, error)`
-- `plan:lymnet/internal/filelock#AcquireWithin` -> `func AcquireWithin(path string, wait time.Duration) (*Lock, bool, error)`
+- `lymnet/internal/filelock#ProbeGrace`
+- `lymnet/internal/filelock#TryAcquireShared`
+- `lymnet/internal/filelock#AcquireWithin`
 
 **Edit:**
 - `lymnet/internal/filelock_test#TestLocksExcludeEachOther`

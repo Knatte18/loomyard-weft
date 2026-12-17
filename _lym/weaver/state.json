@@ -1,14 +1,14 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "e0b925bf5f2d3568bf6daf2f48e4d5c49b21d241772cc0b2f6c9f3f35d4487a0",
+  "planFingerprint": "f38e58ee121f0273ab9595b15ec06a0de7ecd076905de06ed414b0acdc890cf8",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
     "02-spawn-lifecycle.md": "80c51dca0f95d22c8ac6caa7edf5379d6122a0797f53598d766642970d9b373c",
-    "03-shared-file-locks.md": "307f4e32684f4e1dbfa05b40bd9dea92922eb018e22cd1386c5487e7b2027ff2",
+    "03-shared-file-locks.md": "cdca384c7e045721037a35c1032c47b09f1c20a38d459805d6c15376ef2c7377",
     "04-store-git.md": "f69bb9073a03e75ce769eaa8e55bb810e9eb7ea14ded6d91cac272fb9facf51b",
-    "05-module-log.md": "998aee4ba085dc1242c0daf49d2ff9c6cc8ae15537e8473b10a34551471866a5",
+    "05-module-log.md": "17f78d3c72a94b5dd3f3556b561c0bc53b83646253858cacb8fd873aa8bb7a9e",
     "06-farm-names.md": "09c2f55b2f5d9e0fe8a78b6ab8dab26002e01e5ff42be2a5ec6eaf84faf73a00",
     "07-farm-language-facts.md": "fd00ba2ad8477a828c9d9fdf9073aa2d1f3db7eb2b63a85b0768cc338acfef56",
     "08-farmwire-move.md": "6a1c7b010e2b3769a0dde963e4af2e3882f2125ae0d8f8f2188024392f48eaed",
@@ -524,7 +524,7 @@
         "11-farm-starter"
       ],
       "profile": "dag",
-      "estimate": 226088,
+      "estimate": 226100,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -540,7 +540,7 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 64376,
+        "read_union": 64388,
         "cards": [
           {
             "card": 11,
@@ -549,7 +549,7 @@
               "file:docs/overview.md": 35496,
               "file:internal/testkit/doc.go": 204,
               "file:pattern/PATTERN-test-isolation.md": 3072,
-              "file:pattern/PATTERN-test-speed.md": 4464,
+              "file:pattern/PATTERN-test-speed.md": 4476,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:internal/testkit": 2000,
@@ -1094,7 +1094,7 @@
         "18-sshd-container"
       ],
       "profile": "dag",
-      "estimate": 177026,
+      "estimate": 177038,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1110,14 +1110,14 @@
         },
         "position": 16,
         "startup": 78600,
-        "read_union": 26480,
+        "read_union": 26492,
         "cards": [
           {
             "card": 18,
             "card_text": 1152,
             "reads": {
               "file:pattern/PATTERN-gate-farm.md": 864,
-              "file:pattern/PATTERN-test-speed.md": 4464,
+              "file:pattern/PATTERN-test-speed.md": 4476,
               "package:cmd/lym": 2000,
               "package:lymnet/farmserve": 2000,
               "package:lymnet/testkit/farmkit": 2000,
@@ -1237,6 +1237,35 @@
       "cardShas": [
         "faa19c4a46e90cdca351f2844c11b8fb64817f58"
       ]
+    },
+    "3": {
+      "slug": "shared-file-locks",
+      "cards": [
+        "03-shared-file-locks",
+        "05-module-log"
+      ],
+      "cardHashes": {
+        "03-shared-file-locks": "cdca384c7e045721037a35c1032c47b09f1c20a38d459805d6c15376ef2c7377",
+        "05-module-log": "17f78d3c72a94b5dd3f3556b561c0bc53b83646253858cacb8fd873aa8bb7a9e"
+      },
+      "startSha": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T11:30:55Z",
+      "begunAt": "2026-12-17T11:30:55Z",
+      "endedAt": "2026-12-17T11:34:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-shared-file-locks",
+        "status": "done",
+        "head_sha": "91749db338281f46bae8c65fd9f2f3716572f871",
+        "deviations": [
+          "lymnet/internal/filelock/filelock.go"
+        ]
+      },
+      "cardShas": [
+        "91749db338281f46bae8c65fd9f2f3716572f871"
+      ]
     }
   },
   "attempts": [
@@ -1259,11 +1288,22 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T11:26:53Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/03-shared-file-locks-a1.yaml",
+      "strandGuid": "3fca511941d0b5db8077911b397e1d72",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T11:30:55Z"
     }
   ],
   "batchEnds": {
     "1": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb",
-    "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58"
+    "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
+    "3": "91749db338281f46bae8c65fd9f2f3716572f871"
   },
-  "lastEnd": "faa19c4a46e90cdca351f2844c11b8fb64817f58"
+  "lastEnd": "91749db338281f46bae8c65fd9f2f3716572f871"
 }
