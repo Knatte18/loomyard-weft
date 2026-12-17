@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto overnight with no one watching
 
-Rendered 2026-12-17 13:58 UTC; every age below is as of then.
+Rendered 2026-12-17 13:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 4h · Lane `fast` · Owner `neve`
@@ -68,10 +68,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: keep the farm up overnight with no one watching**<br>• On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB | [`septim-unattended-setup`](design-septim-unattended-setup.md) |  | 4h<br>26m | farm |
+| U1 |  | **On Septim: keep the farm up overnight with no one watching**<br>• On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB | [`septim-unattended-setup`](design-septim-unattended-setup.md) |  | 4h<br>27m | farm |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Check on a Windows farm machine that the farm comes back after a reboot with no one logged on** | [`farm-boot-restar-followup-f717e5`](design-farm-boot-restar-followup-f717e5.md) |  | 41m<br>26m | farm, deploy |
+| E2 |  | **Check on a Windows farm machine that the farm comes back after a reboot with no one logged on** | [`farm-boot-restar-followup-f717e5`](design-farm-boot-restar-followup-f717e5.md) |  | 41m<br>27m | farm, deploy |
