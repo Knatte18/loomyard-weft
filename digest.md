@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:24:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:24:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-package-ratchet
+
+- 12-17 09:24 board-write by operator: changed T20 gate-package-ratchet: status starting · Seed-Child → draft
+- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 09:22 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released
+- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
+- 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
 
 ## step-loop-idle-stalled-unbounded
 
@@ -28,15 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: handle E3 → T9, kind note → task, status none → draft
 - 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
 - 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
-
-## gate-package-ratchet
-
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released
-- 12-17 09:19 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
-- 12-17 09:19 board-write by ly:orch: renamed gate-package-weight-study to gate-package-ratchet
 
 ## T33 test-prune-heavy-packages
 
