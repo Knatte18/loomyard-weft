@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:24:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:24:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-dir-outside-anchor
+
+- 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 10:56 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:37 board-write by ly:orch: changed T11 lym-dir-outside-anchor: body, brief, title
+- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
+- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
+- 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
 
 ## gate-package-ratchet
 
@@ -67,14 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: depends_on
 - 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
-
-## lym-dir-outside-anchor
-
-- 12-17 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:37 board-write by ly:orch: changed T11 lym-dir-outside-anchor: body, brief, title
-- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
-- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
-- 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
 
 ## T35 row-output-paths-from-lym
 
