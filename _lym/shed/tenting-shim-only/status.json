@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-17T08:25:34Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tenting-shim-only/_lym/landing/summary.md",
+      "at": "2026-12-17T08:44:35Z",
+      "started_at": "2026-12-17T08:25:35Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-17T08:41:20.394969423Z",
+          "end": "2026-12-17T08:41:20.413375086Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-17T08:41:20.46964203Z",
+          "end": "2026-12-17T08:44:33.043201706Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-17T08:44:33.185347175Z",
+          "end": "2026-12-17T08:44:33.205395781Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-17T08:44:33.287713747Z",
+          "end": "2026-12-17T08:44:33.731246739Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-17T08:44:33.850438208Z",
+          "end": "2026-12-17T08:44:33.851134841Z"
+        }
+      ]
     }
   ],
   "product": {
