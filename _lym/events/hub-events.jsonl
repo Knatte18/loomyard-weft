@@ -8902,3 +8902,4 @@
 {"time":"2026-12-17T09:57:13.630211699Z","id":"e4bb08923a701559","machine":"neve","actor":"ly:orch","handle":"T31","slug":"step-loop-idle-s-followup-bb9e53","kind":"board-write","what":"changed T31 step-loop-idle-s-followup-bb9e53: project none → unattended-nights","why":""}
 {"time":"2026-12-17T09:57:20.137583053Z","id":"de78b3e0849b70d1","machine":"neve","actor":"ly:orch","handle":"P3","slug":"unattended-nights","kind":"board-write","what":"changed P3 unattended-nights: lane, order","why":""}
 {"time":"2026-12-17T10:04:10.575592809Z","id":"8b624c672e9d769d","machine":"neve","actor":"ly:DOBBY","slug":"step-loops-sigterm-unrecorded","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-17T10:04:52.993668454Z","id":"15714acdfd65889f","machine":"neve","actor":"operator","kind":"board-write","what":"changed P2 gate-speed: order; changed T9 host-step-one-confinement: depends_on; removed T33 test-prune-heavy-packages","why":""}
