@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:37:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:37:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T35 row-output-paths-from-lym
+
+- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
 
 ## T11 lym-dir-outside-anchor
 

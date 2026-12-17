@@ -8930,3 +8930,4 @@
 {"time":"2026-12-17T10:36:02.231929026Z","id":"0f47fe61ed604cc1","machine":"neve","actor":"ly:orch","handle":"T11","slug":"lym-dir-outside-anchor","kind":"board-write","what":"changed T11 lym-dir-outside-anchor: released, status draft → none","why":""}
 {"time":"2026-12-17T10:36:04.565667704Z","id":"324655702b48cab3","machine":"neve","actor":"ly:orch","handle":"T11","slug":"lym-dir-outside-anchor","kind":"board-write","what":"changed T11 lym-dir-outside-anchor: released","why":""}
 {"time":"2026-12-17T10:37:49.604626582Z","id":"b8731cbc39e51c9e","machine":"neve","actor":"ly:orch","handle":"T11","slug":"lym-dir-outside-anchor","kind":"board-write","what":"changed T11 lym-dir-outside-anchor: body, brief, title","why":""}
+{"time":"2026-12-17T10:37:52.47076982Z","id":"f94b66289dc7d30b","machine":"neve","actor":"ly:orch","handle":"T35","slug":"row-output-paths-from-lym","kind":"board-write","what":"created T35 row-output-paths-from-lym (task)","why":""}
