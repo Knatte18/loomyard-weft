@@ -220,7 +220,11 @@
       "output": "",
       "at": "2026-12-17T13:04:21Z",
       "started_at": "2026-12-17T11:23:47Z",
-      "budget_exempt": true
+      "budget_exempt": true,
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Weave/20261217T130422.360443851Z-1"
     }
   ],
   "product": {
