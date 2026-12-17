@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:25:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:26:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 lens-test-rule-pointer
@@ -916,6 +916,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 09:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:25 settle by ly:triage: the triage agent settled its line: tasks made: `lens-test-rule-pointer` (`lens-test-rule-pointer`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `lens-test-rule-pointer`, because Made the enhancement note lens-test-rule-pointer a light darn task and released it, waiting on test-rule-one-place, which ships the fragment the lenses are to point at and is not on main yet.
 - 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:22 board-write by operator: changed T6 step-loops-sigterm-unrecorded: depends_on; changed T23 tented-stuck-writer-no-revive: depends_on; changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; removed T9 tenting-shim-only; removed T5 step-loop-idle-stalled-unbounded
