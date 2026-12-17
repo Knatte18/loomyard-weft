@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:21:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:21:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 loomcli-test-restructure
+
+- 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
+- 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
+- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
 
 ## T32 test-prune-heavy-followup-e53fa5
 
@@ -30,11 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
 - 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
-
-## T5 loomcli-test-restructure
-
-- 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
-- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
 
 ## drift-config-stale-reinterpret
 
