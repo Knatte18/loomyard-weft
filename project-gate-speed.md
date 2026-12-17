@@ -1,9 +1,9 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-17 09:16 UTC; every age below is as of then.
+Rendered 2026-12-17 09:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-speed`](design-gate-speed.md) · Age 7m · Lane `fast` · Owner `neve`
+[`gate-speed`](design-gate-speed.md) · Age 8m · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Find which test packages make the gates heavy, and how to cut them**<br>• Per-package gate time now against before, fabricengine first, with ranked cuts | [`gate-package-weight-study`](design-gate-package-weight-study.md) | darn · research | starting · Open-Window | neve |  | 18m<br>7m | gate |
+| T20 | **Find which test packages make the gates heavy, and how to cut them**<br>• Per-package gate time now against before, fabricengine first, with ranked cuts | [`gate-package-weight-study`](design-gate-package-weight-study.md) | darn · research | starting · Seed-IDE | neve |  | 19m<br>8m | gate |
 
 ## Ready (1)
 
