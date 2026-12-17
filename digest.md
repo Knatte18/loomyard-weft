@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:36:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:37:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 lym-dir-outside-anchor
 
+- 12-17 10:37 board-write by ly:orch: changed T11 lym-dir-outside-anchor: body, brief, title
 - 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
 - 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
 - 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
