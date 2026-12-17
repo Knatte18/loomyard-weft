@@ -159,7 +159,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-boot-restart/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-17T13:15:55Z",
-      "started_at": "2026-12-17T13:15:09Z"
+      "started_at": "2026-12-17T13:15:09Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261217T131557.853391685Z-1"
     }
   ],
   "product": {
