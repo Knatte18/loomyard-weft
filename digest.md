@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:28:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:28:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## host-step-one-confinement
 
+- 12-17 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8933 to ly:host-step-one-confinement:darn, because the orch answered the forward of the question
 - 12-17 11:28 settle by ly:orch: decision add: One runner per host step, with leftovers ended after each git, because The entry keeps the confinement's policy and what it allows as they are; ending leftovers after each git keeps today's per-git lifetime, which is the narrower reading, while still starting tenter once per step.
 - 12-17 11:28 settle by ly:AUTONOMY: handed question #8933 on to ly:orch, because the answerer escalated: Ask (2) is a design and security choice the records leave open, and it asks for a decision to be recorded, which an answerer may not do. The decision record's "Decisions", "Constraints" and "Open risks" sections are empty, there is no plan, and support-log.md says "The decision record was written from the board entry, with no interview." The entry says "The confinement's policy and what it allows stay as they are." but nothing settles whether one long-lived runner per step, with processes a confined git leaves behind outliving it, or the proposed SIGKILL-to--1 mitigation, keeps to that line. Darn asks: accept the tradeoff, settle it differently (drop the mitigation), or stop, and record it with `lym loom decision add`. The full plan is in darn's message. Ask (1) is answered by the entry, so the orch can pass it on unchanged. The two planned calls are allowed by the acceptance line "`internal/fabricengine` runs within 30 s on Neve, measured with one foreground `lym gate test --host local --tier 2 ./internal/fabricengine` before and one after; no repeats."
 - 12-17 11:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -979,7 +980,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision: the verifier closed BLOCKING F24 and F25, the live gate is not red and every input reads. F26 is fixed in place: the Merge danger entry now names the records-branch push. Ruling on F27: accept the gap, as the round-1 ruling on F14 did; the work stays with the filed board note review-branch-ow-followup-9b92b1, so no fixer work is left.
 - 12-16 11:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-16 11:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 11:28 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the decision escalation of round 1, below the hard cap, with every BLOCKING entry verified closed and no red live gate. F13: the record's decision that the review task replaces lym pr review's pair, its review-pair record included, plus the repository's no-compatibility-shim rule, settle it as the manual step: no IsReview fallback on the old pairs.json; the fixer corrects the change description's Merge danger entry to state everything the ordinary orphan removal does on origin to a pair lym pr review made, the records branch push under the author's name included, as the code does it. F14: the board entry's teardown once neither branch nor pull request holds reaches a review run that ended; a halted review waits on the operator, and its resume ends it through the Sampler-Session subject-gone check, so the gap the change description names is accepted with no fixer work and filed as a follow-up note.
 
 ## area-trial-lyt-steps-4-7
 
