@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:28:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:33:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 beam-to-root-driven
+
+- 12-17 11:33 board-write by ly:orch: created T20 beam-to-root-driven (task)
 
 ## host-step-one-confinement
 
@@ -926,10 +930,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 13:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the diff's form (option a). leftoverKind gates on a halted review, and the TaskStands read in the teardown at the leftover backoff keeps the pair while the subject stands, which meets the Goal's behaviour; F5 leaves no fixer work. Continue because the judge's CONTINUE stands on F1 (design, MEDIUM): the round-1 fixer only logs the Warning and leaves a halted review's batten record standing, unlike a landed review, and the round-1 fixes to F1-F4 are not yet reviewed.
 - 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
-- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
-- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## creel-sender-tented-by-process
 
@@ -978,8 +978,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-16 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-16 11:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision: the verifier closed BLOCKING F24 and F25, the live gate is not red and every input reads. F26 is fixed in place: the Merge danger entry now names the records-branch push. Ruling on F27: accept the gap, as the round-1 ruling on F14 did; the work stays with the filed board note review-branch-ow-followup-9b92b1, so no fixer work is left.
-- 12-16 11:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 11:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## area-trial-lyt-steps-4-7
 
@@ -1118,7 +1116,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 11:55 board-write by operator: changed T6 review-branch-ow-followup-9b92b1: depends_on; changed F1 area-trial-lyt-6ae2d1-decisions: depends_on; changed E2 sampler-land-key-constant: depends_on; removed T2 review-branch-own-session; removed T3 area-trial-lyt-steps-4-7
 - 12-16 11:46 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `sampler-land-key-constant`; notes gone: none, because The one listed note carries depends_on (review-branch-own-session), so it stays out of every group; no task was made and nothing on the board changed.
-- 12-16 11:33 settle by ly:triage: the triage agent settled its line: tasks made: `review-branch-ow-followup-9b92b1` (`review-branch-ow-followup-9b92b1`); notes skipped: none; notes waiting: none; notes gone: none, because The one listed note, alone in its group (dobby, fabric), became a draft darn task with profile light. It builds on `reviewtask.TaskStands` from task `review-branch-own-session`, which is still running and not on origin/main, so the orch should make it depend on that task before any release.
-- 12-16 11:33 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-16 11:33 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
