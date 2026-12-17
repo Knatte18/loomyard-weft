@@ -1,0 +1,1245 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 9d394c427..1ce2cf943 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -40,7 +40,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/landingshed/finalize.go":        1594,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2154,
+-	"internal/loomcli/landingdeps.go":         1193,
++	"internal/loomcli/landingdeps.go":         1188,
+ 	"internal/loomcli/wiring.go":              1661,
+ 	"internal/orchcli/start.go":               1040,
+ 	"internal/orchengine/watcher.go":          1153,
+diff --git a/cmd/lym/norecoverydeny_test.go b/cmd/lym/norecoverydeny_test.go
+index 677d60a8c..b12668383 100644
+--- a/cmd/lym/norecoverydeny_test.go
++++ b/cmd/lym/norecoverydeny_test.go
+@@ -37,7 +37,7 @@ var operatorDeniedForms = [][]string{
+ // The refuse-raw row is built from loomyard's own gate.refuse_raw value.
+ func shellGuardForms() [][]string {
+ 	var forms [][]string
+-	for _, row := range shellguard.Rows("", []string{"go test"}) {
++	for _, row := range shellguard.Rows("", []string{"go test"}, shellguard.StrayLymDirs{}) {
+ 		forms = append(forms, row.Forms...)
+ 	}
+ 	return forms
+diff --git a/docs/overview.md b/docs/overview.md
+index 3a89fc9c1..7c77e0d4b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -974,7 +974,7 @@ User-facing modules each get one `lym <module>` namespace:
+   the engine is picked from the registry by the `shuttle.engine` key, or per run by a model-spec naming it.
+   The registered engines are `claude` and `codex`.
+   `codex` drives the Codex CLI's TUI under one shared lym Codex home (`codex.home`, linked to the operator's own login and sessions, its folder trust rendered by lym), with `-a never -s` and the mode `codex.sandbox_mode` settles (`auto`, the template's, probes Codex's sandbox at each launch and runs `workspace-write` when it starts, `danger-full-access` with a warning when it refuses to start, as on a machine whose bubblewrap cannot create a user namespace, and refuses the launch when the probe itself cannot run; an explicit `workspace-write` refuses the launch there, naming the cause; a machine key the hub's machine override may pin) and, under `workspace-write`, as writable roots, the records checkout it is told through its config dirs (none outside a hub), the checkout's git dir and the common git dir it links to, so a session in a linked worktree can commit, and the folders of `codex.writable_roots` that exist (template: the host's Go build cache, and the Go build and module caches the agent policy's `env.set` names);
+-  it loads skills as SKILL.md files the model reads by absolute path under `codex.skill_roots`, and installs the shell guard rows of the `shellguard` table as `PreToolUse` hooks matching `Bash` with Codex's own steer and notice texts (`apply_patch` in place of Read, Edit and Write), the python row in every launch, asking the hidden `lym shuttle hook-python-allowed` on a match, with its notice following `shuttle.deny_python` at launch, the publish row following its switch and the refuse-raw row a non-empty `gate.refuse_raw` list;
++  it loads skills as SKILL.md files the model reads by absolute path under `codex.skill_roots`, and installs the shell guard rows of the `shellguard` table as `PreToolUse` hooks matching `Bash` with Codex's own steer and notice texts (`apply_patch` in place of Read, Edit and Write), the python row in every launch, asking the hidden `lym shuttle hook-python-allowed` on a match, with its notice following `shuttle.deny_python` at launch, the publish row following its switch, the refuse-raw row a non-empty `gate.refuse_raw` list and the `lym-dir-outside-anchor` row an anchor that is a subdirectory of the worktree root;
+   an autonomous Codex launch also denies `request_user_input` and `request_user_input_async` through a `*`-matcher `PreToolUse` entry,
+   and while the `codex.batching_nudge` block is on, a `*`-matcher `PostToolUse` hook runs `lym shuttle hook-batching codex`,
+   which judges the thread's exec cells by Claude's rules, keys its counts by the payload's `transcript_path` and hands the line over as additional context, never a block;
+@@ -1874,6 +1874,8 @@ User-facing modules each get one `lym <module>` namespace:
+   It resolves a conflict with the conflict session.
+   After each merge of the parent it halts a change that adds or changes a file an editor or direnv runs on open, as `internal/autorunfiles` lists them,
+   until the operator approves those files as they stand with `lym loom autorun-approve` from a host shell.
++  When the anchor is a subdirectory of the worktree root, it also halts a change that adds a path under the `_lym` or `.lym` directory at that root,
++  and the way forward is to remove the path from the task branch and then run `lym loom resume`.
+   While another live run holds the parent lock, it then gates its lock-free merge with no lock held,
+   unless that run's batch gates it or its gate is young enough to take it.
+   A failure runs the merge fixer, and a fixer change sends it back to the lock-free merge.
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index ecda8e8b6..2aade7bd1 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -116,6 +116,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.ReadParentTips":              "loom-only seam, batten lands no branch",
+ 	"Landing.ChangedPaths":                "loom-only seam, batten lands no branch",
+ 	"Landing.MergeBase":                   "loom-only seam, batten lands no branch",
++	"Landing.PathsAt":                     "loom-only seam, batten lands no branch",
+ 	"Landing.AutorunApproval":             "loom-only seam, batten lands no branch",
+ 	"Landing.FixerSeats":                  "loom-only seam, batten lands no branch",
+ 	"Landing.LineChange":                  "loom-only seam, batten lands no branch",
+@@ -306,6 +307,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/shedadapters#CommandDeps
+ //lym:seam internal/shedrecipe#Env
+ //lym:seam internal/shedrecipe#RaddleWriteEnv
++//lym:seam internal/shellguard#StrayLymDirs
+ //lym:seam internal/shuttleengine#Config
+ //lym:seam internal/weaverengine#ActiveDeps
+ //lym:seam internal/weaverengine#Config
+diff --git a/internal/fabricengine/parenttips.go b/internal/fabricengine/parenttips.go
+index 7862b9e2e..b4469beb1 100644
+--- a/internal/fabricengine/parenttips.go
++++ b/internal/fabricengine/parenttips.go
+@@ -81,6 +81,22 @@ func (f *Fabric) ChangedPaths(from, to string) ([]string, error) {
+ 	return paths, nil
+ }
+ 
++// PathsAt returns the paths of paths that commit's tree in the pair's code repo holds, in the order given.
++// Each path is slash-separated and repository-relative.
++func (f *Fabric) PathsAt(commit string, paths []string) ([]string, error) {
++	var held []string
++	for _, path := range paths {
++		present, err := f.code.TreeHasPath(commit, path)
++		if err != nil {
++			return nil, fmt.Errorf("fabricengine: paths at %s: %w", commit, err)
++		}
++		if present {
++			held = append(held, path)
++		}
++	}
++	return held, nil
++}
++
+ // ChangedPathsBothSides returns the sorted, deduplicated paths that differ between from and to.
+ // A rename is reported by both its old and its new path, so a move out of a tree is seen by the tree it left.
+ // Paths arrive verbatim, never C-quoted.
+diff --git a/internal/landingshed/autorun_test.go b/internal/landingshed/autorun_test.go
+index 49ba36481..66459f8e0 100644
+--- a/internal/landingshed/autorun_test.go
++++ b/internal/landingshed/autorun_test.go
+@@ -1,4 +1,5 @@
+-// autorun_test.go covers Finalize's halt on a change that adds or changes an autorun file, and the operator's approval.
++// autorun_test.go covers Finalize's halts on the paths of a change:
++// an autorun file and the operator's approval, and a lym directory path at a worktree root that is not the anchor.
+ 
+ package landingshed
+ 
+@@ -7,6 +8,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -146,3 +148,84 @@ func TestFinalize_AutorunFiles(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestFinalize_LymDirsOutsideTheAnchor pins when Finalize halts on a path under a lym directory at the worktree root.
++// It halts before landing a _lym or .lym path the change adds there when the root is not the anchor.
++// The halt holds whether or not the worktree holds the path.
++// A path the task head no longer holds lands, and so does one the branch point already holds.
++// So does a lym directory path under the anchor, and one at a root that is the anchor.
++func TestFinalize_LymDirsOutsideTheAnchor(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// anchor is the anchor's slash-separated path relative to the worktree root.
++		anchor string
++		// changed are the paths that differ from the branch point to the task head.
++		changed []string
++		// atHead and atBase are the paths the task head's tree and the branch point's tree hold.
++		atHead []string
++		atBase []string
++		want   shedengine.Outcome
++		// wantPaths are the quoted paths a halt's reason names.
++		wantPaths []string
++	}{
++		{name: "SummaryAtTheRootHalts", anchor: "src/app", changed: []string{"_lym/landing/summary.md", "src/app/main.go"}, atHead: []string{"_lym/landing/summary.md", "src/app/main.go"}, want: shedengine.Stuck, wantPaths: []string{`"_lym/landing/summary.md"`}},
++		{name: "CacheFileAtTheRootHalts", anchor: "src/app", changed: []string{".lym/x"}, atHead: []string{".lym/x"}, want: shedengine.Stuck, wantPaths: []string{`".lym/x"`}},
++		{name: "LymPathUnderTheAnchorLands", anchor: "src/app", changed: []string{"src/app/_lym/landing/summary.md"}, atHead: []string{"src/app/_lym/landing/summary.md"}, want: shedengine.Done},
++		{name: "RemovedPathAtTheRootLands", anchor: "src/app", changed: []string{"_lym/landing/summary.md"}, atBase: []string{"_lym/landing/summary.md"}, want: shedengine.Done},
++		{name: "ModifiedPathTheBranchPointHoldsLands", anchor: "src/app", changed: []string{"_lym/landing/summary.md"}, atHead: []string{"_lym/landing/summary.md"}, atBase: []string{"_lym/landing/summary.md"}, want: shedengine.Done},
++		{name: "AnchorAtTheRootLands", anchor: ".", changed: []string{"_lym/landing/summary.md"}, atHead: []string{"_lym/landing/summary.md"}, want: shedengine.Done},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			deps := newTestDeps(t)
++			deps.AnchorPath = filepath.Join(deps.WorktreeRoot, filepath.FromSlash(tt.anchor))
++			trees := map[string][]string{"task-head": tt.atHead, testParentTip: tt.atBase}
++			deps.PathsAt = func(commit string, paths []string) ([]string, error) {
++				var held []string
++				for _, path := range paths {
++					if slices.Contains(trees[commit], path) {
++						held = append(held, path)
++					}
++				}
++				return held, nil
++			}
++			deps.TaskHead = func() (string, error) { return "task-head", nil }
++			deps.MergeBase = func(string) (string, error) { return "unused-merge-base", nil }
++			deps.ChangedPaths = func(from, to string) ([]string, error) {
++				if from == testParentTip && to == "task-head" {
++					return tt.changed, nil
++				}
++				return nil, nil
++			}
++			deps.Slug = "me"
++			deps.RecordsHead = func() (string, error) { return "records-head", nil }
++			deps.Queue = &landingqueue.Store{Dir: t.TempDir(), Branch: "main", Alive: func(int, string) bool { return true }}
++			resolver := &lockedMergeResolver{recordingResolver: recordingResolver{result: mergeresolve.Result{Outcome: mergeresolve.OutcomeResolved}}}
++			merger := &recordingParentMerger{results: []mergeCallResult{{result: fabriclayout.MergeResult{Committed: true}}}, headSHA: "landed1", preMergeHeadSHA: stringPointer("parent0")}
++			fz := &Finalize{deps: deps, resolver: resolver, guard: newParentGuard(deps), parentOpener: func() (parentMerger, error) { return merger, nil }}
++
++			ptr := shedfake.RequireOutcome(t, fz, tt.want)
++			if tt.want != shedengine.Stuck {
++				return
++			}
++			if !ptr.Halt {
++				t.Error("lym directory stop Halt = false; want true")
++			}
++			if len(merger.calls) != 0 {
++				t.Errorf("parent-side merge calls = %d; want none", len(merger.calls))
++			}
++			reason := requireFinalizeReason(t, ptr)
++			for _, want := range append([]string{deps.AnchorPath, "git rm", "lym loom resume"}, tt.wantPaths...) {
++				if !strings.Contains(reason, want) {
++					t.Errorf("lym directory stop reason %q does not carry %q", reason, want)
++				}
++			}
++			if strings.Contains(reason, "main.go") {
++				t.Errorf("lym directory stop reason %q names main.go; want only the lym directory paths", reason)
++			}
++		})
++	}
++}
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index ca242ed66..7742099b5 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -481,6 +481,9 @@ type Deps struct {
+ 	ReadParentTips func(fetch bool) (fabriclayout.ParentTips, error)
+ 	// ChangedPaths returns the sorted paths that differ between from and to, over the task pair.
+ 	ChangedPaths func(from, to string) ([]string, error)
++	// PathsAt returns the paths of paths that commit's tree holds, over the task pair.
++	// `internal/loomcli`'s `landingDeps` fills it, and its drift guard keeps it filled.
++	PathsAt func(commit string, paths []string) ([]string, error)
+ 	// MergeBase returns the best common ancestor of the task pair's HEAD and ref.
+ 	MergeBase func(ref string) (string, error)
+ 	// MergeRecordPath is the told merge record file, in the run's scratch directory.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 4bee39c9e..4b8701f1a 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -208,6 +208,12 @@
+ // It holds while it lists every such file of the change and none differs between that head and the current task head.
+ // The approval of a change listing a symlink or a nested repository holds at the approved head alone.
+ // It sits outside every worktree, so no confined session forges it.
++// Before that check, Finalize halts a change that adds a path under the _lym or .lym directory.
++// It halts only on such a directory at the worktree root, when the anchor is a subdirectory of that root.
++// lym keeps both directories under the anchor alone, so such a path is a write that missed the anchor.
++// A path is added when the task head's tree holds it and the branch point's tree does not.
++// What the task worktree holds does not matter.
++// The way forward is to remove the paths from the task branch and resume the run.
+ //
+ // Landing config is hub-wide.
+ // Finalize reads it from the board dir, never from a task worktree's `_lym/config/`.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 2c3afcd19..888d1a396 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -246,7 +246,7 @@ func (fz *Finalize) flakySection() string {
+ // A Done removes the entry.
+ //
+ // A task worktree left detached with uncommitted paths or no detach marker is Stuck before anything moves.
+-// After each lock-free merge, a change that adds or changes an autorun file the operator has not approved halts.
++// After each lock-free merge, a change with a lym directory path off the anchor, or an unapproved autorun file, halts.
+ //
+ // Finalize takes the parent lock before anything that moves the parent, and releases it on every way out.
+ // A paused lock wait or an unreadable lock record is a halting Stuck.
+@@ -378,7 +378,7 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 		if end := fz.mergeUnlocked(ctx, front); end != nil {
+ 			return end.result()
+ 		}
+-		if end := fz.autorunStop(ctx); end != nil {
++		if end := fz.changeStop(ctx); end != nil {
+ 			return end.result()
+ 		}
+ 		if end := fz.joinQueue(ctx, *summary, credit); end != nil {
+@@ -685,7 +685,7 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 		}
+ 		// The merge above can run the conflict session, so the head it left is checked before anything lands it.
+ 		// A queue entry may already name that head, so a halted run is kept out of other leaders' batches.
+-		if end := fz.autorunStop(ctx); end != nil {
++		if end := fz.changeStop(ctx); end != nil {
+ 			if kept := fz.keepOutOfBatches(ctx); kept != nil {
+ 				return kept
+ 			}
+diff --git a/internal/landingshed/seam_enforcement_test.go b/internal/landingshed/seam_enforcement_test.go
+index 11b2e383a..8235809e2 100644
+--- a/internal/landingshed/seam_enforcement_test.go
++++ b/internal/landingshed/seam_enforcement_test.go
+@@ -40,6 +40,7 @@ var landingshedAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/configengine",
+ 	"github.com/Knatte18/loomyard/internal/agentconfig",
+ 	"github.com/Knatte18/loomyard/internal/logger",
++	"github.com/Knatte18/loomyard/internal/lymdirs",
+ 	"github.com/Knatte18/loomyard/internal/seatengine",
+ 	"github.com/Knatte18/loomyard/internal/shedengine",
+ 	"github.com/Knatte18/loomyard/internal/shedrun",
+diff --git a/internal/landingshed/straylymdirs.go b/internal/landingshed/straylymdirs.go
+new file mode 100644
+index 000000000..ae154edab
+--- /dev/null
++++ b/internal/landingshed/straylymdirs.go
+@@ -0,0 +1,95 @@
++// straylymdirs.go keeps Finalize from landing a change that adds a path under a lym directory at a worktree root.
++// The check stands only where that root is not the anchor.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// changeStop halts a landing whose change holds a path no landing takes unasked:
++// one under a lym directory outside the anchor, or an autorun file the operator has not approved.
++// It returns nil when the landing may go on.
++func (fz *Finalize) changeStop(ctx context.Context) *ending {
++	if end := fz.strayLymStop(ctx); end != nil {
++		return end
++	}
++	return fz.autorunStop(ctx)
++}
++
++// strayLymStop halts a landing whose change adds a path under the _lym or .lym directory at the worktree root.
++// It does so only when that root is not the anchor.
++// lym keeps both directories under the anchor alone, so such a path is a write that missed the anchor.
++// The change runs from the task's branch point with its parent to the task head.
++// It adds a path the task head's tree holds and the branch point's tree does not, whatever the task worktree holds.
++// The directory names are matched case-sensitively,
++// so a case variant of one lands even on a filesystem that ignores case.
++// A parent that already holds the task's work lands nothing new, so it is not checked.
++// The halt names each path and, as the way forward, its removal from the task branch and then `lym loom resume`.
++// A read that fails is an error, so the driver steps the landing again.
++// It returns nil when the landing may go on.
++// It checks nothing while a seam it reads is unwired or the anchor is the worktree root.
++func (fz *Finalize) strayLymStop(ctx context.Context) *ending {
++	deps := fz.deps
++	if deps.ChangedPaths == nil || deps.PathsAt == nil || deps.MergeBase == nil || deps.TaskHead == nil || deps.AnchorPath == "" ||
++		filepath.Clean(deps.AnchorPath) == filepath.Clean(deps.WorktreeRoot) {
++		return nil
++	}
++	failed := func(what string, err error) *ending {
++		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: %s for the lym directory check: %w", finalizeName, what, err))
++	}
++	head, err := deps.TaskHead()
++	if err != nil {
++		return failed("read the task head", err)
++	}
++	base, err := BranchPoint(deps.MergeRecordPath, func() (string, error) { return deps.MergeBase("refs/heads/" + deps.ParentBranch) })
++	if err != nil {
++		return failed("read the task's branch point", err)
++	}
++	paths, err := deps.ChangedPaths(base, head)
++	if err != nil {
++		return failed(fmt.Sprintf("read the paths that differ from %s to %s", base, head), err)
++	}
++	var candidates []string
++	for _, path := range paths {
++		top, _, _ := strings.Cut(path, "/")
++		if top == lymdirs.LymDirName || top == lymdirs.DotLymDirName {
++			candidates = append(candidates, path)
++		}
++	}
++	if len(candidates) == 0 {
++		return nil
++	}
++	atHead, err := deps.PathsAt(head, candidates)
++	if err != nil {
++		return failed(fmt.Sprintf("read which paths %s holds", head), err)
++	}
++	atBase, err := deps.PathsAt(base, atHead)
++	if err != nil {
++		return failed(fmt.Sprintf("read which paths %s holds", base), err)
++	}
++	var stray []string
++	for _, path := range atHead {
++		if !slices.Contains(atBase, path) {
++			stray = append(stray, strconv.Quote(path))
++		}
++	}
++	if len(stray) == 0 {
++		return nil
++	}
++	held, err := fz.parentHoldsWork()
++	if err != nil {
++		return halt(ctx, finalizeName, ownerHoldsReadReason(err))
++	}
++	if held {
++		return nil
++	}
++	return halt(ctx, finalizeName, fmt.Sprintf("the change adds %s at the worktree root %s, which is not the anchor %s, and lym keeps its %s and %s directories under the anchor alone; way forward: in the task worktree, remove them from the task branch with git rm and commit, moving any the run needs to the same path under the anchor, then `lym loom resume`", strings.Join(stray, ", "), deps.WorktreeRoot, deps.AnchorPath, lymdirs.LymDirName, lymdirs.DotLymDirName))
++}
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index ca55f481e..319aeb817 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -346,13 +346,8 @@ func landingDeps(
+ 		Lock:         lock,
+ 		// The parent reads run over the task pair, opened at call time.
+ 		ReadParentTips: parentTipsReader(l, parentBranch),
+-		ChangedPaths: func(from, to string) ([]string, error) {
+-			f, err := fabricengine.Open(l)
+-			if err != nil {
+-				return nil, err
+-			}
+-			return f.ChangedPaths(from, to)
+-		},
++		ChangedPaths:   changedPathsReader(l),
++		PathsAt:        pathsAtReader(l),
+ 		MergeBase: func(ref string) (string, error) {
+ 			f, err := fabricengine.Open(l)
+ 			if err != nil {
+diff --git a/internal/loomcli/landingparentpush.go b/internal/loomcli/landingparentpush.go
+index c631e41cb..521b790fa 100644
+--- a/internal/loomcli/landingparentpush.go
++++ b/internal/loomcli/landingparentpush.go
+@@ -1,5 +1,6 @@
+ // landingparentpush.go reads the tips and the push state of the parent branch a run lands on:
+ // whether its landing tips are still owed to origin, whether a refused push stands, and that refusal's way forward.
++// It also builds the landing's readers of the paths that commits of the task pair hold.
+ 
+ package loomcli
+ 
+@@ -28,6 +29,30 @@ func parentTipsReader(l *lymcwd.Location, parentBranch string) func(fetch bool)
+ 	}
+ }
+ 
++// changedPathsReader returns the reader of the paths that differ between two commits of the task pair of l.
++// It opens the pair's fabric at call time.
++func changedPathsReader(l *lymcwd.Location) func(from, to string) ([]string, error) {
++	return func(from, to string) ([]string, error) {
++		f, err := fabricengine.Open(l)
++		if err != nil {
++			return nil, err
++		}
++		return f.ChangedPaths(from, to)
++	}
++}
++
++// pathsAtReader returns the reader of which of the given paths a commit's tree holds, over the task pair of l.
++// It opens the pair's fabric at call time.
++func pathsAtReader(l *lymcwd.Location) func(commit string, paths []string) ([]string, error) {
++	return func(commit string, paths []string) ([]string, error) {
++		f, err := fabricengine.Open(l)
++		if err != nil {
++			return nil, err
++		}
++		return f.PathsAt(commit, paths)
++	}
++}
++
+ // parentAheadByOwed returns the seam that reads the parent branch of the run of l.
+ // The seam reports whether that branch is ahead of origin by none but landing tips whose push is still owed.
+ func parentAheadByOwed(l *lymcwd.Location) func() (bool, error) {
+diff --git a/internal/loomcli/wiring_beam_test.go b/internal/loomcli/wiring_beam_test.go
+index 588c7a558..18c7307a6 100644
+--- a/internal/loomcli/wiring_beam_test.go
++++ b/internal/loomcli/wiring_beam_test.go
+@@ -56,6 +56,7 @@ import (
+ //lym:seam internal/shedadapters#CommandDeps
+ //lym:seam internal/shedrecipe#Env
+ //lym:seam internal/shedrecipe#RaddleWriteEnv
++//lym:seam internal/shellguard#StrayLymDirs
+ //lym:seam internal/shuttleengine#Config
+ //lym:seam internal/weaverengine#ActiveDeps
+ //lym:seam internal/weaverengine#Config
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index e43f00046..c73710ae6 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -75,6 +75,7 @@ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail
+ //lym:seam internal/shedadapters#CommandDeps
+ //lym:seam internal/shedrecipe#Env
+ //lym:seam internal/shedrecipe#RaddleWriteEnv
++//lym:seam internal/shellguard#StrayLymDirs
+ //lym:seam internal/shuttleengine#Config
+ //lym:seam internal/weaverengine#ActiveDeps
+ //lym:seam internal/weaverengine#Config
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 0c6836b91..46f7af104 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -30,6 +30,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.ReadParentTips":              "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.ChangedPaths":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.MergeBase":                   "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.PathsAt":                     "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.AutorunApproval":             "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.FixerSeats":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.LineChange":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+@@ -212,6 +213,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/shedadapters#CommandDeps
+ //lym:seam internal/shedrecipe#Env
+ //lym:seam internal/shedrecipe#RaddleWriteEnv
++//lym:seam internal/shellguard#StrayLymDirs
+ //lym:seam internal/shuttleengine#Config
+ //lym:seam internal/weaverengine#ActiveDeps
+ //lym:seam internal/weaverengine#Config
+diff --git a/internal/orchcli/denypython_integration_test.go b/internal/orchcli/denypython_integration_test.go
+index 6b770e616..5bda83c24 100644
+--- a/internal/orchcli/denypython_integration_test.go
++++ b/internal/orchcli/denypython_integration_test.go
+@@ -28,7 +28,7 @@ func TestOrchIntegration_WireCLILaunchFollowsDenyPythonAtTheDefaultLayer(t *test
+ 
+ 	const engine = "claude"
+ 	var pythonNotices []string
+-	for _, row := range shellguard.Rows("", nil) {
++	for _, row := range shellguard.Rows("", nil, shellguard.StrayLymDirs{}) {
+ 		if row.Switch == shellguard.SwitchDenyPython {
+ 			pythonNotices = append(pythonNotices, row.NoticeFor(engine))
+ 		}
+diff --git a/internal/shellguard/doc.go b/internal/shellguard/doc.go
+index c90c59c2c..83638e427 100644
+--- a/internal/shellguard/doc.go
++++ b/internal/shellguard/doc.go
+@@ -116,5 +116,11 @@
+ // The hub tmux server row refuses a tmux -L or -S aimed at a server named as lym names every hub's,
+ // so a session that may start tmux servers of its own still reaches no hub's agents.
+ //
++// The lym directory row, a SwitchNone row, is added only when Rows is told a worktree root that is not its anchor.
++// lym keeps its _lym and .lym directories under the anchor alone,
++// so the row refuses a shell write, create or move into either directory at that root.
++// Its way forward names the same path under the anchor.
++// A remove, and a move out of such a directory, pass, since either clears the misplaced path.
++//
+ // It imports the standard library and the packages that own the environment variables the raw go row's pattern names.
+ package shellguard
+diff --git a/internal/shellguard/rows.go b/internal/shellguard/rows.go
+index c41a1259f..dbed24a39 100644
+--- a/internal/shellguard/rows.go
++++ b/internal/shellguard/rows.go
+@@ -632,13 +632,18 @@ const forbiddenNoticeChars = forbiddenSteerChars + "\n\r"
+ // refuseRaw lists the command prefixes the hub refuses to run raw;
+ // a non-empty list adds the refuse-raw row after the raw go row, and an empty one adds none.
+ // The raw go row's steer names only the compile checks refuseRaw does not refuse.
+-func Rows(foreground string, refuseRaw []string) []Row {
++// A stray naming a root adds the lym directory row last, and the zero stray adds none.
++func Rows(foreground string, refuseRaw []string, stray StrayLymDirs) []Row {
+ 	rawGoSteer := "raw module-wide, tmux-tier and llm-tier go runs are refused here." + compileCheckSentence(refuseRaw) + " Gate rule: run lym gate test in the foreground " + foreground + ", never in the background, for example lym gate test ./internal/x, and use its --tier flag for a tier. When lym gate test or lym gate card-verify answers done: false, run the same command again in a turn that does nothing else, so the prompt cache stays warm between calls. Run every other check in the foreground too, and never cd into the directory you already work in. The slot, strand and prebuilt-binary environment variables belong to lym, and a command setting or reading any of them is refused"
+ 	rows := rowsBeforeRefuseRaw(rawGoSteer)
+ 	if len(refuseRaw) > 0 {
+ 		rows = append(rows, refuseRawRow(foreground, refuseRaw))
+ 	}
+-	return openSteersWithWholeCommandRefusal(append(append(rows, rowsAfterRawGo()...), readOnlyRows()...))
++	rows = append(append(rows, rowsAfterRawGo()...), readOnlyRows()...)
++	if stray.Root != "" {
++		rows = append(rows, strayLymDirsRow(stray))
++	}
++	return openSteersWithWholeCommandRefusal(rows)
+ }
+ 
+ // compileCheckForms are the package-scoped compile checks the raw go row's steer offers in place of a refused ./... or all run.
+@@ -927,7 +932,7 @@ func checkTexts(rows []Row) error {
+ 
+ // init panics if any shipped row's text holds a forbidden character (checked at package load).
+ func init() {
+-	if err := checkTexts(Rows("", []string{"go test"})); err != nil {
++	if err := checkTexts(Rows("", []string{"go test"}, StrayLymDirs{})); err != nil {
+ 		panic(err.Error())
+ 	}
+ }
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index dc1bef0a3..540d8139f 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -59,15 +59,18 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	rows := map[string]Row{}
+-	for _, row := range Rows("with a long timeout", []string{"go test", "dotnet test"}) {
++	for _, row := range Rows("with a long timeout", []string{"go test", "dotnet test"}, sampleStray) {
+ 		rows[row.Name] = row
+ 	}
+ 	if steer := rows["raw-go"].Steer; !strings.Contains(steer, "--tier") || strings.Contains(steer, "--tags") {
+ 		t.Errorf("raw-go steer = %q; want it to name --tier and not --tags", steer)
+ 	}
+-	for _, row := range Rows("with a long timeout", nil) {
+-		if row.Name == "refuse-raw" {
+-			t.Errorf("Rows() with an empty refuse list renders a %q row; want none", row.Name)
++	if steer := rows["lym-dir-outside-anchor"].Steer; !strings.Contains(steer, "/home/u/hub/task/src/app/_lym or /home/u/hub/task/src/app/.lym instead") {
++		t.Errorf("lym-dir-outside-anchor steer = %q; want it to name the lym directories under the anchor as the way forward", steer)
++	}
++	for _, row := range Rows("with a long timeout", nil, StrayLymDirs{}) {
++		if row.Name == "refuse-raw" || row.Name == "lym-dir-outside-anchor" {
++			t.Errorf("Rows() with an empty refuse list and no stray root renders a %q row; want none", row.Name)
+ 		}
+ 	}
+ 	tests := []struct {
+@@ -619,6 +622,30 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"amend", "other_subcommand", "git rebase --amend", false},
+ 		{"amend", "commit_tree", "git commit-tree --amend", false},
+ 		{"amend", "amend_in_a_later_shell_script_command", "bash -c 'git commit -m x' && echo '--amend'", false},
++		{"lym-dir-outside-anchor", "redirect_into_the_root_lym_dir", "echo x > /home/u/hub/task/_lym/landing/summary.md", true},
++		{"lym-dir-outside-anchor", "quoted_redirect_into_the_root_cache_dir", `printf x >"/home/u/hub/task/.lym/x"`, true},
++		{"lym-dir-outside-anchor", "mkdir_of_the_root_lym_dir", "mkdir -p /home/u/hub/task/_lym", true},
++		{"lym-dir-outside-anchor", "tee_into_the_root_lym_dir", "echo x | tee /home/u/hub/task/_lym/x", true},
++		{"lym-dir-outside-anchor", "move_into_the_root_lym_dir", "mv /tmp/s.md /home/u/hub/task/_lym/landing/summary.md", true},
++		{"lym-dir-outside-anchor", "copy_into_the_root_lym_dir_by_target_flag", "cp -t /home/u/hub/task/_lym a b", true},
++		{"lym-dir-outside-anchor", "mkdir_in_a_shell_script", "bash -c 'mkdir /home/u/hub/task/.lym'", true},
++		{"lym-dir-outside-anchor", "move_in_before_an_error_redirect", "mv a /home/u/hub/task/_lym/x 2>/dev/null", true},
++		{"lym-dir-outside-anchor", "move_in_before_a_comment", "mv a /home/u/hub/task/_lym/x # keep", true},
++		{"lym-dir-outside-anchor", "copy_into_a_double_quoted_name_with_a_space", `cp a "/home/u/hub/task/_lym/my file"`, true},
++		{"lym-dir-outside-anchor", "copy_into_a_single_quoted_name_with_a_space", "cp a '/home/u/hub/task/_lym/my file'", true},
++		{"lym-dir-outside-anchor", "copy_in_by_a_target_flag_cluster", "cp -rt /home/u/hub/task/_lym a", true},
++		{"lym-dir-outside-anchor", "git_move_in", "git mv a /home/u/hub/task/_lym/x", true},
++		{"lym-dir-outside-anchor", "git_move_in_after_dash_c", "git -C /home/u/hub/task mv a /home/u/hub/task/_lym/x", true},
++		{"lym-dir-outside-anchor", "copy_into_a_quoted_path_ending_a_double_quoted_shell_script", `bash -c "cp a '/home/u/hub/task/_lym/x'"`, true},
++		{"lym-dir-outside-anchor", "move_out_of_a_single_quoted_path", "mv '/home/u/hub/task/_lym/x' /tmp/y", false},
++		{"lym-dir-outside-anchor", "redirect_after_a_dir_sharing_a_prefix_and_a_digit", "cp a /home/u/hub/task/_lym2>log", false},
++		{"lym-dir-outside-anchor", "move_out_to_a_double_quoted_path", `mv /home/u/hub/task/_lym/x "/tmp/y"`, false},
++		{"lym-dir-outside-anchor", "move_out_to_a_single_quoted_path", "mv /home/u/hub/task/_lym/x '/tmp/y'", false},
++		{"lym-dir-outside-anchor", "redirect_into_the_anchor_lym_dir", "echo x > /home/u/hub/task/src/app/_lym/landing/summary.md", false},
++		{"lym-dir-outside-anchor", "move_out_to_the_anchor", "mv /home/u/hub/task/_lym/landing/summary.md /home/u/hub/task/src/app/_lym/landing/summary.md", false},
++		{"lym-dir-outside-anchor", "remove_the_root_lym_dir", "rm -r /home/u/hub/task/_lym", false},
++		{"lym-dir-outside-anchor", "read_from_the_root_lym_dir", "cat /home/u/hub/task/_lym/x > /tmp/y", false},
++		{"lym-dir-outside-anchor", "dir_sharing_a_prefix", "mkdir /home/u/hub/task/_lymx", false},
+ 	}
+ 	// Each description names a command the row would deny as a command, in the payload's description field, beside a command that is harmless.
+ 	descriptionTests := []struct {
+@@ -640,6 +667,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"read-only-git", "x; git push"},
+ 		{"read-only-write", "x; rm f > g"},
+ 		{"amend", "x; git commit --amend"},
++		{"lym-dir-outside-anchor", "x; mkdir /home/u/hub/task/_lym"},
+ 	}
+ 	// The hub tmux server row refuses the server name lym derives for a hub, so the two cannot drift apart.
+ 	hubServer := reedengine.ServerName("/home/u/Code/hub")
+diff --git a/internal/shellguard/rows_test.go b/internal/shellguard/rows_test.go
+index 278e90ac2..08e14fc76 100644
+--- a/internal/shellguard/rows_test.go
++++ b/internal/shellguard/rows_test.go
+@@ -21,6 +21,9 @@ var allowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/langtable",
+ }
+ 
++// sampleStray is a worktree root whose anchor is a subdirectory, which adds the lym directory row.
++var sampleStray = StrayLymDirs{Root: "/home/u/hub/task", Anchor: "/home/u/hub/task/src/app", DirNames: []string{"_lym", ".lym"}}
++
+ // TestLeafInvariant_AllowlistOnly verifies that every non-test .go file imports only stdlib or an entry in allowedImports.
+ func TestLeafInvariant_AllowlistOnly(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -42,7 +45,7 @@ func TestCheckTexts(t *testing.T) {
+ 		t.Parallel()
+ 		found := false
+ 		gateRuleNotices, editRuleNotices := 0, 0
+-		for _, row := range Rows("with a long timeout", []string{"go test", "dotnet test"}) {
++		for _, row := range Rows("with a long timeout", []string{"go test", "dotnet test"}, sampleStray) {
+ 			if err := checkTexts([]Row{row}); err != nil {
+ 				t.Errorf("checkTexts(%q row) = %v; want nil", row.Name, err)
+ 			}
+@@ -156,7 +159,7 @@ func TestRows_EngineTexts(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	codexEditRuleNotices := 0
+-	for _, row := range Rows("with a long timeout", []string{"go test"}) {
++	for _, row := range Rows("with a long timeout", []string{"go test"}, sampleStray) {
+ 		steer, notice := row.SteerFor(engineCodex), row.NoticeFor(engineCodex)
+ 		for _, claudeTool := range []string{"Read", "Edit", "Write", "Agent tool"} {
+ 			if strings.Contains(steer, claudeTool) || strings.Contains(notice, claudeTool) {
+@@ -199,7 +202,7 @@ func TestRows_RawGoSteerNamesOnlyUnrefusedCompileChecks(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			for _, row := range Rows("with a long timeout", tt.refuseRaw) {
++			for _, row := range Rows("with a long timeout", tt.refuseRaw, StrayLymDirs{}) {
+ 				if row.Name != "raw-go" {
+ 					continue
+ 				}
+@@ -222,7 +225,7 @@ func TestRows_RawGoSteerNamesOnlyUnrefusedCompileChecks(t *testing.T) {
+ func TestRows_SteersOpenWithWholeCommandRefusal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	for _, row := range Rows("with a long timeout", []string{"go test"}) {
++	for _, row := range Rows("with a long timeout", []string{"go test"}, sampleStray) {
+ 		for _, engine := range []string{"claude", engineCodex} {
+ 			steer := row.SteerFor(engine)
+ 			refusedPart, ok := strings.CutPrefix(steer, "Nothing in this command ran: the guard refuses the whole command for one part, so run the parts you still need again without it. The refused part: ")
+diff --git a/internal/shellguard/straylymdirs.go b/internal/shellguard/straylymdirs.go
+new file mode 100644
+index 000000000..2ee5b6676
+--- /dev/null
++++ b/internal/shellguard/straylymdirs.go
+@@ -0,0 +1,109 @@
++// straylymdirs.go declares the row that refuses a shell write into a lym directory at a worktree root.
++// The row stands only where that root is not the anchor.
++
++package shellguard
++
++import (
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++)
++
++// StrayLymDirs names a worktree root that is not its anchor.
++// lym keeps its directories under the anchor alone, so none of them may stand at such a root.
++// The zero value names no root, and Rows then adds no row for it.
++type StrayLymDirs struct {
++	// Root is the absolute worktree root.
++	Root string
++	// Anchor is the absolute anchor, a subdirectory of Root.
++	Anchor string
++	// DirNames are the names of the directories lym keeps under the anchor alone, such as its tracked and cache ones.
++	// A value with a Root names at least one.
++	DirNames []string
++}
++
++// Check returns an error when a path of stray holds a character the lym directory row's texts cannot carry.
++// Such a row would break the hook command or the deny payload, so its caller must not pass stray to Rows.
++func (stray StrayLymDirs) Check() error {
++	return checkTexts([]Row{strayLymDirsRow(stray)})
++}
++
++// strayLymPathBreakers is the bracket body of the characters that end a path word, the slash aside.
++const strayLymPathBreakers = `[:space:]"\\;&|()'<>` + "`"
++
++// strayLymDirsRow returns the row that refuses a shell write, create or move into a lym directory at stray's root.
++// Its texts name each path with forward slashes, the spelling every shell lym runs reads.
++func strayLymDirsRow(stray StrayLymDirs) Row {
++	var rootDirs, rootSpelled, anchorSpelled []string
++	for _, name := range stray.DirNames {
++		rootDirs = append(rootDirs, filepath.Join(stray.Root, name))
++		rootSpelled = append(rootSpelled, filepath.ToSlash(filepath.Join(stray.Root, name)))
++		anchorSpelled = append(anchorSpelled, filepath.ToSlash(filepath.Join(stray.Anchor, name)))
++	}
++	steer := "a shell write, create or move into " + strings.Join(rootSpelled, " or ") +
++		" is refused here: the worktree root is not the anchor " + filepath.ToSlash(stray.Anchor) +
++		", and lym keeps its " + strings.Join(stray.DirNames, " and ") + " directories under the anchor alone, so write the path under " +
++		strings.Join(anchorSpelled, " or ") + " instead"
++	return Row{
++		// Installed for every run whose worktree root is not its anchor, the orch included, with no config key.
++		// A guardrail, not a barrier: strayLymDirsPattern states what it lets through.
++		Name:     "lym-dir-outside-anchor",
++		Patterns: []string{strayLymDirsPattern(rootDirs)},
++		Steer:    steer,
++		Notice:   steer + ".",
++		Switch:   SwitchNone,
++	}
++}
++
++// strayLymDirsPattern returns the grep -E pattern the lym directory row matches against the raw PreToolUse payload JSON.
++// dirs are the absolute lym directories at the root;
++// each is matched as written and with forward slashes, a backslash as JSON escapes it.
++// It matches a redirect into one of them or a path below it.
++// It also matches tee, mkdir, touch or truncate in command position with such a path among its words.
++// It matches cp, mv, git mv, ln, install or rsync with such a path, quoted or not, as its last word.
++// Redirects and a comment may follow that word.
++// It matches cp, mv, ln or install with one as the value of -t, alone or ending a flag cluster, or --target-directory.
++// It matches dd with one as the value of of=.
++// It sees static text only.
++// A relative path, a path spelled through a variable, a write behind a script file, eval or find -exec pass.
++// So does a copy into the root itself that creates a lym directory there.
++// So does a destination that a flag or another word follows.
++// A remove, and a move or copy out of such a directory, pass, since either clears the misplaced path.
++// Reads that name such a path where a write target stands are falsely denied:
++// truncate with it as the value of -r or --reference, ln -s or rsync with it as the only path,
++// and a copy out of it whose destination is the value of -t.
++// A matching spelling after a separator inside a quote commandPositionPattern misreads is falsely denied.
++func strayLymDirsPattern(dirs []string) string {
++	var spellings []string
++	for _, dir := range dirs {
++		for _, spelling := range []string{dir, filepath.ToSlash(dir)} {
++			quoted := regexp.QuoteMeta(strings.ReplaceAll(spelling, `\`, `\\`))
++			if !slices.Contains(spellings, quoted) {
++				spellings = append(spellings, quoted)
++			}
++		}
++	}
++	dir := `(` + strings.Join(spellings, "|") + `)`
++	// target is a path word at or below a lym directory, matched up to the directory's end.
++	target := `(\\"|')?` + dir + `([/` + strayLymPathBreakers + `]|$)`
++	// word is such a path as one word: unquoted, or in quotes that may hold spaces.
++	word := `(\\"` + dir + `(/([^"\\]|\\[^"])*)?\\"` +
++		`|'` + dir + `(/[^'"\\]*)?'` +
++		`|` + dir + `(/[^` + strayLymPathBreakers + `]*)?)`
++	// destination is such a word that ends its command's words.
++	// A comment or a redirect may follow it, or else only a separator or the end of the scope.
++	// A quote closes a shell -c script only when no word follows it directly.
++	// A redirect's file descriptor digits stand apart from the word, so they never end a longer directory name.
++	destination := word + `([[:space:]]+#|([[:space:]]+[0-9]+)?[[:space:]]*[<>]` +
++		`|[[:space:]]*([;&|()"` + "`" + `]|(\\"|')([[:space:];&|()<>"]|$)|\\n|$))`
++	commands := commandRowPattern(func(scope shellScope) string {
++		arguments := `([[:space:]]+` + scope.argument() + `)*[[:space:]]+`
++		gitMove := `git([[:space:]]+-` + scope.word() + `([[:space:]]+` + scope.argument() + `)?)*[[:space:]]+mv`
++		return `((tee|mkdir|touch|truncate)` + arguments + target +
++			`|(cp|mv|ln|install|rsync|` + gitMove + `)` + arguments + destination +
++			`|(cp|mv|ln|install)` + arguments + `(-[A-Za-z]*t[[:space:]]*|--target-directory(=|[[:space:]]+))` + target +
++			`|dd` + arguments + `of=` + target + `)`
++	})
++	return `(` + commands + `)|(` + redirectIntoPattern(target) + `)`
++}
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index eaa3a2e63..0f76d3be7 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -583,7 +583,8 @@
+ // so every test run in an agent session goes through `lym gate test`.
+ // Prepare reads `gate.refuse_raw` over the engine's dirs through `gateslot.LoadRefuseRaw`.
+ // It fills `shuttleengine.Config.RefuseRaw` on its copy of the config.
+-// It renders `standingDeniesFor(cfg.RefuseRaw, lymPath)`.
++// It renders `standingDeniesFor(cfg.RefuseRaw, cfg.StrayLymDirs, lymPath)`.
++// The lym directory row is installed in every run whose config names a worktree root that is not its anchor.
+ // An absent file leaves the list empty and renders no row.
+ // A failure in a key the launch does not read is logged as a warning and the launch goes on.
+ // A file that does not merge refuses the spawn with the loader's way forward before an artifact is written.
+diff --git a/internal/shuttleengine/claudeengine/manifest.go b/internal/shuttleengine/claudeengine/manifest.go
+index ce7876f1a..ee29c8a9d 100644
+--- a/internal/shuttleengine/claudeengine/manifest.go
++++ b/internal/shuttleengine/claudeengine/manifest.go
+@@ -192,7 +192,7 @@ func (c *Claude) manifestInputsFor(launched launchArtifacts) (manifestInputs, er
+ 	in.candidates = append(in.candidates, promptEngineCandidate(spec))
+ 	in.candidates = append(in.candidates, standingCandidates(launched.standing)...)
+ 	in.candidates = append(in.candidates, noticeCandidates(launched)...)
+-	in.candidates = append(in.candidates, guardCandidates(launched.cfg.RefuseRaw, launched.lymPath, launched.spec.OutputFiles)...)
++	in.candidates = append(in.candidates, guardCandidates(launched.cfg.RefuseRaw, launched.cfg.StrayLymDirs, launched.lymPath, launched.spec.OutputFiles)...)
+ 	in.candidates = append(in.candidates, manifestCandidate{
+ 		item:  shuttleengine.ManifestItem{Channel: shuttleengine.ChannelBatchingNudge, Key: shuttleengine.BatchingNudgeKey, Delivery: shuttleengine.DeliveryDelivered},
+ 		in:    inPostToolUseHooks,
+@@ -289,8 +289,9 @@ const readOnlyEditDenyKey = "read-only-edit-deny"
+ // guardCandidates returns one item per PreToolUse deny lym may install, keyed by its engine-neutral name.
+ // The settings document holds a command only for a deny the run installs.
+ // A live check in a command runs the lym binary at lymPath.
++// The shell guard rows are rendered over the hub's refuse list and the stray root the launch was told.
+ // The read-only edit deny is rendered over outputFiles, the run's absolute output files.
+-func guardCandidates(refuseRaw []string, lymPath string, outputFiles []string) []manifestCandidate {
++func guardCandidates(refuseRaw []string, stray shellguard.StrayLymDirs, lymPath string, outputFiles []string) []manifestCandidate {
+ 	guard := func(key, command string) manifestCandidate {
+ 		return manifestCandidate{
+ 			item:  shuttleengine.ManifestItem{Channel: shuttleengine.ChannelGuard, Key: key, Delivery: shuttleengine.DeliveryDelivered},
+@@ -307,7 +308,7 @@ func guardCandidates(refuseRaw []string, lymPath string, outputFiles []string) [
+ 		}
+ 		candidates = append(candidates, candidate)
+ 	}
+-	for _, row := range shellguard.Rows(bashForegroundPhrase, refuseRaw) {
++	for _, row := range shellguard.Rows(bashForegroundPhrase, refuseRaw, stray) {
+ 		candidates = append(candidates, guard(row.Name, renderShellGuard(row, lymPath).command))
+ 	}
+ 	readOnlyEdit := guard(readOnlyEditDenyKey, readOnlyEditDenyCommand(outputFiles))
+diff --git a/internal/shuttleengine/claudeengine/manifest_test.go b/internal/shuttleengine/claudeengine/manifest_test.go
+index f178a8e4d..f33ea384a 100644
+--- a/internal/shuttleengine/claudeengine/manifest_test.go
++++ b/internal/shuttleengine/claudeengine/manifest_test.go
+@@ -64,7 +64,7 @@ func newManifestFixture(t *testing.T, claudeYAML string, markedLocal bool, local
+ // shellRowNames returns the names of the shell guard rows hanging on sw, for a hub whose refuse list is empty.
+ func shellRowNames(sw shellguard.Switch) []string {
+ 	var names []string
+-	for _, row := range shellguard.Rows(bashForegroundPhrase, nil) {
++	for _, row := range shellguard.Rows(bashForegroundPhrase, nil, shellguard.StrayLymDirs{}) {
+ 		if row.Switch == sw {
+ 			names = append(names, row.Name)
+ 		}
+diff --git a/internal/shuttleengine/claudeengine/settings.go b/internal/shuttleengine/claudeengine/settings.go
+index bd809854b..b62de4d93 100644
+--- a/internal/shuttleengine/claudeengine/settings.go
++++ b/internal/shuttleengine/claudeengine/settings.go
+@@ -374,11 +374,12 @@ func claudeDenies() []standingDeny {
+ }
+ 
+ // standingDeniesFor lists lym's denies in the order their PreToolUse entries appear:
+-// the Claude denies, then every shell guard row, the refuse-raw row among them when refuseRaw is non-empty.
++// the Claude denies, then every shell guard row, the refuse-raw row among them when refuseRaw is non-empty,
++// and the lym directory row when stray names a root.
+ // An interactive run's AskUserQuestion hook only records, never denies, so it stays outside the list.
+ // A live check in a deny's command runs the lym binary at lymPath.
+-func standingDeniesFor(refuseRaw []string, lymPath string) []standingDeny {
+-	return append(claudeDenies(), shellGuardDenies(refuseRaw, lymPath)...)
++func standingDeniesFor(refuseRaw []string, stray shellguard.StrayLymDirs, lymPath string) []standingDeny {
++	return append(claudeDenies(), shellGuardDenies(refuseRaw, stray, lymPath)...)
+ }
+ 
+ // bashForegroundPhrase is Claude's phrase for running a long command in the foreground.
+@@ -438,11 +439,12 @@ func shellGuardAnnounced(sw shellguard.Switch, in denyInputs) bool {
+ 	return known && announced(in)
+ }
+ 
+-// shellGuardDenies renders every shellguard row for the told refuse list as a standing deny, in table order.
++// shellGuardDenies renders every shellguard row as a standing deny, in table order.
++// The rows are built over the told refuse list and stray root.
+ // A live check in a row's command runs the lym binary at lymPath.
+-func shellGuardDenies(refuseRaw []string, lymPath string) []standingDeny {
++func shellGuardDenies(refuseRaw []string, stray shellguard.StrayLymDirs, lymPath string) []standingDeny {
+ 	var denies []standingDeny
+-	for _, row := range shellguard.Rows(bashForegroundPhrase, refuseRaw) {
++	for _, row := range shellguard.Rows(bashForegroundPhrase, refuseRaw, stray) {
+ 		denies = append(denies, renderShellGuard(row, lymPath))
+ 	}
+ 	return denies
+@@ -486,7 +488,7 @@ func buildDenyNotice(interactive bool, cfg shuttleengine.Config, claude Config,
+ 	in := denyInputs{interactive: interactive, cfg: cfg, claude: claude, forkSubagents: forkSubagents, denyPublish: denyPublish, readOnly: readOnly, allowRawTmux: allowRawTmux}
+ 	var sentences []string
+ 	// The notice reads no command, so the denies are rendered over no lym path.
+-	for _, deny := range standingDeniesFor(cfg.RefuseRaw, "") {
++	for _, deny := range standingDeniesFor(cfg.RefuseRaw, cfg.StrayLymDirs, "") {
+ 		announced := deny.installed
+ 		if deny.announced != nil {
+ 			announced = deny.announced
+@@ -604,7 +606,7 @@ func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.C
+ 	}
+ 
+ 	in := denyInputs{interactive: interactive, cfg: cfg, claude: claude, forkSubagents: forkSubagents, denyPublish: denyPublish, readOnly: readOnly, allowRawTmux: allowRawTmux}
+-	for _, deny := range standingDeniesFor(cfg.RefuseRaw, lymPath) {
++	for _, deny := range standingDeniesFor(cfg.RefuseRaw, cfg.StrayLymDirs, lymPath) {
+ 		if deny.installed(in) {
+ 			doc.Hooks.PreToolUse = append(doc.Hooks.PreToolUse, hookEntry{
+ 				Matcher: deny.matcher,
+@@ -684,7 +686,7 @@ func init() {
+ 		panic(fmt.Sprintf("claudeengine: the creel trust sentence holds a line break, which the append-system-prompt file's single line cannot carry: %q", shuttleengine.CreelTrustSentence))
+ 	}
+ 	sampleRefuseRaw := []string{"go test"}
+-	for _, row := range shellguard.Rows(bashForegroundPhrase, sampleRefuseRaw) {
++	for _, row := range shellguard.Rows(bashForegroundPhrase, sampleRefuseRaw, shellguard.StrayLymDirs{}) {
+ 		if _, known := shellSwitchInstalled[row.Switch]; !known {
+ 			panic(fmt.Sprintf("claudeengine: shellguard row %q hangs on switch %q, which shellGuardInstalled does not know, so the row would stay uninstalled", row.Name, row.Switch))
+ 		}
+@@ -692,7 +694,7 @@ func init() {
+ 			panic(fmt.Sprintf("claudeengine: shellguard row %q hangs on switch %q, which shellGuardAnnounced does not know, so the row would stay unannounced", row.Name, row.Switch))
+ 		}
+ 	}
+-	for _, deny := range standingDeniesFor(sampleRefuseRaw, "") {
++	for _, deny := range standingDeniesFor(sampleRefuseRaw, shellguard.StrayLymDirs{}, "") {
+ 		if strings.ContainsAny(deny.steer, steerTextForbiddenChars) {
+ 			panic(fmt.Sprintf("claudeengine: steer text contains a forbidden character (one of %q), which would break the JSON payload or the echo hook command: %q", steerTextForbiddenChars, deny.steer))
+ 		}
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index 92ef5ab25..7f486a285 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -531,8 +531,8 @@ func TestStandingDenies_RenderEveryShellGuardRow(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	rows := shellguard.Rows(bashForegroundPhrase, sampleRefuseRaw)
+-	denies := standingDeniesFor(sampleRefuseRaw, testLymPath)
++	rows := shellguard.Rows(bashForegroundPhrase, sampleRefuseRaw, shellguard.StrayLymDirs{})
++	denies := standingDeniesFor(sampleRefuseRaw, shellguard.StrayLymDirs{}, testLymPath)
+ 	claudeCount := len(claudeDenies())
+ 	if len(denies) != claudeCount+len(rows) {
+ 		t.Fatalf("standingDeniesFor has %d entries; want %d Claude entries plus %d shell guard rows", len(denies), claudeCount, len(rows))
+@@ -563,7 +563,7 @@ func TestBuildSettings_NoForbiddenCharsInSteerText(t *testing.T) {
+ 	// Each steer constant rides inside a JSON string literal, so a literal `"` or `\` would corrupt the payload.
+ 	// The JSON sits inside a single-quoted echo argument under git-bash, so a literal `'` would corrupt the hook command.
+ 	// All three characters must stay absent.
+-	for _, deny := range standingDeniesFor(sampleRefuseRaw, testLymPath) {
++	for _, deny := range standingDeniesFor(sampleRefuseRaw, shellguard.StrayLymDirs{}, testLymPath) {
+ 		if strings.ContainsAny(deny.steer, steerTextForbiddenChars) {
+ 			t.Errorf("steer text contains a forbidden character (one of %q): %q", steerTextForbiddenChars, deny.steer)
+ 		}
+@@ -1067,7 +1067,7 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 	// a seeded list reaches settings.json and the notice, also when a gate key the launch does not read fails to load;
+ 	// an absent file adds no row, and an unparsable file refuses the spawn before any artifact.
+ 	var refuseRow shellguard.Row
+-	for _, row := range shellguard.Rows(bashForegroundPhrase, []string{"go test"}) {
++	for _, row := range shellguard.Rows(bashForegroundPhrase, []string{"go test"}, shellguard.StrayLymDirs{}) {
+ 		if row.Name == "refuse-raw" {
+ 			refuseRow = row
+ 		}
+@@ -1159,7 +1159,7 @@ func TestBuildDenyNotice_MatchesInstalledDenies(t *testing.T) {
+ 						hooks, _ := entry["hooks"].([]any)
+ 						cmd, _ := hooks[0].(map[string]any)
+ 						command, _ := cmd["command"].(string)
+-						for _, deny := range standingDeniesFor(cfg.RefuseRaw, testLymPath) {
++						for _, deny := range standingDeniesFor(cfg.RefuseRaw, cfg.StrayLymDirs, testLymPath) {
+ 							if deny.command == command && deny.notice != "" && (pythonDeny || deny.notice != shellRow(t, "python").Notice) {
+ 								wantSentences = append(wantSentences, deny.notice)
+ 							}
+diff --git a/internal/shuttleengine/claudeengine/shellrow_helper_test.go b/internal/shuttleengine/claudeengine/shellrow_helper_test.go
+index 16d142ee5..01d4e84ba 100644
+--- a/internal/shuttleengine/claudeengine/shellrow_helper_test.go
++++ b/internal/shuttleengine/claudeengine/shellrow_helper_test.go
+@@ -12,11 +12,11 @@ import (
+ // sampleRefuseRaw is the non-empty refuse list the deny tests render the shell guard rows with.
+ var sampleRefuseRaw = []string{"go test", "dotnet test"}
+ 
+-// shellRow returns the row named name from shellguard.Rows(bashForegroundPhrase, sampleRefuseRaw).
++// shellRow returns the row named name from shellguard.Rows over sampleRefuseRaw and no stray root.
+ // It fails the test when no row has that name.
+ func shellRow(t *testing.T, name string) shellguard.Row {
+ 	t.Helper()
+-	for _, row := range shellguard.Rows(bashForegroundPhrase, sampleRefuseRaw) {
++	for _, row := range shellguard.Rows(bashForegroundPhrase, sampleRefuseRaw, shellguard.StrayLymDirs{}) {
+ 		if row.Name == name {
+ 			return row
+ 		}
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index 9ec41b8c2..a5c93e673 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -188,7 +188,7 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("codexengine: resolve the lym binary the python guard hook runs: %w", err)
+ 	}
+-	guardIn := guardInputs{denyPython: cfg.DenyPython, denyPublish: spec.DenyPublish, readOnly: spec.ReadOnly, allowRawTmux: spec.AllowRawTmux}
++	guardIn := guardInputs{denyPython: cfg.DenyPython, denyPublish: spec.DenyPublish, readOnly: spec.ReadOnly, allowRawTmux: spec.AllowRawTmux, strayLymDirs: cfg.StrayLymDirs}
+ 	tools := toolHooks{
+ 		guards:       installedGuards(refuseRaw, guardIn),
+ 		lymPath:      lymPath,
+@@ -302,6 +302,7 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 		spec:            spec,
+ 		codex:           codex,
+ 		refuseRaw:       refuseRaw,
++		strayLymDirs:    cfg.StrayLymDirs,
+ 		lymPath:         lymPath,
+ 		setup:           setup,
+ 		standing:        standing,
+diff --git a/internal/shuttleengine/codexengine/guards.go b/internal/shuttleengine/codexengine/guards.go
+index a0999adf3..44c9e5dc4 100644
+--- a/internal/shuttleengine/codexengine/guards.go
++++ b/internal/shuttleengine/codexengine/guards.go
+@@ -36,6 +36,8 @@ type guardInputs struct {
+ 	readOnly bool
+ 	// allowRawTmux follows the `AllowRawTmux` field of the launch spec; it leaves out the tmux and script row.
+ 	allowRawTmux bool
++	// strayLymDirs follows the `StrayLymDirs` field of the shuttle config; a root it names adds the lym directory row.
++	strayLymDirs shellguard.StrayLymDirs
+ }
+ 
+ // pythonAllowedCheck returns the command the python row's hook runs on a matching call.
+@@ -82,7 +84,7 @@ var switchLiveCheck = map[shellguard.Switch]func(lymPath string) string{
+ // Such a row would otherwise stay uninstalled or unannounced unseen.
+ func installedGuards(refuseRaw []string, in guardInputs) []shellguard.Row {
+ 	var rows []shellguard.Row
+-	for _, row := range shellguard.Rows(foregroundPhrase, refuseRaw) {
++	for _, row := range shellguard.Rows(foregroundPhrase, refuseRaw, in.strayLymDirs) {
+ 		installed, known := switchInstalled[row.Switch]
+ 		_, announcedKnown := switchAnnounced[row.Switch]
+ 		if !known || !announcedKnown {
+diff --git a/internal/shuttleengine/codexengine/guards_test.go b/internal/shuttleengine/codexengine/guards_test.go
+index 5b2a5cf15..2e4b9ba1f 100644
+--- a/internal/shuttleengine/codexengine/guards_test.go
++++ b/internal/shuttleengine/codexengine/guards_test.go
+@@ -35,7 +35,7 @@ func TestInstalledGuards_CoverEveryRow(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	every := rowNames(shellguard.Rows(foregroundPhrase, sampleRefuseRaw))
++	every := rowNames(shellguard.Rows(foregroundPhrase, sampleRefuseRaw, shellguard.StrayLymDirs{}))
+ 	// switchedRows are the rows a launch spec turns on: the publish row and the read-only rows.
+ 	switchedRows := []string{"publish", "read-only-lym", "read-only-git", "read-only-write"}
+ 	tests := []struct {
+diff --git a/internal/shuttleengine/codexengine/manifest.go b/internal/shuttleengine/codexengine/manifest.go
+index 0825487b3..b7c4ccc09 100644
+--- a/internal/shuttleengine/codexengine/manifest.go
++++ b/internal/shuttleengine/codexengine/manifest.go
+@@ -120,6 +120,8 @@ type launchFacts struct {
+ 	codex Config
+ 	// refuseRaw is the hub's refuse list, which the shell guard rows are built over.
+ 	refuseRaw []string
++	// strayLymDirs is the worktree root the shell guard rows are built over when it is not the anchor.
++	strayLymDirs shellguard.StrayLymDirs
+ 	// lymPath is the lym binary the guard rows' live checks run.
+ 	lymPath  string
+ 	setup    shuttleengine.UserSetup
+@@ -255,7 +257,7 @@ func guardCandidates(launched launchFacts) []manifestCandidate {
+ 		}
+ 	}
+ 	candidates := []manifestCandidate{guard(shuttleengine.QuestionDenyKey, questionDenyCommand())}
+-	for _, row := range shellguard.Rows(foregroundPhrase, launched.refuseRaw) {
++	for _, row := range shellguard.Rows(foregroundPhrase, launched.refuseRaw, launched.strayLymDirs) {
+ 		candidates = append(candidates, guard(row.Name, guardCommand(row, launched.lymPath)))
+ 	}
+ 	return candidates
+diff --git a/internal/shuttleengine/codexengine/manifest_test.go b/internal/shuttleengine/codexengine/manifest_test.go
+index ff40ee454..855931dfd 100644
+--- a/internal/shuttleengine/codexengine/manifest_test.go
++++ b/internal/shuttleengine/codexengine/manifest_test.go
+@@ -30,7 +30,7 @@ func manifestItemsOf(m shuttleengine.Manifest, channel shuttleengine.ManifestCha
+ // shellRowNames returns the names of the shell guard rows hanging on sw, for a hub whose refuse list is empty.
+ func shellRowNames(sw shellguard.Switch) []string {
+ 	var names []string
+-	for _, row := range shellguard.Rows(foregroundPhrase, nil) {
++	for _, row := range shellguard.Rows(foregroundPhrase, nil, shellguard.StrayLymDirs{}) {
+ 		if row.Switch == sw {
+ 			names = append(names, row.Name)
+ 		}
+diff --git a/internal/shuttleengine/config.go b/internal/shuttleengine/config.go
+index 8a8124d5e..b2d03ecd2 100644
+--- a/internal/shuttleengine/config.go
++++ b/internal/shuttleengine/config.go
+@@ -9,11 +9,14 @@ package shuttleengine
+ 
+ import (
+ 	"fmt"
++	"path/filepath"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/shellguard"
+ 	"gopkg.in/yaml.v3"
+ )
+ 
+@@ -109,6 +112,11 @@ type Config struct {
+ 	// No config file sets it: an engine fills it on its own copy of the config, so it has no yaml key.
+ 	RefuseRaw []string `yaml:"-"`
+ 
++	// StrayLymDirs names the worktree root when it is not the anchor.
++	// The shell guard then refuses a write into the lym directories there.
++	// No config file sets it: a hub runner fills it from the geometry it is told, so it has no yaml key.
++	StrayLymDirs shellguard.StrayLymDirs `yaml:"-"`
++
+ 	// Agents is the hub's agents.yaml, loaded from the same directories as shuttle.yaml.
+ 	// It answers the skills of a spec's config role and the efforts an engine gives a launch and its subagents.
+ 	// No shuttle.yaml key sets it.
+@@ -129,6 +137,21 @@ type Config struct {
+ 	source configSource
+ }
+ 
++// withStrayLymDirs returns the config with StrayLymDirs naming worktreeRoot when anchorPath is another directory.
++// Paths the shell guard row cannot carry in its texts leave StrayLymDirs unset, with a warning.
++func (c Config) withStrayLymDirs(anchorPath, worktreeRoot string) Config {
++	if filepath.Clean(anchorPath) == filepath.Clean(worktreeRoot) {
++		return c
++	}
++	stray := shellguard.StrayLymDirs{Root: worktreeRoot, Anchor: anchorPath, DirNames: []string{lymdirs.LymDirName, lymdirs.DotLymDirName}}
++	if err := stray.Check(); err != nil {
++		logger.Warn("shuttle: the shell guard row for lym directories at the worktree root is left out", "cause", err)
++		return c
++	}
++	c.StrayLymDirs = stray
++	return c
++}
++
+ // StartAllowance returns the longest a start may take:
+ // every launch's shuttle.startup_timeout_s, the first and each of shuttle.start_retries retries.
+ // It also counts the wait between attempts.
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 14e98fd2f..4eca63e52 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -151,12 +151,12 @@ func (r *Runner) SetClock(c Clock) {
+ // A set whose default engine does not resolve is held on the same verdict as an unusable told path.
+ // NewRunner is told anchorPath and worktreeRoot as plain strings and derives neither;
+ // populating both with usable absolute paths is the caller's obligation.
+-// paneCwd is derived here rather than told.
+-// It is set to a copy of anchorPath, which is the hub geometry's shape: the pane always runs at the anchor.
++// paneCwd is derived here rather than told, as a copy of anchorPath: in the hub geometry the pane runs at the anchor.
+ // The standalone shape has its pane at the worktree root and its anchor outside it.
+ // That shape needs paneCwd told explicitly, so this constructor does not serve it.
+ // The pair is validated when the Runner is built.
+ // An unusable one is reported by every public method rather than by this constructor, which stays total.
++// An anchor below the worktree root makes every session started refuse a shell write into the root's lym directories.
+ func NewRunner(reed ReedOps, engines EngineSet, anchorPath, worktreeRoot string, cfg Config) *Runner {
+ 	_, engineErr := engines.Lookup("")
+ 	return &Runner{
+@@ -165,7 +165,7 @@ func NewRunner(reed ReedOps, engines EngineSet, anchorPath, worktreeRoot string,
+ 		anchorPath:   anchorPath,
+ 		worktreeRoot: worktreeRoot,
+ 		paneCwd:      anchorPath,
+-		cfg:          cfg,
++		cfg:          cfg.withStrayLymDirs(anchorPath, worktreeRoot),
+ 		toldErr:      errors.Join(validateToldPaths(anchorPath, worktreeRoot), engineErr),
+ 		clock:        realClock{},
+ 	}
+diff --git a/internal/shuttleengine/run_test.go b/internal/shuttleengine/run_test.go
+index ff2f7062a..aae30b7c4 100644
+--- a/internal/shuttleengine/run_test.go
++++ b/internal/shuttleengine/run_test.go
+@@ -39,6 +39,7 @@ import (
+ // The rows with no wantIn pin the other side:
+ // every pair hubgeom.ReedGeometry can produce must pass.
+ // That includes the anchor-at-worktree-root case (AnchorRel "."), where the two values are equal and a swap is a no-op.
++// An accepted pair also pins the directory names the shell guard is told to refuse at the worktree root.
+ func TestNewRunner_RefusesUnusableToldPaths(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	worktreeRoot := t.TempDir()
+@@ -52,17 +53,18 @@ func TestNewRunner_RefusesUnusableToldPaths(t *testing.T) {
+ 		anchorPath   string
+ 		worktreeRoot string
+ 		wantIn       string
++		wantDirNames []string
+ 	}{
+-		{"swapped_pair", worktreeRoot, anchorPath, "most likely swapped"},
+-		{"empty_anchor", "", worktreeRoot, "empty path"},
+-		{"empty_worktree_root", anchorPath, "", "empty path"},
+-		{"relative_anchor", filepath.Join("sub", "dir"), worktreeRoot, "relative path"},
+-		{"anchor_in_a_sibling_tree", t.TempDir(), worktreeRoot, "outside its worktree root"},
++		{"swapped_pair", worktreeRoot, anchorPath, "most likely swapped", nil},
++		{"empty_anchor", "", worktreeRoot, "empty path", nil},
++		{"empty_worktree_root", anchorPath, "", "empty path", nil},
++		{"relative_anchor", filepath.Join("sub", "dir"), worktreeRoot, "relative path", nil},
++		{"anchor_in_a_sibling_tree", t.TempDir(), worktreeRoot, "outside its worktree root", nil},
+ 		// A standalone shape, with anchor and worktree root disjoint, must be refused by NewRunner.
+ 		// NewDetachedRunner accepts it, so the two constructors must not be interchangeable.
+-		{"standalone_pair_disjoint_dirs", t.TempDir(), t.TempDir(), "outside its worktree root"},
+-		{"anchored_at_worktree_root", worktreeRoot, worktreeRoot, ""},
+-		{"subpath_anchored", anchorPath, worktreeRoot, ""},
++		{"standalone_pair_disjoint_dirs", t.TempDir(), t.TempDir(), "outside its worktree root", nil},
++		{"anchored_at_worktree_root", worktreeRoot, worktreeRoot, "", nil},
++		{"subpath_anchored", anchorPath, worktreeRoot, "", []string{"_lym", ".lym"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -72,6 +74,9 @@ func TestNewRunner_RefusesUnusableToldPaths(t *testing.T) {
+ 				if runner.toldErr != nil {
+ 					t.Errorf("NewRunner(%q, %q).toldErr = %v; want nil", tt.anchorPath, tt.worktreeRoot, runner.toldErr)
+ 				}
++				if got := runner.cfg.StrayLymDirs.DirNames; !slices.Equal(got, tt.wantDirNames) {
++					t.Errorf("NewRunner(%q, %q) StrayLymDirs.DirNames = %q; want %q", tt.anchorPath, tt.worktreeRoot, got, tt.wantDirNames)
++				}
+ 				return
+ 			}
+ 			if _, err := runner.Start(Spec{Prompt: "x", OutputFiles: []string{"out.md"}}); err == nil || !strings.Contains(err.Error(), tt.wantIn) {
+diff --git a/internal/shuttleparity/seats_test.go b/internal/shuttleparity/seats_test.go
+index a2b91f10f..70c4bfaf2 100644
+--- a/internal/shuttleparity/seats_test.go
++++ b/internal/shuttleparity/seats_test.go
+@@ -58,11 +58,11 @@ var comparedChannels = []shuttleengine.ManifestChannel{
+ // refuseRawRowNames returns the names of the shell guard rows a non-empty refuse list adds.
+ func refuseRawRowNames() []string {
+ 	without := map[string]bool{}
+-	for _, row := range shellguard.Rows("", nil) {
++	for _, row := range shellguard.Rows("", nil, shellguard.StrayLymDirs{}) {
+ 		without[row.Name] = true
+ 	}
+ 	var names []string
+-	for _, row := range shellguard.Rows("", []string{fixtureRefuseRaw}) {
++	for _, row := range shellguard.Rows("", []string{fixtureRefuseRaw}, shellguard.StrayLymDirs{}) {
+ 		if !without[row.Name] {
+ 			names = append(names, row.Name)
+ 		}
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index d602fee50..912eff650 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -255,6 +255,7 @@ func LandingDeps(t testing.TB, dir string) landingshed.Deps {
+ 			return fabriclayout.ParentTips{Local: "tip", Upstream: "tip", Relation: fabriclayout.ParentEqual}, nil
+ 		},
+ 		ChangedPaths:       func(string, string) ([]string, error) { return nil, nil },
++		PathsAt:            func(string, []string) ([]string, error) { return nil, nil },
+ 		MergeBase:          func(string) (string, error) { return "base", nil },
+ 		MergeRecordPath:    landingshed.MergeRecordPath(filepath.Join(dir, "landing-scratch")),
+ 		AutorunApproval:    func() (landingshed.AutorunApproval, bool, error) { return landingshed.AutorunApproval{}, false, nil },
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index 914704e62..c6ede7c8b 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -56,6 +56,7 @@ import (
+ //lym:seam internal/shedadapters#CommandDeps
+ //lym:seam internal/shedrecipe#Env
+ //lym:seam internal/shedrecipe#RaddleWriteEnv
++//lym:seam internal/shellguard#StrayLymDirs
+ //lym:seam internal/shuttleengine#Config
+ //lym:seam internal/weaverengine#ActiveDeps
+ //lym:seam internal/weaverengine#Config
+@@ -143,6 +144,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ //lym:seam internal/shedadapters#CommandDeps
+ //lym:seam internal/shedrecipe#Env
+ //lym:seam internal/shedrecipe#RaddleWriteEnv
++//lym:seam internal/shellguard#StrayLymDirs
+ //lym:seam internal/shuttleengine#Config
+ //lym:seam internal/weaverengine#ActiveDeps
+ //lym:seam internal/weaverengine#Config
+@@ -203,6 +205,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ //lym:seam internal/shedadapters#CommandDeps
+ //lym:seam internal/shedrecipe#Env
+ //lym:seam internal/shedrecipe#RaddleWriteEnv
++//lym:seam internal/shellguard#StrayLymDirs
+ //lym:seam internal/shuttleengine#Config
+ //lym:seam internal/weaverengine#ActiveDeps
+ //lym:seam internal/weaverengine#Config
