@@ -1,6 +1,6 @@
 # Intake trusts the operator's other GitHub accounts listed in hub config
 
-`intake-trusted-logins` · Task · enhancement, board, config · running · Code-Burler-Review
+`intake-trusted-logins` · Task · enhancement, board, config · running · Code-Burler-Fix
 
 ## Seen
 
