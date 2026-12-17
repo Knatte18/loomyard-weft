@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:59:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:59:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T28 intake-trusted-logins
+
+- 12-17 07:59 board-write by ly:orch: created T28 intake-trusted-logins (task)
 
 ## B4 design-finding-no-parent-handoff
 
