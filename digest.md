@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:25:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:56:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-git-policy-missing
@@ -695,7 +695,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
 - 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
 - 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
 
 ## review-branch-ow-followup-9b92b1
 
@@ -822,7 +821,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-own-user-runner
 
 - 12-16 09:47 landing by ly:DOBBY: peer-own-user-runner: landed as f893022d35f5
-- 12-16 08:37 run-start by ly:DOBBY: started the run's first pass
 
 ## U1 lyt-tenter-approve
 
@@ -834,41 +832,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 09:33 landing by ly:DOBBY: tent-gate-refused-account-grant: landed as ec61c79ff40f
 - 12-16 08:57 settle by ly:AUTONOMY: batched the held-turn notice #8536 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
-- 12-16 08:53 settle by ly:AUTONOMY: batched the held-turn notice #8533 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
-- 12-16 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8520 to ly:tent-gate-refused-account-grant:darn, because the orch answered the forward of the question
-- 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 08:50 settle by ly:AUTONOMY: handed question #8520 on to ly:orch, because the answerer escalated: The run's records do not choose between A and B, and the run has no plan. The decision record's "## Scope" and "## Decisions" sections are empty. These cases of the answerer's brief hold: - Design choice left open: the entry's "## Idea" says "the agent policy grants execute on the interpreter its shebang names, or the wrapper needs none." By darn's own unreproduced reading, the refused file is the wrapper under the account directory, not the interpreter. Neither the entry nor the record says what to do then, or whether a new exec grant on an account subdirectory is acceptable. - View across runs: A needs a change and a release in the tenter repository, which darn may not edit, then an operator approval of each hub's _tenter/grants.yaml. - Scope change: B cuts the rm finding, which the entry's "## Seen" and "## Idea" name as part of this task, and records a loom decision and a board note.
-- 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 08:50 settle by ly:AUTONOMY: started an answerer for question #8520 from ly:tent-gate-refused-account-grant:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 08:42 run-start by ly:DOBBY: started the run's first pass
-- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
-- 12-16 08:39 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: released
-
-## B1 tent-account-dir-shared
-
-- 12-16 08:52 board-write by ly:orch: removed B1 tent-account-dir-shared
-- 12-16 08:51 board-write by ly:orch: created B1 tent-account-dir-shared (note)
-
-## tenting-na-without-landlock
-
-- 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 08:50 settle by ly:orch: cancel --remove
-- 12-16 08:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## tented-session-holder-unseen
-
-- 12-16 08:49 landing by ly:DOBBY: tented-session-holder-unseen: landed as 68282835ad15
-
-## reed-attach-help-boots
-
-- 12-16 08:48 landing by ly:DOBBY: reed-attach-help-boots: landed as 058df91edd49
-
-## peer-link-core
-
-- 12-16 08:38 landing by ly:DOBBY: peer-link-core: landed as b461454afad3
 
 ## Events with no entry
 
+- 12-17 08:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 08:25 settle by ly:triage: the triage agent settled its line: tasks made: `shuttle-run-no-skill-flag` (`shuttle-run-no-skill-flag`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `shuttle-run-no-skill-flag`, because Made the lone bug note a darn task with profile light, since run already handles spec skills and their load check, and released it behind the four waits the line names; the set-deps chain notice is met by its wait on run-machinery-core.
 - 12-17 08:25 board-write by operator: changed T4 run-machinery-core: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T20 tenting-git-policy-missing
 - 12-17 08:17 board-write by operator: changed T9 tenting-shim-only: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T8 gitshim-faster-commit
@@ -981,8 +948,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 09:33 board-write by operator: changed E4 loomyard-tenter-grants-lyt: depends_on; changed T8 peer-ssh-entry-link: depends_on; changed R1 area-trial-lyt-steps-4-7: depends_on; removed T3 tent-gate-refused-account-grant
 - 12-16 08:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-16 08:52 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-16 08:48 board-write by operator: removed T4 reed-attach-help-boots; removed T2 tented-session-holder-unseen
-- 12-16 08:38 board-write by operator: changed T7 peer-own-user-runner: depends_on; changed T3 tent-gate-refused-account-grant: depends_on; removed T6 peer-link-core
 
