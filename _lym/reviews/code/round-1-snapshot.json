@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "41dd2b3971da33b785566de5151e8bf7df1cea71",
+  "added_decisions": [
+    {
+      "title": "Prune only; the host confinement change is its own task",
+      "digest": "0a42be56b7ed41d0e2ca9e82aa972d8346c2c87fef5877bb41505785f3c66d77"
+    }
+  ]
+}
