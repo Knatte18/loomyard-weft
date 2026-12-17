@@ -1,0 +1,458 @@
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index e21715e32..4c13e6d2d 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -116,6 +116,9 @@
+ // The reset is made under the parent lock of the branch, the lock a landing holds while it moves that branch.
+ // It waits for no one: a lock that is not free at the first attempt leaves the reset owing.
+ // It pushes the newest tip nothing holds back, and never a commit the parent no longer holds.
++// A landing commit no landing records holds back every tip that carries it.
++// While its run is still landing, running with a live driver, the run records the landing itself.
++// The push is then owed and retried with no notice; otherwise the push is refused.
+ // Nothing moves while another machine owns the parent or a carried run: the push is refused and recorded.
+ // A parent target TargetRefused reads as refused starts no pusher; SettleRefused settles it once its way forward ran.
+ // DecideParentPushRead and StandingFailedPush decide how a landing reads its parent's push from facts already read:
+diff --git a/internal/runpusher/parent.go b/internal/runpusher/parent.go
+index 265c4781b..6d7706d0c 100644
+--- a/internal/runpusher/parent.go
++++ b/internal/runpusher/parent.go
+@@ -50,6 +50,10 @@ type ParentDeps struct {
+ 	RunDone func(run string) (bool, error)
+ 	// RunPastFinalize reports whether the run is done in its task worktree, or its pair is gone from this machine.
+ 	RunPastFinalize func(run string) (bool, error)
++	// RunLanding reports whether the run is still landing: its status reads running and its driver holds its lock.
++	// A run makes its landing commit at its Finalize and records the landing before that row ends.
++	// So such a run records its landing commit itself.
++	RunLanding func(run string) (bool, error)
+ 	// Carries reports whether the first commit holds the second; an empty first commit reads the parent's head.
+ 	Carries func(tip, commit string) (bool, error)
+ 	// AheadByOnly reports whether the parent is ahead of origin by none but tips.
+@@ -79,8 +83,10 @@ type ParentDeps struct {
+ }
+ 
+ // refusal gathers what holds a parent push back, one reason and one way forward per cause.
++// awaited lists the causes that clear with no hand, each a landing commit whose run is still landing;
++// they hold the push back with no refusal recorded.
+ type refusal struct {
+-	reasons, waysForward []string
++	reasons, waysForward, awaited []string
+ }
+ 
+ func (r *refusal) add(reason, wayForward string) {
+@@ -90,6 +96,31 @@ func (r *refusal) add(reason, wayForward string) {
+ 	}
+ }
+ 
++func (r *refusal) await(reason string) {
++	if !slices.Contains(r.awaited, reason) {
++		r.awaited = append(r.awaited, reason)
++	}
++}
++
++// hold adds the cause of b: awaited when its run is still landing, a reason and a way forward otherwise.
++func (r *refusal) hold(b blocker) {
++	if b.landing {
++		r.await(b.reason)
++		return
++	}
++	r.add(b.reason, b.wayForward)
++}
++
++// merge adds every cause of other.
++func (r *refusal) merge(other refusal) {
++	for i, reason := range other.reasons {
++		r.add(reason, other.waysForward[i])
++	}
++	for _, reason := range other.awaited {
++		r.await(reason)
++	}
++}
++
+ func (r *refusal) standing() bool { return len(r.reasons) > 0 }
+ 
+ func (r *refusal) record(p ParentDeps) error {
+@@ -468,9 +499,12 @@ type blocker struct {
+ 	commit, reason, wayForward string
+ 	// elsewhere is set when another machine owns the run whose landing this is.
+ 	elsewhere bool
++	// landing is set when the run of this unrecorded landing commit is still landing and records the commit itself.
++	landing bool
+ }
+ 
+ // unrecordedBlockers returns the landing commits of runs still at their Finalize that no landing records.
++// One whose run is still landing is marked so, since that run's own record clears it.
+ func unrecordedBlockers(deps Deps, entry pushledger.Entry) ([]blocker, error) {
+ 	p := deps.Parent
+ 	commits, err := p.LandingCommits()
+@@ -496,11 +530,26 @@ func unrecordedBlockers(deps Deps, entry pushledger.Entry) ([]blocker, error) {
+ 		if past {
+ 			continue
+ 		}
++		landing, err := p.RunLanding(run)
++		if err != nil {
++			return nil, err
++		}
++		if !landing {
++			// A run can finish after the first read, and one past its Finalize is no blocker.
++			past, err = p.RunPastFinalize(run)
++			if err != nil {
++				return nil, err
++			}
++			if past {
++				continue
++			}
++		}
+ 		blockers = append(blockers, blocker{
+ 			commit: commits[run],
+ 			reason: fmt.Sprintf(unrecordedReasonFormat, commits[run], run),
+ 			wayForward: fmt.Sprintf("run `lym loom resume` in the task worktree of %s, which records its landing, "+
+ 				"or rebase the parent's worktree to drop %s, then run %s", run, commits[run], p.PushStep),
++			landing: landing,
+ 		})
+ 	}
+ 	return blockers, nil
+@@ -578,6 +627,12 @@ func pushParent(t Target, deps Deps) (held refusal, pushed bool, err error) {
+ 		candidates = append(candidates, candidate)
+ 	}
+ 	held, allowed := decideParentPush(t.Kind, p.PushStep, candidates)
++	// A still-landing commit newer than every candidate is carried by none, yet its own push waits.
++	for _, b := range blockers {
++		if b.landing {
++			held.await(b.reason)
++		}
++	}
+ 	if allowed == "" {
+ 		return held, false, nil
+ 	}
+@@ -615,7 +670,7 @@ func decideParentPush(kind TargetKind, pushStep string, candidates []pushCandida
+ 			continue
+ 		}
+ 		for _, b := range candidate.blockedBy {
+-			held.add(b.reason, b.wayForward)
++			held.hold(b)
+ 			wholeHeld = wholeHeld || (kind != KindLanding && b.elsewhere)
+ 		}
+ 		if len(candidate.blockedBy) == 0 {
+@@ -640,7 +695,7 @@ func holdWholeParentPush(t Target, parentOwner, pushStep string, anyLanding bool
+ 		return held, false
+ 	}
+ 	for _, b := range blockers {
+-		held.add(b.reason, b.wayForward)
++		held.hold(b)
+ 	}
+ 	return held, true
+ }
+@@ -701,6 +756,8 @@ func hasParentWork(deps Deps) (bool, error) {
+ // A held-back push records its refusal and returns errParentRefused;
+ // a step to retry returns an error wrapping errParentOwed, or the push's own owed failure.
+ // A landing left unsettled holds back no push of the others, and its retry is returned once the pass pushed.
++// An unrecorded landing commit of a run still landing holds back every tip carrying it and records no refusal;
++// its retry is returned the same way, so the push waits for the run's record with no notice.
+ func settleParent(ctx context.Context, t Target, deps Deps) (pushed bool, err error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return false, err
+@@ -723,17 +780,19 @@ func settleParent(ctx context.Context, t Target, deps Deps) (pushed bool, err er
+ 			return true, err
+ 		}
+ 	}
+-	for i, reason := range pushHeld.reasons {
+-		held.add(reason, pushHeld.waysForward[i])
+-	}
++	held.merge(pushHeld)
+ 	if held.standing() {
+ 		if err := held.record(deps.Parent); err != nil {
+ 			return pushed, err
+ 		}
+ 		return pushed, errParentRefused
+ 	}
+-	if unsettled != nil {
+-		return pushed, owed(unsettled)
++	retry := unsettled
++	if len(held.awaited) > 0 {
++		retry = errors.Join(unsettled, fmt.Errorf("waiting for the landing record of a run still landing: %s", strings.Join(held.awaited, reasonSeparator)))
++	}
++	if retry != nil {
++		return pushed, owed(retry)
+ 	}
+ 	return pushed, nil
+ }
+diff --git a/internal/runpusher/parent_settle_test.go b/internal/runpusher/parent_settle_test.go
+new file mode 100644
+index 000000000..67bed6820
+--- /dev/null
++++ b/internal/runpusher/parent_settle_test.go
+@@ -0,0 +1,119 @@
++// parent_settle_test.go drives one parent pass over fake parent seams and a real push ledger.
++
++package runpusher
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestSettleParent_UnrecordedLandingCommit covers a landing commit on the parent that no landing records.
++// While its run is still landing, the push of every tip carrying it waits with no refusal recorded.
++func TestSettleParent_UnrecordedLandingCommit(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const gapReason = "unrecorded landing commit tip-two of run two"
++	tests := []struct {
++		name string
++		// recorded lists the runs whose landing the ledger records.
++		recorded []string
++		// stillLanding is what RunLanding answers for run two.
++		stillLanding bool
++		// finishesMidRead makes run two finish just before RunLanding reads it.
++		finishesMidRead bool
++		wantPushed      []string
++		wantRefusals    []string
++		wantErr         error
++	}{
++		{
++			name:         "ARunStillLandingHoldsThePushBackWithNoRefusal",
++			stillLanding: true,
++			wantErr:      errParentOwed,
++		},
++		{
++			name:         "AnOlderRecordedLandingIsPushedWhileTheNewerRunIsStillLanding",
++			recorded:     []string{"one"},
++			stillLanding: true,
++			wantPushed:   []string{"tip-one"},
++			wantErr:      errParentOwed,
++		},
++		{
++			name:         "AHaltedRunRefusesThePush",
++			wantRefusals: []string{gapReason},
++			wantErr:      errParentRefused,
++		},
++		{
++			name:            "ARunFinishingBetweenTheReadsIsNotRefused",
++			finishesMidRead: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			hub := t.TempDir()
++			target := Target{Location: &lymcwd.Location{HubPath: hub, WorktreeName: "main"}, Kind: KindLanding}
++			deps := Deps{HubPath: hub, Key: pushledger.LandingKey, Now: time.Now}
++			var landings []pushledger.Landing
++			for _, run := range tt.recorded {
++				landings = append(landings, pushledger.Landing{Run: run, Tip: "tip-" + run, ParentBranch: "main"})
++			}
++			if err := updateEntry(target, deps, func(entry *pushledger.Entry) { entry.Landings = landings }); err != nil {
++				t.Fatalf("seed the ledger entry: %v", err)
++			}
++			// The parent holds tip-one, then tip-two; its head is tip-two, and origin holds what was pushed.
++			history := []string{"tip-one", "tip-two"}
++			commits := map[string]string{"two": "tip-two"}
++			if len(tt.recorded) > 0 {
++				commits["one"] = "tip-one"
++			}
++			var pushed, refusals []string
++			finished := false
++			deps.Parent = ParentDeps{
++				Fetch:           func() error { return nil },
++				LandingCommits:  func() (map[string]string, error) { return commits, nil },
++				RunDone:         func(string) (bool, error) { return false, nil },
++				RunPastFinalize: func(string) (bool, error) { return finished, nil },
++				RunLanding: func(string) (bool, error) {
++					finished = tt.finishesMidRead
++					return tt.stillLanding, nil
++				},
++				OriginHolds:          func(tip string) (bool, error) { return slices.Contains(pushed, tip), nil },
++				WorkUnderOtherCommit: func(string) (bool, error) { return false, nil },
++				ParentOwner:          func() (string, error) { return "", nil },
++				RunOwner:             func(string) (string, string, error) { return "", "", nil },
++				Carries: func(tip, commit string) (bool, error) {
++					if tip == "" {
++						tip = history[len(history)-1]
++					}
++					return slices.Index(history, commit) <= slices.Index(history, tip), nil
++				},
++				PushTip:       func(tip string) error { pushed = append(pushed, tip); return nil },
++				DoneWrite:     func(string) error { return nil },
++				WakePair:      func(string) error { return nil },
++				ClearRefusal:  func() error { return nil },
++				RecordRefusal: func(reason, _ string) error { refusals = append(refusals, reason); return nil },
++			}
++
++			_, err := settleParent(context.Background(), target, deps)
++
++			if !errors.Is(err, tt.wantErr) {
++				t.Errorf("settleParent() error = %v; want %v", err, tt.wantErr)
++			}
++			if !slices.Equal(pushed, tt.wantPushed) {
++				t.Errorf("tips pushed = %q; want %q", pushed, tt.wantPushed)
++			}
++			if !slices.Equal(refusals, tt.wantRefusals) {
++				t.Errorf("refusals recorded = %q; want %q", refusals, tt.wantRefusals)
++			}
++		})
++	}
++}
+diff --git a/internal/runpusher/parentseams.go b/internal/runpusher/parentseams.go
+index eaf08b31c..b9a11b776 100644
+--- a/internal/runpusher/parentseams.go
++++ b/internal/runpusher/parentseams.go
+@@ -7,6 +7,9 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
+ 	"slices"
+ 	"time"
+ 
+@@ -15,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+@@ -83,6 +87,18 @@ func pairOf(hubPath, run string) (pair *lymcwd.Location, standing bool, err erro
+ 	return pair, err == nil && !gone, err
+ }
+ 
++// lockHeld reports whether a process holds the lock at path; a lock whose directory is absent reads as free.
++func lockHeld(path string) (bool, error) {
++	if _, err := os.Stat(filepath.Dir(path)); errors.Is(err, fs.ErrNotExist) {
++		return false, nil
++	}
++	probe, acquired, err := lock.TryAcquireWriteLock(path)
++	if err != nil || !acquired {
++		return err == nil, err
++	}
++	return false, probe.Release()
++}
++
+ // resetUnderParentLock resets branch, checked out at parent, to its tracking ref while holding that branch's parent lock,
+ // so no landing moves the branch between the check that its head is still head and the reset.
+ // It waits for no one: a lock it is not granted at the first attempt is an error, and the caller tries again later.
+@@ -248,6 +264,23 @@ func parentSeams(t Target) ParentDeps {
+ 			status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(pair, run), shedrun.StatusLock(pair, run))
+ 			return found && status.State == shedengine.StateDone, err
+ 		},
++		RunLanding: func(run string) (bool, error) {
++			pair, standing, err := pairOf(hubPath, run)
++			if err != nil || !standing {
++				return false, err
++			}
++			status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(pair, run), shedrun.StatusLock(pair, run))
++			if err != nil || !found || status.State != shedengine.StateRunning {
++				return false, err
++			}
++			for _, path := range []string{shedrun.DriverLock(pair, run), shedrun.RunLock(pair, run)} {
++				held, err := lockHeld(path)
++				if err != nil || held {
++					return held, err
++				}
++			}
++			return false, nil
++		},
+ 		Carries: func(tip, commit string) (bool, error) {
+ 			if tip == "" {
+ 				head, err := repo().CurrentSHA()
+diff --git a/internal/runpusher/seams_test.go b/internal/runpusher/seams_test.go
+index 1479a1f9a..1073b8996 100644
+--- a/internal/runpusher/seams_test.go
++++ b/internal/runpusher/seams_test.go
+@@ -1,5 +1,6 @@
+-// seams_test.go drives the real reads and the lock behind the pusher's start, and its restart episodes.
+-// The fake-driven tests of Start and Run leave these out.
++// seams_test.go drives the real reads and the locks behind the pusher's start and its parent step,
++// and its restart episodes.
++// The fake-driven tests leave these out.
+ 
+ package runpusher
+ 
+@@ -14,8 +15,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -206,6 +211,63 @@ func TestReadPause_HoldsThePushOnlyOnABoltHold(t *testing.T) {
+ 	}
+ }
+ 
++// TestParentSeams_RunLandingReadsTheStatusAndTheDriverLocks covers the live read of whether a run is still landing.
++// Each row writes the status and takes a lock as a run in its pair does, under the run's own id for itself.
++func TestParentSeams_RunLandingReadsTheStatusAndTheDriverLocks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name  string
++		state shedengine.State
++		// held is the lock a process holds; nil holds none.
++		held      func(*lymcwd.Location, string) string
++		noScratch bool
++		want      bool
++	}{
++		{name: "RunningUnderItsDriverLock", state: shedengine.StateRunning, held: shedrun.DriverLock, want: true},
++		{name: "RunningUnderItsRunLock", state: shedengine.StateRunning, held: shedrun.RunLock, want: true},
++		{name: "RunningWithBothLocksFree", state: shedengine.StateRunning},
++		{name: "BlockedUnderItsDriverLock", state: shedengine.StateBlocked, held: shedrun.DriverLock},
++		{name: "RunningWithNoScratchDirectory", state: shedengine.StateRunning, noScratch: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			target := pairTargetIn(t)
++			pair := target.Location
++			statusPath := shedrun.StatusFile(pair, shedrun.SelfRunID)
++			status := shedengine.Status{State: tt.state}
++			if err := state.WriteJSON(statusPath, shedrun.StatusLock(pair, shedrun.SelfRunID), status); err != nil {
++				t.Fatalf("write the status: %v", err)
++			}
++			if tt.noScratch {
++				if err := os.RemoveAll(shedrun.ScratchDir(pair, shedrun.SelfRunID)); err != nil {
++					t.Fatalf("remove the scratch directory: %v", err)
++				}
++			}
++			if tt.held != nil {
++				held, err := lock.AcquireWriteLock(tt.held(pair, shedrun.SelfRunID))
++				if err != nil {
++					t.Fatalf("take the run's lock: %v", err)
++				}
++				t.Cleanup(func() {
++					if err := held.Release(); err != nil {
++						t.Errorf("release the run's lock: %v", err)
++					}
++				})
++			}
++
++			got, err := parentSeams(target).RunLanding(target.Slug)
++
++			if err != nil || got != tt.want {
++				t.Errorf("RunLanding() = %v, %v; want %v, nil", got, err, tt.want)
++			}
++		})
++	}
++}
++
+ func TestRestartPusher_CountsEachFailureOfAnEpisodeAndClosesItOnASuccessfulStart(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
