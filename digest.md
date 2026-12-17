@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:46:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:47:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-git-policy-missing
+
+- 12-17 07:47 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:21 board-write by ly:triage: changed T20 tenting-git-policy-missing: released, status draft → none, because triage agent: releasing the darn task made from note tenting-git-policy-missing
+- 12-17 07:20 board-write by ly:triage: changed T20 tenting-git-policy-missing: body, handle B1 → T20, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note tenting-git-policy-missing is a group of one (tented start), made a darn light task
 
 ## one-instruction-per-job
 
@@ -188,11 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
 - 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
-
-## T20 tenting-git-policy-missing
-
-- 12-17 07:21 board-write by ly:triage: changed T20 tenting-git-policy-missing: released, status draft → none, because triage agent: releasing the darn task made from note tenting-git-policy-missing
-- 12-17 07:20 board-write by ly:triage: changed T20 tenting-git-policy-missing: body, handle B1 → T20, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note tenting-git-policy-missing is a group of one (tented start), made a darn light task
 
 ## T19 skills-only-load-sources
 
