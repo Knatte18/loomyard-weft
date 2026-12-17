@@ -8913,3 +8913,4 @@
 {"time":"2026-12-17T10:14:54.837226287Z","id":"52132d9a732f890b","machine":"neve","actor":"ly:orch","handle":"T33","slug":"farm-boot-restart","kind":"board-write","what":"created T33 farm-boot-restart (task)","why":""}
 {"time":"2026-12-17T10:14:59.144027361Z","id":"3b6a745fb87e6536","machine":"neve","actor":"ly:orch","handle":"T34","slug":"farm-release-swap-back","kind":"board-write","what":"changed T34 farm-release-swap-back: depends_on","why":""}
 {"time":"2026-12-17T10:15:03.203694832Z","id":"35581b7728185195","machine":"neve","actor":"ly:orch","handle":"T16","slug":"peer-start-root-steps","kind":"board-write","what":"changed T16 peer-start-root-steps: depends_on","why":""}
+{"time":"2026-12-17T10:15:07.485844737Z","id":"92f6fae87525f5ca","machine":"neve","actor":"ly:orch","handle":"T33","slug":"farm-boot-restart","kind":"board-write","what":"changed T33 farm-boot-restart: released, status draft → none","why":""}
