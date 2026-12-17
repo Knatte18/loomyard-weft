@@ -1,0 +1,16 @@
+{
+  "slug": "test-git-call-sources",
+  "handle": "T9",
+  "title": "Measure how much of the heaviest test packages git calls come from fixtures",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8487cdd3e27ec37618223b48be7b0de672416f70",
+  "landing_time": "2026-12-17T14:43:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
