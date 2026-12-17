@@ -623,20 +623,25 @@
     },
     {
       "id": 2946,
-      "handle": "B1",
+      "handle": "T20",
       "slug": "tenting-git-policy-missing",
       "title": "A tented task cannot commit on a hub whose host git policy is not approved",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "bug"
+        "bug",
+        "shuttle",
+        "git"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Turning shuttle.tenting on accepts the hub; the refusal comes only at the first commit",
-      "body": "Found in docs/research/area-trial-sandboxes-round-3.md. On cs and sbone the host git policy dir under tenter-git/\u003chub id\u003e did not exist, every tented commit was refused, and the handoff check re-prompted the writer in a loop. It held each hub for under two hours. Decide whether turning the switch on should refuse or install the policy for approval.",
+      "body": "## Seen\n\nFound in the third tenter trial (`docs/research/area-trial-sandboxes-round-3.md`).\nOn `cs` and `sbone` the hub's host git policy directory under `tenter-git/\u003chub id\u003e` did not exist.\n`lym` accepted `shuttle.tenting=true` and started tented writers.\nThe refusal came only at the first commit, after the writer had done its work,\nand the handoff check then re-prompted the writer in a loop.\nIt held each hub for under two hours.\n\n## What to build\n\nA tented start is refused while the hub's host git policy is missing or not approved,\nbefore any agent session starts.\nThe refusal is `tenting.HostGitRefusal` or says the same: which directory, and how the operator installs and approves it.\n\n`lym` installs and approves no policy itself; the approval stays the operator's.\n",
+      "status": "draft",
       "created": "2026-12-17T07:05:41Z",
-      "revised": "2026-12-17T07:14:21Z",
+      "revised": "2026-12-17T07:20:17Z",
+      "profile": "light",
       "filed_by": "area-trial-sandboxes-round-3"
     },
     {
