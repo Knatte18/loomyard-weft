@@ -1,6 +1,6 @@
 # Refuse _lym and .lym at a worktree root that is not the anchor
 
-`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · running · Code-Bouncer
+`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · halted · Code-Bouncer
 
 ## What happened
 
