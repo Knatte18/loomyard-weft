@@ -68,3 +68,7 @@ Rationale: The approved after run failed on two bugs since fixed, so it gives no
 <!-- lym:ruling parent-f751db -->
 - Ruled by parent on 2026-12-17, on finding F3: Allow one foreground lym gate test --host local --tier 2 ./internal/fabricengine on the final head as the after figure, run once the review rounds are done; no other repeats.
 <!-- /lym:ruling parent-f751db -->
+
+<!-- lym:ruling arbiter-r2-80addc -->
+- Ruled by arbiter on 2026-12-17, on finding F2, at round 2 at Code-Bouncer of run host-step-one-confinement: The parent's later ruling parent-f751db governs over arbiter-r1-45e357. After the review segment, the run's parent makes one foreground lym gate test --host local --tier 2 ./internal/fabricengine on the final head, and its figures replace the After column and the text in _lym/landing/summary.md that calls them a failing run of earlier code. Until that run is made, the summary keeps its present figures and labels.
+<!-- /lym:ruling arbiter-r2-80addc -->
