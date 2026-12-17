@@ -1,13 +1,13 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "aa43c30381cce6cfca45be4200437e96b8dfcb7d4a00bfb3a9fc06f2b05d707a",
+  "planFingerprint": "e0b925bf5f2d3568bf6daf2f48e4d5c49b21d241772cc0b2f6c9f3f35d4487a0",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
-    "02-spawn-lifecycle.md": "0101e7b321932442129f0abd7bfa25be4f5cbdcc574972d63a863f8eccbb4dfe",
+    "02-spawn-lifecycle.md": "80c51dca0f95d22c8ac6caa7edf5379d6122a0797f53598d766642970d9b373c",
     "03-shared-file-locks.md": "307f4e32684f4e1dbfa05b40bd9dea92922eb018e22cd1386c5487e7b2027ff2",
-    "04-store-git.md": "adae157ed9dfce7949b70a707e61df16b9b2cbac8feaf5dc2b026853f6e9a8fd",
+    "04-store-git.md": "f69bb9073a03e75ce769eaa8e55bb810e9eb7ea14ded6d91cac272fb9facf51b",
     "05-module-log.md": "998aee4ba085dc1242c0daf49d2ff9c6cc8ae15537e8473b10a34551471866a5",
     "06-farm-names.md": "09c2f55b2f5d9e0fe8a78b6ab8dab26002e01e5ff42be2a5ec6eaf84faf73a00",
     "07-farm-language-facts.md": "fd00ba2ad8477a828c9d9fdf9073aa2d1f3db7eb2b63a85b0768cc338acfef56",
@@ -146,7 +146,7 @@
         "05-module-log"
       ],
       "profile": "dag",
-      "estimate": 179986,
+      "estimate": 179998,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -162,7 +162,7 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 52216,
+        "read_union": 52228,
         "cards": [
           {
             "card": 3,
@@ -178,7 +178,7 @@
             "card": 5,
             "card_text": 396,
             "reads": {
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:lymnet/netlog": 2000,
@@ -239,7 +239,7 @@
         "07-farm-language-facts"
       ],
       "profile": "dag",
-      "estimate": 237762,
+      "estimate": 237774,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -255,14 +255,14 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 72504,
+        "read_union": 72516,
         "cards": [
           {
             "card": 7,
             "card_text": 960,
             "reads": {
               "file:docs/languages.md": 2868,
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "file:internal/gateslot/doc.go": 3408,
               "file:internal/langtable/languages.yaml": 4764,
               "file:lymnet/testkit/netkit/doc.go": 132,
@@ -291,7 +291,7 @@
         "08-farmwire-move"
       ],
       "profile": "dag",
-      "estimate": 873312,
+      "estimate": 873336,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -307,7 +307,7 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 427572,
+        "read_union": 427596,
         "cards": [
           {
             "card": 8,
@@ -316,7 +316,7 @@
               "file:cmd/lym/farm.go": 5856,
               "file:cmd/lym/farmownuser.go": 2580,
               "file:docs/languages.md": 2868,
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "file:internal/farmlisten/accept.go": 4668,
               "file:internal/farmlisten/bootstrap.go": 1008,
               "file:internal/farmlisten/cargolock.go": 3900,
@@ -391,7 +391,7 @@
               "file:internal/gatecli/farmresults.go": 1344,
               "file:internal/gatecli/farmroute.go": 10788,
               "file:internal/gatecli/farmssh.go": 11244,
-              "file:internal/gatecli/farmthrottle.go": 8112,
+              "file:internal/gatecli/farmthrottle.go": 8124,
               "file:internal/gatecli/nextest.go": 1140,
               "file:internal/gatecli/run.go": 11796,
               "file:internal/gatecli/tierrun.go": 11688,
@@ -483,7 +483,7 @@
         "10-job-interface"
       ],
       "profile": "dag",
-      "estimate": 157044,
+      "estimate": 157056,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -499,13 +499,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 48060,
+        "read_union": 48072,
         "cards": [
           {
             "card": 10,
             "card_text": 576,
             "reads": {
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:lymnet/farmjob": 2000,
@@ -524,7 +524,7 @@
         "11-farm-starter"
       ],
       "profile": "dag",
-      "estimate": 226076,
+      "estimate": 226088,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -540,13 +540,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 64364,
+        "read_union": 64376,
         "cards": [
           {
             "card": 11,
             "card_text": 1140,
             "reads": {
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "file:internal/testkit/doc.go": 204,
               "file:pattern/PATTERN-test-isolation.md": 3072,
               "file:pattern/PATTERN-test-speed.md": 4464,
@@ -611,7 +611,7 @@
         "13-farm-modes"
       ],
       "profile": "dag",
-      "estimate": 204610,
+      "estimate": 204622,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -627,7 +627,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 69388,
+        "read_union": 69400,
         "cards": [
           {
             "card": 13,
@@ -639,7 +639,7 @@
               "file:cmd/lym/farm_test.go": 444,
               "file:cmd/lym/farmownuser.go": 2580,
               "file:cmd/lym/farmwatch.go": 540,
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "file:internal/farmserve/doc.go": 6348,
               "file:pattern/PATTERN-cli-cobra.md": 1188,
               "package:cmd/lym": 2000,
@@ -662,7 +662,7 @@
         "14-live-farm-tests"
       ],
       "profile": "dag",
-      "estimate": 393256,
+      "estimate": 393268,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -678,13 +678,13 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 74368,
+        "read_union": 74380,
         "cards": [
           {
             "card": 14,
             "card_text": 1824,
             "reads": {
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "file:internal/farmlisten/installed_contract_test.go": 672,
               "file:internal/farmlisten/release_probe_test.go": 1644,
               "file:internal/farmserve/crashreport_integration_linux_test.go": 912,
@@ -757,7 +757,7 @@
         "16-farm-packages-move"
       ],
       "profile": "dag",
-      "estimate": 1641104,
+      "estimate": 1641128,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -773,7 +773,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 701540,
+        "read_union": 701564,
         "cards": [
           {
             "card": 16,
@@ -782,7 +782,7 @@
               "file:cmd/lym/farm.go": 5856,
               "file:cmd/lym/farmwatch.go": 540,
               "file:docs/languages.md": 2868,
-              "file:docs/overview.md": 35484,
+              "file:docs/overview.md": 35496,
               "file:internal/farmlisten/accept.go": 4668,
               "file:internal/farmlisten/bootstrap.go": 1008,
               "file:internal/farmlisten/cargolock.go": 3900,
@@ -949,7 +949,7 @@
               "file:internal/gatecli/farmresults.go": 1344,
               "file:internal/gatecli/farmroute.go": 10788,
               "file:internal/gatecli/farmssh.go": 11244,
-              "file:internal/gatecli/farmthrottle.go": 8112,
+              "file:internal/gatecli/farmthrottle.go": 8124,
               "file:internal/gatecli/pair.go": 9396,
               "file:internal/gateslot/doc.go": 3408,
               "file:internal/gateslot/farmlease.go": 2868,
@@ -1140,7 +1140,7 @@
         "19-module-layer-guard"
       ],
       "profile": "dag",
-      "estimate": 173518,
+      "estimate": 173590,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1156,15 +1156,15 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 60292,
+        "read_union": 60364,
         "cards": [
           {
             "card": 19,
             "card_text": 1092,
             "reads": {
               "file:PATTERN.md": 936,
-              "file:docs/overview.md": 35484,
-              "file:pattern/PATTERN-leaf-packages.md": 2568,
+              "file:docs/overview.md": 35496,
+              "file:pattern/PATTERN-leaf-packages.md": 2628,
               "file:pattern/PATTERN-test-isolation.md": 3072,
               "file:pattern/PATTERN-test-stand-ins.md": 1140,
               "package:.": 2000,
@@ -1207,6 +1207,36 @@
       "cardShas": [
         "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
       ]
+    },
+    "2": {
+      "slug": "spawn-lifecycle",
+      "cards": [
+        "02-spawn-lifecycle",
+        "04-store-git"
+      ],
+      "cardHashes": {
+        "02-spawn-lifecycle": "80c51dca0f95d22c8ac6caa7edf5379d6122a0797f53598d766642970d9b373c",
+        "04-store-git": "f69bb9073a03e75ce769eaa8e55bb810e9eb7ea14ded6d91cac272fb9facf51b"
+      },
+      "startSha": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T11:26:53Z",
+      "begunAt": "2026-12-17T11:26:53Z",
+      "endedAt": "2026-12-17T11:30:52Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-spawn-lifecycle",
+        "status": "done",
+        "head_sha": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
+        "deviations": [
+          "lymnet/internal/gitstore/gitstore.go",
+          "lymnet/spawn/spawn.go"
+        ]
+      },
+      "cardShas": [
+        "faa19c4a46e90cdca351f2844c11b8fb64817f58"
+      ]
     }
   },
   "attempts": [
@@ -1219,10 +1249,21 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T11:23:52Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/02-spawn-lifecycle-a1.yaml",
+      "strandGuid": "b93132bb54fab6d0c1de78fe50f0ada3",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T11:26:53Z"
     }
   ],
   "batchEnds": {
-    "1": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
+    "1": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb",
+    "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58"
   },
-  "lastEnd": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
+  "lastEnd": "faa19c4a46e90cdca351f2844c11b8fb64817f58"
 }

@@ -3,14 +3,14 @@
 **Create:**
 - `lymnet/spawn/children_linux.go`
 - `lymnet/spawn/children_other.go`
-- `plan:lymnet/spawn#Start` -> `func Start(cmd *exec.Cmd, what string) error`
-- `plan:lymnet/spawn#Wait` -> `func Wait(cmd *exec.Cmd, what string) error`
-- `plan:lymnet/spawn#Output` -> `func Output(cmd *exec.Cmd, what string) ([]byte, error)`
-- `plan:lymnet/spawn#Reap` -> `func Reap(cmd *exec.Cmd, what string)`
-- `plan:lymnet/spawn#Detach` -> `func Detach(cmd *exec.Cmd)`
-- `plan:lymnet/spawn#StartTime` -> `func StartTime(pid int) (string, bool)`
-- `plan:lymnet/spawn#AdoptChildren` -> `func AdoptChildren() ([]int, error)`
-- `plan:lymnet/spawn_test#TestAStartedChildIsWaitedOnOrAdopted` -> `func TestAStartedChildIsWaitedOnOrAdopted(t *testing.T)`
+- `lymnet/spawn#Start`
+- `lymnet/spawn#Wait`
+- `lymnet/spawn#Output`
+- `lymnet/spawn#Reap`
+- `lymnet/spawn#Detach`
+- `lymnet/spawn#StartTime`
+- `lymnet/spawn#AdoptChildren`
+- `lymnet/spawn_test#TestAStartedChildIsWaitedOnOrAdopted`
 
 **Edit:**
 - `lymnet/spawn#Command`

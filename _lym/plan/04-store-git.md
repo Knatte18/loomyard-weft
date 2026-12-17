@@ -2,10 +2,10 @@
 
 **Create:**
 - `lymnet/internal/gitstore/store.go`
-- `plan:lymnet/internal/gitstore#InitEmpty` -> `func InitEmpty(ctx context.Context, dir string, excludes []string) error`
-- `plan:lymnet/internal/gitstore#TakePack` -> `func TakePack(ctx context.Context, dir string, pack []byte) error`
-- `plan:lymnet/internal/gitstore#CheckOutTree` -> `func CheckOutTree(ctx context.Context, store, tree, dir, indexFile string) error`
-- `plan:lymnet/internal/gitstore#VersionLine` -> `func VersionLine(ctx context.Context) (string, error)`
+- `lymnet/internal/gitstore#InitEmpty`
+- `lymnet/internal/gitstore#TakePack`
+- `lymnet/internal/gitstore#CheckOutTree`
+- `lymnet/internal/gitstore#VersionLine`
 
 **Edit:**
 - `lymnet/internal/gitstore#Run`

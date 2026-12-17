@@ -1,0 +1,21 @@
+status: OK
+head_sha: faa19c4a46e90cdca351f2844c11b8fb64817f58
+journal: |
+  `lymnet/spawn` now has Start, Wait, Output, Reap, Detach, StartTime and AdoptChildren beside Run; start a process only through these.
+  `lymnet/internal/gitstore` has InitEmpty, TakePack, CheckOutTree and VersionLine; CheckOutTree takes absolute `dir` and `indexFile`.
+  A card gate does not run `TestTierPurity_UntaggedTestsSpawnNothing` after an edit of `bannedTokens`; run it by name with `--tier 0 ./cmd/lym`.
+reads:
+  - path: "lymnet/spawn/spawn.go"
+    holds: "Command, Run, Output, Start, Wait, Reap, IsBusy and SetLog"
+  - path: "lymnet/spawn/children_linux.go"
+    holds: "Detach, StartTime and AdoptChildren"
+  - path: "lymnet/internal/gitstore/gitstore.go"
+    holds: "Run, the unexported run with extra environment entries, and environ"
+  - path: "lymnet/internal/gitstore/store.go"
+    holds: "InitEmpty, TakePack, CheckOutTree and VersionLine"
+  - path: "cmd/lym/tierpurity_test.go"
+    lines: "85-110"
+    holds: "bannedTokens, the names a tier0 test file may not contain"
+  - path: "cmd/lym/networkowner_test.go"
+    lines: "24-65"
+    holds: "the owner directory of each concern of the network module and the calls only it may make"
