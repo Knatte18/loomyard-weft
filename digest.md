@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:24:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:30:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-stuck-writer-no-revive
+
+- 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
+- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
+- 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
 
 ## T22 tenting-approved-followup-6eea60
 
@@ -62,14 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:30 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:21 board-write by ly:triage: changed T22 dup-shortname-refusal-no-verb: released, status draft → none, because triage agent: releasing the darn task made from note dup-shortname-refusal-no-verb
 - 12-17 07:20 board-write by ly:triage: changed T22 dup-shortname-refusal-no-verb: body, handle E2 → T22, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note dup-shortname-refusal-no-verb is a group of one (shortname refusal), made a darn light task
-
-## tented-stuck-writer-no-revive
-
-- 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
-- 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
 
 ## lymnet-farm-layer
 
@@ -854,9 +855,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: released, status draft → none
 - 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: profile none → solid, recipe none → darn
 - 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: handle F2 → T2, kind note → task, status none → draft
-- 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
-- 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
-- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## peer-placement-keep-off
 
@@ -904,10 +902,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 17:04 landing by ly:DOBBY: self-driven-beam-orch-down: landed as 6450d24ffb2f
 - 12-16 17:04 board-write by operator: removed T6 self-driven-beam-orch-down
-- 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: released, status draft → none
-- 12-16 14:27 board-write by ly:orch: changed T6 self-driven-beam-orch-down: depends_on
-- 12-16 14:27 board-write by ly:triage: changed T6 self-driven-beam-orch-down: body, handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 alone in its group, so one light darn draft task
-- 12-16 14:27 board-write by ly:orch: created E2 self-driven-beam-orch-down (note)
 
 ## restart-cut-run-not-resumed
 
@@ -945,11 +939,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## creelcli-tests-broad
 
 - 12-16 16:45 landing by ly:DOBBY: creelcli-tests-broad: landed as 8660db4794f3
-- 12-16 14:29 settle by ly:orch: resume
-- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 14:29 settle by ly:orch: goto Darn-Write, because landing budget finding twice: creelcli 102.7s and 67.3s re-run, over its 60s budget; TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker alone takes 61.6s. The task's acceptance is the package within 60s with no exemption: find where that one flow waits (keep-warm caps, daemon and tenter approval start-up, polls) and cut those waits through test seams, keeping every path it covers
-- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## code-rubric-comments-scribe
 
@@ -1089,6 +1078,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 15:37 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-16 14:27 settle by ly:triage: the triage agent settled its line: tasks made: `self-driven-beam-orch-down` (`self-driven-beam-orch-down`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is the only note on the line, so it became a light darn draft task of its own (now T6), scoped to naming `lym beam start` when the orch is left down and leaving the one-step create choice out.
-- 12-16 14:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
