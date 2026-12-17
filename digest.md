@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:05:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:11:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## step-loops-sigterm-unrecorded
+
+- 12-17 10:11 settle by ly:AUTONOMY: started an answerer for question #8910 from ly:step-loops-sigterm-unrecorded:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 10:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: project none → unattended-nights
+- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: depends_on
+- 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
 
 ## test-prune-heavy-packages
 
@@ -24,14 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
 - 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
 - 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
-
-## step-loops-sigterm-unrecorded
-
-- 12-17 10:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: project none → unattended-nights
-- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released, status draft → none
-- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: depends_on
-- 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
 
 ## P3 unattended-nights
 
@@ -910,10 +911,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 11:54 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released
-- 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
-- 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
-- 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
 
 ## B4 cleanup-squash-merged-landed
 
@@ -948,12 +945,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 10:17 settle by ly:AUTONOMY: started an answerer for question #8573 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 10:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8567 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
-- 12-16 10:11 settle by ly:AUTONOMY: handed question #8567 on to ly:orch, because the answerer escalated: The records do not answer this. The board entry states only "run steps 4 to 7 of that trial's plan ... under the same caps and rules as the first", and the decision record has nothing under Scope, Decisions or Constraints. Nothing in either says who may pause or resume another pair on the lyt hub. The question asks for an action on another run's state (lift the hold on closed-reach, run lym tender resume and lym loom resume there) and for a standing party to pause and resume daily-greet in step 5. That needs a view across runs and authority the records do not grant, so it is the orch's call. For the orch: the asker says it mailed lyt:orch (mail 8561), which read it at 10:05Z and now reads asking/awaiting-input, and that the hold on closed-reach was still live at 10:10Z (the asker's claims, not checked here).
-- 12-16 10:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 10:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 10:11 settle by ly:AUTONOMY: batched the held-turn notice #8568 of ly:area-trial-lyt-steps-4-7:darn, because an answerer works on its question #8567
-- 12-16 10:10 settle by ly:AUTONOMY: started an answerer for question #8567 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 10:05 settle by ly:AUTONOMY: dropped the answerer of question #8555, because the question is settled, moved to the orch or gone
 
 ## E2 sampler-land-key-constant
 
@@ -1082,8 +1073,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:33 settle by ly:triage: the triage agent settled its line: tasks made: `review-branch-ow-followup-9b92b1` (`review-branch-ow-followup-9b92b1`); notes skipped: none; notes waiting: none; notes gone: none, because The one listed note, alone in its group (dobby, fabric), became a draft darn task with profile light. It builds on `reviewtask.TaskStands` from task `review-branch-own-session`, which is still running and not on origin/main, so the orch should make it depend on that task before any release.
 - 12-16 11:33 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 11:33 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-16 10:07 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-check-timeout` (`tenter-check-timeout`); notes skipped: none; notes waiting: none; notes gone: none, because Made note B1 tenter-check-timeout, a single-note group, a draft darn task (T4) with profile light in project closed-area; no depends_on set and nothing released.
-- 12-16 10:07 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-16 10:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-16 10:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
