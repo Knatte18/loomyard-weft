@@ -14,5 +14,6 @@
       "title": "Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)",
       "digest": "1031dee63d98009be6d19ec5c7f53a62245d5fc3970780f2ef8e2a12712ed4c3"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
