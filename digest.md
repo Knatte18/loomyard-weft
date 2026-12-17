@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T10:25:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T10:35:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 lym-dir-outside-anchor
+
+- 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
 
 ## T15 farm-slots-from-approval
 
@@ -950,13 +954,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-trial-lyt-steps-4-7
 
 - 12-16 11:55 landing by ly:DOBBY: area-trial-lyt-steps-4-7: landed as 42187c83f9b7
-- 12-16 10:29 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8586 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
-- 12-16 10:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 10:28 settle by ly:AUTONOMY: handed question #8586 on to ly:orch, because the answerer escalated: The asker wants `lym tender resume daily-greet` run now in the prime of the hub `lyt`, and a reply. The answerer may not run a verb that changes a run, and the call acts on another hub's state, which needs a view across runs. The run's entry says to "run steps 4 to 7 of that trial's plan as a second trial on the lyt sandbox hub, under the same caps and rules as the first", and docs/research/area-trial-lyt.md names "a pause and resume" under step 5. Neither the entry nor the decision record, which holds only the Goal, says who runs the resume or grants it to anyone. For the orch: the asker reports that the step 5 pause held (agent finished its turn at 10:25:47Z, and at 10:27:45Z the run had not advanced past Darn-Write) and is waiting for the resume of `daily-greet` and a reply. These times are the asker's and were not checked.
-- 12-16 10:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-16 10:27 settle by ly:AUTONOMY: started an answerer for question #8586 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 10:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8580 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
-- 12-16 10:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## E2 sampler-land-key-constant
 
