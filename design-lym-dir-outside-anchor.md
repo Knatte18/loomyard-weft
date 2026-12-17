@@ -1,6 +1,6 @@
 # Refuse _lym and .lym at a worktree root that is not the anchor
 
-`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · running · Preflight
+`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · running · Record-Write
 
 ## What happened
 
