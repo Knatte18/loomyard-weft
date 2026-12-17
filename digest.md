@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:34:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:34:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 lens-test-rule-pointer
+
+- 12-17 11:34 board-write by ly:orch: removed T5 lens-test-rule-pointer
+- 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: released, status draft → none, because triage release: light darn task from note lens-test-rule-pointer, waiting on test-rule-one-place
+- 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: depends_on, because the note points the lenses at the fragment test-rule-one-place ships, which is not on main yet
+- 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
 
 ## T20 beam-to-root-driven
 
@@ -250,12 +257,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
 - 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
 - 12-17 09:07 board-write by ly:orch: created E2 test-rule-one-place (note)
-
-## T5 lens-test-rule-pointer
-
-- 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: released, status draft → none, because triage release: light darn task from note lens-test-rule-pointer, waiting on test-rule-one-place
-- 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: depends_on, because the note points the lenses at the fragment test-rule-one-place ships, which is not on main yet
-- 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
 
 ## step-loop-idle-stalled-unbounded
 
