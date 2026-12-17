@@ -1,0 +1,15 @@
+cmd/lym/filelength_test.go
+docs/overview.md
+internal/battencli/wire_seams_test.go
+internal/fabricengine/parenttips.go
+internal/landingshed/autorun_test.go
+internal/landingshed/deps.go
+internal/landingshed/doc.go
+internal/landingshed/straylymdirs.go
+internal/loomcli/landingdeps.go
+internal/loomcli/landingparentpush.go
+internal/loomcli/wiring_seams_test.go
+internal/shellguard/rows_integration_test.go
+internal/shellguard/straylymdirs.go
+internal/shuttleengine/config.go
+internal/testkit/envkit/envkit.go
