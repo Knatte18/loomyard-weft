@@ -2,8 +2,6 @@
 
 `test-rule-one-place` · Task · enhancement, stencil, darn, loom, burler, pattern
 
-Depends on: [`lymnet-module-base`](design-lymnet-module-base.md), [`lymnet-farm-layer`](design-lymnet-farm-layer.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md)
-
 The rule that a repository keeps few broad tests, and that a new test function covers only behaviour no existing test covers, is written four times:
 `pattern/PATTERN-test-speed.md`, `loom-block-plan-cards.md`, `loom-rubric-plan-review.md` and `loom-rubric-code-review.md`.
 The darn writer reaches it only through the PATTERN index line, and `darn-fragment-bug-entry.md` asks for a new test with no word on extending an existing one.
