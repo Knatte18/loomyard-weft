@@ -25,7 +25,7 @@ in the root's file for the root and in a beam's own file for that beam.
 | `promote-sketch` | promote a motif run's Sketch to its raddle run | operator | orch | orch | text: contracts/orchrole/orch-role.md |
 | `discussion` | run a Discussion with no operator interview; motif.discussion.interactive decides at the level off | setting: motif.discussion.interactive | lym | lym | code |
 | `raddle-proposal` | approve a raddle proposal at Raddle-Write, which files it; loom.raddle.auto_approve decides at the level off | setting: loom.raddle.auto_approve | orch | orch | text: contracts/orchrole/orch-role.md |
-| `motif-from-note` | hand a note the rule set makes a motif task to the triage agent, as a task of its own | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+| `motif-from-note` | hand a note that needs a Discussion to the triage agent, to bundle into a motif task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
 | `task-from-note` | the orch triages notes itself: bundles notes into a draft task, promotes a note to one, or sets `triage_skip` on a note; a `feature` note is the `feature-note` row's | operator | operator | orch, reports | text: contracts/orchrole/role-triage.md |
 | `feature-note` | make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature` | operator | operator | operator | text: internal/heddleengine/board-policy.md |
 | `research-note` | promote a `research` note whose `depends_on` names no open entry to a task, and release that task | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
