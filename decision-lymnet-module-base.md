@@ -123,6 +123,12 @@ Decision: Cut the opening words only; the rule is unchanged.
 
 Rationale: The plan gate puts PATTERN.md 28 bytes past its headroom line; this cut and its pair bring it under.
 
+### Added after Discussion (parent, 2026-12-17): F2: farmkit may import the module kit until lymnet-farm-layer moves it
+
+Decision: internal/testkit/farmkit is a temporary exemption from D5's rule that no non-test lym file imports the module's test support. The exemption ends when lymnet-farm-layer moves the kit into the module, and that task removes the exemption constant. Cards 14 and 21 stay as written.
+
+Rationale: The next part of the same Sketch moves the kit, so rewriting peers.go now would be work thrown away a part later. The exemption is named and bounded by one constant that the later part deletes.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
