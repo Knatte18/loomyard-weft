@@ -146,6 +146,13 @@ Rationale: The next part of the same Sketch moves the kit, so rewriting peers.go
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - importers-vet-skips-cross-module (class design, severity MEDIUM, open in rounds 1)
+  - redfirst-nested-module-run-from-root (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: a test in lym reads the module's `go.mod` and fails when it requires any module under `github.com/Knatte18/loomyard` or its path lies under lym's; `tier0`.
