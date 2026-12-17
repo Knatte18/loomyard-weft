@@ -1,6 +1,6 @@
 # One tenter confinement per host step
 
-`host-step-one-confinement` · Task · enhancement, fabric, gate · running · Code-Bouncer
+`host-step-one-confinement` · Task · enhancement, fabric, gate · running · Drift-Recheck
 
 ## Problem
 
