@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:47:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:47:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 planparser-extensionless-targets
+
+- 12-17 13:47 board-write by ly:triage: changed T11 planparser-extensionless-targets: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 planparser-extensionless-targets: a lone bug note becomes a darn task of profile light (board entry-types)
+- 12-17 13:46 board-write by ly:orch: created B1 planparser-extensionless-targets (note)
 
 ## lymnet-farm-layer
 
@@ -17,10 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:56 settle by ly:AUTONOMY: started an answerer for question #8923 from ly:lymnet-farm-layer:plan, because the answerer-start row gives lym the start at the run's level
 - 12-17 10:22 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T14 lymnet-farm-layer: project peer-machines → unattended-nights
-
-## B1 planparser-extensionless-targets
-
-- 12-17 13:46 board-write by ly:orch: created B1 planparser-extensionless-targets (note)
 
 ## dup-shortname-refusal-no-verb
 
@@ -927,7 +928,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 16:31 landing by ly:DOBBY: code-rubric-comments-scribe: landed as 78ab0bac571f
 - 12-16 13:47 board-write by ly:orch: changed T4 code-rubric-comments-scribe: released, status draft → none
-- 12-16 13:47 board-write by ly:triage: changed T4 code-rubric-comments-scribe: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 code-rubric-comments-scribe: a group of one note becomes a draft darn task with profile light
 
 ## tented-gate-subdir-no-test
 
