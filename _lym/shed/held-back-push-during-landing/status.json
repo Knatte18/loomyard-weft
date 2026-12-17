@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T20:32:00Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/held-back-push-during-landing/_lym/landing/summary.md",
+      "at": "2026-12-17T07:03:16Z",
+      "started_at": "2026-12-16T20:32:02Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-17T07:00:00.221919461Z",
+          "end": "2026-12-17T07:00:00.241281618Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-17T07:00:00.318408831Z",
+          "end": "2026-12-17T07:03:15.000057176Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-17T07:03:15.047915302Z",
+          "end": "2026-12-17T07:03:15.530968885Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-17T07:03:15.573823064Z",
+          "end": "2026-12-17T07:03:15.761701526Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-17T07:03:15.84180402Z",
+          "end": "2026-12-17T07:03:15.841964561Z"
+        }
+      ]
     }
   ],
   "product": {
