@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:24:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:24:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## drift-config-stale-reinterpret
+
+- 12-17 13:24 landing by ly:DOBBY: drift-config-stale-reinterpret: landed as 42fdabfadb85
+- 12-17 13:02 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-17 13:00 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
+- 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
+- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## loomcli-test-restructure
 
@@ -37,14 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
 - 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
-
-## drift-config-stale-reinterpret
-
-- 12-17 13:02 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 13:00 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
-- 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
-- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## row-output-paths-from-lym
 
