@@ -175,7 +175,6 @@
       "recipe": "darn",
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
-        "lymnet-module-base",
         "lymnet-farm-layer",
         "farm-slots-from-approval",
         "peer-start-root-steps",
@@ -189,36 +188,6 @@
       "released": "2026-12-16T20:13:08Z",
       "profile": "solid",
       "project": "peer-machines"
-    },
-    {
-      "id": 2934,
-      "handle": "T11",
-      "slug": "lymnet-module-base",
-      "title": "The lymnet module: its base counterparts, test harness and gate, with the network-layer packages moved in",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate",
-        "testkit",
-        "deploy",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record. Code facts the record does not state: internal/peerengine (1535 lines, tests 602) imports fsx, lock, lymdirs, shell, state, farmcore and lymrelease; internal/lymrelease (1357, tests 999) imports fsx, lock, logger, lymdirs, lymtemp, proc, standalonestate and state; internal/farmcore (979, tests 621) imports nothing of lym; the farm part of internal/testkit/releasekit imports lymdirs and lymrelease. Outside importers to rewire: peercli, gatecli, machinecli, cmd/lym, viewcli, quarrycli and tools/deploy. internal/impactset runs `go list ./...` from one module dir (derive.go:61, guards.go:137, mains.go:33) and falls back to Whole for a nested-module path (derive.go:70-100); gatecli/scope.go and gomodule.go:135-155 already carry a module dir per target set; farmlisten reads one root go.sum (dependencies.go:37, :104); the scans walk through internal/testkit/scankit from hardcoded Roots (about 18 cmd/lym tests), the os/exec ban is internal/testkit/enforcement_test.go:46, the file-length ratchet cmd/lym/filelength_test.go, the test-main scan cmd/lym/tmuxisolation_test.go; tools/deploy/main.go:152-170 and internal/testkit/lymbin/lymbin.go:88-95 build ./cmd/lym from the root, where the replace resolves.\nDelivers: D1 whole: lymnet/ with go.mod at github.com/Knatte18/lymnet, the `go` line equal to lym's, lym's go.mod requiring it at v0.0.0 with a replace, no go.work. D4 whole for the concerns the network layer needs: one owner package each for tolerant JSON records, locks, temp directories, links, file watches, process starts and their logging, git on its tree store and the path names under handed-in base directories, built on the versions lym's go.mod requires; the farm server's slot pool counterpart is lymnet-farm-layer's. D5's test main, tier check and plain test-support package (the farm part of releasekit moved in); the starter package and its helper roles are lymnet-farm-layer's. D7 whole but the starter exemption: lym gate test with no target and with ./lymnet/\u003cpkg\u003e runs module packages, impactset placing a module file, a farm run provisioning every module's go.sum, and every repository-wide scan, the tier lint, test-main scan, testkit scans, owner scans and file-length ratchet among them, covering lymnet with the counterparts as owners. Moves internal/peerengine, internal/lymrelease and internal/farmcore into the module with a tool and rewires them onto the counterparts, and every lym importer onto the module. D18's step for the docs this part makes stale: docs/overview.md's package names for the moved packages. PATTERN-file-length and PATTERN-test-speed.\nExports: The counterpart owner packages, called by the moved peer, release and farmcore packages in this part; the moved packages' existing APIs under their new paths, called by peercli, gatecli, machinecli, cmd/lym, viewcli, quarrycli and tools/deploy in this part; the module's test main and tier check, called by every module test package in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2600 changed lines)\n- internal/impactset (about 200 changed lines)\n- internal/gatecli (about 250 changed lines)\n- internal/farmlisten (about 120 changed lines)\n- cmd/lym (about 400 changed lines)\n- internal/testkit (about 60 changed lines)\n- internal/testkit/scankit (about 40 changed lines)\n- internal/testkit/tiergate (about 30 changed lines)\n- internal/machinecli (about 40 changed lines)\n- internal/peercli (about 30 changed lines)\n- tools/deploy (about 30 changed lines)\n- . (about 20 changed lines)\n- pattern (about 40 changed lines)\n- docs (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-16T19:59:40Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "solid",
-      "project": "peer-machines",
-      "discussed": true,
-      "record_body_sha256": "fe65fd5987e59b91169238819a9f59cf75c6c1cbbe59097366f144295432dc58"
     },
     {
       "id": 2935,
@@ -235,9 +204,7 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "lymnet-module-base"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record and lymnet-module-base's module, counterparts, test main, tier check and plain test-support package. Code facts the record does not state: internal/farmserve (12258 lines, tests 9506) imports gaterun (trim.go, namespace_linux.go, serve.go, runner.go), gateslot (runner.go), langtable (six files) and base packages; internal/farmlisten (6683, tests 4654) imports configengine, gaterun and gateslot in run.go and langtable in eight files; internal/farmwire (1775, tests 1050) imports langtable in runmessages.go and dependency.go; internal/testkit/farmkit (579) imports langtable. TestKindRegistries_CoverEveryDeclaredKind sits in farmlisten/language_test.go:12 and farmserve/language_test.go:68 (gatecli's copy stays); the route test is TestFarmRunRoute in farmwire/route_enforcement_test.go:36; cmd/lym/farm.go dispatches the farm modes ahead of cobra (farmModeArgs :77, runFarm :186).\nDelivers: D2's layer split: farmwire, farmlisten, farmserve, farmkit and farmcore's farm decisions placed in the network and farm layers, the network layer never importing the farm layer (peerengine's import of farmcore resolved), the CLI packages and gateslot's hub side staying in lym; the route test's allowed list for the moved packages (the peer service's admission is peer-service-pairing's). D3's job interface built by cmd/lym on gaterun.Attempt, its stand-in in the starter package and the contract half that compares result frames; the language facts as plain data by kind, the farm layer's exported kind lists and their tier0 tests, the named language fact sets in the plain test-support package and their contract test in lym; plain start data for base dirs, settings, machine name, lym path and boot id file. The hub facts reader, its stand-in and its contract half are peer-service-pairing's, since the peer service is its one production caller. D4's slot-pool counterpart. D5's starter package and the re-executed helper roles that replace lymbin.StartFarm for module tests, with D7's testkit scan exempting the starter alone and failing on a test-support package that imports it. D6 whole: the namespace container with a real sshd, tested against the SSH entry, forced command, permitlisten and reverse forward through today's authorized_keys lines. Moves the packages with a tool and rewires cmd/lym, gatecli, gateslot, hubview, viewcli and lymbin. PATTERN-network-module, PATTERN-test-stand-ins and PATTERN-test-isolation, whose module counterparts are complete once the starter package and helper roles land here.\nExports: The job interface, implemented by cmd/lym and called by the farm runner in this part; the farm layer's kind lists and the language-facts type, built by cmd/lym from langtable.Shipped() and read by the kind registries in this part; the server, runner, listener and entry entry points, called by cmd/lym's farm modes and gatecli in this part; the starter package and the sshd container, called by module tests in this part.\n\nThe part changes these packages:\n\n- lymnet (about 3000 changed lines)\n- cmd/lym (about 450 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/gateslot (about 80 changed lines)\n- internal/hubview (about 40 changed lines)\n- internal/viewcli (about 20 changed lines)\n- internal/testkit/lymbin (about 40 changed lines)\n- . (about 10 changed lines)\n- pattern (about 30 changed lines)\n",
@@ -350,7 +317,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "lymnet-module-base",
         "peer-start-root-steps",
         "peer-service-pairing"
       ],
@@ -874,7 +840,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "lymnet-module-base",
         "lymnet-farm-layer",
         "farm-slots-from-approval",
         "step-loops-sigterm-unrecorded",

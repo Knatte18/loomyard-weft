@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-lymnet-farm-layer.md)
 
-Depends on: [`lymnet-module-base`](design-lymnet-module-base.md)
-
 Filed from the Sketch `farm-own-boundary`.
 
 Takes: The Sketch's decision record and lymnet-module-base's module, counterparts, test main, tier check and plain test-support package. Code facts the record does not state: internal/farmserve (12258 lines, tests 9506) imports gaterun (trim.go, namespace_linux.go, serve.go, runner.go), gateslot (runner.go), langtable (six files) and base packages; internal/farmlisten (6683, tests 4654) imports configengine, gaterun and gateslot in run.go and langtable in eight files; internal/farmwire (1775, tests 1050) imports langtable in runmessages.go and dependency.go; internal/testkit/farmkit (579) imports langtable. TestKindRegistries_CoverEveryDeclaredKind sits in farmlisten/language_test.go:12 and farmserve/language_test.go:68 (gatecli's copy stays); the route test is TestFarmRunRoute in farmwire/route_enforcement_test.go:36; cmd/lym/farm.go dispatches the farm modes ahead of cobra (farmModeArgs :77, runFarm :186).
