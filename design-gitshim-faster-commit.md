@@ -1,6 +1,6 @@
 # Make a commit through the git shim fast
 
-`gitshim-faster-commit` · Task · enhancement, git · running · PR-Review
+`gitshim-faster-commit` · Task · enhancement, git · landing · Finalize
 
 ## Seen
 
