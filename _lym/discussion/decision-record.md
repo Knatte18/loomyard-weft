@@ -49,3 +49,9 @@ File each finding as a note on loomyard's board, one per finding, as the earlier
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-411ca4 -->
+- Ruled by arbiter on 2026-12-17, on finding F4, at round 1 at Code-Bouncer of run area-trial-sandboxes-round-3: Set \`shuttle.tenting\` to false in the default layer of cs and sbone, since step 3 is red in both, and leave it on in lyt; then make the report's Setup section and \`_lym/landing/summary.md\` say that it is on in lyt only and was turned off in cs and sbone for the red step 3, in place of the text that calls leaving it on a departure from the plan. If a hub refuses the write, quote the refusal in the fixer report and do not state the switch as off there.
+<!-- /lym:ruling arbiter-r1-411ca4 -->
