@@ -1,58 +1,53 @@
-# One entry-type rule set and one triage instruction, read by every role
+# State once what each board entry type becomes; enforce the motif rule
 
-## Why
+The rules for what a board entry becomes as a task were restated, in differing words,
+in the board policy, the triage prompts and role texts, and the raddle prompt.
+Each reader followed its own copy, and the triage agent, which never loads the board policy,
+made motif tasks of enhancement notes although a motif is meant for new design.
 
-A triage agent at full autonomy made motif tasks out of two enhancement notes, against the rule that a motif is for new design only.
-The rules for what an entry becomes were written in several places in different words:
-the board policy's Recipes and Profiles sections, the triage agent's prompt, the autonomy module's triage mail, the orch's triage role file and the raddle stencil.
-Each reader followed its own copy, and the triage agent never loaded the board policy.
-The triage rules themselves were also kept in three texts, each in its own words.
+The rules now live in one shipped spec, `contracts/specs/board-entry-types-spec.md`,
+which `lym board entry-types` prints from the hub's copy.
+It gives each type's recipe and profile, the profile choices and the bundling rule.
+The other texts point at it instead of restating it.
 
-## What changes
-
-- **One entry-type rule set.** The new spec `contracts/specs/board-entry-types-spec.md` states once what each type becomes, with which recipe and profile:
-  `bug` and `enhancement` become darn with profile `light` or `solid`, and run motif only with a stated reason.
-  `feature` runs motif only for new design that needs planning or a Discussion.
-  `research` becomes darn with profile `research` or `driver`, `sketch` becomes only its raddle task, `user` is never a task,
-  and any other type becomes darn.
-  The spec also holds the profiles and the bundling rule.
-  `lym board entry-types` prints the hub's copy.
-- **The board enforces the motif rule.** Entries gain a `motif_reason` field.
-  A write that leaves a `bug` or `enhancement` task on the motif recipe, its own or the board's default, with no `motif_reason` is refused.
-  A `motif_reason` set or changed by a run's agent, the triage agent included, is refused too.
-  The refusals name their way forward: recipe darn, or a report to the orch with the reason.
-  A task that already stood on motif with no reason still takes other writes.
-  The field is an upsert key and merges on replay.
-- **One triage instruction.** The new spec `contracts/specs/beam-triage-spec.md`, printed by `lym beam triage-rules`, holds every triage rule:
-  shared sections for every reader, then one section for the triage agent and one for the orch.
-  The triage agent's prompt keeps only its own role: its listing, writes, refusals, escalation and report.
-  The autonomy triage mail points at the instruction.
-  The orch's triage role file keeps only the `beam.triage_*` settings and points at the instruction.
-- **A reusable pattern.** `internal/specverb` builds the read-only verb that prints a deployed spec, and both new verbs use it.
-  `PATTERN-stencil-ownership` (in `PATTERN.md` and its background) and heddle's placement rules now say:
-  a job's rules that several roles share are one spec, printed by its verb, and each role's text points at it.
-- **Pointers in place of copies.** The board policy's Recipes and Profiles sections, its bundling and research-profile lines,
-  the raddle stencil's restated darn rule and the `ly:board` skill now point at `lym board entry-types`.
+The board also enforces the part a program can check.
+A write that leaves a `bug` or `enhancement` task on recipe `motif`, named or by default, is refused
+unless the entry carries a non-empty `motif_reason`.
 
 ## Design decisions
 
-- Both rule sets are deployed specs, read at call time through `stencilstore`, not embedded text.
-  This follows `PATTERN-stencil-ownership`, under which only the orch role is embedded.
-  A hub can therefore edit its copy, and the verbs print that copy.
-- An operator decision of 2026-12-16 widened the change to a single triage instruction shared by the triage agent and the orch.
-  The same decision placed it as a deployed spec with its own verb, and asked for the pattern to be reusable.
-  It was given by message and is not written into the change's original statement of work.
-- The operator and an orch may state a `motif_reason`; no run's agent may.
-- The board refuses only writes that bring a task into the unreasoned motif state, so existing board entries keep working.
+- `motif_reason` is a new field on the entry.
+  A run's agent session cannot set, change or clear it.
+  An agent that believes a `bug` or `enhancement` entry needs a Discussion makes no `motif` task,
+  and reports that to the orch with its reason.
+- The triage agent makes a `motif` task only of a note the rule set gives one,
+  no longer of any note that needs a Discussion.
+- A task that already stood on recipe `motif` with no reason still takes other writes.
+  The check refuses only a write that brings an entry into that state.
+- A recurring note files its `motif_reason` with the task, and is refused at filing when it needs one and has none.
+- The intake agent cannot put `motif_reason` on a new note.
+- The triage agent cannot make an unreasoned motif task of a `bug` or `enhancement` note,
+  even when the same write removes that label or folds the note into another.
+- How a triage line becomes tasks is likewise one spec, `contracts/specs/beam-triage-spec.md`,
+  printed by `lym beam triage-rules` for both the triage agent and the orch.
+  `internal/specverb` builds both printing verbs,
+  and `PATTERN-stencil-ownership` now says that rules several roles share are one printed spec.
+- The triage agent takes each task's profile from the rule set but may still use only `light` or `solid`.
+  A note needing another profile stays a note and is escalated to the orch.
+- `board entry-types` is allowed in read-only sessions.
+  It is refused under `--board-path`, since the spec is read from the hub.
 
-## Tests
+## To check by hand
 
-- `TestMotifReasonGuard` (`internal/boardengine`) covers both refusals and their passing cases:
-  operator and orch with a reason, a promote to motif, a cleared reason, a feature task, and a legacy task edited by a run's agent.
-  Refused writes leave `board.json` byte-identical.
-- `TestTriageStrandGuard` pins that the triage strand's create write of a bug motif task is refused,
-  while it may still make a feature note a motif task.
-- The specs registry tests pin the two new spec names and where they are deployed.
+- The shared triage instruction (`contracts/specs/beam-triage-spec.md`), the verb `lym beam triage-rules`
+  (`internal/beamcli/cli.go`) and the shared-job-texts rule in `pattern/PATTERN-stencil-ownership.md`
+  go beyond stating the entry-type rules once. Confirm that they belong in this change.
+- `internal/boardengine/arrasrelease.go` still offers a plain `"recipe":"motif"` upsert as the way forward
+  for an arras task with no stored decision record.
+  On a `bug` or `enhancement` task with no `motif_reason`, the new check refuses that write.
+- Outside the triage agent, the check reads the labels a write leaves,
+  so one write that drops the `bug` or `enhancement` label and sets `motif` passes without a reason.
+  A run's agent can make that write on a task it may edit.
 
 ## Merge danger
 
