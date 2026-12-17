@@ -1074,15 +1074,12 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-service-pairing",
-        "peer-watch-relea-followup-e1f1b8"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "After a swap the farm checks its server serves again, and returns to the kept release when it does not",
       "body": "The farm machine and the linked machines should run overnight under full autonomy with no one watching.\nA lym release that leaves a farm unable to take the next release stops that farm until the operator runs the peer setup script as root by hand.\n\n## What holds today\n\n`PATTERN-lym-release` makes a receiver install only a verified, newer release, and probe the new `lym` before it replaces the old.\nA release that fails the probe installs nothing.\n\n## The gap\n\nA release that passes the probe can still break the farm after the swap:\nthe restarted server fails to start, refuses every link, or cannot take a newer release.\nNo step brings back the release it ran before, so the farm stays down, and every gate call falls back to the caller's own machine.\n\n## What to build\n\n- Keep the release a farm ran before each swap.\n- After a swap, the farm checks that its server serves again within a bounded time:\n  it starts, accepts a peer link, and can report its release.\n- When that check fails, the farm swaps back to the kept release and restarts on it.\n- The farm reports the failed release and the swap back to the caller over the peer link,\n  so the caller's hub posts it to its orch as a status line.\n- A caller holds back the release it pushes to a farm that swapped back from it, until a newer release exists.\n\n## Tests\n\nExtend the existing broad swap tests in `internal/farmserve` and `internal/farmlisten`,\n`TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` and `TestAProbedReleaseIsInstalled`,\nwith a release that passes the probe but whose server fails after the swap.\n",
       "created": "2026-12-17T09:11:51Z",
-      "revised": "2026-12-17T09:56:45Z",
+      "revised": "2026-12-17T10:14:57Z",
       "released": "2026-12-17T09:11:54Z",
       "profile": "solid",
       "project": "unattended-nights"

@@ -2,8 +2,6 @@
 
 `farm-release-swap-back` · Task · enhancement, farm
 
-Depends on: [`peer-service-pairing`](design-peer-service-pairing.md), [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md)
-
 The farm machine and the linked machines should run overnight under full autonomy with no one watching.
 A lym release that leaves a farm unable to take the next release stops that farm until the operator runs the peer setup script as root by hand.
 
