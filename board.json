@@ -1205,6 +1205,25 @@
       "released": "2026-12-17T15:12:41Z",
       "profile": "solid",
       "project": "gate-speed"
+    },
+    {
+      "id": 2998,
+      "handle": "R1",
+      "slug": "trial-step3-rerun-cs-sbone",
+      "title": "Rerun step 3 of the tenter trial on cs and sbone",
+      "kind": "note",
+      "labels": [
+        "research"
+      ],
+      "issues": [],
+      "depends_on": [
+        "tenting-dotnet-nuget-denied"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,\nand `shuttle.tenting` is off there for that reason; it is on in `lyt` only.\nThe findings behind step 3 are built, but for the tented `dotnet` build on `cs`, which `tenting-dotnet-nuget-denied` studies.\n\n## Idea\n\nOnce that study lands and any grant it proposes is decided, turn `shuttle.tenting` on in `cs` and `sbone` again\nand rerun step 3 of the trial on both, one run each and at most one repeat.\nIf it passes, tenting stays on there; if not, it is turned off again and each new failure is its own note.\n",
+      "created": "2026-12-17T15:20:34Z",
+      "revised": "2026-12-17T15:20:34Z"
     }
   ],
   "prime_owner": "neve",
