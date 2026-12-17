@@ -1,0 +1,37 @@
+verdict: resume
+reason: |-
+  The round escalated on one decision finding, F3: no Windows run backs the claim that the farm comes back after a reboot with no one logged on.
+  The board entry asks for that claim in the docs and the closing line, and asks only for the render test, so a Windows run before landing is no condition of the task.
+  No run agent can make such a run either.
+  I accept the gap and have the docs say what to do if the farm does not answer after a reboot.
+  That text holds whichever way a later Windows check turns out.
+  The round's one BLOCKING finding, F1, is fixed: the diff declares farmKeeperHoldArgs once, and both the keeper command and step 7's stop filter take it through {hold}.
+  The round's verification file closes it too.
+  Round 1 is below the hard cap and the ruling leaves one docs edit, so the segment continues with F3 in scope.
+  The next round also reviews the fixes of F2, F4 and F5, which the ledger still lists as open.
+  I made no commit.
+verbs:
+  - |-
+    lym loom circling continue farm-boot-restart --in-scope F3 --why "Arbiter ruling on F3: accept that the boot claim has no Windows run behind it, keep the claim the board entry asks for, and have the fixer add to docs/gate-farm.md what to do when the farm does not answer after a reboot; the Windows check is filed as follow-up work."
+rulings:
+  - finding: F3
+    call: |-
+      Accept the boot claim without a Windows run, and keep the sentences that say the farm comes back after a reboot, in the docs, the comments and the script's Ready line, since the board entry asks for them. The fixer makes one edit, in docs/gate-farm.md right after the sentence that names `%ProgramData%\lymfarm\keeper.log`: say that, should the farm not answer after a reboot, the operator reads that log, and that where it shows `wsl.exe` does not start with no one logged on, the task `lymfarm SSH` may need to run with the account's stored password, set in Task Scheduler, which a later run of the setup script sets back. This ruling replaces the finding's "The fixer makes neither change on its own". Keep the "To check by hand" section of the change description, which says the script was not run on Windows.
+    follow_up:
+      title: |-
+        Check on a Windows farm machine that the farm comes back after a reboot with no one logged on
+      body: |-
+        The farm setup script registers the scheduled task `lymfarm SSH` with a startup trigger and an S4U principal. It was never run on Windows, and no run agent can do that, so the review accepted the claim unverified.
+
+        To check on a farm machine such as Septim:
+
+        1. Run the new setup script on a machine with an open `lymfarm SSH` window: the window closes, the task is registered and running, and the port answers.
+        2. Run it again: one `wsl.exe -u root -e sleep infinity` runs, and no second keeper `powershell.exe` is left.
+        3. Reboot, log on to nothing, and run `ssh` to the farm port from the hub's machine.
+        4. If the farm does not answer, read `%ProgramData%\lymfarm\keeper.log`. A missing log may mean the task cannot write there or did not start.
+
+        If `wsl.exe` does not start under S4U, the script's principal needs another logon type, such as a stored password.
+        The note `septim-unattended-setup` has the operator create a startup task by hand in its step 2, which this script's task is meant to replace.
+      labels:
+        - farm
+        - deploy
