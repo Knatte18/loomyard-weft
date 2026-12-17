@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:34:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:34:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-check-slow-loose-objects
+
+- 12-17 07:34 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:33 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: depends_on
+- 12-16 18:30 board-write by ly:triage: changed T2 tenter-check-slow-loose-objects: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note tenter-check-slow-loose-objects alone, its work is in internal/tenting; one note per package makes a draft darn task, profile light
 
 ## area-trial-sandboxes-round-3
 
@@ -43,13 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:08 board-write by ly:orch: changed T3 area-trial-sandboxes-round-3: released, status draft → none
 - 12-16 17:58 board-write by ly:orch: created T3 area-trial-sandboxes-round-3 (task)
-
-## tenter-check-slow-loose-objects
-
-- 12-17 07:33 run-start by ly:DOBBY: started the run's first pass
-- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: released, status draft → none
-- 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: depends_on
-- 12-16 18:30 board-write by ly:triage: changed T2 tenter-check-slow-loose-objects: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note tenter-check-slow-loose-objects alone, its work is in internal/tenting; one note per package makes a draft darn task, profile light
 
 ## entry-type-rule-set
 
