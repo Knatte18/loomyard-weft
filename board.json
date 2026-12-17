@@ -801,6 +801,7 @@
       "body": "Found in docs/research/area-trial-sandboxes-round-3.md. A trial run by a writer needs the hub orch to set a task profile.",
       "created": "2026-12-17T07:14:19Z",
       "revised": "2026-12-17T07:14:19Z",
+      "triage_skip": "triage agent 2026-12-17: needs an operator decision; letting a task session set a profile relaxes the board guard that the sandbox-verb decision record keeps",
       "filed_by": "area-trial-sandboxes-round-3"
     }
   ],
