@@ -1,6 +1,6 @@
 # One tenter confinement per host step
 
-`host-step-one-confinement` · Task · enhancement, fabric, gate · running · PR-Review
+`host-step-one-confinement` · Task · enhancement, fabric, gate · landing · Finalize
 
 ## Problem
 
