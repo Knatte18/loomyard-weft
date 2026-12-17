@@ -1,11 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -210,6 +210,21 @@
       "output": "",
       "at": "2026-12-17T07:51:14Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lymnet-module-base/_lym/weaver/summary.md",
+      "at": "2026-12-17T09:49:57Z",
+      "started_at": "2026-12-17T07:51:16Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-17T09:44:01.427334011Z",
+          "end": "2026-12-17T09:49:46.879557979Z"
+        }
+      ]
     }
   ],
   "product": {
