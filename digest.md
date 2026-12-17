@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:34:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:37:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## entry-type-rule-set
+
+- 12-17 07:37 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F2): the arbiter's round-1 ruling arbiter-r1-ff2a9f, recorded in the decision record's Rulings section, keeps the single triage instruction (contracts/specs/beam-triage-spec.md), lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule, and it settles the finding; the code matches it and no fixer work follows. Round 2 is at the hard cap with no open BLOCKING finding, a green live gate and verdict CONVERGED, so accept.
+- 12-17 07:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 07:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-17 07:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-17 07:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule; the run's parent widened the task to it mid-run, and it serves the goal that the triage texts point at the rule set and never restate it. No fixer work from the ruling. Continue because the judge's verdict is CONTINUE: the fixes for the open MEDIUM design findings F3-F6 and the rest still need a review round.
+- 12-17 06:56 settle by ly:AUTONOMY: dropped the answerer of question #8817, because the question is settled, moved to the orch or gone
+- 12-16 20:34 settle by ly:AUTONOMY: started an answerer for question #8817 from ly:entry-type-rule-set:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 20:25 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
+- 12-16 20:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: body
+- 12-16 20:25 settle by ly:orch: cancel --remove
+- 12-16 20:25 board-write by operator: changed T4 entry-type-rule-set: status running · Darn-Write → draft
+- 12-16 20:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
+- 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
 
 ## T3 tenting-approved-policy-refused
 
@@ -56,25 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:08 board-write by ly:orch: changed T3 area-trial-sandboxes-round-3: released, status draft → none
 - 12-16 17:58 board-write by ly:orch: created T3 area-trial-sandboxes-round-3 (task)
-
-## entry-type-rule-set
-
-- 12-17 07:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 07:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 07:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 07:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule; the run's parent widened the task to it mid-run, and it serves the goal that the triage texts point at the rule set and never restate it. No fixer work from the ruling. Continue because the judge's verdict is CONTINUE: the fixes for the open MEDIUM design findings F3-F6 and the rest still need a review round.
-- 12-17 06:56 settle by ly:AUTONOMY: dropped the answerer of question #8817, because the question is settled, moved to the orch or gone
-- 12-16 20:34 settle by ly:AUTONOMY: started an answerer for question #8817 from ly:entry-type-rule-set:darn, because the answerer-start row gives lym the start at the run's level
-- 12-16 20:25 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
-- 12-16 20:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: body
-- 12-16 20:25 settle by ly:orch: cancel --remove
-- 12-16 20:25 board-write by operator: changed T4 entry-type-rule-set: status running · Darn-Write → draft
-- 12-16 20:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
-- 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
 
 ## sandbox-verb-broker
 
@@ -799,11 +800,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:58 landing by ly:DOBBY: creel-inject-external-no-stamp: landed as cef0d227abca
 - 12-16 07:50 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-16 07:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## readme-drop-done-section
-
-- 12-16 07:34 landing by ly:DOBBY: readme-drop-done-section: landed as c5e685f77a35
-- 12-16 07:34 board-write by operator: removed T11 readme-drop-done-section
 
 ## Events with no entry
 
