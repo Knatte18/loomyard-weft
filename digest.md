@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T06:59:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:00:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lymnet-module-base
 
+- 12-17 07:00 settle by ly:orch: decision add: F2: farmkit may import the module kit until lymnet-farm-layer moves it, because The next part of the same Sketch moves the kit, so rewriting peers.go now would be work thrown away a part later. The exemption is named and bounded by one constant that the later part deletes.
 - 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 20:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8807 to ly:lymnet-module-base:plan, because the orch answered the forward of the question
 - 12-16 20:26 board-write by operator: replaced the decision record of T11 lymnet-module-base
