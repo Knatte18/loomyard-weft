@@ -1,4 +1,4 @@
-# Skills only load shipped rule files; no skill is the source of a rule
+# Content a skill and a stencil both need lives in one shared file, which each loads
 
 `skills-only-load-sources` · Task · enhancement, heddle, docs
 
@@ -8,8 +8,14 @@ Depends on: [`one-instruction-per-job`](design-one-instruction-per-job.md), [`en
 
 The operator finds the board-policy skill far too long, and dislikes a skill being the source of anything (2026-12-16).
 Today board-policy is rendered from `internal/heddleengine/board-policy.md` and holds the rules themselves, and ly:board holds the board verbs documentation.
+Stencils often need what a skill holds, and today they cannot read it from one place.
 
 ## Idea
 
-Every rule lives in a shipped file or in code. A skill is only a thin wrapper that loads such a file into an agent that needs it.
+Content that more than one kind of reader needs, such as a skill and a stencil, lives in one shared shipped file or in code;
+each skill and stencil that needs it loads or points at that file, and never holds its own copy.
+A skill whose content only that skill's readers need may keep it.
 Split board-policy into short shipped files by topic, each loaded only where needed, and cut what lym already enforces in code.
+
+Operator decision (2026-12-17): no universal rule that a skill is never a source;
+the rule is that content a stencil or another reader also needs moves to a shared place.
