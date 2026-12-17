@@ -8681,3 +8681,4 @@
 {"time":"2026-12-17T07:37:28.780990505Z","id":"376fa8981f981b2f","machine":"neve","actor":"arbiter","slug":"entry-type-rule-set","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-17T07:37:28.911398248Z","id":"1c13be0969aa5e4a","machine":"neve","actor":"arbiter","slug":"entry-type-rule-set","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-17T07:37:29.369062047Z","id":"76b213baf06f28e3","machine":"neve","actor":"ly:AUTONOMY","slug":"entry-type-rule-set","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-17T07:44:57.874174117Z","id":"0b799811f4d880b8","machine":"neve","actor":"ly:DOBBY","slug":"gitshim-faster-commit","kind":"run-start","what":"started the run's first pass","why":""}
