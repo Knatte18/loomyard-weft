@@ -2,17 +2,17 @@
 
 **Create:**
 - `cmd/lym/farmjob.go`
-- `plan:cmd/lym#gateJobs` -> `type gateJobs struct`
-- `plan:cmd/lym#gateJobs.Run` -> `func (gateJobs) Run(ctx context.Context, job farmjob.Job, output io.Writer) farmwire.RunResult`
-- `plan:cmd/lym#gateJobs.RemovePrebuilt` -> `func (gateJobs) RemovePrebuilt(path string) bool`
-- `plan:cmd/lym#gateJobs.IsPrebuiltHold` -> `func (gateJobs) IsPrebuiltHold(path string) bool`
+- `cmd/lym#gateJobs`
+- `cmd/lym#gateJobs.Run`
+- `cmd/lym#gateJobs.RemovePrebuilt`
+- `cmd/lym#gateJobs.IsPrebuiltHold`
 - `cmd/lym/farmjob_integration_linux_test.go`
-- `plan:cmd/lym#TestFarmJobs_TheStandInAnswersAsTheGateDoes` -> `func TestFarmJobs_TheStandInAnswersAsTheGateDoes(t *testing.T)`
+- `cmd/lym#TestFarmJobs_TheStandInAnswersAsTheGateDoes`
 - `internal/farmserve/toolfloors.go`
-- `plan:internal/farmserve#ToolFloors` -> `type ToolFloors struct`
+- `internal/farmserve#ToolFloors`
 - `internal/farmserve/runslot.go`
-- `plan:internal/farmserve#takeRunSlot` -> `func takeRunSlot(dir string) (path string, release func() error, err error)`
-- `plan:internal/farmserve#UseLanguages` -> `func UseLanguages(languages farmlang.Table)`
+- `internal/farmserve#takeRunSlot`
+- `internal/farmserve#UseLanguages`
 
 **Delete:**
 - `internal/farmserve#wireResult`

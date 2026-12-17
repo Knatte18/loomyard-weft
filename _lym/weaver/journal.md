@@ -130,3 +130,20 @@ Reads:
 - `lymnet/testkit/farmstart/install.go`: Install, CopyExecutable and Run
 - `lymnet/testkit/farmstart/start_linux.go`: StartFarm and StartUnprivilegedFarm
 - `internal/testkit/enforcement_test.go` lines 13-125: the testkit import rules, the starter's exemption and testkitFindings
+
+## Batch 12-farm-server-seams, attempt 1
+
+The farm server's production files no longer import gaterun, gateslot, langtable, buildvcs, toolfloor, durfmt or lymtemp.
+They still import lymdirs, lock, logger, proc, fsx, gitexec and fslink from lym; integration test files still use gateslot and langtable.
+An in-process farmserve user must call farmserve.UseLanguages first. A test server that takes a release push needs Options.TempDir.
+The run's slot lock name is farmserve's own constant runSlotName in runslot.go.
+TestTrimRemovesEveryKindOfItem moved to trim_unix_test.go, since farmstart.Jobs builds on unix only and broke the Windows test build.
+The tier1 guard TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (not part of the card gate) still FAILS at this head,
+only on functions of lymnet/spawn, netlog, internal/filelock and internal/gitstore from earlier batches.
+
+Reads:
+- `internal/farmserve/runner.go`: RunnerOptions (Jobs, TempDir), processTempDir and runRequest, which builds one farmjob.Job
+- `internal/farmserve/language.go`: the kind registries keyed by farmlang kinds, UseLanguages and servedLanguages
+- `internal/farmserve/serve.go` lines 38-145: Options, with Floors, Jobs and TempDir
+- `cmd/lym/farmjob.go`: gateJobs, lym's implementation of farmjob.Jobs over gaterun
+- `cmd/lym/farm.go` lines 186-215: runFarm, which hands the farm its language facts; farmServeOptions and farmRunAttempt below fill the seams

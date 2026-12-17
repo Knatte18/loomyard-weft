@@ -18,7 +18,7 @@
 - `cmd/lym#TestNetworkModule_GoModKeepsItsBounds`
 - `cmd/lym#TestNetworkModule_EachConcernHasItsOwner`
 - `cmd/lym#TestFarmLanguageFacts_MatchTheShippedTable`
-- `plan:cmd/lym#TestFarmJobs_TheStandInAnswersAsTheGateDoes`
+- `cmd/lym#TestFarmJobs_TheStandInAnswersAsTheGateDoes`
 
 **After:**
 - `16-farm-packages-move`

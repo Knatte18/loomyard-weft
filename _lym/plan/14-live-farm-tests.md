@@ -81,8 +81,8 @@
 - `lymnet/testkit/netkit#ProbedCommit`
 - `lymnet/lymrelease#ReadRelease`
 - `lymnet/lymrelease#ReadPin`
-- `plan:internal/farmserve#UseLanguages`
-- `plan:internal/farmserve#ToolFloors`
+- `internal/farmserve#UseLanguages`
+- `internal/farmserve#ToolFloors`
 - `internal/gateslot#FarmFacts`
 - `internal/lymtemp#Dir`
 
