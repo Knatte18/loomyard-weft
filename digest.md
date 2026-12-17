@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T14:01:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T14:03:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tenting-approved-policy-refused
+## T5 loomcli-test-restructure
 
-- 12-17 14:01 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
-- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 alone, a tenting host git bug, becomes its own light darn task
-
-## loomcli-test-restructure
-
+- 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
 - 12-17 13:54 settle by ly:orch: decision add: D, E and F wait on run-machinery-core and autonomy-two-levels, because Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
 - 12-17 13:54 settle by ly:orch: decision add: Aim 2 answered by D8; engine reads stay out, because Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
 - 12-17 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
@@ -23,6 +18,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
 - 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
 - 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
+
+## tenting-approved-policy-refused
+
+- 12-17 14:01 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
+- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 alone, a tenting host git bug, becomes its own light darn task
 
 ## dup-shortname-refusal-no-verb
 
@@ -951,7 +952,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 16:09 landing by ly:DOBBY: pattern-at-anchor: landed as f64ffd1a7c96
 - 12-16 14:04 run-start by ly:DOBBY: started the run's first pass
 - 12-16 14:03 run-start by ly:DOBBY: started the run's first pass
-- 12-16 14:02 board-write by ly:orch: changed T7 pattern-at-anchor: body
 
 ## F1 area-trial-lyt-6ae2d1-decisions
 
@@ -1082,6 +1082,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 14:04 board-write by operator: changed T3 restart-cut-run-not-resumed: depends_on; changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T14 cleanup-remote-weft-only: depends_on; removed T6 review-branch-ow-followup-9b92b1
 - 12-16 14:03 settle by ly:triage: the triage agent settled its line: tasks made: `weaver-spent-ladder-stop-reason` (`weaver-spent-ladder-stop-reason`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is one bug confined to internal/weaverengine with its fix stated in the body, and the named code is on main, so it became a draft darn task with profile light, without depends_on or release.
 - 12-16 14:03 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-16 14:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-16 14:02 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
