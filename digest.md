@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:43:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:44:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-dir-outside-anchor
+
+- 12-17 11:44 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the Finalize landing halt as the entry's second guard; it refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard is a merge-state guard over lym's own commits only and would not see the agent commit the entry describes; its rows extend the existing autorun_test.go, so no new test file. The ruling leaves no fixer work; the continue stands on the judge's CONTINUE for gating F1, whose round-1 fix (PathsAt seam) the next round reviews.
+- 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 10:56 run-start by ly:DOBBY: started the run's first pass
+- 12-17 10:37 board-write by ly:orch: changed T11 lym-dir-outside-anchor: body, brief, title
+- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
+- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
+- 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
 
 ## host-step-one-confinement
 
@@ -34,15 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 11:34 board-write by ly:orch: changed T20 beam-to-root-driven: released, status draft → none
 - 12-17 11:33 board-write by ly:orch: created T20 beam-to-root-driven (task)
-
-## lym-dir-outside-anchor
-
-- 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:37 board-write by ly:orch: changed T11 lym-dir-outside-anchor: body, brief, title
-- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
-- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
-- 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
 
 ## gate-package-ratchet
 
