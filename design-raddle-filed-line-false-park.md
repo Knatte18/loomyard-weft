@@ -2,6 +2,8 @@
 
 `raddle-filed-line-false-park` · Task · bug, loom · draft
 
+Depends on: [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md)
+
 ## Seen
 
 The raddle filing line in `internal/loomshed/raddlefile.go` always says "every filed task is released, bar one under a park",
