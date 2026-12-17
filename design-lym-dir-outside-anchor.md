@@ -1,6 +1,6 @@
 # Refuse _lym and .lym at a worktree root that is not the anchor
 
-`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · running · Drift-Baseline
+`lym-dir-outside-anchor` · Task · bug, cwd, darn, shuttle · running · Drift-Await
 
 ## What happened
 
