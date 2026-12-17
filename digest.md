@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T13:46:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T13:46:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lymnet-farm-layer
 
+- 12-17 13:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 13:46 settle by ly:AUTONOMY: started an answerer for question #8971 from ly:lymnet-farm-layer:weaver, because the answerer-start row gives lym the start at the run's level
 - 12-17 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8923 to ly:lymnet-farm-layer:plan, because the orch answered the forward of the question
 - 12-17 10:57 board-write by operator: replaced the decision record of T14 lymnet-farm-layer
