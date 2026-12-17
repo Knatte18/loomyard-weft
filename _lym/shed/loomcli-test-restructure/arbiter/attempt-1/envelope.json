@@ -1,0 +1,16 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 stopped on two decision findings, and the board entry and the record settle both.\nEach answer is recorded as an arbiter decision that names its exact edits.\n\nF10: D8 answers aim 2. The entry leaves to the Discussion which reads move and which stay git processes.\nThe gitrepo reads D8 lists as go-git do go through readGoGit in the code, and IsAncestor and CommitsNotIn are history walks.\nPATTERN-gitrepo-client-boundary keeps such walks, and ref, config and worktree listings, as git processes.\nThe listings beneath the verbs belong to fabricengine and landingshed, which Scope puts out.\n\nF11: task A depends on autonomy-two-levels, which depends on run-machinery-core, so the whole split runs after both.\nThe entry asks for depends_on set so no two parallel tasks change the same files.\nThe overlap starts at A, not at D as the finding assumed: wiringfamily_autonomy_test.go and wiringfamily_pairhub_test.go\nhold rows on the settings those two tasks remove, and A edits both files for its copy helper.\nThat these files change is read from the two entries' bodies and the code, since neither entry lists its loomcli files.\nThe split's tasks are not filed yet, so the parent can still choose another order when filing them.\n\nThe segment continues rather than accepts: F1 and F2 are open BLOCKING entries in the round's ledger.\nThe fixer reports both fixed, and the record shows the edits, but no review has checked them yet.\nRound 2 checks them and applies the edits the two decisions name.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add loomcli-test-restructure --by arbiter --title 'D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10)' --decision … --rationale …",
+    "lym loom decision add loomcli-test-restructure --by arbiter --title 'Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)' --decision … --rationale …",
+    "lym loom circling continue loomcli-test-restructure --why 'F10 and F11 are answered by two arbiter decisions from the board entry and the record; the next round applies their edits and checks the fixes of F1 and F2'"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomcli-test-restructure/_lym/shed/loomcli-test-restructure/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-test-restructure/_lym/shed/loomcli-test-restructure/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step loomcli-test-restructure --until-stop --arbiter-attempt 1"
+}

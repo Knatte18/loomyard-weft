@@ -1,0 +1,27 @@
+verdict: resume
+reason: |-
+  Round 1 stopped on two decision findings, and the board entry and the record settle both.
+  Each answer is recorded as an arbiter decision that names its exact edits.
+
+  F10: D8 answers aim 2. The entry leaves to the Discussion which reads move and which stay git processes.
+  The gitrepo reads D8 lists as go-git do go through readGoGit in the code, and IsAncestor and CommitsNotIn are history walks.
+  PATTERN-gitrepo-client-boundary keeps such walks, and ref, config and worktree listings, as git processes.
+  The listings beneath the verbs belong to fabricengine and landingshed, which Scope puts out.
+
+  F11: task A depends on autonomy-two-levels, which depends on run-machinery-core, so the whole split runs after both.
+  The entry asks for depends_on set so no two parallel tasks change the same files.
+  The overlap starts at A, not at D as the finding assumed: wiringfamily_autonomy_test.go and wiringfamily_pairhub_test.go
+  hold rows on the settings those two tasks remove, and A edits both files for its copy helper.
+  That these files change is read from the two entries' bodies and the code, since neither entry lists its loomcli files.
+  The split's tasks are not filed yet, so the parent can still choose another order when filing them.
+
+  The segment continues rather than accepts: F1 and F2 are open BLOCKING entries in the round's ledger.
+  The fixer reports both fixed, and the record shows the edits, but no review has checked them yet.
+  Round 2 checks them and applies the edits the two decisions name.
+verbs:
+  - |-
+    lym loom decision add loomcli-test-restructure --by arbiter --title 'D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10)' --decision … --rationale …
+  - |-
+    lym loom decision add loomcli-test-restructure --by arbiter --title 'Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)' --decision … --rationale …
+  - |-
+    lym loom circling continue loomcli-test-restructure --why 'F10 and F11 are answered by two arbiter decisions from the board entry and the record; the next round applies their edits and checks the fixes of F1 and F2'
