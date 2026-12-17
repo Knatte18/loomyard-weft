@@ -1041,30 +1041,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 2975,
-      "handle": "T33",
-      "slug": "test-prune-heavy-packages",
-      "title": "Merge or drop redundant tests in the heaviest packages",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Every test rule judges only the diff, so old tests never get revised; prune the heaviest packages in the order the gate weight study ranks",
-      "body": "Every test rule judges only the tests a diff adds or changes, so tests already in the tree are never revised, and the gates have grown heavy again.\n`internal/fabricengine` ran its full suite in under 20 s after the restructuring, down from about 2.5 min, and now runs over 60 s in a whole-tree finalize call on Neve.\n\nTake the heaviest packages, `internal/fabricengine` first, ranked by their package times in the tier run records and `lym gate report`.\nIn each, merge narrow tests into broad ones, drop tests whose coverage another test already holds, and move slow tests to a later tier, as `PATTERN-test-speed` asks.\nThe run stops once `internal/fabricengine` runs within 30 s on Neve and the next two heaviest packages within the 60 s budget.",
-      "status": "done",
-      "created": "2026-12-17T09:07:08Z",
-      "revised": "2026-12-17T09:19:33Z",
-      "released": "2026-12-16T18:31:43Z",
-      "profile": "solid",
-      "project": "gate-speed"
-    },
-    {
       "id": 2976,
       "handle": "P2",
       "slug": "gate-speed",
@@ -1082,8 +1058,7 @@
       "created": "2026-12-17T09:08:58Z",
       "revised": "2026-12-17T09:09:17Z",
       "order": [
-        "gate-package-ratchet",
-        "test-prune-heavy-packages"
+        "gate-package-ratchet"
       ],
       "lane": "fast"
     },
@@ -1167,9 +1142,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-prune-heavy-packages"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A host step reuses one tenter confinement for all its git calls, so fabricengine gate time drops below the serial floor",
       "body": "## Problem\n\n`internal/fabricengine` spends most of its gate time in three non-parallel tenter tests:\nHostMerge (about 50 s), HostGitRequest (about 27 s) and HostGit (about 5 s), measured on Neve on 2026-12-17.\nEvery git call in a host step runs under its own tenter start,\nso a host step with many git calls pays the confinement start once per call.\nPruning the tests cannot pass that floor; the serial chain alone holds the package near 60 s.\n\n## Change\n\nMake one host step reuse one tenter confinement for all its git calls,\ninstead of starting tenter once per call.\nThe confinement's policy and what it allows stay as they are.\n\n## Acceptance\n\n- One host step starts tenter once, whatever its number of git calls.\n- `internal/fabricengine` runs within 30 s on Neve, measured with one foreground\n  `lym gate test --host local --tier 2 ./internal/fabricengine` before and one after; no repeats.\n- Existing host-merge and host-git tests keep passing; extend them rather than adding narrow new ones.\n",
