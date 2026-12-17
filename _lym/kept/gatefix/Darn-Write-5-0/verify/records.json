@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "f927216b8b13f16b68fe28a0e17e06df",
+    "sessionId": "64d34e15-7c39-4958-a8da-86659a52728b",
+    "engine": "claude",
+    "spawnedAt": "2026-12-17T07:54:14Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tenting-git-policy-missing/.lym/shuttle/ded44fe49de6665de00c0112314ff06d",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tenting-git-policy-missing/.lym/shuttle/ded44fe49de6665de00c0112314ff06d/events.jsonl",
+    "eventsOffset": 2236,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tenting-git-policy-missing/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tenting-git-policy-missing/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-17T07:59:07Z",
+    "verdict": "passed"
+  }
+]
