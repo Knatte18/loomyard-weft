@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:10:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:10:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T18 arras-hint-lacks-motif-reason
 
+- 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: released, status draft → none, because triage of note arras-hint-lacks-motif-reason: the triage agent releases the task it made; no feature label and no operator hold
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: depends_on, because triage of note arras-hint-lacks-motif-reason: the waits its triage item names, open released tasks sharing the board label
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note arras-hint-lacks-motif-reason: a lone bug note becomes a darn task, profile light for an ordinary change
 - 12-17 08:09 board-write by ly:orch: created B1 arras-hint-lacks-motif-reason (note)
