@@ -7,5 +7,6 @@
       "title": "Prune only; the host confinement change is its own task",
       "digest": "0a42be56b7ed41d0e2ca9e82aa972d8346c2c87fef5877bb41505785f3c66d77"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
