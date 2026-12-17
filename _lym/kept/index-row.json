@@ -1,0 +1,17 @@
+{
+  "slug": "step-loop-idle-stalled-unbounded",
+  "handle": "T5",
+  "title": "Step loop keeps reading running over a weaver session idle-stalled on an API error",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "af59246311bc113780726526d082b47e82ec23b7",
+  "landing_time": "2026-12-17T09:15:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
