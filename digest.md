@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T07:45:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T07:45:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## gitshim-faster-commit
-
-- 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
-- 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
-- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
-- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
-- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## entry-type-rule-set
 
+- 12-17 07:45 landing by ly:DOBBY: entry-type-rule-set: landed as f3a30d6b2335
 - 12-17 07:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 07:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 07:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -35,6 +26,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
 - 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
 - 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
+
+## gitshim-faster-commit
+
+- 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
+- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
+- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
+- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## T3 tenting-approved-policy-refused
 
