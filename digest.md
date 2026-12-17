@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T08:01:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T08:01:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T30 guards-refused-scoper-none
 
+- 12-17 08:01 board-write by ly:triage: changed T30 guards-refused-scoper-none: depends_on, because triage agent: the waits the triage line names for B3 and B4, less the wait on the bundled note
 - 12-17 08:01 board-write by ly:triage: changed T30 guards-refused-scoper-none: body, handle B3 → T30, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B4 design-finding-no-parent-handoff into guards-refused-scoper-none, because triage agent: B3 and B4 both change the burler fix half, so the bundling rule makes them one darn task of profile solid
 - 12-17 07:59 intake-import by ly:orch: imported issue #482 as note B3 guards-refused-scoper-none
 
