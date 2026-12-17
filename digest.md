@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T11:24:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T11:24:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## host-step-one-confinement
@@ -985,6 +985,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-17 11:24 board-write by operator: changed P2 gate-speed: order; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T20 gate-package-ratchet
 - 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 11:03 settle by ly:triage: the triage agent settled its line: tasks made: `gate-package-rat-followup-6a6f0c` (`gate-package-rat-followup-6a6f0c`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the single enhancement note a draft darn task T6 with profile solid, since it changes tests across many packages. Left it a draft with no depends_on set, because it stays in project gate-speed, which the draft offer releases; at release it needs the waits the line named (lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, host-step-one-confinement, test-prune-heavy-followup-e53fa5).
 - 12-17 10:57 board-write by operator: changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; removed T6 step-loops-sigterm-unrecorded
