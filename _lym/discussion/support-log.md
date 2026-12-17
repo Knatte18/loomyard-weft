@@ -52,11 +52,11 @@ Six forks reviewed the first draft; every one returned a report. Findings, merge
 - bound-breaker 6 (D2's rationale a non sequitur): fixed; it cites the study's 6,133 of 16,334.
 - bound-breaker 7 (D11 compared two counters): fixed; it compares traced counts with each other.
 - bound-breaker 8 (tier2 includes tier1, unstated): fixed in D10.
-- existing-paths 2, board-scope 3 (file-length ratchet and design conflict with `run-machinery-core` and `autonomy-two-levels`): fixed; the open risk now names the moved rules and the ratchet refusal, for the parent.
+- existing-paths 2, board-scope 3 (file-length ratchet and design conflict with `run-machinery-core` and `autonomy-two-levels`): raised as an open risk for the parent, since answered; see Q7 of the question ledger.
 - existing-paths 3 (lowered baselines meet other tasks): rejected; that is the ratchet working as PATTERN-test-speed states, and no decision of this record changes it.
 - existing-paths 4 (tier2 sleep bar below today's latest 19): fixed; D10 holds sleep to the ratchet's allowance over 16.
 - existing-paths 5 (tier1 has no baseline): fixed in D10 and Constraints.
-- board-scope 1 (aim 2 declined): kept as an open risk for the parent, as the lens asks.
+- board-scope 1 (aim 2 declined): raised as an open risk for the parent, as the lens asks, since answered; see Q1 of the question ledger.
 - board-scope 2 (`gate-package-rat-followup-6a6f0c` adds counters and raises): fixed; D10's figures are under today's counters and that task's raise is its own.
 - board-scope 4 and 5 (D9 narrowed to tier1 and tier2; engine-owned rules stay in their engines): fixed as auto-mode assumptions.
 - leanness 1 (a rule in Open risks): fixed; moved into D10.
@@ -90,11 +90,12 @@ _No rounds yet._
 
 ## Question ledger
 
-- Q1 (auto-pick): reads moved in process: none, D8. Reason: already in process or pinned to git by the boundary rule; raised to the parent as an open risk since the entry names it as an aim.
+- Q1 (auto-pick): reads moved in process: none, D8. Reason: already in process or pinned to git by the boundary rule; the record's added entry "Aim 2 answered by D8; engine reads stay out" answers the aim.
 - Q2 (auto-pick): split into tasks A to G with A first, E after D and G last, D1. Reason: files disjoint but for the file-length ratchet D and E share, measured order.
 - Q3 (auto-pick): "exported verbs" read as cobra verbs, functions loomcli exports for callers, the wiring's deps constructors and the `loomCLI` wiring members, D9.
 - Q4 (auto-pick): targets of D10 from the measured counts and the share each family keeps.
 - Q5 (auto-pick): a new PATTERN entry, D11, since earlier cuts did not hold.
 - Q6 (auto-pick): the await family's leftover pusher goes into task A, D2, rather than a separate bug note, because A changes the hub-copy cleanup anyway.
-- Q7 (open, for the parent): whether D and F depend on `run-machinery-core` and `autonomy-two-levels`, which also change `internal/loomcli`.
+- Q7 (answered): whether D and F depend on `run-machinery-core` and `autonomy-two-levels`, which also change `internal/loomcli`.
+  The record's added entries "Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)" and "D, E and F wait on run-machinery-core and autonomy-two-levels" answer it: A waits for `autonomy-two-levels`, and D, E and F name both tasks.
 - Environment: every gate run passed but the await family's, which exited 1 on the leftover pusher; nothing outside the output files was changed.
