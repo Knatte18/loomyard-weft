@@ -1,0 +1,16 @@
+{
+  "slug": "tenting-approved-policy-refused",
+  "handle": "T3",
+  "title": "An approved host git policy still refused a tented commit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1886d6e76f55500c3bf0f7becce1526e0c95ec6e",
+  "landing_time": "2026-12-17T14:36:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
