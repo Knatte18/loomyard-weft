@@ -48,6 +48,14 @@ File each finding as a note on loomyard's board, one per finding, as the earlier
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - cs-verify-gate-finished-red-not-stalled (class design, severity MEDIUM, open in rounds 2)
+  - sbone-writer-waiting-on-unanswered-question (class design, severity MEDIUM, open in rounds 1, 2)
+  - tenting-left-on-despite-red-step-3 (class scope, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
