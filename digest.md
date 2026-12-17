@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-17T09:50:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-17T09:55:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-prune-heavy-packages
+
+- 12-17 09:55 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: internal/gatecli over the 60 s bar is accepted for this run under the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks); the round's fixer already applied F1 and F3, no BLOCKING finding is open and the live gate is green
+- 12-17 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8898 to ly:test-prune-heavy-packages:darn, because the orch answered the forward of the question
+- 12-17 09:33 settle by ly:orch: decision add: Prune only; the host confinement change is its own task, because The serial tenter chain (HostMerge, HostGitRequest, HostGit) sets a floor of about 60 s that pruning cannot pass; parallelising it is fragile under process-wide HOME, XDG_STATE_HOME, PATH and gitexec.StopReflogs. The operator judged this task too big for one darn: the cuts go as a series of smaller tasks.
+- 12-17 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-17 09:32 settle by ly:AUTONOMY: handed question #8898 on to ly:orch, because the answerer escalated: The asker wants a design choice the record leaves open: (a) restructure the fabricengine host tests to run in parallel, or (b) file a production change as a board note and stop after measuring. The board entry asks to "merge narrow tests into broad ones, drop tests whose coverage another test already holds, and move slow tests to a later tier", and says "The run stops once `internal/fabricengine` runs within 30 s on Neve and the next two heaviest packages within the 60 s budget." It names neither (a) nor (b), and stopping short of 30 s would change the run's stop condition. The decision record's Scope, Decisions and Acceptance criteria sections are empty. For the orch: the entry's third lever, moving slow tests to a later tier, is not addressed in the question. PATTERN-test-speed says `finalize` runs scope `all` and lists `tier4` on that key, so whether such a move lowers the Neve whole-tree figure depends on the tiers the hub's gate.yaml lists there, which I did not check. The question also asks leave for three one-at-a-time foreground `lym gate test --host local --tier 2` calls (fabricengine, creelcli, gatecli). Neither the entry nor the decision record states a measurement limit, so that leave is handed on with the scope call. The asker asked for the answer to be recorded with `lym loom decision add`; I record nothing.
+- 12-17 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-17 09:31 settle by ly:AUTONOMY: started an answerer for question #8898 from ly:test-prune-heavy-packages:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 09:24 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:19 board-write by ly:orch: changed T33 test-prune-heavy-packages: depends_on
+- 12-17 09:19 board-write by ly:orch: changed T33 test-prune-heavy-packages: body
+- 12-17 09:11 board-write by ly:orch: changed T33 test-prune-heavy-packages: depends_on
+- 12-17 09:09 board-write by ly:orch: changed T33 test-prune-heavy-packages: project none → gate-speed
+- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: released, status draft → none, because triage: release the task made from note test-prune-heavy-packages; no feature label, no operator hold
+- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
+- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
+- 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
 
 ## test-rule-one-place
 
@@ -34,24 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
 - 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
-
-## test-prune-heavy-packages
-
-- 12-17 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8898 to ly:test-prune-heavy-packages:darn, because the orch answered the forward of the question
-- 12-17 09:33 settle by ly:orch: decision add: Prune only; the host confinement change is its own task, because The serial tenter chain (HostMerge, HostGitRequest, HostGit) sets a floor of about 60 s that pruning cannot pass; parallelising it is fragile under process-wide HOME, XDG_STATE_HOME, PATH and gitexec.StopReflogs. The operator judged this task too big for one darn: the cuts go as a series of smaller tasks.
-- 12-17 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:32 settle by ly:AUTONOMY: handed question #8898 on to ly:orch, because the answerer escalated: The asker wants a design choice the record leaves open: (a) restructure the fabricengine host tests to run in parallel, or (b) file a production change as a board note and stop after measuring. The board entry asks to "merge narrow tests into broad ones, drop tests whose coverage another test already holds, and move slow tests to a later tier", and says "The run stops once `internal/fabricengine` runs within 30 s on Neve and the next two heaviest packages within the 60 s budget." It names neither (a) nor (b), and stopping short of 30 s would change the run's stop condition. The decision record's Scope, Decisions and Acceptance criteria sections are empty. For the orch: the entry's third lever, moving slow tests to a later tier, is not addressed in the question. PATTERN-test-speed says `finalize` runs scope `all` and lists `tier4` on that key, so whether such a move lowers the Neve whole-tree figure depends on the tiers the hub's gate.yaml lists there, which I did not check. The question also asks leave for three one-at-a-time foreground `lym gate test --host local --tier 2` calls (fabricengine, creelcli, gatecli). Neither the entry nor the decision record states a measurement limit, so that leave is handed on with the scope call. The asker asked for the answer to be recorded with `lym loom decision add`; I record nothing.
-- 12-17 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:31 settle by ly:AUTONOMY: started an answerer for question #8898 from ly:test-prune-heavy-packages:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 09:24 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:19 board-write by ly:orch: changed T33 test-prune-heavy-packages: depends_on
-- 12-17 09:19 board-write by ly:orch: changed T33 test-prune-heavy-packages: body
-- 12-17 09:11 board-write by ly:orch: changed T33 test-prune-heavy-packages: depends_on
-- 12-17 09:09 board-write by ly:orch: changed T33 test-prune-heavy-packages: project none → gate-speed
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: released, status draft → none, because triage: release the task made from note test-prune-heavy-packages; no feature label, no operator hold
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
-- 12-17 09:07 board-write by ly:orch: created E5 test-prune-heavy-packages (note)
 
 ## T5 lens-test-rule-pointer
 
@@ -895,7 +896,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:11 settle by ly:AUTONOMY: batched the held-turn notice #8568 of ly:area-trial-lyt-steps-4-7:darn, because an answerer works on its question #8567
 - 12-16 10:10 settle by ly:AUTONOMY: started an answerer for question #8567 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 10:05 settle by ly:AUTONOMY: dropped the answerer of question #8555, because the question is settled, moved to the orch or gone
-- 12-16 09:53 settle by ly:AUTONOMY: started an answerer for question #8555 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 
 ## E2 sampler-land-key-constant
 
