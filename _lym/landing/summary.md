@@ -31,6 +31,8 @@ It types nothing new into any pane.
   Otherwise a mailed notice would read as a pending revive inject and block that orch's later revives.
   A revert does not undo this for notices already mailed:
   the old count reads them as pending for as long as creel's log holds them, hence the one-way door below.
+- The notice's hub-backed checks run inside `TestPauseAndResume_WriteLiftAndRefuseOverTheHub`,
+  over the hub that test already builds, so `internal/tendercli`'s tests build no extra hub for them.
 
 ## To check by hand
 
