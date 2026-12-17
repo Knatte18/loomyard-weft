@@ -1,7 +1,7 @@
 {
   "runGuid": "05808f68e178fee5eed1b7e595122b72",
   "planRecordsCommit": "042592b216570e16d31aa71b6415c349ee334289",
-  "planFingerprint": "959f3e46e7ea70b6f5633e6cf0fc0ff69cdca5d410e2889d14b6dbe62bedbf78",
+  "planFingerprint": "9788900dc24e322d776fa1a7d7068f5809f3ee287bccfac62661137fdd7f7914",
   "planFileHashes": {
     "00-overview.md": "193f3a7d4afbec813b6f70d628e7834a9ca0d36e7103b0f87e44ba5c63df5270",
     "01-ssh-destination.md": "fe9f8498e9c054ec9f9593900350d91a12124f404f98196b212326f0b4b55eef",
@@ -13,7 +13,7 @@
     "07-farm-language-facts.md": "12497ae252059dc1cfd62c5fbcde68988bc33a921ec9827359fcda3d7c93b290",
     "08-farmwire-move.md": "478bb82ba29b94e3419d8c95d33632c014d82d71b6b7308638d076a960ee9de0",
     "09-link-channels.md": "d241d59e49f156fb996a85f5d92656b768af9da9cdf4628f29b5b89b28261804",
-    "10-job-interface.md": "d2ffce6db3c29f73630792ab9c5f59dd81d6c0141ae75b4d73bcfccc03f14ff8",
+    "10-job-interface.md": "cfb4aca077710a9403693f1708a3041da017e3659a62c6c558a3bd7b451566d7",
     "11-farm-starter.md": "f417ab2c700815f32b4bf70613233a102c20bb8a374274ec9fa3c8d208cdfab4",
     "12-farm-server-seams.md": "91e2f4f0a4b5fcb50953a0e2df2d399f5658bab23cc807177a4560ef5e0b305e",
     "13-farm-modes.md": "b20382b3f8c627b0bd67770371e6bfb98793d68931e480f5eac55e3fc1ce2748",
@@ -758,7 +758,7 @@
         "16-farm-packages-move"
       ],
       "profile": "dag",
-      "estimate": 1641740,
+      "estimate": 1643252,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -774,7 +774,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 702176,
+        "read_union": 703688,
         "cards": [
           {
             "card": 16,
@@ -784,47 +784,48 @@
               "file:cmd/lym/farmwatch.go": 540,
               "file:docs/languages.md": 2892,
               "file:docs/overview.md": 35520,
-              "file:internal/farmlisten/accept.go": 4668,
+              "file:internal/farmlisten/accept.go": 4860,
               "file:internal/farmlisten/bootstrap.go": 1008,
-              "file:internal/farmlisten/cargolock.go": 3912,
+              "file:internal/farmlisten/cargolock.go": 3900,
               "file:internal/farmlisten/cargolock_test.go": 3804,
+              "file:internal/farmlisten/channel.go": 1404,
               "file:internal/farmlisten/dependencies.go": 8640,
               "file:internal/farmlisten/dependencies_test.go": 1764,
-              "file:internal/farmlisten/doc.go": 3204,
+              "file:internal/farmlisten/doc.go": 3288,
               "file:internal/farmlisten/drain.go": 3084,
               "file:internal/farmlisten/export_test.go": 900,
               "file:internal/farmlisten/forward.go": 3360,
               "file:internal/farmlisten/forward_integration_linux_test.go": 1380,
-              "file:internal/farmlisten/language.go": 4608,
+              "file:internal/farmlisten/language.go": 5028,
               "file:internal/farmlisten/language_test.go": 300,
               "file:internal/farmlisten/node.go": 1608,
-              "file:internal/farmlisten/node_launch_linux_test.go": 996,
-              "file:internal/farmlisten/node_test.go": 1452,
-              "file:internal/farmlisten/npmlock.go": 3804,
+              "file:internal/farmlisten/node_launch_linux_test.go": 972,
+              "file:internal/farmlisten/node_test.go": 1056,
+              "file:internal/farmlisten/npmlock.go": 3792,
               "file:internal/farmlisten/npmlock_integration_test.go": 1080,
               "file:internal/farmlisten/npmlock_test.go": 2364,
               "file:internal/farmlisten/peer_linux.go": 1140,
               "file:internal/farmlisten/peer_other.go": 156,
-              "file:internal/farmlisten/provision.go": 3900,
+              "file:internal/farmlisten/provision.go": 3768,
               "file:internal/farmlisten/provision_caller_test.go": 660,
-              "file:internal/farmlisten/provision_frames_test.go": 2064,
+              "file:internal/farmlisten/provision_frames_test.go": 1560,
               "file:internal/farmlisten/provision_test.go": 3672,
               "file:internal/farmlisten/pymarker.go": 3804,
               "file:internal/farmlisten/relay.go": 4452,
               "file:internal/farmlisten/relay_linux_test.go": 852,
-              "file:internal/farmlisten/relay_test.go": 1392,
-              "file:internal/farmlisten/release.go": 4644,
+              "file:internal/farmlisten/relay_test.go": 1848,
+              "file:internal/farmlisten/release.go": 4680,
               "file:internal/farmlisten/release_test.go": 3456,
-              "file:internal/farmlisten/repin.go": 1452,
-              "file:internal/farmlisten/run.go": 1968,
-              "file:internal/farmlisten/run_test.go": 4716,
+              "file:internal/farmlisten/repin.go": 1392,
+              "file:internal/farmlisten/run.go": 2052,
+              "file:internal/farmlisten/run_test.go": 4608,
               "file:internal/farmlisten/rust.go": 1680,
               "file:internal/farmlisten/rust_test.go": 1572,
               "file:internal/farmlisten/socket.go": 4824,
               "file:internal/farmlisten/socket_test.go": 1608,
-              "file:internal/farmlisten/state.go": 3900,
-              "file:internal/farmlisten/state_test.go": 2088,
-              "file:internal/farmlisten/support_test.go": 204,
+              "file:internal/farmlisten/state.go": 3492,
+              "file:internal/farmlisten/state_test.go": 1128,
+              "file:internal/farmlisten/support_test.go": 264,
               "file:internal/farmlisten/tentpeer_linux_test.go": 3660,
               "file:internal/farmlisten/tentpeer_other_test.go": 96,
               "file:internal/farmlisten/testdata/npmlock/sources.txt": 12,
@@ -835,9 +836,10 @@
               "file:internal/farmlisten/testdata/uvlock/pydantic.uv.lock": 1812,
               "file:internal/farmlisten/testdata/uvlock/tree-sitter-analyzer.uv.lock": 1848,
               "file:internal/farmlisten/testmain_test.go": 228,
-              "file:internal/farmlisten/update.go": 4584,
-              "file:internal/farmlisten/update_test.go": 5376,
-              "file:internal/farmlisten/uvlock.go": 5964,
+              "file:internal/farmlisten/toolchaincause_test.go": 1068,
+              "file:internal/farmlisten/update.go": 4536,
+              "file:internal/farmlisten/update_test.go": 5052,
+              "file:internal/farmlisten/uvlock.go": 5952,
               "file:internal/farmlisten/uvlock_test.go": 2280,
               "file:internal/farmserve/buildstore.go": 3048,
               "file:internal/farmserve/buildstore_test.go": 1284,
@@ -896,7 +898,7 @@
               "file:internal/farmserve/probe_integration_linux_test.go": 3096,
               "file:internal/farmserve/probe_test.go": 1332,
               "file:internal/farmserve/provision.go": 6384,
-              "file:internal/farmserve/provision_integration_linux_test.go": 1164,
+              "file:internal/farmserve/provision_integration_linux_test.go": 1176,
               "file:internal/farmserve/provision_test.go": 1836,
               "file:internal/farmserve/prune.go": 732,
               "file:internal/farmserve/push.go": 3384,
@@ -944,14 +946,14 @@
               "file:internal/farmserve/update_integration_linux_test.go": 9780,
               "file:internal/farmserve/update_test.go": 6624,
               "file:internal/gatecli/doc.go": 11592,
-              "file:internal/gatecli/farm.go": 9636,
-              "file:internal/gatecli/farmattempt.go": 10800,
-              "file:internal/gatecli/farmchoice.go": 9228,
+              "file:internal/gatecli/farm.go": 9744,
+              "file:internal/gatecli/farmattempt.go": 10812,
+              "file:internal/gatecli/farmchoice.go": 9240,
               "file:internal/gatecli/farmresults.go": 1344,
               "file:internal/gatecli/farmroute.go": 10788,
               "file:internal/gatecli/farmssh.go": 11244,
               "file:internal/gatecli/farmthrottle.go": 8124,
-              "file:internal/gatecli/pair.go": 9396,
+              "file:internal/gatecli/pair.go": 9408,
               "file:internal/gateslot/doc.go": 3432,
               "file:internal/gateslot/farmfacts.go": 372,
               "file:internal/gateslot/farmlease.go": 2868,
@@ -964,7 +966,8 @@
               "file:internal/machinecli/farmserver.go": 1680,
               "file:internal/testkit/doc.go": 204,
               "file:internal/testkit/farmkit/export_test.go": 72,
-              "file:internal/testkit/farmkit/farmkit.go": 3804,
+              "file:internal/testkit/farmkit/farmend.go": 528,
+              "file:internal/testkit/farmkit/farmkit.go": 3828,
               "file:internal/testkit/farmkit/peers.go": 1500,
               "file:internal/testkit/farmkit/probes.go": 1212,
               "file:internal/testkit/farmkit/receive.go": 432,
@@ -1208,6 +1211,30 @@
       },
       "cardShas": [
         "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb"
+      ]
+    },
+    "10": {
+      "slug": "job-interface",
+      "cards": [
+        "10-job-interface"
+      ],
+      "cardHashes": {
+        "10-job-interface": "cfb4aca077710a9403693f1708a3041da017e3659a62c6c558a3bd7b451566d7"
+      },
+      "startSha": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde",
+      "kind": "strand",
+      "spawnedAt": "2026-12-17T12:34:03Z",
+      "begunAt": "2026-12-17T12:34:03Z",
+      "endedAt": "2026-12-17T12:37:12Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-job-interface",
+        "status": "done",
+        "head_sha": "9e84cbff5b3569a64d02508b1e1c866e7aee921d"
+      },
+      "cardShas": [
+        "9e84cbff5b3569a64d02508b1e1c866e7aee921d"
       ]
     },
     "2": {
@@ -1505,10 +1532,21 @@
       "strandName": "ly:lymnet-farm-layer:weaver",
       "outcome": "done",
       "beganAt": "2026-12-17T12:31:07Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lymnet-farm-layer/_lym/weaver/reports/10-job-interface-a1.yaml",
+      "strandGuid": "300f16c359b5f431915dd3c8f51b9e0b",
+      "strandName": "ly:lymnet-farm-layer:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-17T12:34:03Z"
     }
   ],
   "batchEnds": {
     "1": "dd0d5d3c6dbd9f067a136cab93d9ccfd852c7ecb",
+    "10": "9e84cbff5b3569a64d02508b1e1c866e7aee921d",
     "2": "faa19c4a46e90cdca351f2844c11b8fb64817f58",
     "3": "91749db338281f46bae8c65fd9f2f3716572f871",
     "6": "7dcb46dbb0a40c2ec434ad8d8b2515716a5c7075",
@@ -1516,5 +1554,5 @@
     "8": "0ace13045963cb8f4ccc81370822721185cdf498",
     "9": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
   },
-  "lastEnd": "3e0e989c245dd7cc1036f499e411c9eaf5f68fde"
+  "lastEnd": "9e84cbff5b3569a64d02508b1e1c866e7aee921d"
 }

@@ -102,3 +102,15 @@ and TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain.
 
 Reads:
 - `internal/farmlisten/toolchaincause_test.go`: the table tests of ToolchainCause and UnreadToolchainCause over netkit's fact sets
+
+## Batch 10-job-interface, attempt 1
+
+`lymnet/farmjob` declares Jobs, Job, Overrides, Guards and Prebuild; it has no tests, so the implementing card carries the contract test.
+`pattern/PATTERN-gate-farm.md`, in its list of the packages `TestFarmRunRoute` admits, does not yet name `lymnet/farmjob`; card 10 did not target that file.
+The card gate's comment lint again had a cold fixer reword doc comments in the working tree; re-read a changed file before committing.
+
+Reads:
+- `lymnet/farmjob/farmjob.go`: the Jobs interface and the Job, Overrides, Guards and Prebuild types
+- `internal/farmserve/runner.go` lines 104-259: runRequest, which builds the environment, final overrides, guards, prebuild and first-pass hook of a farm run today
+- `lymnet/farmwire/runmessages.go` lines 90-234: TierCommand, RunRequest and RunResult
+- `cmd/lym/farmroute_enforcement_test.go`: TestFarmRunRoute and the directory allowlist of farmwire importers

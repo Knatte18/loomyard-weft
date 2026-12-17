@@ -2,11 +2,11 @@
 
 **Create:**
 - `lymnet/farmjob/farmjob.go`
-- `plan:lymnet/farmjob#Jobs` -> `type Jobs interface`
-- `plan:lymnet/farmjob#Job` -> `type Job struct`
-- `plan:lymnet/farmjob#Overrides` -> `type Overrides struct`
-- `plan:lymnet/farmjob#Guards` -> `type Guards struct`
-- `plan:lymnet/farmjob#Prebuild` -> `type Prebuild struct`
+- `lymnet/farmjob#Jobs`
+- `lymnet/farmjob#Job`
+- `lymnet/farmjob#Overrides`
+- `lymnet/farmjob#Guards`
+- `lymnet/farmjob#Prebuild`
 
 **Edit:**
 - `docs/overview.md`
