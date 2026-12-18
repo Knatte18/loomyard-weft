@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:18:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:21:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 autonomy-two-lev-followup-a5f6b1
+
+- 12-18 15:21 board-write by operator: removed T11 autonomy-two-lev-followup-a5f6b1
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
+- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
+- 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
+- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
+- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
+- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## hubforge-batten-beam-board-fab
 
@@ -73,7 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 - 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
-- 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
 
 ## trial-writer-task-profile
 
@@ -84,8 +94,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
 - 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
 - 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## stall-watch-open-concerns
 
@@ -106,16 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
-
-## autonomy-two-lev-followup-a5f6b1
-
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
-- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
-- 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
-- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
-- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
-- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## raddle-approval-twice-to-orch
 
@@ -521,8 +519,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 06:32 board-write by ly:orch: changed T14 drift-defer-parent-only: depends_on
 - 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
 
 ## tenting-approved-followup-6eea60
 
@@ -593,7 +589,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 07:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T40 stencil-repeats-settle (task)
 
 ## shuttle-run-no-skill-flag
 
@@ -627,7 +622,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## autonomy-two-levels
 
@@ -680,7 +674,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## bench-never-waits-for-quiet
 
@@ -770,7 +763,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## tenting-dotnet-nuget-denied
 
@@ -825,7 +817,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R1 trial-step3-rerun-cs-sbone
 
 - 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
-- 12-17 15:20 board-write by ly:orch: created R1 trial-step3-rerun-cs-sbone (note)
 
 ## beam-to-root-driven
 
@@ -898,10 +889,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F3 one-instruction-178ec6-decisions
 
 - 12-17 15:23 board-write by ly:orch: removed F3 one-instruction-178ec6-decisions
-
-## F1 area-trial-sand-a8d11e-decisions
-
-- 12-17 15:20 board-write by ly:orch: removed F1 area-trial-sand-a8d11e-decisions
 
 ## Events with no entry
 
@@ -1006,5 +993,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:34 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-18 06:32 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 15:21 settle by ly:triage: the triage agent settled its line: tasks made: `drift-defer-parent-only` (`drift-defer-parent-only`), `trial-writer-task-profile` (`trial-writer-task-profile`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Both listed notes were already draft tasks when read (T14, T36), so no board write was made and neither was released. Both have an empty depends_on although the line says they wait (drift-defer-parent-only on autonomy-two-levels; trial-writer-task-profile on autonomy-two-levels, board-triage-start-verb, run-relay-split, autonomy-board-module, intake-trusted-logins and arras-hint-lacks-motif-reason), so set the waits still open before releasing either.
 
