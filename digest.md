@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-bump-probe-fix
 
+- 12-18 12:41 settle by ly:AUTONOMY: handed question #9288 on to ly:orch, because the answerer escalated: The question asks to record a decision with `lym loom decision add` under a title opening 'No test seam'. An answerer never records a decision, and a `lym` verb that changes a run is refused to it. The board entry body and the decision record (Goal only; Scope, Decisions, Constraints and Acceptance criteria are empty) say only that loomyard bumps the tenter module. Neither says whether the red-first gate may pass on base or waives a test seam for a dependency-only fix. That is a design choice the record leaves open, so the orch decides it. The run has no plan under `_lym/plan`.
 - 12-18 12:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 12:41 settle by ly:AUTONOMY: started an answerer for question #9288 from ly:tenter-bump-probe-fix:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 12:32 board-write by ly:orch: changed T12 tenter-bump-probe-fix: recipe none → darn, triage_skip
