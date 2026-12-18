@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:39:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:41:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-bump-probe-fix
+
+- 12-18 12:41 settle by ly:AUTONOMY: started an answerer for question #9288 from ly:tenter-bump-probe-fix:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 12:32 board-write by ly:orch: changed T12 tenter-bump-probe-fix: recipe none → darn, triage_skip
+- 12-18 12:31 run-start by ly:DOBBY: started the run's first pass
+- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
+- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
+- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
+- 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
+- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## loomcli-core-landing-wiring
 
@@ -28,20 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
 - 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
 - 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
-
-## T12 tenter-bump-probe-fix
-
-- 12-18 12:32 board-write by ly:orch: changed T12 tenter-bump-probe-fix: recipe none → darn, triage_skip
-- 12-18 12:31 run-start by ly:DOBBY: started the run's first pass
-- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
-- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
-- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
-- 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
-- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## U2 tenter-release-probe-fix
 
