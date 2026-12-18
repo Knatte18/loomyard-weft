@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:40:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:40:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-prune-heavy-followup-e53fa5
+
+- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
+- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
+- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
+- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## gitshim-faster-c-followup-2ceaf8
 
@@ -15,19 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
 - 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
 - 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
-
-## test-prune-heavy-followup-e53fa5
-
-- 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
-- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
-- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
-- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## intake-trusted-logins
 
