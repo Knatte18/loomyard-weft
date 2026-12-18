@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:13:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:13:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## hubforge-pair-templates
-
-- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
-- 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
-- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## tenting-dotnet-nuget-denied
 
+- 12-18 07:13 settle by ly:AUTONOMY: started an answerer for question #9071 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 07:12 settle by ly:AUTONOMY: batched the held-turn notice #9068 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:11:11Z and it has posted nothing since
 - 12-18 07:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9062 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
 - 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -30,6 +23,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 - 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
+
+## hubforge-pair-templates
+
+- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
+- 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
+- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## T49 farm-skipped-tes-followup-03762e
 
