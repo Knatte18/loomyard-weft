@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-own-user-test-leftover
+
+- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
+- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: released, status draft → none, because release of the darn task from bug note farm-own-user-test-leftover: no feature label, no operator hold, waits set
+- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: depends_on, because waits the triage line names for farm-own-user-test-leftover
+- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of bug note farm-own-user-test-leftover alone: a bug becomes a darn task, profile solid since the fix removes sub-uid trees under the shared temp root (data risk)
+- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## T23 scoper-none-silent-nested-module
 
@@ -824,13 +832,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 finalize-webste-bac171-decisions
 
 - 12-17 15:12 board-write by ly:orch: removed F2 finalize-webste-bac171-decisions
-
-## T3 farm-own-user-test-leftover
-
-- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: released, status draft → none, because release of the darn task from bug note farm-own-user-test-leftover: no feature label, no operator hold, waits set
-- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: depends_on, because waits the triage line names for farm-own-user-test-leftover
-- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of bug note farm-own-user-test-leftover alone: a bug becomes a darn task, profile solid since the fix removes sub-uid trees under the shared temp root (data risk)
-- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## test-git-call-sources
 
