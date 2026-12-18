@@ -1603,6 +1603,28 @@
       "revised": "2026-12-18T10:46:59Z",
       "released": "2026-12-18T10:47:03Z",
       "profile": "light"
+    },
+    {
+      "id": 3038,
+      "handle": "T8",
+      "slug": "dobby-runs-in-process",
+      "title": "The dobby drives its runs in its own process, not one batten process each",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "batten"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead.",
+      "body": "## Seen\n\nThe dobby starts one `lym batten run \u003cslug\u003e` process per run, each at about 300 MB resident.\nOn 2026-12-18 the prime's dobby held twenty of them, about 6 GB, before any gate ran:\nnine new runs, plus landed runs still in their cleanup rows.\nThey counted against one memory scope, and the kernel killed the dobby with them.\n\n## What to build\n\nThe dobby drives every run of its beam inside its own process, one goroutine per run,\ninstead of one `lym batten run` process per run.\nA run's own children, such as its Claude sessions, its gate calls and its `lym shed step` loop, are unchanged.\nOne run's panic or error ends that run's goroutine and halts the run, never the dobby or another run.\n\n## Bounds\n\n- No test is cut or replaced.\n- `lym batten run \u003cslug\u003e` stays as a verb for a hand-driven run.\n- The change description names the dobby's resident memory and process count with nine runs, before and after.\n",
+      "status": "draft",
+      "created": "2026-12-18T10:53:11Z",
+      "revised": "2026-12-18T10:53:11Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
