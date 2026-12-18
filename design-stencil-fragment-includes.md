@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · starting · Open-IDE
+`stencil-fragment-includes` · Task · enhancement, stencil · running · Preflight
 
 ## Source
 
