@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "2ab368354f1361caf2a6f694b219f834d2d57497",
+  "post_fix_target_id": "2ab368354f1361caf2a6f694b219f834d2d57497",
   "added_decisions": [
     {
       "title": "Measurement calls and targets for the battencli and fabriccli restructure",
