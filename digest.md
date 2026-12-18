@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:17:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:17:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-own-user-test-leftover
+
+- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
 
 ## T28 burler-fix-no-review-on-resume
 
@@ -61,11 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
 - 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
-
-## T3 farm-own-user-test-leftover
-
-- 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
 
 ## creel-machine-mail-peer-links
 
