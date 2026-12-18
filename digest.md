@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:51:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:52:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## neve-gate-parallelism-bench
+
+- 12-18 06:52 settle by ly:AUTONOMY: started an answerer for question #9048 from ly:neve-gate-parallelism-bench:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
+- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T33 neve-gate-parallelism-bench: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T33 neve-gate-parallelism-bench (task)
 
 ## T5 abandon-held-run-hangs
 
@@ -9,13 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:51 board-write by ly:triage: changed T5 abandon-held-run-hangs: depends_on, because Waits the line names for the task made from B1; open released tasks sharing fabric or batten labels.
 - 12-18 06:51 board-write by ly:triage: changed T5 abandon-held-run-hangs: handle B1 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile solid since it spans fabric remove and batten cancel (entry-types rule).
 - 12-18 06:50 board-write by ly:orch: created B1 abandon-held-run-hangs (note)
-
-## neve-gate-parallelism-bench
-
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T33 neve-gate-parallelism-bench: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T33 neve-gate-parallelism-bench (task)
 
 ## loomcli-test-restructure
 
