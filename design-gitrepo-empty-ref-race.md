@@ -1,6 +1,6 @@
 # Teardown archive fails when gitrepo reads a ref file mid-write
 
-`gitrepo-empty-ref-race` · Task · bug, git, cleanup · draft
+`gitrepo-empty-ref-race` · Task · bug, git, cleanup
 
 Depends on: [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md)
 
