@@ -153,7 +153,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Teardown archive fails when gitrepo reads a ref file mid-write**<br>• gitrepo branch listing fails on a ref file that is empty for a moment, which halts a remote teardown | [`gitrepo-empty-ref-race`](design-gitrepo-empty-ref-race.md) | darn · light | T3 |  |  | 26m<br>26m | git, cleanup |
+| T5 | **Teardown archive fails when gitrepo reads a ref file mid-write**<br>• gitrepo branch listing fails on a ref file that is empty for a moment, which halts a remote teardown | [`gitrepo-empty-ref-race`](design-gitrepo-empty-ref-race.md) | darn · light | T3 |  |  | 27m<br>26m | git, cleanup |
 | T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T3 |  |  | 11h<br>4h | gate, farm |
 
 ### Layer E (1)
@@ -174,17 +174,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T22 | **Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs** | [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md) | darn · light | T20<br>T6<br>T16<br>T11<br>T18 |  |  | 2h<br>2h | gate, burler, lint |
 
-### Layer H (1)
+### Layer H (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T17<br>T3<br>T20<br>T21<br>T11<br>T18<br>T22<br>T27 |  |  | 1h<br>0m | gate, landing, burler, farm |
 | T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T11<br>T18<br>T22 |  |  | 1h<br>0m | burler, shed |
-
-### Layer I (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T17<br>T3<br>T20<br>T21<br>T16<br>T11<br>T18<br>T22<br>T27<br>T28 |  |  | 1h<br>56m | gate, landing, burler, farm |
 
 ### Enhancements (1)
 
