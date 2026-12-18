@@ -9079,3 +9079,4 @@
 {"time":"2026-12-18T14:08:05.271644766Z","id":"4dbb8238349c9cc7","machine":"neve","actor":"ly:orch","handle":"T4","slug":"beam-stop-strands-runs","kind":"board-write","what":"changed T4 beam-stop-strands-runs: depends_on","why":""}
 {"time":"2026-12-18T14:08:08.084823561Z","id":"0b0fdbdcf6095adb","machine":"neve","actor":"ly:orch","handle":"T52","slug":"dobby-pass-wave-followup-5af1cb","kind":"board-write","what":"changed T52 dobby-pass-wave-followup-5af1cb: depends_on","why":""}
 {"time":"2026-12-18T14:08:10.574537841Z","id":"3c977b5ea2865dfc","machine":"neve","actor":"ly:orch","handle":"T31","slug":"run-watch-stale-escalation","kind":"board-write","what":"changed T31 run-watch-stale-escalation: depends_on","why":""}
+{"time":"2026-12-18T14:08:33.907338561Z","id":"b45e22f303ea8edd","machine":"neve","actor":"ly:DOBBY","slug":"planparser-extensionless-targets","kind":"run-start","what":"started the run's first pass","why":""}
