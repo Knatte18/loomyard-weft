@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:38:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:39:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 cost-baseline-gate-noise-floor
+
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
 
 ## budget-findings-halt-landing
 
