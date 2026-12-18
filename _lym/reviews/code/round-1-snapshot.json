@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2d715ab1ad7cec8a43179b4e03cbcbf1a6829cc2",
+  "added_decisions": [
+    {
+      "title": "fabriccli's D7 target moves to batten-fabric-test-restructure",
+      "digest": "a9d170c3162abae4709f8c17b5ea10be90a2a2784a451a409ddc413a06225074"
+    }
+  ]
+}
