@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:39:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:39:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 pattern-md-at-headroom
+
+- 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: handle E4 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because E4 alone: enhancement note made a darn light task by the entry-types rule
+- 12-18 13:39 board-write by ly:orch: created E4 pattern-md-at-headroom (note)
 
 ## loomcli-core-records-await
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 13:14 run-start by ly:DOBBY: started the run's first pass
-
-## E4 pattern-md-at-headroom
-
-- 12-18 13:39 board-write by ly:orch: created E4 pattern-md-at-headroom (note)
 
 ## run-relay-split
 
