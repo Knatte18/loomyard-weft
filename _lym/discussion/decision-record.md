@@ -26,6 +26,12 @@ Decision: Option C: change no code yet. The bump waits until tenter's lym-agent 
 
 Rationale: Option A breaks lym gate test and card-verify from every tented session, which is how runs gate; option B leaves a host dir that persists between starts and that a session can plant in for later builds.
 
+### Added after Discussion (parent, 2026-12-18): Bump to v0.13.0 instead of v0.12.0
+
+Decision: Bump the tenter module to v0.13.0 (tag on 2109db8), which carries 389c7f4: a nested start with private.tmp gets its own temp dir under the outer private /tmp, with TMPDIR set to it.
+
+Rationale: ten:orch tagged v0.13.0 for the nested-start temp dir the earlier decision waited on; v0.12.0 alone breaks nested starts.
+
 ## Constraints
 
 ## Auto-mode assumptions
