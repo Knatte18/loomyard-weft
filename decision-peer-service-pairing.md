@@ -233,6 +233,12 @@ Decision: Shorten the line; move the Finalize past its merge, Bolt's machine reg
 
 Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
 
+### Added after Discussion (parent, 2026-12-18): Shorten PATTERN-agent-addressing
+
+Decision: Shorten the line; move the cross-hub sender confirmation, the cross-machine orch-to-orch Slack relay and the tented-to-untented rule to its background file; the tented mail rule also stays in PATTERN-tent-exits.
+
+Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
@@ -280,3 +286,4 @@ Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrin
 - `PATTERN-peer-join` — adds: Joining a peer: discovery only on tailnet addresses, granting nothing; only the operator's yes to `lym peer approve`'s pairing code approves, per hub; farm keys only via sshd's `AuthorizedKeysCommand` for the farm user; a root step never runs a file the farm user can write. (test)
 - `PATTERN-gitrepo-client-boundary` — changes: Running git or writing remote-tracking refs: via gitexec/gitrepo; lym hooks only, no repo programs; only gitrepo/dotgit parse git output; fetch/pull/push under the remote-refs lock. (test) — added after Discussion (parent, 2026-12-18)
 - `PATTERN-owner-machine` — changes: Starting, resuming, pushing or landing a run, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf`; after absence, a catch-up from origin first. — added after Discussion (parent, 2026-12-18)
+- `PATTERN-agent-addressing` — changes: Naming or messaging an agent: names via `internal/agentname`, messages only through creel; authority only for a trusted hub's or approved machine's orch. (test) — added after Discussion (parent, 2026-12-18)
