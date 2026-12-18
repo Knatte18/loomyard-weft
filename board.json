@@ -848,7 +848,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Change\n\nRaise `github.com/Knatte18/tenter` in `go.mod` from v0.11.0 to v0.12.0 (tag on tenter commit 87867c1), with `go.sum`.\n\nv0.12.0 carries:\n\n- a private `/tmp` and a private home per tent start, each an empty tmpfs binding only what the grants and `read_only` entries name beneath it;\n- the lym-agent fixture reading `~/.nuget/packages` read-only, with no host `NuGet.Config`,\n  and NuGet's config and http-cache in the private home.\n\nAdapt every lym call site and test the new tenter API or fixture changes break,\nin `internal/shuttleengine` and wherever else the build names.\nRemove any lym-side grant or workaround the private `/tmp` and home make needless, such as a `/tmp` grant for MSBuild's worker-node pipe.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-18T16:08:40Z",
       "revised": "2026-12-18T16:08:40Z",
       "released": "2026-12-18T16:08:44Z",
