@@ -9286,3 +9286,4 @@
 {"time":"2026-12-18T16:05:35.522024435Z","id":"4ca1d876c9e1a79e","machine":"neve","actor":"ly:orch","handle":"T12","slug":"tent-grants-by-tool-query","kind":"board-write","what":"created T12 tent-grants-by-tool-query (task)","why":""}
 {"time":"2026-12-18T16:05:44.851607582Z","id":"17dd3ec0674aadc1","machine":"neve","actor":"ly:orch","handle":"T12","slug":"tent-grants-by-tool-query","kind":"board-write","what":"changed T12 tent-grants-by-tool-query: released, status draft → none","why":""}
 {"time":"2026-12-18T16:05:46.346668998Z","id":"5e6e2f8daae7c4c9","machine":"neve","actor":"ly:DOBBY","slug":"tent-grants-by-tool-query","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T16:07:16.080715516Z","id":"21a43b5f4606d0d3","machine":"neve","actor":"ly:DOBBY","slug":"batten-fabric-test-restructure","kind":"run-start","what":"started the run's first pass","why":""}
