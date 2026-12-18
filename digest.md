@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:29:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:29:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 tenter-release-probe-fix
+
+- 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
+- 12-18 11:49 board-write by ly:triage: changed U2 tenter-release-probe-fix: triage_skip, because U2 is a user-type note; entry-types makes a user note never a task.
+- 12-18 11:48 board-write by ly:orch: created U2 tenter-release-probe-fix (note)
 
 ## B1 tenter-bump-probe-fix
 
@@ -77,11 +83,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released
 - 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released, status draft → none
 - 12-18 11:18 board-write by ly:orch: created T12 timed-calls-on-farm (task)
-
-## U2 tenter-release-probe-fix
-
-- 12-18 11:49 board-write by ly:triage: changed U2 tenter-release-probe-fix: triage_skip, because U2 is a user-type note; entry-types makes a user note never a task.
-- 12-18 11:48 board-write by ly:orch: created U2 tenter-release-probe-fix (note)
 
 ## hubforge-onerepo-fabric-teardown
 
