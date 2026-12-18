@@ -1,0 +1,16 @@
+{
+  "slug": "creel-broker-smoke-load-flake",
+  "handle": "T24",
+  "title": "Broker smoke test fails under heavy load on its 3 s keep-warm cap",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9654aab095f2913bb404581376a84d91af0fb8c3",
+  "landing_time": "2026-12-18T21:07:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
