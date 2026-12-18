@@ -1,6 +1,6 @@
 # Read remote URLs and repository config in process
 
-`git-lookups-in-process` · Task · enhancement, git, gate · starting · Seed-Child
+`git-lookups-in-process` · Task · enhancement, git, gate · starting · Open-Window
 
 ## Seen
 
