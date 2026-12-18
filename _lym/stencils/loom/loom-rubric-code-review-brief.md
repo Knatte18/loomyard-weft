@@ -6,7 +6,7 @@
      It is a marker VALUE, never a template:
      its top-level markers are the amendment note and the review base internal/shedadapters.ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before the judge or the seed sees it.
-lym-stencil: sha256=7c92ba03717d59c5379c54b3b6cc7739b8758152f7069f2c0498ca9e0c37005c build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
+lym-stencil: sha256=37a5a30f98841f3eefe02a8c2dae3e7fcc204729d30c1a6018c698b5900e02f0 build=d4a07616b484981125bed985a1173eb201750b84 time=2026-12-18T17:17:15Z -->
 
 # Code-Review rubric, brief form
 
@@ -41,6 +41,7 @@ A finding a ruling in the record's `## Rulings` section settles is not raised ag
 - Stencil wording
 - Wording criteria
 - Test economy
+- Changed tests left unrun
 
 ## Do not flag
 
