@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:49:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:49:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-test-restructure
 
+- 12-18 06:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9039 to ly:loomcli-test-restructure:raddle, because the orch answered the forward of the question
 - 12-18 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:49 settle by ly:AUTONOMY: handed question #9039 on to ly:orch, because the answerer escalated: The question asks for approval of a raddle proposal, or for what to change in it. A raddle split's approval is the orch's alone, so the question goes to the orch without a check of the proposal against the record.
 - 12-18 06:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
