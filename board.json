@@ -1593,10 +1593,10 @@
     },
     {
       "id": 3044,
-      "handle": "B2",
+      "handle": "T9",
       "slug": "farm-skipped-tests-hide-failures",
       "title": "Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
@@ -1610,6 +1610,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two gate-output faults in `internal/gatecli`, from issues #495 and #494.\n\n## A farm skip hides a local failure (issue #495)\n\nThe farm-release-swap-back agent wrote: \"An sshd test on the branch was already failing on this machine, and the farm run skips it, so it had passed unnoticed since the login became the forced command.\"\nFarm gate output reports skips by host capability as one line among many, for example \"tier1 skipped 13 tests for a missing program or host capability ... on the farm machine septim, so those tests did not run; way forward: re-run the same command with --host local\".\nA test that fails on the hub machine stays green through farm-routed gates for as long as the farm skips it.\n\nMake a farm-skipped test count in the gate verdict where it matters:\nthe landing gate runs the farm-skipped set on the hub machine before it passes,\nand every farm-routed call's summary names the skip count on a line of its own.\n\n## Tier spelling and a carried pass (issue #494)\n\n`lym gate test --tier tier2` is refused (it wants `--tier 2`), though gate output names tiers as `tier1` and `tier0`.\nA repeat call carried the earlier pass until `--no-carry` was added, which hid the effect of debug logging the agent had just added.\n\n- Accept the `tierN` spelling the gate prints, beside the bare number.\n- A call whose tier is carried states that plainly in its output and names `--no-carry` there.\n\nProvenance: farm-release-swap-back/burler-code-r1.md, tmuxkit-closure-cut/loom-halt-2.md, tmuxkit-closure-cut/loom-halt-3.md, costkit-kernel-counts/Darn-Write.md\n",
+      "status": "draft",
       "created": "2026-12-18T11:39:27Z",
       "revised": "2026-12-18T11:41:45Z"
     }
