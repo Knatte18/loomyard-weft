@@ -17,8 +17,8 @@
 - `plan:lymnet/peerservice#ReadMeetings`
 - `plan:lymnet/peerservice#RecordMeeting`
 - `plan:lymnet/peerservice#InWSL`
-- `plan:lymnet/tailnet#Read`
-- `plan:lymnet/tailnet#Status.Discovers`
+- `lymnet/tailnet#Read`
+- `lymnet/tailnet#Status.Discovers`
 - `plan:lymnet/peerengine#PendingOffers`
 - `lymnet/peerengine#LackingRootSteps`
 - `lymnet/peerengine#RecordPeerServiceStarted`

@@ -1,0 +1,13 @@
+status: OK
+head_sha: bb5c6a474552bf506e6775758339ff17c79f50db
+journal: |
+  Card 1 added lymnet/tailnet (status.go holds Read, Parse, Discovers, Dials, Admits; Node and Status are exported).
+  The module path is github.com/Knatte18/lymnet; Parse sorts peers by address and Dials sorts its result.
+  The card gate ran once after the card's work, before the commit; it passed and the commit has no later change.
+reads:
+  - path: cmd/lym/networkmodule_test.go
+    lines: 93-98
+    holds: the networkLayerPackages and farmLayerPackages lists a new lymnet package is placed in
+  - path: lymnet/spawn/spawn.go
+    lines: 33-60
+    holds: Command and OutputQuiet, the way a lymnet package runs a program

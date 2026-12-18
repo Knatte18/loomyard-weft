@@ -1,0 +1,579 @@
+{
+  "runGuid": "8ce3b5e9eb06978dbd24329ab7f23bdf",
+  "planRecordsCommit": "2382905ff8692f443ac16e570b2c5b06b4480f7e",
+  "planFingerprint": "4cf936ad5926a451e7515df5fbb52dabc6e84332d95815ebb139ab9fc8db93d5",
+  "planFileHashes": {
+    "00-overview.md": "b4fc9ef04764693e962363e373a06d179e4cd09cd5d7beb4a0b0e0899fd604a8",
+    "01-tailnet-status.md": "678d923a12a623637ff97d6ef8e657487982eadc1caebc258d4e1eb9ab85bee8",
+    "02-offer-public-data.md": "4ee43f571c6f17902caec9feb2a52848578569e5acaa1bb72599b64613f9092d",
+    "03-pairing-code.md": "4f4f46af960465613c2ec9a479482d3194a5c512cce196f058c4d3eb14cd9ded",
+    "04-pending-store.md": "f76b79ba39f3660485d9f15b84a920ac673f515b22f6948d9d8c692f348a62d5",
+    "05-approve-from-pending.md": "aa95588cc53a39a857dd8299b09f612aea9b0fbb972a3d88a7fa21d95e8b922b",
+    "06-package-lines-name-peer-start.md": "d61ed3ebced3b498314763376b8ae35de8803f6fe50873c8071cc8181944ee91",
+    "07-hub-facts-reader.md": "d3f191d91333ed43d73f53cf3dfac317609bb64e28d46ff0c0b6b0a86f85c5d2",
+    "08-offer-exchange.md": "62753f67c77433f1b930a126af32e325c75fc99f55f89f42b588d943ec2e1260",
+    "09-peer-service-discovers.md": "56b96d0b0f59b452b31fe45f0da01bfdacdc5b2195f92d5f787a9efcb107ef5d",
+    "10-release-link.md": "3946c6872eefcfe1bfea7a48c8f94f8413e376c31e56b0cef93213cc7a61129f",
+    "11-approve-by-pairing-code.md": "b0df093cc66c8d01b50d86a5a090f4aa89ab60b7de99a7e70187bca4358b5af8",
+    "12-peer-join.md": "61ffaccb8c4fa28624ec941895a1a8e6a3394522998d1252df84a2e9691b5811",
+    "13-docs-glossary-pattern.md": "1024f84a0cffaf1ab34efe5de8fa85b70a6943b66efdd27708d93123643bb2bd"
+  },
+  "planOverviewFrameHash": "fa3369b96edc5652f0baabfc0d12f789a0559530ebe2d83e5fc0e3831b8e99ba",
+  "partition": [
+    {
+      "cards": [
+        "01-tailnet-status"
+      ],
+      "profile": "dag",
+      "estimate": 169054,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 18928,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 732,
+            "reads": {
+              "file:pattern/PATTERN-network-module.md": 708,
+              "file:pattern/PATTERN-test-stand-ins.md": 1488,
+              "package:cmd/lym": 2000,
+              "package:lymnet/tailnet": 2000,
+              "package:lymnet/tailnet/testdata": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:lymnet/tailnet": 2000,
+              "tests:lymnet/tailnet/testdata": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 10.260000000000002,
+            "written": 71526.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-offer-public-data"
+      ],
+      "profile": "dag",
+      "estimate": 195210,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 15012,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 996,
+            "reads": {
+              "file:internal/peercli/doc.go": 1032,
+              "file:lymnet/peerengine/doc.go": 984,
+              "package:internal/gatecli": 2000,
+              "package:internal/peercli": 2000,
+              "package:lymnet/peerengine": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:lymnet/peerengine": 2000
+            },
+            "messages": 14.580000000000002,
+            "written": 101598.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-pairing-code",
+        "04-pending-store"
+      ],
+      "profile": "dag",
+      "estimate": 194172,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 17400,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 444,
+            "reads": {
+              "file:lymnet/peerengine/doc.go": 984,
+              "package:lymnet/peerengine": 2000,
+              "tests:lymnet/peerengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19074
+          },
+          {
+            "card": 4,
+            "card_text": 852,
+            "reads": {
+              "file:lymnet/peerengine/doc.go": 984,
+              "file:pattern/PATTERN-lym-files.md": 3120,
+              "package:lymnet/netdirs": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:pattern": 2000,
+              "tests:lymnet/netdirs": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 11.34,
+            "written": 79098
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-approve-from-pending"
+      ],
+      "profile": "dag",
+      "estimate": 149014,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 6028,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 1044,
+            "reads": {
+              "file:lymnet/peerengine/doc.go": 984,
+              "package:lymnet/peerengine": 2000,
+              "tests:lymnet/peerengine": 2000
+            },
+            "messages": 9.18,
+            "written": 64386
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-package-lines-name-peer-start"
+      ],
+      "profile": "dag",
+      "estimate": 175264,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 43984,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 516,
+            "reads": {
+              "file:internal/gatecli/doc.go": 11280,
+              "file:internal/gatecli/farmdoc.go": 4296,
+              "file:internal/gateslot/doc.go": 3660,
+              "file:internal/gateslot/template.yaml": 1236,
+              "file:internal/langtable/doc.go": 228,
+              "file:lymnet/farmserve/doc.go": 6768,
+              "package:internal/gatecli": 2000,
+              "package:internal/gateslot": 2000,
+              "package:internal/langtable": 2000,
+              "package:lymnet/farmserve": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gateslot": 2000,
+              "tests:internal/langtable": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 52680
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-hub-facts-reader"
+      ],
+      "profile": "dag",
+      "estimate": 146794,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 19048,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 708,
+            "reads": {
+              "file:lymnet/testkit/netkit/doc.go": 144,
+              "file:pattern/PATTERN-network-module.md": 708,
+              "file:pattern/PATTERN-test-stand-ins.md": 1488,
+              "package:cmd/lym": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:lymnet/testkit/netkit": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:lymnet/testkit/netkit": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49146
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-offer-exchange"
+      ],
+      "profile": "dag",
+      "estimate": 188278,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 22660,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 1320,
+            "reads": {
+              "file:lymnet/farmwire/doc.go": 2196,
+              "file:pattern/PATTERN-daemon-wakeups.md": 3144,
+              "package:cmd/lym": 2000,
+              "package:lymnet/farmwire": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:lymnet/farmwire": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 87018.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-peer-service-discovers"
+      ],
+      "profile": "dag",
+      "estimate": 150708,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 19356,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 588,
+            "reads": {
+              "file:lymnet/farmserve/doc.go": 6768,
+              "package:cmd/lym": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/peerservice": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/peerservice": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 52752
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-release-link"
+      ],
+      "profile": "dag",
+      "estimate": 229000,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 44716,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 1356,
+            "reads": {
+              "file:lymnet/farmlisten/doc.go": 2688,
+              "file:lymnet/farmserve/doc.go": 6768,
+              "file:lymnet/farmwire/doc.go": 2196,
+              "file:pattern/PATTERN-lym-files.md": 3120,
+              "file:pattern/PATTERN-lym-release.md": 588,
+              "package:internal/farmlive": 2000,
+              "package:lymnet/farmlisten": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/farmwire": 2000,
+              "package:lymnet/netdirs": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:pattern": 2000,
+              "tests:internal/farmlive": 2000,
+              "tests:lymnet/farmlisten": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/farmwire": 2000,
+              "tests:lymnet/netdirs": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 15.120000000000001,
+            "written": 105684
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-approve-by-pairing-code",
+        "12-peer-join"
+      ],
+      "profile": "dag",
+      "estimate": 165334,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 6760,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 876,
+            "reads": {
+              "file:internal/peercli/doc.go": 1032,
+              "package:internal/peercli": 2000,
+              "tests:internal/peercli": 2000
+            },
+            "messages": 6.48,
+            "written": 45588
+          },
+          {
+            "card": 12,
+            "card_text": 852,
+            "reads": {
+              "file:internal/peercli/doc.go": 1032,
+              "package:internal/peercli": 2000,
+              "tests:internal/peercli": 2000
+            },
+            "messages": 4.86,
+            "written": 34386
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-docs-glossary-pattern"
+      ],
+      "profile": "dag",
+      "estimate": 198292,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 74212,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 768,
+            "reads": {
+              "file:PATTERN.md": 984,
+              "file:docs/gate-farm.md": 9456,
+              "file:docs/languages.md": 2916,
+              "file:docs/overview.md": 36240,
+              "file:docs/rust-hub.md": 2544,
+              "file:internal/heddleengine/glossary-core.md": 336,
+              "file:internal/heddleengine/glossary.md": 744,
+              "file:pattern/PATTERN-agent-addressing.md": 636,
+              "file:pattern/PATTERN-gitrepo-client-boundary.md": 1608,
+              "file:pattern/PATTERN-owner-machine.md": 1152,
+              "file:pattern/PATTERN-tent-exits.md": 828,
+              "package:.": 2000,
+              "package:docs": 2000,
+              "package:internal/heddleengine": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:docs": 2000,
+              "tests:internal/heddleengine": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 6.48,
+            "written": 45480
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "tailnet-status",
+      "cards": [
+        "01-tailnet-status"
+      ],
+      "cardHashes": {
+        "01-tailnet-status": "678d923a12a623637ff97d6ef8e657487982eadc1caebc258d4e1eb9ab85bee8"
+      },
+      "startSha": "c24da7b619d274cdafbb034f4e25e552bde5dd5b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T15:10:52Z",
+      "begunAt": "2026-12-18T15:10:52Z",
+      "endedAt": "2026-12-18T15:16:01Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-tailnet-status",
+        "status": "done",
+        "head_sha": "bb5c6a474552bf506e6775758339ff17c79f50db",
+        "deviations": [
+          "lymnet/tailnet/status.go"
+        ]
+      },
+      "cardShas": [
+        "bb5c6a474552bf506e6775758339ff17c79f50db"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/weaver/reports/01-tailnet-status-a1.yaml",
+      "strandGuid": "a458aa82e2a532668ba7154f22273cbb",
+      "strandName": "ly:peer-service-pairing:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T15:10:52Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "bb5c6a474552bf506e6775758339ff17c79f50db"
+  },
+  "lastEnd": "bb5c6a474552bf506e6775758339ff17c79f50db"
+}

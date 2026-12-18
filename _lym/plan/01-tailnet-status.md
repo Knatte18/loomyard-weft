@@ -6,17 +6,17 @@
 - `lymnet/tailnet/testmain_test.go`
 - `lymnet/tailnet/status_test.go`
 - `lymnet/tailnet/contract_test.go`
-- `plan:lymnet/tailnet#Node` -> `type Node struct`
-- `plan:lymnet/tailnet#Status` -> `type Status struct`
-- `plan:lymnet/tailnet#ErrNoTailscale` -> `var ErrNoTailscale error`
-- `plan:lymnet/tailnet#readBound` -> `const readBound = 10 * time.Second`
-- `plan:lymnet/tailnet#Read` -> `func Read(ctx context.Context) (Status, error)`
-- `plan:lymnet/tailnet#Parse` -> `func Parse(data []byte) (Status, error)`
-- `plan:lymnet/tailnet#Status.Discovers` -> `func (s Status) Discovers() bool`
-- `plan:lymnet/tailnet#Status.Dials` -> `func (s Status) Dials() []netip.Addr`
-- `plan:lymnet/tailnet#Status.Admits` -> `func (s Status) Admits(address netip.Addr) bool`
-- `plan:lymnet/tailnet_test#TestTailnetStatusHoldsDiscoveryToItsOwnUsersUntaggedPeers` -> `func TestTailnetStatusHoldsDiscoveryToItsOwnUsersUntaggedPeers(t *testing.T)`
-- `plan:lymnet/tailnet_test#TestContract_TheRealTailscaleStatusCarriesTheFieldsDiscoveryReads` -> `func TestContract_TheRealTailscaleStatusCarriesTheFieldsDiscoveryReads(t *testing.T)`
+- `lymnet/tailnet#Node`
+- `lymnet/tailnet#Status`
+- `lymnet/tailnet#ErrNoTailscale`
+- `lymnet/tailnet#readBound`
+- `lymnet/tailnet#Read`
+- `lymnet/tailnet#Parse`
+- `lymnet/tailnet#Status.Discovers`
+- `lymnet/tailnet#Status.Dials`
+- `lymnet/tailnet#Status.Admits`
+- `lymnet/tailnet_test#TestTailnetStatusHoldsDiscoveryToItsOwnUsersUntaggedPeers`
+- `lymnet/tailnet_test#TestContract_TheRealTailscaleStatusCarriesTheFieldsDiscoveryReads`
 
 **Edit:**
 - `cmd/lym#networkLayerPackages`

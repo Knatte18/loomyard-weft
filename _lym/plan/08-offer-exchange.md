@@ -30,11 +30,11 @@
 - `pattern/PATTERN-daemon-wakeups.md`
 
 **Uses:**
-- `plan:lymnet/tailnet#Status`
-- `plan:lymnet/tailnet#Status.Discovers`
-- `plan:lymnet/tailnet#Status.Dials`
-- `plan:lymnet/tailnet#Status.Admits`
-- `plan:lymnet/tailnet#Parse`
+- `lymnet/tailnet#Status`
+- `lymnet/tailnet#Status.Discovers`
+- `lymnet/tailnet#Status.Dials`
+- `lymnet/tailnet#Status.Admits`
+- `lymnet/tailnet#Parse`
 - `plan:lymnet/peerservice#HubFacts`
 - `plan:lymnet/peerengine#BuildOffer`
 - `plan:lymnet/peerengine#EncodeOffer`

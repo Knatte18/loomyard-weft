@@ -20,7 +20,7 @@
 
 **Uses:**
 - `plan:cmd/lym#hubFactsReader`
-- `plan:lymnet/tailnet#Read`
+- `lymnet/tailnet#Read`
 - `lymnet/peerengine#HasFarmUser`
 
 **After:**
