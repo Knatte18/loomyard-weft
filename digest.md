@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:11:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:12:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 tent-local-tcp-blocks-vstest
@@ -1474,6 +1474,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 21:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-local-tcp-blocks-vstest` (`tent-local-tcp-blocks-vstest`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 is a lone bug note, made a draft darn task with profile light and touches internal/tenting. It stays a draft with no depends_on and no release, because its project closed-area is neither a beam nor the bundled-fixes project. Its overlap with tent-policy-agent-cache (touches internal/tenting) and the trial task is left to the draft offer.
 - 12-18 21:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:11 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-local-tcp-blocks-vstest, because the note-to-task row gives the module the line's notes
 - 12-18 21:10 board-write by operator: changed P3 unattended-nights: order; removed U1 septim-unattended-setup; removed T24 creel-broker-smoke-load-flake
