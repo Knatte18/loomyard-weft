@@ -1,6 +1,6 @@
 # Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback
 
-`creel-machine-mail-peer-links` · Task · enhancement, creel, farm · starting · Worktree-Create
+`creel-machine-mail-peer-links` · Task · enhancement, creel, farm · starting · Seed-Child
 
 ## Seen
 
