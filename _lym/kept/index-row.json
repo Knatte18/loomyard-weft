@@ -1,0 +1,17 @@
+{
+  "slug": "abandon-held-run-hangs",
+  "handle": "T5",
+  "title": "Ending a run held at a writer question hangs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "43271f832aacc9ca45a1728b368686c249b9b90a",
+  "landing_time": "2026-12-18T17:34:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
