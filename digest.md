@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:44:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:44:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 triage-line-undelivered
+
+- 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
 
 ## T53 landing-cpu-baseline-noise-stops
 
