@@ -1,6 +1,6 @@
 # Rerun step 3 of the tenter trial on cs and sbone
 
-`trial-step3-rerun-cs-sbone` · Task · research · starting · Worktree-Create
+`trial-step3-rerun-cs-sbone` · Task · research · starting · Seed-Child
 
 ## Seen
 
