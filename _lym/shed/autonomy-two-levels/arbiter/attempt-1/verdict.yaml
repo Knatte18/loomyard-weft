@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with the task's scope closed. Neither decision finding is something the record asks to build, so I ruled both as accepted gaps, and neither leaves fixer work.
+  F2: drift is HubWide in internal/configreg/configreg.go. configengine.LayerFile (internal/configengine/layers.go) gives a hub-wide module a worktree layer only when Board is empty. The prime fold in internal/hubreconcile/primefold.go walks only per-worktree modules. No drift.yaml is tracked in the tree (git ls-files). So no hub worktree holds a tracked drift.yaml that is read, and a judge_ask_parent false in one would change nothing. D10's per-worktree drift bullet, with its mid-merge, forked-pair and new-worktree cases and the fabriclayout marker export, reaches no file.
+  F6: D3's user note is not in this part's Delivers. internal/boardengine/userstep.go only defines the note type, and no code writes one. A notice that named a user note no build writes would be false, so the notice names only the hold and the Slack post that this build makes.
+  I closed the segment with a continue, not an accept. The Bouncer's own verdict is CONTINUE, because F1 is a gating MEDIUM design finding that round 2 should re-review now that it is fixed. Also, the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing: its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes. So the gate is not cleanly green, and I named this in the continue's --why.
+verbs:
+  - |-
+    lym loom circling continue autonomy-two-levels --why "Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes."
+rulings:
+  - finding: F2
+    call: Accept the gap. Drift is hub-wide, so no hub worktree has a tracked drift.yaml layer to carry. D10's per-worktree drift bullet, its mid-merge, forked-pair and new-worktree cases, and the fabriclayout marker export reach no file, and the diff stays as it is.
+  - finding: F6
+    call: Accept the gap. This part's reconcile notice names only the hold and the Slack post on an operator-only step, which this build makes. It names no user note, since D3's user note is outside this part's Delivers and no code writes one.
+    follow_up:
+      title: Tell hubs about the operator-step user note when it is built
+      body: |-
+        When the user note on a step only the operator can take (D3 of the autonomy-two-levels record) is built, the part that builds it should tell the prime orch in a notice that both autonomy levels now post that note. The autonomy-two-levels reconcile notice (operatorStepLine in internal/dobbyengine/autonomyfold.go) names only the hold and the Slack post, because no code wrote a user note when it landed.
+      labels:
+        - dobby
+        - board
