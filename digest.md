@@ -1,7 +1,35 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:20:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:21:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-runs-in-process
+
+- 12-18 20:21 landing by ly:DOBBY: dobby-runs-in-process: landed as 0dbcebed4928
+- 12-18 19:53 settle by ly:orch: resume
+- 12-18 19:53 settle by ly:RELAY: dropped the run-watch item of dobby-runs-in-process, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 3 ended
+- 12-18 19:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:52 settle by ly:orch: resume
+- 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2
+- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 19:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-18 19:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 19:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 19:12 settle by arbiter: circling continue: Code-Bouncer round 1, because budget escalation at round 1, below the hard cap: BLOCKING F1 (inprocess-pass-rewrites-process-pause-gate-slug) is open and not deferred, the accept is closed and the continue is open, so the segment takes one more round for the reviewer to judge the fixer's fixed-differently answer to F1. Decision findings F4 and F6 are not ruled here: --in-scope and rulings do not apply at a budget cause.
+- 12-18 18:42 settle by ly:orch: decision add: Before figures now, after figures in note E3, because Board policy: an entry measuring a lym verb its own change alters plans only its before figures in its run; E3 already holds the after-deploy dobby measurement, so one note carries it.
+- 12-18 18:41 settle by ly:RELAY: handed question #9518 on to ly:orch, because the answerer escalated: The record leaves the choice open, and the answer needs a view across runs. The Bounds line "The change description names the dobby's resident memory and process count with nine runs, before and after." asks for the figures but does not say whether a derived "before" or a post-landing measurement may stand in for them. The decision record has no Decisions, Constraints or Auto-mode assumptions entries and no `Added after Discussion` entry on this point. Choosing (a) would relax a Bounds line, and choosing (b) needs a measurement on the live hub with nine runs, which is outside this run's records. The run has no plan. This is a design choice the record leaves open, and the answer would change the entry's scope.
+- 12-18 18:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because All three change how the dobby holds its runs
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
+- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## gitrepo-empty-ref-race
 
@@ -204,33 +232,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 board-write by ly:triage: changed T13 dobby-pass-pause-gate: depends_on, because Triage release: waits the line lists for dobby-pass-pause-gate.
 - 12-18 19:52 board-write by ly:triage: changed T13 dobby-pass-pause-gate: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-pause-gate: group of one note, bug type becomes darn task; solid since the change spans several packages.
 - 12-18 19:52 board-write by ly:orch: created B1 dobby-pass-pause-gate (note), because Finding F1 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## dobby-runs-in-process
-
-- 12-18 19:53 settle by ly:orch: resume
-- 12-18 19:53 settle by ly:RELAY: dropped the run-watch item of dobby-runs-in-process, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 3 ended
-- 12-18 19:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:52 settle by ly:orch: resume
-- 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 19:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 19:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 19:12 settle by arbiter: circling continue: Code-Bouncer round 1, because budget escalation at round 1, below the hard cap: BLOCKING F1 (inprocess-pass-rewrites-process-pause-gate-slug) is open and not deferred, the accept is closed and the continue is open, so the segment takes one more round for the reviewer to judge the fixer's fixed-differently answer to F1. Decision findings F4 and F6 are not ruled here: --in-scope and rulings do not apply at a budget cause.
-- 12-18 18:42 settle by ly:orch: decision add: Before figures now, after figures in note E3, because Board policy: an entry measuring a lym verb its own change alters plans only its before figures in its run; E3 already holds the after-deploy dobby measurement, so one note carries it.
-- 12-18 18:41 settle by ly:RELAY: handed question #9518 on to ly:orch, because the answerer escalated: The record leaves the choice open, and the answer needs a view across runs. The Bounds line "The change description names the dobby's resident memory and process count with nine runs, before and after." asks for the figures but does not say whether a derived "before" or a post-landing measurement may stand in for them. The decision record has no Decisions, Constraints or Auto-mode assumptions entries and no `Added after Discussion` entry on this point. Choosing (a) would relax a Bounds line, and choosing (b) needs a measurement on the live hub with nine runs, which is outside this run's records. The run has no plan. This is a design choice the record leaves open, and the answer would change the entry's scope.
-- 12-18 18:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because All three change how the dobby holds its runs
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
-- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## T6 tent-policy-agent-cache
 
