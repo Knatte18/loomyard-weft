@@ -1,0 +1,14 @@
+{
+  "session_id": "ed2ee3fc-0ab1-4019-8701-cca5693e3fe6",
+  "row": "Dependency-Await",
+  "role": "ahead-align",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 36,
+  "cache_write_tokens": 135793,
+  "cache_read_tokens": 1232986,
+  "output_tokens": 13639,
+  "cost_usd": 1.1984862,
+  "started": "2026-12-18T14:52:09Z",
+  "ended": "2026-12-18T14:54:15Z"
+}
