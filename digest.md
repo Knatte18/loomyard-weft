@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:04:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:05:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T24 creel-broker-smoke-load-flake
+
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
+- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## gate-speed
 
@@ -66,11 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
 - 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
 - 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
-
-## T24 creel-broker-smoke-load-flake
-
-- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## F1 neve-gate-paral-150fed-decisions
 
