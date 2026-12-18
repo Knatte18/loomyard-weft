@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:38:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:38:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 burler-fix-rerun-no-review
+
+- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
+- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## loomcli-core-landing-wiring
 
@@ -47,13 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-service-pairing
 
 - 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
-
-## T10 burler-fix-rerun-no-review
-
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
-- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## guards-refused-scoper-none
 
