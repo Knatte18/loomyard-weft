@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T14:43:55Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/arras-hint-lacks-motif-reason/_lym/landing/summary.md",
+      "at": "2026-12-18T14:47:45Z",
+      "started_at": "2026-12-18T14:43:57Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T14:46:08.340267721Z",
+          "end": "2026-12-18T14:46:08.352752511Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T14:46:08.410227798Z",
+          "end": "2026-12-18T14:47:38.922079433Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T14:47:39.006999209Z",
+          "end": "2026-12-18T14:47:44.074370285Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T14:47:44.133174957Z",
+          "end": "2026-12-18T14:47:44.307925514Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T14:47:44.373689011Z",
+          "end": "2026-12-18T14:47:44.373814927Z"
+        }
+      ]
     }
   ],
   "product": {
