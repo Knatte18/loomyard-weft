@@ -2,7 +2,7 @@
 
 `burler-fix-rerun-no-review` · Task · bug, burler, shed, gate
 
-Depends on: [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md)
+Depends on: [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md)
 
 ## Seen
 
