@@ -1,0 +1,16 @@
+{
+  "slug": "test-prune-heavy-followup-e53fa5",
+  "handle": "T32",
+  "title": "Cut internal/gatecli test cost in git calls, processes and sleep",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a946ced903d77c32c12a5963fbfbde54ec8e9ccc",
+  "landing_time": "2026-12-18T07:09:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
