@@ -1,0 +1,820 @@
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index 697fdd8cd..5dbea185f 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -471,13 +471,33 @@ func (e *execution) touchedPackages(run tierRun, packages []string) map[string]b
+ 	return touched
+ }
+ 
++// testsChangedOf returns those of packages whose directory holds a test or fixture file the change touches.
++// A fixture file is one under a fixture directory the hub's language table names.
++// They keep their order in packages.
++func (e *execution) testsChangedOf(run tierRun, packages []string) []string {
++	if len(packages) == 0 {
++		return nil
++	}
++	e.touchedDirs()
++	modules := runModules(run, e.request.root)
++	var changed []string
++	for _, pkg := range packages {
++		if dir := packageDir(modules, pkg); dir != "" && e.touchedTests[dir] {
++			changed = append(changed, pkg)
++		}
++	}
++	return changed
++}
++
+ // touchedDirs returns the package directories that hold a file the change under test touches, read once per call.
+ // A file in a directory no package owns, such as testdata, counts for the package directory above it.
++// It records the directories that hold a touched test file of any language the hub's table names too,
++// and those that hold a touched file under one of the table's fixture directories for Go packages.
+ func (e *execution) touchedDirs() map[string]bool {
+ 	if e.touched != nil {
+ 		return e.touched
+ 	}
+-	e.touched = map[string]bool{}
++	e.touched, e.touchedTests = map[string]bool{}, map[string]bool{}
+ 	if !e.inHub {
+ 		return e.touched
+ 	}
+@@ -494,8 +514,16 @@ func (e *execution) touchedDirs() map[string]bool {
+ 		return e.touched
+ 	}
+ 	extensions := e.cfg.Languages.SourceExtensionsOf(langtable.ScopeGoPackages)
++	fixtureDirs := e.cfg.Languages.FixtureDirsOf(langtable.ScopeGoPackages)
+ 	for _, path := range paths {
+-		e.touched[owningPackageDir(e.request.root, path, extensions)] = true
++		dir := owningPackageDir(e.request.root, path, extensions)
++		e.touched[dir] = true
++		inFixtureDir := slices.ContainsFunc(strings.Split(filepath.ToSlash(filepath.Dir(path)), "/"), func(segment string) bool {
++			return slices.Contains(fixtureDirs, segment)
++		})
++		if inFixtureDir || e.cfg.Languages.IsAnyTestFile(path) {
++			e.touchedTests[dir] = true
++		}
+ 	}
+ 	return e.touched
+ }
+@@ -540,6 +568,8 @@ func holdsSourceFile(dir string, extensions []string) bool {
+ type budgetRuns struct {
+ 	// packages names the packages of every finding, in plan order.
+ 	packages []string
++	// testsChanged names those of packages whose test files the change under test touches, in plan order.
++	testsChanged []string
+ 	// othersStand is set once a failure other than a budget finding happened.
+ 	othersStand bool
+ }
+@@ -549,6 +579,7 @@ func (b *budgetRuns) add(end runEnd) {
+ 	switch {
+ 	case len(end.budget) > 0:
+ 		b.packages = append(b.packages, end.budget...)
++		b.testsChanged = append(b.testsChanged, end.testsChanged...)
+ 		b.othersStand = b.othersStand || !end.budgetOnly
+ 	case end.blocked || end.code != 0:
+ 		b.othersStand = true
+@@ -560,5 +591,5 @@ func (b budgetRuns) printLine(stderr io.Writer) {
+ 	if len(b.packages) == 0 {
+ 		return
+ 	}
+-	printLine(stderr, gateslot.BudgetLine(b.packages, b.othersStand))
++	printLine(stderr, gateslot.BudgetLine(b.packages, b.testsChanged, b.othersStand))
+ }
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index 9dc9b5f9d..c0d3ee0e9 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -148,6 +148,11 @@ func TestBudgetJudgment(t *testing.T) {
+ 		wantPackageCosts []gateslot.PackageCost
+ 		wantCostFindings []gateslot.CostOverrun
+ 		wantCostNotices  []gateslot.CostOverrun
++		// wantCostUnconfirmed are the CPU rises the re-run repeated on a loaded host.
++		wantCostUnconfirmed []gateslot.CostOverrun
++		// testsTouched says the change touches a test file of package a; wantTestsChanged are the finding packages so named.
++		testsTouched     bool
++		wantTestsChanged []string
+ 		// wantBaselineA is package a's baseline in tier0 after the run, its update time aside; nil when it has none.
+ 		wantBaselineA *gateslot.TierBaseline
+ 	}{
+@@ -302,8 +307,8 @@ func TestBudgetJudgment(t *testing.T) {
+ 			first: []string{goPackageEvent(exempt, "start", "", 0, 0), goPackageEvent(exempt, "pass", "", 0, 0.5)},
+ 		},
+ 		{
+-			name: "a touched package whose git calls rise past their margin over the baseline fails with a cost finding, and no other call records it",
+-			gate: "card", first: costed(pkgA, 40, 4), seeds: seedsA,
++			name: "a touched package whose git calls rise past their margin over the baseline fails with a cost finding naming its changed tests, and no other call records it",
++			gate: "card", first: costed(pkgA, 40, 4), seeds: seedsA, testsTouched: true, wantTestsChanged: []string{pkgA},
+ 			rerun: rerunCosted(costed(pkgA, 40, 4)), wantRerunTargets: []string{"./a"},
+ 			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(40, 4)}},
+ 			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "git calls", Baseline: 30, Measured: 40, Allowed: 36}}}},
+@@ -348,7 +353,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(40, 4)}},
+ 		},
+ 		{
+-			name: "a CPU rise stands when the re-run lands on another machine", first: costed(pkgA, 30, 7), seeds: seedsA,
++			name: "a CPU rise stands when the re-run lands on a machine with no baseline of the package", first: costed(pkgA, 30, 7), seeds: seedsA,
+ 			rerun: func(t *testing.T) (tierResult, string) {
+ 				return tierResult{record: gateslot.RunRecord{Host: "kiln"}, packageTimes: measuredTimes(t, costed(pkgA, 30, 1)...)}, ""
+ 			},
+@@ -357,6 +362,24 @@ func TestBudgetJudgment(t *testing.T) {
+ 			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 7, Allowed: 6}}}},
+ 			wantExit:         1, wantBudgetOnly: true,
+ 		},
++		{
++			name: "a CPU rise passes when the re-run lands on another machine whose own baseline it comes in within", first: costed(pkgA, 30, 7), seeds: seedsA,
++			rerun: func(t *testing.T) (tierResult, string) {
++				return tierResult{record: gateslot.RunRecord{Host: "septim"}, packageTimes: measuredTimes(t, costed(pkgA, 30, 5)...)}, ""
++			},
++			wantRerunTargets: []string{"./a"},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 7)}},
++		},
++		{
++			name:  "a touched package's CPU rise that its re-run repeats while other work kept this host busy passes unconfirmed",
++			first: costed(pkgA, 30, 7), seeds: seedsA, rerun: rerunCosted(costed(pkgA, 30, 6.5)), hostBusy: []float64{0.2, 0.8},
++			wantRerunTargets: []string{"./a"},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 7)}},
++			wantCostUnconfirmed: []gateslot.CostOverrun{
++				{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 6.5, Allowed: 6}}},
++			},
++			wantUnconfirmed: true,
++		},
+ 		{
+ 			name: "a finalize run with a test skipped for a missing program moves no baseline of its package",
+ 			gate: gateslot.FinalizeGateKey, first: costed(pkgA, 20, 3), seeds: seedsA, toolSkips: []toolSkip{{pkg: pkgA, test: "TestGit"}},
+@@ -392,6 +415,9 @@ func TestBudgetJudgment(t *testing.T) {
+ 				ctx: t.Context(), request: request, budget: newBudgetPolicy(cfg, request), ratchet: newRatchetPolicy(cfg, request, gateDir, now),
+ 				touched: touched, host: "neve", runLogDir: t.TempDir(),
+ 			}
++			if tt.testsTouched {
++				e.touchedTests = touched
++			}
+ 			var rerunTargets []string
+ 			rerunner := func(narrowed tierRun) (tierResult, string) {
+ 				if tt.rerun == nil {
+@@ -429,6 +455,9 @@ func TestBudgetJudgment(t *testing.T) {
+ 			if diff := cmp.Diff(tt.wantCostNotices, got.record.CostNotices); diff != "" {
+ 				t.Errorf("CostNotices mismatch (-want +got):\n%s", diff)
+ 			}
++			if diff := cmp.Diff(tt.wantCostUnconfirmed, got.record.CostUnconfirmed); diff != "" {
++				t.Errorf("CostUnconfirmed mismatch (-want +got):\n%s", diff)
++			}
+ 			if tt.wantBaselineA != nil {
+ 				baselines, err := gateslot.ReadBaselines(gateslot.BaselinesPath(gateDir))
+ 				if err != nil {
+@@ -456,6 +485,9 @@ func TestBudgetJudgment(t *testing.T) {
+ 			if end.budgetUnconfirmed != tt.wantUnconfirmed {
+ 				t.Errorf("report() budgetUnconfirmed = %v; want %v", end.budgetUnconfirmed, tt.wantUnconfirmed)
+ 			}
++			if diff := cmp.Diff(tt.wantTestsChanged, end.testsChanged); diff != "" {
++				t.Errorf("report() testsChanged mismatch (-want +got):\n%s", diff)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index 64a335381..aa22f376f 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -35,6 +35,9 @@
+ // The record holds the findings, the notices and the re-run's launches apart from `launches`;
+ // the re-run writes no record of its own.
+ // A call with a finding closes with `gateslot.BudgetLine`, which states whether other failures stand.
++// It also names the packages of the findings whose directory holds a test file or a fixture file the change touches.
++// A test file is one the test-file patterns of the hub's language table name,
++// and a fixture file is one under a fixture directory the table names for Go packages.
+ // A `finalize` call over the whole tree notices an exempt package measured within the default, whose exemption can go.
+ // Bound: one budget re-run per tier run.
+ // The budget is an upper bound in wall seconds on every machine, for a test that hangs;
+@@ -61,7 +64,11 @@
+ // A touched package past its baseline, with the touched set the time budget reads, runs once more.
+ // That run also holds the packages over their time budget.
+ // It is a cost finding for the measures past their allowance in both runs; a re-run that judged no cost leaves them all.
+-// A re-run on another machine leaves the CPU time standing.
++// A re-run on another machine leaves the CPU time standing when that machine holds no CPU baseline of the package;
++// when it holds one, the re-run is judged against it.
++// A CPU time still past its allowance in a re-run on the same machine is unconfirmed, as a time over budget is.
++// That holds when other work kept half that machine's CPU time busy around the re-run.
++// It passes with a notice line, the record keeps it apart, and the run's pass is not carried.
+ // Its line, `gateslot.CostFindingLine`, names each rise and joins the run's causes.
+ // It fails the run as a budget finding does, and the closing budget line names its package too.
+ // An untouched package past its baseline passes with a notice line on stderr.
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index bf33dfd0b..e0d206196 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -156,8 +156,8 @@ func (d detachRun) endedBudgetOnly() bool {
+ 	if err != nil {
+ 		return false
+ 	}
+-	_, othersStand, found := gateslot.FindBudgetFindings(string(report))
+-	return found && !othersStand
++	facts, found := gateslot.FindBudgetFindings(string(report))
++	return found && !facts.OthersStand
+ }
+ 
+ // settleLiveFixer waits on the live fixer record of an earlier run before the gate runs, under `phaseFixing`.
+diff --git a/internal/gatecli/ratchet.go b/internal/gatecli/ratchet.go
+index 618e06c6a..0c85ae21c 100644
+--- a/internal/gatecli/ratchet.go
++++ b/internal/gatecli/ratchet.go
+@@ -166,17 +166,21 @@ func (e *execution) judgeCosts(run tierRun, result tierResult) costJudgment {
+ 	return judged
+ }
+ 
+-// confirmed returns overrun cut to the measures that are past their allowance in rerun too, and whether any is left.
++// confirmed returns overrun cut to the measures that are past their allowance in rerun too.
+ // Each keeps the lower of the two measured values.
+ // A re-run that judged no cost of the package leaves overrun as it is.
+-// A re-run on another machine leaves the CPU time standing, which compares only on one machine.
+-func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *measurement) (gateslot.CostOverrun, bool) {
++// A re-run on another machine leaves the CPU time standing unless that machine holds a CPU baseline of the package.
++// A CPU time compares only against the baseline of its own machine.
++// A CPU time past its allowance in a re-run on the same machine is unconfirmed on a loaded machine.
++// The machine is loaded when other work kept at least half its CPU time busy around the re-run.
++// Such a CPU time is cut from overrun and returned apart as loaded.
++func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *measurement) (gateslot.CostOverrun, []gateslot.CostRise) {
+ 	if rerun == nil || rerun.void != "" {
+-		return overrun, true
++		return overrun, nil
+ 	}
+ 	again := rerun.times[overrun.Package]
+ 	if !again.measured || again.failed || !again.costed {
+-		return overrun, true
++		return overrun, nil
+ 	}
+ 	one := map[string]packageTime{overrun.Package: again}
+ 	second := e.ratchet.overruns(e.costBaselines(), run.number, rerun.host, one)
+@@ -184,20 +188,27 @@ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *
+ 	if len(second) > 0 {
+ 		secondRises = second[0].Rises
+ 	}
+-	var rises []gateslot.CostRise
++	baseline, _ := e.ratchet.baselineOf(e.costBaselines(), overrun.Package, run.number)
++	_, onRerunHost := baseline.CPUSeconds[rerun.host]
++	var rises, loaded []gateslot.CostRise
+ 	for _, rise := range overrun.Rises {
+-		if rise.Measure == cpuMeasure && rerun.host != overrun.Host {
++		if rise.Measure == cpuMeasure && rerun.host != overrun.Host && !onRerunHost {
+ 			rises = append(rises, rise)
+ 			continue
+ 		}
+ 		index := slices.IndexFunc(secondRises, func(other gateslot.CostRise) bool { return other.Measure == rise.Measure })
+-		if index >= 0 {
+-			rise.Measured = min(rise.Measured, secondRises[index].Measured)
+-			rises = append(rises, rise)
++		if index < 0 {
++			continue
+ 		}
++		rise.Measured = min(rise.Measured, secondRises[index].Measured)
++		if rise.Measure == cpuMeasure && rerun.hostBusy >= loadedHostBusyShare {
++			loaded = append(loaded, rise)
++			continue
++		}
++		rises = append(rises, rise)
+ 	}
+ 	overrun.Rises = rises
+-	return overrun, len(rises) > 0
++	return overrun, loaded
+ }
+ 
+ // checkCosts reports judged, what judgeCosts read of result, the run of run.
+@@ -205,6 +216,7 @@ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *
+ // A package the change under test touches that is past its baseline both in the run and in rerun is a cost finding:
+ // its line joins the run's causes, and it fails the run as a budget-only failure when nothing else failed it.
+ // An untouched one past its baseline passes with a notice line on stderr.
++// So does a CPU time that rerun repeats on a loaded host, which the record keeps apart as unconfirmed.
+ // A finalize call's run that then passes adds its packages' costs to the call's measurements.
+ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgment, rerun *measurement) tierResult {
+ 	if !e.ratchet.on || run.guardStep {
+@@ -231,12 +243,23 @@ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgme
+ 			printLine(e.request.stderr, line)
+ 			continue
+ 		}
+-		finding, stands := e.confirmed(run, overrun, rerun)
+-		if !stands {
++		finding, loaded := e.confirmed(run, overrun, rerun)
++		if len(loaded) > 0 {
++			unconfirmed := gateslot.CostOverrun{Package: overrun.Package, Host: overrun.Host, Rises: loaded}
++			result.record.CostUnconfirmed = append(result.record.CostUnconfirmed, unconfirmed)
++			line := fmt.Sprintf("gate test: budget notice: %s %s rose past its cost baseline on %s in its run and its re-run: %s; "+
++				"other work kept %.0f%% of that host's CPU time busy around the re-run, so that CPU time is unconfirmed and is no finding",
++				label, overrun.Package, overrun.Host, gateslot.RisesText(loaded), rerun.hostBusy*100)
++			result.log = append(result.log, line+"\n"...)
++			printLine(e.request.stderr, line)
++		}
++		if cleared := risesWithout(overrun.Rises, finding.Rises, loaded); len(cleared) > 0 {
+ 			line := fmt.Sprintf("gate test: budget notice: %s %s rose past its cost baseline on %s: %s; its re-run came in within it, so it passes",
+-				label, overrun.Package, overrun.Host, gateslot.RisesText(overrun.Rises))
++				label, overrun.Package, overrun.Host, gateslot.RisesText(cleared))
+ 			result.log = append(result.log, line+"\n"...)
+ 			printLine(e.request.stderr, line)
++		}
++		if len(finding.Rises) == 0 {
+ 			continue
+ 		}
+ 		result.record.CostFindings = append(result.record.CostFindings, finding)
+@@ -295,6 +318,15 @@ func (e *execution) costBaselines() gateslot.PackageBaselines {
+ 	return *e.ratchet.baselines
+ }
+ 
++// risesWithout returns the rises of all whose measure none of the rises in kept names, in their order.
++func risesWithout(all []gateslot.CostRise, kept ...[]gateslot.CostRise) []gateslot.CostRise {
++	return slices.DeleteFunc(slices.Clone(all), func(rise gateslot.CostRise) bool {
++		return slices.ContainsFunc(kept, func(group []gateslot.CostRise) bool {
++			return slices.ContainsFunc(group, func(other gateslot.CostRise) bool { return other.Measure == rise.Measure })
++		})
++	})
++}
++
+ // overrunPackages returns the packages overruns name, in their order.
+ func overrunPackages(overruns []gateslot.CostOverrun) []string {
+ 	packages := make([]string, len(overruns))
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index aaf754452..acf887cb4 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -370,11 +370,14 @@ type runEnd struct {
+ 	localOnly bool
+ 	// budget names the packages the run's budget and cost findings name; empty when it has none.
+ 	budget []string
++	// testsChanged names those of budget whose test or fixture files the change under test touches.
++	testsChanged []string
+ 	// budgetOnly is set when the run's only failure is a budget finding.
+ 	budgetOnly bool
+ 	// toolSkipped is set when a test of the run skipped for what its host lacks, so its pass is not carried.
+ 	toolSkipped bool
+-	// budgetUnconfirmed is set when the run's budget re-run confirmed no time, so its pass is not carried.
++	// budgetUnconfirmed is set when the run's budget re-run confirmed no time, or confirmed a CPU time only on a loaded host.
++	// Its pass is then not carried.
+ 	budgetUnconfirmed bool
+ }
+ 
+@@ -607,6 +610,8 @@ type execution struct {
+ 	measured []gateslot.Measurement
+ 	// touched holds the directories of the packages the change under test touches, once a budget check read them.
+ 	touched map[string]bool
++	// touchedTests holds those of touched that hold a test or fixture file the change touches, read with touched.
++	touchedTests map[string]bool
+ 	// host is this machine's name, once a budget check read it.
+ 	host string
+ 	// placement is how the tier run under way was placed, which its records keep; nil outside a placed run.
+@@ -878,8 +883,8 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 		code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop, log: endLog,
+ 		prebuiltLost: result.prebuiltLost && record.ExitCode != 0,
+ 		restoreError: nugetRestoreError(result.log), restoreOnFarm: record.Host != "",
+-		budget: budget, budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0,
+-		budgetUnconfirmed: slices.ContainsFunc(record.BudgetNotices, func(notice gateslot.BudgetNotice) bool {
++		budget: budget, testsChanged: e.testsChangedOf(run, budget), budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0,
++		budgetUnconfirmed: len(record.CostUnconfirmed) > 0 || slices.ContainsFunc(record.BudgetNotices, func(notice gateslot.BudgetNotice) bool {
+ 			return notice.Kind == gateslot.BudgetNoticeRerunVoid || notice.Kind == gateslot.BudgetNoticeRerunLoaded
+ 		}),
+ 	}
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 57b60e12b..7c09aa267 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -113,6 +113,10 @@ const (
+ 	budgetOthersNone = "none"
+ 	// budgetOthersStand is the second clause's word when another failure stands beside the findings.
+ 	budgetOthersStand = "stand"
++	// budgetTestsClause opens the budget line's third clause, which names the packages with test or fixture edits.
++	budgetTestsClause = " tests changed: "
++	// budgetTestsNone is the third clause's word when the change edits no test or fixture file of the named packages.
++	budgetTestsNone = "none"
+ 	// budgetFindingPrefix opens the line of one package's budget finding, of its time or of its cost.
+ 	budgetFindingPrefix = "gate test: budget finding: "
+ 	// budgetWayForward is the way forward of a time budget finding.
+@@ -128,14 +132,33 @@ const (
+ 
+ // BudgetLine renders the budget line a gate call prints for a result holding a budget finding, of time or of cost.
+ // packages are the import paths of the packages the findings name, which the line names sorted and once each.
++// testsChanged are those of packages whose test or fixture files the change edits, which the line names likewise.
+ // othersStand says another failure stands beside the findings, such as a failed test, build or lint step.
+-func BudgetLine(packages []string, othersStand bool) string {
++func BudgetLine(packages, testsChanged []string, othersStand bool) string {
+ 	others := budgetOthersNone
+ 	if othersStand {
+ 		others = budgetOthersStand
+ 	}
+ 	named := slices.Compact(slices.Sorted(slices.Values(packages)))
+-	return fmt.Sprintf("%s%s;%s%s; way forward: %s", budgetFindingsPrefix, strings.Join(named, ", "), budgetOthersClause, others, budgetLineWayForward)
++	tests := budgetTestsNone
++	if len(testsChanged) > 0 {
++		tests = strings.Join(slices.Compact(slices.Sorted(slices.Values(testsChanged))), ", ")
++	}
++	return fmt.Sprintf("%s%s;%s%s;%s%s; way forward: %s",
++		budgetFindingsPrefix, strings.Join(named, ", "), budgetOthersClause, others, budgetTestsClause, tests, budgetLineWayForward)
++}
++
++// BudgetLineFacts is what a budget line states.
++type BudgetLineFacts struct {
++	// Packages names the packages of the findings, joined by ", ".
++	Packages string
++	// OthersStand says another failure stands beside the findings.
++	OthersStand bool
++	// TestsChanged names, joined by ", ", the named packages whose test or fixture files the change under test edits.
++	// It is empty when the change edits none of them, or when the line states nothing of their tests.
++	TestsChanged string
++	// TestsStated says the line states which named packages' test or fixture files the change edits.
++	TestsStated bool
+ }
+ 
+ // BudgetFindingLine renders the line of finding in the tier or guard run labelled run.
+@@ -169,22 +192,53 @@ func CostFindingLine(run string, overrun CostOverrun) string {
+ }
+ 
+ // RisesText renders rises as one clause per rise, joined by commas.
+-// A clause reads such as `git calls 40 over a baseline of 30 and 36 allowed`.
++// A clause reads such as `git calls 40, 4 past the 36 a baseline of 30 allows`, naming the margin past the allowance.
++// A clause's figures share the fewest decimals at which the measured value, the allowance and the margin read apart,
++// so a rise never prints as equal to its allowance.
+ func RisesText(rises []CostRise) string {
+ 	clauses := make([]string, len(rises))
+ 	for i, rise := range rises {
+-		clauses[i] = fmt.Sprintf("%s %s over a baseline of %s and %s allowed",
+-			rise.Measure, measureText(rise.Measured), measureText(rise.Baseline), measureText(rise.Allowed))
++		digits := riseDecimals(rise)
++		clauses[i] = fmt.Sprintf("%s %s, %s past the %s a baseline of %s allows", rise.Measure,
++			measureText(rise.Measured, digits), measureText(rise.Measured-rise.Allowed, digits),
++			measureText(rise.Allowed, digits), measureText(rise.Baseline, digits))
+ 	}
+ 	return strings.Join(clauses, ", ")
+ }
+ 
+-// measureText renders a measure's value: a whole number without a fraction, any other with one decimal.
+-func measureText(value float64) string {
+-	if value == math.Trunc(value) {
++// riseDecimalsMost caps the decimals riseDecimals tries before it falls back to each figure's shortest exact form.
++const riseDecimalsMost = 6
++
++// riseDecimals returns the decimals the figures of rise render with, -1 for each figure's shortest exact form.
++// Whole figures render with none.
++// Any other rise takes the fewest decimals, from one, at which its measured value and allowance differ.
++// Its margin past the allowance must not read as zero there either, nor a baseline that is not whole.
++func riseDecimals(rise CostRise) int {
++	margin := rise.Measured - rise.Allowed
++	if isWhole(rise.Measured) && isWhole(rise.Allowed) && isWhole(rise.Baseline) {
++		return 0
++	}
++	for digits := 1; digits <= riseDecimalsMost; digits++ {
++		rounded := func(value float64) string { return strconv.FormatFloat(value, 'f', digits, 64) }
++		if rounded(rise.Measured) != rounded(rise.Allowed) && strings.Trim(rounded(margin), "0.") != "" &&
++			(isWhole(rise.Baseline) || strings.Trim(rounded(rise.Baseline), "0.") != "") {
++			return digits
++		}
++	}
++	return -1
++}
++
++// measureText renders a measure's value: a whole number without a fraction, any other with digits decimals.
++func measureText(value float64, digits int) string {
++	if isWhole(value) {
+ 		return strconv.FormatFloat(value, 'f', 0, 64)
+ 	}
+-	return strconv.FormatFloat(value, 'f', 1, 64)
++	return strconv.FormatFloat(value, 'f', digits, 64)
++}
++
++// isWhole reports whether value has no fraction.
++func isWhole(value float64) bool {
++	return value == math.Trunc(value)
+ }
+ 
+ // budgetSource names where a budget comes from: the package's own exemption or the default.
+@@ -199,22 +253,32 @@ func budgetSource(exempt bool) string {
+ // A gate call prints it for every result holding a test package over its time budget or its cost baseline.
+ // It prints it with or without other failures.
+ // The line opens with budgetFindingsPrefix and names the packages' import paths joined by ", ".
+-// It goes on with `; other failures: none` or `; other failures: stand`, then `; way forward: ` and the way forward.
+-// The package list holds no semicolon.
+-// packages is that list, and othersStand reports whether another failure stands beside the findings;
+-// a second clause naming neither word reads as standing, so a malformed line never hides a failure.
++// It goes on with `; other failures: none` or `; other failures: stand`.
++// Then comes `; tests changed: ` with `none` or the packages whose test or fixture files the change edits.
++// Last comes `; way forward: ` with the way forward.
++// The package lists hold no semicolon.
++// A second clause naming neither word reads as another failure standing, so a malformed line never hides a failure.
++// A line with no tests clause states nothing of the packages' tests.
+ // ok is false when log holds no budget line.
+-func FindBudgetFindings(log string) (packages string, othersStand bool, ok bool) {
++func FindBudgetFindings(log string) (facts BudgetLineFacts, ok bool) {
+ 	for _, line := range strings.Split(log, "\n") {
+ 		rest, found := strings.CutPrefix(strings.TrimRight(line, "\r"), budgetFindingsPrefix)
+ 		if !found {
+ 			continue
+ 		}
+-		packages, rest, _ = strings.Cut(rest, ";")
+-		others, _, _ := strings.Cut(strings.TrimPrefix(rest, budgetOthersClause), ";")
+-		return packages, others != budgetOthersNone, true
++		packages, rest, _ := strings.Cut(rest, ";")
++		others, rest, _ := strings.Cut(strings.TrimPrefix(rest, budgetOthersClause), ";")
++		facts = BudgetLineFacts{Packages: packages, OthersStand: others != budgetOthersNone}
++		if tests, stated := strings.CutPrefix(rest, budgetTestsClause); stated {
++			tests, _, _ = strings.Cut(tests, ";")
++			facts.TestsStated = true
++			if tests != budgetTestsNone {
++				facts.TestsChanged = tests
++			}
++		}
++		return facts, true
+ 	}
+-	return "", false, false
++	return BudgetLineFacts{}, false
+ }
+ 
+ // WithoutBudgetLines returns log with every budget line and every budget finding's line left out.
+diff --git a/internal/gateslot/budgetrecord_test.go b/internal/gateslot/budgetrecord_test.go
+new file mode 100644
+index 000000000..46d6ddc97
+--- /dev/null
++++ b/internal/gateslot/budgetrecord_test.go
+@@ -0,0 +1,52 @@
++// budgetrecord_test.go covers the rendering of a cost finding's rises.
++
++package gateslot_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRisesText(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	gitCalls := gateslot.CostRise{Measure: "git calls", Baseline: 30, Measured: 40, Allowed: 36}
++	// A CPU time of 3.46 past the 3.45 that a factor of 1.5 allows over a baseline of 2.3: at one decimal both read 3.5.
++	cpu := gateslot.CostRise{Measure: "CPU seconds", Baseline: 2.3, Measured: 3.46, Allowed: 3.45}
++	tests := []struct {
++		name  string
++		rises []gateslot.CostRise
++		want  string
++	}{
++		{"whole figures render without a fraction", []gateslot.CostRise{gitCalls}, "git calls 40, 4 past the 36 a baseline of 30 allows"},
++		{
++			"a rise that reads equal to its allowance at one decimal renders with the decimals that tell them apart",
++			[]gateslot.CostRise{cpu}, "CPU seconds 3.46, 0.01 past the 3.45 a baseline of 2.30 allows",
++		},
++		{
++			"a whole count beside a fractional allowance keeps the count whole",
++			[]gateslot.CostRise{{Measure: "processes", Baseline: 31, Measured: 40, Allowed: 37.2}}, "processes 40, 2.8 past the 37.2 a baseline of 31 allows",
++		},
++		{
++			"a small fractional baseline keeps the decimals that stop it reading as zero",
++			[]gateslot.CostRise{{Measure: "CPU seconds", Baseline: 0.03, Allowed: 1.03, Measured: 1.5}},
++			"CPU seconds 1.50, 0.47 past the 1.03 a baseline of 0.03 allows",
++		},
++		{
++			"two rises join by a comma, each with its own decimals",
++			[]gateslot.CostRise{gitCalls, cpu},
++			"git calls 40, 4 past the 36 a baseline of 30 allows, CPU seconds 3.46, 0.01 past the 3.45 a baseline of 2.30 allows",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := gateslot.RisesText(tt.rises); got != tt.want {
++				t.Errorf("RisesText(%+v) = %q; want %q", tt.rises, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 854f59ee1..ccb3e9307 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -255,6 +255,7 @@
+ // BudgetLine renders the budget line, which names the test packages over their time budget or their cost baseline.
+ // FindBudgetFindings finds it.
+ // The line says whether another failure stands beside them, so a site tells a result whose only failures they are.
++// It also names those of them whose test or fixture files the change under test edits.
+ // BudgetFindingLine renders the line of one package's time finding and CostFindingLine of its cost finding;
+ // both open alike, and WithoutBudgetLines drops them and the budget line.
+ //
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 54ec65b23..8bdf1498f 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -168,6 +168,9 @@ type RunRecord struct {
+ 	CostFindings []CostOverrun `json:"cost_findings,omitempty"`
+ 	// CostNotices lists the packages past their cost baseline that the change under test does not touch, sorted by package.
+ 	CostNotices []CostOverrun `json:"cost_notices,omitempty"`
++	// CostUnconfirmed lists, sorted by package, the CPU rises of touched packages that the re-run repeated on a loaded host.
++	// Each passes unconfirmed, as a time over its budget does on such a host.
++	CostUnconfirmed []CostOverrun `json:"cost_unconfirmed,omitempty"`
+ 	// Placement is how the run's machine was decided: the bar or cause that kept it here, and the weighing that placed it.
+ 	// It is nil on a record of a run never placed, such as a carried tier, and on one written before the field existed.
+ 	Placement *PlacementRecord `json:"placement,omitempty"`
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 98349c974..99c61d9cf 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -5,7 +5,7 @@ fixer_timeout_min: 30  # minutes a cold gate fixer may run before the call that
+ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may add to one tier0 run; the planner states each card's estimate in its test Intent and the plan review flags a plan past it; 0 sets no budget
+ package_budget_sec: 60  # seconds one Go test package may run in one tier run of lym gate test, its test binaries' run times summed over the run's go test commands, builds and cached results left out; a package the change touches that runs over its budget runs once more alone with the test cache off, and fails the call when that run is over too; one the change does not touch gets a notice; 0 turns the check off; it is the upper bound on every machine, beside the cost baselines below
+ package_count_margin: 0.2  # the share by which a Go test package's counts in one tier run, its processes, git calls, tmux servers and sleep seconds, may rise over its baseline before lym gate test fails a call that touches it, a small floor of its own allowed besides; the baseline is the least a passing finalize call measured for a task that then landed, and only lym gate baseline raise lifts it; one the change does not touch gets a notice
+-package_cpu_factor: 1.5  # the factor by which a Go test package's CPU time in one tier run, its test binary's and the children it waited for, may rise over its baseline on the same machine before lym gate test fails a call that touches it; 0 turns the CPU check off
++package_cpu_factor: 1.5  # the factor by which a Go test package's CPU time in one tier run, its test binary's and the children it waited for, may rise over its baseline on the same machine before lym gate test fails a call that touches it, unless its re-run on the same machine repeats the rise while other work keeps half that machine's CPU time busy, which passes with a notice; 0 turns the CPU check off
+ format: true  # once the gates of a run's row that writes code have passed and no agent of the row edits again, format the source files the task branch changed with each file's language formatter and commit the rewrite; false turns that step off and makes no formatting commit
+ 
+ # The removal of unused imports, made just before the formatting, for a language whose row names an import remover, which is C# alone: dotnet format style for IDE0005, over the files the task branch changed.
+diff --git a/internal/gateslot/watchdogline_test.go b/internal/gateslot/watchdogline_test.go
+index 9cfeca9f1..6726bd8e0 100644
+--- a/internal/gateslot/watchdogline_test.go
++++ b/internal/gateslot/watchdogline_test.go
+@@ -98,27 +98,40 @@ func TestWatchdogLine(t *testing.T) {
+ 		})
+ 	}
+ 
++	const pkgA, pkgB = "example.com/m/a", "example.com/m/b"
+ 	budgetTests := []struct {
+-		name            string
+-		log             string
+-		wantPackages    string
+-		wantOthersStand bool
+-		wantOK          bool
++		name   string
++		log    string
++		want   BudgetLineFacts
++		wantOK bool
+ 	}{
+-		{"the line alone with no other failure", "budget findings: example.com/m/a, example.com/m/b; other failures: none; way forward: cut the tests\r\n", "example.com/m/a, example.com/m/b", false, true},
+-		{"the line beside a failed test", FailedRunsPrefix + "tier0 (exit 1)\nbudget findings: example.com/m/a; other failures: stand; way forward: cut the tests\n", "example.com/m/a", true, true},
+-		{"a line naming neither word reads as standing", "budget findings: example.com/m/a; way forward: cut the tests\n", "example.com/m/a", true, true},
+-		{"a log with no budget line", crashLine + "\n", "", false, false},
+-		{"the rendered line names each package once, sorted", BudgetLine([]string{"example.com/m/b", "example.com/m/a", "example.com/m/b"}, false) + "\n", "example.com/m/a, example.com/m/b", false, true},
+-		{"the rendered line beside another failure", "--- FAIL: TestA (0.00s)\n" + BudgetLine([]string{"example.com/m/a"}, true), "example.com/m/a", true, true},
++		{
++			"the line alone with no other failure", "budget findings: example.com/m/a, example.com/m/b; other failures: none; way forward: cut the tests\r\n",
++			BudgetLineFacts{Packages: "example.com/m/a, example.com/m/b"}, true,
++		},
++		{
++			"the line beside a failed test", FailedRunsPrefix + "tier0 (exit 1)\nbudget findings: example.com/m/a; other failures: stand; way forward: cut the tests\n",
++			BudgetLineFacts{Packages: pkgA, OthersStand: true}, true,
++		},
++		{"a line naming neither word reads as standing", "budget findings: example.com/m/a; way forward: cut the tests\n", BudgetLineFacts{Packages: pkgA, OthersStand: true}, true},
++		{"a log with no budget line", crashLine + "\n", BudgetLineFacts{}, false},
++		{
++			"the rendered line names each package once, sorted, and states that the change edits no test file of them",
++			BudgetLine([]string{pkgB, pkgA, pkgB}, nil, false) + "\n", BudgetLineFacts{Packages: "example.com/m/a, example.com/m/b", TestsStated: true}, true,
++		},
++		{
++			"the rendered line beside another failure names each package whose tests the change edits once, sorted",
++			"--- FAIL: TestA (0.00s)\n" + BudgetLine([]string{pkgA, pkgB}, []string{pkgB, pkgA, pkgB}, true),
++			BudgetLineFacts{Packages: "example.com/m/a, example.com/m/b", OthersStand: true, TestsChanged: "example.com/m/a, example.com/m/b", TestsStated: true}, true,
++		},
+ 	}
+ 	for _, tt := range budgetTests {
+ 		t.Run("Budget_"+tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			packages, othersStand, ok := FindBudgetFindings(tt.log)
+-			if packages != tt.wantPackages || othersStand != tt.wantOthersStand || ok != tt.wantOK {
+-				t.Errorf("FindBudgetFindings(%q) = %q, %v, %v; want %q, %v, %v", tt.log, packages, othersStand, ok, tt.wantPackages, tt.wantOthersStand, tt.wantOK)
++			got, ok := FindBudgetFindings(tt.log)
++			if got != tt.want || ok != tt.wantOK {
++				t.Errorf("FindBudgetFindings(%q) = %+v, %v; want %+v, %v", tt.log, got, ok, tt.want, tt.wantOK)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index d2d21f538..2ecf2afea 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -18,6 +18,7 @@
+ // Each judged no code, which Result.Unjudged reports.
+ // A site stops on an unjudged result rather than hand it to a fixer.
+ // A failed command whose log holds the budget line carries the over-budget packages in Result.BudgetFindings.
++// It carries those whose test or fixture files the change under test edits in Result.BudgetTestsChanged.
+ // Result.BudgetOnly reports a result whose only failures they are.
+ // A site halts on such a result with no rerun, bisection or fixer, since cutting tests to a time is the writer's call.
+ // A site reruns a failed result whose budget findings stand beside other failures.
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index 2a0eb3b5b..5ba6ce712 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -125,6 +125,11 @@ type Result struct {
+ 	BudgetFindings string
+ 	// OtherFailuresStand is set when the budget line states that a test, build or other failure stands beside the findings.
+ 	OtherFailuresStand bool
++	// BudgetTestsChanged names, joined by ", ", the packages of BudgetFindings whose test or fixture files the change edits.
++	// It is empty when the change edits none of them, or when the budget line states nothing of their tests.
++	BudgetTestsChanged string
++	// BudgetTestsStated is set when the budget line states which of its packages' test or fixture files the change edits.
++	BudgetTestsStated bool
+ 	// Detail names a shell start failure, the tier and timeout of a timed-out run, or the runs of an unjudged result.
+ 	Detail string
+ 	// Log is this run's own verify log, empty for a dirty or skipped result.
+@@ -168,8 +173,17 @@ func (r Result) UnjudgedAdvice() string {
+ func (r Result) BudgetOnly() bool { return r.BudgetFindings != "" && !r.OtherFailuresStand }
+ 
+ // BudgetStop says what stopped a budget-only result, as words that follow a possessive such as "the verify command's".
++// When the budget line states it, the words also say which of the packages' test or fixture files the change edits.
++// A reader can then weigh a rise in a package whose tests the change left alone against the host's load.
+ func (r Result) BudgetStop() string {
+-	return "only failures are test packages over their time budget or their cost baseline: " + r.BudgetFindings
++	stop := "only failures are test packages over their time budget or their cost baseline: " + r.BudgetFindings
++	switch {
++	case !r.BudgetTestsStated:
++		return stop
++	case r.BudgetTestsChanged == "":
++		return stop + "; the change under test edits no test or fixture file of them"
++	}
++	return stop + "; the change under test edits the test or fixture files of " + r.BudgetTestsChanged
+ }
+ 
+ // BudgetAdvice is the way forward of a budget-only result, which goes back to its writer.
+@@ -410,6 +424,7 @@ func parsePorcelainZ(out string) []string {
+ // A failed command whose log holds the gate's budget line carries its packages in BudgetFindings.
+ // That holds whatever else marks it.
+ // OtherFailuresStand says whether the line states another failure beside them.
++// BudgetTestsChanged names those of them whose test or fixture files the change under test edits, as the line states.
+ // A cancelled ctx is a returned error and writes no record.
+ // With a site.Hold, a covering pause holds Verify before its command,
+ // and it stops a running command at the pause's grace end.
+@@ -545,7 +560,9 @@ func runAndRecord(ctx context.Context, p Paths, site Site, command, tree, commit
+ 		if !failed.TimedOut && !failed.RunnerCrash && !failed.MemoryPressure && !failed.ConfigRefused {
+ 			failed.PrebuiltLost, failed.Detail = prebuiltLostDetail(logPath)
+ 		}
+-		failed.BudgetFindings, failed.OtherFailuresStand = budgetFindings(logPath)
++		budget := budgetLine(logPath)
++		failed.BudgetFindings, failed.OtherFailuresStand = budget.Packages, budget.OthersStand
++		failed.BudgetTestsChanged, failed.BudgetTestsStated = budget.TestsChanged, budget.TestsStated
+ 		return failed, false, nil
+ 	}
+ 
+@@ -688,16 +705,15 @@ func configRefusalDetail(logPath string) (bool, string) {
+ 	return true, "gate test ran no test, as its gate config did not load: " + cause
+ }
+ 
+-// budgetFindings returns the packages the gate's budget line in the log at logPath names.
+-// It also reports whether the line states another failure beside them.
+-// An unreadable log, or one with no budget line, names none.
+-func budgetFindings(logPath string) (string, bool) {
++// budgetLine returns what the gate's budget line in the log at logPath states.
++// An unreadable log, or one with no budget line, states nothing.
++func budgetLine(logPath string) gateslot.BudgetLineFacts {
+ 	data, err := os.ReadFile(logPath)
+ 	if err != nil {
+-		return "", false
++		return gateslot.BudgetLineFacts{}
+ 	}
+-	packages, othersStand, _ := gateslot.FindBudgetFindings(string(data))
+-	return packages, othersStand
++	facts, _ := gateslot.FindBudgetFindings(string(data))
++	return facts
+ }
+ 
+ // HeadTree returns HEAD's tree SHA in worktree, so a caller can tell whether the tree a verify judged is still HEAD's.
+diff --git a/internal/verifytree/verify_crash_integration_test.go b/internal/verifytree/verify_crash_integration_test.go
+index 30cf4bef1..545578e7e 100644
+--- a/internal/verifytree/verify_crash_integration_test.go
++++ b/internal/verifytree/verify_crash_integration_test.go
+@@ -34,6 +34,9 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 		wantBudget      string
+ 		wantOthersStand bool
+ 		wantBudgetOnly  bool
++		// wantTestsChanged and wantTestsStated are what the budget line states of the packages' test files.
++		wantTestsChanged string
++		wantTestsStated  bool
+ 	}{
+ 		{name: "a crash line", logLines: []string{crashLine}, exit: "134", wantCrash: true, wantDetail: "tier1 (exit 134, SIGABRT)"},
+ 		{name: "a memory pressure line", logLines: []string{gateslot.MemoryPressureLine("tier1 (exit 1)")}, exit: "1", wantPressure: true, wantDetail: "tier1 (exit 1)"},
+@@ -41,7 +44,11 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 		{name: "a prebuilt-lost line", logLines: []string{"--- FAIL: TestA (0.00s)", gateslot.PrebuiltLostLine("tier2 (exit 1)")}, exit: "1", wantLost: true, wantDetail: "tier2"},
+ 		{name: "a timeout line beside a crash line is a timeout", logLines: []string{timeoutLine, crashLine}, exit: "1", wantTimedOut: true, wantDetail: "tier2"},
+ 		{name: "neither line", logLines: []string{"FAIL"}, exit: "3"},
+-		{name: "a budget line with no other failure", logLines: []string{"budget findings: example.com/m/slow; other failures: none; way forward: cut the tests"}, exit: "1", wantBudget: "example.com/m/slow", wantBudgetOnly: true},
++		{
++			name:     "a budget line with no other failure naming the package whose tests the change edits",
++			logLines: []string{"budget findings: example.com/m/slow; other failures: none; tests changed: example.com/m/slow; way forward: cut the tests"}, exit: "1",
++			wantBudget: "example.com/m/slow", wantBudgetOnly: true, wantTestsChanged: "example.com/m/slow", wantTestsStated: true,
++		},
+ 		{name: "a budget line beside a failed test", logLines: []string{"--- FAIL: TestA (0.00s)", "budget findings: example.com/m/slow, example.com/m/slower; other failures: stand; way forward: cut the tests"}, exit: "1", wantBudget: "example.com/m/slow, example.com/m/slower", wantOthersStand: true},
+ 	}
+ 	for _, tt := range tests {
+@@ -71,6 +78,9 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 			if res.BudgetFindings != tt.wantBudget || res.OtherFailuresStand != tt.wantOthersStand || res.BudgetOnly() != tt.wantBudgetOnly {
+ 				t.Errorf("Verify() = budget findings %q, others stand %v, budget-only %v; want %q, %v, %v", res.BudgetFindings, res.OtherFailuresStand, res.BudgetOnly(), tt.wantBudget, tt.wantOthersStand, tt.wantBudgetOnly)
+ 			}
++			if res.BudgetTestsChanged != tt.wantTestsChanged || res.BudgetTestsStated != tt.wantTestsStated {
++				t.Errorf("Verify() = budget tests changed %q, stated %v; want %q, %v", res.BudgetTestsChanged, res.BudgetTestsStated, tt.wantTestsChanged, tt.wantTestsStated)
++			}
+ 		})
+ 	}
+ }
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 595d8b2a1..632f5e960 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -365,6 +365,9 @@ and the CPU time of the binary and the children it waited for, which depends on
+   The sleep time is sampled, so its floor grows with the square root of the baseline.
+   An untouched one passes with a notice, and a package with no baseline is judged by its time budget alone.
+   Both keys are guard keys.
++- A CPU time still past its allowance in a re-run on the gate's own machine confirms nothing
++  when other work kept half that machine's CPU time busy around the re-run.
++  It passes with a notice, the run record keeps it apart, and the run's pass is not carried.
+ - A change that must make a package costlier, such as a new broad test, states why with
+   `lym gate baseline raise <package>... --reason <why>`.
+   The rise drops the package's baselines and keeps them open for the change's task,
