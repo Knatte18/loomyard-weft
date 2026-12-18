@@ -1,0 +1,16 @@
+{
+  "slug": "burler-fix-no-accepted-review",
+  "handle": "T18",
+  "title": "Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d2661462a03f513ed1aa08e9438c0c486551efdd",
+  "landing_time": "2026-12-18T19:51:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
