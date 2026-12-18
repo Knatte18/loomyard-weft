@@ -82,9 +82,5 @@
       "reason": "child running → blocked at Finalize",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "EXTERNAL",
-    "at": "2026-12-18T16:39:15+01:00"
-  }
+  ]
 }
