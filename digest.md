@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:21:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:21:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 autonomy-two-lev-followup-a5f6b1
+## autonomy-two-lev-followup-a5f6b1
 
+- 12-18 15:21 landing by ly:DOBBY: autonomy-two-lev-followup-a5f6b1: landed as 3ad52b39449d
 - 12-18 15:21 board-write by operator: removed T11 autonomy-two-lev-followup-a5f6b1
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
