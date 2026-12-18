@@ -1,6 +1,6 @@
 # battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates
 
-`hubforge-batten-beam-board-fab` · Task · enhancement, batten, workspaces, board, fabric, docs · running · Drift-Baseline
+`hubforge-batten-beam-board-fab` · Task · enhancement, batten, workspaces, board, fabric, docs · running · Drift-Await
 
 Decision record: [Sketch](decision-hubforge-batten-beam-board-fab.md)
 
