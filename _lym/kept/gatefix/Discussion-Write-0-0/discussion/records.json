@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "4c01f6a8e31218d45538a07f31773214",
+    "sessionId": "eaac4aa3-85f8-49d5-8a45-32cc7a9d33c4",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T17:52:15Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/.lym/shuttle/45b49b81ddedcf1fc2b24e1c15eae34f",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/.lym/shuttle/45b49b81ddedcf1fc2b24e1c15eae34f/events.jsonl",
+    "eventsOffset": 2276,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/kept/gatefix/Discussion-Write-0-0/discussion/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/kept/gatefix/Discussion-Write-0-0/discussion/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T17:52:34Z",
+    "verdict": "passed"
+  }
+]
