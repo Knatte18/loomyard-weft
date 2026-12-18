@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:08:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:08:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 tenter-bump-v0-12-0
+
+- 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
 
 ## triage-line-undelivered
 
