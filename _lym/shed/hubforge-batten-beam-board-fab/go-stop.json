@@ -1,20 +1,14 @@
 {
   "stop": {
-    "id": "20261218T153746.654191389Z-5",
+    "id": "20261218T153943.657458834Z-6",
     "stop_key": {
       "current_producer": "Finalize",
-      "history_length": 21,
-      "state": "blocked"
+      "history_length": 23,
+      "state": "paused"
     },
-    "history_index": 20,
-    "class": "unnamed",
-    "facts": {
-      "class": "unnamed",
-      "settle": "operator",
-      "halts_at_row": 5,
-      "halt": "Finalize/20261218T153746.654191389Z-5"
-    }
+    "class": "pause",
+    "facts": {}
   },
-  "open": true,
-  "opened": 5
+  "open": false,
+  "opened": 6
 }
