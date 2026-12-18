@@ -360,7 +360,7 @@
       "isolated": false,
       "brief": "The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused",
       "body": "Seen in the entry-type-rule-set landing (f3a30d6b2), under To check by hand, and in the board tidy of 2026-12-17.\n\n`checkArrasReleases` in `internal/boardengine/arrasrelease.go` names `lym board upsert` with `\"recipe\":\"motif\"` as the way forward.\nThe motif rule now refuses that upsert on a `bug` or `enhancement` task that carries no `motif_reason`, so the named step fails.\n\nIdea: the way forward names `motif_reason` when the task's type needs one, or names darn as the route for a bug or light enhancement, as `lym board entry-types` gives it.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-17T08:09:36Z",
       "revised": "2026-12-17T08:10:14Z",
       "released": "2026-12-17T08:10:20Z",
