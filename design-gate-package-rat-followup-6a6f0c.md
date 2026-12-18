@@ -1,6 +1,6 @@
 # Count direct process starts and timer waits in tests
 
-`gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · running · Record-Write
+`gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · running · Drift-Baseline
 
 Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md)
 
