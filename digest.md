@@ -1,22 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:29:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:29:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## U2 tenter-release-probe-fix
-
-- 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
-- 12-18 11:49 board-write by ly:triage: changed U2 tenter-release-probe-fix: triage_skip, because U2 is a user-type note; entry-types makes a user note never a task.
-- 12-18 11:48 board-write by ly:orch: created U2 tenter-release-probe-fix (note)
 
 ## B1 tenter-bump-probe-fix
 
+- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
 - 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
 - 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
+
+## U2 tenter-release-probe-fix
+
+- 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
+- 12-18 11:49 board-write by ly:triage: changed U2 tenter-release-probe-fix: triage_skip, because U2 is a user-type note; entry-types makes a user note never a task.
+- 12-18 11:48 board-write by ly:orch: created U2 tenter-release-probe-fix (note)
 
 ## F2 tenting-dotnet-e100cd-decisions
 
