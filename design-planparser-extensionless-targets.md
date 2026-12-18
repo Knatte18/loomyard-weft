@@ -1,6 +1,6 @@
 # Count an extensionless card target for its parent directory
 
-`planparser-extensionless-targets` · Task · bug, loom · running · Record-Write
+`planparser-extensionless-targets` · Task · bug, loom · running · Drift-Baseline
 
 ## Seen
 
