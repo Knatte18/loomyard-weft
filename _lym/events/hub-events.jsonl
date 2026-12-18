@@ -9185,3 +9185,4 @@
 {"time":"2026-12-18T06:32:37.058138389Z","id":"c42a541b722cdbc4","machine":"neve","actor":"ly:orch","handle":"T14","slug":"drift-defer-parent-only","kind":"board-write","what":"changed T14 drift-defer-parent-only: depends_on","why":""}
 {"time":"2026-12-18T06:32:43.425007271Z","id":"3392139cf472a8eb","machine":"neve","actor":"ly:orch","handle":"T36","slug":"trial-writer-task-profile","kind":"board-write","what":"changed T36 trial-writer-task-profile: depends_on","why":""}
 {"time":"2026-12-18T06:32:45.083637356Z","id":"27dd3537960b3b4e","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #490, #489, #488, #487, #486, #485, #484","why":""}
+{"time":"2026-12-18T06:33:09.336352978Z","id":"1625d708c9ca1ea6","machine":"neve","actor":"ly:intake","handle":"E2","slug":"scoper-none-silent-nested-module","kind":"intake-import","what":"imported issue #489 as note E2 scoper-none-silent-nested-module","why":""}
