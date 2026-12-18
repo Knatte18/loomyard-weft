@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:04:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:04:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## neve-gate-parallelism-bench
@@ -775,6 +775,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 07:04 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-18 07:01 settle by ly:triage: the triage agent settled its line: tasks made: `farm-skipped-tes-followup-03762e` (`farm-skipped-tes-followup-03762e`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 was a lone enhancement note, so it became draft darn task T49 with profile light. It stays a draft with no depends_on set, because it sits in the open project gate-speed, so the draft offer releases it with its project.
 - 12-18 06:58 settle by ly:triage: the triage agent settled its line: tasks made: `batten-fabric-test-restructure` (`batten-fabric-test-restructure`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone note a draft darn task of profile solid in its project gate-speed (two packages restructured in steps); left it a draft with no release, since it stays in a project the draft offer releases with.
 - 12-18 06:51 settle by ly:triage: the triage agent settled its line: tasks made: `abandon-held-run-hangs` (`abandon-held-run-hangs`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `abandon-held-run-hangs`, because B1 alone became the darn task abandon-held-run-hangs, profile solid since it spans fabric remove and batten cancel. It waits on autonomy-two-levels, board-triage-start-verb and hubforge-pair-templates, and it is released.
