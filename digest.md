@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:50:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:50:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## neve-gate-parallelism-bench
+
+- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
+- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T33 neve-gate-parallelism-bench: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T33 neve-gate-parallelism-bench (task)
 
 ## loomcli-test-restructure
 
@@ -54,12 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
-
-## neve-gate-parallelism-bench
-
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T33 neve-gate-parallelism-bench: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T33 neve-gate-parallelism-bench (task)
 
 ## tenting-dotnet-nuget-denied
 
