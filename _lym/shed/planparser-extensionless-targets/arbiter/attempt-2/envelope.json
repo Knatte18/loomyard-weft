@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 2, which is at the hard cap, with the task's scope closed. The judge's verdict is CONVERGED: F1 is resolved, no finding is BLOCKING, the brief names no refusal, and the live gate is not red. The one finding left, F2 (LOW, decision), is the carried write-then-remove gap. The decision record's Rulings section already settles it twice: the parent ruled \"Accept the gap (a)\", and the round-1 arbiter accepted it with the follow-up filed on the board as planparser-exten-followup-8869ec, which still exists. The round-2 review confirms the premise both rulings rest on. The behaviour comes from how CardPackages keys writtenTo and removedFrom, and it predates the diff. It falls outside the entry's goal of counting an on-disk extensionless file target for its parent directory. Building option (b) would widen the scope. I ruled F2 as the record does. The ruling leaves no fixer work and needs no new follow-up, because the note already exists. At the hard cap with no open BLOCKING finding, I closed the segment with an accept.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept planparser-extensionless-targets --why \"Arbiter ruling: F2 (LOW, decision) accepted as a gap, as the parent's and the round-1 arbiter's rulings in the decision record already settle (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up already on the board as planparser-exten-followup-8869ec). Round 2 is at the hard cap, CONVERGED, no open BLOCKING finding, no refusal, live gate not red; the ruling leaves no fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/planparser-extensionless-targets/_lym/shed/planparser-extensionless-targets/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/planparser-extensionless-targets/_lym/shed/planparser-extensionless-targets/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step planparser-extensionless-targets --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap, as the parent's and the round-1 arbiter's rulings already do. A file that an earlier card in a gated set writes and a later card removes is still listed for go test. This predates the diff and lies outside this task's goal, and the existing note planparser-exten-followup-8869ec tracks it."
+    }
+  ]
+}

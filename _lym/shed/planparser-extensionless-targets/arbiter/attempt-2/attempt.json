@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T15:27:14.753531385+01:00",
+  "deadline": "2026-12-18T15:57:14.753531385+01:00",
+  "strand_guid": "c17b4a483016e9efab308e9227d47c0c",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/planparser-extensionless-targets/_lym/shed/planparser-extensionless-targets/drive-reports/drive-envelope-20261218-152714-1c4f.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/planparser-extensionless-targets/_lym/shed/planparser-extensionless-targets/drive-reports/drive-report-20261218-152714-2985.md",
+  "snapshot": {
+    "head": "3203769b8aaa36cfdc297e0e0510eb3898ea37d4",
+    "branch": "planparser-extensionless-targets",
+    "dirty": {}
+  }
+}
