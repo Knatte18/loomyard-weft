@@ -1,7 +1,7 @@
 # Card 12 — machine-start-units
 
 **Create:**
-- `plan:internal/machinecli#startPeerService` -> `func startPeerService(d deps, lymPath string) *startFarmServer`
+- `internal/machinecli#startPeerService`
 
 **Edit:**
 - `internal/machinecli#deps`

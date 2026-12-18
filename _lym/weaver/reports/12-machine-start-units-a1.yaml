@@ -1,0 +1,19 @@
+status: OK
+head_sha: e4a92db2dcee10747a96859a1c9514d567939fcb
+journal: |
+  Card 12 is committed; the card gate passed on tier0 and tier1 (tier2-4 did not run).
+  machinecli deps now hold units (func returning farmserve.UserUnits) and stateDir (func returning the peer state directory) in place of farmServer.
+  startPeerService and startOwnUserServer in internal/machinecli/farmserver.go share unitStartsOf, which reads the peer record, the units and the state dir; a failure there is the failed outcome of the step.
+  startResult.PeerService is the peer service's outcome, json peer_service.
+  newStartDeps builds a farmkit.Systemd kept in startCalls.systemd, units over a temp directory, and a temp state dir.
+  The direct and unit start rows live in farmserve's own test; machinecli's test seeds unit states through Systemd.SetState.
+  lymdirs.OwnFarmStartLogName now has no production caller in internal/machinecli; the gate did not object.
+reads:
+  - path: internal/machinecli/farmserver.go
+    holds: startOwnUserServer, startPeerService, unitStartsOf, readPeerRecord and the startFarmServer outcome type
+  - path: internal/machinecli/cli.go
+    lines: 41-175
+    holds: the deps seams and productionDeps wiring of units and stateDir
+  - path: internal/machinecli/start_test.go
+    lines: 121-210
+    holds: newStartDeps with the systemd stand-in, units and state dir

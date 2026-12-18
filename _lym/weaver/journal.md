@@ -143,3 +143,18 @@ Reads:
 - `internal/peercli/verbs.go` lines 108-260: runOffer, recordedPort, offerDestination and tailnetAddress
 - `internal/peercli/cli_test.go` lines 37-100: harness and newHarness with the systemd stand-in, unit directory and fixed address
 - `internal/peercli/start_test.go`: TestPeerStart rows and the start, startServing and callsHolding helpers
+
+## Batch 12-machine-start-units, attempt 1
+
+Card 12 is committed; the card gate passed on tier0 and tier1 (tier2-4 did not run).
+machinecli deps now hold units (func returning farmserve.UserUnits) and stateDir (func returning the peer state directory) in place of farmServer.
+startPeerService and startOwnUserServer in internal/machinecli/farmserver.go share unitStartsOf, which reads the peer record, the units and the state dir; a failure there is the failed outcome of the step.
+startResult.PeerService is the peer service's outcome, json peer_service.
+newStartDeps builds a farmkit.Systemd kept in startCalls.systemd, units over a temp directory, and a temp state dir.
+The direct and unit start rows live in farmserve's own test; machinecli's test seeds unit states through Systemd.SetState.
+lymdirs.OwnFarmStartLogName now has no production caller in internal/machinecli; the gate did not object.
+
+Reads:
+- `internal/machinecli/farmserver.go`: startOwnUserServer, startPeerService, unitStartsOf, readPeerRecord and the startFarmServer outcome type
+- `internal/machinecli/cli.go` lines 41-175: the deps seams and productionDeps wiring of units and stateDir
+- `internal/machinecli/start_test.go` lines 121-210: newStartDeps with the systemd stand-in, units and state dir

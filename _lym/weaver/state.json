@@ -1,7 +1,7 @@
 {
   "runGuid": "dddd52d8e91af45f1f7dfbbcea3bd35d",
   "planRecordsCommit": "aef9ebe302188b5c633eef768c729715b9d1e501",
-  "planFingerprint": "f8564d45fe6ddfdcc9577a091db8f67905b0c928678caeead32f734c00ed05e6",
+  "planFingerprint": "4224caea55c57d553b23555f76d83414aee1218b67b31a6b28a1a96cf7f1c949",
   "planFileHashes": {
     "00-overview.md": "53bb0d119d8ec7b4f8bd08010f7c0b1a71d021f788bdda5e071386cc934952db",
     "01-parked-ports-by-boot.md": "15c6a3771cc7cfb8a7a1b68ac6a781a12234824507b665e8ed12a0c1ddb684e8",
@@ -15,7 +15,7 @@
     "09-start-engine.md": "2be912df7cfdae99694fbeafbfd697cead055dbc6312938f1cea217476139aa1",
     "10-peer-start-verb.md": "f346aae520b3f9d5b7788f7c73fb7ed782f8af7a7fe3c026c5d1d957afe74ee8",
     "11-offer-destination.md": "0664824b5dfaecf5495307519d0e616cfca62d45ba57b30407d12d6289eaca91",
-    "12-machine-start-units.md": "61dcac0963f99852fbab7a958fe0e94ced7886f5733ff21616d25a0dba686dc2",
+    "12-machine-start-units.md": "57ad3c629e79afff3dfe1230da28e15b475c15f60ccb5fa861f4a3cd27d9e46e",
     "13-hub-drops-windows-script.md": "f8719d4c5a9bc0977e7f310175efe7310640c306573d720b56e706ae4e6fcad1",
     "14-way-forwards-name-peer-start.md": "2c36a1d6f94dd330d8161ff178e20a134884f642d8e67e2308c8c252bf21121c",
     "15-farm-docs.md": "770b4d2f3d03aa1078faf7b9f229278590c75cca7df921b08be237dd3e0387f5"
@@ -501,7 +501,7 @@
         "14-way-forwards-name-peer-start"
       ],
       "profile": "dag",
-      "estimate": 225358,
+      "estimate": 225646,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -517,14 +517,14 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 38056,
+        "read_union": 38344,
         "cards": [
           {
             "card": 14,
             "card_text": 648,
             "reads": {
               "file:internal/gatecli/doc.go": 11256,
-              "file:internal/peercli/doc.go": 732,
+              "file:internal/peercli/doc.go": 1020,
               "file:lymnet/farmlisten/doc.go": 2688,
               "file:lymnet/farmserve/doc.go": 6732,
               "package:internal/gatecli": 2000,
@@ -646,6 +646,35 @@
       },
       "cardShas": [
         "da589065850e13aec4c9302ecda3fc20cc82cafa"
+      ]
+    },
+    "12": {
+      "slug": "machine-start-units",
+      "cards": [
+        "12-machine-start-units"
+      ],
+      "cardHashes": {
+        "12-machine-start-units": "57ad3c629e79afff3dfe1230da28e15b475c15f60ccb5fa861f4a3cd27d9e46e"
+      },
+      "startSha": "da589065850e13aec4c9302ecda3fc20cc82cafa",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T13:39:27Z",
+      "begunAt": "2026-12-18T13:39:27Z",
+      "endedAt": "2026-12-18T13:42:57Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "12-machine-start-units",
+        "status": "done",
+        "head_sha": "e4a92db2dcee10747a96859a1c9514d567939fcb",
+        "deviations": [
+          "internal/machinecli/cli.go",
+          "internal/machinecli/farmserver.go",
+          "internal/machinecli/start_test.go"
+        ]
+      },
+      "cardShas": [
+        "e4a92db2dcee10747a96859a1c9514d567939fcb"
       ]
     },
     "2": {
@@ -935,11 +964,22 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T13:29:57Z"
+    },
+    {
+      "batch": 12,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/12-machine-start-units-a1.yaml",
+      "strandGuid": "1d15c12c5e0c83633898100840cca5b4",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T13:39:27Z"
     }
   ],
   "batchEnds": {
     "1": "480edd1b4bc0c6e5fe023f775780dcf452ca3dd1",
     "10": "da589065850e13aec4c9302ecda3fc20cc82cafa",
+    "12": "e4a92db2dcee10747a96859a1c9514d567939fcb",
     "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
     "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
@@ -947,5 +987,5 @@
     "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
     "9": "d576c98d61ccff180fd525df8c8a7374c5e27716"
   },
-  "lastEnd": "da589065850e13aec4c9302ecda3fc20cc82cafa"
+  "lastEnd": "e4a92db2dcee10747a96859a1c9514d567939fcb"
 }
