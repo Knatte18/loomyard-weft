@@ -284,6 +284,14 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class decision, severity MEDIUM, open in rounds 2)
+  - F3 (class decision, severity LOW, open in rounds 2)
+  - d10-per-worktree-drift-carry-not-built (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D4: a tier0 test in `internal/stopclass` pins the level set as `halts` and `full`, the verdict set as `operator`, `orch` and `module`,
