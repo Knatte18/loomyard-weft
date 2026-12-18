@@ -1,9 +1,9 @@
 # Card 3 — keys-farm-mode
 
 **Create:**
-- `plan:lymnet/peerengine#FarmKeysMode` -> `const FarmKeysMode = "keys"`
-- `plan:lymnet/farmserve#runKeysMode` -> `func runKeysMode(host Host, args []string) int`
-- `plan:lymnet/farmserve#TestFarmKeysPrintsTheKeyLinesForTheFarmUserAlone` -> `func TestFarmKeysPrintsTheKeyLinesForTheFarmUserAlone(t *testing.T)`
+- `lymnet/peerengine#FarmKeysMode`
+- `lymnet/farmserve#runKeysMode`
+- `lymnet/farmserve#TestFarmKeysPrintsTheKeyLinesForTheFarmUserAlone`
 
 **Edit:**
 - `lymnet/farmserve#RunMode`
@@ -12,7 +12,7 @@
 - `lymnet/peerengine/doc.go`
 
 **Uses:**
-- `plan:lymnet/peerengine#KeyLines`
+- `lymnet/peerengine#KeyLines`
 - `lymnet/farmserve#serveOptions`
 - `lymnet/farmserve#entryFlags`
 - `lymnet/testkit/farmkit#PolicyFile`

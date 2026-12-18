@@ -30,7 +30,7 @@
 - `plan:lymnet/peerengine#Start`
 - `plan:lymnet/peerengine#LackingRootSteps`
 - `plan:lymnet/peerengine#RecordPeerServiceStarted`
-- `plan:lymnet/peerengine#HasFarmUser`
+- `lymnet/peerengine#HasFarmUser`
 - `plan:lymnet/farmserve#UserUnits`
 - `plan:lymnet/farmserve#PeerServiceUnit`
 - `plan:lymnet/farmserve#OwnUserServerUnit`

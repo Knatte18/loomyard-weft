@@ -19,8 +19,8 @@
 
 **Uses:**
 - `lymnet/farmwire/doc.go`
-- `plan:lymnet/peerengine#SyncPolicy`
-- `plan:lymnet/peerengine#HasFarmUser`
+- `lymnet/peerengine#SyncPolicy`
+- `lymnet/peerengine#HasFarmUser`
 
 **After:**
 - `2-policy-public-keys`

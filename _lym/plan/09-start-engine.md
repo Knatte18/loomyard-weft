@@ -28,7 +28,7 @@
 
 **Uses:**
 - `plan:lymnet/peerengine#WriteRootSteps`
-- `plan:lymnet/peerengine#SyncPolicy`
+- `lymnet/peerengine#SyncPolicy`
 - `lymnet/peerengine#ReadSetupRecords`
 - `lymnet/peerengine_test#machineDirs`
 

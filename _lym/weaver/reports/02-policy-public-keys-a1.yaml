@@ -1,0 +1,25 @@
+status: OK
+head_sha: b696d6e42d53da23502a6764f6c5683fd59b52b4
+journal: |
+  policyOf stores each peer's key as authorizedKey returns it (type and data alone), not as the offer made it:
+  a raw copy put an offer's trailing option and second line into the policy and so into the root-run setup script,
+  which TestPeerSetupScriptHoldsEachPeerToItsForcedCommandAndPorts refuses. That test's expected policy now holds public_key.
+  The record itself still holds the raw key.
+  The authorized-key line format now exists twice: KeyLines (policy.go) and authorizedKeysText (setup.go).
+  The card that stops the setup script writing authorized_keys should delete authorizedKeysText.
+  SyncPolicy and HasFarmUser have no production caller yet; peercli still does its own user.Lookup of the farm user.
+reads:
+  - path: lymnet/peerengine/policy.go
+    holds: "PolicyPeer, policyOf, KeyLines, HasFarmUser, SyncPolicy, writePolicy"
+  - path: lymnet/peerengine/setup.go
+    lines: 105-160
+    holds: "shellQuote, authorizedKey, authorizedKeysText, sshdDropInText"
+  - path: lymnet/peerengine/setup.go
+    lines: 234-314
+    holds: "renderSetupScript, the peer setup script's steps"
+  - path: lymnet/farmserve/modes.go
+    holds: "mode words, RunMode and its doc, runEntryMode, runKeysMode, serveOptions and the -test- flags"
+  - path: lymnet/farmserve/entry_integration_linux_test.go
+    holds: "entryFlags, the keys mode's test and the entry's test"
+  - path: lymnet/testkit/farmkit/probes.go
+    holds: "PolicyFile, PeerPolicy, ProbeFlags, ProbeFlagsWithPolicy"

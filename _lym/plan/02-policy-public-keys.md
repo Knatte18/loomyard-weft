@@ -1,10 +1,10 @@
 # Card 2 — policy-public-keys
 
 **Create:**
-- `plan:lymnet/peerengine#SyncPolicy` -> `func SyncPolicy(dirs Dirs, farmUser bool) (PolicyWrite, error)`
-- `plan:lymnet/peerengine#KeyLines` -> `func KeyLines(policy Policy) (string, error)`
-- `plan:lymnet/peerengine#HasFarmUser` -> `func HasFarmUser() bool`
-- `plan:lymnet/peerengine_test#TestKeyLinesHoldEachApprovedPeerToItsForcedCommandAndPorts` -> `func TestKeyLinesHoldEachApprovedPeerToItsForcedCommandAndPorts(t *testing.T)`
+- `lymnet/peerengine#SyncPolicy`
+- `lymnet/peerengine#KeyLines`
+- `lymnet/peerengine#HasFarmUser`
+- `lymnet/peerengine_test#TestKeyLinesHoldEachApprovedPeerToItsForcedCommandAndPorts`
 
 **Edit:**
 - `lymnet/peerengine#PolicyPeer`

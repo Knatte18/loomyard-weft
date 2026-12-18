@@ -54,7 +54,7 @@
 - `lymnet/farmserve_test#loginMachine`
 - `lymnet/farmserve_test#loginOffer`
 - `lymnet/peerengine#PeerSetupRevision`
-- `plan:lymnet/peerengine#FarmKeysMode`
+- `lymnet/peerengine#FarmKeysMode`
 
 **After:**
 - `1-parked-ports-by-boot`
