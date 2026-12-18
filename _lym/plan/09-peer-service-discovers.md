@@ -1,9 +1,9 @@
 # Card 9 — peer-service-discovers
 
 **Create:**
-- `plan:lymnet/peerservice#InWSL` -> `func InWSL() bool`
-- `plan:lymnet/peerservice#distroAddress` -> `func distroAddress() (netip.Addr, error)`
-- `plan:lymnet/peerservice#Discovery.Kick` -> `func (d *Discovery) Kick()`
+- `lymnet/peerservice#InWSL`
+- `lymnet/peerservice#distroAddress`
+- `lymnet/peerservice#Discovery.Kick`
 
 **Edit:**
 - `lymnet/peerservice#Discovery`

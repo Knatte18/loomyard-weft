@@ -1,0 +1,17 @@
+status: OK
+head_sha: 602868adc0b6f3868980f4def9f6f891e4408e7c
+journal: |
+  Attempt 1 exported DistroAddress so farmserve could wire it; the plan names it unexported.
+  The fix commit renames it back to peerservice's unexported distroAddress, and Discovery reads it when WSLAddress is nil,
+  as its Listen, Dial, After and Now seams default; runPeerServiceMode leaves WSLAddress unset, and Run's WSL wiring-fault check is gone.
+  The fix also gofmt-aligned the Lym field in farmserve's testHost.
+  Compile-check lymnet with env -C lymnet go vet ./peerservice ./farmserve.
+reads:
+  - path: lymnet/peerservice/discovery.go
+    lines: 39-200
+    holds: "Discovery's fields and seams, Kick, Run, kicked and refresh, where WSLAddress defaults to distroAddress"
+  - path: lymnet/peerservice/wsl.go
+    holds: "InWSL and distroAddress"
+  - path: lymnet/farmserve/peerservice.go
+    lines: 175-219
+    holds: "runPeerServiceMode, which builds the discovery from Host and runs RunPeerService"

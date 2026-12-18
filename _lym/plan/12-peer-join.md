@@ -16,7 +16,7 @@
 **Uses:**
 - `plan:lymnet/peerservice#ReadMeetings`
 - `plan:lymnet/peerservice#RecordMeeting`
-- `plan:lymnet/peerservice#InWSL`
+- `lymnet/peerservice#InWSL`
 - `lymnet/tailnet#Read`
 - `lymnet/tailnet#Status.Discovers`
 - `lymnet/peerengine#PendingOffers`

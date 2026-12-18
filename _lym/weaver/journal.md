@@ -103,3 +103,16 @@ Reads:
 - `lymnet/farmserve/peerservice.go`: PeerService, RunPeerService's sync loop and runPeerServiceMode, which builds the discovery.
 - `lymnet/farmserve/modes.go` lines 67-90: Host, the facts the program hands the modes.
 - `lymnet/farmserve/starthost_test.go` lines 30-41: testHost, the host the farm modes run under in tests.
+
+## Batch 09-peer-service-discovers, attempt 2
+
+Attempt 1 exported DistroAddress so farmserve could wire it; the plan names it unexported.
+The fix commit renames it back to peerservice's unexported distroAddress, and Discovery reads it when WSLAddress is nil,
+as its Listen, Dial, After and Now seams default; runPeerServiceMode leaves WSLAddress unset, and Run's WSL wiring-fault check is gone.
+The fix also gofmt-aligned the Lym field in farmserve's testHost.
+Compile-check lymnet with env -C lymnet go vet ./peerservice ./farmserve.
+
+Reads:
+- `lymnet/peerservice/discovery.go` lines 39-200: Discovery's fields and seams, Kick, Run, kicked and refresh, where WSLAddress defaults to distroAddress
+- `lymnet/peerservice/wsl.go`: InWSL and distroAddress
+- `lymnet/farmserve/peerservice.go` lines 175-219: runPeerServiceMode, which builds the discovery from Host and runs RunPeerService
