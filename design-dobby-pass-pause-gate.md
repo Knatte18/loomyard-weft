@@ -1,6 +1,6 @@
 # Hold an in-process pass's network calls under a pause
 
-`dobby-pass-pause-gate` · Note · bug, dobby, tender
+`dobby-pass-pause-gate` · Task · bug, dobby, tender · draft
 
 Depends on: [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
 
