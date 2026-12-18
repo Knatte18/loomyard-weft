@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:19:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:19:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 trial-step3-rerun-cs-sbone
+
+- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
+- 12-17 15:20 board-write by ly:orch: created R1 trial-step3-rerun-cs-sbone (note)
 
 ## T22 tenting-approved-followup-6eea60
 
@@ -310,10 +315,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 area-trial-sand-a8d11e-decisions
 
 - 12-17 15:20 board-write by ly:orch: removed F1 area-trial-sand-a8d11e-decisions
-
-## R1 trial-step3-rerun-cs-sbone
-
-- 12-17 15:20 board-write by ly:orch: created R1 trial-step3-rerun-cs-sbone (note)
 
 ## U1 septim-unattended-setup
 
