@@ -1,6 +1,6 @@
 # The dobby stops scheduling when a deferred board push leaves the board ahead of origin
 
-`dobby-catchup-board-ahead` · Task · bug, dobby, board · running · PR-Review
+`dobby-catchup-board-ahead` · Task · bug, dobby, board · landing · Finalize
 
 ## Seen
 
