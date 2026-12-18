@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## halt-note-flattens-stop-report
 
+- 12-18 19:59 settle by ly:RELAY: handed question #9610 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record says anything about the CPU cost baseline of internal/loomshed, a baseline raise, or filing a note for a cost outside the bug. The record's Scope, Decisions and Constraints sections are empty, and the run has no plan. The entry's touches are internal/haltnote and internal/loomcli/halt.go, so changing a loomshed baseline would widen the run's scope. Choosing between raising the baseline and filing the cost as a note is a design choice the record leaves open.
 - 12-18 19:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:59 settle by ly:RELAY: started an answerer for question #9610 from ly:halt-note-flattens-stop-report:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:46 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: released, status draft → none, because triage agent release: no waits, no overlapping open task found
