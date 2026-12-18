@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:42:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:44:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 farm-skipped-tests-hide-failures
@@ -758,8 +758,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 12:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 12:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 12:20 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the record asks for one start per step and for no process outliving its git, and a per-shell secret on every request and answer line meets both. F3 ruled: accept the missing passing after figure, with no further measurement.
-- 12-17 11:43 settle by ly:AUTONOMY: relayed the answerer's answer to question #8945 to ly:host-step-one-confinement:darn, because the answerer answered within the run's records
-- 12-17 11:43 settle by ly:AUTONOMY: started an answerer for question #8945 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
 
 ## lym-dir-outside-anchor
 
@@ -769,13 +767,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 11:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-17 11:58 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F3 (carries round 1 F2, ruling arbiter-r1-7770d5): accept the gap as ruled. The Finalize landing halt in internal/landingshed/straylymdirs.go stays the entry's second guard and its rows stay in the existing autorun_test.go; fabriccore.CommitGuard and TestCommitGuard stay untouched, since that guard decides only which merge state refuses lym's own commits. No fixer work is left. BLOCKING F1 and F2 are closed in the round 2 ledger, and both fixes were checked in the tree.
-- 12-17 11:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 11:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 11:44 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 11:44 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the Finalize landing halt as the entry's second guard; it refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard is a merge-state guard over lym's own commits only and would not see the agent commit the entry describes; its rows extend the existing autorun_test.go, so no new test file. The ruling leaves no fixer work; the continue stands on the judge's CONTINUE for gating F1, whose round-1 fix (PathsAt seam) the next round reviews.
 
 ## Events with no entry
 
+- 12-18 11:44 board-write by operator: changed T34 hubforge-batten-beam-board-fab: depends_on; removed T10 hubforge-onerepo-fabric-teardown
 - 12-18 11:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
