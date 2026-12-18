@@ -9588,3 +9588,4 @@
 {"time":"2026-12-18T19:04:09.658933496Z","id":"edd4208137a7ca74","machine":"neve","actor":"ly:orch","slug":"halt-note-flattens-stop-report","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-18T19:06:00.658304206Z","id":"84b1d93afce5c5b2","machine":"neve","actor":"operator","kind":"board-write","what":"changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T6 pattern-md-at-headroom","why":""}
 {"time":"2026-12-18T19:06:16.883822486Z","id":"65fe105de5f33510","machine":"neve","actor":"ly:DOBBY","slug":"pattern-md-at-headroom","kind":"landing","what":"pattern-md-at-headroom: landed as ccf7d1f5084a","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-18T19:11:34.492048306Z","id":"6dcfe09ebefe2ba3","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
