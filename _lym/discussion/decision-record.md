@@ -36,3 +36,7 @@ it was reverted there as out of scope and can serve as the starting point.
 - Ruled by arbiter on 2026-12-18, on finding F2, at round 1 at Code-Bouncer of run planparser-extensionless-targets: Accept the gap: a file that an earlier card in a gated set writes and a later card removes is still listed for go test. This predates the diff and is outside the goal of counting an on-disk extensionless file target for its parent directory, so this run builds no rule for it.
   Follow-up work outside the run, filed as the board note planparser-exten-followup-8869ec (CardPackages lists a path written then removed within one gated card set).
 <!-- /lym:ruling arbiter-r1-8869ec -->
+
+<!-- lym:ruling arbiter-r2-2d0492 -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 2 at Code-Bouncer of run planparser-extensionless-targets: Accept the gap, as the parent's and the round-1 arbiter's rulings already do. A file that an earlier card in a gated set writes and a later card removes is still listed for go test. This predates the diff and lies outside this task's goal, and the existing note planparser-exten-followup-8869ec tracks it.
+<!-- /lym:ruling arbiter-r2-2d0492 -->
