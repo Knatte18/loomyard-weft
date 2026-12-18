@@ -1,15 +1,19 @@
 {
   "stop": {
-    "id": "20261218T073418.177211061Z-2",
+    "id": "20261218T082811.162367296Z-3",
     "stop_key": {
-      "current_producer": "Darn-Write",
-      "history_length": 7,
-      "state": "blocked"
+      "current_producer": "Code-Bouncer",
+      "history_length": 13,
+      "state": "awaiting"
     },
-    "history_index": 6,
-    "class": "gate-attempts",
-    "facts": {}
+    "history_index": 12,
+    "class": "stale-build",
+    "facts": {
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261218T082811.162367296Z-3"
+    }
   },
-  "open": false,
-  "opened": 2
+  "open": true,
+  "opened": 3
 }
