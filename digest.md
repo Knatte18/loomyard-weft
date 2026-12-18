@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:06:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:06:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## burler-fix-no-review-on-resume
 
+- 12-18 20:06 settle by ly:RELAY: handed question #9619 on to ly:orch, because the answerer escalated: The records do not answer whether the task is overtaken. The decision record has an empty Scope, Decisions and Acceptance criteria; its Goal repeats the entry body. The Goal's "What to do" offers two fixes: make the fixer find the accepted review, or make the first halt's way forward name goto to Code-Burler-Review. It does not say whether landed commit d2661462a already meets it. Closing the task as overtaken, or naming what remains, is a design and scope choice the record leaves open. The run has no plan under _lym/plan to settle it either. Hand the question to the orch.
 - 12-18 20:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 20:06 settle by ly:RELAY: started an answerer for question #9619 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:03 run-start by ly:DOBBY: started the run's first pass
