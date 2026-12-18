@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:58:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:58:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-approval-twice-to-orch
+
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T27 raddle-approval-twice-to-orch: depends_on
 
 ## arras-hint-lacks-motif-reason
 
@@ -292,10 +297,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
 - 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
 - 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
-
-## T27 raddle-approval-twice-to-orch
-
-- 12-18 14:07 board-write by ly:orch: changed T27 raddle-approval-twice-to-orch: depends_on
 
 ## T1 creel-machine-mail-peer-links
 
