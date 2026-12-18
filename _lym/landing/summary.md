@@ -87,6 +87,10 @@ A change to `internal/lock` outside `oslock`, such as its tracked-lock paths, no
   Where `go build` stamps version-control info, the package's three builds of `./cmd/lym` start 12 git processes, giving 20 processes and 12 git calls.
   Where it does not, the same tests count 8 and 0.
   Runs of unrelated branches show the same split, and this branch changes only the package's `TestMain` entry point.
+- **The run times of `internal/battencli`, `internal/loomcli` and `internal/farmlive` depend on load, not on this change.**
+  Each changes only its `TestMain` entry point here.
+  `battencli` and `loomcli` take 66s and 70s on an unrelated branch too.
+  `farmlive`'s slowest test, `TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn`, takes 42s to 46s on this branch on a quiet machine and 71s on a busy one.
 - The study's preamble and index entry record that its section 5.3 is acted on.
 
 ## Merge danger
