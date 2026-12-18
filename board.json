@@ -601,7 +601,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #509](https://github.com/Knatte18/loomyard/issues/509).\n\n## What happened\n\nA fixer for code review round 1 of a tenter bump reported this friction note:\n\n```\nF1's proposed fix put the stand-in login file under lym's temp root, which tenter refuses because the policy grants that root.\nThe `fix` named the login-file rule as unverified only for reads by a nested start, not for where the file may lie,\nso finding this took a read of tenter's protected-file check.\n```\n\n## Why it is abnormal\n\nA review finding's proposed fix carried a placement that tenter's policy refuses.\nThe finding flagged only one part of the login-file rule as unverified, so the fixer learned the placement was refused only by reading tenter's protected-file check.\nNothing the review or fixer has on hand states where a login file may lie under the tenter policy.\n\n## What to do\n\n- Make the review stage state the login-file placement rule as a fact it checks, so a proposed fix does not put the file under a root the policy grants.\n- Or surface the protected-file rule to review and fix agents, for example in the tenter section of their stencils.\n\nProvenance: tenter-bump-v0-12-0/burler-code-r1.md\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-18T21:38:32Z",
       "revised": "2026-12-18T21:39:41Z",
       "released": "2026-12-18T21:40:04Z",
