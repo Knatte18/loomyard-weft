@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T11:03:14Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/hubforge-onerepo-fabric-teardown/_lym/landing/summary.md",
+      "at": "2026-12-18T11:21:44Z",
+      "started_at": "2026-12-18T11:03:15Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T11:18:06.440234547Z",
+          "end": "2026-12-18T11:18:06.478819885Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T11:18:06.640262574Z",
+          "end": "2026-12-18T11:21:42.754749179Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T11:21:42.868118344Z",
+          "end": "2026-12-18T11:21:42.879083119Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T11:21:43.001909592Z",
+          "end": "2026-12-18T11:21:43.234942491Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T11:21:43.334472761Z",
+          "end": "2026-12-18T11:21:43.334909798Z"
+        }
+      ]
     }
   ],
   "product": {
