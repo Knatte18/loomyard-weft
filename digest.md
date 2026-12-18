@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:13:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:17:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 creel-machine-mail-peer-links
+
+- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## halt-note-flattens-stop-report
 
@@ -740,10 +745,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T3 farm-own-user-test-leftover
 
 - 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
-
-## T1 creel-machine-mail-peer-links
-
-- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## run-relay-split
 
