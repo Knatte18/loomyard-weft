@@ -14,5 +14,6 @@
     "InWSL also reads the kernel release",
     "peer join reads lacking root steps through peercli's helper",
     "The lacking-package lines' command lives in farmInstallCommand"
-  ]
+  ],
+  "merged": true
 }
