@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## burler-fix-no-review-on-resume
 
+- 12-18 20:09 settle by ly:RELAY: handed question #9628 on to ly:orch, because the answerer escalated: The asker needs a decision recorded: an 'Added after Discussion' entry in the run's decision record. An answerer never records a decision, and the asker's task session cannot run lym loom decision add. Only ly:orch or the operator can add it, so the question goes to the orch. The records read here do not state a decision on a test seam, so nothing in them grants this entry.
 - 12-18 20:09 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 20:09 settle by ly:RELAY: started an answerer for question #9628 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:09 settle by ly:RELAY: relayed the answerer's answer to question #9626 to ly:burler-fix-no-review-on-resume:darn, because the answerer answered within the run's records
