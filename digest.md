@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:05:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 skills-only-load-sources
+
+- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
+- 12-17 15:22 board-write by ly:orch: changed T19 skills-only-load-sources: body
 
 ## loomcli-core-records-await
 
@@ -775,10 +780,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
-
-## T19 skills-only-load-sources
-
-- 12-17 15:22 board-write by ly:orch: changed T19 skills-only-load-sources: body
 
 ## F1 area-trial-sand-a8d11e-decisions
 
