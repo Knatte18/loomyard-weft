@@ -221,6 +221,12 @@ Decision: Accept D9 as written: the entry's at most once means never for a new p
 
 Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root out of lym's hands on the farm; a farm lacking a package still serves and names it.
 
+### Added after Discussion (parent, 2026-12-18): Shorten PATTERN-gitrepo-client-boundary
+
+Decision: Shorten the line; move 'raw if pinned', the git shim's scope (agent git and hooks), the freeze while a git_check start runs and 'fabric parses no git output' to its background file.
+
+Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
@@ -266,3 +272,4 @@ Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root
 ## PATTERN changes
 
 - `PATTERN-peer-join` — adds: Joining a peer: discovery only on tailnet addresses, granting nothing; only the operator's yes to `lym peer approve`'s pairing code approves, per hub; farm keys only via sshd's `AuthorizedKeysCommand` for the farm user; a root step never runs a file the farm user can write. (test)
+- `PATTERN-gitrepo-client-boundary` — changes: Running git or writing remote-tracking refs: via gitexec/gitrepo; lym hooks only, no repo programs; only gitrepo/dotgit parse git output; fetch/pull/push under the remote-refs lock. (test) — added after Discussion (parent, 2026-12-18)
