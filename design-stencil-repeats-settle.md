@@ -1,6 +1,6 @@
 # Settle the stencil texts that disagree and guard against new copies
 
-`stencil-repeats-settle` · Task · enhancement, stencil, pattern · running · Drift-Recheck
+`stencil-repeats-settle` · Task · enhancement, stencil, pattern · running · Describe
 
 ## Source
 
