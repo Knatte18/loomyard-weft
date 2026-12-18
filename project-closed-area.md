@@ -67,4 +67,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Give each tent its own /tmp and scratch home** | [`tent-private-mounts`](design-tent-private-mounts.md) | T21 |  | 32m<br>32m | shuttle |
+| E2 |  | **Give each tent its own /tmp and scratch home** | [`tent-private-mounts`](design-tent-private-mounts.md) | T21 |  | 33m<br>33m | shuttle |

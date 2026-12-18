@@ -2,6 +2,8 @@
 
 `hubforge-pair-templates` · Task · enhancement, testkit, fabric, gate · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-hubforge-pair-templates.md)
+
 ## Seen
 
 `docs/research/test-git-call-sources.md`: across seven git-heavy test packages
