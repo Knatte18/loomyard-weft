@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:56:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:57:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 farm-release-swa-followup-73d2f5
+
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## T37 hubforge-pair-templates
 
@@ -312,11 +318,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
-## T21 farm-release-swa-followup-73d2f5
-
-- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
-
 ## tenting-dotnet-nuget-denied
 
 - 12-18 07:57 landing by ly:DOBBY: tenting-dotnet-nuget-denied: landed as 4f95396a324c
@@ -602,8 +603,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8923 to ly:lymnet-farm-layer:plan, because the orch answered the forward of the question
 - 12-17 10:57 board-write by operator: replaced the decision record of T14 lymnet-farm-layer
 - 12-17 10:57 settle by ly:orch: decision add: Shorten PATTERN-language-table for headroom; Shorten PATTERN-lym-files for headroom; Shorten PATTERN-gate-farm for headroom; Shorten PATTERN-fabric-boundary for headroom; Shorten PATTERN-run-records for headroom; Shorten PATTERN-github-auth for headroom; Shorten PATTERN-config-layers for headroom; Shorten PATTERN-pair-remote for headroom; Boot id file path stays out of this part; Farm lease client moves into the module, because The declared entries grow PATTERN.md by 431 bytes past the headroom line; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; No code this part moves reads a boot id; its one reader is internal/proc, so the field would have no reader. The narrower reading.; The moved tests lease through this client and cannot import it from lym; moving one file beside the listener it speaks to is narrower than a fourth stand-in, and the client speaks the listener's protocol rather than choosing slots for the hub.
-- 12-17 10:56 settle by ly:AUTONOMY: handed question #8923 on to ly:orch, because the answerer escalated: The plan writer asks for three decisions to be recorded. The answerer may record none, and the run's records settle none of them. 1. PATTERN shortening: widens scope. The record's "## PATTERN changes" declares three entries (PATTERN-network-module adds, PATTERN-test-stand-ins and PATTERN-test-isolation change). The proposed `changes` to eight other entries are in neither the record nor the board entry, and which entries to cut, and their wording, is an open design choice. PATTERN.md is 15568 bytes. The plan's overview-headroom decision puts the headroom line at 15564, so the plan gate refuses the declared growth until something is cut. I did not check the 431-byte figure or whether the eight texts keep each rule's meaning. 2. Boot id file's path to peer-service-pairing: a change to what the record states, reaching another task. The record's Delivers lists "boot id file" among this part's plain start data, and D3 lists its path among the facts handed in at start. No `Added after Discussion` entry moves it. It also needs the other part to take it on, which is a view across runs. The plan's stated ground is that no code this part moves reads a boot id (00-overview.md line 63); I did not check that. 3. Moving internal/gateslot/farmlease.go into the module: a design choice the record leaves open, against its wording. D2 says "`internal/gateslot` stays in lym for the hub side and imports the module's types", and names only the farm server's own slot pool as moving into the farm layer. D3 names three stand-ins, none for this client. Whether the lease client counts as gateslot's hub side, or the tests need a fourth stand-in, is not stated. D2's "The package split inside the module is Plan's" covers the split inside the module, not what leaves lym. The coverage lens also notes that pattern/PATTERN-gate-farm.md describes gateslot as the package that "holds the lease and talks to the listener", so accepting the move may need that background file updated.
-- 12-17 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## F2 finalize-webste-bac171-decisions
 
@@ -801,5 +800,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:24 board-write by operator: changed P2 gate-speed: order; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T20 gate-package-ratchet
 - 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 11:03 settle by ly:triage: the triage agent settled its line: tasks made: `gate-package-rat-followup-6a6f0c` (`gate-package-rat-followup-6a6f0c`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the single enhancement note a draft darn task T6 with profile solid, since it changes tests across many packages. Left it a draft with no depends_on set, because it stays in project gate-speed, which the draft offer releases; at release it needs the waits the line named (lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, host-step-one-confinement, test-prune-heavy-followup-e53fa5).
-- 12-17 10:57 board-write by operator: changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; removed T6 step-loops-sigterm-unrecorded
 
