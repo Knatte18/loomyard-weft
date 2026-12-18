@@ -111,7 +111,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | T23 |  | 1d<br>2h |  |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (19)
 
 Owner `neve`
 
@@ -164,12 +164,13 @@ Owner `neve`
 | T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T3<br>T20<br>T21<br>T11<br>T18<br>T22 |  |  | 2h<br>4m | gate, landing, burler, farm |
 | T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T11<br>T18<br>T22 |  |  | 2h<br>4m | burler, shed |
 
-### Bugs (2)
+### Bugs (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **loom-halt note flattens an agent's multi-line stop report into one line** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) |  | 0m<br>0m | friction |
 | B2 |  | **Base/head build recipe built on git restore fails whole when a path is missing at the revision** | [`restore-recipe-missing-path`](design-restore-recipe-missing-path.md) |  | 0m<br>0m | stencil |
+| B3 |  | **loom validate-description refuses from a subfolder of the worktree** | [`validate-description-subdir`](design-validate-description-subdir.md) |  | 0m<br>0m | loom, cwd |
 
 ### Enhancements (1)
 
