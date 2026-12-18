@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,31 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-18T15:21:50Z",
+      "started_at": "2026-12-18T15:11:04Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T15:14:41.12357681Z",
+          "end": "2026-12-18T15:14:41.134424339Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T15:14:41.195379501Z",
+          "end": "2026-12-18T15:21:49.827278763Z"
+        }
+      ],
+      "routed_to": "Code-Bouncer",
+      "reason": "The verify command's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/contracts/stencils, github.com/Knatte18/loomyard/internal/loomengine. No rerun or fixer mends it, so the run stops here; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then resume it; each package's budget finding line in the output names what rose. Full log: /home/knatte/Code/loomyard-LYMHUB/raddle-approval-twice-to-orch/.lym/verify/verify-4.log Log tail: 45,\"write_calls\":420,\"minor_faults\":0,\"major_faults\":0,\"voluntary_switches\":0,\"involuntary_switches\":0},\"user_seconds\":2.649773,\"system_seconds\":0.13925} --- PASS: TestEnforcement_LocationLiterals/tree-scan (0.11s) === RUN   TestEnforcement_LocationLiterals/predicate === RUN   TestEnforcement_LocationLiterals/predicate/EmptyAddressOf --- PASS: TestEnforcement_LocationLiterals/predicate/EmptyAddressOf (0.00s) === RUN   TestEnforcement_LocationLiterals/predicate/BareWithField --- PASS: TestEnforcement_LocationLiterals/predicate/BareWithField (0.00s) === RUN   TestEnforcement_LocationLiterals/predicate/SliceOfPointers --- PASS: TestEnforcement_LocationLiterals/predicate/SliceOfPointers (0.00s) === RUN   TestEnforcement_LocationLiterals/predicate/MapOfPointers --- PASS: TestEnforcement_LocationLiterals/predicate/MapOfPointers (0.00s) --- PASS: TestEnforcement_LocationLiterals/predicate (0.00s) --- PASS: TestEnforcement_LocationLiterals (0.11s) PASS ok  \tgithub.com/Knatte18/loomyard/internal/testkit/envkit\t2.806s lym test cost: {\"processes\":0,\"git_calls\":0,\"tmux_servers\":0,\"sleep_seconds\":0,\"kernel\":{\"read_bytes\":70478137,\"write_bytes\":974368,\"read_calls\":14769,\"write_calls\":443,\"minor_faults\":0,\"major_faults\":0,\"voluntary_switches\":0,\"involuntary_switches\":0},\"user_seconds\":7.595469,\"system_seconds\":0.318265} --- PASS: TestLaunchSpecLiterals_AreListed/RealModule (0.82s) --- PASS: TestLaunchSpecLiterals_AreListed (0.01s) PASS lym test cost: {\"processes\":0,\"git_calls\":0,\"tmux_servers\":0,\"sleep_seconds\":0,\"kernel\":{\"read_bytes\":40619095,\"write_bytes\":9914830,\"read_calls\":13326,\"write_calls\":1816,\"minor_faults\":0,\"major_faults\":0,\"voluntary_switches\":0,\"involuntary_switches\":0},\"user_seconds\":4.019634,\"system_seconds\":0.3274} ok  \tgithub.com/Knatte18/loomyard/internal/shuttleparity\t3.817s ok  \tgithub.com/Knatte18/loomyard/internal/lymcwd\t7.038s gate test: tier0 builds with GOFLAGS=\"-trimpath -p=4\", and -trimpath makes runtime.Caller report module-relative file paths; a test locates its repository from its working directory or go.mod, never from a runtime.Caller path alone gate test: tier0 guard host local wait 1.1s discovered 210 passed 210 failed 0 skipped 0 wall 17.6s exit 0 log /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/gate/runs/20261218T152149Z-tier0-3793612.log gate test: started 15 test binaries in guard tier0 gate test: --gate \"code-burler-fix\" lints no comments, so this call checked none; check them with `lym loom lint-comments --base bc805978b9d3e61ea46ecad190f7e487edb24df2` gate test: failure report, every failure of this call: tier1 (exit 1) on the farm machine septim; repeat it there with --host farm, log /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/gate/runs/20261218T151947Z-tier1-3793612.log:   gate test: budget finding: tier1 github.com/Knatte18/loomyard/contracts/stencils rose past its cost baseline on septim: CPU seconds 3.5 over a baseline of 1.6 and 2.6 allowed; way forward: cut its tests to fewer, broader ones, as PATTERN-test-speed asks, until it costs no more than its baseline al...   gate test: budget finding: tier1 github.com/Knatte18/loomyard/internal/loomengine rose past its cost baseline on septim: CPU seconds 4.6 over a baseline of 2.9 and 4.3 allowed; way forward: cut its tests to fewer, broader ones, as PATTERN-test-speed asks, until it costs no more than its baseline a... gate test: the change touches contracts/orchrole/orch-role.md, contracts/orchrole/role-raddle-split.md, contracts/stencils/autonomy/autonomy-answerer.md, docs/overview.md, internal/agentname/agentname.go, internal/loomcli/raddleverbs.go, internal/loomcli/raddleverbs_test.go, internal/loomengine/radd... gate test: failed runs: tier1 (exit 1); the exit code is tier1's budget findings: github.com/Knatte18/loomyard/contracts/stencils, github.com/Knatte18/loomyard/internal/loomengine; other failures: none; way forward: act on each named package's budget finding line: cut its tests to fewer, broader ones, as PATTERN-test-speed asks, or, for a cost the change must raise, state why with lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e This round's own fixer report (/home/knatte/Code/loomyard-LYMHUB/raddle-approval-twice-to-orch/_lym/reviews/code/round-1-fixer-report.md) was written before this gate ran. Rewrite it to reflect the repair you are about to make.",
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {
