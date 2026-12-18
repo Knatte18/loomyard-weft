@@ -1040,12 +1040,14 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "ten:private-tmp-and-scratch-home"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Report: `docs/research/tenting-dotnet-nuget-denied.md`.\n\nA tented `dotnet build` on `cs` fails for two causes, one behind the other:\nMSBuild's worker nodes bind their pipe at `/tmp/MSBuild\u003cpid\u003e` (whatever `TMPDIR` says), which the shipped agent policy does not grant,\nso every node dies and the build ends after 10 minutes with 0 errors;\nbehind that, NuGet cannot read `~/.nuget/NuGet/NuGet.Config`.\nA `/tmp` `[socket]` grant plus `[read]` on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages` let restore and build pass.\n\n## Decided\n\n- **The worker-node pipe** (operator, 2026-12-18): each tent gets a private mount namespace inside tenter,\n  with its own `/tmp` and its own scratch home for tool caches.\n  The `/tmp` socket grant, which reaches `/tmp/tmux-1000`, is not shipped, and `-m:1` is not used.\n  The work is a task on the tenter hub; loomyard bumps the tenter module once it is released.\n\n## Open\n\n- **Whether the shipped agent policy grants read on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.**\n  They hold while every package is already in the host cache; a `NuGet.Config` with feed credentials would hand them to the tent.\n  A private scratch home may settle this case as well.\n- **What to do about the NU1900 audit warnings** (no write on `~/.local/share/NuGet/http-cache`):\n  leave them, grant the write, or set `NuGetAudit=false` in .NET hubs.\n- **Whether to prove the tented drift capture and `dotnet test`** once a fix lands; neither was run tented.\n",
       "created": "2026-12-18T07:19:15Z",
-      "revised": "2026-12-18T12:28:35Z",
+      "revised": "2026-12-18T12:43:34Z",
       "project": "closed-area",
       "filed_by": "tenting-dotnet-nuget-denied"
     },
@@ -1466,6 +1468,12 @@
   "machines": {
     "14834fdb4adf6d09b6ec812ed05eb818": {
       "name": "neve"
+    }
+  },
+  "foreign_waits": {
+    "ten:private-tmp-and-scratch-home": {
+      "handle": "T3",
+      "state": "open"
     }
   },
   "draft_status": true
