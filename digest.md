@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:29:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:30:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-local-tcp-blocks-vstest
 
+- 12-18 21:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:29 settle by ly:RELAY: started an answerer for question #9683 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:28 settle by ly:RELAY: relayed ly:orch's answer to question #9666 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
 - 12-18 21:28 settle by ly:orch: decision add: Loopback through tenter's lym-agent fixture at v0.15.0, because The pin test keeps our policy equal to tenter's fixture, so tenter must move first; the tent's own loopback is private to it, so a policy-wide allow opens no host port, and keeping the fix here rather than in T6 lets C# tests run without waiting on budget-findings-halt-landing.
