@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:11:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:11:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B2 tent-session-bytes-overrun
@@ -1473,6 +1473,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 21:11 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-local-tcp-blocks-vstest, because the note-to-task row gives the module the line's notes
 - 12-18 21:10 board-write by operator: changed P3 unattended-nights: order; removed U1 septim-unattended-setup; removed T24 creel-broker-smoke-load-flake
 - 12-18 21:01 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:00 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; changed T6 tent-policy-agent-cache: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed R1 trial-step3-rer-1b9c97-decisions: depends_on; removed T52 dobby-pass-wave-followup-5af1cb; removed T16 tent-probe-private-home
