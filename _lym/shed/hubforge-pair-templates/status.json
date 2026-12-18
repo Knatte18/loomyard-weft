@@ -1,11 +1,11 @@
 {
-  "current_producer": "Raddle-Write",
+  "current_producer": "Raddle-File",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Raddle-Write",
-    "last": "Record-Write → done",
+    "now": "Raddle-File",
+    "last": "Raddle-Write → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,22 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/hubforge-pair-templates/_lym/discussion/decision-record.md",
       "at": "2026-12-18T10:46:20Z",
       "started_at": "2026-12-18T10:46:20Z"
+    },
+    {
+      "producer": "Raddle-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/hubforge-pair-templates/_lym/raddle/approval.json",
+      "at": "2026-12-18T10:55:49Z",
+      "started_at": "2026-12-18T10:46:24Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "raddle",
+          "kind": "gate",
+          "start": "2026-12-18T10:55:47.790655427Z",
+          "end": "2026-12-18T10:55:47.879376268Z"
+        }
+      ]
     }
   ],
   "product": {
