@@ -681,6 +681,8 @@
       "released": "2026-12-18T16:39:03Z",
       "profile": "solid",
       "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "b3dd96ccd131ac8530d0a8d30905d9b0f43dde45232a547de86b21a9c1a9ea5e",
       "motif_reason": "The operator asked for a solid motif on the tent-grants study to find its holes before any tent redesign is decided (2026-12-18).",
       "filed_by": "tent-grants-by-tool-query"
     },
