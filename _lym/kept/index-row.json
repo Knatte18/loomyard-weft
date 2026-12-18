@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-bump-probe-fix",
+  "handle": "T12",
+  "title": "Bump tenter to the release with the path-independent namespaces probe",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7da13a60355aeb4ffd6571b68187c559994a64f6",
+  "landing_time": "2026-12-18T12:59:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
