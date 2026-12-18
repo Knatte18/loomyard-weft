@@ -1,0 +1,3 @@
+verdict: ahead
+reasons:
+  peer-start-root-steps: "This task adds discovery, offers, approval and releases to the `lym farm peer-service` mode (card 7: PeerService, RunPeerService, the lock and SyncPolicy loop), reads the policy with public keys (card 2), the setup record and Record.SSHPort/PeerService (card 9), the offer destination (card 11) and netdirs.PeerDiscoveryPort; the approved plan names each of these with fixed signatures, its lens review closed every finding, its record leaves no open risk, and its one unobserved point (the Windows logon task's port proxy, D10) touches nothing this task builds."

@@ -1,0 +1,59 @@
+# Lens review
+
+Every lens fork returned a report: coverage, row-validity, forced-edits, guard-reach and way-forward.
+Duplicates are merged: row-validity 5 with coverage 3 (refused-linger recording), and guard-reach 1 with way-forward 5 (no user bus at the Windows script's `peer start`).
+
+- row-validity 1, BLOCKING — fixed as proposed: card 4's tier0 test checks command positions outside the quoted `printf` payloads, not every line naming `/var/lib/lymfarm/`.
+- row-validity 2, MEDIUM — fixed as proposed: card 1's `approve` closure keeps one token per peer, so the narrowing row reaches the narrowing branch, and the key-change row makes its second token explicitly.
+- row-validity 3, MEDIUM — fixed as proposed: card 1 lists `farmkit#setPeers`, which re-approves a held peer with no token, so it keeps the key and the port.
+- row-validity 4, MEDIUM — fixed as proposed: card 8 adds `Systemd.SetState`, `RefuseLinger` and `NoBus`, and cards 10 and 12 use them in their rows.
+- row-validity 5 / coverage 3, MEDIUM — fixed as proposed: card 8 names the refused-linger recording command, `loginctl --no-ask-password enable-linger <another user>` run unprivileged, and the bus-failure recording command.
+- row-validity 6, LOW — fixed differently: the row stays as the criterion's "login as another user is refused", and card 4 states that it holds the two guards as a pair. The proposed drop was not made, since the decision record's D6/D8 criterion asks for that refusal.
+- row-validity 7, LOW — fixed as proposed: card 3's rows assert exit status and line count. The line's options and the refusal's wording stay in card 2's `KeyLines` test.
+- row-validity 8, LOW — fixed as proposed: card 3 uses `farmkit.ProbeFlagsWithPolicy` for the earlier-build policy row.
+- row-validity 9, LOW — fixed as proposed: card 7 says the floor waits through `After`, the later approval is pinned on the fired recheck alone (the watch wake goes untested as a latency gain), and nil `FarmUser` means `HasFarmUser`.
+- row-validity 10, LOW — fixed as proposed: card 8 says a nil `Booted` reads as no systemd and a nil `Run` is a wiring fault.
+- row-validity 11, LOW — fixed as proposed: card 11 says a farm-user machine with no recorded port takes the `--ssh` port as its recorded one, so the existing rows hold.
+- forced-edits 1, MEDIUM — fixed differently: no `netdirs` counterparts of lym's hub-record names were added, since copying `hubregistry`'s and `standalonestate`'s names into lymnet would make two owners of each (PATTERN-code-conventions). Instead, `RootSteps` gains `HubRecords` and `HubPathKey`, which `StartRequest` carries, and which card 10 fills from lym's own constants (cards 4, 9, 10).
+- forced-edits 2, LOW — fixed as proposed: card 4 edits `pattern/PATTERN-daemon-wakeups.md`, moving the watch-window entry and adding the logon task's tailnet retry.
+- guard-reach 1 / way-forward 5, MEDIUM — fixed differently: lingering and the bus are both handled, with no separate user-manager check.
+  - Card 10 runs `KeepLinger` first, and card 8's production `Run` sets `XDG_RUNTIME_DIR`.
+  - A bus failure (`ErrNoUserBus`, recorded) falls back to the direct starts and names `lym peer start` from a login shell.
+  - `TestPeerStart` gains the `NoBus` row.
+- guard-reach 2, MEDIUM — fixed as proposed: card 10 reads the unit's active state first, and reports a server outside the unit only when the unit is not active. The second-run row seeds an active unit with `ownUserServes` true.
+- guard-reach 3, MEDIUM — fixed differently: the dedupe is in the peer service itself rather than a check before each start (cards 7, 12). `RunPeerService` holds `netdirs.PeerServiceLockName`, and a second service returns `ErrRunning` and exits `RunningExit`. Card 7's test gains that row.
+- guard-reach 4, LOW — fixed differently: a missing dpkg status file checks no package, since the peer setup script refuses at its own package step there. The file keeps one parser: farmserve's `missingPackages` moves to `peerengine.MissingPackages` (card 9).
+- guard-reach 5, LOW — fixed as proposed: card 12 asks the unit only on a `Booted` machine, and a failed `State` falls through to the direct start.
+- guard-reach 6, LOW — fixed differently: the try-lock was not narrowed. `OwnUserServes` now reads the server's pid file and checks that process, taking no lock, so it cannot race a start for the lock (card 8).
+- way-forward 1, MEDIUM — fixed as proposed: card 14 rewords `noRootRefusal` and `prepareRAMRoot` to name `lym-farm-setup.cmd`, which `lym peer start` prints.
+- way-forward 2, MEDIUM — fixed differently: card 14 rewords `machine.provision` to name `sudo apt-get install` in the distribution, consistent with coverage 4, rather than a script that no longer installs hub packages.
+- way-forward 3, MEDIUM — fixed as proposed: card 4 edits `LoginScript`'s no-trust refusal to name `lym peer start` and the script it prints.
+- way-forward 4, LOW — fixed as proposed: card 4's missing-`lym` refusal names `lym peer start` from the lym to install.
+- way-forward 6, MEDIUM — fixed differently: rather than waiting on the unit's state, the probe runs before the unit start.
+  - Card 8 adds `ProbeOwnUser`, run before a unit start in cards 10 and 12. Its refusal is reported, and the unit is not started.
+  - An active unit reads as running.
+- way-forward 7, MEDIUM — fixed as proposed: card 10 refuses WSL with no distribution name and names `wsl.exe -d <distro>` or the distribution's terminal. It gains a row.
+- way-forward 8, MEDIUM — fixed as proposed: card 9 falls back to the port in `Record.SSH`, as D11's "else the one the peer record names" says, with a row for it.
+- way-forward 9, LOW — fixed as proposed: card 4's Windows script writes its record only when no step failed, and the tier0 test checks it.
+- way-forward 10, LOW — fixed as proposed: card 4's logon task appends its errors to `farmLogonLog`.
+- way-forward 11, LOW — fixed as proposed: card 3's unreadable-policy refusal names `lym peer start`.
+- way-forward 12, LOW — fixed differently: the warn line carries the sync error, whose text names its way forward (card 7). A fixed way-forward in the log line was not added, since the sync's causes differ.
+- way-forward 13, LOW — fixed as proposed: card 10's note names the server's pid and `kill <pid>`, and `OwnUserServes` returns the pid.
+- way-forward 14, LOW — disputed, premise false.
+  - In production `UserDirs` always sets `BootIDFile` to `/proc/sys/kernel/random/boot_id`, the file `internal/proc/proc_linux.go:56-67` reads on every Linux.
+  - Parking happens only on a farm-user machine, which is Linux.
+  - An empty `BootIDFile` exists only on a hand-built test `Dirs` (card 1).
+- way-forward 15, LOW — fixed as proposed: card 13 lists `errFarmKeyRefused` and rewords `runFarmPair`'s `startsOnce`.
+- coverage 1, MEDIUM — fixed as proposed: every `wsl.exe` call in the logon task passes `-u <user>`, and the tier0 test checks each call (card 4).
+- coverage 2, MEDIUM — fixed as proposed: card 4's tier0 test checks the empty, root-owned 0644 `authorized_keys` step.
+- coverage 4, MEDIUM — fixed differently: hub packages were not carried into `RootSteps`, since the record gives the approval's packages to D13 ("The OS packages a hub needs are shown in the approval (D13)").
+  - Instead, the pair line, `farmLackingWarning` and `machine.provision` name the root step that installs them, `sudo apt-get install --no-install-recommends <packages>` in the farm's distribution, so the way forward works in this part.
+  - Cards 13 and 14 and the overview's packages decision carry this, and the tests want it.
+- coverage 5, LOW — fixed as proposed: card 9's test gains the row where `Start` writes the policy once its directory exists.
+- coverage 6, LOW — fixed as proposed: card 10's exception row checks that `PeerService` stays unset.
+- coverage 7, LOW — fixed as proposed: card 10's `TestPeerVerbs` checks that the no-policy-directory note names `lym peer start`.
+- coverage 8, LOW — disputed, every fix worse.
+  - Moving pure record, policy and start-rule tests to tier1 breaks PATTERN-test-speed, which puts a test at the lowest tier its real modules run in and never fakes another module to lower one (`pattern/PATTERN-test-speed.md:380-384`).
+  - The PATTERN constraint wins over the criterion's tier label.
+  - Every part that needs sshd, a farm process or a shell is tier1, as the overview's test-tiers decision records.
+- coverage 9, LOW — fixed as proposed: card 4's tier0 test checks the `runuser -u lymfarm` install of the quoted `lym` path.
