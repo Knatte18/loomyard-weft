@@ -1,0 +1,17 @@
+{
+  "slug": "burler-fix-gate-no-comment-lint",
+  "handle": "T22",
+  "title": "Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "345b070cf8ee50cd4561053641f9d1918f9e04dd",
+  "landing_time": "2026-12-18T21:16:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
