@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:16:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:20:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-landing-wiring
@@ -830,21 +830,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-boot-restart
 
 - 12-17 13:30 landing by ly:DOBBY: farm-boot-restart: landed as f0ded52f7042
-- 12-17 13:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 13:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 13:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept that the boot claim has no Windows run behind it, keep the claim the board entry asks for, and have the fixer add to docs/gate-farm.md what to do when the farm does not answer after a reboot; the Windows check is filed as follow-up work.
 
 ## drift-config-stale-reinterpret
 
 - 12-17 13:24 landing by ly:DOBBY: drift-config-stale-reinterpret: landed as 42fdabfadb85
 
-## E2 farm-boot-restar-followup-f717e5
-
-- 12-17 13:17 board-write by ly:triage: changed E2 farm-boot-restar-followup-f717e5: triage_skip, because note farm-boot-restar-followup-f717e5 left out of triage: its work waits on another machine and the operator (triage rules, Making a task, triage_skip)
-- 12-17 13:17 board-write by operator: created E2 farm-boot-restar-followup-f717e5 (note)
-
 ## Events with no entry
 
+- 12-18 13:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:15 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T6 gate-package-rat-followup-6a6f0c; removed T28 loomcli-core-landing-wiring
 - 12-18 13:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -935,5 +928,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 13:30 board-write by operator: changed T16 peer-start-root-steps: depends_on; changed P3 unattended-nights: order; removed T33 farm-boot-restart
 - 12-17 13:24 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed P3 unattended-nights: order; removed T21 drift-config-stale-reinterpret
-- 12-17 13:17 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-boot-restar-followup-f717e5`; notes waiting: none; notes gone: none; tasks released: none, because I set triage_skip on the one listed note, farm-boot-restar-followup-f717e5 (E2), and made no task: its check needs a reboot of a Windows farm machine with no one logged on, which no run agent here can do. It is a step for the operator once farm-boot-restart lands, so the orch may want to file it as a `user` note then.
 
