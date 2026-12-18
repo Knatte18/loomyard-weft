@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:24:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:25:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typing-lag-no-status-job
+
+- 12-18 17:25 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:48 board-write by ly:orch: changed T25 typing-lag-no-status-job: depends_on
+- 12-18 16:44 board-write by ly:orch: changed T25 typing-lag-no-status-job: touches
+- 12-18 15:54 board-write by ly:triage: changed T25 typing-lag-no-status-job: released, status draft → none, because Release of the task made from note typing-lag-no-status-job; deps set.
+- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
+- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## weave-batch-skew-misclassed
 
@@ -150,15 +160,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:46 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: released, status draft → none, because triage agent: B1 task, no feature label or hold
 - 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: depends_on, because triage agent: waits the B1 listing names
 - 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
-
-## T25 typing-lag-no-status-job
-
-- 12-18 16:48 board-write by ly:orch: changed T25 typing-lag-no-status-job: depends_on
-- 12-18 16:44 board-write by ly:orch: changed T25 typing-lag-no-status-job: touches
-- 12-18 15:54 board-write by ly:triage: changed T25 typing-lag-no-status-job: released, status draft → none, because Release of the task made from note typing-lag-no-status-job; deps set.
-- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
-- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## T13 circling-continue-ignores-grant
 
