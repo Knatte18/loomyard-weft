@@ -1,13 +1,14 @@
 {
-  "current_producer": "Code-Burler-Fix",
-  "state": "failed",
-  "error": "shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree",
-  "pending_by": "shed",
+  "current_producer": "Code-Burler-Review",
+  "state": "paused",
+  "error": "",
+  "entered_row": "Code-Burler-Review",
   "pause_requested": false,
+  "pause_reason": "goto to Code-Burler-Review by orch",
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Fix → stuck",
-    "wait": "shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree"
+    "now": "Code-Burler-Review",
+    "last": "Code-Burler-Review → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -214,6 +215,13 @@
       ],
       "budget_capped": true,
       "stuck_cause": "gate-attempts"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-18T12:23:48Z",
+      "by": "orch"
     }
   ],
   "product": {
