@@ -10,11 +10,11 @@ Groups the entries filed from the Sketch `lym-peer-mesh`: peer-link-core, peer-o
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Creel machine mail passes the send gate over a mail-carrying peer link without Slack** | [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)<br>[Sketch](decision-creel-machine-mail-link-gate.md) | darn · light |  | 1 |  | 0m<br>0m | creel, slack, farm, testkit, pattern |
+| T3 | **Creel machine mail passes the send gate over a mail-carrying peer link without Slack** | [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)<br>[Sketch](decision-creel-machine-mail-link-gate.md) | darn · light | starting · Worktree-Create | neve |  | 1m<br>1m | creel, slack, farm, testkit, pattern |
 
 ## Research (1)
 
