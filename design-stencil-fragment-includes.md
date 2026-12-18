@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · running · Code-Burler-Review
+`stencil-fragment-includes` · Task · enhancement, stencil · running · Code-Burler-Fix
 
 ## Source
 
