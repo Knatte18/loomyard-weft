@@ -1,6 +1,6 @@
 # Keep a halt note's stop report intact and let loom validate-description run from any worktree folder
 
-`halt-note-flattens-stop-report` · Task · bug, friction, loom, cwd · starting · Seed-IDE
+`halt-note-flattens-stop-report` · Task · bug, friction, loom, cwd · starting · Open-IDE
 
 Two fixes in `internal/loomcli`, with the halt note's package beside it.
 
