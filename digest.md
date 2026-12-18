@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:45:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:45:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T56 dobby-death-unnoticed
+
+- 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: handle B1 → T56, kind note → task, status none → draft, because It stopped the whole queue for 2h20m; operator asked how to fix it
+- 12-18 10:40 board-write by ly:orch: changed B1 dobby-death-unnoticed: body, brief, title, because Cause found in the kernel log
+- 12-18 10:39 board-write by ly:orch: created B1 dobby-death-unnoticed (note), because Found when the queue stood still
 
 ## farm-skipped-tes-followup-03762e
 
@@ -161,11 +167,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 10:40 board-write by ly:triage: changed E3 dobby-pass-wave-followup-004f87: triage_skip, because E3 needs a deployed build and live load outside this machine's agents.
 - 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
-
-## B1 dobby-death-unnoticed
-
-- 12-18 10:40 board-write by ly:orch: changed B1 dobby-death-unnoticed: body, brief, title, because Cause found in the kernel log
-- 12-18 10:39 board-write by ly:orch: created B1 dobby-death-unnoticed (note), because Found when the queue stood still
 
 ## T52 dobby-pass-wave-followup-5af1cb
 
