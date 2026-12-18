@@ -1,6 +1,6 @@
 # Settle the stencil texts that disagree and guard against new copies
 
-`stencil-repeats-settle` · Task · enhancement, stencil, pattern · landing · Finalize
+`stencil-repeats-settle` · Task · enhancement, stencil, pattern · done
 
 ## Source
 
