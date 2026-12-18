@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T21:30:30Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-link-gate/_lym/landing/summary.md",
+      "at": "2026-12-18T21:41:46Z",
+      "started_at": "2026-12-18T21:30:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T21:37:24.795468091Z",
+          "end": "2026-12-18T21:37:24.808028222Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T21:37:24.863115683Z",
+          "end": "2026-12-18T21:41:44.974534465Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T21:41:45.019013825Z",
+          "end": "2026-12-18T21:41:45.021308908Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T21:41:45.063355839Z",
+          "end": "2026-12-18T21:41:45.219807833Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T21:41:45.256995225Z",
+          "end": "2026-12-18T21:41:45.25716394Z"
+        }
+      ]
     }
   ],
   "product": {
