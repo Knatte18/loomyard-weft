@@ -2,6 +2,8 @@
 
 `budget-findings-halt-landing` · Note · bug, gate, landing, burler, farm
 
+Depends on: [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md)
+
 Imported from [issue #499](https://github.com/Knatte18/loomyard/issues/499).
 
 What happened: five runs in one reflection window halted on budget findings of the test gate, not on a test failure.
