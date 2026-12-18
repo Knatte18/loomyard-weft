@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "The decision record's Scope, Decisions and Acceptance sections are empty and only the imported issue stands as the goal. Settle whether the diff covers its three asks: admit on the room left while the windows are near empty, leave idle orchs at awaiting-input out of the count or count them at their real cost, and name the counted sessions in `lym beam status` beside the count. The diff touches only claudeengine, so check whether idle-orch counting is addressed or left silently unaddressed."
+  - "forecast.go `refusalUntil` and `fallbackCapHolds`: the refusal names counted sessions by kind and count ('running build 2; reserved none'). Settle whether that meets 'name the sessions counted', and whether `kindCounts` and `kindCountsText` exist and are tested for every kind, including the empty case. Also settle whether `lym beam status` shows this text unchanged or truncates it."
+  - "`fallbackCapHolds` precedence: `!read || A && B` has no parentheses. Check the logic for a missing reading, a reset reading and a reading under the threshold, and for the edge at exactly `fallback_from`. Check the `rated` early return against the old `!f.rated` condition."
+  - "New config key `fallback_from`: check that every place a key is wired is updated. That means the template default, `resolvePacing` validation and its refusal text, the config test, and any other fixture or loader that builds `PacingConfig`. Settle whether an existing user config missing the key resolves to 0, which holds the cap at any use and so changes behaviour from the shipped default of 50."
+  - "forecast_test.go: the existing cases 'ARiseOfZeroUnderTheMinimumAdmitsASecondSession' and the refuse-third-session case changed their usage from 10 to 60 percent. Settle whether they still test what their names say, and whether a below-threshold case with a live, unreset reading is covered alongside the reset and 1% cases."
+  - "Comment and doc consistency: accountreserve.go, doc.go, pacing.go, template.yaml, docs/overview.md and docs/reference/claude-accounts.md must all describe the same rule. Settle whether the wording 'live five-hour reading is used below the fallback threshold' agrees across them, and whether any other doc or comment still states the old 'lifts once reset' rule alone."
+---
+
+Seed focus for round 1. The record has no decisions or rulings, so the answer key is the imported issue alone.
