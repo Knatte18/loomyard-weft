@@ -1,6 +1,6 @@
 # The dobby spawns no pass for a run with nothing to do
 
-`dobby-pass-wave-cpu` · Task · bug, dobby, batten · starting · Worktree-Create
+`dobby-pass-wave-cpu` · Task · bug, dobby, batten · starting · Seed-Child
 
 ## Seen
 
