@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:39:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:40:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-bytes-notice-names-no-run
+
+- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## T2 cost-baseline-gate-noise-floor
 
 - 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
 - 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
 - 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
-
-## T8 tenter-bytes-notice-names-no-run
-
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## T10 review-fix-login-file-rule
 
