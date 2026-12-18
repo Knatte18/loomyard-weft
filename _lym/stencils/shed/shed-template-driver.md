@@ -15,7 +15,7 @@
      The body is recipe-blind: it names no recipe, no state-directory path and no recipe-owned command,
      which arrive only through the markers.
      Refusal text and its ways forward live in the refusal messages and are quoted from them, never restated.
-lym-stencil: sha256=0bca9aee378de0bdc5f5cd84abb38a74d9534e0c1ad9e7ca7148b90c51987f93 build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
+lym-stencil: sha256=9a0be749a88974c235417a4ba3cc6fccb3b0f351ccd4b15bd8214c91ecbad097 build=1cf49012a2a5be77e8703adbb8826edc5051caa2 time=2026-12-18T07:45:29Z -->
 
 # Driver for run `{{.run_id}}`
 
@@ -73,8 +73,10 @@ so a fix to a halted run is made by the run's own agents, through `reject` or a 
 
 ## Error and interrupted stops
 
-The error envelope carries `kind`, one of six values or empty, plus `transient`, `trace_file` and `envelope_path`, and its `loop.stop` is `error` or `interrupted`.
+The error envelope carries `kind`, one of six values or empty, plus `transient`, `refusal`, `trace_file` and `envelope_path`, and its `loop.stop` is `error` or `interrupted`.
 `transient` is a class name, or empty when the failure is not transient; read that key and never match error text.
+A `refusal` of `operator-approval` is a start only the operator's approval clears:
+it is handed back with the envelope's error, with no fork, no arbiter and no re-launch, whatever its `kind`.
 
 A stop whose `loop` object carries `deliberate_stop` is one lym made on purpose.
 It is handed back with no fork, no arbiter and no re-launch, whatever its `kind`.
