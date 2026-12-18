@@ -1,6 +1,6 @@
 # Run locally the tests a farm finalize call skipped
 
-`farm-skipped-tests-run-local` · Task · enhancement, gate, farm · halted · Code-Bouncer
+`farm-skipped-tests-run-local` · Task · enhancement, gate, farm · running · Code-Bouncer
 
 ## Seen
 
