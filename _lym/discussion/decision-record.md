@@ -344,3 +344,7 @@ Rationale: C# is the hub's most important language and its farm needs libunwind8
 <!-- lym:ruling arbiter-r1-236f94 -->
 - Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run peer-service-pairing: Accept the gap: after a failed tailnet status read other than no-tailscale, the last good status, its listeners and its links stand until a read succeeds, which D12's re-read on failure allows; no change.
 <!-- /lym:ruling arbiter-r1-236f94 -->
+
+<!-- lym:ruling arbiter-r2-56396a -->
+- Ruled by arbiter on 2026-12-18, on finding F10, at round 2 at Code-Bouncer of run peer-service-pairing: Accept the gap as ruled at round 1 on F3: after a failed tailnet status read other than no-tailscale, the last good status, its listeners and its links stand until a read succeeds, which D12's re-read on failure allows; no change and no failed-read counter.
+<!-- /lym:ruling arbiter-r2-56396a -->
