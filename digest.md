@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-release-swa-followup-73d2f5
 
+- 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
 - 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
 - 12-18 20:06 settle by ly:RELAY: dropped the run-watch item of farm-release-swa-followup-73d2f5, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
