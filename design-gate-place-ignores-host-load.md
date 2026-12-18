@@ -1,0 +1,25 @@
+# Gate placement ignores host load and a farm stuck in trim
+
+`gate-place-ignores-host-load` · Note · bug, gate, farm
+
+## Seen
+
+A finalize gate's whole-tree tier 2 run in run-machinery-core, started 2026-12-18 08:11 on Neve, stayed local.
+Its placement trace (`local_finish_s`, `farm_finish_s`) shows why:
+
+- local estimate 323 s, with no wait;
+- farm estimate 528 s, since its wait was put at 204 s: Septim's farm stood in trim,
+  "the caches hold 8211 MB, over their bound of 8192 MB; new runs wait for the active runs to end".
+
+The run took more than 17 minutes on Neve, whose load stood near 50 with other gates and runs.
+Septim's farm had 8 slots, 2 held.
+
+## Idea
+
+Two separate faults, one note each would also do:
+
+- The local estimate takes the package costs as they ran on a quiet machine.
+  Scale it by the host's present load, or by how the last local runs overran their estimate,
+  so a loaded Neve stops winning against a farm that waits a few minutes.
+- A farm whose caches pass their bound by a few MB holds every new run until the active ones end.
+  Trim while runs keep starting, or raise the bound, so one tight cache bound does not send whole-tree runs back to Neve.
