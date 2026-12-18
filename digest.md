@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:50:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:50:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## shuttle-run-no-skill-flag
+
+- 12-18 07:50 run-start by ly:DOBBY: started the run's first pass
+- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: released, status draft → none, because release of the darn task made from bug note shuttle-run-no-skill-flag: no feature label and no operator hold
+- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: depends_on, because waits the triage line names for the note
+- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: body, handle B1 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of lone bug note shuttle-run-no-skill-flag: entry-types makes a bug a darn task, profile light for an ordinary change
+- 12-17 08:25 board-write by ly:orch: created B1 shuttle-run-no-skill-flag (note)
 
 ## B1 dobby-pass-wave-cpu
 
@@ -721,13 +729,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenting-git-policy-missing
 
 - 12-17 08:25 landing by ly:DOBBY: tenting-git-policy-missing: landed as d6867fced2ce
-
-## T8 shuttle-run-no-skill-flag
-
-- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: released, status draft → none, because release of the darn task made from bug note shuttle-run-no-skill-flag: no feature label and no operator hold
-- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: depends_on, because waits the triage line names for the note
-- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: body, handle B1 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of lone bug note shuttle-run-no-skill-flag: entry-types makes a bug a darn task, profile light for an ordinary change
-- 12-17 08:25 board-write by ly:orch: created B1 shuttle-run-no-skill-flag (note)
 
 ## gitshim-faster-commit
 
