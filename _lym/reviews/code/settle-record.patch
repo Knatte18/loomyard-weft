@@ -1,0 +1,384 @@
+diff --git a/contracts/orchrole/role-run-calls.md b/contracts/orchrole/role-run-calls.md
+index d0184af0a..b5a71d5aa 100644
+--- a/contracts/orchrole/role-run-calls.md
++++ b/contracts/orchrole/role-run-calls.md
+@@ -102,6 +102,7 @@ Answer a run agent's creel question with `lym creel post --reply <id> "<text>"`.
+ When the answer is a call you record with `lym loom decision add`, record it first and reply after,
+ and send no reply that only promises a later one.
+ A question the autonomy module forwards is answered as its instruction says.
++An answer that allows a run's timed gate calls names the `--host` value that `lym gate timed-host-rule` gives.
+ An agent that asked in its pane instead reaches you as a hold notice; answer it as the role's Messaging says.
+ A checkout you make for a run's agent, such as one of an older commit for a before measurement,
+ stays until the run's Code-Review loop ends, whatever the agent reports.
+diff --git a/contracts/specs/gate-timed-host-spec.md b/contracts/specs/gate-timed-host-spec.md
+new file mode 100644
+index 000000000..525b9c864
+--- /dev/null
++++ b/contracts/specs/gate-timed-host-spec.md
+@@ -0,0 +1,24 @@
++# Timed gate call host
++
++> `lym gate timed-host-rule` prints it.
++> It is the rule on the `--host` value of the gate calls whose times a run compares.
++
++Every timed call whose times are compared passes one `--host` value, since times from different hosts do not compare.
++That value is `--host farm` when the hub has a farm peer whose scoper serves the package's language.
++It is `--host local` only when no farm serves the package, or when the decision record names local times.
++
++The gate's summary line of each tier run names its host, `host farm:<machine>` or `host local`,
++and adds `farm-throttled` for a run placed while its farm machine was throttled.
++Times compare only between tier runs whose summary lines name the same host and the same `farm-throttled` mark.
++A run whose line differs from the comparison's in either, such as `host local` after a farm attempt fell back,
++is no figure of the comparison and is run again.
++A `--host farm` call that fails because no farm is connected or expected is run again once one is,
++or reported to the parent.
++When the farm cannot run one side of a comparison, the whole comparison, its earlier calls included,
++runs again with `--host local`.
++The farm cannot run a side whose `--host farm` call runs `host local` for a bar the gate names,
++such as a checkout that stays on this machine or a scoper naming no farm language,
++or fails for a program or package the farm lacks.
++A run that still differs after one repeat is reported to the parent and not repeated again.
++A repeat counts among the calls the run is allowed to make,
++and one that would pass that limit is reported to the parent instead.
+diff --git a/contracts/specs/specs.go b/contracts/specs/specs.go
+index a24be4e14..dcf616f20 100644
+--- a/contracts/specs/specs.go
++++ b/contracts/specs/specs.go
+@@ -89,6 +89,15 @@ var BeamTriageSpec []byte
+ // BeamTriageSpecName is the registered name of the triage instruction, which a reader passes to stencilstore.
+ const BeamTriageSpecName = "beam-triage-spec"
+ 
++// GateTimedHostSpec is the shipped-default rule on the `--host` value of the gate calls whose times a run compares.
++// Every session that runs or allows such calls reads it through `lym gate timed-host-rule`.
++//
++//go:embed gate-timed-host-spec.md
++var GateTimedHostSpec []byte
++
++// GateTimedHostSpecName is the registered name of the timed-host rule, which a reader passes to stencilstore.
++const GateTimedHostSpecName = "gate-timed-host-spec"
++
+ // registryEntry pairs one spec's registered name with the embedded default bytes behind it.
+ type registryEntry struct {
+ 	name string
+@@ -112,6 +121,7 @@ var entries = []registryEntry{
+ 	{"raddle-proposal-spec", &RaddleProposalSpec},
+ 	{BoardEntryTypesSpecName, &BoardEntryTypesSpec},
+ 	{BeamTriageSpecName, &BeamTriageSpec},
++	{GateTimedHostSpecName, &GateTimedHostSpec},
+ }
+ 
+ // registry implements stencilstore.Registry over entries.
+diff --git a/contracts/specs/specs_test.go b/contracts/specs/specs_test.go
+index 08f8a11cc..4b41d50ce 100644
+--- a/contracts/specs/specs_test.go
++++ b/contracts/specs/specs_test.go
+@@ -22,7 +22,7 @@ func TestRegistry_NamesAndDefaults(t *testing.T) {
+ 
+ 	reg := Registry()
+ 
+-	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec", "board-entry-types-spec", "beam-triage-spec"}
++	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec", "board-entry-types-spec", "beam-triage-spec", "gate-timed-host-spec"}
+ 	got := reg.Names()
+ 	if len(got) != len(want) {
+ 		t.Fatalf("Registry().Names() = %v; want %v", got, want)
+@@ -68,6 +68,7 @@ func TestRegistry_RelPathPlacesBothUnderLoomFamily(t *testing.T) {
+ 		{"twill-lens-report-spec", "twill/twill-lens-report-spec.md"},
+ 		{"board-entry-types-spec", "board/board-entry-types-spec.md"},
+ 		{"beam-triage-spec", "beam/beam-triage-spec.md"},
++		{"gate-timed-host-spec", "gate/gate-timed-host-spec.md"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/contracts/stencils/autonomy/autonomy-answerer.md b/contracts/stencils/autonomy/autonomy-answerer.md
+index 58a67d67e..381f893fb 100644
+--- a/contracts/stencils/autonomy/autonomy-answerer.md
++++ b/contracts/stencils/autonomy/autonomy-answerer.md
+@@ -36,6 +36,7 @@ Answer only what the entry or the record already states.
+ For example, allow the measurement calls the entry asks for, within the limits the entry or the record states,
+ or say how to run the trial the record describes.
+ Name in your answer the line of the entry or the record it rests on.
++When you allow timed gate calls, run `lym gate timed-host-rule` and name in your answer the `--host` value it gives.
+ 
+ ## When you hand the question on
+ 
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 6fc868685..be4b8b335 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -68,8 +68,7 @@
+    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
+    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
+    Run them in this session: no subagent runs them.
+-   Pass `--host local` on every timed call, or one `--host` value on every run whose times are compared:
+-   times from different hosts do not compare.
++   Follow `lym gate timed-host-rule` on every timed call.
+    The verify gate's test of your committed tree is none of these calls and still runs.
+    With no parent, or when the post is refused and no strand answers,
+    run only the calls an `Added after Discussion` entry of the record allows,
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index bea01e45e..1c7a93e3f 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -34,8 +34,7 @@
+    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
+    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
+    Run them in this session: no subagent runs them.
+-   Pass `--host local` on every timed call, or one `--host` value on every run whose times are compared:
+-   times from different hosts do not compare.
++   Follow `lym gate timed-host-rule` on every timed call.
+    The gate run after the last edit of each commit still follows for the entry's code or committed results.
+    With no parent, or when the post is refused and no strand answers,
+    run only the calls an `Added after Discussion` entry of the record allows,
+diff --git a/contracts/stencils/jobtexts_list_test.go b/contracts/stencils/jobtexts_list_test.go
+index b98b915b9..9b2fe17b3 100644
+--- a/contracts/stencils/jobtexts_list_test.go
++++ b/contracts/stencils/jobtexts_list_test.go
+@@ -26,7 +26,7 @@ var repeatedLineList = map[string]int{
+ 	"burler-template-fixer + gatefix-frame-cold + landing-template-conflict + landing-template-fixer + weaver-template-batch + webster-body-implementer + webster-prefix-verify-fix-fork": 1,
+ 	"burler-template-fixer + gatefix-frame-cold + landing-template-fixer + weaver-template-batch + webster-body-implementer + webster-prefix-verify-fix-fork":                             2,
+ 	"burler-template-reviewer + burler-template-reviewer-assisted":                                                                                                                        4,
+-	"darn-fragment-make-change + darn-fragment-make-change-gated":                                                                                                                         36,
++	"darn-fragment-make-change + darn-fragment-make-change-gated":                                                                                                                         35,
+ 	"darn-fragment-make-change + webster-body-implementer":                                                                                                                                1,
+ 	"darn-template-write + drift-template-expect + loom-template-ahead-check":                                                                                                             1,
+ 	"darn-template-write + loom-template-discussion + loom-template-plan":                                                                                                                 2,
+diff --git a/contracts/stencils/jobtexts_test.go b/contracts/stencils/jobtexts_test.go
+index 4a98ab77a..f3c6c1a87 100644
+--- a/contracts/stencils/jobtexts_test.go
++++ b/contracts/stencils/jobtexts_test.go
+@@ -71,6 +71,12 @@ var jobPhraseRows = []jobPhraseRow{
+ 		},
+ 		phrases: editRulePhrases,
+ 	},
++	{
++		job:     "the timed gate call host rule",
++		owner:   specs.GateTimedHostSpecName,
++		owns:    func(name string) bool { return name == specs.GateTimedHostSpecName },
++		phrases: []string{"times from different hosts do not compare", "names local times"},
++	},
+ }
+ 
+ // jobTexts returns the agent-facing body of every text lym ships to agents.
+diff --git a/docs/overview.md b/docs/overview.md
+index cb6071708..0dcb595f0 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -335,7 +335,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/buildcache/          the trim of the hub scoper's shared build cache, such as the go command's GOCACHE, of entries unused for a day, run by `lym cleanup --apply` and by the prime's dobby daily and after a landing
+ ├── internal/fabriccli/           the fabric CLI command (git coordination of code and records)
+ ├── internal/fabricengine/        the fabric domain kernel
+-├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host, beside each slug's gate fixer episodes and each test package's cost baseline; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code; `lym gate baseline raise`, the stated rise of test packages' cost)
++├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host, beside each slug's gate fixer episodes and each test package's cost baseline; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code; `lym gate baseline raise`, the stated rise of test packages' cost; `lym gate timed-host-rule`, the rule on the host of timed gate calls)
+ ├── internal/gaterun/             the machinery of one tier attempt that `lym gate test` and the farm server share: the tied child shell, the CPU watchdog, the memory guard, the process cap, the memory cap lines, the prebuilt `lym` and the stray-file check
+ ├── internal/farmlive/            tests alone: the farm tests that need a built `lym`, those that install or push a release and those of what a run does around its commands
+ ├── internal/gatecore/            `lym gate test`'s decisions outside the farm as functions from plain facts, with no I/O, tested as table rows at tier0: a call's scope shares and diff bases, the tests a gate key holds, whether a tier starts its tests or reuses a green pass, the shared build, and how a detached call's front and runner answer and exit
+@@ -1351,6 +1351,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and with `--guards` the verb also runs every `//lym:guard` test of the module under the command of the tier its file belongs to;
+   beside explicit targets, `--guards` also compiles the packages the branch's change reaches and runs their recording replays).
+   `lym gate card-verify <card id>` runs a plan card's `**Verify:**` line through the shared `internal/cardverify` runner and exits with the line's code.
++  `lym gate timed-host-rule` prints the hub's rule on the `--host` value of the gate calls whose times a run compares.
+   `gate.farm.enabled`, false in the hub's template, lets the hub send tier runs to a farm,
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
+   `gate.farm.ssh` is the farm machine's SSH destination as the unprivileged farm user `lymfarm`, never root, which `lym gate farm pair --ssh` writes.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 112f9b5d4..dfebf6b8a 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -162,6 +162,7 @@ Examples:
+ 	testCmd.Flags().BoolVar(&restart, gatecore.RestartFlag, false, "abandon the detached run an earlier agent call of the same command started when HEAD's tree or the dirty paths changed since, and start a fresh one over the current tree; without it the call joins that run while it goes on")
+ 	cmd.AddCommand(testCmd)
+ 	cmd.AddCommand(statusCmd())
++	cmd.AddCommand(timedHostRuleCmd())
+ 	cmd.AddCommand(farmCmd())
+ 	cmd.AddCommand(reportCmd())
+ 	cmd.AddCommand(baselineCmd())
+diff --git a/internal/gatecli/closing.go b/internal/gatecli/closing.go
+index 86ddacdda..7025cb386 100644
+--- a/internal/gatecli/closing.go
++++ b/internal/gatecli/closing.go
+@@ -178,7 +178,7 @@ func failedRunLabel(run tierRun, end runEnd) string {
+ 	case end.restoreError != "":
+ 		wayForward := "run dotnet restore on this machine with its package sources reachable, then re-run the same command"
+ 		if end.restoreOnFarm {
+-			wayForward += fmt.Sprintf(", or pass --%s %s if the farm still lacks the package", hostFlag, beamsetting.GateHostLocal)
++			wayForward += fmt.Sprintf(", or pass --%s %s if the farm still lacks the package%s", hostFlag, beamsetting.GateHostLocal, timedHostCaveat)
+ 		}
+ 		return fmt.Sprintf("%s (exit %d, a NuGet restore failure, %s: a package source the restore could not reach or a package it lacks, not a resource shortage; way forward: %s)",
+ 			runLabel(run), end.code, end.restoreError, wayForward)
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 3e48bcf43..c5e117c55 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -5,6 +5,7 @@
+ // Its verb `red-first` runs the tests the worktree's diff adds or changes on the base's code.
+ // It reports whether any of them failed there.
+ // Its verb `baseline raise` states a rise of Go test packages' cost, the one way their cost baselines go up.
++// Its verb `timed-host-rule` prints the rule on the `--host` value of the gate calls whose times a run compares.
+ //
+ // The module is not standalone-capable and does not go through internal/cliwire.
+ // It has no target directory, state, plan or stencils to wire, and it resolves hub membership itself.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index d5404da6c..16859de51 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -570,8 +570,8 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	dependencies, err := tree.Dependencies(dependencyCtx, "", ownMissing)
+ 	if errors.Is(err, farmcaller.ErrPackagesLacking) {
+ 		// A restore cannot clear every such package, such as one only a deleted project's obj directory still names.
+-		return tierResult{refusal: fmt.Sprintf("gate test: %s cannot run on the farm: %v; if a restore leaves the refusal standing, pass --%s %s to run the tier on this machine",
+-			tierName(run.number), err, hostFlag, beamsetting.GateHostLocal)}
++		return tierResult{refusal: fmt.Sprintf("gate test: %s cannot run on the farm: %v; if a restore leaves the refusal standing, pass --%s %s to run the tier on this machine%s",
++			tierName(run.number), err, hostFlag, beamsetting.GateHostLocal, timedHostCaveat)}
+ 	}
+ 	if fallback := boundFallback(err); fallback != "" {
+ 		return tierResult{fallback: fallback}
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 245189ffa..f002375c6 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -328,6 +328,7 @@
+ // so a registry that stalls never holds the farm's slots; an attempt that passes it runs the tier here.
+ // A .NET hub's package that the farm needs and the global packages folder lacks refuses the call, naming the package.
+ // The refusal's way forward is `dotnet restore`, or `--host local` for a package that a restore does not fetch.
++// A way forward that names `--host local` also says that a timed call compared with farm runs is not so repeated alone.
+ // A .NET project with no lock file and no assets file as new as itself keeps the tier local.
+ // So does a Python hub's uv.lock that cannot be read, that is of a lock version other than 1,
+ // or that reaches a package from git or a URL, or one with no wheel that fits the farm.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index d46cb7674..288ae2875 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -713,7 +713,7 @@ func failOnCarriedToolSkips(result tierResult, programs []string, label string)
+ 	list := strings.Join(named, ", ")
+ 	line := fmt.Sprintf("gate test: %s skipped %s on the farm, whose run had %s on PATH, so it fails; "+
+ 		"way forward: find why the farm run lacks %s, such as a toolchain distribution the farm holds incomplete, "+
+-		"or re-run the same command with --%s %s", label, describeToolSkips(carried), list, list, hostFlag, beamsetting.GateHostLocal)
++		"or re-run the same command with --%s %s%s", label, describeToolSkips(carried), list, list, hostFlag, beamsetting.GateHostLocal, timedHostCaveat)
+ 	result.log = append(result.log, line+"\n"...)
+ 	result.causes = append(result.causes, line)
+ 	result.record.ExitCode = 1
+@@ -835,7 +835,7 @@ func (r tierResult) toolSkipHost() string {
+ func toolSkipLine(label, host string, exitCode int, skips []toolSkip) string {
+ 	where, way := "this machine", "give this machine the program or capability the reason names, then re-run the same command"
+ 	if host != "" {
+-		where, way = "the farm machine "+host, fmt.Sprintf("re-run the same command with --%s %s", hostFlag, beamsetting.GateHostLocal)
++		where, way = "the farm machine "+host, fmt.Sprintf("re-run the same command with --%s %s%s", hostFlag, beamsetting.GateHostLocal, timedHostCaveat)
+ 	}
+ 	consequence := "so its pass is not carried"
+ 	if exitCode != 0 {
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index 6f5bd3888..c156d84e3 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -959,7 +959,7 @@ func TestFailedRunLabel(t *testing.T) {
+ 		{
+ 			name: "NuGetRestoreError",
+ 			end:  runEnd{code: 1, ran: true, restoreError: "NU1301", restoreOnFarm: true},
+-			want: "tier1 (exit 1, a NuGet restore failure, NU1301: a package source the restore could not reach or a package it lacks, not a resource shortage; way forward: run dotnet restore on this machine with its package sources reachable, then re-run the same command, or pass --host local if the farm still lacks the package)",
++			want: "tier1 (exit 1, a NuGet restore failure, NU1301: a package source the restore could not reach or a package it lacks, not a resource shortage; way forward: run dotnet restore on this machine with its package sources reachable, then re-run the same command, or pass --host local if the farm still lacks the package; a call whose times are compared with farm runs is not repeated that way alone, as lym gate timed-host-rule says)",
+ 		},
+ 		{
+ 			name: "NuGetRestoreErrorOnThisMachine",
+diff --git a/internal/gatecli/timedhost.go b/internal/gatecli/timedhost.go
+new file mode 100644
+index 000000000..33872706c
+--- /dev/null
++++ b/internal/gatecli/timedhost.go
+@@ -0,0 +1,48 @@
++// timedhost.go builds `lym gate timed-host-rule`, the verb that prints the rule on the host of timed gate calls.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/contracts/specs"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/specverb"
++)
++
++// timedHostRuleVerb is the name of the verb under `lym gate` that prints the rule.
++const timedHostRuleVerb = "timed-host-rule"
++
++// timedHostCaveat ends a way forward that tells a call to run with `--host local`.
++// Such a repeat of one timed call alone mixes hosts within a comparison.
++const timedHostCaveat = "; a call whose times are compared with farm runs is not repeated that way alone, as lym gate " + timedHostRuleVerb + " says"
++
++// timedHostRuleCmd builds `lym gate timed-host-rule`.
++func timedHostRuleCmd() *cobra.Command {
++	return specverb.Command(timedHostRuleVerb,
++		"print the rule on the --host value of the gate calls whose times a run compares",
++		`Print the hub's copy of the rule on the host of timed gate calls: which --host value
++the calls of one comparison pass, and which of their runs compare.
++The rule is the spec `+specs.GateTimedHostSpecName+`, read at call time from the hub's specs directory.
++It prints as markdown, not JSON; an error prints as JSON. It runs from any worktree of the hub and writes nothing.
++
++Example:
++  lym gate timed-host-rule`,
++		specs.GateTimedHostSpecName, hubOfCwd)
++}
++
++// hubOfCwd resolves the hub that holds the command's cwd.
++func hubOfCwd(ctx context.Context) (string, error) {
++	cwd, err := lymcwd.CwdFrom(ctx)
++	if err != nil {
++		return "", err
++	}
++	location, err := lymcwd.Resolve(cwd)
++	if err != nil {
++		return "", fmt.Errorf("%w; way forward: run it inside a worktree of the hub", err)
++	}
++	return location.HubPath, nil
++}
+diff --git a/internal/shellguard/readonly.go b/internal/shellguard/readonly.go
+index 4d76656a5..d5bf21dd3 100644
+--- a/internal/shellguard/readonly.go
++++ b/internal/shellguard/readonly.go
+@@ -24,12 +24,14 @@ const lymConfigReadFlag = "--resolved"
+ // A nil list lets through every subcommand.
+ // They read the board, the hub's instruction entries, the glyph alphabet, the peers and the pause state.
+ // The loom verbs also read the caller's output paths.
++// The one gate verb prints the rule on the host of timed gate calls, which a session quotes and runs nothing by.
+ // Every other module and subcommand is refused.
+ // The config module is listed for its module word alone: lymConfigReadFlag decides which of its calls pass.
+ // Each word is lowercase letters and dashes only, which notWordPattern relies on.
+ var lymReadOnlyAllowed = map[string][]string{
+ 	"board":         {"entry-types", "find", "get", "labels", "list", "list-full", "profiles"},
+ 	lymConfigModule: nil,
++	"gate":          {"timed-host-rule"},
+ 	"heddle":        {"get", "glossary", "list", "show"},
+ 	"help":          nil,
+ 	"loom":          {"output-paths", "peers"},
+@@ -85,7 +87,7 @@ func readOnlyLymRefusal() string {
+ 		}
+ 	}
+ 	return "lym runs only its reads in this session: " + joinWords(calls, "and") +
+-		"; lym config takes no --set or --unset, and every other lym verb is refused, every board write and lym creel, shuttle and gate among them"
++		"; lym config takes no --set or --unset, and every other lym verb is refused, every board write, lym gate test, lym creel and lym shuttle among them"
+ }
+ 
+ // readOnlyGitRefusal returns what the read-only git row refuses and lets through.
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index f1f4e2098..7c5472c7f 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -502,6 +502,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"read-only-lym", "loom_peers", "lym loom peers", false},
+ 		{"read-only-lym", "loom_output_paths", "lym loom output-paths", false},
+ 		{"read-only-lym", "tender_status", "lym tender status", false},
++		{"read-only-lym", "gate_timed_host_rule", "lym gate timed-host-rule", false},
+ 		{"read-only-lym", "heddle_list", "lym heddle list", false},
+ 		{"read-only-lym", "config_resolved", "lym config shuttle --resolved", false},
+ 		{"read-only-lym", "config_resolved_piped", "lym config shuttle --resolved | head", false},
+@@ -710,7 +711,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"sed_range_read", "sed -n '10,40p' internal/x/f.go"},
+ 	}
+ 	for name, row := range rows {
+-		// The read-only lym row refuses lym gate, which a read-only session has no use for.
++		// The read-only lym row refuses lym gate test, which a read-only session has no use for.
+ 		if row.Switch == SwitchReadOnly {
+ 			continue
+ 		}
