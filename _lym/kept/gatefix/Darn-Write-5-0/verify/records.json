@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "88d70bbe9b640c1a01ca7f74868b885b",
+    "sessionId": "b1d166d5-8769-4c59-b12f-105a15804b00",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T11:03:14Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-slots-from-approval/.lym/shuttle/5e6aba43c9cdd38e7f52ff4bcce7a222",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-slots-from-approval/.lym/shuttle/5e6aba43c9cdd38e7f52ff4bcce7a222/events.jsonl",
+    "eventsOffset": 2220,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-slots-from-approval/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-slots-from-approval/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T11:05:32Z",
+    "verdict": "handed-back"
+  }
+]
