@@ -8,7 +8,7 @@
      {{.verdict_path}} the one file the answerer writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=3340f550f4c50e0919eab85e4df4eedb8f72a01737f6314635ba5801e63e2076 build=f2383044342cdb68ad5cf5f7a0632bd26112a2ba time=2026-12-18T16:01:25Z -->
+lym-stencil: sha256=039c49ec8633d8e9ecf27b8b8f7802e4f31c0e82931f6c9319c4d929128c95a8 build=020debf4ae0116761958bc24f451c1d6de96e5c6 time=2026-12-18T16:51:27Z -->
 
 # Answerer for run `{{.slug}}`
 
@@ -46,6 +46,9 @@ Hand the question on to the orch, with your reason, when any of these holds:
 - The question asks a design choice the record leaves open.
 - The answer would widen the run's scope.
 - It needs a view across runs, such as a checkout of another commit, another run's state, an account or the start queue.
+- It asks for a step only the operator can take, one that needs the operator's terminal or hands, such as `lym tenter approve`.
+  Never answer such a question, not even by telling the asker to wait for the step:
+  an answer reaches no one who can take it.
 - You are in doubt.
 
 ## What you never do
@@ -63,3 +66,6 @@ Write `{{.verdict_path}}` last, as YAML with these keys, then end your turn:
 - `verdict`: `answer` when the run's records answer the question, or `escalate` to hand it on to the orch.
 - `answer`: on `answer`, the answer the asker gets, naming the record's line it rests on.
 - `reason`: on `escalate`, why the records do not answer it, naming which case above holds.
+- `operator_step`: on `escalate` of a question that asks for a step only the operator can take,
+  the exact command the operator runs, with its arguments as the question gives them; leave it out otherwise.
+  lym files that command on the board as a note for the operator.
