@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:34:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:35:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-records-await
 
+- 12-18 13:35 settle by ly:RELAY: relayed ly:orch's answer to question #9313 to ly:loomcli-core-records-await:darn, because the orch answered the forward of the question
 - 12-18 13:34 settle by ly:RELAY: handed question #9313 on to ly:orch, because the answerer escalated: The record covers part of the request and is silent on the rest, so I am in doubt, and the orch should decide. Calls (5) to (10), the measurements after the cuts, rest on the record. The D6 criterion requires records at most 700 and history at most 500 git calls, stated in E's change description. The D7 criterion requires await at most 1,000 and pusher at most 723. The D10 criterion requires the whole-package tier1 and tier2 figures in G's change description. The Constraints section measured them in the same form, `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<family pattern>'`. Calls (1) to (4), run before the cuts to calibrate them, are in no line of the entry or the record. The Auto-mode assumptions line says the bars are set "not from a trial cut". Whether a calibration run is allowed, and how many gate calls the run may spend, is a choice the record leaves open. The orch should say whether (1) to (4) may run. Calls (5) to (10) are git-call counts, not times compared across hosts. `lym gate timed-host-rule` therefore does not apply to them, and no `--host` value is needed.
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
