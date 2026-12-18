@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:42:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:44:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 raddle-cross-hub-depends
@@ -1275,6 +1275,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 19:44 settle by ly:AUTONOMY: started the intake agent ly:intake over #507, #506, #505, because the intake row gives the module the timed intake
 - 12-18 19:42 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-cross-hub-depends` (`raddle-cross-hub-depends`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-cross-hub-depends`, because Made B1 a darn task of profile solid (parser and Raddle-File change), touches set, waiting on dobby-catchup-board-ahead as the listing says, then released it. The upsert warned that its body names creating tasks on another hub; the task only changes depends_on parsing, so I judged it a false positive.
 - 12-18 19:41 settle by ly:AUTONOMY: started the triage agent ly:triage over raddle-cross-hub-depends, because the note-to-task row gives the module the line's notes
 - 12-18 19:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
