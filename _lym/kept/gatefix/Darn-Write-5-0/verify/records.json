@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "039defe2ec9f13f57bce33a0bbf65b17",
+    "sessionId": "a0b6ef5d-2ff4-4299-968f-0ed8d5d95d81",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T18:54:00Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/skills-only-load-sources/.lym/shuttle/f4258ea650fc9da7d5ab19324c5377e1",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/skills-only-load-sources/.lym/shuttle/f4258ea650fc9da7d5ab19324c5377e1/events.jsonl",
+    "eventsOffset": 2220,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/skills-only-load-sources/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/skills-only-load-sources/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T18:54:25Z",
+    "verdict": "passed"
+  }
+]
