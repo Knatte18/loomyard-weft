@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T32 farm-vcs-stamp-cost-split
+
+- 12-18 14:07 board-write by ly:orch: changed T32 farm-vcs-stamp-cost-split: depends_on
+- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: released, status draft → none, because Triage agent: release of the task made from B2; waits set.
+- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
+- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
+- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## T9 farm-skipped-tests-hide-failures
 
@@ -712,13 +720,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:12 board-write by ly:orch: changed T33 neve-gate-parallelism-bench: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T33 neve-gate-parallelism-bench (task)
-
-## T32 farm-vcs-stamp-cost-split
-
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: released, status draft → none, because Triage agent: release of the task made from B2; waits set.
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
-- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
-- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## R1 trial-step3-rerun-cs-sbone
 
