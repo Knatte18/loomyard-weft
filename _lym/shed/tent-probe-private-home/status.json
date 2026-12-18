@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T20:30:34Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-probe-private-home/_lym/landing/summary.md",
+      "at": "2026-12-18T20:38:04Z",
+      "started_at": "2026-12-18T20:30:36Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T20:35:35.062712255Z",
+          "end": "2026-12-18T20:35:35.093514036Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T20:35:35.239302617Z",
+          "end": "2026-12-18T20:38:01.273045783Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T20:38:01.324670439Z",
+          "end": "2026-12-18T20:38:03.336976122Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T20:38:03.390116503Z",
+          "end": "2026-12-18T20:38:03.549617586Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T20:38:03.597457103Z",
+          "end": "2026-12-18T20:38:03.597816926Z"
+        }
+      ]
     }
   ],
   "product": {
