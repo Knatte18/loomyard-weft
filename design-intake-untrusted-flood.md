@@ -1,6 +1,6 @@
 # Intake caps a flood of untrusted issues
 
-`intake-untrusted-flood` · Task · bug, board
+`intake-untrusted-flood` · Task · bug, board · starting · Worktree-Create
 
 Depends on: [`trial-writer-task-profile`](design-trial-writer-task-profile.md)
 
