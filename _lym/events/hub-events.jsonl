@@ -9669,3 +9669,4 @@
 {"time":"2026-12-18T11:33:39.488905754Z","id":"a2c5d299b469c203","machine":"neve","actor":"operator","handle":"T22","slug":"tenting-approved-followup-6eea60","kind":"board-write","what":"changed T22 tenting-approved-followup-6eea60: status halted · Darn-Write → draft","why":""}
 {"time":"2026-12-18T11:34:01.287571902Z","id":"854d8c48c2160a52","machine":"neve","actor":"ly:orch","slug":"tenting-approved-followup-6eea60","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-18T11:34:02.772320429Z","id":"269a2c5e7a0fb983","machine":"neve","actor":"ly:DOBBY","slug":"peer-start-root-steps","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T11:34:03.889960996Z","id":"6e4f1fb4027fae06","machine":"neve","actor":"ly:DOBBY","slug":"guards-refused-scoper-none","kind":"run-start","what":"started the run's first pass","why":""}
