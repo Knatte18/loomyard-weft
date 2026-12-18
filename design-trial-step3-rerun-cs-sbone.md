@@ -2,7 +2,7 @@
 
 `trial-step3-rerun-cs-sbone` · Note · research
 
-Depends on: `ten:lym-agent-nuget-in-private-home`
+Depends on: [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md)
 
 ## Seen
 
