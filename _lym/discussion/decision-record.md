@@ -29,3 +29,7 @@ The arbiter of run dobby-pass-wave-cpu left this work outside the run when it ru
 - Ruled by arbiter on 2026-12-18, on finding F4, at round 1 at Code-Bouncer of run dobby-pass-wave-followup-5af1cb: Accept the delay. The next round's fixer narrows the change description's design bullet that begins \`A halted child whose driver strand is live has an unspent revive\` so it holds only for a strand present when the pass first saw the halt, and says that a strand appearing after a \`none\` revived marker is revived only at the next status write or due re-step, which never comes for a hand-back halt. No code change.
   Follow-up work outside the run, filed as the board note dobby-pass-wave-followup-ea1338 (Revive a driver strand that appears after a none revived marker in a quiet halt).
 <!-- /lym:ruling arbiter-r1-ea1338 -->
+
+<!-- lym:ruling arbiter-r2-0b39e4 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 2 at Code-Bouncer of run dobby-pass-wave-followup-5af1cb: Accept the narrowing, as ruling arbiter-r1-0ae4d0 already does. Only a child whose run lock is held inside an llm driver's step reads as driving, and between steps a live llm driver keeps its probe passes. No fixer work is left, and the follow-up is already note dobby-pass-wave-followup-0ae4d0.
+<!-- /lym:ruling arbiter-r2-0b39e4 -->
