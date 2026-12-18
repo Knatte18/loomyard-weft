@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:35:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:35:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tmuxkit-closure-cut
+
+- 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9088 to ly:tmuxkit-closure-cut:darn, because the orch answered the forward of the question
+- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:28 settle by ly:AUTONOMY: handed question #9088 on to ly:orch, because the answerer escalated: The entry and the decision record say nothing about the gate baseline, a baseline raise, or a host-dependent cost. The Bounds only forbid cutting or replacing tests and require the change description to report the reach of each closure package. The choice between raising the baseline from this worktree and fixing the baseline or septim's environment at hub level is a design choice the record leaves open. Option (b) edits hub-level state, and judging the claim needs a view across runs: the gate logs of other runs and both hosts. Option (a) changes the shared baseline file, which widens the run's scope. This is the hand-on case of an open design choice, widened scope and a cross-run view.
+- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:27 settle by ly:AUTONOMY: started an answerer for question #9088 from ly:tmuxkit-closure-cut:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
+- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
 
 ## git-lookups-in-process
 
@@ -39,18 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
-
-## tmuxkit-closure-cut
-
-- 12-18 07:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9088 to ly:tmuxkit-closure-cut:darn, because the orch answered the forward of the question
-- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:28 settle by ly:AUTONOMY: handed question #9088 on to ly:orch, because the answerer escalated: The entry and the decision record say nothing about the gate baseline, a baseline raise, or a host-dependent cost. The Bounds only forbid cutting or replacing tests and require the change description to report the reach of each closure package. The choice between raising the baseline from this worktree and fixing the baseline or septim's environment at hub level is a design choice the record leaves open. Option (b) edits hub-level state, and judging the claim needs a view across runs: the gate logs of other runs and both hosts. Option (a) changes the shared baseline file, which widens the run's scope. This is the hand-on case of an open design choice, widened scope and a cross-run view.
-- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:27 settle by ly:AUTONOMY: started an answerer for question #9088 from ly:tmuxkit-closure-cut:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
 
 ## E2 tent-private-mounts
 
