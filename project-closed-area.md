@@ -67,4 +67,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Approve the new agent policy in lyt, cs and sbone on Neve**<br>• lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs | [`approve-sandbox-agent-policy`](design-approve-sandbox-agent-policy.md) |  | 4m<br>4m |  |
+| U2 |  | **Approve the new agent policy in lyt, cs and sbone on Neve**<br>• lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs | [`approve-sandbox-agent-policy`](design-approve-sandbox-agent-policy.md) |  | 4m<br>0m |  |

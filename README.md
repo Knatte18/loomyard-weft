@@ -98,7 +98,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Approve the new agent policy in lyt, cs and sbone on Neve**<br>• lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs | [`approve-sandbox-agent-policy`](design-approve-sandbox-agent-policy.md) |  | 4m<br>4m |  |
+| U2 |  | **Approve the new agent policy in lyt, cs and sbone on Neve**<br>• lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs | [`approve-sandbox-agent-policy`](design-approve-sandbox-agent-policy.md) |  | 4m<br>0m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (21)
 
@@ -111,7 +111,7 @@ Owner `neve`
 | T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1d<br>36m | farm, cleanup |
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | Describe | neve | `A [1]` | 9h<br>9h | dobby, batten |
 | T10 | **Halt note flattens the stop report and cuts the log tail mid-line** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · light | Darn-Write | neve | `B [2]` | 9m<br>8m | friction |
-| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>36m | gate, burler |
+| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>37m | gate, burler |
 | T12 | **Flaky TestStartCapture unreadable-wait-record case in driftengine** | [`flaky-startcapture-wait-record`](design-flaky-startcapture-wait-record.md) | darn · light | Darn-Write | neve | `B [2]` | 9m<br>8m | drift |
 | T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | landing · Finalize | neve | `A [1]` | 4h<br>36m | burler, shed |
 | T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 12h<br>37m | gate, farm |
