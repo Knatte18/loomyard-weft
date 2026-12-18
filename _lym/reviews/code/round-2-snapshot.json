@@ -1,0 +1,56 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "c1a17f2a3aa2aa9ebc7c2b1da1ea063e4d56d923",
+  "added_decisions": [
+    {
+      "title": "creel's machine mail stays on its Slack relay in this task (F14)",
+      "digest": "42e3276cefd98b194ed7ca455cca4261bd22dd41adec89890ca29ab934c7ad93"
+    },
+    {
+      "title": "F15: later root steps on a farm machine",
+      "digest": "c5dc193f1aa0940705490e9521fbf598c2359201ce260fd875bf298102d269f6"
+    },
+    {
+      "title": "Shorten PATTERN-gitrepo-client-boundary",
+      "digest": "f1ebdf628d500f0d50fd75c0be6cb356b3f262394a35a289b91d476e039c885d"
+    },
+    {
+      "title": "Shorten PATTERN-owner-machine",
+      "digest": "196006018df57dc28cffc222bc382246e2a501fc83a386fc5b09bef53bc7c417"
+    },
+    {
+      "title": "Shorten PATTERN-agent-addressing",
+      "digest": "59f1e1d04f91842e18c6b89a07217021fc798907870718109edf7664356ee9c2"
+    },
+    {
+      "title": "Shorten PATTERN-tent-exits",
+      "digest": "cb37b35deef7e6b8a0034245c5d9644b60f9e5a1caba53d84a544fbf40c1ff25"
+    },
+    {
+      "title": "The peer service's policy test lives in farmserve_test",
+      "digest": "0ae1ba0c3a681941b2bb383aca0c478ee7aae08ca7511e75e0ec0868eca1f5ad"
+    },
+    {
+      "title": "InWSL also reads the kernel release",
+      "digest": "d33b320e8abba93e346cdb0976ecebff32c16ccb4fe47ff1feb181e63cbdf4fc"
+    },
+    {
+      "title": "peer join reads lacking root steps through peercli's helper",
+      "digest": "1a233abc7ee9e157b8f68df664e04024dcc265a9a73360aab50943bb11f0c67a"
+    },
+    {
+      "title": "The lacking-package lines' command lives in farmInstallCommand",
+      "digest": "3f8e6cb0dc856197ea348b7b857d2bfdd9e55bd3e1931fc66a9229cf814f4425"
+    },
+    {
+      "title": "An offer carries the toolchain library packages too (F29, choice b)",
+      "digest": "3c2102b25cbf65b5b58099684d5d6710dba08feeb8a8bc00002df83f8500f456"
+    }
+  ],
+  "ruling_digests": [
+    "712b0efe6d4ff5384e0d0b01a0ab347ad616e007d426ce5cbf6349ea2f67ceb6",
+    "6b056b7edd3812918a228e69268aa9b4cb91965ac296d9cc2dbcb7eb9acdd91f",
+    "a1a0631b78571d57f3afc1387b64247e57d36372004250e2ac7207c07d0aa2a6"
+  ]
+}
