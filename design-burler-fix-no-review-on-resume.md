@@ -2,8 +2,6 @@
 
 `burler-fix-no-review-on-resume` · Task · bug, burler, shed · running · Drift-Expect
 
-Depends on: [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md)
-
 Imported from [issue #501](https://github.com/Knatte18/loomyard/issues/501).
 
 What happened: a run halted `bounce-budget-exhausted` at Code-Burler-Fix, and the way forward the note names (`lym loom resume`, which grants the row one more budget) was followed. The next halt was `failed` / `producer-hard-failure` at the same row:

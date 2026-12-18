@@ -447,35 +447,6 @@
       "profile": "light"
     },
     {
-      "id": 3055,
-      "handle": "T18",
-      "slug": "burler-fix-no-accepted-review",
-      "title": "Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler",
-        "shed"
-      ],
-      "issues": [
-        496
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/shedadapters/burlerfix.go",
-        "internal/shedadapters/burlerfix_test.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #496](https://github.com/Knatte18/loomyard/issues/496).\n\nWhat happened: in one run, Code-Burler-Review ended stuck and was routed to Code-Burler-Fix, after a goto back to Code-Burler-Review. Code-Burler-Fix then halted failed (anomaly producer-hard-failure), twice in the same run:\n\n```\nshedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree\n```\n\nHistory around it:\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n- Code-Burler-Review / goto\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n\nEarlier the same row halted blocked with \"bounce budget exhausted for Code-Burler-Fix\", so the failures may follow a resume or goto that kept stale round state.\n\nWhy abnormal: the review row routed to the fix row, so the fix row should find that review. The suggested way forward (goto Code-Burler-Review, resume) is the step the run had already taken once.\n\nWhat to do: check how the fix row decides a round has an accepted review after a goto or a resume, and whether a review routed stuck to the fix row is recorded as accepted for that round.\n\nProvenance: loomcli-core-landing-wiring/loom-halt-3.md, loomcli-core-landing-wiring/loom-halt-5.md, loomcli-core-landing-wiring/loom-halt-2.md, loomcli-core-landing-wiring/loom-halt-4.md",
-      "status": "done",
-      "created": "2026-12-18T15:42:57Z",
-      "revised": "2026-12-18T19:17:42Z",
-      "released": "2026-12-16T18:31:56Z",
-      "profile": "light"
-    },
-    {
       "id": 3056,
       "handle": "T22",
       "slug": "burler-fix-gate-no-comment-lint",
@@ -551,9 +522,7 @@
         501
       ],
       "recipe": "darn",
-      "depends_on": [
-        "burler-fix-no-accepted-review"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/shedadapters/burlerfix.go",
         "internal/shedadapters/burlerfix_test.go"
@@ -819,26 +788,6 @@
       "profile": "light"
     },
     {
-      "id": 3075,
-      "handle": "U2",
-      "slug": "approve-sandbox-agent-policy",
-      "title": "Approve the new agent policy in lyt, cs and sbone on Neve",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs",
-      "body": "The orch copied lym's shipped agent policy of `ef2ddaa2b` (tenter v0.13.0: private `/tmp` and home, read-only `~/.nuget/packages`) into the `_tenter/` of each sandbox hub's Bolt checkout and pushed it.\nA tented start in those hubs is refused until the operator approves the changed copy on the machine.\n\nFrom a host shell on Neve, outside any lym session:\n\n```\nTENTER_CONFIG_DIR=/home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter lym tenter approve\nTENTER_CONFIG_DIR=/home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt/_tenter lym tenter approve\nTENTER_CONFIG_DIR=/home/knatte/Code/lym-test-LYMHUB/_bolt/_tenter lym tenter approve\n```\n\n`lym tenter approve` reads its config directory from `TENTER_CONFIG_DIR`, not from the working directory.\nThe running trial `trial-step3-rerun-cs-sbone` needs the `cs` and `sbone` approvals; its two trial runs halted on the refusal and wait for them.\n",
-      "status": "done",
-      "created": "2026-12-18T19:49:59Z",
-      "revised": "2026-12-18T19:54:39Z",
-      "project": "closed-area",
-      "triage_skip": "triage agent 2026-12-18: user-type note, never a task; the operator runs lym tenter approve on Neve"
-    },
-    {
       "id": 3076,
       "handle": "T13",
       "slug": "dobby-pass-pause-gate",
@@ -924,25 +873,6 @@
       "created": "2026-12-18T19:52:32Z",
       "revised": "2026-12-18T19:52:32Z",
       "triage_skip": "triage agent 2026-12-18: it opens with measuring the hold over a day of landings in a deployed dobby, which no agent run supplies, and the change follows only if that measure shows a cost."
-    },
-    {
-      "id": 3079,
-      "handle": "U3",
-      "slug": "step-trial-step3-rerun-99d8c0f5",
-      "title": "Operator step for trial-step3-rerun-cs-sbone, asked in question #9595",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:trial-step3-rerun-cs-sbone:darn` of run `trial-step3-rerun-cs-sbone` asked, in its question #9595, for a step only the operator can take.\n\nThe step: `TENTER_CONFIG_DIR=/home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter lym tenter approve\nTENTER_CONFIG_DIR=/home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt/_tenter lym tenter approve\nTENTER_CONFIG_DIR=/home/knatte/Code/lym-test-LYMHUB/_bolt/_tenter lym tenter approve`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-trial-step3-rerun-99d8c0f5\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-18T19:54:11Z",
-      "revised": "2026-12-18T19:54:11Z",
-      "triage_skip": "triage agent 2026-12-18: user-type note, an operator step, never a task."
     },
     {
       "id": 3080,
