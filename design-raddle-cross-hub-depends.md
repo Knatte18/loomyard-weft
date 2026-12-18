@@ -2,8 +2,6 @@
 
 `raddle-cross-hub-depends` · Task · bug, board · starting · Worktree-Create
 
-Depends on: [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md)
-
 ## Seen
 
 The raddle run of `tent-grants-by-c0d30c-decisions` (2026-12-18) needed its part to wait on the tenter hub's `ten:release-v0-14-0`.

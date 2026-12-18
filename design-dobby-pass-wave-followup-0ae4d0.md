@@ -2,7 +2,7 @@
 
 `dobby-pass-wave-followup-0ae4d0` · Task · enhancement, dobby, batten
 
-Depends on: [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md), [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md), [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md)
+Depends on: [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md), [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md)
 
 Both parts need one thing: a record of an llm driver's strand state that battenshed reads from a file, without a process, telling a live driver strand from a dead one, such as a heartbeat the driver writes.
 The strand reading today is the DriverStrand seam wired in battencli, through the multiplexer.

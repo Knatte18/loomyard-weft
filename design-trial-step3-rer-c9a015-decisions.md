@@ -2,8 +2,6 @@
 
 `trial-step3-rer-c9a015-decisions` · Note · feature
 
-Depends on: [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md)
-
 Report: `docs/research/trial-step3-rer-1b9c97-decisions.md`.
 
 Findings that ask for a decision:
