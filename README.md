@@ -99,7 +99,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 1d<br>1d | farm, cwd, docs |
-| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | starting · Worktree-Create | neve |  | 1d<br>1d | farm, docs, heddle, pattern |
+| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | starting · Seed-Child | neve |  | 1d<br>1d | farm, docs, heddle, pattern |
 | T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>1d | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
 
 ### Layer A (2)
@@ -155,7 +155,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | U2 |  | 22h<br>37m | shuttle |
+| B1 |  | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | U2 |  | 22h<br>38m | shuttle |
 
 ### Enhancements (1)
 
@@ -266,7 +266,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Tag a tenter release that carries the namespaces probe fix** | [`tenter-release-probe-fix`](design-tenter-release-probe-fix.md) |  | 37m<br>37m | shuttle |
+| U2 |  | **Tag a tenter release that carries the namespaces probe fix** | [`tenter-release-probe-fix`](design-tenter-release-probe-fix.md) |  | 38m<br>38m | shuttle |
 
 ### Enhancements (1)
 
