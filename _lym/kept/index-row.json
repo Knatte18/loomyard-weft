@@ -1,0 +1,16 @@
+{
+  "slug": "round-check-unpadded-card-names",
+  "handle": "T16",
+  "title": "The round check misses cards an amendment names without zero padding",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "670fd1b752136a3c70187f06a745becf73c3a4d1",
+  "landing_time": "2026-12-18T18:46:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
