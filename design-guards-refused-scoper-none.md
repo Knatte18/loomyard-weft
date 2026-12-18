@@ -2,7 +2,7 @@
 
 `guards-refused-scoper-none` · Task · bug, gate, burler, shed
 
-Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md)
+Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`autonomy-two-levels`](design-autonomy-two-levels.md)
 
 Two fixes in the burler fix half (`internal/burlerengine`).
 
