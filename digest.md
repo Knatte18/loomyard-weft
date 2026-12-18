@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-18T10:44:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## step-loop-idle-s-followup-bb9e53
+
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+
 ## raddle-filed-line-false-park
 
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
@@ -107,10 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## loomcli-core-landing-wiring
-
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-
-## step-loop-idle-s-followup-bb9e53
 
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
