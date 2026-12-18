@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-18T10:56:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## gate-speed
+
+- 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of gate-speed in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+
 ## unattended-nights
 
 - 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
@@ -726,10 +731,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: depends_on
 - 12-17 11:02 board-write by ly:triage: changed T6 gate-package-rat-followup-6a6f0c: body, handle E2 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of the single note gate-package-rat-followup-6a6f0c: enhancement becomes a darn task, profile solid for a wide change across many test packages
 - 12-17 11:02 board-write by operator: created E2 gate-package-rat-followup-6a6f0c (note)
-
-## gate-speed
-
-- 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## step-loops-sigterm-unrecorded
 
