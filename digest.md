@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:49:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:50:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 dobby-pass-wave-followup-0ae4d0
@@ -1438,6 +1438,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 20:50 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T20 gate-place-ignores-host-load
 - 12-18 20:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:49 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-0ae4d0, dobby-pass-wave-followup-ea1338, because the note-to-task row gives the module the line's notes
 - 12-18 20:46 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T24 creel-broker-smoke-load-flake: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T17 creel-machine-ma-followup-2b2ddd: depends_on; removed T1 creel-machine-mail-peer-links; removed T11 bouncer-gate-misses-guards; removed T5 gitrepo-empty-ref-race
