@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## planparser-extensionless-targets
+
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## T47 fork-git-guard-heredoc-data
 
@@ -50,11 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T29 account-cap-after-quota-reset
 
 - 12-18 14:07 board-write by ly:orch: changed T29 account-cap-after-quota-reset: depends_on
-
-## planparser-extensionless-targets
-
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## T51 answerer-swallows-operator-step
 
