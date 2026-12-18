@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:49:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:49:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 dobby-pass-wave-followup-0ae4d0
+
+- 12-18 20:49 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: body, handle E4 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E5 dobby-pass-wave-followup-ea1338 into dobby-pass-wave-followup-0ae4d0, because Triage of E4 and E5: both need a driver-strand record battenshed reads without a process, in the same packages, so the bundling rule makes one solid darn task; its Discussion settles the record design, and the draft offer sets its waits on T52
+- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## flaky-startcapture-wait-record
 
@@ -39,10 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 dobby-pass-wave-followup-ea1338
 
 - 12-18 20:48 board-write by operator: created E5 dobby-pass-wave-followup-ea1338 (note)
-
-## E4 dobby-pass-wave-followup-0ae4d0
-
-- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## bouncer-gate-misses-guards
 
