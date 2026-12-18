@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:41:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:41:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 tent-policy-agent-cache
+## T4 tent-grants-by-c0d30c-decisions
 
-- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## B1 raddle-cross-hub-depends
-
-- 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
-
-## tent-grants-by-c0d30c-decisions
-
+- 12-18 19:41 board-write by operator: changed T4 tent-grants-by-c0d30c-decisions: status running · Raddle-File → done
 - 12-18 19:40 settle by ly:RELAY: relayed ly:orch's answer to question #9554 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
 - 12-18 19:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:39 settle by ly:RELAY: relayed ly:orch's answer to question #9544 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
@@ -36,6 +29,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
 - 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
+
+## T6 tent-policy-agent-cache
+
+- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
+
+## B1 raddle-cross-hub-depends
+
+- 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
 
 ## creel-machine-mail-peer-links
 
