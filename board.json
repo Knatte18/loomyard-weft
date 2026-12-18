@@ -1437,6 +1437,28 @@
       "body": "Imported from [issue #487](https://github.com/Knatte18/loomyard/issues/487).\n\n## What happened\n\nA card gate's cold fixer edited a file outside the card's work and did not commit it:\n\n\u003e The gate's cold fixer raised its `choicePeriod` in `farmchoice_test.go` and left the edit uncommitted, so it went into the card's commit.\n\nIn another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.\n\n## Why it is abnormal\n\nThe card's commit holds a change the card does not describe, so history and review attribute the fixer's edit to the card.\n\n## What to do\n\nAfter the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made, or refuse to go on while its edits are uncommitted.\n\nProvenance: lymnet-farm-layer/weaver-09-link-channels-a1.md, lymnet-farm-layer/weaver-16-farm-packages-move-a1.md\n",
       "created": "2026-12-18T06:33:48Z",
       "revised": "2026-12-18T06:33:48Z"
+    },
+    {
+      "id": 3011,
+      "handle": "B3",
+      "slug": "place-tier-farm-lost-race",
+      "title": "Race in TestPlaceTier_FarmRequestLostWithTheFarm hangs a gate for the tier timeout",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "testkit",
+        "farm"
+      ],
+      "issues": [
+        486
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #486](https://github.com/Knatte18/loomyard/issues/486).\n\n## What happened\n\nA card gate hung until the tier timeout in a test the card did not touch:\n\n\u003e The first gate run stuck for the tier's 20 minute timeout in `TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`), a race in that test's fake that the card does not touch.\n\u003e The gate's cold fixer raised its `choicePeriod` in `farmchoice_test.go`\n\n## Why it is abnormal\n\nA race in a test fake costs a whole tier timeout in any run that hits it.\nRaising a period is a timing change and may leave the race in place.\n\n## What to do\n\nRemove the race in the test's fake, and make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n\nProvenance: lymnet-farm-layer/weaver-09-link-channels-a1.md\n",
+      "created": "2026-12-18T06:34:21Z",
+      "revised": "2026-12-18T06:34:21Z"
     }
   ],
   "prime_owner": "neve",
