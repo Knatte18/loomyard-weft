@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated at cause decision, below the hard cap, with the task's scope closed.\nIts two decision findings, F3 and F4, are settled neither by the board entry nor by the decision record, which holds only the Goal.\nBoth rulings keep the task within the entry's goal and leave fixer work, so F3 and F4 are ruled in scope on a continue.\nThe round's fixer already fixed F1 (the verification closes its ledger key: resolvePushDestination is back on its own runner and pinned), F2, F5 and F6.\nThe continue sends them to round 2's fresh reviewers. The worktree is clean and I made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue git-lookups-in-process --in-scope F3 --in-scope F4 --why \"Arbiter rulings: F3 keeps the stamp-guarded process-wide parse cache, since one gitexec call reads one directory and only a keep across calls reaches across worktrees; the fixer names the one-tick bound where the worktree listing documents its read. F4 accepts the recorded baselines as the before figures; the fixer restates the Result section to say so and to give the excess over the 10,807 counted lookups its known cause, or name it as possible baseline drift. F1, F2, F5, F6 were fixed this round and go to round 2's re-review.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/git-lookups-in-process/_lym/shed/git-lookups-in-process/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/git-lookups-in-process/_lym/shed/git-lookups-in-process/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step git-lookups-in-process --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Keep the process-wide parse cache in internal/dotgit/configparse.go, guarded by the file's identity, size and mtime. gitexec keeps its config per directory, so one call reads one worktree. Only a parse kept across calls lets the worktrees of one repository share it, which is what the entry asks for. gitexec's per-directory store already crosses calls under the same stamp rule and its bound. The fixer adds that bound to the doc of dotgit's worktree listing (ListWorktrees or readRepositoryConfig): a config file rewritten in place within one tick of the file system's clock, at its old size, keeps the kept parse."
+    },
+    {
+      "finding": "F4",
+      "call": "Accept each package's recorded baseline as the before figure, since no run agent can build the merge-base commit. The fixer restates the Result section of the landing summary so that it says: the before figures are recorded baselines, which other landings may have moved, and not a run of the merge-base code. It also explains why the cut of 11,325 processes exceeds the 10,807 lookups the study counted. Where the cause cannot be shown from the run, the section names baseline drift as the possible cause and claims no more."
+    }
+  ]
+}
