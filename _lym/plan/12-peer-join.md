@@ -1,10 +1,10 @@
 # Card 12 — peer-join
 
 **Create:**
-- `plan:internal/peercli#runJoin` -> `func runJoin(ctx context.Context, out io.Writer, d deps, peer string) int`
-- `plan:internal/peercli#joinLacks` -> `func joinLacks(record peerengine.Record, pending []peerengine.PendingOffer, meetings []peerservice.Meeting, peer string, discovers bool) (here, there []string)`
-- `plan:internal/peercli#discoversHere` -> `func discoversHere(ctx context.Context) bool`
-- `plan:internal/peercli#TestPeerJoin` -> `func TestPeerJoin(t *testing.T)`
+- `internal/peercli#runJoin`
+- `internal/peercli#joinLacks`
+- `internal/peercli#discoversHere`
+- `internal/peercli#TestPeerJoin`
 
 **Edit:**
 - `internal/peercli#deps`

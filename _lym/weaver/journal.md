@@ -135,3 +135,19 @@ Reads:
 - `lymnet/peerservice/discovery.go`: Discovery's fields and seams, Kick, Run with ErrInstalled, the dial round
 - `lymnet/farmserve/peerservice.go` lines 180-340: the test-only flags, meetOnTestAddresses and runPeerServiceMode with its restart
 - `internal/farmlive/peerservice_integration_linux_test.go`: two real peer services over loopback: peerMachine, approve, start and linked
+
+## Batch 11-approve-by-pairing-code, attempt 1
+
+Card 11 added internal/peercli/approve.go: approvePending, approvalText, undeclinedHubs, terminalConfirm, stdioIsTerminal.
+runApprove with no token goes to approvePending when the peer is not approved or holds a pending offer; approvedResult builds the shared envelope fields.
+`approve --offer` names pinned_release_key when the token's key is pinned; the pending path adds pairing_code, pinned_release_key and release_note.
+Card 12 added internal/peercli/join.go: runJoin, joinLacks, joinApprovals, discoversHere; deps gained terminal, confirm and discovers.
+joinLacks has no machine-name parameter, so its token-flow lines hold the literal `<this machine>`; runJoin's approvals name the real machine.
+The approve command's Long is about 1.3 kB of the 2000-byte cap in cmd/lym/clitree_test.go.
+The harness in cli_test.go now has name, asked and answer fields and recordPendingFrom for seeding a pending offer.
+
+Reads:
+- `internal/peercli/verbs.go` lines 286-360: runApprove and approvedResult
+- `internal/peercli/cli.go` lines 52-100: the deps struct with the terminal, confirm and discovers seams
+- `internal/peercli/cli_test.go` lines 40-150: harness, newHarness, recordPendingFrom, pairingOf
+- `lymnet/farmserve/unitstarts.go` lines 100-135: UnitStarts.PeerService

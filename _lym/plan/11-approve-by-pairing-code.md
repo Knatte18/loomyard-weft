@@ -1,11 +1,11 @@
 # Card 11 — approve-by-pairing-code
 
 **Create:**
-- `plan:internal/peercli#approvePending` -> `func approvePending(out io.Writer, d deps, dirs peerengine.Dirs, machine, peer string, hubs []string, slots int) int`
-- `plan:internal/peercli#approvalText` -> `func approvalText(code string, offer peerengine.Offer, hubs []string, slots int, pins bool) string`
-- `plan:internal/peercli#terminalConfirm` -> `func terminalConfirm(text string) (bool, error)`
-- `plan:internal/peercli#stdioIsTerminal` -> `func stdioIsTerminal(in, errOut *os.File) bool`
-- `plan:internal/peercli#TestTheTerminalCheckTellsATerminalFromAPipe` -> `func TestTheTerminalCheckTellsATerminalFromAPipe(t *testing.T)`
+- `internal/peercli#approvePending`
+- `internal/peercli#approvalText`
+- `internal/peercli#terminalConfirm`
+- `internal/peercli#stdioIsTerminal`
+- `internal/peercli#TestTheTerminalCheckTellsATerminalFromAPipe`
 
 **Edit:**
 - `internal/peercli#deps`
