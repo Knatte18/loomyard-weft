@@ -2,8 +2,6 @@
 
 `burler-fix-gate-no-comment-lint` · Task · bug, gate, burler, lint
 
-Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md)
-
 Imported from [issue #497](https://github.com/Knatte18/loomyard/issues/497).
 
 What happened: an agent fixing code review round 1 wrote hand-wrapped comment lines. `lym loom lint-comments` refused lines broken at a comma inside a sentence, three times, and each refusal cost a second gate run. The gate itself prints that it does not check comments for this gate:
