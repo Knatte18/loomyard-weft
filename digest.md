@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:28:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:28:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 creel-machine-mail-link-gate
+
+- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## tent-local-tcp-blocks-vstest
 
