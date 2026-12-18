@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:16:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:16:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-service-pairing
 
+- 12-18 18:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 18:15 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (decision): F1 accept the claim-based link identity as inside D12's WSL bound, build no key-possession proof, and state the bound in lymnet/peerservice/doc.go under Link and pattern/PATTERN-peer-join.md under The WSL bound; F2 keep the loopback-only -test-listen/-test-peer/-test-recheck flags, which D3 and D16's lymbin-built release test ask for, and state that test-only loopback exception in pattern/PATTERN-peer-join.md under Discovery; F3 accept that the last good tailnet status stands across failed reads, no change.
 - 12-18 15:10 settle by ly:orch: resume
