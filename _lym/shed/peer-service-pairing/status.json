@@ -1,12 +1,11 @@
 {
-  "current_producer": "Plan-Bouncer",
+  "current_producer": "Dependency-Await",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Bouncer",
-    "last": "Plan-Bouncer → awaiting",
+    "now": "Dependency-Await",
+    "last": "Plan-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -344,6 +343,14 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Plan-Bouncer/20261218T150903.188904666Z-1"
+    },
+    {
+      "producer": "Plan-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/reviews/plan/round-4-bouncer-ledger.md",
+      "at": "2026-12-18T15:10:31Z",
+      "started_at": "2026-12-18T15:10:31Z",
+      "by": "shed"
     }
   ],
   "product": {
