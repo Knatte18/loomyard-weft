@@ -7,5 +7,6 @@
       "title": "One local after-census call, no before run",
       "digest": "a65fd7c9f817b0b998e0de1d97e26c8b55b6f0083bb989ef46bfd4ce86324600"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
