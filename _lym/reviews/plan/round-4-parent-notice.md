@@ -1,0 +1,1 @@
+Review segment of task `peer-service-pairing` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/reviews/plan/round-4-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept peer-service-pairing".
