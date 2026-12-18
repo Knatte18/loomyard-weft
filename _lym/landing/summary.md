@@ -1,34 +1,23 @@
 # Let a run session set a task's profile on a sandbox hub
 
-A run session that files tasks on a sandbox hub could not give them a run profile.
-`upsert` refused every `profile` change from a session whose strand name carries a task slug,
-so each trial task ran on the recipe's default profile until someone else set it.
+A run session can now set the profile of a task on a hub that its own hub lists in `creel.sandbox_hubs`,
+when it creates the task and on a later upsert.
+Before this change the board refused it, so trial tasks filed from a run ran on the default profile
+unless someone else set one on each.
 
-Now a run session may change an entry's `profile` alone on a hub that its own hub lists in `creel.sandbox_hubs`.
-This works on create and on a later upsert, and `""` still clears the profile.
-On its own hub, and on any hub its hub does not list, the run session is refused as before.
-A profile that has a block setting `beam.autonomy` stays refused to a run session on every hub,
-because that key decides which of the run's steps go to the operator.
-The new refusal names the profile, the recipe block that sets the key, and the way forward.
+On its own hub and on any hub not listed, a run session still sets no profile.
 
-## Design decisions
+## Design points
 
-- The check reuses the sandbox permit the board's task-creation guard already reads, through a new `Board.SandboxOwnerRun`,
-  so the profile write and task creation share one answer for whether a hub is a sandbox.
-  Adding the hook through the board, not through the board CLI's command setup, keeps `internal/boardcli/cli.go` within its file-length limit.
-- Only a change of the profile alone is admitted.
-  A payload that also changes `run_settings` or `account` gets the existing refusal, since the requirement covers the profile only.
-- A profile is refused when any of its recipe blocks sets `beam.autonomy`, not only the block of the task's recipe.
-  The task's recipe can change after the profile is set.
-- The admission applies to run sessions whose role is not an orch.
-  A beam orch's rules are unchanged.
-- When the sandbox permit cannot be read, for example because the owning hub's `creel.yaml` does not parse,
-  the write is refused with the usual refusal and the cause added.
-
-## To check by hand
-
-The new `TestCLI/RunSettings` subtest sets up a sandbox owner hub in the machine record of hubs and drives `upsert` end to end.
-No trial on a real pair of hubs was run.
+- The permit covers a change of `profile` alone.
+  A write that also changes `run_settings` or `account` is refused as before.
+- A profile with any block that sets `beam.autonomy` is refused on a sandbox hub too,
+  since that key decides which of the run's steps go to the operator.
+- Only the profile being set is checked for `beam.autonomy`.
+  A run session on an owning hub may therefore replace or clear a stored profile that sets it.
+- A session under the orch role does not take the new path: it is still judged by the beam rule.
+- `boardengine.Board` gains `SandboxOwnerRun`, which exposes the report that already lifts the task-creation refusal,
+  so that `boardcli` can apply it to the profile guard.
 
 ## Merge danger
 
