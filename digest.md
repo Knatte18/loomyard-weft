@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:45:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:46:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-machine-ma-followup-2b2ddd
@@ -1423,6 +1423,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 20:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:43 board-write by operator: removed T21 farm-release-swa-followup-73d2f5; removed T12 flaky-startcapture-wait-record
 - 12-18 20:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:32 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
