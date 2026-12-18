@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:38:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:38:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## budget-findings-halt-landing
+
+- 12-18 21:38 landing by ly:DOBBY: budget-findings-halt-landing: landed as d07e905352b1
+- 12-18 21:17 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:46 board-write by ly:orch: changed T2 budget-findings-halt-landing: body, issues, labels, touches; merged B1 budget-only-gate-failure-loops into budget-findings-halt-landing, because B1 asks for the same fix as T2 (route a budget-only gate failure straight to one halt); T2 has not started, so it takes B1 in, a solid darn as triage recommended
+- 12-18 19:17 board-write by ly:orch: changed T2 budget-findings-halt-landing: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 18:40 board-write by ly:orch: changed T2 budget-findings-halt-landing: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names or burler-fix-no-review-on-resume and needs nothing they make.
+- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: released, status draft → none, because triage agent: release of the task made from B3 by the release write.
+- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: depends_on, because triage agent: waits the B3 listing names; B3 became this task.
+- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
+- 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
 
 ## R1 trial-step3-rer-c9a015-decisions
 
@@ -117,17 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: released, status draft → none, because Release of the task made from B3.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: depends_on, because Waits of B3 burler-fix-gate-no-comment-lint, per the line.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because B3 alone: bug note, darn light by entry-types; loomshed/shedrecipe gate wiring differs from B1 and B2, so no bundle.
-
-## budget-findings-halt-landing
-
-- 12-18 21:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:46 board-write by ly:orch: changed T2 budget-findings-halt-landing: body, issues, labels, touches; merged B1 budget-only-gate-failure-loops into budget-findings-halt-landing, because B1 asks for the same fix as T2 (route a budget-only gate failure straight to one halt); T2 has not started, so it takes B1 in, a solid darn as triage recommended
-- 12-18 19:17 board-write by ly:orch: changed T2 budget-findings-halt-landing: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 18:40 board-write by ly:orch: changed T2 budget-findings-halt-landing: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names or burler-fix-no-review-on-resume and needs nothing they make.
-- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: released, status draft → none, because triage agent: release of the task made from B3 by the release write.
-- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: depends_on, because triage agent: waits the B3 listing names; B3 became this task.
-- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
-- 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
 
 ## creel-broker-smoke-load-flake
 
