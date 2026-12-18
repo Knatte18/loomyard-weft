@@ -15,6 +15,8 @@ The run sat at Darn-Write "held running" for 30 minutes until the operator saw i
 A question whose answer is a step only the operator can take, such as `lym tenter approve`,
 is the `orch-choice` row's exclusion ("a step that needs the operator's terminal or hands").
 The answerer must hand such a question on to the orch, never answer it,
-and the autonomy module must then put it to the operator as a knock-off.
+and lym must then file it on the board as a `user` note naming the exact command,
+the way board-policy's Notes section asks for a tenter approval (operator, 2026-12-18),
+and close that note once the step shows done, such as an approval that now passes.
 Beside that, a run held at a writer's row with no agent turn for a stated time
 should reach the chase and the knock-off, as other stalls do.
