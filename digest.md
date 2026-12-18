@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:47:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:48:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-dotnet-nuget-denied
+
+- 12-18 07:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 07:14 settle by ly:AUTONOMY: batched the held-turn notice #9073 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:13:40Z and it has posted nothing since
+- 12-18 07:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9071 to ly:tenting-dotnet-nuget-denied:darn, because the answerer answered within the run's records
+- 12-18 07:13 settle by ly:AUTONOMY: started an answerer for question #9071 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 07:12 settle by ly:AUTONOMY: batched the held-turn notice #9068 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:11:11Z and it has posted nothing since
+- 12-18 07:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9062 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
+- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:10 settle by ly:AUTONOMY: handed question #9062 on to ly:orch, because the answerer escalated: The question asks the operator to run `lym tenter approve` on a policy copy; no answerer can approve it or reach the operator, so I am handing it to the orch to relay. The entry's Caps section allows this request: a grant tried for the proof lives only in a policy copy in the run's own worktree, is removed after, and "When that copy needs `lym tenter approve`, the run asks the operator for it". The records do not say whether the grant the copy adds, `msbuild-node-pipes` (path /tmp, access [socket]), is acceptable to try. The entry says only that the run must change no shipped policy, tenter module or `cs` config. The decision record has no Added after Discussion entries, and the run has no plan. I could not check the policy copy, so the orch should confirm it differs from cs's policy by that one grant before the operator approves it. Without the approval, the same Caps section has the run report the cause from the refusal records alone.
+- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:09 settle by ly:AUTONOMY: started an answerer for question #9062 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:47 settle by ly:AUTONOMY: batched the held-turn notice #9035 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T06:47:00Z and it has posted nothing since
+- 12-18 06:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9032 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
+- 12-18 06:46 settle by ly:AUTONOMY: handed question #9032 on to ly:orch, because the answerer escalated: The entry and record state the trial's caps but not what the question asks. (a) The Caps lines "The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane" and "At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each" allow the builds. They do not say that the trial's run overrides the asker's standing rule against starting processes from its shell, and the record has no Added after Discussion entry that does. Whether a run's body wins over such a rule is not for the records to settle. (b) The entry never mentions a fresh tree. The only worktree artifact it names is "a policy copy inside the run's own worktree". The plan extracts commit 93bbb45 of `cs` into the run's worktree and builds there, while the Caps say "The trial runs on `cs`". That is a checkout of another commit from another repository, a view across runs, and a choice of where the trial builds that the record leaves open. Cases: the question asks a design choice the record leaves open, it needs a checkout of another commit, and I am in doubt.
+- 12-18 06:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
+- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
+- 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
+- 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 
 ## run-machinery-core
 
@@ -151,28 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
-
-## tenting-dotnet-nuget-denied
-
-- 12-18 07:14 settle by ly:AUTONOMY: batched the held-turn notice #9073 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:13:40Z and it has posted nothing since
-- 12-18 07:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9071 to ly:tenting-dotnet-nuget-denied:darn, because the answerer answered within the run's records
-- 12-18 07:13 settle by ly:AUTONOMY: started an answerer for question #9071 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:12 settle by ly:AUTONOMY: batched the held-turn notice #9068 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:11:11Z and it has posted nothing since
-- 12-18 07:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9062 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
-- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:10 settle by ly:AUTONOMY: handed question #9062 on to ly:orch, because the answerer escalated: The question asks the operator to run `lym tenter approve` on a policy copy; no answerer can approve it or reach the operator, so I am handing it to the orch to relay. The entry's Caps section allows this request: a grant tried for the proof lives only in a policy copy in the run's own worktree, is removed after, and "When that copy needs `lym tenter approve`, the run asks the operator for it". The records do not say whether the grant the copy adds, `msbuild-node-pipes` (path /tmp, access [socket]), is acceptable to try. The entry says only that the run must change no shipped policy, tenter module or `cs` config. The decision record has no Added after Discussion entries, and the run has no plan. I could not check the policy copy, so the orch should confirm it differs from cs's policy by that one grant before the operator approves it. Without the approval, the same Caps section has the run report the cause from the refusal records alone.
-- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:09 settle by ly:AUTONOMY: started an answerer for question #9062 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:47 settle by ly:AUTONOMY: batched the held-turn notice #9035 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T06:47:00Z and it has posted nothing since
-- 12-18 06:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9032 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
-- 12-18 06:46 settle by ly:AUTONOMY: handed question #9032 on to ly:orch, because the answerer escalated: The entry and record state the trial's caps but not what the question asks. (a) The Caps lines "The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane" and "At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each" allow the builds. They do not say that the trial's run overrides the asker's standing rule against starting processes from its shell, and the record has no Added after Discussion entry that does. Whether a run's body wins over such a rule is not for the records to settle. (b) The entry never mentions a fresh tree. The only worktree artifact it names is "a policy copy inside the run's own worktree". The plan extracts commit 93bbb45 of `cs` into the run's worktree and builds there, while the Caps say "The trial runs on `cs`". That is a checkout of another commit from another repository, a view across runs, and a choice of where the trial builds that the record leaves open. Cases: the question asks a design choice the record leaves open, it needs a checkout of another commit, and I am in doubt.
-- 12-18 06:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
-- 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
-- 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 
 ## hubforge-pair-templates
 
