@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:15:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:15:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 creel-machine-ma-followup-2b2ddd
+
+- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
+- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
 ## creel-machine-mail-peer-links
 
@@ -12,10 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
-
-## E4 creel-machine-ma-followup-2b2ddd
-
-- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
 ## gate-place-ignores-host-load
 
