@@ -2,7 +2,7 @@
 
 `burler-fix-no-review-on-resume` · Task · bug, burler, shed
 
-Depends on: [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md), [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
+Depends on: [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md)
 
 Imported from [issue #501](https://github.com/Knatte18/loomyard/issues/501).
 
