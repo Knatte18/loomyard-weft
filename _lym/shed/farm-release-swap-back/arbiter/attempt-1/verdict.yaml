@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap, with the task's scope closed. The one decision finding, F4, is ruled under "Your rulings" as an accepted gap.
+  The board entry says the caller copies back "the release the farm ran before, which it keeps". keepServed (lymnet/farmlisten/deploy.go, called from update.go) keeps the farm's running release whenever the caller holds that same release. That covers a farm after a peer setup run, because the setup script installs the operator's own signed release. So the link push only happens while a caller keeps nothing, at most once per farm and caller, and the farm-side probe and restore still guard it. docs/gate-farm.md and PATTERN-lym-release already say this.
+  Option (b) rests on a false premise. farmserve's offerRelease (lymnet/farmserve/offer.go) offers a release only when its serial is above the caller's held one. In the deploy case the caller is newer, so the listener gets no offer to keep from. Making (b) work needs a new wire exchange that the board entry leaves open, which is more than a fixer round, so it is filed as follow-up work.
+  F4 leaves the fixer no work. Even so, the round continues instead of being accepted: the judge's CONTINUE verdict stands on the gating MEDIUM design findings F2 and F3. Their fixes rewrote deploy.go's failed-install and pending-record paths, no reviewer has seen them yet, and the fixer reports no test covers them. Round 2's focus already targets them. F1, the BLOCKING finding, is closed in round-1-acceptance.md, and the live gate is not red.
+  No commit was made.
+verbs:
+  - |-
+    lym loom circling continue farm-release-swap-back --why "Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet."
+rulings:
+  - finding: F4
+    call: "Option (a): keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and already described in docs/gate-farm.md; keepServed keeps the farm's running release whenever the caller holds it, and option (b) needs an offer the farm never sends to a newer caller."
+    follow_up:
+      title: Keep a farm's running release the caller does not hold
+      body: |-
+        A caller deploys to a farm-user machine over SSH only once it keeps a release to swap back to. keepServed keeps the farm's running release only when the caller holds that same release. So a caller whose release has moved past the farm's before it ever kept one still pushes its first release over the link, through the farm's own lym. The farm's offerRelease (lymnet/farmserve/offer.go) offers only a release newer than the caller's, so the caller cannot fetch the farm's older running release to keep. Add a way for the caller to fetch and keep the farm's running signed release, the manifest, signature and both parts, through the existing release fetch. Then the first deploy to such a farm also goes over the login with a swap back. Stay compatible with farms whose build does not answer the request.
+      labels:
+        - farm
+        - deploy
