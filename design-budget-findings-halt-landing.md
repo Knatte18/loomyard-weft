@@ -2,7 +2,7 @@
 
 `budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm
 
-Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md), [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md), [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md)
+Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md), [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
 
 Imported from [issue #499](https://github.com/Knatte18/loomyard/issues/499).
 

@@ -2,8 +2,6 @@
 
 `skills-only-load-sources` · Task · enhancement, heddle, docs · starting · Open-Window
 
-Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
-
 ## Seen
 
 The operator finds the board-policy skill far too long, and dislikes a skill being the source of anything (2026-12-16).
