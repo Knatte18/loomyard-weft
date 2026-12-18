@@ -1,6 +1,6 @@
 # TestTypingLag fails: reed status-format lines hold no #() job
 
-`typing-lag-no-status-job` · Task · bug, reed, testkit · landing · Finalize
+`typing-lag-no-status-job` · Task · bug, reed, testkit · done
 
 ## Seen
 
