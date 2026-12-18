@@ -1,6 +1,6 @@
 # Burler fork audit fails a run on a push to a bare repository the fork created in the same command
 
-`burler-fork-audit-bare-repo-push` · Task · bug, burler, process · running · Drift-Await
+`burler-fork-audit-bare-repo-push` · Task · bug, burler, process · running · Drift-Expect
 
 Depends on: [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md)
 
