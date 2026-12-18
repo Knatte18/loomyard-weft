@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:13:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:14:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-release-swap-back
+
+- 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
+- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
+- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
+- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
+- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
+- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## costkit-kernel-counts
 
@@ -352,19 +366,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
-
-## farm-release-swap-back
-
-- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
-- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
-- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
-- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
-- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## F3 one-instruction-178ec6-decisions
 
