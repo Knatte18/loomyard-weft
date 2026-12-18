@@ -1,0 +1,16 @@
+{
+  "slug": "budget-findings-halt-landing",
+  "handle": "T2",
+  "title": "Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d07e905352b181de30082260877956e3423ef9fe",
+  "landing_time": "2026-12-18T21:37:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
