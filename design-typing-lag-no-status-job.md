@@ -1,6 +1,6 @@
 # TestTypingLag fails: reed status-format lines hold no #() job
 
-`typing-lag-no-status-job` · Task · bug, reed, testkit · draft
+`typing-lag-no-status-job` · Task · bug, reed, testkit
 
 Depends on: [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md)
 
