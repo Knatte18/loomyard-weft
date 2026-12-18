@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T06:51:50Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/neve-gate-parallelism-bench/_lym/landing/summary.md",
+      "at": "2026-12-18T07:35:35Z",
+      "started_at": "2026-12-18T06:51:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T07:34:21.575918981Z",
+          "end": "2026-12-18T07:34:21.654034496Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T07:34:21.851837346Z",
+          "end": "2026-12-18T07:35:33.900123735Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T07:35:33.978536275Z",
+          "end": "2026-12-18T07:35:33.984658308Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T07:35:34.060694663Z",
+          "end": "2026-12-18T07:35:34.283955989Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T07:35:34.384097127Z",
+          "end": "2026-12-18T07:35:34.389800517Z"
+        }
+      ]
     }
   ],
   "product": {
