@@ -9258,3 +9258,4 @@
 {"time":"2026-12-18T15:50:20.887534847Z","id":"5a6123ceed102375","machine":"neve","actor":"ly:orch","slug":"stencil-shared-run-calls","kind":"settle","what":"goto Finalize","why":""}
 {"time":"2026-12-18T15:50:25.020780355Z","id":"0ec5c502521fbe07","machine":"neve","actor":"ly:RELAY","slug":"stencil-shared-run-calls","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T15:50:30.252454269Z","id":"3d7d70ba1c0bb696","machine":"neve","actor":"ly:orch","slug":"stencil-shared-run-calls","kind":"settle","what":"resume","why":""}
+{"time":"2026-12-18T15:50:30.431221445Z","id":"6ff56e2e7cbb6607","machine":"neve","actor":"go-rule","slug":"stencil-shared-run-calls","kind":"settle","what":"driver opened at paused of Finalize: a stop an earlier driver left unrecorded","why":""}
