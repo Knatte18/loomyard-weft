@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-service-pairing
 
+- 12-18 18:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-18 18:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, at hard cap): F10 ruled - accept the gap, after a failed tailnet status read other than no-tailscale the last good status, listeners and links stand until a read succeeds, as D12's re-read on failure allows; no change, no fixer work. F8 and F9 fixed in 46240ebfc and b5451fd2d as the round-1 rulings asked; no BLOCKING finding, gate not red.
 - 12-18 18:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
