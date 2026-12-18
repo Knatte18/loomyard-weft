@@ -41,3 +41,7 @@ State the result in git calls and processes of the seven packages from `lym gate
 <!-- lym:ruling arbiter-r1-993bd5 -->
 - Ruled by arbiter on 2026-12-18, on finding F4, at round 1 at Code-Bouncer of run git-lookups-in-process: Accept each package's recorded baseline as the before figure, since no run agent can build the merge-base commit. The fixer restates the Result section of the landing summary so that it says: the before figures are recorded baselines, which other landings may have moved, and not a run of the merge-base code. It also explains why the cut of 11,325 processes exceeds the 10,807 lookups the study counted. Where the cause cannot be shown from the run, the section names baseline drift as the possible cause and claims no more.
 <!-- /lym:ruling arbiter-r1-993bd5 -->
+
+<!-- lym:ruling parent-ecc1c2 -->
+- Ruled by parent on 2026-12-18, on finding F3: bound the parse cache to one call: pass a per-call cache into ListConfig and readRepositoryConfig instead of the package-level configFileParses map, as the board entry asks
+<!-- /lym:ruling parent-ecc1c2 -->
