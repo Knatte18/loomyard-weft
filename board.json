@@ -650,7 +650,7 @@
       "isolated": false,
       "brief": "A recorded hard-cap grant does not open lym loom circling continue at the hard cap",
       "body": "## Seen\n\nRun peer-service-pairing, 2026-12-18, Plan-Bouncer round 4 at hard cap 4 (cause budget).\nThe run held an extra-round grant at `_lym/reviews/plan/hard-cap-grant.yaml` (round 4, with the escalation's hash),\nyet `lym loom circling continue peer-service-pairing` refused at the hard cap and named raising `plan.hard_max_bounces` instead.\nThe orch had to accept the round unconverged.\n\n## Idea\n\n`circling continue` honours a grant recorded for the escalated round and runs the one extra round it grants,\nor the verb that writes the grant is removed, so no run is told an extra round exists when none can run.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-18T15:10:25Z",
       "revised": "2026-12-18T16:48:01Z",
       "released": "2026-12-18T15:11:37Z",
