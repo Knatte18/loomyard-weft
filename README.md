@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 13:19 UTC; every age below is as of then.
+Rendered 2026-12-18 13:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -92,7 +92,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 1d<br>1d | farm, cwd, docs |
-| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Plan-Burler-Fix · plans ahead of peer-start-root-steps | neve | `B [2]` | 1d<br>1d | farm, docs, heddle, pattern |
+| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Plan-Burler-Fix · plans ahead of peer-start-root-steps | neve | `A [1]` | 1d<br>1d | farm, docs, heddle, pattern |
 | T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | landing · Finalize | neve | `B [2]` | 1d<br>1d | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
 
 ### Layer A (2)
@@ -209,7 +209,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T46<br>T45<br>T47<br>T54 |  |  | 55m<br>41m | burler, shed, gate |
+| T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T46<br>T45<br>T47<br>T54 |  |  | 56m<br>42m | burler, shed, gate |
 | T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T16<br>T17<br>T3<br>T34<br>T23<br>T46<br>T45<br>T2<br>T20 |  |  | 5h<br>2h | gate, farm, testkit |
 
 ### Layer I (1)
@@ -248,4 +248,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 12d<br>3d | codex, shuttle |
-| E2 |  | **Settle study decision 2, Weaver OK over unrelated gate failures** | [`stencil-shared-c-followup-992085`](design-stencil-shared-c-followup-992085.md) |  | 21m<br>21m | weaver, stencil |
+| E2 |  | **Settle study decision 2, Weaver OK over unrelated gate failures** | [`stencil-shared-c-followup-992085`](design-stencil-shared-c-followup-992085.md) |  | 22m<br>22m | weaver, stencil |

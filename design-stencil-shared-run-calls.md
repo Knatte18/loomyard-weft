@@ -2,7 +2,7 @@
 
 `stencil-shared-run-calls` · Task · enhancement, stencil, orch
 
-Depends on: [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md), [`autonomy-board-module`](design-autonomy-board-module.md)
+Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
 
 ## Source
 
