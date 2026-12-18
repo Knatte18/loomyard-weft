@@ -35,3 +35,9 @@ After the change, a change to `internal/lymdirs` alone reaches only the packages
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-fff71f -->
+- Ruled by parent on 2026-12-18, on finding F2: keep the signal-delivery wait in recordTerminatingSignals; the fixer names it and why this branch needs it under What changes in the change description
+<!-- /lym:ruling parent-fff71f -->
