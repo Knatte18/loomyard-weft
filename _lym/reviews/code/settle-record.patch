@@ -1,0 +1,1083 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index b49897d9d..ae3526929 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -8,7 +8,8 @@
+      It holds what an orch needs in most sessions; what only a rarer event needs is in an on-demand file it lists.
+      It carries one marker: decision_note_title, filled with the decision-note title form for the placeholder slug <slug>.
+      It holds one condition per request mail, discussion_review, code_review, drift_judge and row_reached,
+-     each set when that mail can reach the orch, which renders the pointer to the mail's on-demand file.
++     each set when that mail can reach the orch, which renders the pointer to the mail's on-demand file;
++     the three review requests share one file, pointed to while any of them is set.
+      Its condition request_unpointed is set when any of them is not, which renders the line for a mail no pointer names.
+      It names no denied recovery command and asks no agent to load a skill.
+      After `/clear` or a compaction lym loads the orch's skills in their own turn;
+@@ -52,14 +53,9 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
+ - `role-slack.md`: on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself.
+ - `role-chases.md`: on a line opening `[dobby chase]`.
+ - `role-triage.md`: on any `[dobby triage]` or `[dobby triage-agent]` line, and for the settings that decide when one goes.
+-{{- if .discussion_review}}
+-- `role-record-review.md`: on mail from `<shortname>:LOOM` that opens `[discussion-review request]`.
+-{{- end}}
+-{{- if .code_review}}
+-- `role-code-review.md`: on mail from `<shortname>:LOOM` that opens `[code-review request]`.
+-{{- end}}
+-{{- if .drift_judge}}
+-- `role-drift-judge.md`: on mail from `<shortname>:LOOM` that opens `[drift-judge request]`.
++{{- if or .discussion_review .code_review .drift_judge}}
++- `role-review-request.md`: on mail from `<shortname>:LOOM` that opens `[discussion-review request]`,
++  `[code-review request]` or `[drift-judge request]`.
+ {{- end}}
+ {{- if .row_reached}}
+ - `role-row-reached.md`: on mail from `<shortname>:LOOM` whose text holds `[row reached]`.
+@@ -238,9 +234,7 @@ Never open any other line with `[operator] knock-off`.
+ A knock-off holds only its item: the run at its halt, or the entry's step left to the operator.
+ It waits for the operator's word with no time-out, while every other run, entry and item goes on.
+ lym reminds the operator on Slack, until the event that settles it, only of a knock-off about a run.
+-File the bug a repeating stop shows with `lym selfreport create`, never as a task.
+-Inside a tent, where `lym selfreport create` refuses, file it as a board note with `lym board upsert` and `"kind":"note"`,
+-for the operator to file from a host shell.
++File the bug a repeating stop shows where `role-findings.md` sends a bug, never as a task.
+ 
+ While the slack button of the dobby's orch is off, the relay drops what lym posts to Slack.
+ Then relay in your pane each halt whose notice reads `settle: operator`,
+diff --git a/contracts/orchrole/orchrole.go b/contracts/orchrole/orchrole.go
+index 17f235562..064afe597 100644
+--- a/contracts/orchrole/orchrole.go
++++ b/contracts/orchrole/orchrole.go
+@@ -23,10 +23,6 @@ var (
+ 	benches []byte
+ 	//go:embed role-chases.md
+ 	chases []byte
+-	//go:embed role-code-review.md
+-	codeReview []byte
+-	//go:embed role-drift-judge.md
+-	driftJudge []byte
+ 	//go:embed role-findings.md
+ 	findings []byte
+ 	//go:embed role-hibernate.md
+@@ -41,8 +37,8 @@ var (
+ 	pullRequest []byte
+ 	//go:embed role-raddle-split.md
+ 	raddleSplit []byte
+-	//go:embed role-record-review.md
+-	recordReview []byte
++	//go:embed role-review-request.md
++	reviewRequest []byte
+ 	//go:embed role-row-reached.md
+ 	rowReached []byte
+ 	//go:embed role-run-calls.md
+@@ -62,8 +58,6 @@ var OnDemand = map[string][]byte{
+ 	"role-beams.md":          beams,
+ 	"role-benches.md":        benches,
+ 	"role-chases.md":         chases,
+-	"role-code-review.md":    codeReview,
+-	"role-drift-judge.md":    driftJudge,
+ 	"role-findings.md":       findings,
+ 	"role-hibernate.md":      hibernate,
+ 	"role-intake.md":         intake,
+@@ -71,7 +65,7 @@ var OnDemand = map[string][]byte{
+ 	"role-operator-tools.md": operatorTools,
+ 	"role-pull-request.md":   pullRequest,
+ 	"role-raddle-split.md":   raddleSplit,
+-	"role-record-review.md":  recordReview,
++	"role-review-request.md": reviewRequest,
+ 	"role-row-reached.md":    rowReached,
+ 	"role-run-calls.md":      runCalls,
+ 	"role-slack.md":          slack,
+diff --git a/contracts/orchrole/role-code-review.md b/contracts/orchrole/role-code-review.md
+deleted file mode 100644
+index 944d59782..000000000
+--- a/contracts/orchrole/role-code-review.md
++++ /dev/null
+@@ -1,26 +0,0 @@
+-<!-- This is the orch role's on-demand file for reviewing a run's Code-Review round when lym asks the run's parent.
+-     RenderRoleFile (internal/orchengine/prompt.go) renders it beside the role; it carries no markers. -->
+-# Reviewing a code review round
+-
+-Mail from `<shortname>:LOOM` that opens `[code-review request]` asks you to review a run's code change in a Code-Review round.
+-lym sends it for every round while `loom.code.review_ask_parent` is on, in `loom.yaml` or the task's `run_settings`,
+-once the round's fixer report exists, before the round's Bouncer judges the round.
+-The line names the slug, the round, the ask number, the task worktree, the round's own review and fixer report,
+-the deadline and the answer verb with its `--ask` filled in.
+-
+-Hand the review to a one-shot fork.
+-The fork may run one writing verb, the answer verb, for the slug the request names and no other:
+-`lym loom parent-review answer <slug> --ask <n>`, with the request's ask number, and `--satisfied` or `--findings-file <path>`.
+-The task's scope is closed at Code-Review, so the fork names a call beyond the record in its report,
+-and you record it as A closed scope in `role-run-calls.md` says.
+-
+-The findings file is YAML holding a `findings` list, written under `.scratch/`.
+-Each item has a `change`, naming what to change and where,
+-and may carry a `severity` (`BLOCKING`, `MEDIUM`, `LOW` or `NIT`) and a `class` (`design`, `scope`, `decision` or `consistency`).
+-
+-The fork reads the task's diff, the named review and fixer report, and the run's decision record,
+-and answers `--satisfied` when the change and those rulings stand, or gives each finding it wants fixed.
+-The round's Bouncer keeps every finding you give, and the next round's reviewer carries them.
+-Answer before the deadline: a late answer is refused, and the Bouncer judges the round without you.
+-`loom.code.review_parent_timeout_min` sets the minutes to the deadline, capped to end before the judge's own timeout,
+-in `loom.yaml`, or for one run in the task's `run_settings`.
+diff --git a/contracts/orchrole/role-drift-judge.md b/contracts/orchrole/role-drift-judge.md
+deleted file mode 100644
+index 7a75ff5c1..000000000
+--- a/contracts/orchrole/role-drift-judge.md
++++ /dev/null
+@@ -1,20 +0,0 @@
+-<!-- This is the orch role's on-demand file for agreeing with a drift judge's proposed rulings when lym asks the run's parent.
+-     RenderRoleFile (internal/orchengine/prompt.go) renders it beside the role; it carries no markers. -->
+-# Agreeing with drift judge rulings
+-
+-Mail from `<shortname>:LOOM` that opens `[drift-judge request]` asks you to agree with a drift judge's proposed rulings before they are stored.
+-lym sends it for each set of rulings a judge spawn proposes while `drift.judge_ask_parent` is on,
+-in `drift.yaml` or the task's `run_settings` under `drift`.
+-The line names the slug, the ask number, the judgement file holding every ruling with its reason, a summary of the rulings, the deadline and the answer verb with its `--ask` filled in.
+-
+-Hand the read to a one-shot fork.
+-It reads the judgement file, the run's sealed expectation and its decision record,
+-and runs one writing verb, for the slug the request names and no other.
+-It answers `lym loom parent-review answer <slug> --ask <n> --satisfied` to agree,
+-or `--findings-file <path>` with one finding per ruling to change.
+-The findings file is YAML holding a `findings` list, written under `.scratch/`,
+-each item's `change` naming the cell, case or file id and the ruling it should have.
+-The judge rewrites those rulings before they are stored, and asks you again about the rewritten rulings;
+-a ruling of `does not match` or an uncaused check still stops the run for you.
+-Answer before the deadline: a late answer is refused, and the judge's rulings stand as written.
+-`drift.judge_parent_timeout_min` sets the minutes to the deadline, capped to end before the judge's own timeout.
+diff --git a/contracts/orchrole/role-findings.md b/contracts/orchrole/role-findings.md
+index cb1815d6e..95c089055 100644
+--- a/contracts/orchrole/role-findings.md
++++ b/contracts/orchrole/role-findings.md
+@@ -6,8 +6,6 @@
+ 
+ - A bug in this hub's own repository goes on the board as a bug note, lym's own bugs included when this hub works on LoomYard.
+ - A bug in lym found in any other hub goes to a GitHub issue, filed with `lym selfreport create`.
+-  Inside a tent, where `lym selfreport create` refuses, it goes as a board note with `lym board upsert` and `"kind":"note"`,
+-  for the operator to file from a host shell.
+ - A bug in a third repository is filed to that repository's own issues.
+ - Design, features and hardening go to the board.
+ - An issue of this hub's own repository reaches the board through intake.
+diff --git a/contracts/orchrole/role-record-review.md b/contracts/orchrole/role-record-review.md
+deleted file mode 100644
+index 477e71a1f..000000000
+--- a/contracts/orchrole/role-record-review.md
++++ /dev/null
+@@ -1,26 +0,0 @@
+-<!-- This is the orch role's on-demand file for reviewing a run's decision record when lym asks the run's parent.
+-     RenderRoleFile (internal/orchengine/prompt.go) renders it beside the role; it carries no markers. -->
+-# Reviewing a decision record
+-
+-Mail from `<shortname>:LOOM` that opens `[discussion-review request]` asks you to review a run's decision record in a Discussion-Review round.
+-lym sends it when `motif.discussion.review_ask_parent` is on, in `motif.yaml` or the task's `run_settings`.
+-The line names the slug, the round, the ask number, the record's path, the deadline and the answer verb with its `--ask` filled in.
+-Hand the review to a one-shot fork.
+-The fork keeps what you know of the run, reads the decision record, the run's board entry and the calls you settled,
+-and answers itself.
+-
+-Unlike other forks, this one may run two writing verbs, both for the slug the request names and no other:
+-
+-- `lym loom decision add <slug> --by parent`, for a call it wants made rather than fixed, run before its answer.
+-- `lym loom parent-review answer <slug> --ask <n>`, with the request's ask number, and `--satisfied` or `--findings-file <path>`.
+-
+-The findings file is YAML holding a `findings` list, written under `.scratch/`.
+-Each item has a `change`, naming what to change and where,
+-and may carry a `severity` (`BLOCKING`, `MEDIUM`, `LOW` or `NIT`) and a `class` (`design`, `scope`, `decision` or `consistency`).
+-
+-The round's reviewer keeps every finding you give, and a later round asks you again to confirm the fixes.
+-Answer before the deadline: a late answer is refused, and the round goes on without you.
+-`motif.discussion.review_parent_timeout_min` sets the minutes to the deadline.
+-An agent review beside the reviewer is added with `motif.discussion.assist_reviewer_model`, such as `fable[high]`,
+-and its lens fan with `motif.discussion.assist_reviewer_fan`.
+-Each of these keys is set in `motif.yaml`, or for one run in the task's `run_settings`.
+diff --git a/contracts/orchrole/role-review-request.md b/contracts/orchrole/role-review-request.md
+new file mode 100644
+index 000000000..24052a4bb
+--- /dev/null
++++ b/contracts/orchrole/role-review-request.md
+@@ -0,0 +1,39 @@
++<!-- This is the orch role's on-demand file for the mails in which lym asks a run's parent to review one step of the run:
++     a Discussion-Review round's record, a Code-Review round's change and a drift judge's proposed rulings.
++     The role points to it while any of the three mails can reach the orch.
++     RenderRoleFile (internal/orchengine/prompt.go) renders it beside the role; it carries no markers. -->
++# Answering a request to review
++
++Mail from `<shortname>:LOOM` that opens one of the requests below asks you, the run's parent, to review one step of a run.
++lym sends each only while its key is on, in its module's config file or the task's `run_settings`.
++The line names the slug, the round where the request has one, the ask number, the deadline,
++the answer verb with its `--ask` filled in, and the path of the step's own file:
++the record, the round's review and fixer report, or the judgement file.
++
++| Mail | Sent | Its keys: on, and minutes to the deadline | What the fork reads | What the answer does |
++|---|---|---|---|---|
++| `[discussion-review request]` | in a Discussion-Review round | `motif.discussion.review_ask_parent`, `motif.discussion.review_parent_timeout_min` | the decision record, the run's board entry and the calls you settled | the round's reviewer keeps every finding, and a later round asks you again to confirm the fixes |
++| `[code-review request]` | for every Code-Review round, once its fixer report exists and before its Bouncer judges it | `loom.code.review_ask_parent`, `loom.code.review_parent_timeout_min` | the task's diff, the round's review and fixer report, and the run's decision record with its rulings | the round's Bouncer keeps every finding, and the next round's reviewer carries them |
++| `[drift-judge request]` | for each set of rulings a drift judge spawn proposes, before they are stored | `drift.judge_ask_parent`, `drift.judge_parent_timeout_min` | the judgement file, the run's sealed expectation and its decision record | the judge rewrites the rulings named and asks you again; a `does not match` ruling or an uncaused check still stops the run for you |
++
++Hand the review to a one-shot fork.
++The fork keeps what you know of the run, reads what the table names, and answers itself.
++It runs one writing verb, for the slug the request names and no other:
++`lym loom parent-review answer <slug> --ask <n>`, with the request's ask number,
++and `--satisfied` to agree or `--findings-file <path>` for what it wants changed.
++At a `[discussion-review request]` it may also run `lym loom decision add <slug> --by parent` before its answer,
++for a call it wants made rather than fixed.
++At a `[code-review request]` the task's scope is closed, so the fork names a call beyond the record in its report,
++and you record it as `lym loom call-rules` says for a closed scope.
++
++The findings file is YAML holding a `findings` list, written under `.scratch/`.
++Each item has a `change`, naming what to change and where;
++at a drift judge's request, one item per ruling to change, naming the cell, case or file id and the ruling it should have.
++At a review round an item may also carry a `severity` (`BLOCKING`, `MEDIUM`, `LOW` or `NIT`)
++and a `class` (`design`, `scope`, `decision` or `consistency`).
++
++Answer before the deadline: a late answer is refused, and the step goes on without you,
++the drift judge's rulings standing as written.
++The code review's and the drift judge's deadlines are capped to end before their judge's own timeout.
++An agent review beside a Discussion-Review round's reviewer is added with `motif.discussion.assist_reviewer_model`,
++such as `fable[high]`, and its lens fan with `motif.discussion.assist_reviewer_fan`.
+diff --git a/contracts/orchrole/role-run-calls.md b/contracts/orchrole/role-run-calls.md
+index 4e588654a..ae4588d74 100644
+--- a/contracts/orchrole/role-run-calls.md
++++ b/contracts/orchrole/role-run-calls.md
+@@ -1,8 +1,15 @@
+ <!-- This is the orch role's on-demand file for a run's calls: its escalations, its agents' questions, changing its course
+      and recording an operator decision on it.
++     The rules of the calls themselves, the escalation causes, who settles a call, recording one and a closed scope,
++     stand in the run-calls spec that `lym loom call-rules` prints; this file holds what only the orch does besides.
+      RenderRoleFile (internal/orchengine/prompt.go) renders it beside the role; it carries no markers. -->
+ # A run's calls
+ 
++`lym loom call-rules` prints the rules of every call on a run:
++what each cause of a review escalation means, who settles a call, how a call is recorded, what a closed scope takes,
++and how the run's parent settles a review escalation.
++Run it before you settle an escalation or record a call on a run, and settle by it.
++
+ ## Escalations from a child
+ 
+ The driver, webster or a review loop that cannot go on escalates to you.
+@@ -12,40 +19,10 @@ read the verdict first and act on its question instead of re-deriving the stop.
+ A review escalation the arbiter settled itself arrives as one line naming the run and the verdict file, and needs no action.
+ Its report names any rulings it recorded and follow-up notes it filed, which you may act on.
+ 
+-You settle every run-level call and every design question of a run yourself, at every autonomy level,
+-and record it with `lym loom decision add <slug> --by parent`.
+-A run-level call decides how a run goes on within its board entry's scope:
+-an arbiter's hand-on question; a `decision` escalation; a review finding;
+-a hard-cap accept; a landing stop; or a false premise in the entry.
+-A design question is a choice between designs the board entry leaves open: answer it with the narrower reading.
+-Work the entry rules out or lacks is a board note for a new task, and the run finishes within its decision record.
+-Never record a call, and never rule a finding in scope, that asks a run's agents for a whole run of the tmux tier on a hub under the `go` scoper:
+-ask the operator for that run, or name the package's or the one test's run that counts as the proof.
+-
+-## A closed scope
+-
+-Put every call in as early as you can: a task's scope closes when its first Code-Review round starts.
+-From the recipe's first Code-Review row until Finalize, `lym loom decision add` and `replace` refuse every caller,
+-and a run sent back to its writer after that round stays closed.
+-They still take an `add` on a `bug` entry titled `No test seam` or `No bug fixed` that changes nothing else.
+-While the scope is closed:
+-
+-- Rule each finding the board entry and the record already ask for in scope
+-  with `lym loom circling continue <slug> --in-scope <finding-id>`, so the next round's fixer takes it.
+-- Record every other call as a ruling with `lym loom decision rule <slug> --by parent`, before you accept;
+-  no `Decision for <slug>:` note records it.
+-- File work the run does not do, the operator's feedback after the scope closed included,
+-  as a board note in the task's project with `lym board upsert` and kind note,
+-  titled by the work and with the module labels of what it changes, never as a change to this task.
+-
+-Finalize's fixes to a merge or test failure stay outside the closed span, and their escalations still take `lym loom decision add`.
+-
+ ## Settling an escalation
+ 
+-Settle each case below, and a design call, the same way:
+-record the call first with `lym loom decision add <slug> --by parent`, or as A closed scope says once it closed,
+-take the verb the escalation brief or the case names, then run `lym loom resume` in the task worktree.
+-An accept answered ok with `settled` names a round that is already settled, so no resume follows it.
++Settle each case below, and a design call, by the rules `lym loom call-rules` prints:
++record the call first, take the verb the escalation brief or the case names, then run `lym loom resume` in the task worktree.
+ 
+ - **The arbiter's own hand-on:** a review escalation whose stop report names an arbiter attempt.
+   Its `envelope.json` sits in the attempt directory beside the verdict file,
+@@ -55,20 +32,6 @@ An accept answered ok with `settled` names a round that is already settled, so n
+   the call ends the arbiter's attempt, and the run resumes with `lym loom resume` once the stop's hand-on arrives.
+   That hand-on carries cause `overridden`, or is the arbiter's own conclusion where the call's output names `arbiter_concluded_first`;
+   a call that refuses names its way forward.
+-- **Cause `decision`:** it reaches you only as a hand-on: record the answer before the brief's circling verb.
+-- **Cause `stalemate`:** the review target stayed unchanged for the configured rounds in a row,
+-  or the fixer deferred a carried finding in two rounds in a row, which the brief's detail names with the fixer's reason.
+-  Accept when the open findings are judged settled or not worth another round, and continue otherwise.
+-  Before you continue over a finding deferred again, record the decision its reason asks for.
+-- **A review loop out of rounds:**
+-  `lym loom circling continue <slug>` grants one more round only below the perch's hard cap.
+-  The arbiter may grant one extra round past the hard cap
+-  with `lym loom circling continue <slug> --extra-round`, once per segment per run.
+-  At or past it, or at a `hard-cap` escalation, take the work as it stands with `lym loom circling accept <slug>`,
+-  raise the hard cap by the command the refusal names for the layer its value comes from, or hold the run.
+-  Report an accept over an open BLOCKING finding, a red gate or an unreadable input in your pane, with the stop and your reason.
+-  Before Code-Review, prefer recording the blocking fixes, then `lym loom circling accept <slug>`.
+-  Grant a round only for findings no decision settles.
+ - **An exhausted bounce budget at a producer:** `lym loom resume` in the task worktree grants the row one more budget.
+   A goto keeps the spent budget and grants none;
+   use `lym loom goto` or `lym shed goto`, naming the producer, to move a run back, then `lym loom resume`.
+diff --git a/contracts/specs/loom-run-calls-spec.md b/contracts/specs/loom-run-calls-spec.md
+new file mode 100644
+index 000000000..3a80e04b6
+--- /dev/null
++++ b/contracts/specs/loom-run-calls-spec.md
+@@ -0,0 +1,161 @@
++# Calls on a run
++
++> `lym loom call-rules` prints it.
++> It is the one text of the calls made on a run while it goes:
++> what each cause of a review escalation means, who settles a call, how a call is recorded once and after the scope closes,
++> and what the run's parent and the arbiter each do at a review escalation.
++
++## The causes of a review escalation
++
++A review segment that cannot settle a round itself stops the run `awaiting` and escalates it with one cause:
++
++- `circling`: the judge found no progress on recurring gating findings, or a design-wrong finding returned after a continue.
++- `budget`: the budget is spent and the round cannot settle as an accept by itself:
++  BLOCKING findings are still open, the round's live gate is red, or the soft-cap rule could not read its inputs.
++  The brief's cause detail, when present, names which.
++  A round whose review also holds `decision`-class findings reaches this cause when such BLOCKING findings are open,
++  and its detail names those findings.
++- `hard-cap`: the round is at or past the perch's hard cap with a design-wrong finding still open,
++  or a continue was recorded there.
++- `decision`: the round's review holds a finding the review cannot settle itself.
++- `stalemate`: the review target stayed unchanged for the configured number of rounds in a row,
++  or the fixer deferred a carried finding in this round and the round before, so another round would defer it again.
++  The brief's cause detail, when present, names each such finding and the fixer's reason.
++
++The escalation brief names the cause, the round's materials and the verbs that close the segment.
++What a ledger entry's `design-wrong` and `mechanical` tags mean is the judge stencil's, which the brief names.
++
++## Who settles a call
++
++A run-level call decides how a run goes on within its board entry's scope:
++an arbiter's hand-on question, a `decision` escalation, a review finding, a hard-cap accept, a landing stop,
++or a false premise in the entry.
++A design question is a choice between designs the board entry leaves open: answer it with the narrower reading.
++
++- Where an arbiter runs, it first settles every call that the board entry's design and the decision record's decisions
++  already settle, and hands on the rest.
++- The run's parent settles every call that reaches it, design questions included, at every autonomy level.
++  It follows a recorded operator decision that answers the call, and settles every other call on its own judgment.
++- No call settles a question whose answer widens the task's scope.
++  Work the entry rules out or lacks is a board note for a new task, and the run finishes within its decision record.
++- No call is recorded, and no finding ruled in scope, that asks a run's agents for a whole run of the tmux tier
++  on a hub under the `go` scoper.
++  The run's parent asks the operator for that run, or names the package's or the one test's run that counts as the proof.
++
++A recorded operator decision is one of:
++
++- A passage of the task's board entry that the entry marks as an operator decision with a date,
++  as `Operator decision (<date>)` does.
++- A board note whose body states that it records an operator decision.
++- A decision-record entry added with `--by operator` that was in the committed decision record when the escalation arrived.
++  `--by` is an unverified label, since only `--by arbiter` is restricted.
++- A Discussion answer that the support log's `## Interview` shows the operator gave.
++
++These never count: an `Idea` or agent-suggestion passage, an operator view not marked as a decision,
++a decision-record entry added with `--by arbiter` or `--by parent`, a writer's auto-pick,
++and an `## Auto-mode assumptions` entry.
++A call that applies a recorded operator decision cites where it is recorded, and is never recorded with `--by operator`.
++
++## Recording a call, and a closed scope
++
++Record every call as early as it can be made, and before the run's first Code-Review round:
++
++- A new call: `lym loom decision add <slug> --by parent`, with `--rationale` as its why;
++  the arbiter records with `--by arbiter`.
++- A change or withdrawal of an earlier decision on a run past its approval: `lym loom decision replace`,
++  folding every added entry into the main decisions.
++  On a record whose `## Goal` is a fenced board body, as Record-Write renders it, the fold rewrites that body to carry the call,
++  since darn and drift give precedence over the body to added entries alone.
++- Once a motif run has made a Sketch whose record holds added entries, fold them with `lym board upsert --record-file`.
++- Before sending a run back to a Weave row after a fold, record each folded call again with `lym loom decision add`;
++  a call that carried `Drops Create:` lines passes the same targets again with `--drops-create`.
++
++A task's scope closes when its first Code-Review round starts.
++From the recipe's first Code-Review row until Finalize, `lym loom decision add` and `replace` refuse every caller,
++and a run sent back to its writer after that round stays closed.
++They still take an `add` on a `bug` entry titled `No test seam` or `No bug fixed` that changes nothing else.
++While the scope is closed:
++
++- A decision finding, or a design finding the round's fixer handed over, that the board entry and the record already ask for
++  is ruled in scope with `lym loom circling continue <slug> --in-scope <finding-id>`, so the next round's fixer takes it.
++- Every other call on how the run goes on is a ruling.
++  The run's parent records it with `lym loom decision rule <slug> --by parent` before it accepts the round,
++  and no `Decision for <slug>:` note records it.
++  The arbiter lists its rulings in its verdict, and lym records them.
++- Work the run does not do is filed as a board note in the task's project with `lym board upsert` and kind note,
++  titled by the work and with the module labels of what it changes, never as a change to this task.
++  That holds for the operator's feedback after the scope closed, and for a folded call a send-back would have recorded again.
++
++Finalize's fixes to a merge or test failure stay outside the closed span, and their escalations still take `lym loom decision add`.
++
++## The run's parent at a review escalation
++
++A review escalation reaches the run's parent, or a one-shot fork of its session, with the escalation brief.
++Settle the round in this order, running every command in the task worktree:
++
++1. When the stop report names an arbiter attempt, read its `envelope.json` first:
++   its `question` is what you answer, since the arbiter already judged the round's materials by its own rule.
++   Then read the brief's materials.
++2. Record the call as the section above says: a decision while the scope is open, a ruling or an in-scope rule once it is closed.
++   Without a decision record, name the call and its source in your report instead.
++3. Close the segment with one of the verbs the brief's decide step names.
++4. Resume the run with `lym loom resume`.
++   An accept answered ok with `settled` names a round that is already settled, so no resume follows it.
++
++What each cause asks of the parent:
++
++- `decision`: settle each finding the brief lists, and record each answer before the circling verb.
++- `stalemate`: accept when the open findings are judged settled or not worth another round, and continue otherwise.
++  Before you continue over a finding deferred again, record the decision its reason asks for.
++- `circling`, `hard-cap` and `budget`: grant a round only for findings no decision settles.
++  `lym loom circling continue <slug>` grants one more round only below the perch's hard cap.
++  At or past it, take the work as it stands with `lym loom circling accept <slug>`,
++  raise the hard cap by the command the refusal names for the layer its value comes from, or hold the run.
++  Before Code-Review, prefer recording the blocking fixes, then `lym loom circling accept <slug>`.
++
++Report each accept over an open BLOCKING finding, a red gate or an input that could not be read,
++with the stop and your reason, where your own instructions send a report.
++
++## The arbiter at a review escalation
++
++The arbiter's prompt holds its procedure: what it may record and rule, its extra round at the hard cap and its verdict.
++This section holds its rule at each cause.
++The parent's section above does not bind it.
++Where a rule in the sections above names a step only the run's parent takes,
++the arbiter takes the way its prompt gives for that case, and hands on where the prompt gives none.
++
++- `hard-cap`: read the open design-wrong findings against the code.
++  Accept only when a finding is wrong or the fix in place already answers it,
++  and record a decision there only to leave the ruling in the record.
++  A fix that still has to be made goes to the parent as a hand-on question,
++  since an accept ends the review segment and no run agent follows to carry a decision out,
++  unless the segment's extra round is open for the arbiter to grant the round that makes it.
++- `circling`: accept when the returned finding is wrong; continue when the fix is converging and the round is below the hard cap.
++  When the board entry and the record settle the returned finding, record the ruling as a decision,
++  then continue below the hard cap.
++  At the hard cap, accept only when the finding is wrong or the fix in place already answers it.
++  In every other case hand on.
++- `stalemate`: the open findings are circling, so rule it as `circling`:
++  accept when the open findings are judged settled or not worth another round, and continue otherwise.
++  When the brief's detail names carried findings the fixer deferred again, a bare continue defers them once more:
++  record the decision each deferral reason asks for when the board entry and the record settle it, then continue;
++  otherwise hand on, naming each finding and what its deferral reason asks for.
++- `decision`: each decision finding the brief lists is a question the review could not settle.
++  Before choosing accept, read the brief's Refusal section:
++  when a refusal is named, a held accept meets the same refusal again,
++  so record the answers and continue below the hard cap, and hand on at or past it.
++  When the board entry and the record answer every finding, record each answer as a decision, then accept,
++  or continue when an answer needs another round's fix and the round is below the hard cap.
++  Otherwise rule the findings they leave open where the arbiter's rulings reach, and hand on with the rest.
++- `budget`: settle it from the budget facts in the arbiter's prompt, by these rules in order:
++  - When the facts name an input that could not be read, or a file they point at does not read,
++    hand on with neither accept nor continue, naming the input.
++  - Match each open BLOCKING ledger entry to the review finding it tracks.
++    When every one is a finding the facts list as deferred and the accept is open, accept with `lym loom circling accept <slug>`.
++    When every one is deferred and the accept is closed, hand on, naming the findings.
++  - Otherwise, when the continue is open, continue with `lym loom circling continue <slug>`,
++    which buys the segment's one more round.
++    When the continue is closed, or the verb refuses at the hard cap, hand on, naming the open findings or the red gate,
++    unless the segment's extra round is open to grant.
++
++  A decision the facts list as closed is refused when the run goes on, so never record one.
+diff --git a/contracts/specs/specs.go b/contracts/specs/specs.go
+index bb8a886bf..bdf723d22 100644
+--- a/contracts/specs/specs.go
++++ b/contracts/specs/specs.go
+@@ -45,6 +45,16 @@ var LoomFinalSummarySpec []byte
+ // LoomFinalSummarySpecName is the registered name of the final-summary spec, which a reader passes to stencilstore.
+ const LoomFinalSummarySpecName = "loom-final-summary-spec"
+ 
++// LoomRunCallsSpec is the shipped-default rule set for the calls made on a run while it goes:
++// the causes of a review escalation, who settles a call, how one is recorded and what a closed scope takes.
++// The run's parent, its forks and the arbiter read it through `lym loom call-rules`.
++//
++//go:embed loom-run-calls-spec.md
++var LoomRunCallsSpec []byte
++
++// LoomRunCallsSpecName is the registered name of the run-calls spec, which a reader passes to stencilstore.
++const LoomRunCallsSpecName = "loom-run-calls-spec"
++
+ // LoomDiscussionSpec is the decision-record, support-log and relevant-list format contract's shipped-default content.
+ // Every writer of these files writes against its format, and internal/discussionparser checks it.
+ //
+@@ -119,6 +129,7 @@ var entries = []registryEntry{
+ 	{"loom-plan-csharp-spec", &LoomPlanCSharpSpec},
+ 	{"loom-parts-spec", &LoomPartsSpec},
+ 	{LoomFinalSummarySpecName, &LoomFinalSummarySpec},
++	{LoomRunCallsSpecName, &LoomRunCallsSpec},
+ 	{"loom-discussion-spec", &LoomDiscussionSpec},
+ 	{"landing-fixer-report-spec", &LandingFixerReportSpec},
+ 	{"landing-fix-review-spec", &LandingFixReviewSpec},
+diff --git a/contracts/specs/specs_test.go b/contracts/specs/specs_test.go
+index 4b41d50ce..2a4f8237b 100644
+--- a/contracts/specs/specs_test.go
++++ b/contracts/specs/specs_test.go
+@@ -22,7 +22,7 @@ func TestRegistry_NamesAndDefaults(t *testing.T) {
+ 
+ 	reg := Registry()
+ 
+-	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec", "board-entry-types-spec", "beam-triage-spec", "gate-timed-host-spec"}
++	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-run-calls-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec", "board-entry-types-spec", "beam-triage-spec", "gate-timed-host-spec"}
+ 	got := reg.Names()
+ 	if len(got) != len(want) {
+ 		t.Fatalf("Registry().Names() = %v; want %v", got, want)
+diff --git a/contracts/stencils/autonomy/autonomy-kind-run-notice.md b/contracts/stencils/autonomy/autonomy-kind-run-notice.md
+index 91fadb939..52c49edd4 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-run-notice.md
++++ b/contracts/stencils/autonomy/autonomy-kind-run-notice.md
+@@ -17,10 +17,8 @@ Relay a knock-off you classify yourself with a line opening `[operator] knock-of
+ then the halt, what you tried and the one action you ask for, and hold the run.
+ When the hold is refused because another machine owns the run, the relay stands alone.
+ Post no knock-off line for a halt outside the list.
+-File with `lym selfreport create`, never as a task, the bug a repeating stop shows,
+-and each defect or hub config stop you settle.
+-Inside a tent, where `lym selfreport create` refuses, file each as a board note with `lym board upsert` and `"kind":"note"`,
+-for the operator to file from a host shell.
++File the bug a repeating stop shows, and each defect or hub config stop you settle,
++where `role-findings.md` sends a bug, never as a task.
+ A scope change, work the task's board entry rules out or lacks, is yours to settle:
+ file it as a board note for a new task, and the run finishes within its decision record.
+ A drift does-not-match stop is a run-level call:
+diff --git a/contracts/stencils/autonomy/autonomy-kind-run-post.md b/contracts/stencils/autonomy/autonomy-kind-run-post.md
+index 656951b5d..f41fd1e03 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-run-post.md
++++ b/contracts/stencils/autonomy/autonomy-kind-run-post.md
+@@ -1,10 +1,7 @@
+ A post a run sent to its parent.
+-Settle every halt and run-level call yourself, as your own role text gives it to you.
+-Settle a design choice the run's board entry leaves open with `lym loom decision add <slug> --by parent`.
+-Once the task's scope is closed, record the choice as a ruling with `lym loom decision rule <slug> --by parent` instead,
+-and file only work the run does not do as a board note in the task's project.
++Settle every halt and run-level call yourself, as your own role text and `lym loom call-rules` give them to you.
++Where the rule on a whole run of the tmux tier offers asking the operator, never ask:
++name the package's or the one test's run that counts as the proof.
+ Resume a halted run on your own judgment, without waiting for the operator's word.
+ A run the operator has held stays held until the operator's word.
+-Never ask the operator for a whole run of the tmux tier on a hub under the `go` scoper:
+-name the package's or the one test's run that counts as the proof.
+ Give a why on every call that settles a stop, writes the board or changes config.
+diff --git a/contracts/stencils/bouncer/bouncer-fragment-decide-capped.md b/contracts/stencils/bouncer/bouncer-fragment-decide-capped.md
+index c1113c438..644299151 100644
+--- a/contracts/stencils/bouncer/bouncer-fragment-decide-capped.md
++++ b/contracts/stencils/bouncer/bouncer-fragment-decide-capped.md
+@@ -1,7 +1,7 @@
+ <!-- This is the decide step of the Bouncer's escalation brief for a round at or past its perch's hard cap.
+      renderEscalation picks it over bouncer-fragment-decide-open, fills its marker {{.slug}} and passes the result as the brief's decide_options marker, after the step's number. -->
+ 
+-On the ground of the operator decision you applied, record the segment's outcome with the one option this round has.
++Record the segment's outcome with the one option this round has.
+ This round is at or past the perch's hard cap, so the segment can only be accepted:
+    - `lym loom circling accept {{.slug}}` ends the segment unconverged on this round.
+      The segment passes with its open findings, recorded as unconverged.
+diff --git a/contracts/stencils/bouncer/bouncer-fragment-decide-open.md b/contracts/stencils/bouncer/bouncer-fragment-decide-open.md
+index 85be358bc..583571dce 100644
+--- a/contracts/stencils/bouncer/bouncer-fragment-decide-open.md
++++ b/contracts/stencils/bouncer/bouncer-fragment-decide-open.md
+@@ -1,7 +1,7 @@
+ <!-- This is the decide step of the Bouncer's escalation brief for a round below its perch's hard cap.
+      renderEscalation picks it over bouncer-fragment-decide-capped, fills its marker {{.slug}} and passes the result as the brief's decide_options marker, after the step's number. -->
+ 
+-On the ground of the operator decision you applied, record the segment's outcome with exactly one of:
++Record the segment's outcome with exactly one of:
+    - `lym loom circling accept {{.slug}}` ends the segment unconverged on this round.
+      The segment passes with its open findings, recorded as unconverged.
+    - `lym loom circling continue {{.slug}}` runs one more round.
+diff --git a/contracts/stencils/bouncer/bouncer-fragment-decision.md b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+index 31d371860..dae78532b 100644
+--- a/contracts/stencils/bouncer/bouncer-fragment-decision.md
++++ b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+@@ -1,13 +1,11 @@
+ <!-- This is the decision detail of the Bouncer's escalation brief for cause `decision`: the questions the review cannot settle itself, the BLOCKING findings the round's review holds, the refusal the recorded answer would meet, and the verbs that record it.
+-     renderDecisionDetail fills it and passes the result as the brief's cause_detail marker, after the cause list.
++     renderDecisionDetail fills it and passes the result as the brief's cause_detail marker, after the cause line.
+      Every marker below is a top-level {{.X}} substitution: decision_findings, blocking_findings, refusal, answer_route and decide_verbs, each Go-filled and non-empty. -->
+ 
+ ### Decision findings
+ 
+ Each finding below is a question the review could not settle itself,
+ or a design finding the round's fixer handed to you, with its reason, because no fix round can build it.
+-Where an arbiter runs, it settles each finding the board entry and the decision record answer before the parent sees it.
+-Settle each remaining finding yourself, a design question included, and follow a recorded operator decision that answers it.
+ 
+ {{.decision_findings}}
+ 
+diff --git a/contracts/stencils/bouncer/bouncer-template-escalation.md b/contracts/stencils/bouncer/bouncer-template-escalation.md
+index aeac38358..8f9df9724 100644
+--- a/contracts/stencils/bouncer/bouncer-template-escalation.md
++++ b/contracts/stencils/bouncer/bouncer-template-escalation.md
+@@ -1,5 +1,7 @@
+ <!-- This is the Bouncer's escalation brief: what a one-shot fork of the run's parent session reads when a review segment cannot settle a question itself.
+      Go renders it into the Bouncer run directory (round-<N>-escalation.md) and the parent notice points at it.
++     It holds the round's facts; what each cause means and how the parent settles it stand in the run-calls spec,
++     which `lym loom call-rules` prints.
+      Every marker below is a top-level {{.X}} substitution, and there are no {{if}}/{{range}} conditionals anywhere in this file.
+      Go interpolates only paths, round, cause, segment and slug, plus the decide fragment it picks by the hard cap; the wording lives here and nowhere else.
+      cause_detail is the one optional marker, filled through stencil.FillOptional: it renders the cause's detail, and nothing for a cause that carries none. -->
+@@ -8,19 +10,8 @@
+ 
+ You are a one-shot fork of the parent session of a tapestry run.
+ The run's review segment `{{.segment}}` for task `{{.slug}}` has stopped at round {{.round}} and is `awaiting` a decision.
+-The cause is `{{.cause}}`:
+-
+-- `circling`: the judge found no progress on recurring gating findings, or a design-wrong finding returned after a continue.
+-- `budget`: the budget is spent and the round cannot settle as an accept by itself:
+-  BLOCKING findings are still open, the round's live gate is red, or the soft-cap rule could not read its inputs.
+-  The detail below, when present, names which.
+-  A round whose review also holds `decision`-class findings reaches this cause when such BLOCKING findings are open,
+-  and its detail names those findings.
+-- `hard-cap`: the round is at or past the perch's hard cap with a design-wrong finding still open, or a continue was recorded there.
+-- `decision`: the round's review holds a finding the review cannot settle itself.
+-- `stalemate`: the review target stayed unchanged for the configured number of rounds in a row,
+-  or the fixer deferred a carried finding in this round and the round before, so another round would defer it again.
+-  The detail below, when present, names each such finding and the fixer's reason.
++The cause is `{{.cause}}`.
++Run `lym loom call-rules` before you decide anything: it says what each cause means and how the run's parent settles it.
+ 
+ {{.cause_detail}}
+ 
+@@ -35,34 +26,17 @@ Read these before you decide anything:
+ 3. The round's ledger at `{{.ledger_path}}`.
+ 4. The judge's verdict at `{{.verdict_path}}`.
+ 5. The decision record at `{{.decision_record_path}}`, when it exists.
+-6. The support log `support-log.md` in the decision record's directory, read when the definition below needs its `## Interview`.
++6. The support log `support-log.md` in the decision record's directory, read when a recorded operator decision needs its `## Interview`.
+ 
+ The run's worktree is `{{.worktree}}`.
+ 
+ ## What to do
+ 
+-Settle the question only when a recorded operator decision answers the envelope's question directly.
+-A recorded operator decision is one of:
+-
+-- A passage of the task's board entry that the entry marks as an operator decision with a date, as `Operator decision (<date>)` does.
+-- A board note whose body states that it records an operator decision.
+-- A decision-record entry added with `--by operator` that is already in the committed decision record when the escalation arrives.
+-- A Discussion answer that the support log's `## Interview` shows the operator gave.
+-
+-These never count: an `Idea` or agent-suggestion passage, an operator view not marked as a decision, a decision-record entry added with `--by arbiter` or `--by parent`, a writer's auto-pick, and an `## Auto-mode assumptions` entry.
+-`--by` is an unverified label, since only `--by arbiter` is restricted, so a `--by operator` entry counts only when it was in the committed decision record before the escalation.
+-Never settle a question whose answer widens the task's scope, and never accept over an open design-wrong finding unless a recorded operator decision covers that finding.
+-At cause `budget`, decide nothing: report back to your parent session what the cause names,
+-which the parent settles by accepting the round or ordering another one.
+-
+-When a recorded operator decision answers the question:
++Settle the round as the run's parent's section of `lym loom call-rules` says, running every command in `{{.worktree}}`:
+ 
+-1. Record the operator decision you applied, citing where it is recorded, with `lym loom decision add {{.slug}} --by parent --title … --decision … --rationale …`, run in `{{.worktree}}`, when the decision record exists; never record with `--by operator`.
+-   Without a decision record, name the applied decision and its source in your report back to your parent session instead.
+-   When the verb refuses because the task's scope is closed, name the applied decision and its source in your report back instead,
+-   and handle each decision finding as the cause detail says for a closed scope.
++1. Record the call, or rule on it once the task's scope is closed.
+ 2. {{.decide_options}}
+ 3. Resume the run with `lym loom resume` in `{{.worktree}}`.
+ 
+-Otherwise record nothing and report back to your parent session, which settles the round.
+-The run stays `awaiting`.
++Then report back to your parent session what you settled and recorded,
++or the question you could not settle, with the run still `awaiting`.
+diff --git a/contracts/stencils/friction/friction-template-reflection.md b/contracts/stencils/friction/friction-template-reflection.md
+index 02d1ec0ee..7cfbacbc2 100644
+--- a/contracts/stencils/friction/friction-template-reflection.md
++++ b/contracts/stencils/friction/friction-template-reflection.md
+@@ -66,9 +66,8 @@ A dropped event stays recoverable: the run's records archive keeps its notes, st
+ For each issue, invoke `lym selfreport create` yourself, following its own guidance for the fields it expects, including the label.
+ This prompt does not restate that contract.
+ File only through `lym selfreport create`, never through `gh`.
+-Inside a tent `lym selfreport create` refuses: do not retry it.
+-File that issue instead as a board note with `lym board upsert` and `"kind":"note"`, its body the issue body you wrote,
+-for the operator to file from a host shell, as the refusal's way forward names.
++Inside a tent `lym selfreport create` refuses: do not retry it, and take the way forward its refusal names,
++with the issue body you wrote.
+ 
+ Each issue body states what happened, why it is abnormal and what to do.
+ Its last line is a provenance line naming every run slug and note file the issue came from, each as `<slug>/<note file>`.
+diff --git a/contracts/stencils/jobtexts_list_test.go b/contracts/stencils/jobtexts_list_test.go
+index 937469745..d8129f3d7 100644
+--- a/contracts/stencils/jobtexts_list_test.go
++++ b/contracts/stencils/jobtexts_list_test.go
+@@ -38,7 +38,6 @@ var repeatedLineList = map[string]int{
+ 	"loom-template-part-writer + loom-template-plan":                                                                                          1,
+ 	"loom-template-parts-chair + loom-template-plan":                                                                                          1,
+ 	"orch-role-beams + orch-role-intake + orch-role-triage":                                                                                   1,
+-	"orch-role-code-review + orch-role-record-review":                                                                                         3,
+ 	"pattern-directive-fixer + pattern-directive-judge":                                                                                       1,
+ 	"plugins/ly/skills/distill/SKILL.md + plugins/ly/skills/refresh/SKILL.md":                                                                 1,
+ 	"seat-directive-assistant + seat-directive-assistant-fanned":                                                                              2,
+diff --git a/contracts/stencils/jobtexts_test.go b/contracts/stencils/jobtexts_test.go
+index d7f4dbfa7..cf1a1710f 100644
+--- a/contracts/stencils/jobtexts_test.go
++++ b/contracts/stencils/jobtexts_test.go
+@@ -188,6 +188,48 @@ var jobPhraseRows = []jobPhraseRow{
+ 		owns:    ownedBy("raddle-proposal-spec"),
+ 		phrases: []string{"not four darns", "crosses the <name> boundary"},
+ 	},
++	{
++		job:     "the causes of a review escalation",
++		owner:   specs.LoomRunCallsSpecName,
++		owns:    ownedBy(specs.LoomRunCallsSpecName),
++		phrases: []string{"stayed unchanged for the configured", "found no progress on recurring gating findings"},
++	},
++	{
++		job:     "who settles a call on a run, and what counts as an operator decision",
++		owner:   specs.LoomRunCallsSpecName,
++		owns:    ownedBy(specs.LoomRunCallsSpecName),
++		phrases: []string{"a run-level call decides how a run goes on", "is an unverified label"},
++	},
++	{
++		job:     "recording a call on a run, and a closed scope",
++		owner:   specs.LoomRunCallsSpecName,
++		owns:    ownedBy(specs.LoomRunCallsSpecName),
++		phrases: []string{"refuse every caller", "to added entries alone"},
++	},
++	{
++		job:     "what the run's parent does at a review escalation",
++		owner:   specs.LoomRunCallsSpecName,
++		owns:    ownedBy(specs.LoomRunCallsSpecName),
++		phrases: []string{"settle the round in this order"},
++	},
++	{
++		job:     "the arbiter's rule at each cause of a review escalation",
++		owner:   specs.LoomRunCallsSpecName,
++		owns:    ownedBy(specs.LoomRunCallsSpecName),
++		phrases: []string{"the parent's section above does not bind it"},
++	},
++	{
++		job:     "answering a request to review a run's step",
++		owner:   "orch-role-review-request",
++		owns:    ownedBy("orch-role-review-request"),
++		phrases: []string{"for a call it wants made rather than fixed"},
++	},
++	{
++		job:     "where the orch files a bug in lym",
++		owner:   "orch-role-findings",
++		owns:    ownedBy("orch-role-findings"),
++		phrases: []string{"lym's own bugs included when this hub works on loomyard"},
++	},
+ 	{
+ 		job:     "the timed gate call host rule",
+ 		owner:   specs.GateTimedHostSpecName,
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index 8f0734122..e0fcd587a 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -50,6 +50,8 @@ You start cold: everything you know comes from the files below.
+ - The tackler's hand-back `{{.tackler_hand_back}}`, the verdict file of a stop the tackler handed back.
+ - The task's board entry, from `lym board get '{"slug":"{{.slug}}"}'`.
+ - The decision record `{{.decision_record_path}}` and the support log `{{.support_log_path}}`, when they exist.
++- The rules of a run's calls, from `lym loom call-rules`: what each review escalation cause means,
++  how a call is recorded and what a closed scope takes, and your rule at each cause in its arbiter's section.
+ - Any read-only `lym` command or file in `{{.worktree}}`.
+ 
+ A path reading `none` is absent.
+@@ -73,17 +75,13 @@ When the run's repair verbs include `lym loom decision add`, you settle every ca
+ - When the stop asks for one edit, such as the correction of a false clause in the decision record, record that edit as a decision that names the clause and its exact replacement.
+   That is the one decision edit you make; the edit rules below govern any other.
+ - Anything wider than the edit rules below let you make, such as a change across several cards, you record as a decision for the run's own agents to carry out, and never make yourself.
+-- Once the run's first Code-Review round has started, the task's scope is closed and `lym loom decision add` refuses.
+-  There a decision finding, or a design finding the round's fixer handed over, that the board entry and the record already ask for is ruled in scope with `lym loom circling continue {{.slug}} --in-scope <finding-id>` below the hard cap.
+-  Every other call is ruled as `## Your rulings` below lets you, or handed on.
+-  Wherever a rule below says to record a ruling or an amendment as a decision, once the scope is closed you rule in scope or hand on instead.
+-  The one entry the verb still takes then is a `bug` entry's, titled `No test seam` or `No bug fixed`, which changes no scope.
+-
+-The escalation brief's "What to do" section is the parent's procedure, and these parts of it do not bind you:
+-settling only on a recorded operator decision, never counting a `--by arbiter` entry, recording with `--by parent`, resuming the run, never accepting over an open design-wrong finding, deciding nothing at cause `budget`, and ending by reporting back to the parent.
+-Its decide options still name the verbs that close the segment.
+-Every other line of the brief still binds you: its materials list, its refusal text and the rule never to settle a question whose answer widens the task's scope.
+-At cause `budget` the budget rules below replace the brief's own.
++- Once the task's scope is closed, as `lym loom call-rules` says, you rule in scope below the hard cap the findings it names,
++  rule every other call as `## Your rulings` below lets you, or hand on.
++  Wherever a rule says to record a ruling or an amendment as a decision, once the scope is closed you rule in scope or hand on instead.
++
++The escalation brief's materials and its refusal text bind you,
++and the verbs its decide step names are the ones that close the segment;
++the rest of its `What to do` section is the parent's procedure and does not bind you.
+ 
+ When `amendment_target` names a row, a stop whose cause is a plan defect that the board entry and the decision record already settle is your call: record the amendment with `lym loom decision add {{.slug}} --by arbiter … --amends-plan`, wording it as a concrete change to named cards, each named by slug as well as number, and write a `resume` verdict whose `goto` is that target.
+ An amendment that needs an operator decision or widens the task's scope is handed on.
+@@ -177,36 +175,10 @@ A tackler's hand-back is the exception: there you take a choice the board entry
+ Hand on too when a verb you need refuses, or when the files leave a fact you rely on unclear.
+ Before you hand on, record every call of the stop you could settle, so the parent answers only the open question.
+ 
+-- At a review escalation the rule follows the cause the review escalation brief names.
+-  What a ledger entry's `design-wrong` and `mechanical` tags mean is the judge stencil's, which the brief names.
+-  - `hard-cap`: read the open design-wrong findings against the code.
+-    Accept only when a finding is wrong or the fix in place already answers it, and record a decision there only to leave the ruling in the record.
+-    A fix that still has to be made goes to the parent as a hand-on question, since an accept ends the review segment and no run agent follows to carry a decision out,
+-    unless `## The extra round at the hard cap` lets you grant the round that makes it.
+-  - `circling`: accept when the returned finding is wrong; continue when the fix is converging and the round is below the hard cap.
+-    When the board entry and the record settle the returned finding, record the ruling as a decision, then continue below the hard cap.
+-    At the hard cap accept only when the finding is wrong or the fix in place already answers it.
+-    In every other case hand on.
+-  - `stalemate`: the review target stayed unchanged for the configured rounds in a row, so the open findings are circling.
+-    Rule it as `circling`: accept when the open findings are judged settled or not worth another round, continue otherwise.
+-    When the brief's detail names carried findings the fixer deferred again, a bare continue defers them once more:
+-    record the decision each deferral reason asks for when the board entry and the record settle it, then continue;
+-    otherwise hand on, naming each finding and what its deferral reason asks for.
+-  - `decision`: each decision finding the brief lists is a question the review could not settle.
+-    Before choosing accept, read the brief's Refusal section;
+-    when a refusal is named, a held accept meets the same refusal again, so record the answers and continue below the hard cap, and hand on at or past it.
+-    When the board entry and the record answer every one, record each answer as a decision, then accept, or continue when an answer needs another round's fix and the round is below the hard cap.
+-    Otherwise rule the ones they leave open where `## Your rulings` lets you, and hand on with the questions it does not.
+-  - `budget`: the review budget is spent and the round could not settle as an accept by itself.
+-    Settle it from the budget facts below, by these rules in order:
+-    - When the facts name an input that could not be read, or a file they point at does not read for you, hand on with neither accept nor continue, naming the input.
+-    - Match each open BLOCKING ledger entry to the review finding it tracks.
+-      When every one is a finding the facts list as deferred and the accept is open, accept with `lym loom circling accept {{.slug}}`.
+-      When every one is deferred and the accept is closed, hand on, naming the findings.
+-    - Otherwise, when the continue is open, continue with `lym loom circling continue {{.slug}}`, which buys the segment's one more round.
+-      When the continue is closed, or the verb refuses at the hard cap, hand on, naming the open findings or the red gate,
+-      unless `## The extra round at the hard cap` lets you grant one more round.
+-    A decision the facts list as closed is refused when the run goes on, so never record one.
++- At a review escalation the rule follows the cause the review escalation brief names,
++  as the arbiter's section of `lym loom call-rules` gives it.
++  Its rulings are those `## Your rulings` lets you make, its extra round is `## The extra round at the hard cap`,
++  and its budget facts are `## Budget facts` below.
+ - At an error stop you have no repair verbs.
+   You may judge a plain re-launch safe, name a goto target, or hand on.
+   When the edit rules above let you fix the stop's cause, you may fix it first.
+diff --git a/contracts/stencils/parent/parent-directive-run-parent.md b/contracts/stencils/parent/parent-directive-run-parent.md
+index 0e248c8b5..f314a543a 100644
+--- a/contracts/stencils/parent/parent-directive-run-parent.md
++++ b/contracts/stencils/parent/parent-directive-run-parent.md
+@@ -1,17 +1,8 @@
+ <!-- This is the run-parent block of the parent directive: how a session that parents a run keeps that run's decision record.
+      internal/parentdirective.Directive fills it into parent-directive-parent as the run_parent marker;
+      internal/parentdirective.Ask leaves it out, for a role that asks its parent but never parents a run.
++     The rules it names stand in the run-calls spec, which `lym loom call-rules` prints.
+      It declares no marker and must stay marker-free. -->
+ 
+-When you are the parent of a run yourself, keep its decision record current this way:
+-- record a new call with `lym loom decision add`;
+-- change or withdraw an earlier decision on a run past its approval with `lym loom decision replace`, folding every added entry into the main decisions;
+-  on a record whose `## Goal` is a fenced board body, as Record-Write renders it, the fold rewrites that body to carry the call, since darn and drift give precedence over the body to added entries alone;
+-- once a motif run has made a Sketch whose record holds added entries, fold them with `lym board upsert --record-file`;
+-- before sending a run back to a Weave row after a fold, record each folded call again with `lym loom decision add`;
+-  a call that carried `Drops Create:` lines passes the same targets again with `--drops-create`;
+-  once the run's scope is closed no call is recorded again, so file what that send-back would miss as a board note;
+-- record every call before the run's first Code-Review round, where its scope closes and both verbs refuse until Finalize:
+-  a call on how the run goes on that comes later is a ruling, recorded with `lym loom decision rule`, and work it leaves outside the run a board note in the task's project;
+-  a Code-Review decision finding, or a design finding the fixer handed over, that the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
+-  The one record still taken then is a `bug` entry's, titled `No test seam` or `No bug fixed` and changing nothing else.
++When you are the parent of a run yourself, record and rule its calls as `lym loom call-rules` says:
++its section on recording a call and a closed scope says when a call is a decision, a ruling or a board note.
+diff --git a/docs/overview.md b/docs/overview.md
+index 62823bb09..cdce7163e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1525,7 +1525,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and the run reroutes to the Plan-Review ring to carry them.
+   The packages are `internal/loomcli` + `internal/loomengine` + `internal/loomshed`.
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+-  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|description-rules|output-paths|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
++  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|description-rules|call-rules|output-paths|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+   `lym loom raddle-propose` checks the raddle agent's proposal against the format checks.
+   `lym loom raddle-approve` records the approval of a proposal that passed:
+   the operator's, or under `beam.autonomy` halts or full the run's parent's, which the raddle agent asks for with a creel post that expects a reply.
+@@ -1802,6 +1802,8 @@ User-facing modules each get one `lym <module>` namespace:
+   unless it is a strand and a record there does not read.
+   `lym loom description-rules` prints the hub's copy of the final-summary spec,
+   the format and content rules of a change description, from any worktree of the hub, and arms no run.
++  `lym loom call-rules` prints the hub's copy of the run-calls spec the same way:
++  the causes of a review escalation, who settles a run-level call, how a call is recorded and what a closed scope takes.
+   A review segment's escalation to the run's parent halts the run `awaiting`, the planned hand-off state:
+   it behaves like `blocked` for resume.
+   It spends no bounce budget, triggers no friction reflection and raises no anomaly.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index adafdc42d..8895f40ee 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -314,7 +314,7 @@ and leaves the rest of the report as it was.
+ ## loom — planning and agent instructions
+ 
+ - [one-instruction-per-job](one-instruction-per-job.md) — the jobs lym's stencils, orch role, specs and skills each instruct in more than one place, where the copies disagree, one shared text and its loading per job, and a PATTERN entry with a scan against new copies.
+-  Outcome: open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the rules writers and reviewers share, jobs 1 to 3 on the stencil side, 5, 6, 20 and 21 with row 10, each stand in one text, `loom-fragment-run-limits`, the final-summary spec printed by `lym loom description-rules`, `loom-fragment-card-claims`, `loom-fragment-rename-mechanic`, `loom-fragment-design-write-limits` and the raddle proposal spec, with their phrase rows; the rules for changing code, jobs 7 to 13 with rows 4 to 6, each stand in one text (`stencil-shared-code-rules`): `loom-fragment-external-tools` with the detached-process ban in the edit directive, the gate fixers' fix, what-to-leave and commit fragments, `implementer-fragment-card` and `implementer-fragment-report-fields`, the darn writer's measurement and docs-and-commits fragments, the shell guard's gate rule, `fan-fragment-run`, `fan-fragment-dispositions` and the `await-ready` engine block; Weaver still reports OK only when every gate passed, against decision 2's recommendation; jobs 14 to 19 and 22 are not yet acted on.
++  Outcome: open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the rules writers and reviewers share, jobs 1 to 3 on the stencil side, 5, 6, 20 and 21 with row 10, each stand in one text, `loom-fragment-run-limits`, the final-summary spec printed by `lym loom description-rules`, `loom-fragment-card-claims`, `loom-fragment-rename-mechanic`, `loom-fragment-design-write-limits` and the raddle proposal spec, with their phrase rows; the rules for changing code, jobs 7 to 13 with rows 4 to 6, each stand in one text (`stencil-shared-code-rules`): `loom-fragment-external-tools` with the detached-process ban in the edit directive, the gate fixers' fix, what-to-leave and commit fragments, `implementer-fragment-card` and `implementer-fragment-report-fields`, the darn writer's measurement and docs-and-commits fragments, the shell guard's gate rule, `fan-fragment-run`, `fan-fragment-dispositions` and the `await-ready` engine block; Weaver still reports OK only when every gate passed, against decision 2's recommendation; the calls on a run, jobs 14 to 17 with the orch's side of job 3 and rows 8 and 9, stand in the run-calls spec printed by `lym loom call-rules` and in one orch file for the three review requests, `role-review-request.md`: the run's parent settles every call itself, following a recorded operator decision where one answers it, and the orch files a lym bug where `role-findings.md` sends it, as decision 3 recommends; jobs 18, 19 and 22 are not yet acted on.
+ - [one-shot-comparison](one-shot-comparison.md) — a one-shot Opus agent against LoomYard's landed result on three tasks: tests, a blind review, size, time and spend.
+   Outcome: open; nothing has yet acted on the study.
+ - [lean-arras-vs-darn-bench](lean-arras-vs-darn-bench.md) — the `lean` arras profile, a one-shot Opus plan and a Sonnet Weaver, against an Opus darn writer on two landed tasks: cost, time, tests and a blind review.
+diff --git a/docs/research/one-instruction-per-job.md b/docs/research/one-instruction-per-job.md
+index f792e0a59..b6ab031ee 100644
+--- a/docs/research/one-instruction-per-job.md
++++ b/docs/research/one-instruction-per-job.md
+@@ -6,7 +6,7 @@ commit: f3a30d6b2
+ by: one-instruction-per-job, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the rules writers and reviewers share, jobs 1 to 3 on the stencil side, 5, 6, 20 and 21 with row 10, each stand in one text, `loom-fragment-run-limits`, the final-summary spec printed by `lym loom description-rules`, `loom-fragment-card-claims`, `loom-fragment-rename-mechanic`, `loom-fragment-design-write-limits` and the raddle proposal spec, with their phrase rows; the rules for changing code, jobs 7 to 13 with rows 4 to 6, each stand in one text (`stencil-shared-code-rules`): `loom-fragment-external-tools` with the detached-process ban in the edit directive, the gate fixers' fix, what-to-leave and commit fragments, `implementer-fragment-card` and `implementer-fragment-report-fields`, the darn writer's measurement and docs-and-commits fragments, the shell guard's gate rule, `fan-fragment-run`, `fan-fragment-dispositions` and the `await-ready` engine block; Weaver still reports OK only when every gate passed, against decision 2's recommendation; jobs 14 to 19 and 22 are not yet acted on.
++  open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the rules writers and reviewers share, jobs 1 to 3 on the stencil side, 5, 6, 20 and 21 with row 10, each stand in one text, `loom-fragment-run-limits`, the final-summary spec printed by `lym loom description-rules`, `loom-fragment-card-claims`, `loom-fragment-rename-mechanic`, `loom-fragment-design-write-limits` and the raddle proposal spec, with their phrase rows; the rules for changing code, jobs 7 to 13 with rows 4 to 6, each stand in one text (`stencil-shared-code-rules`): `loom-fragment-external-tools` with the detached-process ban in the edit directive, the gate fixers' fix, what-to-leave and commit fragments, `implementer-fragment-card` and `implementer-fragment-report-fields`, the darn writer's measurement and docs-and-commits fragments, the shell guard's gate rule, `fan-fragment-run`, `fan-fragment-dispositions` and the `await-ready` engine block; Weaver still reports OK only when every gate passed, against decision 2's recommendation; the calls on a run, jobs 14 to 17 with the orch's side of job 3 and rows 8 and 9, stand in the run-calls spec printed by `lym loom call-rules` and in one orch file for the three review requests, `role-review-request.md`: the run's parent settles every call itself, following a recorded operator decision where one answers it, and the orch files a lym bug where `role-findings.md` sends it, as decision 3 recommends; jobs 18, 19 and 22 are not yet acted on.
+ ```
+ 
+ ## Result
+diff --git a/internal/loomcli/callrules.go b/internal/loomcli/callrules.go
+new file mode 100644
+index 000000000..f9b6be18b
+--- /dev/null
++++ b/internal/loomcli/callrules.go
+@@ -0,0 +1,30 @@
++// callrules.go builds the call-rules verb, which prints the hub's copy of the run-calls spec.
++
++package loomcli
++
++import (
++	"github.com/Knatte18/loomyard/contracts/specs"
++	"github.com/Knatte18/loomyard/internal/specverb"
++	"github.com/spf13/cobra"
++)
++
++// callRulesVerb names the verb that prints the rules of the calls made on a run.
++const callRulesVerb = "call-rules"
++
++// callRulesCmd builds `lym loom call-rules`.
++// It prints the one text that the run's parent, its forks and the arbiter settle a run's calls by.
++// The orch reads no deployed spec by path, so the verb gives it the same rules a spawned session reads.
++func callRulesCmd() *cobra.Command {
++	return specverb.Command(callRulesVerb,
++		"print the rules of the calls made on a run: escalation causes, recording a call, a closed scope",
++		`Print the hub's copy of the run-calls spec: what each cause of a review escalation means,
++who settles a run-level call, how a call is recorded before and after the task's scope closes,
++and what the run's parent and the arbiter each do at a review escalation.
++The rules are the spec `+specs.LoomRunCallsSpecName+`, read at call time from the hub's specs directory.
++It prints as markdown, not JSON; an error prints as JSON.
++It runs from any worktree of the hub, arms no run and writes nothing.
++
++Example:
++  lym loom call-rules`,
++		specs.LoomRunCallsSpecName, specverb.HubOfCwd)
++}
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 02864d2f6..bd2c269c3 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -283,10 +283,11 @@ func (s runnerMasterStarter) StartMaster(spec shuttleengine.Spec, gate shuttleen
+ // So is the hidden broker-run verb, whose cwd is a target worktree that may hold no loom run.
+ // Arming it would abort before its RunE.
+ // So is the output-paths verb, which resolves its worktree from any directory inside it and needs no loom run.
+-// So is the description-rules verb, which reads only the hub's specs directory.
++// So are the description-rules and call-rules verbs, which read only the hub's specs directory.
+ //
+ // It reconciles the hub's config after a binary change, ahead of any config load.
+-// The reconcile comes before the skip of the groups, output-paths and description-rules, so their verbs are covered too.
++// The reconcile comes before the skip of the groups, output-paths, description-rules and call-rules,
++// so their verbs are covered too.
+ // The bare group, checklist and pusher load no loom or arras config and reconcile nothing.
+ // A cwd that is no git repository reconciles nothing either.
+ func (c *loomCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) error {
+@@ -311,7 +312,7 @@ func (c *loomCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) err
+ 			hubgeom.ReconcileBeforeLoad(location)
+ 		}
+ 	}
+-	if inReviewGroup(cmd) || cmd.Name() == shuttleengine.OutputPathsVerb || cmd.Name() == descriptionRulesVerb {
++	if inReviewGroup(cmd) || cmd.Name() == shuttleengine.OutputPathsVerb || cmd.Name() == descriptionRulesVerb || cmd.Name() == callRulesVerb {
+ 		return nil
+ 	}
+ 	if err != nil {
+@@ -602,7 +603,7 @@ Example:
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
+ 	c.addGotoWhy(gotoVerb)
+ 
+-	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), descriptionRulesCmd(), c.outputPathsCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.autorunApproveCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
++	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), descriptionRulesCmd(), callRulesCmd(), c.outputPathsCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.autorunApproveCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index b7ab54f4e..70b71f1a3 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -226,6 +226,13 @@
+ // It holds the format and content rules every writer and reviewer of a change description follows.
+ // It runs from any worktree of the hub, arms no run and writes nothing.
+ //
++// # Call rules
++//
++// `lym loom call-rules` prints the hub's copy of the run-calls spec:
++// the causes of a review escalation, who settles a run-level call, how a call is recorded and what a closed scope takes.
++// The run's parent, its forks and the arbiter settle a run's calls by it.
++// It runs from any worktree of the hub, arms no run and writes nothing.
++//
+ // # Validate plan card checks
+ //
+ // Every `lym loom validate-plan` mode but `--require-approved` also runs these card checks:
+diff --git a/internal/orchengine/prompt.go b/internal/orchengine/prompt.go
+index eb293b297..9216f3cdd 100644
+--- a/internal/orchengine/prompt.go
++++ b/internal/orchengine/prompt.go
+@@ -112,7 +112,10 @@ const exitRelaunchBeamMarker = "beam"
+ 
+ // removedRoleFiles names the on-demand files an earlier release rendered beside the role and no release renders now.
+ // RenderRoleFile deletes a copy of each, so a role directory never keeps a file the role no longer points to.
+-var removedRoleFiles = []string{"role-autonomy.md", "role-autonomy-levels.md", "role-cold-agents.md"}
++var removedRoleFiles = []string{
++	"role-autonomy.md", "role-autonomy-levels.md", "role-cold-agents.md",
++	"role-record-review.md", "role-code-review.md", "role-drift-judge.md",
++}
+ 
+ // decisionNoteTitleMarker is the role's marker that the decision-note title form fills.
+ const decisionNoteTitleMarker = "decision_note_title"
+diff --git a/internal/orchengine/prompt_test.go b/internal/orchengine/prompt_test.go
+index 7fd649ae3..84c2005d0 100644
+--- a/internal/orchengine/prompt_test.go
++++ b/internal/orchengine/prompt_test.go
+@@ -5,6 +5,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -108,7 +109,7 @@ func TestRenderFiles_WriteWithoutLeadingComment(t *testing.T) {
+ }
+ 
+ // TestRenderRoleFile_RendersWhatTheWorktreeHasActive pins the view a render reads.
+-// The role points to a request mail's file only for a request that can reach the orch.
++// The role points to a request mail's file only while a request that file handles can reach the orch.
+ // The render carries no autonomy level, and it writes none of the on-demand files an earlier release rendered:
+ // a stale copy of one left beside the role is deleted.
+ // Every on-demand file is written beside the role, free of its comment and of unfilled markers.
+@@ -118,20 +119,23 @@ func TestRenderRoleFile_RendersWhatTheWorktreeHasActive(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	requestFiles := map[RoleRequest]string{
+-		RequestDiscussionReview: "role-record-review.md",
+-		RequestCodeReview:       "role-code-review.md",
+-		RequestDriftJudge:       "role-drift-judge.md",
++		RequestDiscussionReview: "role-review-request.md",
++		RequestCodeReview:       "role-review-request.md",
++		RequestDriftJudge:       "role-review-request.md",
+ 		RequestRowReached:       "role-row-reached.md",
+ 	}
+-	requestOfFile := make(map[string]RoleRequest, len(requestFiles))
++	requestsOfFile := make(map[string][]RoleRequest, len(requestFiles))
+ 	for request, file := range requestFiles {
+-		requestOfFile[file] = request
++		requestsOfFile[file] = append(requestsOfFile[file], request)
+ 	}
+ 	everyRequest := map[RoleRequest]bool{}
+ 	for request := range requestFiles {
+ 		everyRequest[request] = true
+ 	}
+-	removedFiles := []string{"role-autonomy.md", "role-autonomy-levels.md", "role-cold-agents.md"}
++	removedFiles := []string{
++		"role-autonomy.md", "role-autonomy-levels.md", "role-cold-agents.md",
++		"role-record-review.md", "role-code-review.md", "role-drift-judge.md",
++	}
+ 	tests := []struct {
+ 		name     string
+ 		requests map[RoleRequest]bool
+@@ -187,8 +191,8 @@ func TestRenderRoleFile_RendersWhatTheWorktreeHasActive(t *testing.T) {
+ 					t.Errorf("on-demand file %s keeps an unfilled marker", name)
+ 				}
+ 				wantNamed := true
+-				if request, isRequestFile := requestOfFile[name]; isRequestFile {
+-					wantNamed = tt.requests[request]
++				if requests, isRequestFile := requestsOfFile[name]; isRequestFile {
++					wantNamed = slices.ContainsFunc(requests, func(request RoleRequest) bool { return tt.requests[request] })
+ 				}
+ 				if named := strings.Contains(string(role), "`"+name+"`"); named != wantNamed {
+ 					t.Errorf("role names %s = %v; want %v", name, named, wantNamed)
