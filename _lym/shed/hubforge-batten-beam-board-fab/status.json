@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T14:43:09Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/hubforge-batten-beam-board-fab/_lym/landing/summary.md",
+      "at": "2026-12-18T15:01:49Z",
+      "started_at": "2026-12-18T14:43:12Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T15:00:12.541378872Z",
+          "end": "2026-12-18T15:00:12.573593226Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T15:00:12.719308821Z",
+          "end": "2026-12-18T15:01:47.290150424Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T15:01:47.359469108Z",
+          "end": "2026-12-18T15:01:47.364729717Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T15:01:47.426341345Z",
+          "end": "2026-12-18T15:01:47.576979126Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T15:01:47.647426721Z",
+          "end": "2026-12-18T15:01:47.647606056Z"
+        }
+      ]
     }
   ],
   "product": {

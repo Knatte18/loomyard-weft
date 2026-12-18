@@ -1,0 +1,74 @@
+{
+  "session_id": "be5c660d-173c-4f05-ab07-dc8cf8cc5053",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 224,
+  "cache_write_tokens": 678881,
+  "cache_read_tokens": 10153651,
+  "output_tokens": 145887,
+  "cost_usd": 6.052205699999998,
+  "started": "2026-12-18T14:43:20Z",
+  "ended": "2026-12-18T15:01:47Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 140,
+      "cache_write_tokens": 170562,
+      "cache_read_tokens": 6928446,
+      "output_tokens": 43827,
+      "cost_usd": 3.115599199999999
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 84,
+      "cache_write_tokens": 508319,
+      "cache_read_tokens": 3225205,
+      "output_tokens": 102060,
+      "cost_usd": 2.9366065
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a7d7eeaebebe5bbff.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 16,
+      "cache_write_tokens": 99139,
+      "cache_read_tokens": 481596,
+      "output_tokens": 13009,
+      "cost_usd": 0.47428870000000006
+    },
+    {
+      "id": "agent-aa2fbda82edbf7b13.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 22,
+      "cache_write_tokens": 147091,
+      "cache_read_tokens": 1053783,
+      "output_tokens": 22409,
+      "cost_usd": 0.8026181000000001
+    },
+    {
+      "id": "agent-ab3454a7b96734d91.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 26,
+      "cache_write_tokens": 164875,
+      "cache_read_tokens": 1074251,
+      "output_tokens": 38143,
+      "cost_usd": 1.0085197000000001
+    },
+    {
+      "id": "agent-ab64b2d3843fe6d8f.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 20,
+      "cache_write_tokens": 97214,
+      "cache_read_tokens": 615575,
+      "output_tokens": 28499,
+      "cost_usd": 0.6511799999999999
+    }
+  ]
+}
