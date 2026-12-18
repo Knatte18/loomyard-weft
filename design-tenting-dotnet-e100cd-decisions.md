@@ -10,14 +10,18 @@ so every node dies and the build ends after 10 minutes with 0 errors;
 behind that, NuGet cannot read `~/.nuget/NuGet/NuGet.Config`.
 A `/tmp` `[socket]` grant plus `[read]` on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages` let restore and build pass.
 
-Findings that ask for a decision:
+## Decided
 
-- **How to cure the worker-node pipe.** A `socket` grant on `/tmp` cures it, but it reaches `/tmp/tmux-1000`,
-  so a tented program could replace a tmux server's socket; the report advises against shipping it.
-  The choices: a private `/tmp` per start in tenter, `-m:1` in .NET hubs' build and tier commands (not tried),
-  or the grant despite the risk.
+- **The worker-node pipe** (operator, 2026-12-18): each tent gets a private mount namespace inside tenter,
+  with its own `/tmp` and its own scratch home for tool caches.
+  The `/tmp` socket grant, which reaches `/tmp/tmux-1000`, is not shipped, and `-m:1` is not used.
+  The work is a task on the tenter hub; loomyard bumps the tenter module once it is released.
+
+## Open
+
 - **Whether the shipped agent policy grants read on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.**
   They hold while every package is already in the host cache; a `NuGet.Config` with feed credentials would hand them to the tent.
+  A private scratch home may settle this case as well.
 - **What to do about the NU1900 audit warnings** (no write on `~/.local/share/NuGet/http-cache`):
   leave them, grant the write, or set `NuGetAudit=false` in .NET hubs.
 - **Whether to prove the tented drift capture and `dotnet test`** once a fix lands; neither was run tented.
