@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:22:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:22:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T17 creel-machine-ma-followup-2b2ddd
+## S1 creel-machine-ma-followup-2b2ddd
 
+- 12-18 21:22 board-write by operator: changed S1 creel-machine-ma-followup-2b2ddd: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
 - 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
 - 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
