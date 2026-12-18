@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-18T10:40:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## loomcli-core-landing-wiring
+
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+
 ## stencil-fragment-includes
 
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
