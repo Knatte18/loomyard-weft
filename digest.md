@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:44:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:44:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 budget-findings-halt-landing
+
+- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
+- 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
 
 ## tenter-bump-v0-12-0
 
@@ -236,10 +241,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: depends_on, because Waits its note B1 named.
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B1 made a darn task by the bug rule of lym board entry-types.
 - 12-18 15:10 board-write by ly:orch: created B1 circling-continue-ignores-grant (note)
-
-## B3 budget-findings-halt-landing
-
-- 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
 
 ## T12 battencli-code-share-restructure
 
