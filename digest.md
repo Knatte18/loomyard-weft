@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:41:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:41:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R3 cold-restore-sent-bytes
+
+- 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
 
 ## T7 raddle-cross-hub-depends
 
