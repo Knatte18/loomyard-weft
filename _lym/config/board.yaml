@@ -60,3 +60,4 @@ labels:
     weaver: the weaver, a planned role or program (see entry weaver)
     desktop: the desktop launchers and desktop hooks (internal/desktoplauncher, internal/desktophook)
     farm: 'Gate farm: the farm server (cmd/lymfarm, farmserve, farmwire, farmlisten) and the caller that sends tier runs to a farm host'
+intake_trusted_logins: [HenrikNORCE]
