@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:15:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:15:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-stop-strands-runs
+
+- 12-18 18:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap that a run already reported failed before the next dobby's pass stays halted; the case seen is covered, every Go driver path re-steps a resume_stop stop, and the dobby's pick-up of such a failed run is filed as a follow-up note. The ruling leaves no fixer work, F1 (the only BLOCKING finding) was verified fixed, and the round has no live red gate.
+- 12-18 17:12 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
+- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
+- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
+- 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
+- 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
 
 ## tent-grants-by-c0d30c-decisions
 
@@ -237,15 +247,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
-
-## beam-stop-strands-runs
-
-- 12-18 17:12 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
-- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
-- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
-- 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
-- 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
 
 ## triage-line-undelivered
 
