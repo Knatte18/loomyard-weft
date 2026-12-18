@@ -1,6 +1,6 @@
 # Approve the new agent policy in lyt, cs and sbone on Neve
 
-`approve-sandbox-agent-policy` · Note · user · done
+`approve-sandbox-agent-policy` · Note · user
 
 The orch copied lym's shipped agent policy of `ef2ddaa2b` (tenter v0.13.0: private `/tmp` and home, read-only `~/.nuget/packages`) into the `_tenter/` of each sandbox hub's Bolt checkout and pushed it.
 A tented start in those hubs is refused until the operator approves the changed copy on the machine.
