@@ -2,8 +2,6 @@
 
 `weave-batch-skew-misclassed` · Task · bug, gate, loom, webster, shed
 
-Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md)
-
 Two webster fixes.
 
 ## Cold fixer leaves an edit uncommitted (issue #487)
