@@ -1,14 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/loomrecipe, github.com/Knatte18/loomyard/internal/shuttleparity, github.com/Knatte18/loomyard/internal/tendercli, github.com/Knatte18/loomyard/internal/tenting, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/tmuxkit-closure-cut/.lym/verify/verify-10.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then resume it; each package's budget finding line in the output names what rose",
-  "halt_kind": "budget-only",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "Finalize → stuck",
-    "wait": "landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/loomrecipe, github.com/Knatte18/loomyard/internal/shuttleparity, github.com/Knatte18/loomyard/internal/tendercli, github.com/Knatte18/loomyard/internal/tenting, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/tmuxkit-closure-cut/.lym/verify/verify-10.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then resume it; each package's budget finding line in the output names what rose"
+    "wait": ""
   },
   "history": [
     {
