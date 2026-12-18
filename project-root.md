@@ -78,7 +78,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | `draft` **Finalize re-halts at the parent lock after each goto/resume the halt note prescribes** | [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md) | darn · solid | T46<br>T45<br>T51<br>T53<br>T14<br>T13 |  |  | 2m<br>0m | landing, tender, loom |
-| T28 | `draft` **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light |  |  |  | 2m<br>0m | burler, shed |
+| T28 | `draft` **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11<br>T18<br>T22 |  |  | 2m<br>0m | burler, shed |
 
 ## Bugs (1)
 
