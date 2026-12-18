@@ -2,7 +2,7 @@
 
 `trial-step3-rerun-cs-sbone` · Note · research
 
-Depends on: [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md)
+Depends on: `ten:private-tmp-and-scratch-home`
 
 ## Seen
 
