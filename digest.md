@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:02:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:03:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## halt-note-flattens-stop-report
 
+- 12-18 19:03 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-18 19:02 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
 - 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
