@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:49:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:49:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-test-restructure
@@ -739,6 +739,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 06:49 board-write by operator: changed T11 planparser-extensionless-targets: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; created T28 loomcli-core-landing-wiring (task); created T48 loomcli-core-records-await (task)
 - 12-18 06:37 settle by ly:triage: the triage agent settled its line: tasks made: `scoper-none-silent-nested-module` (`scoper-none-silent-nested-module`, `card-gate-extensionless-renames`, `place-tier-farm-lost-race`), `gates-skip-guards-and-new-tests` (`gates-skip-guards-and-new-tests`), `weave-batch-skew-misclassed` (`cold-fixer-uncommitted-edit`, `weave-batch-skew-misclassed`), `fork-git-guard-heredoc-data` (`fork-git-guard-heredoc-data`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `scoper-none-silent-nested-module`, `gates-skip-guards-and-new-tests`, `weave-batch-skew-misclassed`, `fork-git-guard-heredoc-data`, because Grouped the seven notes by package into four darn tasks, each made in one create write and then released with its depends_on set. scoper-none-silent-nested-module bundles E2, B1 and B3 (gatecli), and weave-batch-skew-misclassed bundles B2 and B4 (websterengine). gates-skip-guards-and-new-tests and fork-git-guard-heredoc-data are single-note tasks. The tasks are chained in this order: the gatecli bundle, then gates-skip-guards-and-new-tests, then weave-batch-skew-misclassed. This breaks the cycles that the notes' mutual waits would have closed.
 - 12-18 06:37 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; removed T28 intake-trusted-logins
 - 12-18 06:34 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
