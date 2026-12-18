@@ -2,8 +2,6 @@
 
 `pattern-md-at-headroom` · Task · enhancement, pattern, lint · starting · Worktree-Create
 
-Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
-
 ## Seen
 
 PATTERN.md stood at 15,522 bytes on 2026-12-18, 42 bytes under the headroom line of `internal/patternlint` (15,564, 95% of 16 KiB).

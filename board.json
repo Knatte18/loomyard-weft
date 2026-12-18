@@ -98,9 +98,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "peer-service-pairing"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Prove the OS pieces the fakes stand in for, on two real machines at home",
       "body": "A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.\nThe fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:\nsubordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,\nthe sshd drop-in, the forced commands and `permitlisten` lines in `authorized_keys`, and one machine's gate tier run served by the other.\n\nThe operator runs it from home, where every machine is on one LAN.\n\n## Machines\n\n- **Neve** (Kubuntu laptop): the sending hub. Runs lym with Claude, has SSH in and out, Tailscale and the Slack bridge.\n- **Septim** (Windows 11 desktop, lym under WSL2): the serving machine; it already runs the server farm.\n  Today's lym is untested under WSL2, so the trial's first step checks that `lym version`, `lym machine start`\n  and an own-user start probe work there before any peer step.\n- **OSL46** (Ubuntu work laptop): reachable over SSH on the LAN, no Tailscale; runs lym with Claude and the Slack bridge.\n  A second sender once Neve and Septim pass; its Cortex XDR holds each new binary about 10 s and scans every file opened,\n  so record its timings apart.\n\n## Steps\n\n1. On Septim under WSL2: install the release, run the own-user start probe, and record each of its named checks.\n   The operator sets up subuid and subgid and the sshd drop-in by hand where the peer setup script asks for it.\n2. Approve the peers on both sides (`lym peer approve`), and record the offer and the peer record each side holds.\n3. From Neve, run one tier 1 `lym gate test --host farm` on a named package with Septim as its farm peer,\n   and record where it ran, its time and its result.\n   Without `--host farm` the call weighs Neve too and may run there.\n4. Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward.\n\n## Cap\n\nOne pair of machines, one package, one gate call per step, no repeats.\nThe operator runs the steps on Septim from a host shell; the run's writer runs the Neve steps from its pane\nand commits a report of what ran and what it recorded.\n",
@@ -123,9 +121,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-service-pairing"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "In farm-user mode the farm server at /var/lib/lymfarm/lym starts no followInstalled loop (lymnet/farmserve/serve.go serveStored runs it only when opts.OwnUser != nil). A deploy on a farm-user serving machine therefore reaches a machine that only sends runs to it only after a caller pushes a newer release or the peer setup script runs again. Closing this needs a verified-release directory that the farm user can read, which tools/deploy and the operator's state directory do not provide today, and a design for how the farm user's server follows it under PATTERN-lym-release. The peer-watch-release-docs run accepted the gap (review finding F3) because its record adds no release channel.\n\nThe arbiter of run peer-watch-release-docs left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap. A farm user's server takes a new lym only from a caller's push or the next run of the peer setup script, as docs/gate-farm.md states. A farm-user server that follows the operator's verified release is left to a later task.\n",
@@ -162,34 +158,6 @@
       "project": "peer-machines"
     },
     {
-      "id": 2938,
-      "handle": "T17",
-      "slug": "peer-service-pairing",
-      "title": "The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "docs",
-        "heddle",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record, peer-start-root-steps' peer service mode, setup record, policy and offer SSH destination, and lymnet-farm-layer's job stand-in. Code facts the record does not state: offer tokens are MakeOffer and ReadOffer in peerengine offer.go (73, 104), with ensurePeerKey :157 and requireTrust :139; no Go file reads tailscale today; the release push is farmlisten/update.go (FrameReleasePush) to farmserve push.go (takeReleasePush :161, verifyPushed :90) and release.go's releaseStore, with lymrelease Install at install.go:48; the glossaries are internal/heddleengine/glossary.md and glossary-core.md.\nDelivers: D12 whole but the offer SSH destination peer-start-root-steps builds: the tailscale status reader, the listener on tailnet addresses alone with the UserID and tag checks, the WSL listen and fill-in of the dialled address, the offer exchange with hubs and packages, the pending store with its caps, expiry and marked keys. D13 whole: approve from the pending offer, the pairing code, the one yes on a terminal, the release-key pin, offers with no release key. D15 whole: `lym peer join`. D16 whole: the peer service pushing and installing releases. D17's paths kept and tested. D3's hub facts reader, its stand-in and the contract test with both halves, lymnet-farm-layer having built the job half's stand-in. D2's admission of the peer service in farmwire's route test. D18 whole: docs/gate-farm.md, docs/overview.md and both glossaries. PATTERN-peer-join.\nExports: Discovery, the pending store and the offer exchange, run by the peer service mode in this part; the pairing code, called by `lym peer approve` in this part; the hub facts reader interface, implemented by cmd/lym on hubregistry and configengine and called by the peer service at each exchange and approval in this part; `lym peer join`, a cobra command of peercli; the release channel, run by the peer service in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2700 changed lines)\n- internal/peercli (about 900 changed lines)\n- cmd/lym (about 450 changed lines)\n- docs (about 250 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- . (about 10 changed lines)\n- pattern (about 30 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-17T09:56:38Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "solid",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "342f69ba7181320dc31e29d4bca0a7025a4c5d5b30839aac5bc3ec4ebbc76af1"
-    },
-    {
       "id": 2942,
       "handle": "T19",
       "slug": "skills-only-load-sources",
@@ -202,9 +170,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-service-pairing"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe operator finds the board-policy skill far too long, and dislikes a skill being the source of anything (2026-12-16).\nToday board-policy is rendered from `internal/heddleengine/board-policy.md` and holds the rules themselves, and ly:board holds the board verbs documentation.\nStencils often need what a skill holds, and today they cannot read it from one place.\n\n## Idea\n\nContent that more than one kind of reader needs, such as a skill and a stencil, lives in one shared shipped file or in code;\neach skill and stencil that needs it loads or points at that file, and never holds its own copy.\nA skill whose content only that skill's readers need may keep it.\nSplit board-policy into short shipped files by topic, each loaded only where needed, and cut what lym already enforces in code.\n\nOperator decision (2026-12-17): no universal rule that a skill is never a source;\nthe rule is that content a stencil or another reader also needs moves to a shared place.\n\n\n## The board texts from the instruction study\n\nThe report `docs/research/one-instruction-per-job.md` gives jobs 18, 19 and 22, the board texts, to this task:\nstate each once, as its shared texts give them.\n",
@@ -274,7 +240,6 @@
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
       "order": [
-        "peer-service-pairing",
         "peer-watch-relea-followup-e1f1b8",
         "septim-unattended-setup"
       ],
@@ -464,9 +429,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-service-pairing"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one",
       "body": "## Seen\n\nPATTERN.md stood at 15,522 bytes on 2026-12-18, 42 bytes under the headroom line of `internal/patternlint` (15,564, 95% of 16 KiB).\nThat day, two runs each had a new entry declared in their decision record, `peer-service-pairing` (PATTERN-peer-join) and `loomcli-core-records-await` (PATTERN-loom-core).\nEach failed the headroom lint and stopped to ask the orch which other entries to shorten.\nThe orch had to split the entries between the two runs so that they would not conflict in PATTERN.md.\n\n## Idea\n\nGive PATTERN.md room on its own: one task shortens every long entry's wording and moves the detail to its background file, leaving the rules unchanged.\nIts target is a margin under the line, such as 2 KiB.\nA Discussion that declares a new PATTERN entry then also states which entries it shortens, when the entry would pass the line.\n",
@@ -692,35 +655,6 @@
       "filed_by": "tent-grants-by-tool-query"
     },
     {
-      "id": 3063,
-      "handle": "T27",
-      "slug": "finalize-parent-lock-rehalt-loop",
-      "title": "Finalize re-halts at the parent lock after each goto/resume the halt note prescribes",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "landing",
-        "tender",
-        "loom"
-      ],
-      "issues": [
-        500
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/battenshed"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #500](https://github.com/Knatte18/loomyard/issues/500).\n\nWhat happened: a run at Finalize halted four times in a row while waiting for the parent lock on `main` held by another run.\nEvery halt note carries the same way forward, and following it produced the next identical halt:\n`halted while waiting for the parent lock on \"main\" held by scoper-none-silent-nested-module, as \"lym loom pause --after Finalize\" asked; way forward: run \"lym loom goto --to Finalize\", then \"lym loom resume\"`\nHistory shows the loop: `Finalize / stuck` (repeats 1), then `Finalize / goto`, `Finalize / stuck`, `Finalize / goto`, `Finalize / stuck`, `Finalize / goto`, `Finalize / stuck`; each goto-resume pair ended 7 to 30 seconds later in the same halt.\n\nWhy abnormal: the halt is attributed to \"lym loom pause --after Finalize\", and the prescribed goto + resume does not clear that pause or wait for the lock, so the way forward cannot succeed while the lock is held. The halt is also anomaly `escalation-to-human` for a transient wait on another run.\n\nWhat to do:\n- Make the pause-after-Finalize wait on the parent lock block until the lock frees, or clear the pause when goto re-enters the row.\n- Make the halt note name the lock holder's expected release, or a verb that waits on it, instead of a goto that re-halts at once.\n\nProvenance: hubforge-batten-beam-board-fab/loom-halt-2.md, hubforge-batten-beam-board-fab/loom-halt-3.md, hubforge-batten-beam-board-fab/loom-halt-4.md, hubforge-batten-beam-board-fab/loom-halt-5.md",
-      "status": "done",
-      "created": "2026-12-18T16:43:26Z",
-      "revised": "2026-12-18T16:48:14Z",
-      "released": "2026-12-18T16:45:58Z",
-      "profile": "solid"
-    },
-    {
       "id": 3064,
       "handle": "T28",
       "slug": "burler-fix-no-review-on-resume",
@@ -772,14 +706,12 @@
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
         "creel-machine-mail-peer-links",
-        "peer-service-pairing",
         "farm-own-user-test-leftover",
         "gate-place-ignores-host-load",
         "farm-release-swa-followup-73d2f5",
         "bouncer-gate-misses-guards",
         "burler-fix-no-accepted-review",
-        "burler-fix-gate-no-comment-lint",
-        "finalize-parent-lock-rehalt-loop"
+        "burler-fix-gate-no-comment-lint"
       ],
       "touches": [
         "internal/landingshed",
