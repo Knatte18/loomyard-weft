@@ -1,6 +1,6 @@
 # The dobby stops scheduling when a deferred board push leaves the board ahead of origin
 
-`dobby-catchup-board-ahead` · Task · bug, dobby, board
+`dobby-catchup-board-ahead` · Task · bug, dobby, board · starting · Worktree-Create
 
 Depends on: [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md)
 
