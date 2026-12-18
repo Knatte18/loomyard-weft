@@ -1,0 +1,1080 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index e18fbb833..8ee17f3f4 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -29,6 +29,8 @@ var unboundedWaitFiles = []string{
+ 	"internal/reedcli/watchdog.go",
+ 	"internal/reedcli/barpush.go",
+ 	"internal/orchengine/watchloop.go",
++	"internal/orchengine/dobbywatch.go",
++	"internal/orchcli/dobbywatch.go",
+ 	"internal/dobbyengine/loop.go",
+ 	"internal/hubview/run.go",
+ 	"internal/battenshed/land.go",
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index d33c1ea25..e9ef85b81 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -41,7 +41,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/decision.go":            2154,
+ 	"internal/loomcli/landingdeps.go":         1177,
+ 	"internal/loomcli/wiring.go":              1651,
+-	"internal/orchcli/start.go":               1040,
++	"internal/orchcli/start.go":               1029,
+ 	"internal/orchengine/watcher.go":          1153,
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1063,
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 2a4c87b41..2b87b286b 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -686,6 +686,7 @@ func runDobbyWith(
+ 		}
+ 		return nil
+ 	}
++	deps.Confine, deps.OOMKills = dobbyConfine(), proc.OOMKillsInCgroup
+ 	switch err := dobbyengine.Run(ctx, geom, deps); {
+ 	case errors.Is(err, dobbyengine.ErrDobbyRunning):
+ 		return output.Ok(out, map[string]any{"already_running": true})
+diff --git a/internal/beamcli/dobbyscope.go b/internal/beamcli/dobbyscope.go
+new file mode 100644
+index 000000000..92a3354da
+--- /dev/null
++++ b/internal/beamcli/dobbyscope.go
+@@ -0,0 +1,42 @@
++// dobbyscope.go moves the running dobby into the memory-capped scope of its own that its pid names.
++
++package beamcli
++
++import (
++	"os"
++	"path"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// dobbyConfine returns the seam that moves the dobby into its scope, nil in a test binary.
++// A test runs its dobby in its own process, and moving that process would take it out of the cap its test run holds.
++func dobbyConfine() func(limit int64) (string, error) {
++	if testing.Testing() {
++		return nil
++	}
++	return confineDobby
++}
++
++// confineDobby moves this process into the scope dobbyengine.ScopeUnit names for its pid.
++// The scope caps its memory at limit bytes with no swap, and a limit of 0 sets no cap.
++// It returns the cgroup the process runs in afterwards.
++// A process already in that scope, as after a re-exec, stays there and nothing is spawned.
++// A move that fails returns its error beside the cgroup the process stayed in, "" when that does not read.
++func confineDobby(limit int64) (string, error) {
++	pid := os.Getpid()
++	unit := dobbyengine.ScopeUnit(pid)
++	current, readErr := proc.ProcessCgroup(pid)
++	if readErr == nil && path.Base(current) == unit {
++		return current, nil
++	}
++	logger.Info("beamcli: moving the dobby into a scope of its own through busctl", "pid", pid, "scope", unit, "bytes", limit)
++	cgroup, err := proc.CapProcessMemory(pid, unit, limit)
++	if err != nil {
++		return current, err
++	}
++	return cgroup, nil
++}
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 78114b5aa..eafdf78e1 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -325,6 +325,10 @@
+ // It runs `dobbyengine.Run` over `hubDobbyDeps` under a SIGINT/SIGTERM context.
+ // It registers its `runproc` record only once `Run` holds the lock,
+ // so the pair teardown of a landed beam can end that beam's dobby.
++// Once it holds the lock it moves into the scope `dobbyengine.ScopeUnit` names for its pid.
++// The scope is capped at `beam.dobby_memory_max_mib`, so the dobby never counts against its starting pane's cap.
++// That holds whether `lym beam start` ran in the orch's pane or in a host shell.
++// A dobby a test binary runs stays where it is.
+ // It prints `already_running` when the lock stays held past the lock wait.
+ //
+ // Its gate-hold notices, run notices and watch lines carry the run's beam.autonomy level, read as each is built.
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 182bffc68..2d13e79a6 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -248,7 +248,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 	}
+ 	wantLocalDenied := map[string][]string{
+ 		"batten":  {"close_window_command", "open_ide_command", "open_window_command", "seed_ide_command"},
+-		"beam":    {"autonomy_cells", "hub_max_runs"},
++		"beam":    {"autonomy_cells", "dobby_memory_max_mib", "hub_max_runs"},
+ 		"claude":  {"account_letters", "account_numbers", "binary", "deny_ask_user_question", "pacing"},
+ 		"codex":   {"binary", "sandbox_mode", "writable_roots"},
+ 		"reed":    {"buttons", "debug_log", "mouse", "shell", "tmux", "tmux_conf"},
+@@ -289,7 +289,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 			}
+ 			wantMachineKeys := []string{}
+ 			if m.Name == "beam" {
+-				wantMachineKeys = []string{"hub_max_runs"}
++				wantMachineKeys = []string{"dobby_memory_max_mib", "hub_max_runs"}
+ 			}
+ 			if m.Name == "gate" {
+ 				wantMachineKeys = []string{"farm.listen", "farm.peers", "farm.slots", "farm.ssh", "farm.tier_parallel", "farm.transport", "slots", "tier_parallel"}
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 0dba8edae..541741575 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -154,6 +154,8 @@ type Config struct {
+ 	TaskHeadroom int `yaml:"task_headroom"`
+ 	// AdoptFixTries is the most fix tasks a failed adopt check files for the worktree's subject between two hand adopts; 0 files none.
+ 	AdoptFixTries int `yaml:"adopt_fix_tries"`
++	// DobbyMemoryMaxMiB is the memory cap, in MiB, of the scope the dobby moves into once it holds its lock; 0 sets no cap.
++	DobbyMemoryMaxMiB int `yaml:"dobby_memory_max_mib"`
+ 	// GateHoldFactor times a tier's gate.tiers.<tier>.timeout_min is how long a run may hold a gate slot unnoticed.
+ 	// 0 sends no gate-hold notice and opens no gate stall.
+ 	GateHoldFactor float64 `yaml:"gate_hold_factor"`
+@@ -193,8 +195,8 @@ type Config struct {
+ }
+ 
+ // ConfigSpec returns beam's layered-load spec: a per-worktree module.
+-// Every key but beam.hub_max_runs is open to the local layer.
+-// That key bounds what the hub's worktrees share on one machine, so it takes a machine override instead.
++// beam.hub_max_runs and beam.dobby_memory_max_mib bound what the hub's worktrees share on one machine.
++// Each takes a machine override in place of a local one.
+ // beam.pull_request decides how a task lands, never what lands,
+ // so a task's run settings may set it like beam.land_notice.
+ // test_map_upkeep, test_map_every and test_map_batch are retired: a layer that still holds one loads as if it did not,
+@@ -221,6 +223,7 @@ func ConfigSpec() configengine.Spec {
+ 			AccountKey:                   configengine.CategoryNone,
+ 			TaskAccountKey:               configengine.CategoryNone,
+ 			"adopt_fix_tries":            configengine.CategoryNone,
++			dobbyMemoryMaxKey:            configengine.CategoryMachine,
+ 			gateHoldFactorKey:            configengine.CategoryNone,
+ 			gateHoldMinKey:               configengine.CategoryNone,
+ 			haltChaseMinKey:              configengine.CategoryNone,
+@@ -291,6 +294,7 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		{"board_tidy_timeout_min", cfg.BoardTidyTimeoutMin},
+ 		{"task_headroom", cfg.TaskHeadroom},
+ 		{"adopt_fix_tries", cfg.AdoptFixTries},
++		{dobbyMemoryMaxKey, cfg.DobbyMemoryMaxMiB},
+ 	} {
+ 		if key.value < 0 {
+ 			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %d: must not be negative; way forward: fix it with `lym config beam --set %s=<value>`", keyName(key.name), key.value, key.name))
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 148a4383f..b2716fc75 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -50,7 +50,7 @@ func readBeamValues(t *testing.T, baseDir string) map[string]any {
+ func defaultsWith(change func(*Config)) Config {
+ 	cfg := Config{
+ 		MaxRuns: 3, HubMaxRuns: 8, BoardTidyEvery: 5, BoardTidyTimeoutMin: 30,
+-		TaskHeadroom: 500, AdoptFixTries: 3,
++		TaskHeadroom: 500, AdoptFixTries: 3, DobbyMemoryMaxMiB: 16384,
+ 		GateHoldFactor: 1.5, GateHoldMin: 90, HaltChaseMin: 10,
+ 		IntakeIntervalMin: 60, TriageWaitH: 24,
+ 		OrchWakeBatched: "landing,lym-settle", ReportBatchMin: 60,
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index c8eadbb65..6674caeee 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -35,6 +35,8 @@
+ //
+ //   - The lock at Geometry.LockPath is the one decision whether this process is the dobby.
+ //     A lock that stays held returns ErrDobbyRunning.
++//     Once it holds the lock it moves into a scope of its own capped at `beam.dobby_memory_max_mib`, through Deps.Confine.
++//     A fresh start logs the OOM kill that ended the dobby its state record names, read through Deps.OOMKills.
+ //   - A beam dobby ends when its worktree is gone, after it stops the tidy and describer agents it last saw in flight.
+ //     The test is the absence of the worktree's `.git` and never of its root,
+ //     because every state write recreates the record's directory.
+@@ -353,8 +355,7 @@
+ //   - A stall still standing `beam.halt_chase_min` past its second chase is posted as a knock-off,
+ //     whatever its kind, idle and row-overrun stalls included.
+ //     The line of a post made while the orch's slack button is off or unreadable also goes to the orch, tried until it lands.
+-//     A chase that finds no orch strand counts as sent, so the post still follows,
+-//     but it writes no chase event.
++//     A chase that finds no orch strand counts as sent, so the post still follows, but it writes no chase event.
+ //   - The orch answers a chase with `lym beam chase-wait <slug> <stall-key> --until <time>`,
+ //     which RecordChaseWait keeps in the run's entry of the state record:
+ //     the stall is neither chased nor posted until that time, and is chased again once it passes if it still stands.
+@@ -518,8 +519,7 @@
+ //
+ // The batched report:
+ //
+-//   - The hand-backs, chases, run notices, landing notices and lym settles the dobby sends the orch
+-//     each carry an event class.
++//   - The hand-backs, chases, run notices, landing notices and lym settles the dobby sends the orch carry an event class.
+ //     A halt it reads is a hand-back, a `[dobby chase]` line a chase, and a run notice a run-notice.
+ //     The line of a run that landed is a landing, bar a motif run's Sketch line and the line of an empty landing;
+ //     those lines and the line of a run that ended without landing are hand-backs.
+diff --git a/internal/dobbyengine/keynames.go b/internal/dobbyengine/keynames.go
+index 50c8d5297..0ba355d13 100644
+--- a/internal/dobbyengine/keynames.go
++++ b/internal/dobbyengine/keynames.go
+@@ -16,6 +16,9 @@ const (
+ 	gateHoldMinKey    = "gate_hold_min"
+ )
+ 
++// dobbyMemoryMaxKey is the beam.yaml key of the memory cap of the scope the dobby moves into.
++const dobbyMemoryMaxKey = "dobby_memory_max_mib"
++
+ // haltChaseMinKey is the beam.yaml key of the minutes a stall stands before its chase.
+ // The same minutes part one chase from the next, and the second chase from the knock-off post.
+ const haltChaseMinKey = "halt_chase_min"
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 37fbbcffd..194bd2c74 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -103,6 +103,15 @@ type Deps struct {
+ 	// Locked runs once the lock is held, before the state record is written; nil does nothing.
+ 	// An error from it ends the dobby.
+ 	Locked func() error
++	// Confine moves this process into a scope of its own whose memory is capped at limit bytes, 0 for no cap.
++	// It runs once Locked has, and returns the cgroup the process runs in afterwards.
++	// A process already in its own scope, as after a re-exec, stays there.
++	// A move that fails returns its error beside the cgroup the process stayed in, "" when that does not read.
++	// A nil Confine moves nothing, and the state record then names no cgroup.
++	Confine func(limit int64) (cgroup string, err error)
++	// OOMKills reads the processes the kernel journal records as OOM-killed in cgroup, oldest first.
++	// A fresh start reads it for the cgroup the dobby before it recorded; a nil OOMKills reads nothing.
++	OOMKills func(cgroup string) ([]proc.OOMKill, error)
+ 	// ProbeInterval is batten's `notice_probe_s`; a value below one second is floored to it with one Warn.
+ 	ProbeInterval time.Duration
+ 	// TickStarts runs first in each tick, so a seam can drop what it read for the last tick; nil does nothing.
+@@ -394,6 +403,7 @@ func (d *daemon) run(ctx context.Context, reexec bool) error {
+ 			return err
+ 		}
+ 	}
++	d.confine(d.deps.Now())
+ 	if err := d.recordStart(); err != nil {
+ 		return err
+ 	}
+@@ -426,6 +436,8 @@ type daemon struct {
+ 	probe time.Duration
+ 	// startTicks is this process's start time, written beside every pid the dobby records.
+ 	startTicks string
++	// cgroup is the cgroup Deps.Confine left this process in, "" when it named none.
++	cgroup string
+ 	// started is when this process started; a report mark made fresh lists the events stamped from it.
+ 	started time.Time
+ 	// reportFailures guards the batched report's reads, posts and mark writes by step.
+@@ -691,6 +703,9 @@ func (d *daemon) postRefusedReexec(ctx context.Context) {
+ // A record with this pid and these start ticks owes nothing.
+ // One with this pid and no ticks owes a full pass and gains the ticks.
+ // Any other start owes the catch-up from origin and a full pass, and rewrites the pid, the start time and the ticks.
++// It logs first whether the OOM killer ended the dobby the record named.
++// Every start records the cgroup Deps.Confine left this process in,
++// and a re-exec keeps the recorded one when it names none.
+ // A re-exec follows no absence, so it owes the catch-up only while the record holds a wait, which only a success clears.
+ // A fresh start drops the recorded wait, so a wait recorded after it counts from its own first failure.
+ func (d *daemon) recordStart() error {
+@@ -705,19 +720,25 @@ func (d *daemon) recordStart() error {
+ 	}
+ 	own := found && record.PID == os.Getpid()
+ 	if own && record.StartTicks == d.startTicks {
+-		return nil
++		return d.recordCgroup(record)
+ 	}
+ 	d.owesAll = true
+ 	if own && record.StartTicks == "" {
+ 		return UpdateState(d.geom.StatePath, func(s *State) error {
+ 			s.StartTicks = d.startTicks
++			if d.cgroup != "" {
++				s.Cgroup = d.cgroup
++			}
+ 			return nil
+ 		})
+ 	}
+-	d.oweCatchUp()
+ 	now := d.deps.Now()
++	if found {
++		d.logPreviousEnd(now, record)
++	}
++	d.oweCatchUp()
+ 	return UpdateState(d.geom.StatePath, func(s *State) error {
+-		s.PID, s.StartTime, s.StartTicks = os.Getpid(), now.UTC().Format(time.RFC3339), d.startTicks
++		s.PID, s.StartTime, s.StartTicks, s.Cgroup = os.Getpid(), now.UTC().Format(time.RFC3339), d.startTicks, d.cgroup
+ 		s.CatchUp = nil
+ 		return nil
+ 	})
+@@ -831,7 +852,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	seen := d.sleepWatch.Sleeps()
+ 	err := UpdateState(d.geom.StatePath, func(s *State) error {
+ 		if s.PID == 0 {
+-			s.PID, s.StartTime, s.StartTicks = os.Getpid(), now.UTC().Format(time.RFC3339), d.startTicks
++			s.PID, s.StartTime, s.StartTicks, s.Cgroup = os.Getpid(), now.UTC().Format(time.RFC3339), d.startTicks, d.cgroup
+ 			d.owesAll = true
+ 		}
+ 		for _, sleep := range seen {
+diff --git a/internal/dobbyengine/loop_test.go b/internal/dobbyengine/loop_test.go
+index 3cf685ee8..bcf6217b7 100644
+--- a/internal/dobbyengine/loop_test.go
++++ b/internal/dobbyengine/loop_test.go
+@@ -1,5 +1,5 @@
+ // loop_test.go pins dobby's daemon loop over a fake clock, a fake watch and a temp state record.
+-// It covers the lock, the owner exit, the wakeups, the sleep record and the start-or-re-exec reading.
++// It covers the lock, the owner exit, the wakeups, the sleep record, the start-or-re-exec reading and the start's scope.
+ // It also pins that a fresh start resumes a run a hub stop cut.
+ 
+ package dobbyengine
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+@@ -617,6 +618,47 @@ func TestRun_LockOwnerAndWakeups(t *testing.T) {
+ 			t.Errorf("notices = %v; want none", notices)
+ 		}
+ 	})
++
++	t.Run("a fresh start moves the dobby into a scope capped at its config, records the scope and logs the OOM kill that ended the dobby before it", func(t *testing.T) {
++		t.Parallel()
++		h := newLoopHarness(t, 1)
++		const paneScope = "/user.slice/user-1000.slice/user@1000.service/app.slice/lym-pane-3711678.scope"
++		const ownScope = "/user.slice/user-1000.slice/user@1000.service/app.slice/lym-dobby-4242.scope"
++		if err := UpdateState(h.geom.StatePath, func(s *State) error {
++			s.PID, s.StartTicks, s.Cgroup = 3549189, "earlier", paneScope
++			return nil
++		}); err != nil {
++			t.Fatalf("UpdateState() = %v; want nil", err)
++		}
++		h.deps.LoadConfig = func() (Config, error) { return Config{DobbyMemoryMaxMiB: 2}, nil }
++		var limits []int64
++		h.deps.Confine = func(limit int64) (string, error) {
++			limits = append(limits, limit)
++			return ownScope, nil
++		}
++		var journalReads []string
++		h.deps.OOMKills = func(cgroup string) ([]proc.OOMKill, error) {
++			journalReads = append(journalReads, cgroup)
++			return []proc.OOMKill{{PID: 3549190, Name: "lym"}, {PID: 3549189, Name: "lym"}}, nil
++		}
++
++		if err := h.run(t); err != nil {
++			t.Fatalf("Run() = %v; want nil", err)
++		}
++		if !slices.Equal(limits, []int64{2097152}) {
++			t.Errorf("Confine limits = %v; want one of 2097152 bytes", limits)
++		}
++		if !slices.Equal(journalReads, []string{paneScope}) {
++			t.Errorf("journal reads = %q; want one of the pane scope the record named", journalReads)
++		}
++		if _, ok := h.loggedLine("the previous dobby, pid 3549189, was ended by the kernel's OOM killer in " + paneScope); !ok {
++			t.Errorf("log = %+v; want the line naming the OOM kill of pid 3549189", h.logged())
++		}
++		record, _, err := ReadState(h.geom.StatePath)
++		if err != nil || record.PID != os.Getpid() || record.Cgroup != ownScope {
++			t.Errorf("ReadState() = %+v, %v; want this pid and its own scope recorded", record, err)
++		}
++	})
+ }
+ 
+ func TestReadsAsReexec(t *testing.T) {
+diff --git a/internal/dobbyengine/scope.go b/internal/dobbyengine/scope.go
+new file mode 100644
+index 000000000..43b13ebb8
+--- /dev/null
++++ b/internal/dobbyengine/scope.go
+@@ -0,0 +1,86 @@
++// scope.go moves a dobby into a memory-capped scope of its own once it holds its lock.
++// It also logs the OOM kill that ended the dobby before it, when the kernel journal records one.
++
++package dobbyengine
++
++import (
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// ScopeUnitPrefix starts the name of the scope a dobby runs in; the dobby's pid and ".scope" end it.
++const ScopeUnitPrefix = "lym-dobby-"
++
++// ScopeUnit returns the name of the scope the dobby whose process id is pid runs in.
++func ScopeUnit(pid int) string {
++	return fmt.Sprintf("%s%d.scope", ScopeUnitPrefix, pid)
++}
++
++// confine moves this process into a scope of its own through Deps.Confine and keeps the cgroup it then runs in.
++// The scope's memory is capped at beam.dobby_memory_max_mib.
++// The dobby and the passes it starts then never count against the cap of the pane or shell that started it.
++// A kill at that cap could otherwise end the dobby beside the pane's own processes.
++// A config that does not load moves the dobby into a scope with no cap.
++// A scope that does not start leaves the dobby where it runs, with a line in its log naming the cause;
++// a host whose environment names no user bus, or Windows, logs that at Info alone, since it never starts one.
++func (d *daemon) confine(now time.Time) {
++	if d.deps.Confine == nil {
++		return
++	}
++	var limit int64
++	if cfg, err := d.deps.LoadConfig(); err != nil {
++		logger.Warn("dobbyengine: beam.yaml does not load, so the dobby's scope gets no memory cap", "worktree", d.geom.WorktreeName, "key", keyName(dobbyMemoryMaxKey), "error", err)
++	} else {
++		limit = int64(cfg.DobbyMemoryMaxMiB) << 20
++	}
++	cgroup, err := d.deps.Confine(limit)
++	d.cgroup = cgroup
++	switch {
++	case err == nil:
++		logger.Info("dobbyengine: the dobby runs in a scope of its own", "worktree", d.geom.WorktreeName, "cgroup", cgroup, "bytes", limit)
++	case errors.Is(err, proc.ErrNoUserBus) || errors.Is(err, errors.ErrUnsupported):
++		logger.Info("dobbyengine: the dobby runs where it was started, since this host starts no scope", "worktree", d.geom.WorktreeName, "cgroup", cgroup, "cause", err)
++	default:
++		logger.Warn("dobbyengine: the dobby runs where it was started, since its scope did not start", "worktree", d.geom.WorktreeName, "cgroup", cgroup, "error", err)
++		d.logOwn(now, "scope not started, so the dobby runs where it was started: "+oneLine(err.Error()))
++	}
++}
++
++// logPreviousEnd writes a line to the dobby's log when the kernel's OOM killer ended previous.
++// previous is the dobby the state record named before this start.
++// It reads the kernel journal of the cgroup previous recorded, through Deps.OOMKills, for a kill of previous's pid.
++// A record with no pid or cgroup reads nothing, and neither does a nil Deps.OOMKills.
++// A journal that does not read is logged at Warn and leaves the dobby's log alone.
++func (d *daemon) logPreviousEnd(now time.Time, previous State) {
++	if previous.PID == 0 || previous.Cgroup == "" || d.deps.OOMKills == nil {
++		return
++	}
++	kills, err := d.deps.OOMKills(previous.Cgroup)
++	if err != nil {
++		logger.Warn("dobbyengine: the kernel journal does not read, so why the previous dobby ended is not logged", "worktree", d.geom.WorktreeName, "pid", previous.PID, "cgroup", previous.Cgroup, "error", err)
++		return
++	}
++	for _, kill := range kills {
++		if kill.PID == previous.PID {
++			d.logOwn(now, fmt.Sprintf("the previous dobby, pid %d, was ended by the kernel's OOM killer in %s", previous.PID, previous.Cgroup))
++			return
++		}
++	}
++}
++
++// recordCgroup writes the cgroup this dobby runs in to the state record when record names another.
++// A re-exec keeps its process and so its scope,
++// but the first start onto a binary that confines moves a dobby that ran before it into one.
++func (d *daemon) recordCgroup(record State) error {
++	if d.cgroup == "" || record.Cgroup == d.cgroup {
++		return nil
++	}
++	return UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Cgroup = d.cgroup
++		return nil
++	})
++}
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index f535c70dd..809cae73a 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -22,6 +22,10 @@ type State struct {
+ 	// An exec keeps it; a fresh process with a reused pid does not.
+ 	// A record without the key decodes as empty.
+ 	StartTicks string `json:"start_ticks,omitempty"`
++	// Cgroup is the cgroup the dobby that last recorded itself runs in, below the cgroup v2 mount.
++	// The next fresh dobby reads the kernel journal of that cgroup to learn whether the OOM killer ended it.
++	// It is empty when that dobby moved into no scope of its own and read none.
++	Cgroup string `json:"cgroup,omitempty"`
+ 	// Sleeps are the sleep intervals dobby saw, for the idle clocks of the runs it drives.
+ 	Sleeps []pauserecord.Interval `json:"sleeps,omitempty"`
+ 	// Runs is the per-run record, keyed by slug.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 6888f2416..c10320d4a 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -1,5 +1,6 @@
+ max_runs: 3  # the most runs of this beam's tasks dobby drives at once; 0 starts none
+ hub_max_runs: 8  # the most runs the dobbies of the prime and every beam drive at once on this machine, counted together and checked beside each beam.max_runs; only the prime's value applies, so set it in the hub's beam.yaml, which is the prime's, or in this machine's override, never in a beam; 0 starts none
++dobby_memory_max_mib: 16384  # the memory cap, in MiB with no swap, of the systemd user scope each dobby moves into once it holds its lock, which holds the dobby and every batten pass it starts and nothing of the agent pane or shell that started it; the kernel kills a process that takes the scope past it, and the rest live on; 0 moves the dobby into a scope with no cap; a dobby whose scope does not start runs on where it was started, with a line in its dobby.log naming the cause; each dobby reads its own worktree's value at its start; set it in a tracked beam.yaml or in this machine's override, never in a local file
+ board_tidy_every: 5  # dobby starts the board-tidy agent after this many landings; 0 never tidies
+ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before dobby gives up on it
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+diff --git a/internal/orchcli/cli.go b/internal/orchcli/cli.go
+index deca079c1..81cbbbcbf 100644
+--- a/internal/orchcli/cli.go
++++ b/internal/orchcli/cli.go
+@@ -8,6 +8,7 @@ package orchcli
+ import (
+ 	"fmt"
+ 	"os"
++	"sync"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+@@ -101,6 +102,8 @@ type orchCLI struct {
+ 	// newCreel builds the creel seam the watcher and the bring-up call creel through, signing as the ORCHWATCH program.
+ 	newCreel     func() (orchengine.Creel, error)
+ 	spawnWatcher func() error
++	// dobbyStep is locked while the watcher's dobby check runs a step, and while the watcher replaces its binary.
++	dobbyStep sync.Mutex
+ 	// startLockWait is how long `stop` waits for start.lock before it refuses.
+ 	startLockWait time.Duration
+ 	sleep         func(time.Duration)
+diff --git a/internal/orchcli/dobbywatch.go b/internal/orchcli/dobbywatch.go
+new file mode 100644
+index 000000000..64f998b38
+--- /dev/null
++++ b/internal/orchcli/dobbywatch.go
+@@ -0,0 +1,90 @@
++// dobbywatch.go wires the prime's orch watcher's check of the prime's dobby.
++// It also holds the body of the bring-up of a named worktree, whose report that check reads.
++
++package orchcli
++
++import (
++	"context"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchengine"
++)
++
++// dobbyCheckInterval is the time between two reads of whether the prime's dobby runs.
++const dobbyCheckInterval = time.Minute
++
++// startDobbyWatch starts the check of the prime's dobby on a goroutine of its own when the receiver serves the prime.
++// It returns the stop, which ends the check and waits for a start in flight to finish.
++// A beam's watcher checks nothing, and neither does a prime's whose check cannot be built, which is logged.
++func (c *orchCLI) startDobbyWatch(ctx context.Context) (stop func()) {
++	watch, ok, err := c.primeDobbyWatch()
++	if err != nil {
++		logger.Warn("orch: the watcher checks no dobby, since its check could not be built", "worktree", c.location.WorktreeName, "error", err)
++	}
++	if !ok {
++		return func() {}
++	}
++	checkCtx, cancel := context.WithCancel(ctx)
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		orchengine.WatchDobby(checkCtx, watch)
++	}()
++	return func() {
++		cancel()
++		<-done
++	}
++}
++
++// primeDobbyWatch returns the check of the dobby of the receiver's worktree, and false when that worktree is a beam.
++// The check reads the dobby's lock and brings the prime up again as BeamUpWorktree does.
++// The dobby so comes up with its orch, as every start of a dobby does.
++// It posts its lines to the prime's orch, signed as the program a notice about a dobby start signs with.
++func (c *orchCLI) primeDobbyWatch() (orchengine.DobbyWatch, bool, error) {
++	slug, err := c.beamSlug()
++	if err != nil || slug != "" {
++		return orchengine.DobbyWatch{}, false, err
++	}
++	prime := c.location
++	geom, err := hubgeom.DobbyGeometry(prime, prime.WorktreeName)
++	if err != nil {
++		return orchengine.DobbyWatch{}, false, err
++	}
++	return orchengine.DobbyWatch{
++		Worktree: prime.WorktreeName,
++		LogPath:  geom.LogPath,
++		Every:    dobbyCheckInterval,
++		Live:     func() (bool, error) { return dobbyengine.Live(geom) },
++		Start: func() (bool, error) {
++			report, err := beamUpWorktree(prime, prime.WorktreeName)
++			return report.Dobby == dobbyengine.OutcomeLive, err
++		},
++		Post: func(line string) error {
++			_, err := NotifyOrchAt(prime, dobbyStartProgram, line)
++			return err
++		},
++		Hold: &c.dobbyStep,
++	}, true, nil
++}
++
++// beamUpWorktree brings up the worktree named worktree in the hub of prime, and refuses in a test binary.
++// It returns what the bring-up did, beside the refusal or failure of the bring-up or of its dobby start.
++func beamUpWorktree(prime *lymcwd.Location, worktree string) (BeamUpReport, error) {
++	if testing.Testing() {
++		return BeamUpReport{}, ErrBeamUpUnderTest
++	}
++	location, err := bringUpLocation(prime, worktree, lymcwd.ResolveWorktree)
++	if err != nil {
++		return BeamUpReport{}, err
++	}
++	report, err := BeamUp(location, BeamUpOptions{})
++	if err != nil {
++		return report, err
++	}
++	return report, dobbyStartError(worktree, report)
++}
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index 92d489409..7c4319fe5 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -82,6 +82,19 @@
+ // Its prompt has the orch tell the operator that the stop button on the prime's status bar ends the whole hub.
+ // In a beam it also has the orch say that the beam's stop button, `lym beam stop <slug>`, ends that beam.
+ //
++// # The prime's watcher starts the prime's dobby again
++//
++// The prime's watcher reads once a minute whether the prime's dobby holds its lock, on a goroutine of its own.
++// A dobby gone at two reads in a row, as one the kernel's OOM killer ended, is brought up again as `BeamUpWorktree` does.
++// The orch is told once of that start or of why it failed, in a line signed as the DOBBY program.
++// A dobby gone again before it read live is not started again, and the orch is told once more, naming the dobby's log.
++// A start that finds the dobby live tells the orch nothing.
++// The watcher re-execs onto a replaced binary only between two steps of the check.
++// An exec during a step would cut a start halfway.
++// The check keeps its state in memory.
++// A watcher re-exec or restart therefore begins a new absence and may start the dobby again.
++// A beam's watcher checks no dobby.
++//
+ // # Status restarts a dead watcher
+ //
+ // `status` is what the orch and the operator run when the orch goes quiet,
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 25981698d..6cec9def9 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -11,7 +11,6 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+-	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+@@ -124,18 +123,8 @@ var ErrBeamUpUnderTest = errors.New("orch: no worktree brought up under test")
+ // So is a dobby that was refused or failed to start, carrying its detail.
+ // It returns ErrBeamUpUnderTest, starting nothing, in a test binary.
+ func BeamUpWorktree(prime *lymcwd.Location, worktree string) error {
+-	if testing.Testing() {
+-		return ErrBeamUpUnderTest
+-	}
+-	location, err := bringUpLocation(prime, worktree, lymcwd.ResolveWorktree)
+-	if err != nil {
+-		return err
+-	}
+-	report, err := BeamUp(location, BeamUpOptions{})
+-	if err != nil {
+-		return err
+-	}
+-	return dobbyStartError(worktree, report)
++	_, err := beamUpWorktree(prime, worktree)
++	return err
+ }
+ 
+ // bringUpLocation returns the location to bring up for the worktree named worktree.
+diff --git a/internal/orchcli/watch.go b/internal/orchcli/watch.go
+index 3a750aec4..ef3d43b1e 100644
+--- a/internal/orchcli/watch.go
++++ b/internal/orchcli/watch.go
+@@ -349,8 +349,18 @@ A second watcher finding the first alive reports already_running and exits.`,
+ 				return c.relaunchAfterExit(st, slug)
+ 			}
+ 			watcher.WatchRestart(orchengine.OrchRestart{Resume: relaunch(false), Fresh: relaunch(true), Exited: exited})
+-			watcher.WatchBinary(selfexec.New().Check)
++			binaryCheck := selfexec.New().Check
++			// A step of the dobby check in flight puts the re-exec off to a later tick, so the watcher's cycle never waits on it.
++			watcher.WatchBinary(func() {
++				if !c.dobbyStep.TryLock() {
++					return
++				}
++				defer c.dobbyStep.Unlock()
++				binaryCheck()
++			})
++			stopDobbyWatch := c.startDobbyWatch(ctx)
+ 			runErr := watcher.Run(ctx, c.sleep)
++			stopDobbyWatch()
+ 
+ 			if errors.Is(runErr, orchengine.ErrWatcherRunning) {
+ 				clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{"already_running": true}))
+diff --git a/internal/orchengine/dobbywatch.go b/internal/orchengine/dobbywatch.go
+new file mode 100644
+index 000000000..9b2562312
+--- /dev/null
++++ b/internal/orchengine/dobbywatch.go
+@@ -0,0 +1,146 @@
++// dobbywatch.go is the orch watcher's check of the dobby of its worktree.
++// A dobby gone at two reads in a row is started again once, and the orch is told once what came of it.
++
++package orchengine
++
++import (
++	"context"
++	"fmt"
++	"sync"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// dobbyGoneReads is how many reads in a row must find the dobby not live before the check acts.
++// A dobby re-exec'd onto a new binary leaves its lock free for a moment;
++// one read alone would start a second dobby then.
++const dobbyGoneReads = 2
++
++// DobbyWatch is how the dobby check reads whether the dobby of the watcher's worktree runs, starts it and tells the orch.
++type DobbyWatch struct {
++	// Worktree names the dobby's worktree in the lines the orch is told.
++	Worktree string
++	// LogPath is the dobby's log, which the lines name as where the cause of its end stands.
++	LogPath string
++	// Every is the time between two reads; below a second it is floored to one.
++	Every time.Duration
++	// Live reports whether the dobby holds its lock.
++	Live func() (bool, error)
++	// Start brings the dobby up.
++	// It reports whether it found the dobby live already, and returns why the dobby did not come up, nil once it did.
++	Start func() (foundLive bool, err error)
++	// Post sends one line to the orch.
++	Post func(line string) error
++	// Hold is locked over each read and the start and posts that follow it, and free while the check waits.
++	// Whoever locks it therefore acts between two such steps, never during one.
++	Hold sync.Locker
++	// After returns a channel that delivers once d has passed; nil takes time.After.
++	After func(d time.Duration) <-chan time.Time
++}
++
++// WatchDobby reads whether the dobby runs every DobbyWatch.Every until ctx is done, the first read one interval in.
++// It exists so a dobby that died, as at an OOM kill, never leaves the runs it drives unattended for long.
++// A dobby that reads not live at two reads in a row is started through Start, once per absence,
++// and the orch is told once of that start or of the error that kept the dobby down.
++// A start that finds the dobby live ends the absence, and the orch is told nothing.
++// The check keeps its state in memory.
++// A new process therefore begins a new absence and may start the dobby once more.
++// It holds no line the old one had not posted.
++// A dobby still not live at two more reads after a start that succeeded is gone again:
++// the orch is told once more, naming the dobby's log, and the dobby is not started again until it has read live.
++// A read that fails acts on nothing and is logged once per episode.
++// A line that does not post is sent again after the next read, ahead of any line owed after it.
++func WatchDobby(ctx context.Context, watch DobbyWatch) {
++	after := watch.After
++	if after == nil {
++		after = time.After
++	}
++	every := max(watch.Every, time.Second)
++	check := &dobbyCheck{watch: watch}
++	for {
++		select {
++		case <-ctx.Done():
++			return
++		case <-after(every):
++		}
++		// A wait that ended beside ctx reads no more.
++		if ctx.Err() != nil {
++			return
++		}
++		watch.Hold.Lock()
++		check.read()
++		check.postOwed()
++		watch.Hold.Unlock()
++	}
++}
++
++// dobbyCheck is what the dobby check remembers between its reads, in memory only.
++type dobbyCheck struct {
++	watch DobbyWatch
++	// goneReads counts the reads in a row that found the dobby not live since the check last acted.
++	goneReads int
++	// started reports whether the check's start ran in the current absence, and startOK whether it succeeded.
++	started, startOK bool
++	// goneAgainTold reports whether the line that the dobby is gone again was owed in the current absence.
++	goneAgainTold bool
++	// owed holds the lines for the orch not yet posted, oldest first.
++	owed []string
++	// readFailures and postFailures are the failure episodes of the reads and the posts.
++	readFailures, postFailures logger.Episode
++}
++
++// read reads whether the dobby runs and acts on an absence that reached dobbyGoneReads reads in a row.
++// A dobby that reads live ends the absence.
++func (c *dobbyCheck) read() {
++	live, err := c.watch.Live()
++	if err != nil {
++		c.readFailures.Fail("orch: whether the dobby runs does not read; the watcher starts nothing", "worktree", c.watch.Worktree, "error", err)
++		return
++	}
++	c.readFailures.Recover("orch: whether the dobby runs reads again", "worktree", c.watch.Worktree)
++	if live {
++		if c.started {
++			logger.Info("orch: the dobby runs again", "worktree", c.watch.Worktree)
++		}
++		c.goneReads, c.started, c.startOK, c.goneAgainTold = 0, false, false, false
++		return
++	}
++	c.goneReads++
++	if c.goneReads < dobbyGoneReads {
++		return
++	}
++	c.goneReads = 0
++	switch {
++	case !c.started:
++		logger.Warn("orch: the dobby is not running; the watcher starts it", "worktree", c.watch.Worktree)
++		foundLive, err := c.watch.Start()
++		if foundLive {
++			logger.Info("orch: the start found the dobby live", "worktree", c.watch.Worktree, "error", err)
++			return
++		}
++		c.started = true
++		if err != nil {
++			c.owed = append(c.owed, fmt.Sprintf("the dobby of %s is not running, and the orch watcher could not start it: %v; way forward: fix the cause it names, then run lym beam start", c.watch.Worktree, err))
++			return
++		}
++		c.startOK = true
++		c.owed = append(c.owed, fmt.Sprintf("the dobby of %s was not running, so the orch watcher started it again; its log, %s, names why the one before it ended where lym could read it", c.watch.Worktree, c.watch.LogPath))
++	case c.startOK && !c.goneAgainTold:
++		c.goneAgainTold = true
++		logger.Warn("orch: the dobby the watcher started is gone again; the watcher starts it no more", "worktree", c.watch.Worktree)
++		c.owed = append(c.owed, fmt.Sprintf("the dobby of %s is gone again since the orch watcher started it, and the watcher starts it no more; way forward: read why it ended in %s, fix that, then run lym beam start", c.watch.Worktree, c.watch.LogPath))
++	}
++}
++
++// postOwed posts the owed lines in order and stops at the first that does not post, which the next read retries.
++func (c *dobbyCheck) postOwed() {
++	for len(c.owed) > 0 {
++		if err := c.watch.Post(c.owed[0]); err != nil {
++			c.postFailures.Fail("orch: a line about the dobby did not reach the orch; the next read sends it again", "worktree", c.watch.Worktree, "error", err)
++			return
++		}
++		c.postFailures.Recover("orch: the lines about the dobby reach the orch again", "worktree", c.watch.Worktree)
++		c.owed = c.owed[1:]
++	}
++}
+diff --git a/internal/orchengine/dobbywatch_test.go b/internal/orchengine/dobbywatch_test.go
+new file mode 100644
+index 000000000..845d1b2c1
+--- /dev/null
++++ b/internal/orchengine/dobbywatch_test.go
+@@ -0,0 +1,125 @@
++// dobbywatch_test.go drives the watcher's dobby check over scripted reads of whether the dobby runs.
++
++package orchengine
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// heldLock records whether it is locked.
++type heldLock struct{ held bool }
++
++// Lock implements sync.Locker.
++func (l *heldLock) Lock() { l.held = true }
++
++// Unlock implements sync.Locker.
++func (l *heldLock) Unlock() { l.held = false }
++
++func TestWatchDobby(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const started = "the dobby of prime was not running, so the orch watcher started it again; its log, /hub/prime/.lym/beam/dobby.log, names why the one before it ended where lym could read it"
++	const goneAgain = "the dobby of prime is gone again since the orch watcher started it, and the watcher starts it no more; way forward: read why it ended in /hub/prime/.lym/beam/dobby.log, fix that, then run lym beam start"
++	const startFailed = "the dobby of prime is not running, and the orch watcher could not start it: an anchor change stands; way forward: fix the cause it names, then run lym beam start"
++
++	tests := []struct {
++		name string
++		// live is what each read answers, in order; the check ends after the last.
++		live     []bool
++		startErr error
++		// startFindsLive makes each start report a dobby that was live already.
++		startFindsLive bool
++		// postErrs fail the first posts, one each, in order.
++		postErrs      []error
++		wantStarts    int
++		wantPosted    []string
++		wantPostTries int
++	}{
++		{name: "ALiveDobbyIsNeverStarted", live: []bool{true, true, true}},
++		{name: "ADobbyGoneAtNoTwoReadsInARowIsNotStarted", live: []bool{false, true, false, true}},
++		{name: "ADobbyGoneAtTwoReadsInARowIsStartedAndTheOrchToldOnce", live: []bool{false, false, true, true}, wantStarts: 1, wantPosted: []string{started}, wantPostTries: 1},
++		{name: "AStartedDobbyGoneAgainIsToldOnceAndStartedNoMore", live: []bool{false, false, false, false, false, false, false}, wantStarts: 1, wantPosted: []string{started, goneAgain}, wantPostTries: 2},
++		{name: "AFailedStartIsToldOnceWithItsCause", live: []bool{false, false, false, false, false}, startErr: errors.New("an anchor change stands"), wantStarts: 1, wantPosted: []string{startFailed}, wantPostTries: 1},
++		{name: "ADobbyGoneAgainAfterItReadLiveIsStartedAgain", live: []bool{false, false, true, false, false}, wantStarts: 2, wantPosted: []string{started, started}, wantPostTries: 2},
++		{name: "ALineThatDoesNotPostIsSentAgainAtTheNextRead", live: []bool{false, false, true}, postErrs: []error{errors.New("creel down")}, wantStarts: 1, wantPosted: []string{started}, wantPostTries: 2},
++		{name: "AStartThatFindsTheDobbyLiveTellsNothingAndEndsTheAbsence", live: []bool{false, false, false, false}, startFindsLive: true, wantStarts: 2},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			ready := make(chan time.Time)
++			close(ready)
++			reads, starts, postTries := 0, 0, 0
++			postErrs := slices.Clone(tt.postErrs)
++			var posted []string
++			var waits []time.Duration
++			hold := &heldLock{}
++
++			WatchDobby(ctx, DobbyWatch{
++				Hold:     hold,
++				Worktree: "prime",
++				LogPath:  "/hub/prime/.lym/beam/dobby.log",
++				Every:    time.Minute,
++				After: func(d time.Duration) <-chan time.Time {
++					waits = append(waits, d)
++					return ready
++				},
++				Live: func() (bool, error) {
++					reads++
++					if reads == len(tt.live) {
++						cancel()
++					}
++					return tt.live[reads-1], nil
++				},
++				Start: func() (bool, error) {
++					if !hold.held {
++						t.Error("Start ran without Hold locked")
++					}
++					starts++
++					return tt.startFindsLive, tt.startErr
++				},
++				Post: func(line string) error {
++					if !hold.held {
++						t.Error("Post ran without Hold locked")
++					}
++					postTries++
++					if len(postErrs) > 0 {
++						err := postErrs[0]
++						postErrs = postErrs[1:]
++						return err
++					}
++					posted = append(posted, line)
++					return nil
++				},
++			})
++
++			if hold.held {
++				t.Error("Hold is still locked after the check ended")
++			}
++			if reads != len(tt.live) {
++				t.Errorf("reads = %d; want %d", reads, len(tt.live))
++			}
++			if starts != tt.wantStarts {
++				t.Errorf("starts = %d; want %d", starts, tt.wantStarts)
++			}
++			if !slices.Equal(posted, tt.wantPosted) {
++				t.Errorf("posted = %q; want %q", posted, tt.wantPosted)
++			}
++			if postTries != tt.wantPostTries {
++				t.Errorf("post tries = %d; want %d", postTries, tt.wantPostTries)
++			}
++			if slices.ContainsFunc(waits, func(d time.Duration) bool { return d != time.Minute }) {
++				t.Errorf("waits = %v; want each a minute", waits)
++			}
++		})
++	}
++}
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 2355f2e2e..26a490133 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -111,6 +111,14 @@
+ // It then stops the orch strand and ends as done, even when the end failed.
+ // A foreign owner stops nothing while OwnerWatch.UnderAdopt reports an adopt hold this machine wrote in Bolt.
+ //
++// WatchDobby is the watcher process's check of the dobby of its worktree, run on a goroutine of its own beside Run.
++// It reads whether the dobby holds its lock every DobbyWatch.Every.
++// A dobby that reads not live at two reads in a row is started again, once per absence,
++// and the orch is told once of that start or of why it failed.
++// A dobby gone again before it read live is told of once more and not started again.
++// A start that finds the dobby live tells the orch nothing.
++// The check's state lives in memory, so a watcher re-exec or restart may start the dobby once more.
++//
+ // # Idle rules
+ //
+ // In phase idle the watcher picks the trigger of a cycle in a fixed order:
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index 03907751c..e2c846c57 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -81,6 +81,7 @@
+ // It waits until the process has joined the scope and checks the scope's `memory.max`.
+ // The scope's `OOMPolicy` is `continue`, so a kill at the cap ends one process and leaves the rest running.
+ // The scope sets `Delegate=yes`, so a program in it may make child cgroups below it, as systemd requires.
++// ProcessCgroup reads the cgroup a process runs in, so a caller tells a process already in its scope.
+ // ProcessOOMKills reads a process's cgroup and the OOM kills its `memory.events` counts.
+ // OOMKillsInCgroup reads the name and pid of each process the kernel journal records as OOM-killed in a cgroup.
+ // It reads through `journalctl`.
+diff --git a/internal/proc/processscope.go b/internal/proc/processscope.go
+index 47e6110ba..a8c12fa63 100644
+--- a/internal/proc/processscope.go
++++ b/internal/proc/processscope.go
+@@ -30,6 +30,13 @@ func CapProcessMemory(pid int, unit string, limit int64) (cgroup string, err err
+ 	return capProcessMemoryPlatform(pid, unit, limit)
+ }
+ 
++// ProcessCgroup returns the cgroup of process pid below the cgroup v2 mount, in the form CapProcessMemory returns.
++// An error names a process that is gone or that lists no cgroup v2 path.
++// On Windows it always returns errors.ErrUnsupported.
++func ProcessCgroup(pid int) (string, error) {
++	return processCgroupPlatform(pid)
++}
++
+ // ProcessOOMKills returns the cgroup of process pid and the count of processes the kernel's OOM killer ended in it.
+ // The count covers a kill at the cgroup's own limit and one at the limit of a cgroup above it or of the host.
+ // On Windows it always returns errors.ErrUnsupported.
+diff --git a/internal/proc/processscope_linux.go b/internal/proc/processscope_linux.go
+index 1a112dd70..e35e60184 100644
+--- a/internal/proc/processscope_linux.go
++++ b/internal/proc/processscope_linux.go
+@@ -194,11 +194,20 @@ func processCgroupFile(pid int) string {
+ 	return "/proc/" + strconv.Itoa(pid) + "/cgroup"
+ }
+ 
+-// processOOMKillsPlatform reads pid's cgroup and the oom_kill count of that cgroup's memory.events file.
+-func processOOMKillsPlatform(pid int) (string, int, error) {
++// processCgroupPlatform reads pid's cgroup from the process's cgroup listing.
++func processCgroupPlatform(pid int) (string, error) {
+ 	cgroup, ok := readCgroupV2Path(processCgroupFile(pid))
+ 	if !ok {
+-		return "", 0, fmt.Errorf("read the cgroup of process %d: no cgroup v2 path in %s", pid, processCgroupFile(pid))
++		return "", fmt.Errorf("read the cgroup of process %d: no cgroup v2 path in %s", pid, processCgroupFile(pid))
++	}
++	return cgroup, nil
++}
++
++// processOOMKillsPlatform reads pid's cgroup and the oom_kill count of that cgroup's memory.events file.
++func processOOMKillsPlatform(pid int) (string, int, error) {
++	cgroup, err := processCgroupPlatform(pid)
++	if err != nil {
++		return "", 0, err
+ 	}
+ 	events, err := os.ReadFile(filepath.Join(cgroupMount, filepath.FromSlash(cgroup), cgroupMemoryEventsFile))
+ 	if err != nil {
+diff --git a/internal/proc/processscope_windows.go b/internal/proc/processscope_windows.go
+index 0cf7db650..d4e01874b 100644
+--- a/internal/proc/processscope_windows.go
++++ b/internal/proc/processscope_windows.go
+@@ -12,6 +12,11 @@ func capProcessMemoryPlatform(int, string, int64) (string, error) {
+ 	return "", fmt.Errorf("%w: %w", ErrMemoryCap, errors.ErrUnsupported)
+ }
+ 
++// processCgroupPlatform always fails: Windows has no cgroup to read.
++func processCgroupPlatform(int) (string, error) {
++	return "", errors.ErrUnsupported
++}
++
+ // processOOMKillsPlatform always fails: Windows has no cgroup to read.
+ func processOOMKillsPlatform(int) (string, int, error) {
+ 	return "", 0, errors.ErrUnsupported
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index b82a82f49..6cf9e22ad 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -24,6 +24,8 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+ - dobby's loop in `internal/dobbyengine/loop.go`:
+   it wakes on a file event, the exit of a pass it spawned or its timer, at most one tick a second,
+   and it doubles the timer from batten's probe interval to a minute while no run is in flight,
++- the orch watcher's dobby check in `internal/orchengine/dobbywatch.go`:
++  it reads the dobby's lock once a minute and spawns nothing, bar the one start each absence of the dobby allows,
+ - batten's Land row land-lock wait in `internal/battenshed/land.go`:
+   it polls from one second and doubles to thirty seconds,
+ - the parent lock wait in `internal/parentlock/acquire.go`:
