@@ -70,6 +70,12 @@ Rationale: It keeps PATTERN-config-layers' Machine layer clause intact, and an e
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - empty-pool-grants-zero-slot-run (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D14: a farm server serves each peer up to its approved cap, grows its pool when an approval raises the sum and reports it, and a handoff carries no slot count; `tier1`.
