@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:46:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:46:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-two-levels
@@ -788,10 +788,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:56 settle by ly:AUTONOMY: started an answerer for question #8862 from ly:autonomy-full-module:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-17 07:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:46 board-write by ly:orch: changed T12 autonomy-full-module: released
 
 ## Events with no entry
 
+- 12-18 07:46 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed T25 run-relay-split: depends_on; changed T12 raddle-filed-line-false-park: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed P3 unattended-nights: order; changed T11 planparser-extensionless-targets: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T28 loomcli-core-landing-wiring: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T51 answerer-swallows-operator-step: depends_on; removed T4 run-machinery-core; removed U2 approve-t21-nuget-policy
 - 12-18 07:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-18 07:45 settle by ly:triage: the triage agent settled its line: tasks made: `answerer-swallows-operator-step` (`answerer-swallows-operator-step`); notes skipped: `tent-private-mounts`; notes waiting: none; notes gone: none; tasks released: `answerer-swallows-operator-step`, because Made B1 a darn task of profile solid (T51), set its six waits and released it. Set triage_skip on E2 because the note says to weigh it only after the C# tent trial lands.
 - 12-18 07:39 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
