@@ -1,6 +1,6 @@
 # A triage line the dobby starts on a live triage strand can go undelivered
 
-`triage-line-undelivered` · Task · bug, dobby
+`triage-line-undelivered` · Task · bug, dobby · starting · Worktree-Create
 
 Depends on: [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md)
 
