@@ -1,0 +1,548 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 4e85e5f4e..03bb331ab 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1446,6 +1446,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `gate.risk` ranks a task's change by the paths it touches:
+   a high-risk change widens the scope-`own` keys to the packages that depend on it,
+   a low-risk change narrows the scope-`diff` keys to the changed packages alone,
++  with each package whose tests name a variable a `//go:embed` directive fills from a changed file,
+   on the `finalize` key a low-risk change runs every tier over its diff, as `gate.tiers.<tier>.diff_only` does,
+   a high-risk change runs a `gate.tiers.<tier>.diff_only` tier whole and keeps Finalize from narrowing its gate call,
+   and each level may name the run profile whose Code-Review settings, every `loom.code` key of its block, the run takes.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 5cf6e1bd7..89706a925 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -96,7 +96,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `test runs the tiers of gate.tiers in ascending order, going on past a failed one unless --stop-on-fail.
+ --gate K runs the tiers and the scope that key K of ` + keyName(gatesKey) + ` names.
+-Scope card needs --card <id> per card, all runs every tier whole bar --diff, --tier0-base, ` + tierKeyName("<tier>", tierDiffOnlyLeaf) + ` and, on ` + gateslot.FinalizeGateKey + `, a change inside ` + gateslot.RiskLowPathsKeyName() + `, diff the diff scope, own the changed packages alone.
++Scope card needs --card <id> per card, all runs every tier whole bar --diff, --tier0-base, ` + tierKeyName("<tier>", tierDiffOnlyLeaf) + ` and, on ` + gateslot.FinalizeGateKey + `, a change inside ` + gateslot.RiskLowPathsKeyName() + `, diff the diff scope, own the changed packages and those whose tests name a changed embedded file's variable.
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index be1cbac45..2a860d71e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -238,6 +238,7 @@
+ // Under the `go` scoper a computed or `--base` scope is `impactset.DeriveTargets` of the base-to-working-tree diff.
+ // It falls back to whole wherever the derivation does, naming the reason on stderr.
+ // A `--gate` key of scope `own` takes `impactset.DeriveChangedTargets` instead: the changed packages alone.
++// A changed embedded file, such as a prompt template, also adds each package whose tests name the variable it fills.
+ // Its guard step takes the guard tests of the packages that depend on them, and a key of scope `all` runs those packages.
+ // It reads the change from the parent merge base, whether the derivation narrows or widens to whole.
+ // An explicit-targets call reads it too.
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 31a9641df..32e4b8754 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -269,8 +269,9 @@ func printLines(w io.Writer, lines []string) {
+ // Under the rust scoper they are the crates of a Cargo workspace a change reaches.
+ // Under the go scoper a computed or --base scope is the impacted set of the diff from its base.
+ // The set is derived once per base and shared by the tiers that land on it.
+-// Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so;
+-// the guard step then takes the guard tests of the packages that depend on them.
++// Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so.
++// Each package whose tests name a changed embedded file's variable joins it.
++// The guard step then takes the guard tests of the packages that depend on them.
+ // Such a key also runs tier1 over the packages where the change edits a test file, as a --card scope does.
+ // It reads the change's files from the parent merge base as a --card scope does.
+ // That holds whether the derivation narrowed, widened to whole or took explicit targets.
+@@ -278,7 +279,7 @@ func printLines(w io.Writer, lines []string) {
+ // So the call names the changed tests it leaves unrun; explicit targets run no tier1 beside them.
+ // A change touching a gate.risk.high_paths pattern's path widens a key of scope own to the dependents.
+ // A change whose every file a gate.risk.low_paths pattern matches narrows a key of scope diff.
+-// That key then runs the changed packages alone.
++// That key then runs the changed packages alone, with each package whose tests name a changed embedded file's variable.
+ // Each derivation is named on request.stderr.
+ // A base group whose diff is inert-only under gate.inert_paths gets the empty share and is not derived.
+ // It leaves the guard tests to the module scan, as a whole tier does.
+@@ -494,7 +495,8 @@ func highRiskChange(ctx context.Context, cfg gateslot.Config, location *lymcwd.L
+ }
+ 
+ // lowRiskChange reports whether a --gate key of scope diff runs a change confined to gate.risk.low_paths.
+-// Such a change narrows that key to the changed packages alone, and a line on request.stderr says so.
++// Such a change narrows that key to the changed packages and those whose tests name a changed embedded file's variable.
++// A line on request.stderr says so.
+ // It reports false for a key of another scope and for a hub with no low-risk pattern.
+ // It reports false for a worktree with no parent branch and for a change touching any other path.
+ // It reports false for a diff that cannot be read.
+diff --git a/internal/gatecore/scope.go b/internal/gatecore/scope.go
+index c593607ec..4ad48dcb5 100644
+--- a/internal/gatecore/scope.go
++++ b/internal/gatecore/scope.go
+@@ -415,7 +415,8 @@ type GroupFacts struct {
+ 	Derived Derivation
+ 	// Gate is the call's --gate key.
+ 	Gate string
+-	// OwnScope means the call runs the changed packages alone and says so once.
++	// OwnScope means the call runs the changed packages and those whose tests name a changed embedded file's variable.
++	// It says so once.
+ 	OwnScope bool
+ 	// OwnLinePending means no earlier group printed that line yet.
+ 	OwnLinePending bool
+@@ -454,7 +455,8 @@ func FoldGroup(facts GroupFacts) GroupOutcome {
+ 	if facts.OwnScope && facts.OwnLinePending {
+ 		outcome.OwnLinePrinted = true
+ 		outcome.Lines = append(outcome.Lines, "gate test: --gate "+facts.Gate+
+-			" has scope own, so it runs the changed packages alone; a key of scope all runs the packages that depend on them")
++			" has scope own, so it runs the changed packages alone, with each package whose tests name a changed embedded file's variable;"+
++			" a key of scope all runs the packages that depend on them")
+ 	}
+ 	outcome.Share = shareOf(facts.Derived)
+ 	outcome.Guards = mergeGuards(facts.Derived.Guards, facts.Derived.LeftInside)
+@@ -549,5 +551,5 @@ func NarrowDiffScope(facts RiskFacts) (bool, string) {
+ 		return false, ""
+ 	}
+ 	return true, "gate test: the change stays inside the paths " + facts.KeyName + " names, so --gate " + facts.Gate +
+-		" runs the changed packages alone"
++		" runs the changed packages alone, with each package whose tests name a changed embedded file's variable"
+ }
+diff --git a/internal/gatecore/scope_test.go b/internal/gatecore/scope_test.go
+index 0d193d027..ade5dd96e 100644
+--- a/internal/gatecore/scope_test.go
++++ b/internal/gatecore/scope_test.go
+@@ -391,7 +391,8 @@ func TestFoldGroup(t *testing.T) {
+ 	}
+ 	narrowedShare := gatecore.TierShare{Modules: []gatecore.ModuleTargets{{Dir: ".", Targets: []string{"./lib"}}}, Skip: []string{"TestW"}}
+ 	narrowedGuards := map[string][]gatecore.GuardTest{"g": {guard("TestG", 0)}, "lib": {guard("TestIn", 1)}}
+-	const ownLine = "gate test: --gate darn-write has scope own, so it runs the changed packages alone; " +
++	const ownLine = "gate test: --gate darn-write has scope own, so it runs the changed packages alone, " +
++		"with each package whose tests name a changed embedded file's variable; " +
+ 		"a key of scope all runs the packages that depend on them"
+ 	tests := []struct {
+ 		name  string
+@@ -552,7 +553,8 @@ func TestRiskDecisions(t *testing.T) {
+ 		{
+ 			"LowRiskNarrowsAScopeDiffKey", gatecore.NarrowDiffScope, "gate.risk.low_paths",
+ 			"gate test: the change stays inside the paths gate.risk.low_paths names, " +
+-				"so --gate darn-write runs the changed packages alone",
++				"so --gate darn-write runs the changed packages alone, " +
++				"with each package whose tests name a changed embedded file's variable",
+ 		},
+ 	}
+ 	moves := []struct {
+diff --git a/internal/gateslot/reinterpret.go b/internal/gateslot/reinterpret.go
+index f566a6be1..70c3c41d4 100644
+--- a/internal/gateslot/reinterpret.go
++++ b/internal/gateslot/reinterpret.go
+@@ -122,7 +122,7 @@ func MoveWriterKeysToOwnScope(existing []byte, _ []configengine.HubWorktree) (re
+ 		}
+ 		if scope := mappingValue(entry, "scope"); scope != nil && scope.Value == scopeDiff {
+ 			scope.Value = ScopeOwn
+-			rewrote = append(rewrote, fmt.Sprintf("set gates.%s.scope from %s to %s: the key's call runs the changed packages alone, and finalize runs the packages that depend on them", key, scopeDiff, ScopeOwn))
++			rewrote = append(rewrote, fmt.Sprintf("set gates.%s.scope from %s to %s: the key's call runs the changed packages and those whose tests name a changed embedded file's variable, and finalize runs the packages that depend on them", key, scopeDiff, ScopeOwn))
+ 		}
+ 	}
+ 	if len(rewrote) == 0 {
+diff --git a/internal/gateslot/reinterpret_test.go b/internal/gateslot/reinterpret_test.go
+index a4e896d12..a2433c397 100644
+--- a/internal/gateslot/reinterpret_test.go
++++ b/internal/gateslot/reinterpret_test.go
+@@ -333,8 +333,8 @@ func TestFlagRustCratesNarrowing(t *testing.T) {
+ func TestMoveWriterKeysToOwnScope(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	darnLine := "set gates.darn-write.scope from diff to own: the key's call runs the changed packages alone, and finalize runs the packages that depend on them"
+-	fixLine := "set gates.code-burler-fix.scope from diff to own: the key's call runs the changed packages alone, and finalize runs the packages that depend on them"
++	darnLine := "set gates.darn-write.scope from diff to own: the key's call runs the changed packages and those whose tests name a changed embedded file's variable, and finalize runs the packages that depend on them"
++	fixLine := "set gates.code-burler-fix.scope from diff to own: the key's call runs the changed packages and those whose tests name a changed embedded file's variable, and finalize runs the packages that depend on them"
+ 	tests := []struct {
+ 		name          string
+ 		input         string
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index f16099de2..1ba47658b 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -34,7 +34,7 @@ package_budget_exempt: []
+ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|own|all|marked}.
+-# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole; a gate.tiers.<tier>.diff_only tier, and on the finalize key every tier on a change inside gate.risk.low_paths, runs over the diff from the merge base), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize; the guard step still runs every guard test outside them; like card, a call also runs tier1 over a changed package whose test files the change edits and names each changed test it leaves unrun, with the call that runs it), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole; a gate.tiers.<tier>.diff_only tier, and on the finalize key every tier on a change inside gate.risk.low_paths, runs over the diff from the merge base), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize, bar a Go package whose tests name a variable a //go:embed directive fills from a changed file; the guard step still runs every guard test outside them; like card, a call also runs tier1 over a changed package whose test files the change edits and names each changed test it leaves unrun, with the call that runs it), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+ # A hub may also declare darn-guards, of scope marked, which the template leaves out: each time Darn-Write's verify gate passes, the row runs the key's call, and a failure goes to its cold gate fixer alone, never to the writer; Weave runs the same call once its implementer is done, before Code-Review, with its failure going to a cold gate fixer the same way; a hub without the key runs no such pass.
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+@@ -74,7 +74,7 @@ inert_paths: []
+ # Path risk: glob patterns, matched as inert_paths patterns match, that rank a task's change by the files its diff from the merge base touches.
+ # A change touching a file a high_paths pattern matches is high risk; one whose every file a low_paths pattern matches is low risk; any other change has no risk level.
+ # A high-risk change widens a gate key of scope own, such as darn-write and code-burler-fix, to the packages that depend on the changed ones.
+-# A low-risk change narrows a gate key of scope diff, such as pr-review and webster-fix, to the changed packages alone.
++# A low-risk change narrows a gate key of scope diff, such as pr-review and webster-fix, to the changed packages alone, with each package whose tests name a variable a //go:embed directive fills from a changed file.
+ # On the finalize key, a low-risk change runs every tier as gate.tiers.<tier>.diff_only does.
+ # A high-risk change runs a gate.tiers.<tier>.diff_only tier of any gate key of scope all whole, and keeps Finalize from narrowing its call with --tier0-base.
+ # high_profile and low_profile name the run profile whose Code-Review settings, every loom.code key in its block for the run's recipe, such as loom.code.max_bounces, loom.code.hard_max_bounces, loom.code.reviewer_model and loom.code.reviewer_fan, a run of that level takes in place of its own; "" keeps the run's own, and so does a profile holding no block for the recipe.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 35cd1cef9..831fe6504 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -186,6 +186,7 @@ const (
+ 	scopeDiff = "diff"
+ 	scopeAll  = "all"
+ 	// ScopeOwn runs the packages the diff from the merge base changes, without the packages that depend on them.
++	// A package whose tests name a variable a `//go:embed` directive fills from a changed file runs too.
+ 	// A key of scope all, run once per task at landing, is left to run those.
+ 	ScopeOwn = "own"
+ 	// ScopeMarked runs only the tests whose `//lym:only` marker names the key, each under its file's tier.
+diff --git a/internal/impactset/assets.go b/internal/impactset/assets.go
+new file mode 100644
+index 000000000..292e429de
+--- /dev/null
++++ b/internal/impactset/assets.go
+@@ -0,0 +1,210 @@
++// assets.go finds the packages whose tests name a variable that a `//go:embed` directive fills from a changed file.
++
++package impactset
++
++import (
++	"fmt"
++	"go/ast"
++	"go/parser"
++	"go/token"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++const embedDirective = "//go:embed "
++
++// embedAssetTestPackages returns the import paths of the packages whose `_test.go` files name an embedding variable.
++// That is a variable a `//go:embed` directive in another package's own files fills from one of the changed paths.
++// Such a test pins the embedded file's content, and nothing in the import graph ties it to that file.
++// A test file names the variable through its import of the embedding package.
++// It uses the import's alias, or else the import path's last element.
++// A deleted file counts by its old path.
++// An error is a package directory that cannot be read or a Go file the parser rejects.
++func embedAssetTestPackages(worktree string, graph moduleGraph, changedPaths []string) (map[string]bool, error) {
++	embedded := map[string]map[string][]string{}
++	changedVariables := map[string]map[string]bool{}
++	for _, changedPath := range changedPaths {
++		if strings.HasSuffix(changedPath, ".go") {
++			continue
++		}
++		importPath, mapped, _ := packageOfPath(graph, changedPath)
++		if !mapped {
++			continue
++		}
++		owner := graph.byImportPath[importPath]
++		if _, read := embedded[importPath]; !read {
++			patterns, err := embedPatterns(worktree, owner.Dir)
++			if err != nil {
++				return nil, err
++			}
++			embedded[importPath] = patterns
++		}
++		relative := changedPath
++		if owner.Dir != "." {
++			relative = strings.TrimPrefix(changedPath, owner.Dir+"/")
++		}
++		for variable, patterns := range embedded[importPath] {
++			if embedPatternsMatch(patterns, relative) {
++				if changedVariables[importPath] == nil {
++					changedVariables[importPath] = map[string]bool{}
++				}
++				changedVariables[importPath][variable] = true
++			}
++		}
++	}
++
++	consumers := map[string]bool{}
++	for _, p := range graph.byImportPath {
++		for ownerPath, variables := range changedVariables {
++			if p.ImportPath == ownerPath || !slices.Contains(p.TestImports, ownerPath) {
++				continue
++			}
++			names, err := testFilesNameVariable(worktree, p.Dir, ownerPath, variables)
++			if err != nil {
++				return nil, err
++			}
++			if names {
++				consumers[p.ImportPath] = true
++			}
++		}
++	}
++	return consumers, nil
++}
++
++// embedPatterns returns the patterns of the `//go:embed` lines of each package-level variable.
++// It reads the non-test Go files in dir.
++// dir is worktree-relative and slash-separated.
++func embedPatterns(worktree, dir string) (map[string][]string, error) {
++	patterns := map[string][]string{}
++	err := eachGoFile(worktree, dir, false, func(file *ast.File) {
++		for _, decl := range file.Decls {
++			gen, ok := decl.(*ast.GenDecl)
++			if !ok || gen.Tok != token.VAR {
++				continue
++			}
++			for _, spec := range gen.Specs {
++				value := spec.(*ast.ValueSpec)
++				doc := value.Doc
++				if doc == nil && len(gen.Specs) == 1 {
++					doc = gen.Doc
++				}
++				found := embedLinePatterns(doc)
++				if len(found) == 0 {
++					continue
++				}
++				for _, name := range value.Names {
++					patterns[name.Name] = append(patterns[name.Name], found...)
++				}
++			}
++		}
++	})
++	return patterns, err
++}
++
++// embedLinePatterns returns the patterns of every `//go:embed` line in doc, unquoted and without an `all:` prefix.
++func embedLinePatterns(doc *ast.CommentGroup) []string {
++	if doc == nil {
++		return nil
++	}
++	var patterns []string
++	for _, comment := range doc.List {
++		line, ok := strings.CutPrefix(comment.Text, embedDirective)
++		if !ok {
++			continue
++		}
++		for _, field := range strings.Fields(line) {
++			if unquoted, err := strconv.Unquote(field); err == nil {
++				field = unquoted
++			}
++			patterns = append(patterns, strings.TrimPrefix(field, "all:"))
++		}
++	}
++	return patterns
++}
++
++// embedPatternsMatch reports whether a `//go:embed` pattern names the package-relative file or a directory holding it.
++func embedPatternsMatch(patterns []string, relative string) bool {
++	for _, pattern := range patterns {
++		for candidate := relative; candidate != "."; candidate = path.Dir(candidate) {
++			if matched, _ := path.Match(pattern, candidate); matched {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// testFilesNameVariable reports whether a `_test.go` file in dir names one of the variables.
++// The file names one through its import of ownerPath.
++// A blank or dot import names none.
++func testFilesNameVariable(worktree, dir, ownerPath string, variables map[string]bool) (bool, error) {
++	names := false
++	err := eachGoFile(worktree, dir, true, func(file *ast.File) {
++		if names {
++			return
++		}
++		local := importName(file, ownerPath)
++		if local == "" {
++			return
++		}
++		ast.Inspect(file, func(node ast.Node) bool {
++			selector, ok := node.(*ast.SelectorExpr)
++			if !ok {
++				return !names
++			}
++			if receiver, ok := selector.X.(*ast.Ident); ok && receiver.Name == local && variables[selector.Sel.Name] {
++				names = true
++			}
++			return !names
++		})
++	})
++	return names, err
++}
++
++// importName returns the name file refers to ownerPath by, or "" when the file does not import it by a usable name.
++func importName(file *ast.File, ownerPath string) string {
++	for _, spec := range file.Imports {
++		imported, err := strconv.Unquote(spec.Path.Value)
++		if err != nil || imported != ownerPath {
++			continue
++		}
++		if spec.Name == nil {
++			return path.Base(ownerPath)
++		}
++		if spec.Name.Name == "_" || spec.Name.Name == "." {
++			return ""
++		}
++		return spec.Name.Name
++	}
++	return ""
++}
++
++// eachGoFile parses each Go file in dir with its comments and hands it to visit:
++// the `_test.go` files when tests is set, and the other Go files otherwise.
++// dir is worktree-relative and slash-separated.
++func eachGoFile(worktree, dir string, tests bool, visit func(*ast.File)) error {
++	absolute := filepath.Join(worktree, filepath.FromSlash(dir))
++	entries, err := os.ReadDir(absolute)
++	if err != nil {
++		return fmt.Errorf("impactset: read %s: %w", dir, err)
++	}
++	fset := token.NewFileSet()
++	for _, entry := range entries {
++		name := entry.Name()
++		// The go tool ignores files starting with "_" or ".", such as an editor lock file.
++		if entry.IsDir() || strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") ||
++			!strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") != tests {
++			continue
++		}
++		file, err := parser.ParseFile(fset, filepath.Join(absolute, name), nil, parser.ParseComments)
++		if err != nil {
++			return fmt.Errorf("impactset: parse %s: %w", path.Join(dir, name), err)
++		}
++		visit(file)
++	}
++	return nil
++}
+diff --git a/internal/impactset/derive.go b/internal/impactset/derive.go
+index db296fe43..d51486229 100644
+--- a/internal/impactset/derive.go
++++ b/internal/impactset/derive.go
+@@ -84,8 +84,9 @@ func listPackages(ctx context.Context, worktree, module string) ([]pkg, error) {
+ 
+ // impactedFor returns the impacted set of the changed paths over the graph.
+ // Under changedOnly it returns the changed packages alone.
++// The import paths in joined count as changed packages too.
+ // When the diff cannot be narrowed to packages, it returns a nil set and the reason as fallback.
+-func impactedFor(graph moduleGraph, changedPaths []string, changedOnly bool) (set map[string]bool, fallback string) {
++func impactedFor(graph moduleGraph, changedPaths []string, joined map[string]bool, changedOnly bool) (set map[string]bool, fallback string) {
+ 	moduleDirs := map[string]bool{".": true}
+ 	for _, p := range graph.byDir {
+ 		moduleDirs[path.Clean(p.ModuleDir)] = true
+@@ -103,6 +104,9 @@ func impactedFor(graph moduleGraph, changedPaths []string, changedOnly bool) (se
+ 			changed[importPath] = true
+ 		}
+ 	}
++	for importPath := range joined {
++		changed[importPath] = true
++	}
+ 	if changedOnly {
+ 		return changed, ""
+ 	}
+diff --git a/internal/impactset/derive_integration_test.go b/internal/impactset/derive_integration_test.go
+index 082508f7a..4e80cf6e0 100644
+--- a/internal/impactset/derive_integration_test.go
++++ b/internal/impactset/derive_integration_test.go
+@@ -163,6 +163,31 @@ func TestDerive_OverARepository(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a changed embedded file joins the changed-only set to the packages whose tests name its variable", func(t *testing.T) {
++		embedding := t.TempDir()
++		gitkit.Git(t, embedding, "init", "-q")
++		writeRepoFile(t, embedding, "go.mod", "module example.com/m\n\ngo 1.26\n")
++		writeRepoFile(t, embedding, "assets/assets.go",
++			"package assets\n\nimport _ \"embed\"\n\n//go:embed texts/a.md\nvar A []byte\n\n//go:embed texts/b.md\nvar B []byte\n")
++		writeRepoFile(t, embedding, "assets/texts/a.md", "a\n")
++		writeRepoFile(t, embedding, "assets/texts/b.md", "b\n")
++		writeRepoFile(t, embedding, "user/user.go", "package user\n")
++		writeRepoFile(t, embedding, "user/user_test.go",
++			"package user\n\nimport (\n\t\"testing\"\n\n\tfixture \"example.com/m/assets\"\n)\n\nfunc TestA(t *testing.T) { _ = fixture.A }\n")
++		writeRepoFile(t, embedding, "other/other.go", "package other\n")
++		writeRepoFile(t, embedding, "other/other_test.go",
++			"package other\n\nimport (\n\t\"testing\"\n\n\t\"example.com/m/assets\"\n)\n\nfunc TestB(t *testing.T) { _ = assets.B }\n")
++		embedBase := commitAll(t, embedding, "base")
++		writeRepoFile(t, embedding, "assets/texts/a.md", "a changed\n")
++		got, err := DeriveChangedTargets(context.Background(), embedding, embedBase)
++		if err != nil {
++			t.Fatalf("DeriveChangedTargets() error = %v; want nil", err)
++		}
++		if got.Whole || packagesOf(got) != "./assets ./user" {
++			t.Errorf("DeriveChangedTargets() = %+v; want packages ./assets ./user", got)
++		}
++	})
++
+ 	t.Run("an untracked new file selects its package", func(t *testing.T) {
+ 		writeRepoFile(t, dir, "n/n.go", "package n\n")
+ 		defer remove(t, "n")
+diff --git a/internal/impactset/doc.go b/internal/impactset/doc.go
+index 4e28f6513..14175b24f 100644
+--- a/internal/impactset/doc.go
++++ b/internal/impactset/doc.go
+@@ -40,6 +40,10 @@
+ //
+ // DeriveChangedTargets derives the same Targets with the set kept to the packages the diff changes.
+ // No package that reaches one of them joins, and a `cmd/lym` change adds no package that builds the binary.
++// The one exception is a changed file that a `//go:embed` directive of its package names, such as a prompt template.
++// Each package whose `_test.go` files name the variable that directive fills joins the set.
++// Such a test pins the file's content.
++// A test file names it through its import of the embedding package, by alias or by the import path's last element.
+ // The guard tests of the packages it leaves out land in Guards.
+ //
+ // DependentPackages widens a named set of a module's packages, such as a plan card's, over the same graph and rules.
+diff --git a/internal/impactset/targets.go b/internal/impactset/targets.go
+index c0ca92242..27aa421ae 100644
+--- a/internal/impactset/targets.go
++++ b/internal/impactset/targets.go
+@@ -14,7 +14,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
+-// Targets is the target set of a diff from a base to the working tree: its impacted set, or its changed packages alone.
++// Targets is the target set of a diff from a base to the working tree.
++// It holds the impacted set, or the changed packages and those whose tests name a changed embedded file's variable.
+ type Targets struct {
+ 	// Whole is set when the diff cannot be narrowed to a set, and Fallback says why.
+ 	Whole    bool
+@@ -60,6 +61,8 @@ func DeriveTargets(ctx context.Context, worktree, base string) (Targets, error)
+ 
+ // DeriveChangedTargets derives the packages the diff between base and the working tree in worktree changes.
+ // It leaves out the packages whose build or tests reach them.
++// The exception is a package whose test files name a variable that a `//go:embed` directive fills from a changed file.
++// A Go file the embed scan cannot read or parse widens the set to Whole.
+ // A change to the `cmd/lym` main package adds no package whose tests build the binary.
+ // Guards then holds the guard tests of every package outside the changed ones, those of their dependents included.
+ // Its diff, fallbacks to Whole, errors and ctx bound match the impacted set's over the same worktree and base.
+@@ -121,8 +124,16 @@ func deriveTargetSet(ctx context.Context, worktree, base string, changedOnly boo
+ 	if err != nil {
+ 		return Targets{}, err
+ 	}
++	// The impacted set already holds every package whose tests import the embedding package.
++	var assetTests map[string]bool
++	if changedOnly {
++		if assetTests, err = embedAssetTestPackages(worktree, graph, changedPaths); err != nil {
++			// A fallback and no error: a refusal would ask for a re-run that cannot succeed.
++			return wholeTargets(resolvedBase, "reading the embed directives and the tests that name them failed: "+err.Error()), nil
++		}
++	}
+ 
+-	targets := targetsFor(graph, changedPaths, guards, watched, changedOnly)
++	targets := targetsFor(graph, changedPaths, assetTests, guards, watched, changedOnly)
+ 	targets.Base = resolvedBase
+ 	return targets, nil
+ }
+@@ -162,9 +173,10 @@ func ChangedPaths(ctx context.Context, worktree, base string) ([]string, error)
+ // targetsFor is the pure core of the target-set derivation:
+ // the changed paths' set over the graph, as targets per module, or a Whole fallback.
+ // The set is the changed packages alone under changedOnly, and the impacted set otherwise.
++// The import paths in joined count as changed packages too.
+ // guards and watched map a package directory to its guard tests and its watched tests.
+-func targetsFor(graph moduleGraph, changedPaths []string, guards map[string][]GuardTest, watched map[string][]WatchedTest, changedOnly bool) Targets {
+-	set, fallback := impactedFor(graph, changedPaths, changedOnly)
++func targetsFor(graph moduleGraph, changedPaths []string, joined map[string]bool, guards map[string][]GuardTest, watched map[string][]WatchedTest, changedOnly bool) Targets {
++	set, fallback := impactedFor(graph, changedPaths, joined, changedOnly)
+ 	if fallback != "" {
+ 		return wholeTargets("", fallback)
+ 	}
+diff --git a/internal/impactset/targets_test.go b/internal/impactset/targets_test.go
+index d97a52973..4857bac06 100644
+--- a/internal/impactset/targets_test.go
++++ b/internal/impactset/targets_test.go
+@@ -269,7 +269,7 @@ func TestTargetsFor(t *testing.T) {
+ 			if tt.graph != nil {
+ 				graph = *tt.graph
+ 			}
+-			if got := targetsFor(graph, tt.changed, tt.guards, tt.watched, tt.changedOnly); !reflect.DeepEqual(got, tt.want) {
++			if got := targetsFor(graph, tt.changed, nil, tt.guards, tt.watched, tt.changedOnly); !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("targetsFor() = %+v; want %+v", got, tt.want)
+ 			}
+ 		})
