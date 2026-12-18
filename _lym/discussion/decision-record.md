@@ -46,3 +46,7 @@ A rerun of failed tests that passes settles those tests; the gate goes on from t
 <!-- lym:ruling arbiter-r1-a66bf7 -->
 - Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run finalize-gate-reruns-same-head: Accept the gap: a bisection prefix whose probe holds every failure of the chain gate and passes lands without its own whole gate. The other choice, a whole gate on every prefix shorter than the chain, covers every bisected prefix and would undo the board entry's saving.
 <!-- /lym:ruling arbiter-r1-a66bf7 -->
+
+<!-- lym:ruling parent-68b15d -->
+- Ruled by parent on 2026-12-18, on finding F3: Keep the whole gate on every prefix shorter than the chain, even after its probe passes: the entry's Idea skips a whole gate only on a head where one already passed, so take the narrower reading and give up that part of the saving
+<!-- /lym:ruling parent-68b15d -->
