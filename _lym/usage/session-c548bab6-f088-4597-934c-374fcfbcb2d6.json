@@ -1,0 +1,54 @@
+{
+  "session_id": "c548bab6-f088-4597-934c-374fcfbcb2d6",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 354,
+  "cache_write_tokens": 734197,
+  "cache_read_tokens": 51689622,
+  "output_tokens": 249690,
+  "cost_usd": 17.867157400000007,
+  "started": "2026-12-18T13:29:52Z",
+  "ended": "2026-12-18T13:59:25Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 290,
+      "cache_write_tokens": 509285,
+      "cache_read_tokens": 48596966,
+      "output_tokens": 192234,
+      "cost_usd": 16.111658200000008
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 64,
+      "cache_write_tokens": 224912,
+      "cache_read_tokens": 3092656,
+      "output_tokens": 57456,
+      "cost_usd": 1.7554992000000005
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a25ed6e0d19e22e38.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 44,
+      "cache_write_tokens": 171335,
+      "cache_read_tokens": 2700051,
+      "output_tokens": 48470,
+      "cost_usd": 1.4531357000000005
+    },
+    {
+      "id": "agent-a4723c3517fcb3d6c.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 20,
+      "cache_write_tokens": 53577,
+      "cache_read_tokens": 392605,
+      "output_tokens": 8986,
+      "cost_usd": 0.3023635
+    }
+  ]
+}
