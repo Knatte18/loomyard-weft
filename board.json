@@ -250,7 +250,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-17 the raddle agent of autonomy-full-module asked for approval of its proposal.\nThe orch got it twice: once as a run post (#8861) saying the proposal waits for approval,\nand once more (#8866) after the answerer took the question and handed it on, since a raddle approval is the orch's alone.\n\n## Idea\n\nRoute a question the answerer may never settle, such as a raddle approval, straight to the orch,\nand send the orch one item per question rather than a run post beside it.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-17T07:58:22Z",
       "revised": "2026-12-18T14:07:06Z",
       "released": "2026-12-17T07:59:04Z",
