@@ -1,6 +1,6 @@
 # Cut the import closure every test pulls in through tmuxkit
 
-`tmuxkit-closure-cut` · Task · enhancement, testkit, gate · starting · Open-Window
+`tmuxkit-closure-cut` · Task · enhancement, testkit, gate · starting · Seed-IDE
 
 ## Seen
 
