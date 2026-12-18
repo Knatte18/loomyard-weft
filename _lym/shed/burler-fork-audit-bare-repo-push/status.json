@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T14:36:13Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/burler-fork-audit-bare-repo-push/_lym/landing/summary.md",
+      "at": "2026-12-18T14:42:00Z",
+      "started_at": "2026-12-18T14:36:15Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T14:40:33.633748759Z",
+          "end": "2026-12-18T14:40:33.64550698Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T14:40:33.692704914Z",
+          "end": "2026-12-18T14:41:48.634916935Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T14:41:48.67986944Z",
+          "end": "2026-12-18T14:41:58.514179945Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T14:41:58.589750775Z",
+          "end": "2026-12-18T14:41:58.765020893Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T14:41:58.816505154Z",
+          "end": "2026-12-18T14:41:58.816653662Z"
+        }
+      ]
     }
   ],
   "product": {
