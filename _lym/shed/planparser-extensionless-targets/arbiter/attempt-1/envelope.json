@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap, scope closed. The one decision finding, F2, is not settled by the board entry or the decision record, so I ruled it: accept the gap. The review itself says the behaviour predates the diff. It belongs to CardPackages' general handling of a path one card writes and a later card in the same gated set removes, which affects a removed Go directory the same way. It is not part of the goal of counting an extensionless file target that is on disk for its parent directory, and the card-16 rename case the entry reports is judged fixed. Building option (b) would widen the task beyond the entry's goal and rests on the unverified assumption that a --card gate never runs before every named card. The ruling leaves no fixer work, and a follow-up note records the gap.\nI closed the segment with a bare continue, not an accept. The judge's verdict for the round is CONTINUE on F1, which it relabelled from scope to design and marked design-wrong in the ledger. The round's fixer answered F1 with commits dcf52a4f1 and 3203769b8, which move the remap into CardTargetDirs and add IsFile to SizeSource across planparser, batcher and tools/tokencount. A fresh round has to re-review that change, and round-2-focus.md already names it. No finding goes to --in-scope, because F2's ruling leaves the fixer nothing to do.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue planparser-extensionless-targets --why \"Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/planparser-extensionless-targets/_lym/shed/planparser-extensionless-targets/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/planparser-extensionless-targets/_lym/shed/planparser-extensionless-targets/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step planparser-extensionless-targets --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap: a file that an earlier card in a gated set writes and a later card removes is still listed for go test. This predates the diff and is outside the goal of counting an on-disk extensionless file target for its parent directory, so this run builds no rule for it.",
+      "follow_up": {
+        "title": "CardPackages lists a path written then removed within one gated card set",
+        "body": "In internal/planparser/targetdirs.go, CardPackages keeps a target that one card in the gated set writes (writtenTo) and a later card in the same set deletes or moves away (removedFrom). The path is gone at gate time, so it cannot be remapped or recognised from disk, and ./\u003cpath\u003e still reaches go test. An example is cards [edit(\"x/record#\"), deleted(\"x/record#\")] gated together. This applies to an extensionless file and to a removed Go directory alike. One possible rule is to drop an entry whose directory is missing from disk and that a later card's cover or Move source names, whatever writtenTo says. Before building it, check whether a --card gate can run before every named card has run. The run planparser-extensionless-targets accepted this gap as outside its goal (review finding F2, round 1).",
+        "labels": [
+          "loom"
+        ]
+      }
+    }
+  ]
+}
