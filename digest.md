@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-bump-v0-12-0
 
+- 12-18 17:40 settle by ly:RELAY: handed question #9479 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The entry's body says to adapt every call site and remove lym-side workarounds the private /tmp and home make needless. It does not say whether gate tests run from inside a tented session may fail after the bump (A), whether the nested code run gets a per-run temp dir under ~/.cache/lym-agent (B), or whether the bump waits (C). The decision record's sections (Scope, Decisions, Constraints, Open risks) are empty, and the run has no plan. Option A drops a working capability and B widens what a session can plant for later builds, so the orch decides.
 - 12-18 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:40 settle by ly:RELAY: started an answerer for question #9479 from ly:tenter-bump-v0-12-0:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
