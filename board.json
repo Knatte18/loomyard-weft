@@ -1676,6 +1676,23 @@
       "body": "## Seen\n\nOn 2026-12-18 at 08:13 the writer of tenting-dotnet-nuget-denied changed its trial policy copy\nand asked its parent to have the operator run `lym tenter approve` on it.\nThe answerer took the question and told the writer to wait for the approval, which it did.\nNothing reached the operator or the orch: no knock-off, no user note, no chase.\nThe run sat at Darn-Write \"held running\" for 30 minutes until the operator saw it.\n\n## Idea\n\nA question whose answer is a step only the operator can take, such as `lym tenter approve`,\nis the `orch-choice` row's exclusion (\"a step that needs the operator's terminal or hands\").\nThe answerer must hand such a question on to the orch, never answer it,\nand the autonomy module must then put it to the operator as a knock-off.\nBeside that, a run held at a writer's row with no agent turn for a stated time\nshould reach the chase and the knock-off, as other stalls do.\n",
       "created": "2026-12-18T07:43:55Z",
       "revised": "2026-12-18T07:43:55Z"
+    },
+    {
+      "id": 3026,
+      "handle": "U2",
+      "slug": "approve-t21-nuget-policy",
+      "title": "Approve the NuGet read grants of the C# tent trial",
+      "kind": "note",
+      "labels": [
+        "user"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "tenter approve on the trial policy copy of tenting-dotnet-nuget-denied",
+      "body": "Approve the changed trial policy copy of tenting-dotnet-nuget-denied,\nwhich adds read grants for `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.\n\nRun from a host shell outside any lym session:\n\n```\nTENTER_CONFIG_DIR=/home/knatte/Code/loomyard-LYMHUB/tenting-dotnet-nuget-denied/cs-trial/policy lym tenter approve\n```\n\nThe run then makes its last allowed proof build.\n",
+      "created": "2026-12-18T07:44:24Z",
+      "revised": "2026-12-18T07:44:24Z"
     }
   ],
   "prime_owner": "neve",
