@@ -1,0 +1,16 @@
+{
+  "slug": "trial-step3-rerun-cs-sbone",
+  "handle": "T4",
+  "title": "Rerun step 3 of the tenter trial on cs and sbone",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "688148afa672f93e893374b4f6d07b1154ea501e",
+  "landing_time": "2026-12-18T20:26:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
