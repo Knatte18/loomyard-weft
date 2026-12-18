@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:32:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:33:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 trial-step3-rer-1b9c97-decisions
+
+- 12-18 20:33 board-write by ly:orch: changed R1 trial-step3-rer-1b9c97-decisions: handle F2 → R1, labels, because The note is a trial rerun, so its type is research; it then promotes by the research-note row once tent-probe-private-home lands
 
 ## trial-step3-rerun-cs-sbone
 
