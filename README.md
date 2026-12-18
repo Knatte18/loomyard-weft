@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 15:35 UTC; every age below is as of then.
+Rendered 2026-12-18 15:36 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -25,7 +25,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (2)
 
-[`peer-machines`](design-peer-machines.md) · Age 2d · Owner `neve`
+[`peer-machines`](design-peer-machines.md) · Age 3d · Owner `neve`
 
 ### Layer B (1)
 
@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>4h | batten, workspaces, board, fabric, docs |
+| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light | halted · Finalize | neve | `B [2]` | 4h<br>4h | batten, workspaces, board, fabric, docs |
 
 ### Layer A (1)
 
