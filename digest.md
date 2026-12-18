@@ -1,26 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:31:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:31:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-watch-relea-followup-e1f1b8
+## T4 tent-grants-by-c0d30c-decisions
 
-- 12-18 19:31 landing by ly:DOBBY: peer-watch-relea-followup-e1f1b8: landed as 3b57302d689c
-- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
-
-## farm-release-swa-followup-73d2f5
-
-- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
-
-## S1 tent-grants-by-c0d30c-decisions
-
+- 12-18 19:31 board-write by ly:orch: changed T4 tent-grants-by-c0d30c-decisions: depends_on, handle S1 → T4, kind note → task, recipe none → raddle, released, because A raddle run only splits the record and reads the board as it stands; the parts it files carry the waits on T23 and T2 (operator, 2026-12-18)
 - 12-18 19:24 board-write by ly:orch: changed S1 tent-grants-by-c0d30c-decisions: depends_on, because Operator chose to wait (2026-12-18): S1 is split only after T23 lands and the full-auto stop fixes, ending with budget-findings-halt-landing, are through.
 - 12-18 18:39 landing by ly:DOBBY: tent-grants-by-c0d30c-decisions: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-grants-by-c0d30c-decisions shows it
 - 12-18 18:39 board-write by operator: changed S1 tent-grants-by-c0d30c-decisions: handle T26 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
@@ -38,6 +23,22 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
 - 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
+
+## peer-watch-relea-followup-e1f1b8
+
+- 12-18 19:31 landing by ly:DOBBY: peer-watch-relea-followup-e1f1b8: landed as 3b57302d689c
+- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
+
+## farm-release-swa-followup-73d2f5
+
+- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## skills-only-load-sources
 
