@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:41:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:41:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 raddle-cross-hub-depends
+## T4 tent-grants-by-c0d30c-decisions
 
-- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B1 alone: bug note becomes a darn solid task (cross-hub check spans parser and Raddle-File).
-- 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
-
-## T6 tent-policy-agent-cache
-
-- 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
-- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## tent-grants-by-c0d30c-decisions
-
+- 12-18 19:41 board-write by operator: removed T4 tent-grants-by-c0d30c-decisions
 - 12-18 19:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:41 board-write by operator: changed T4 tent-grants-by-c0d30c-decisions: status running · Raddle-File → done
@@ -41,6 +32,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
 - 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
+
+## T7 raddle-cross-hub-depends
+
+- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B1 alone: bug note becomes a darn solid task (cross-hub check spans parser and Raddle-File).
+- 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
+
+## T6 tent-policy-agent-cache
+
+- 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
+- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
 
 ## creel-machine-mail-peer-links
 
