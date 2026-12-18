@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:58:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:59:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stall-watch-open-concerns
+
+- 12-18 14:59 landing by ly:DOBBY: stall-watch-open-concerns: landed as 41446b591544
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## account-cap-after-quota-reset
 
@@ -122,10 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
-
-## stall-watch-open-concerns
-
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## planparser-extensionless-targets
 
@@ -881,7 +882,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:59 settle by ly:orch: goto Darn-Write, because landing gate twice: internal/tendercli rose past its cost baseline (CPU 6.6 s over 3.8, 5.7 allowed) through the new stopped_integration_test.go; fold its cases into one broad test or an existing test under PATTERN-test-speed until the package holds to its baseline
 - 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## F3 one-instruction-178ec6-decisions
 
