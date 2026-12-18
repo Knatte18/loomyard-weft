@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:29:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:29:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T32 farm-vcs-stamp-cost-split
+
+- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
+- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## T20 gate-place-ignores-host-load
 
@@ -19,10 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
-
-## B2 farm-vcs-stamp-cost-split
-
-- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## git-lookups-in-process
 
