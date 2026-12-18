@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · running · Drift-Await
+`stencil-fragment-includes` · Task · enhancement, stencil · running · Drift-Expect
 
 ## Source
 
