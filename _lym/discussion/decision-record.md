@@ -184,3 +184,9 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
   a tier1 `dobbyengine` test checks the dobby concludes an agent the verb started, and one an older build left in the state record,
   mails the line of an agent past its deadline once and then removes its record,
   and that the board refuses a write of a strand whose record is marked ended.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-493d46 -->
+- Ruled by arbiter on 2026-12-18, on finding F6, at round 1 at Code-Bouncer of run board-triage-start-verb: Keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam. D8 has the dobby conclude the agent from the record, and only the prime's or a beam's dobby does. Without the refusal, the record of an agent started elsewhere would never be concluded.
+<!-- /lym:ruling arbiter-r1-493d46 -->
