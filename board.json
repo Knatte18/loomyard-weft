@@ -1352,6 +1352,26 @@
       "created": "2026-12-17T15:21:44Z",
       "revised": "2026-12-17T15:21:44Z",
       "released": "2026-12-17T15:22:54Z"
+    },
+    {
+      "id": 3007,
+      "handle": "E2",
+      "slug": "scoper-none-silent-nested-module",
+      "title": "Scoper none silently skips a nested Go module's tests",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [
+        489
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #489](https://github.com/Knatte18/loomyard/issues/489).\n\n## What happened\n\nA tier0 call on a live farm rig was expected to run the tests of two modules. The rig's hub declared no scoper:\n\n\u003e The default `none` takes no Go extras, so no nested module ran and nothing on stderr said so.\n\u003e The subtest had to set `scoper: go` itself; finding that took several farm test runs with temporary debug output.\n\n## Why it is abnormal\n\nA gate run that leaves out a nested module's tests looks the same as one that ran them, so the run can pass with tests never run.\n\n## What to do\n\nWhen the scoper is `none` and the named targets reach a nested Go module that is then not run, say so on stderr or in the result, naming the `scoper: go` setting.\n\nProvenance: lymnet-module-base/weaver-20-farm-provisions-every-module-a1.md\n",
+      "created": "2026-12-18T06:33:07Z",
+      "revised": "2026-12-18T06:33:07Z"
     }
   ],
   "prime_owner": "neve",
