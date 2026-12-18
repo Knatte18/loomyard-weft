@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:11:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:12:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-shared-run-calls
+
+- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 15:50 settle by ly:orch: resume
+- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 15:50 settle by ly:orch: goto Finalize
+- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## account-cap-after-quota-reset
 
@@ -172,17 +184,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 neve-gate-paral-150fed-decisions
 
 - 12-18 15:53 board-write by ly:orch: removed F1 neve-gate-paral-150fed-decisions
-
-## stencil-shared-run-calls
-
-- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:50 settle by ly:orch: resume
-- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:50 settle by ly:orch: goto Finalize
-- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## T22 burler-fix-gate-no-comment-lint
 
