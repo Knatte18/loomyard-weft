@@ -1,0 +1,454 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 319108746..3466e1810 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -611,7 +611,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Each scores about 1 at its even reference, so the account with more of its week left takes more sessions.
+   A five-hour window an account's plan lacks never binds, and counts as full room.
+   The forecast is tuned by `claude.pacing.five_hour_target`, `claude.pacing.orch_reserve`, `claude.pacing.rate_span`,
+-  `claude.pacing.minimum_active_time`, `claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`.
++  `claude.pacing.minimum_active_time`, `claude.pacing.fallback_cap`, `claude.pacing.fallback_from`, `claude.pacing.horizon`
++  and `claude.pacing.weights`.
+   A worktree's creation only checks that its account setting resolves, and picks nothing.
+   Dobby starts a task's run only while its account admits a session, and reserves the room for the run's first launch.
+   A task held for room shows the account and its forecast in its dobby line.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index c882cc8a9..83c6a39fd 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -178,8 +178,14 @@ The account's own rate counts a rise under one point as one, so twenty quiet min
+ A smaller key's share counts as it is, since a share of one point is often less than a point.
+ A key active long enough whose sessions saw no rise caps the rate the next key gives at one point over its own active time,
+ so a quiet kind is not rated by what a busy one burned at other times.
+-An account with no rate admits up to `claude.pacing.fallback_cap` sessions, 2 by default.
+-The cap lifts once the account's five-hour reading has reset since it was taken, since that window then starts afresh at 0 % used.
++An account with no rate admits up to `claude.pacing.fallback_cap` sessions, 2 by default,
++while its five-hour reading is used to `claude.pacing.fallback_from` or more, 50 % by default.
++Below that, or once the reading has reset since it was taken, the window has room for sessions whose rate is not measured yet,
++and the forecast alone bounds the account.
++So right after a reset no rate holds the sessions back, though nothing has run long enough to measure one.
++An account with no five-hour reading stays under the cap.
++The cap's refusal names each session it counts by its kind and the hub, and for a reservation the worktree, it is in,
++running and reserved apart, such as `running build in models, orch in loomyard and reserved build in models/t1`.
+ A window whose reading has reset reads fresh, and a window the account never reported never refuses.
+ 
+ Dobby starts a task's run only while an account admits it.
+@@ -254,8 +260,8 @@ With pacing off every unblocked account admits and the account with the most roo
+ 
+ Every `claude.pacing` key is a machine key, set with `lym config claude --layer machine --set pacing.<key>=<value>`:
+ `claude.pacing.enabled`, `claude.pacing.five_hour_target`, `claude.pacing.orch_reserve`, `claude.pacing.rate_span`,
+-`claude.pacing.minimum_active_time`, `claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`,
+-a weight per factor.
++`claude.pacing.minimum_active_time`, `claude.pacing.fallback_cap`, `claude.pacing.fallback_from`, `claude.pacing.horizon`
++and `claude.pacing.weights`, a weight per factor.
+ A `claude.pacing.rate_span` over a day, the age past which samples are dropped, is refused at load.
+ The retired `claude.pacing.target`, which held every window to one target, reads as absent,
+ with a warning in the log and in the account overview naming the commands that remove it and set the five-hour target.
+diff --git a/internal/fabriclayout/hubpaths.go b/internal/fabriclayout/hubpaths.go
+index 1e5ea85dd..f3f370412 100644
+--- a/internal/fabriclayout/hubpaths.go
++++ b/internal/fabriclayout/hubpaths.go
+@@ -113,6 +113,15 @@ func ClaudeAccountsDir(hub string) string {
+ 	return filepath.Join(HubScratchDir(hub), lymdirs.ClaudeAccountsDirName)
+ }
+ 
++// HubOfClaudeAccountsDir returns the hub whose ClaudeAccountsDir is accountDir.
++// It is the inverse of ClaudeAccountsDir and returns an empty path for an empty accountDir.
++func HubOfClaudeAccountsDir(accountDir string) string {
++	if accountDir == "" {
++		return ""
++	}
++	return filepath.Dir(filepath.Dir(filepath.Dir(accountDir)))
++}
++
+ // FrontTaskScratchDir returns the directory that holds the front-task record and its lock.
+ // It also holds the output of the actions a front task runs.
+ // It is `.lym/fronttask` in the Bolt checkout.
+diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
+index 862b6617a..5cf1cc181 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve.go
++++ b/internal/shuttleengine/claudeengine/accountreserve.go
+@@ -21,8 +21,8 @@ import (
+ // A usage limit's block refuses it.
+ // With pacing on, its five-hour window must forecast no more than the five-hour target with the session,
+ // and its seven-day window must be below its limit.
+-// While no rate is measured on it, the fallback cap holds it too.
+-// The cap does not hold once its five-hour reading has reset since it was taken.
++// The fallback cap holds it too while no rate is measured on it.
++// The cap lifts while its live five-hour reading is used below the fallback threshold.
+ // The judgment and the reservation happen under one hold of the session ledger's lock.
+ // Before that hold it takes a reading itself of each candidate whose stored reading is stale.
+ // An admitted reservation replaces the worktree's earlier one that no launch took, and records the pick.
+diff --git a/internal/shuttleengine/claudeengine/config_test.go b/internal/shuttleengine/claudeengine/config_test.go
+index 71559481b..5567173f3 100644
+--- a/internal/shuttleengine/claudeengine/config_test.go
++++ b/internal/shuttleengine/claudeengine/config_test.go
+@@ -80,7 +80,7 @@ func TestLoadConfig(t *testing.T) {
+ 			AgentsOff: []string{"claude", "claude-code-guide", "Explore", "Plan", "statusline-setup"},
+ 		},
+ 		Pacing: PacingConfig{
+-			Enabled: true, FiveHourTarget: 95, OrchReserve: 85, RateSpan: "1h", MinimumActiveTime: "15m", FallbackCap: 2, Horizon: "1h",
++			Enabled: true, FiveHourTarget: 95, OrchReserve: 85, RateSpan: "1h", MinimumActiveTime: "15m", FallbackCap: 2, FallbackFrom: 50, Horizon: "1h",
+ 			Weights: map[string]float64{"weekly_spend": 1, "window_room": 1},
+ 		},
+ 	}
+@@ -255,6 +255,7 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "the machine layer sets the rate span", machine: "pacing:\n  rate_span: 2h\n", wantSpan: "2h"},
+ 		{name: "a rate span past the pruning age is refused naming the key and the limit", machine: "pacing:\n  rate_span: 25h\n", wantErr: []string{"claude.pacing.rate_span", "24h0m0s"}},
+ 		{name: "an orch reserve outside 0 to 100 is refused naming the key", machine: "pacing:\n  orch_reserve: 0\n", wantErr: []string{"claude.pacing.orch_reserve", "outside 0 to 100"}},
++		{name: "a fallback threshold of NaN is refused naming the key", machine: "pacing:\n  fallback_from: .nan\n", wantErr: []string{"claude.pacing.fallback_from", "outside 0 to 100"}},
+ 	}
+ 	for _, row := range pacingRows {
+ 		t.Run(row.name, func(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 0f76d3be7..66737ab1b 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -182,8 +182,11 @@
+ // The account's own rate needs only the minimum active time, and its rise under one point counts as one.
+ // A key with the minimum active time and no rise caps the rate taken in its place at one point over its own active time.
+ // An account with no rate admits sessions up to the fallback cap.
+-// The cap lifts once the account's five-hour reading has reset since it was taken.
+-// That window then starts afresh at 0% used.
++// The cap holds only while its five-hour reading is used to at least the fallback threshold.
++// Below that threshold, or once the reading has reset since it was taken, the forecast alone bounds the account.
++// The window then has room for sessions whose rate is not measured yet.
++// The cap's refusal names each session it counts by its kind and its hub.
++// It also names a reservation's worktree, and it keeps running and reserved sessions apart.
+ // A window whose reading has reset reads fresh, and a window an account with readings never reported never binds.
+ // A judgment of the accounts takes a usage reading itself of each account whose reading is stale.
+ // The question of the account a start inside tenter would take takes none.
+diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
+index 9f9ee4574..18d16347f 100644
+--- a/internal/shuttleengine/claudeengine/forecast.go
++++ b/internal/shuttleengine/claudeengine/forecast.go
+@@ -13,6 +13,7 @@ import (
+ 	"fmt"
+ 	"maps"
+ 	"math"
++	"path/filepath"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -20,6 +21,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/durfmt"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ )
+ 
+ // The usage windows a status line or the account usage endpoint reports, by name.
+@@ -58,6 +60,11 @@ func (r reservation) open(now time.Time) bool {
+ 	return now.Sub(r.At) < reservationLapse
+ }
+ 
++// openOn reports whether the reservation is promised to account and open at now.
++func (r reservation) openOn(account string, now time.Time) bool {
++	return r.Account == account && r.open(now)
++}
++
+ // rateTally sums one rate key's measured use: the rise shared to its launches and their summed active time.
+ type rateTally struct {
+ 	rise   float64
+@@ -170,6 +177,10 @@ type accountForecast struct {
+ 	active []activeLaunch
+ 	// reserved holds the kind and model of each open reservation on the account.
+ 	reserved []activeLaunch
++	// activePlaces names where each launch active on the account runs, sorted.
++	activePlaces []string
++	// reservedPlaces names where each open reservation on the account is promised for, sorted.
++	reservedPlaces []string
+ 	// rated reports that some window gives the whole account's launches a rate.
+ 	rated bool
+ 	// weekPerWindowPoint is how many seven-day points one five-hour point used over the sample log, 0 when not measured.
+@@ -192,6 +203,18 @@ func forecastAccount(account numberedAccount, usage usageRecord, samples []usage
+ 		active: activeLaunches(ledger, id, now), reserved: openReservations(ledger, id, now),
+ 		weekPerWindowPoint: weekPerWindowPoint(samples),
+ 	}
++	for _, entry := range ledger.Launches {
++		if entry.activeOn(id, now) {
++			forecast.activePlaces = append(forecast.activePlaces, placeText(entry.Kind, hubName(entry.Hub), ""))
++		}
++	}
++	for _, held := range ledger.Reservations {
++		if held.openOn(id, now) {
++			forecast.reservedPlaces = append(forecast.reservedPlaces, placeText(held.Kind, hubNameOfAccountDir(held.Hub), held.Worktree))
++		}
++	}
++	slices.Sort(forecast.activePlaces)
++	slices.Sort(forecast.reservedPlaces)
+ 	forecast.orchWeekRate, forecast.orchWeekRated = orchWeekRate(samples, pacing.minimumActiveTime, now)
+ 	burning := slices.Concat(forecast.active, forecast.reserved)
+ 	for _, name := range accountWindows {
+@@ -227,10 +250,18 @@ func (f accountForecast) blocked(now time.Time) bool {
+ 	return f.usage.BlockedUntil.After(now)
+ }
+ 
+-// fiveHourResetSinceRead reports whether the account holds a five-hour reading whose reset has passed at now.
+-func (f accountForecast) fiveHourResetSinceRead(now time.Time) bool {
++// fallbackCapHolds reports whether the fallback cap limits the account's sessions at now.
++// It holds while no window gives the account's launches a rate.
++// Its five-hour reading must also be live and used to at least the fallback threshold.
++// A reading whose reset passed, or one used less, shows room for sessions whose rate is not measured yet,
++// and the forecast bounds them once it is.
++// An account with no five-hour reading shows no room, so the cap holds it.
++func (f accountForecast) fallbackCapHolds(pacing pacingSettings, now time.Time) bool {
++	if f.rated {
++		return false
++	}
+ 	reading, read := f.usage.Windows[fiveHourWindow]
+-	return read && !time.Unix(reading.ResetsAt, 0).After(now)
++	return !read || time.Unix(reading.ResetsAt, 0).After(now) && reading.UsedPercentage >= pacing.fallbackFrom
+ }
+ 
+ // weekSpent reports whether the account's plan has a seven-day window and that window is at its limit.
+@@ -293,9 +324,10 @@ func (f accountForecast) fitRefusal(session activeLaunch, expected time.Duration
+ // The seven-day horizon forecast refuses no session.
+ // A day may spend as much of the week as the five-hour windows let it.
+ // A seven-day window already at its limit does refuse.
+-// An account none of whose keys gives a rate has a further limit while it holds no five-hour reading whose reset passed.
+-// It admits a session only while its active launches and open reservations number fewer than the fallback cap.
+-// A five-hour window that reset since its reading starts afresh at 0% used, so the forecast alone bounds it.
++// An account none of whose keys gives a rate has a further limit.
++// It applies while its live five-hour reading is used to at least the fallback threshold, or while it holds none.
++// It admits a session only while its active launches and open reservations number fewer than the fallback cap,
++// and the refusal names each by its kind and where it runs or is promised, running and reserved apart.
+ func (f accountForecast) refusal(session activeLaunch, pacing pacingSettings, now time.Time) string {
+ 	reason, _ := f.refusalUntil(session, pacing, now)
+ 	return reason
+@@ -328,8 +360,9 @@ func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSetting
+ 		week := f.window(sevenDayWindow)
+ 		return fmt.Sprintf("%s is at its limit, %s%% used", sevenDayWindow, percentText(week.used)), now.Add(week.resetsIn)
+ 	}
+-	if running := len(f.active) + len(f.reserved); !f.rated && !f.fiveHourResetSinceRead(now) && running >= pacing.fallbackCap {
+-		return fmt.Sprintf("no rate is measured on it yet, and %d sessions run or are reserved on it, the most an account without one takes", running), time.Time{}
++	if running := len(f.active) + len(f.reserved); f.fallbackCapHolds(pacing, now) && running >= pacing.fallbackCap {
++		return fmt.Sprintf("no rate is measured on it yet, and %d sessions run or are reserved on it, the most an account without one takes: running %s and reserved %s",
++			running, placesText(f.activePlaces), placesText(f.reservedPlaces)), time.Time{}
+ 	}
+ 	return "", time.Time{}
+ }
+@@ -358,12 +391,48 @@ func kindCountsText(counts map[string]int) string {
+ 	return strings.Join(parts, ", ")
+ }
+ 
++// hubName returns the base name of the hub at path; empty for no path, which is a session outside any hub.
++func hubName(path string) string {
++	if path == "" {
++		return ""
++	}
++	return filepath.Base(path)
++}
++
++// hubNameOfAccountDir returns the base name of the hub whose account directory is accountDir.
++// It is empty for no account directory.
++func hubNameOfAccountDir(accountDir string) string {
++	return hubName(fabriclayout.HubOfClaudeAccountsDir(accountDir))
++}
++
++// placeText names a session by its kind, the name of its hub and its worktree, such as `build in models/t1`.
++// A session with no hub name is named by its kind alone.
++func placeText(kind, hub, worktree string) string {
++	name := cmp.Or(kind, "unnamed")
++	if hub == "" {
++		return name
++	}
++	place := hub
++	if worktree != "" {
++		place += "/" + worktree
++	}
++	return name + " in " + place
++}
++
++// placesText joins places with commas; `none` for no place.
++func placesText(places []string) string {
++	if len(places) == 0 {
++		return "none"
++	}
++	return strings.Join(places, ", ")
++}
++
+ // openReservations returns the kind and model of each reservation in ledger on account that is open at now.
+ // They are ordered by kind, then model.
+ func openReservations(ledger sessionLedger, account string, now time.Time) []activeLaunch {
+ 	var reserved []activeLaunch
+ 	for _, held := range ledger.Reservations {
+-		if held.Account == account && held.open(now) {
++		if held.openOn(account, now) {
+ 			reserved = append(reserved, activeLaunch{Kind: held.Kind, Model: held.Model})
+ 		}
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/forecast_test.go b/internal/shuttleengine/claudeengine/forecast_test.go
+index 45393f27c..644956be9 100644
+--- a/internal/shuttleengine/claudeengine/forecast_test.go
++++ b/internal/shuttleengine/claudeengine/forecast_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -139,7 +140,8 @@ func TestMeasureRates(t *testing.T) {
+ // The seven-day window refuses no session on its forecast, only once it is at its limit.
+ // A window's forecast reaches the shipped horizon, or its reset when that comes sooner.
+ // The burn counts active launches and open reservations.
+-// An account with no rate takes at most the fallback cap, unless its five-hour reading has reset since it was taken.
++// An account with no rate takes at most the fallback cap, and its refusal names the sessions counted.
++// The cap lifts while its five-hour reading is used under the fallback threshold or has reset since it was taken.
+ func TestAccountForecast_Refusal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -152,7 +154,7 @@ func TestAccountForecast_Refusal(t *testing.T) {
+ 	twoAnHour := []usageSample{sampleAt(time.Hour, weekReset, week(10), buildOpus, buildOpus), sampleAt(0, weekReset, week(14), buildOpus, buildOpus)}
+ 	noRise := []usageSample{sampleAt(10*time.Minute, fiveReset, five(10), buildOpus), sampleAt(0, fiveReset, five(10), buildOpus)}
+ 	reserved := func(age time.Duration) map[string]reservation {
+-		return map[string]reservation{"r": {Account: "1", Kind: buildOpus.Kind, Model: buildOpus.Model, At: forecastNow.Add(-age)}}
++		return map[string]reservation{"r": {Account: "1", Kind: buildOpus.Kind, Model: buildOpus.Model, At: forecastNow.Add(-age), Hub: fabriclayout.ClaudeAccountsDir("/hubs/models"), Worktree: "t1"}}
+ 	}
+ 	tests := []struct {
+ 		name    string
+@@ -212,12 +214,24 @@ func TestAccountForecast_Refusal(t *testing.T) {
+ 			name:  "AWindowTheAccountNeverReportedNeverBinds",
+ 			usage: windowsRecord(weekReset, week(50)), wantForecast: map[string]float64{sevenDayWindow: 50},
+ 		},
+-		{name: "ARiseOfZeroUnderTheMinimumAdmitsASecondSession", usage: windowsRecord(fiveReset, five(10)), samples: noRise, active: 1},
++		{name: "ARiseOfZeroUnderTheMinimumAdmitsASecondSession", usage: windowsRecord(fiveReset, five(60)), samples: noRise, active: 1},
+ 		{
+-			name: "ARiseOfZeroUnderTheMinimumRefusesAThirdSession", usage: windowsRecord(fiveReset, five(10)), samples: noRise, active: 2,
++			name: "ARiseOfZeroUnderTheMinimumRefusesAThirdSessionNamingTheSessionsCounted", usage: windowsRecord(fiveReset, five(60)), samples: noRise, active: 2,
++			wantRefusal: "no rate is measured on it yet, and 2 sessions run or are reserved on it, the most an account without one takes: running build in models, build in models and reserved none",
++		},
++		{
++			name: "AnAccountWithNoReadingAndNoRateRefusesAThirdSessionCountingItsReservation", active: 1, reservations: reserved(5 * time.Minute),
++			wantRefusal: "2 sessions run or are reserved on it, the most an account without one takes: running build in models and reserved build in models/t1",
++		},
++		{
++			name:   "AFiveHourReadingNearlyEmptyAfterItsResetLiftsTheCapOfAnAccountWithNoRate",
++			usage:  windowsRecord(fiveReset, map[string]float64{fiveHourWindow: 1, sevenDayWindow: 0}),
++			active: 4, wantForecast: map[string]float64{fiveHourWindow: 1, sevenDayWindow: 0},
++		},
++		{
++			name: "AFiveHourReadingAtTheFallbackThresholdKeepsTheCap", usage: windowsRecord(fiveReset, five(50)), active: 2,
+ 			wantRefusal: "no rate is measured",
+ 		},
+-		{name: "AnAccountWithNoReadingAndNoRateRefusesAThirdSession", active: 2, wantRefusal: "no rate is measured"},
+ 		{
+ 			name: "AFiveHourReadingWhoseResetPassedLiftsTheCapOfAnAccountWithNoRate",
+ 			usage: usageRecord{Windows: map[string]usageWindow{
+@@ -242,7 +256,7 @@ func TestAccountForecast_Refusal(t *testing.T) {
+ 			pacing.enabled = !tt.pacingOff
+ 			ledger := sessionLedger{Launches: map[string]ledgerEntry{}, Reservations: tt.reservations}
+ 			for i := range tt.active {
+-				ledger.Launches[string(rune('a'+i))] = ledgerEntry{Account: "1", Kind: buildOpus.Kind, Model: buildOpus.Model, LastActivity: forecastNow.Add(-time.Minute)}
++				ledger.Launches[string(rune('a'+i))] = ledgerEntry{Account: "1", Hub: "/hubs/models", Kind: buildOpus.Kind, Model: buildOpus.Model, LastActivity: forecastNow.Add(-time.Minute)}
+ 			}
+ 			forecast := forecastAccount(numberedAccount{number: 1}, tt.usage, tt.samples, ledger, pacing, forecastNow)
+ 
+@@ -335,7 +349,7 @@ func TestAccountForecast_FitRefusal(t *testing.T) {
+ 			pacing.enabled = !tt.pacingOff
+ 			ledger := sessionLedger{Launches: map[string]ledgerEntry{}}
+ 			for i := range tt.active {
+-				ledger.Launches[string(rune('a'+i))] = ledgerEntry{Account: "1", Kind: buildOpus.Kind, Model: buildOpus.Model, LastActivity: forecastNow.Add(-time.Minute)}
++				ledger.Launches[string(rune('a'+i))] = ledgerEntry{Account: "1", Hub: "/hubs/models", Kind: buildOpus.Kind, Model: buildOpus.Model, LastActivity: forecastNow.Add(-time.Minute)}
+ 			}
+ 			forecast := forecastAccount(numberedAccount{number: 1}, tt.usage, tt.samples, ledger, pacing, forecastNow)
+ 
+diff --git a/internal/shuttleengine/claudeengine/pacing.go b/internal/shuttleengine/claudeengine/pacing.go
+index 0dde8de6b..e0e7273d3 100644
+--- a/internal/shuttleengine/claudeengine/pacing.go
++++ b/internal/shuttleengine/claudeengine/pacing.go
+@@ -22,6 +22,7 @@ const (
+ 	pacingRateSpanKey       = pacingKey + ".rate_span"
+ 	pacingMinimumKey        = pacingKey + ".minimum_active_time"
+ 	pacingFallbackCapKey    = pacingKey + ".fallback_cap"
++	pacingFallbackFromKey   = pacingKey + ".fallback_from"
+ 	pacingHorizonKey        = pacingKey + ".horizon"
+ 	pacingWeightsKey        = pacingKey + ".weights"
+ )
+@@ -49,8 +50,13 @@ type PacingConfig struct {
+ 	// MinimumActiveTime is the least summed active time of a key's launches within the rate span for the key to give a rate.
+ 	MinimumActiveTime string `yaml:"minimum_active_time"`
+ 	// FallbackCap is the most active launches and open reservations an account with no measured rate admits.
+-	// It does not hold an account whose five-hour reading has reset since it was taken.
++	// It holds only while the account's five-hour reading is live and used to at least FallbackFrom.
+ 	FallbackCap int `yaml:"fallback_cap"`
++	// FallbackFrom is the five-hour percentage used from which FallbackCap holds an account with no measured rate.
++	// Below it the window has room for sessions whose rate is not measured yet, so the forecast alone bounds the account;
++	// a window just after its reset is the common case.
++	// At 0 the cap holds at any use.
++	FallbackFrom float64 `yaml:"fallback_from"`
+ 	// Horizon is how far ahead a window's forecast reaches, capped at the window's reset.
+ 	// Shorter than the five-hour window, it front-loads that window:
+ 	// early on the forecast counts only the burn up to the horizon, and it reaches the reset only near the window's end.
+@@ -67,18 +73,20 @@ type pacingSettings struct {
+ 	rateSpan          time.Duration
+ 	minimumActiveTime time.Duration
+ 	fallbackCap       int
++	fallbackFrom      float64
+ 	horizon           time.Duration
+ 	weights           map[string]float64
+ }
+ 
+ // resolvePacing checks the written pacing block and resolves it.
+ // It refuses a five-hour target or an orch reserve outside (0, 100], and a fallback cap below 1.
++// It refuses a fallback threshold outside [0, 100].
+ // It refuses a duration that does not parse or is not positive, and a weight naming no pick factor.
+ // It refuses a rate span longer than the samples are kept, naming the key and that limit.
+ func resolvePacing(written PacingConfig) (pacingSettings, error) {
+ 	settings := pacingSettings{
+ 		enabled: written.Enabled, fiveHourTarget: written.FiveHourTarget, orchReserve: written.OrchReserve,
+-		fallbackCap: written.FallbackCap, weights: written.Weights,
++		fallbackCap: written.FallbackCap, fallbackFrom: written.FallbackFrom, weights: written.Weights,
+ 	}
+ 	if written.FiveHourTarget <= 0 || written.FiveHourTarget > 100 {
+ 		return pacingSettings{}, pacingRefusal(pacingFiveHourTargetKey, fmt.Sprintf("is %g, outside 0 to 100", written.FiveHourTarget), "95")
+@@ -89,6 +97,9 @@ func resolvePacing(written PacingConfig) (pacingSettings, error) {
+ 	if written.FallbackCap < 1 {
+ 		return pacingSettings{}, pacingRefusal(pacingFallbackCapKey, fmt.Sprintf("is %d, below 1", written.FallbackCap), "2")
+ 	}
++	if !(written.FallbackFrom >= 0 && written.FallbackFrom <= 100) {
++		return pacingSettings{}, pacingRefusal(pacingFallbackFromKey, fmt.Sprintf("is %g, outside 0 to 100", written.FallbackFrom), "50")
++	}
+ 	for _, duration := range []struct {
+ 		key, text, example string
+ 		into               *time.Duration
+diff --git a/internal/shuttleengine/claudeengine/sessionledger.go b/internal/shuttleengine/claudeengine/sessionledger.go
+index a7ecfed9a..67db2d35b 100644
+--- a/internal/shuttleengine/claudeengine/sessionledger.go
++++ b/internal/shuttleengine/claudeengine/sessionledger.go
+@@ -176,13 +176,18 @@ func recordLaunch(dir, launch string, entry ledgerEntry, sampling bool, now time
+ 	})
+ }
+ 
++// activeOn reports whether the launch runs under account and is active at now: its last activity lies within activeSpan.
++func (entry ledgerEntry) activeOn(account string, now time.Time) bool {
++	return entry.Account == account && !entry.LastActivity.IsZero() && now.Sub(entry.LastActivity) <= activeSpan
++}
++
+ // activeLaunches returns the kind and model of each active launch in ledger on account.
+ // A launch is active when its last activity lies within activeSpan of now.
+ // They are ordered by kind, then model.
+ func activeLaunches(ledger sessionLedger, account string, now time.Time) []activeLaunch {
+ 	active := []activeLaunch{}
+ 	for _, entry := range ledger.Launches {
+-		if entry.Account == account && !entry.LastActivity.IsZero() && now.Sub(entry.LastActivity) <= activeSpan {
++		if entry.activeOn(account, now) {
+ 			active = append(active, activeLaunch{Kind: entry.Kind, Model: entry.Model})
+ 		}
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index a4a8ee215..ae9810796 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -25,7 +25,8 @@ pacing:  # the forecast that orders the auto pick of a Claude account and admits
+   orch_reserve: 85  # the least seven-day percentage past which an account the hub's orchs run on, by the account rows of the prime and the beams, is kept for them: the account is kept past the higher of this and 100 less the room the orch sessions on it are forecast to need until the seven-day reset, their rate measured over the kept samples times the time to that reset, so the reserve shrinks as the reset nears, and this alone decides while no orch rate is measured; a task session on auto takes a kept account only when no other logged-in account admits the session; an orch's own session is never held by it; above 0 and at most 100
+   rate_span: 1h  # how far back the measured rates reach, a Go duration of at most 24h, the age past which the samples are pruned
+   minimum_active_time: 15m  # the least summed active time a rate key's launches need within claude.pacing.rate_span to give a rate, keys tried by kind and model, then kind, then the whole account
+-  fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate, lifted once its five-hour reading has reset since it was taken; at least 1
++  fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate and its five-hour reading is used to claude.pacing.fallback_from or more, lifted once that reading has reset since it was taken; the refusal names each counted session by its kind and hub; at least 1
++  fallback_from: 50  # the five-hour percentage used from which claude.pacing.fallback_cap holds an account with no rate; below it the window has room for sessions whose rate is not measured yet, such as just after its reset, so the forecast alone bounds the account; 0 holds the cap at any use; at least 0 and at most 100
+   horizon: 1h  # how far ahead a window's forecast reaches, capped at the window's reset; short, so each five-hour window is spent from its start, since room left at its reset or when the machine goes off is lost, and its forecast reaches the reset only in its last hour; 5h spreads the burn evenly to the reset
+   weights:  # each pick factor's weight; every factor scores about 1 at its own even reference, so equal weights give each a like share, and the pick takes the admitting account with the highest weighted sum
+     weekly_spend: 1  # the weekly headroom the five-hour windows can still reach before the weekly reset, over the hours to that reset, as a multiple of the whole quota spread evenly over the week; headroom they cannot reach counts as lost
