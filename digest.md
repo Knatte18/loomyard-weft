@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:32:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:33:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tenting-approved-followup-6eea60
+## T22 tenting-approved-followup-6eea60
 
+- 12-18 11:33 board-write by operator: changed T22 tenting-approved-followup-6eea60: status halted · Darn-Write → draft
 - 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
