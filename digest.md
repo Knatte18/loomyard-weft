@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:14:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:15:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## costkit-kernel-counts
 
+- 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
 - 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
@@ -774,10 +775,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 07:22 landing by ly:DOBBY: held-back-push-during-landing: landed as d7cefe33a7ea
 - 12-17 07:22 board-write by operator: removed T13 held-back-push-during-landing
-
-## T1 creel-machine-mail-peer-links
-
-- 12-17 07:15 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: body, title
 
 ## Events with no entry
 
