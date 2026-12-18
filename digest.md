@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:28:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:28:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tmuxkit-closure-cut
 
+- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:28 settle by ly:AUTONOMY: handed question #9088 on to ly:orch, because the answerer escalated: The entry and the decision record say nothing about the gate baseline, a baseline raise, or a host-dependent cost. The Bounds only forbid cutting or replacing tests and require the change description to report the reach of each closure package. The choice between raising the baseline from this worktree and fixing the baseline or septim's environment at hub level is a design choice the record leaves open. Option (b) edits hub-level state, and judging the claim needs a view across runs: the gate logs of other runs and both hosts. Option (a) changes the shared baseline file, which widens the run's scope. This is the hand-on case of an open design choice, widened scope and a cross-run view.
 - 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:27 settle by ly:AUTONOMY: started an answerer for question #9088 from ly:tmuxkit-closure-cut:darn, because the answerer-start row gives lym the start at the run's level
