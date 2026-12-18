@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-approval-twice-to-orch",
+  "handle": "T27",
+  "title": "A raddle approval question reaches the orch twice, once through the answerer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e162754e348543fb42f138514d9a281cb74577b5",
+  "landing_time": "2026-12-18T16:01:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
