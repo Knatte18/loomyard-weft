@@ -1,0 +1,375 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 319108746..c9f848f4e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -450,7 +450,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/viewcli/             the `lym view` CLI command (`open`, `serve`) and the hubs it hands the hub view
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+-├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row, its config write rules and its tenting gate, the host runner of a row's lym child and the in-process reader of a sandbox task's records
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks and set a task's profile on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row, its config write rules and its tenting gate, the host runner of a row's lym child and the in-process reader of a sandbox task's records
+ ├── internal/sandboxcli/          the `lym sandbox` command, which reads its command line into a request of `internal/sandboxhub`'s table and runs the admitted row, or inside a tent sends the request to its hub's strand broker
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the Go caches the policy's env names, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+@@ -1284,7 +1284,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The daemon also carries mail from a strand to a strand of another hub on the machine:
+   the sending daemon queues the post, the receiving daemon confirms it with the sending one before any agent sees it,
+   and the orch of a hub `creel.trusted_hubs` lists is obeyed.
+-  A hub's run sessions may write the hub-wide config of, create tasks on the board of, and pause, resume and revive the runs of,
++  A hub's run sessions may write the hub-wide config of, create tasks on and set a task's profile on the board of, and pause, resume and revive the runs of,
+   each hub of the machine its `creel.sandbox_hubs` lists,
+   as `internal/sandboxhub` decides, while every other hub refuses them those writes.
+   The listed hub still refuses them a write of its `creel` config, whose hub lists would let them reach their own hub.
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 95ba13926..2c50ee6be 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -76,6 +76,8 @@
+ // Both checks read `shuttleengines.AccountKeeper`; a write from another machine leaves the second to the owner machine.
+ // A session whose `LYM_STRAND_NAME` carries a slug cannot change any of the three stored values.
+ // The exception is a beam's orch, on an entry that belongs to its beam both as stored and after the write.
++// A run session of a hub that lists this board's hub in `creel.sandbox_hubs` may change the profile alone.
++// It may do so on create and on a later write, to any profile none of whose blocks sets `beam.autonomy`.
+ // The guard stops a mistaken write, not a determined one.
+ //
+ // `promote` takes `--recipe <name>`, `--account <value>` and an optional `depends_on`, all set in the promotion's write.
+diff --git a/internal/boardcli/runsettings.go b/internal/boardcli/runsettings.go
+index b74c9e40c..b83f371df 100644
+--- a/internal/boardcli/runsettings.go
++++ b/internal/boardcli/runsettings.go
+@@ -6,8 +6,10 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"fmt"
++	"maps"
+ 	"math"
+ 	"os"
++	"slices"
+ 	"strconv"
+ 
+ 	"gopkg.in/yaml.v3"
+@@ -16,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+@@ -64,12 +67,13 @@ func prepareEntrySettings(b *boardengine.Board, fields map[string]any, strandNam
+ 	if profilePresent && !isString {
+ 		return "", fmt.Errorf("profile must be a string naming a run profile, got %T", profileValue)
+ 	}
++	var chosen runprofile.Profile
+ 	if profile != "" {
+ 		profiles, err := checks.profiles()
+ 		if err != nil {
+ 			return "", err
+ 		}
+-		if _, err := profiles.Lookup(profile); err != nil {
++		if chosen, err = profiles.Lookup(profile); err != nil {
+ 			return "", err
+ 		}
+ 	}
+@@ -90,19 +94,24 @@ func prepareEntrySettings(b *boardengine.Board, fields map[string]any, strandNam
+ 	if !found {
+ 		stored = boardengine.Task{}
+ 	}
+-	settingsChanged := profilePresent && profile != stored.Profile
++	runSettingsChanged := false
+ 	if settingsPresent {
+ 		same, err := sameRunSettings(stored.RunSettings, validated)
+ 		if err != nil {
+ 			return "", err
+ 		}
+-		settingsChanged = settingsChanged || !same
++		runSettingsChanged = !same
+ 	}
++	settingsChanged := runSettingsChanged || (profilePresent && profile != stored.Profile)
+ 	accountChanged := accountPresent && account != stored.Account
+ 	if !settingsChanged && !accountChanged {
+ 		return "", nil
+ 	}
+-	if err := refuseRunSettingsCaller(b, strandName, fields, stored); err != nil {
++	var profileAlone *profileWrite
++	if !runSettingsChanged && !accountChanged {
++		profileAlone = &profileWrite{name: profile, profile: chosen}
++	}
++	if err := refuseRunSettingsCaller(b, strandName, fields, stored, profileAlone); err != nil {
+ 		return "", err
+ 	}
+ 	if accountChanged {
+@@ -172,9 +181,12 @@ func checkAccountValue(b *boardengine.Board, fields map[string]any, stored board
+ // The beam's orch may set the profile of the tasks it files under its beam, but it moves no change past the beam's edge.
+ // Its refusal names the orch of the beam's parent as the way forward, since that orch decides where the work goes.
+ // A triage-role session may too, since the board's triage guard judges its profile and refuses other changes.
++// A run session may change the profile alone on a hub its own hub owns as a sandbox.
++// The profile it names must have no block that sets beam.autonomy.
+ // Every other session whose strand name carries a slug is refused.
+ // stored is the zero entry when the board does not yet hold the entry.
+-func refuseRunSettingsCaller(b *boardengine.Board, strandName string, fields map[string]any, stored boardengine.Task) error {
++// profileAlone is the payload's profile when the profile is the one value that changes, nil otherwise.
++func refuseRunSettingsCaller(b *boardengine.Board, strandName string, fields map[string]any, stored boardengine.Task, profileAlone *profileWrite) error {
+ 	name, err := agentname.Parse(strandName)
+ 	if err != nil || name.Slug == "" {
+ 		return nil
+@@ -185,7 +197,10 @@ func refuseRunSettingsCaller(b *boardengine.Board, strandName string, fields map
+ 	}
+ 	refusal := fmt.Errorf("a run_settings, profile or account change is refused from the session %s, which is no orch of the entry's beam; way forward: the operator, the hub orch or the orch of the entry's beam makes the change", strandName)
+ 	if !agentname.MatchesRole(name.Role, agentname.RoleOrch) {
+-		return refusal
++		if profileAlone == nil {
++			return refusal
++		}
++		return refuseSandboxProfile(b, strandName, *profileAlone, refusal)
+ 	}
+ 	project := stored.Project
+ 	if value, present := fields["project"]; present {
+@@ -207,6 +222,49 @@ func refuseRunSettingsCaller(b *boardengine.Board, strandName string, fields map
+ 	return nil
+ }
+ 
++// profileWrite is a change of an entry's profile alone: the profile's name, and its blocks, nil for the empty clear.
++type profileWrite struct {
++	name    string
++	profile runprofile.Profile
++}
++
++// refuseSandboxProfile judges a run session's change of an entry's profile alone.
++// It returns nil when the session may make it.
++// It may on a hub its own hub owns as a sandbox, as the board reports, the empty clear included.
++// A profile with a block that sets beam.autonomy stays refused there.
++// That key decides which of the run's steps go to the operator.
++// On any other hub it returns refusal, and a sandbox check that fails returns an error naming its cause.
++func refuseSandboxProfile(b *boardengine.Board, strandName string, change profileWrite, refusal error) error {
++	permitted, err := b.SandboxOwnerRun()
++	if err != nil {
++		return fmt.Errorf("a profile change is refused from the session %s: whether the session's hub owns this hub as a sandbox cannot be settled: %w; "+
++			"way forward: resolve the cause above, or the operator, the hub orch or the orch of the entry's beam makes the change", strandName, err)
++	}
++	if !permitted {
++		return refusal
++	}
++	recipe, sets := autonomyBlock(change.profile)
++	if !sets {
++		return nil
++	}
++	key := configengine.KeyName(beamsetting.Module, beamsetting.AutonomyKey)
++	return fmt.Errorf("the profile %q is refused from the session %s: its %s block sets %s, which a run session never sets; "+
++		"way forward: name a profile that sets no %s, or the operator or this hub's orch sets the profile",
++		change.name, strandName, recipe, key, key)
++}
++
++// autonomyBlock returns the first recipe, in sorted order, whose block in profile sets beam.autonomy.
++// It also reports whether one does.
++func autonomyBlock(profile runprofile.Profile) (string, bool) {
++	for _, recipe := range slices.Sorted(maps.Keys(profile)) {
++		keys, _ := profile[recipe][beamsetting.Module].(map[string]any)
++		if _, sets := keys[beamsetting.AutonomyKey]; sets {
++			return recipe, true
++		}
++	}
++	return "", false
++}
++
+ // refuseBeamOrchOutsideBeam returns the refusal of a change a beam's orch makes outside its own beam.
+ // A beam's orch writes the board only under its beam,
+ // so the way forward is a wish, what to make and why, sent through creel to the orch of the beam's parent.
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index 45c568dc9..34788fa7c 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -18,8 +18,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // runJSON runs the CLI and decodes its stdout as one JSON object.
+@@ -1255,6 +1258,7 @@ func stepProfiles(t *testing.T, f *cliFixture) {
+ // A valid setting or known profile is stored, and each refusal names the module, the key or the profile.
+ // A task session's change is refused, while an identical re-write passes.
+ // A beam's orch changes the entries of its own beam and no other, and its refusal names its beam's parent orch.
++// A run of a hub owning this hub as a sandbox sets a profile alone, bar a profile that sets beam.autonomy.
+ // A change on an entry past Seed-Child returns the notice.
+ func stepRunSettings(t *testing.T, f *cliFixture) {
+ 	const loomBounces = `{"slug":"rs","title":"RS","kind":"task","labels":["bug"],"run_settings":{"loom":{"review":{"max_bounces":2}}}}`
+@@ -1395,6 +1399,83 @@ func stepRunSettings(t *testing.T, f *cliFixture) {
+ 		runJSON(t, 0, "upsert", `{"slug":"rs","profile":"light"}`)
+ 	})
+ 
++	t.Run("a run of a hub owning this hub as a sandbox sets a profile alone, bar one setting beam.autonomy", func(t *testing.T) {
++		f.reset(t)
++		hub := filepath.Dir(f.cwd)
++		profiles := "plain:\n  darn: {}\nsecond:\n  darn: {}\nauto:\n  darn:\n    beam: {autonomy: full}\n"
++		if err := os.WriteFile(configengine.ConfigFile(fabriclayout.BoardDir(hub), "profiles"), []byte(profiles), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		const sandboxShortname, ownerShortname = "sbx", "own"
++		boltDir := fabriclayout.BoltDir(hub)
++		if err := os.MkdirAll(boltDir, 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := fabricengine.WriteShortname(boltDir, sandboxShortname); err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() {
++			if err := os.Remove(filepath.Join(boltDir, fabriclayout.ShortnameFileName)); err != nil {
++				t.Errorf("remove the shortname record: %v", err)
++			}
++		})
++		ownerBolt := fabriclayout.BoltDir(t.TempDir())
++		if err := os.MkdirAll(configengine.ConfigDir(ownerBolt), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := fabricengine.WriteShortname(ownerBolt, ownerShortname); err != nil {
++			t.Fatal(err)
++		}
++		stateDir, err := standalonestate.UserStateDir()
++		if err != nil {
++			t.Fatal(err)
++		}
++		records, err := hubregistry.Open(stateDir)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, entry := range []hubregistry.Entry{
++			{HubPath: filepath.Dir(ownerBolt), Shortname: ownerShortname},
++			{HubPath: hub, Shortname: sandboxShortname},
++		} {
++			if err := records.Record(entry); err != nil {
++				t.Fatal(err)
++			}
++		}
++		sandboxRun, err := agentname.Format(ownerShortname, "driver-task", "worker")
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Setenv(agentname.StrandNameEnv, sandboxRun)
++
++		const create = `{"slug":"trial","title":"Trial","kind":"task","labels":["bug"],"profile":"plain"}`
++		if message, _ := runJSON(t, 1, "upsert", create)["error"].(string); !strings.Contains(message, sandboxRun) || !strings.Contains(message, "no orch of the entry's beam") {
++			t.Errorf("profile error before the hub is listed = %q; want it to name the session and %q", message, "no orch of the entry's beam")
++		}
++		creelYAML := creelconfig.SandboxHubsKey + ": [" + sandboxShortname + "]\n"
++		if err := os.WriteFile(configengine.ConfigFile(ownerBolt, creelconfig.Module), []byte(creelYAML), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		runJSON(t, 0, "upsert", create)
++		runJSON(t, 0, "upsert", `{"slug":"trial","profile":"second"}`)
++		if task, _ := runJSON(t, 0, "get", `{"slug":"trial"}`)["task"].(map[string]any); task["profile"] != "second" {
++			t.Errorf("stored task = %v, want profile second", task)
++		}
++		refusals := []struct {
++			name    string
++			payload string
++			want    string
++		}{
++			{name: "a profile setting beam.autonomy", payload: `{"slug":"trial","profile":"auto"}`, want: "beam.autonomy"},
++			{name: "a profile beside a run_settings change", payload: `{"slug":"trial","profile":"plain","run_settings":{"loom":{"review":{"max_bounces":2}}}}`, want: "no orch of the entry's beam"},
++		}
++		for _, tt := range refusals {
++			if message, _ := runJSON(t, 1, "upsert", tt.payload)["error"].(string); !strings.Contains(message, sandboxRun) || !strings.Contains(message, tt.want) {
++				t.Errorf("%s: error %q; want it to name the session and %q", tt.name, message, tt.want)
++			}
++		}
++	})
++
+ 	t.Run("a known profile is stored and an empty one clears it", func(t *testing.T) {
+ 		f.reset(t)
+ 		result := runJSON(t, 0, "upsert", `{"slug":"rs","title":"RS","kind":"task","labels":["bug"],"profile":"light"}`)
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 9e315b09b..3c61ce548 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -42,7 +42,7 @@ type Board struct {
+ 	strandName string
+ 	// hubShortname is the shortname of the board's hub, which the stamp of a run agent's note judges strandName against.
+ 	hubShortname string
+-	// sandboxOwnerRun lifts the task-creation refusal for a run of a hub that owns this one as a sandbox; nil lifts nothing.
++	// sandboxOwnerRun reports whether the session is a run of a hub that owns this one as a sandbox; nil reports false.
+ 	sandboxOwnerRun func() (bool, error)
+ 	// intakeListing reads the intake agent's record for an intake strand's board, nil for every other board.
+ 	intakeListing func() (IntakeListing, bool, error)
+@@ -93,6 +93,16 @@ func New(cfg Config) *Board {
+ 	}
+ }
+ 
++// SandboxOwnerRun reports whether the writing session is a run of another hub that owns this board's hub as a sandbox.
++// A caller judging a write the board itself does not guard asks it to lift a run session's refusal there.
++// A board built with no such check reports false.
++func (b *Board) SandboxOwnerRun() (bool, error) {
++	if b.sandboxOwnerRun == nil {
++		return false, nil
++	}
++	return b.sandboxOwnerRun()
++}
++
+ // RecipeOf returns the recipe task runs: its own recipe field, or board.default_recipe when the field is empty.
+ func (b *Board) RecipeOf(task Task) string {
+ 	return b.out.recipeOf(task)
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 0520df0af..c353db387 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -74,8 +74,8 @@ type Config struct {
+ 	// A note a run agent adds carries filed_by only when StrandName carries this shortname.
+ 	HubShortname string `yaml:"-"`
+ 	// SandboxOwnerRun reports whether the session is a run of another hub that owns this board's hub as a sandbox.
+-	// Such a run may create and promote tasks.
+-	// It is read only for a write otherwise refused for creating a task, and nil reports false.
++	// Such a run may create and promote tasks, and a caller judging another write may read the same report.
++	// It is read only for a write otherwise refused, and nil reports false.
+ 	// An error refuses the write, naming it.
+ 	SandboxOwnerRun func() (bool, error) `yaml:"-"`
+ 	// IntakeListing reads the intake agent's record, reporting false when none stands.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 9b58b23b8..0c8864412 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -438,6 +438,7 @@
+ // A name carrying a task slug under any role but the orch's is a run agent's; every other name is unrestricted.
+ // The triage strand a triage record names is the one run agent that creates tasks, within its guard below.
+ // A run of another hub that owns this board's hub as a sandbox creates tasks too, as Config.SandboxOwnerRun reports.
++// Board.SandboxOwnerRun answers the same report to a caller that judges a write the board does not guard.
+ // The write critical section refuses a run agent's net change that leaves a task whose slug held no task before.
+ // The refusal names the session, the entry and the way forward, a note with "kind":"note".
+ // A dobby's run relay, signed `<shortname>:RELAY` or `<shortname>:<slug>:RELAY`, writes only a user note:
+@@ -605,6 +606,7 @@
+ // A run's session is refused cloning a hub, writing hub-wide config and creating tasks on another hub.
+ // The exception is a hub its own hub lists in `creel.sandbox_hubs`:
+ // the run may write that hub's hub-wide config, bar its `creel.yaml`, and create tasks on its board.
++// It may also set a task's profile there.
+ // Every write that files a task or changes one reports a steps warning in its result:
+ // the upserts, the batch upsert, the merge, the promote and the raddle filing.
+ // A task warns when a paragraph of its body holds the words of such a step, such as a form of clone beside the word hub,
+diff --git a/internal/creelconfig/doc.go b/internal/creelconfig/doc.go
+index d394277fd..3f9e4142a 100644
+--- a/internal/creelconfig/doc.go
++++ b/internal/creelconfig/doc.go
+@@ -15,6 +15,7 @@
+ //
+ // creel.sandbox_hubs lists, by shortname, the hubs of the machine this hub owns as sandboxes.
+ // This hub's run sessions may write their hub-wide config, bar creel.yaml, and create tasks on their boards.
++// They may also set a task's profile there.
+ // They may also pause, resume and revive any of their runs, or the whole hub.
+ // They may do none of these on another hub.
+ // The key is classified guard, since it grants this hub's agents authority over those hubs.
+diff --git a/internal/sandboxhub/doc.go b/internal/sandboxhub/doc.go
+index 90953f25f..fb557520c 100644
+--- a/internal/sandboxhub/doc.go
++++ b/internal/sandboxhub/doc.go
+@@ -6,7 +6,7 @@
+ // A hub names the hubs it owns as sandboxes, by shortname, in its creel.sandbox_hubs,
+ // and its run sessions write the hubs listed there alone, never their own hub.
+ // Such a write is one a run session is otherwise refused there.
+-// These are writes of its hub-wide config and new tasks on its board.
++// These are writes of its hub-wide config, and of new tasks and a task's profile on its board.
+ // They are also a pause, resume or revive of its runs, and the deferral of a run's drift baseline.
+ // The permit leaves a hub's creel.yaml refused, since its lists would let an owner run reach its own hub.
+ // A run session is a session whose strand name carries a task slug; its shortname names the hub it runs in.
