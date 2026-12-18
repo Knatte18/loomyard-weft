@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:57:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T09:01:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-cpu
 
+- 12-18 09:01 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2, the hard cap: F1 (carried round-1 F2, the per-hour process and CPU figure) accepted as a gap, as ruling arbiter-r1-004f87 already does, measured after deploy under board note dobby-pass-wave-followup-004f87. F2 (carried round-1 F4, the skip covers only the go-driven running child) accepted as a narrowing, as ruling arbiter-r1-5af1cb already does, with the other states under board note dobby-pass-wave-followup-5af1cb. Neither ruling leaves fixer work; the review is APPROVED, the judge CONVERGED, no BLOCKING finding is open and the live gate is green.
 - 12-18 08:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap, since the per-hour process and CPU figure needs a deployed dobby with about ten runs, and it is filed as a follow-up to measure after deploy. F4 accepted as a gap: the skip covers the go-driven running child, go being the template default driver, and the llm-driven and spent-halted cases are filed as a follow-up. Neither ruling leaves fixer work. The segment continues without in-scope findings because the judge's CONTINUE verdict stands on gating F1, whose round-1 fix (with the F3, F5 and F6 fixes) still needs the round-2 re-review its focus file sets up.
@@ -751,8 +752,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:11 board-write by ly:orch: changed T20 gate-package-weight-study: released
 - 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
 - 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
-- 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
-- 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
 
 ## Events with no entry
 
