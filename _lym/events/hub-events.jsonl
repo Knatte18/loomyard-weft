@@ -9076,3 +9076,4 @@
 {"time":"2026-12-18T14:07:59.591330562Z","id":"b79396026fbf9278","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T14:08:00.421696147Z","id":"d65a203dcc018ed4","machine":"neve","actor":"ly:DOBBY","slug":"fork-git-guard-heredoc-data","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T14:08:02.522184867Z","id":"1b88aeecace47982","machine":"neve","actor":"ly:orch","handle":"T55","slug":"triage-line-undelivered","kind":"board-write","what":"changed T55 triage-line-undelivered: depends_on","why":""}
+{"time":"2026-12-18T14:08:05.271644766Z","id":"4dbb8238349c9cc7","machine":"neve","actor":"ly:orch","handle":"T4","slug":"beam-stop-strands-runs","kind":"board-write","what":"changed T4 beam-stop-strands-runs: depends_on","why":""}
