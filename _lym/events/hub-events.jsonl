@@ -9720,3 +9720,4 @@
 {"time":"2026-12-18T12:04:13.088406748Z","id":"d61ebcae0fe01777","machine":"neve","actor":"ly:DOBBY","slug":"board-triage-start-verb","kind":"landing","what":"board-triage-start-verb: landed as 63427a5e6cd7","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-18T12:05:58.211224704Z","id":"91c3b53cb0ede679","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T12:12:38.221310826Z","id":"2d00ce9c3901a2f6","machine":"neve","actor":"ly:DOBBY","slug":"stencil-shared-code-rules","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T12:13:18.397739587Z","id":"0a1da1bc3ca6a56d","machine":"neve","actor":"operator","kind":"board-write","what":"changed T43 stencil-shared-code-rules: depends_on; removed T42 stencil-shared-review-rules","why":""}
