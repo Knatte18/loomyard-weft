@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:06:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:06:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-release-swa-followup-73d2f5
 
+- 12-18 20:06 settle by ly:RELAY: dropped the run-watch item of farm-release-swa-followup-73d2f5, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: option (a), accept the repeated fetch while the peer's deploy lock is held, bounded by the other hub's deploy and check; the keepFetched and keepRunning docs already say it keeps nothing under a held lock and that the next Hello acts again, so no fixer work remains. Option (b) would hold the hub-wide offer claim, and so every other farm's offer, for another hub's deploy. No BLOCKING finding is open and the gate is green.
