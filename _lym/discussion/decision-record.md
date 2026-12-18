@@ -26,6 +26,12 @@ One run's panic or error ends that run's goroutine and halts the run, never the 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): Before figures now, after figures in note E3
+
+Decision: The change description states the before figures only: the resident memory and process count of the live dobby and its lym batten run children, read once now with ps on the installed build, with the runs going at that moment stated; where ps cannot see them, the figure derived from the entry's Seen measurement, named as derived. The after figures are measured after landing and deploy under note dobby-pass-wave-followup-004f87 (E3), which the run amends, not a new note.
+
+Rationale: Board policy: an entry measuring a lym verb its own change alters plans only its before figures in its run; E3 already holds the after-deploy dobby measurement, so one note carries it.
+
 ## Constraints
 
 ## Auto-mode assumptions
