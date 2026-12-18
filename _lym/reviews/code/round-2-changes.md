@@ -1,0 +1,12 @@
+contracts/stencils/beam/beam-template-triage-agent.md
+contracts/stencils/stencils.go
+docs/overview.md
+internal/beamcli/dobbyintake.go
+internal/boardengine/beammodes.go
+internal/boardengine/beammodes_test.go
+internal/dobbyengine/autonomyfold.go
+internal/dobbyengine/autonomyfold_test.go
+internal/dobbyengine/stallchain_test.go
+internal/driftengine/template.yaml
+internal/hubreconcile/carry_test.go
+internal/hubreconcile/walk.go
