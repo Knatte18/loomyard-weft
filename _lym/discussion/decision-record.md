@@ -38,4 +38,12 @@ and make the test fail quickly when the fake's event is missed instead of blocki
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - farm-refusal-case-passes-without-refusal-handling (class design, severity MEDIUM, open in rounds 1)
+  - nested-module-dirs-fix-untested (class design, severity MEDIUM, open in rounds 1)
+  - unrun-module-line-reaches-non-none-rows (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
