@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:18:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:24:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-board-module
+
+- 12-18 14:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.
+- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
 
 ## loomcli-core-records-await
 
@@ -224,10 +229,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation. F1: keep the four shortened entries (PATTERN-code-conventions, PATTERN-fabric-core, PATTERN-run-fsm, PATTERN-hub-events); the declared entries forced ~269 bytes past the headroom line, the pattern-headroom check's own way forward is to shorten other entries and, with the scope closed, only the shortening is left, and every dropped clause stands as a Rule line in its background. F4: accept runLymVerbAs's children unregistered; PATTERN-child-processes registers only detached or long-lived processes of a run, the record's Constraints name only logging, waiting and selfexec.LymBinary for them, and runproc's End already signals every process below the dobby's own record. No fixer work is left, no BLOCKING finding stays open and the live gate is green.
 - 12-18 12:03 run-start by ly:DOBBY: started the run's first pass
 
-## autonomy-board-module
-
-- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
-
 ## stencil-shared-code-rules
 
 - 12-18 13:20 landing by ly:DOBBY: stencil-shared-code-rules: landed as 47abf96d2283
@@ -421,10 +422,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:29 settle by ly:AUTONOMY: started an answerer for question #9241 from ly:tenting-approved-followup-6eea60:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:27 run-start by ly:DOBBY: started the run's first pass
 - 12-18 07:19 board-write by ly:orch: changed T22 tenting-approved-followup-6eea60: project none → closed-area
-- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: released, status draft → none, because Release the darn task made from tenting-approved-followup-6eea60: no feature label, no operator hold, waits set.
-- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: depends_on, because The waits the triage line names for tenting-approved-followup-6eea60: open tasks sharing the shuttle label.
-- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: handle E5 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone enhancement note E5 (tenting-approved-followup-6eea60) becomes a darn task of profile light by the entry-types rule; buildable in this repository by routing pane starts through the replacement retry.
-- 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
 
 ## step-loop-idle-s-followup-bb9e53
 
@@ -854,9 +851,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenting-approved-policy-refused
 
 - 12-17 14:37 landing by ly:DOBBY: tenting-approved-policy-refused: landed as 1886d6e76f55
-- 12-17 14:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 14:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 14:22 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: the gap is accepted. The brokered commit's cause is fixed in this repository by starting tenter again when its binary was replaced, and the refusal now names the missing layer. A probe that does not depend on the binary's path lives in the tenter module and goes to a follow-up board note. The fixer already fixed F2 to F4, and the round holds no BLOCKING finding and a green gate.
 
 ## Events with no entry
 
@@ -950,5 +944,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:45 board-write by operator: changed F4 test-git-call-sources-decisions: depends_on; removed T9 test-git-call-sources
 - 12-17 14:37 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; removed T3 tenting-approved-policy-refused
 - 12-17 14:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 14:24 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-followup-6eea60` (`tenting-approved-followup-6eea60`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-followup-6eea60`, because Made the lone enhancement note E5 a darn task of profile light and released it, waiting on the four open tasks the line names; the board's chain notices need no further edge, since the task already waits on both tasks they name.
 
