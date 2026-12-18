@@ -1,0 +1,16 @@
+{
+  "slug": "run-watch-stale-escalation",
+  "handle": "T31",
+  "title": "Run-watch forwards an escalation the arbiter already settled",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d4a07616b484981125bed985a1173eb201750b84",
+  "landing_time": "2026-12-18T17:17:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
