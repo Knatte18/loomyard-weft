@@ -15,5 +15,6 @@
       "title": "F13: D2's deferred-round clause states the arbiter prompt's order, not RuleBudget",
       "digest": "fdeb000f85314b151f62b99f0ad099361823aa1ff3f2ffa0c8c094693a415cfb"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
