@@ -2,7 +2,7 @@
 
 `gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom
 
-Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md)
+Depends on: [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md)
 
 Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).
 

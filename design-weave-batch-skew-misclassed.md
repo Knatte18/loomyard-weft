@@ -2,7 +2,7 @@
 
 `weave-batch-skew-misclassed` · Task · bug, gate, loom, webster, shed
 
-Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md)
+Depends on: [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md)
 
 Two webster fixes.
 
