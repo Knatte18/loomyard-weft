@@ -5,7 +5,7 @@
      {{.beam_branch}} and {{.parent_branch}} the beam's branch and the branch it lands on, {{.changes}} the beam's commits as a list,
      {{.parent_directive}} the parent directive rendered by internal/parentdirective, naming the nearest live orch when there is one,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=f50e9a8066439e0d5d3dd3c4984fb07157580f74a10706519c0a082869a2ed1f build=d51900fb264f4423409439bc74805c8a92b0ab77 time=2026-11-27T09:14:38Z -->
+lym-stencil: sha256=bcb6ef3956b4c194b6556ef0cdb63ac49f2d2ab1df76815fe1c6558ee2904827 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 # Beam description
 
@@ -15,7 +15,6 @@ lym-stencil: sha256=f50e9a8066439e0d5d3dd3c4984fb07157580f74a10706519c0a082869a2
 You rewrite the change description of beam `{{.slug}}`.
 A member has landed in it since the description was recorded.
 The description is the title and body of the beam's pull request.
-Its reader is a reviewer who knows the codebase but has not followed the beam.
 You start cold: everything you know comes from the sources below.
 
 ## What to read
@@ -33,19 +32,9 @@ You start cold: everything you know comes from the sources below.
 ## What to write
 
 Write one file, `{{.draft_path}}`, rewritten whole.
-Follow the format of the final-summary spec (`loom-final-summary-spec.md`), with these content rules:
-
-1. The end result: what the beam ended up with, never the way there.
-2. Every member pull request, listed by its number, so a reader can follow each step to the result on its own.
-3. A Merge danger section called for the beam's whole landing.
-
-Never list the decisions made along the way, from the project record or elsewhere.
-Never describe how the work was run.
-Write no `Co-Authored-By` line and no credit lines.
-
-The reader knows this repository and nothing of the tooling that wrote the change.
-Name nothing of that tooling that the repository itself does not hold: not LoomYard or lym, the board or a board entry, the task, the Sketch or the decision record, the parent or an orch, the scoper, a gate, a tier or a perch.
-Never point at the scope by its numbering, as "item 3 of the task" does, and never report what the parent recorded or ruled: state the requirement or the decision itself.
+Before you write, run `lym loom description-rules` and read what it prints, the final-summary spec:
+it holds the format and the content rules every change description follows, its section on a beam's description included,
+and this prompt restates none of it.
 
 ## Rules
 

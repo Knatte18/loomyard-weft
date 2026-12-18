@@ -5,7 +5,8 @@
      They render it unchanged into each half's instruction directory.
      The reviewer step names its path as the format it writes; the fixer seat names its path as the format it reads.
      It carries no marker, so it names no path of either half.
-lym-stencil: sha256=3a99568d46c082d1d7a3096549e69ae2c3125a6a5669f6a64fd3fb5621ef05e5 build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
+     It includes loom-fragment-run-limits, the steps a run is refused, which a fix never asks for.
+lym-stencil: sha256=da5f782d063b370717565287b680fe7a8ea5660c754eccc673126ee1b9aba6f8 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 ## Review-file format
 
@@ -56,12 +57,8 @@ Frontmatter rules, all strict:
   the fixer makes no second checkout, and an installed binary is no build of a known commit.
   A finding that needs such a figure is raised as class `decision`,
   with a `fix` that names the figure, the commit it is taken at and why the target needs it, so the finding reaches the run's parent.
-- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
-  or of any hub its own hub does not list in `creel.sandbox_hubs`: a task session's write there is refused.
-  A hub so listed takes the write from the run in that hub's prime worktree.
-  That hub still refuses the run a write of its `creel` config.
-  The hub orch or the operator applies such a write from the prime worktree.
-  A finding that needs a refused write is raised as class `decision`,
+- A `fix` never asks for a step `## What a run is refused` below refuses.
+  A finding that needs a refused config write is raised as class `decision`,
   with a `fix` that names the setting and its value for the hub orch or the operator to apply from the prime worktree.
 - A finding on an aggregate, such as a net count of lines, names in its `fix` the measurable bar that closes it, the count it starts from and the target,
   and the candidates you read and verified to reach it, each by location.
@@ -123,3 +120,5 @@ When you departed from a focus directive this round, add a `## Focus departures`
 Write one entry per departed directive, quoting the directive and giving your reason for departing.
 Omit the section when you departed from none.
 The section is prose and never a frontmatter key — the frontmatter schema above is unchanged.
+
+{{template "loom-fragment-run-limits"}}

@@ -1,12 +1,13 @@
 <!-- This is the landing conflict-resolution session's entire instruction set.
      It is shipped as an embedded default in the top-level stencils package (stencils/stencils.go),
      seeded to the Bolt checkout's `_lym/stencils/landing/`.
-     mergeresolve's spec builder reads it from there at call time and fills it through internal/stencil.
+     mergeresolve's spec builder reads it from there at call time through internal/stencilstore.ReadForEngine,
+     which writes the loom-fragment-tooling-names fragment it includes in place, and fills it through internal/stencil.
      It hands the result to shuttle as the resolving agent's whole prompt.
      Every marker below is a top-level {{.X}} substitution, and stencil.Fill requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=aad01cc30541d2f5bd2b45c3607330abb75e2bc23040eba0833886ee928e12b9 build=d51900fb264f4423409439bc74805c8a92b0ab77 time=2026-11-27T09:14:38Z -->
+lym-stencil: sha256=03fade4517f1acd16908fa2b4f18cf7057948e429692b91446c239e047f1ae01 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 # Conflict resolution — resolve each listed path in place
 
@@ -44,9 +45,9 @@ Never run `git` in any form — resolving a path means editing its file content,
 Edit a file outside the listed paths only when the merged tree would otherwise stop building or its tests would fail, and only to keep it building and passing.
 Create no new file: a file you add is never part of the merge, and it halts the merge as stuck.
 
-A line you write into a repository file names nothing of the tooling that runs this session which the repository itself does not already hold, such as LoomYard or lym, a task or a gate: state the requirement itself.
-
 Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+
+{{template "loom-fragment-tooling-names"}}
 
 ## The report — your terminal act
 

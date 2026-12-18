@@ -3,7 +3,7 @@
      The fill hands it the including seat's value map, so it declares one required marker: {{.specs_dir}}.
      It names no step of the stencil around it;
      each including stencil states its own rule for the lines this block leaves out.
-lym-stencil: sha256=683f9c1894285cc86a6133318d0be7c81d327660187d16354eef298cbb3449f4 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
+lym-stencil: sha256=f121a46ce7f587f0a651708a0241cdc62809600b1fda366f3f7897d13e101626 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 ### What a card is
 
@@ -15,7 +15,8 @@ Each card is the smallest change that:
 3. **Carries the coverage for the behavior it introduces** — the card's own targets include the test that covers it.
    `verify:` commands are no substitute for test coverage;
    only pure refactors/renames may rely on existing tests instead.
-   A stencil's static prose is not behavior a test covers.
+   A stencil's static prose is not behavior a test covers:
+   a stencil card carries a test only when it changes a marker, a value Go fills, reads or names, a fragment Go chooses, or a rule a scan across stencils checks.
 4. **Greps for reworded messages** — a card that changes a user-visible message or error text greps the repository for the old text, and every test asserting it joins that card's targets.
    A stale exact-string assertion then fails on the card that reworded it, under that card's own gate, not at the plan-level gate.
 
