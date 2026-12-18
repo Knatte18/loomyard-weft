@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-pass-wave-followup-5af1cb
 
+- 12-18 20:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 20:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F1 (carries round-1 F2) accepted as the narrowing the arbiter ruled at round 1 (ruling arbiter-r1-0ae4d0); the between-steps liveness reading is already on the board as note dobby-pass-wave-followup-0ae4d0. Round 2 holds no BLOCKING finding, and its consistency finding F2 is answered by the round-2 fixer's narrowed design bullet in the change description. Round is at the hard cap, so accept.
 - 12-18 20:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
