@@ -1,0 +1,16 @@
+{
+  "slug": "beam-stop-strands-runs",
+  "handle": "T4",
+  "title": "Runs a beam stop ended stay halted under the next dobby",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b4786d6751709fffcbf16c1babd5498c6b010556",
+  "landing_time": "2026-12-18T18:17:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
