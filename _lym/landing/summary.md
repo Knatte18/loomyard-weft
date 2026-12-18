@@ -1,47 +1,35 @@
-# Keep a halt note's line structure and cut a log tail at a line
+# Keep line breaks in halt reports and cut log tails between lines
 
-A halt note quoted a gate's stop report as one run-on line.
-Its log tail began mid-path because it was cut on bytes,
-and the budget finding and failed-runs lines were buried among passing-test output.
-The way forward the report names, reading each package's budget finding line, could not be followed from the note.
+A halted run could report its reason as one run-on line, with the log tail starting mid-path
+and the failure that mattered buried among passing-test output.
+This change keeps the line structure in the halt report and puts the failure lines first.
 
 Closes #505
 
 ## What changes
 
-- **Verify findings (`internal/loomshed`).**
-  When the log names no failing test, the tail it quotes starts at a line boundary:
-  a cut that lands inside a line drops that line's start.
-  A `Failure lines:` section now comes ahead of the tail.
-  It holds each budget finding and the gate's closing `gate test: failed runs:` line.
-  When the stop is on budget findings alone, the lead sentence already names the findings, so they are left out of the section.
-  The red-first gate's log tail shares the same cut.
-- **Bounce budget halt (`internal/shedengine`).**
-  A Stuck routed onward by its row's `OnStuck` edge now keeps its trimmed reason on its history entry with its line breaks.
-  A budget halt that names that Stuck as its cause sets `HaltReport`.
-  The report opens with the halt and its way forward, then quotes the routed-in producer and its reason whole.
-  The status file's error and the result's `Reason` still hold the halt on one line, as before,
-  so every reader that matches the `bounce budget exhausted` prefix is unchanged.
-  The halt note already quotes `HaltReport` when a blocked step gives one, so the note now keeps the report's lines.
+- A bounce budget halt whose cause is an earlier stuck step now sets `HaltReport`:
+  the halt and its way forward, then that step's name and its reason with line breaks kept.
+- A reroute-cap halt whose producer gave a reason now sets `HaltReport` the same way.
+- A failed verify result whose log names no failing test or package now lists its failure lines ahead of the log tail:
+  the budget findings and the closing line of failed runs.
+  Budget findings are left out of that list when the run stops on them alone, since the opening sentence names them.
+- That log tail now starts at a line boundary.
+  When only blank space follows the line the cut lands in, that line is still quoted from mid-line,
+  so an overlong last line is not lost.
 
-## Design decisions
+## Design notes
 
-- The one-line reason stays the persisted status error and the step's `Reason`.
-  Only the halt report carries line breaks, which keeps the status file and the run-relay lines one line each.
-- The history entry's `reason` field keeps the same JSON key, but its value can now hold line breaks.
-  An older binary that reads such an entry quotes it into its own budget halt reason with the breaks in place.
-- The issue's quote also shows a test name cut with `...`.
-  No cut of that kind sits on the halt note's path in the current code, so this change makes none.
-- The `internal/loomshed` cost baseline was raised with `lym gate baseline raise`, as the parent answered.
-  Its tier1 CPU time on septim measured 6.9 s with 823 git calls before this change, against a baseline of 4.7 s and 811 git calls.
-  This change adds one in-memory table row and no process or git call.
+- `Reason` in the result and the status file's error text stay on one line; `HaltReport` is the multi-line form.
+- A history entry for a stuck step routed onward now stores the producer's trimmed reason with its line breaks,
+  so a later budget halt can quote it whole.
+  A revert does not rewrite the multi-line reasons already stored, so the merge door below is one-way.
 
 ## To check by hand
 
-- Read the halt note of the next run that stops on a bounce budget after a gate failure,
-  and confirm the routed-in reason keeps its lines.
+- No halt note from a live bounce budget halt, reroute-cap halt or failed verify result has been inspected.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** shedengine
