@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 06:37 UTC; every age below is as of then.
+Rendered 2026-12-18 06:38 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -145,7 +145,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Measure the whole brokered commit step by step** | [`gitshim-faster-c-followup-2ceaf8`](design-gitshim-faster-c-followup-2ceaf8.md) | darn · research | starting · Seed-Child | neve |  | 22h<br>22h | git |
+| T2 | **Measure the whole brokered commit step by step** | [`gitshim-faster-c-followup-2ceaf8`](design-gitshim-faster-c-followup-2ceaf8.md) | darn · research | starting · Open-Window | neve |  | 22h<br>22h | git |
 
 ## [P0 Root: entries under no project](project-root.md) (24)
 
