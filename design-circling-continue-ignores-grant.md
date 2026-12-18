@@ -1,6 +1,6 @@
 # circling continue refuses at the hard cap although an extra-round grant is on record
 
-`circling-continue-ignores-grant` · Task · bug, loom, burler · draft
+`circling-continue-ignores-grant` · Task · bug, loom, burler
 
 Depends on: [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md), [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md)
 
