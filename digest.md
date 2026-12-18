@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:04:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:05:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## burler-fix-no-accepted-review
+
+- 12-18 20:05 landing by ly:DOBBY: burler-fix-no-accepted-review: landed as d2661462a03f
+- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:18 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
+- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
+- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: depends_on, because Waits of B2 burler-fix-no-accepted-review, per the line.
+- 12-18 15:43 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: handle B2 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone: bug note, darn light by entry-types; shedadapters/burlercli differ from B1 and B3, so no bundle.
 
 ## burler-fix-no-review-on-resume
 
@@ -230,17 +242,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
 - 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
-
-## burler-fix-no-accepted-review
-
-- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:18 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
-- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
-- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: depends_on, because Waits of B2 burler-fix-no-accepted-review, per the line.
-- 12-18 15:43 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: handle B2 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone: bug note, darn light by entry-types; shedadapters/burlercli differ from B1 and B3, so no bundle.
 
 ## T11 bouncer-gate-misses-guards
 
