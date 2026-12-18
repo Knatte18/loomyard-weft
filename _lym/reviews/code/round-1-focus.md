@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "contracts/specs/loom-run-calls-spec.md against the text it replaces (old bouncer-template-escalation, role-run-calls, arbiter stencil, parent-directive-run-parent, autonomy-kind-run-post): walk every rule that was removed and settle whether it now stands in the spec, in a remaining stencil, or was dropped on purpose by the study's rows 8 and jobs 14 to 17. Include the brief's guard on accepting over an open design-wrong finding and its cause-budget rule, the arbiter's extra round as the orch could use it, and the decision-cause hand-on note."
+  - "The escalation brief's one-shot fork now settles the round itself: check that bouncer-template-escalation, bouncer-fragment-decision, the two decide fragments, the spec's parent section, orch role-run-calls.md and the Go strings in internal/shedadapters (bouncer.go, bouncerdecision.go) give that reader one consistent procedure, at open and closed scope, with and without a decision record or an arbiter attempt, including what it reports and to whom."
+  - "The arbiter: does loom-template-arbiter plus the spec's arbiter section say which of the spec's and the brief's rules bind it? Check 'Who settles a call' and 'Recording a call, and a closed scope' as an arbiter reads them, and that each section name, budget fact and verb (with its slug and flags) the moved rules refer to still resolves from the spec, which carries no stencil markers."
+  - "Every reader told to run `lym loom call-rules`: can it run it and get this spec (arbiter, brief's fork, orch, a non-orch run parent, hubs with an existing specs directory), and does a reader that used to get a rule inline, such as the autonomy posts and the parent directive, still reach the rules it needs?"
+  - "role-review-request.md against the three deleted files: every per-mail condition (keys, reads, what the answer does, writing verbs, deadline caps, scope-closed handling) holds for the right mail only."
+  - "Row 9: orch-role.md, autonomy-kind-run-notice.md and friction-template-reflection.md now defer to role-findings.md or the selfreport refusal. Check that each reader has that file or refusal in reach, that the refusal in internal/selfreportcli names the way forward the removed text gave, and that 'each defect or hub config stop you settle' still lands where intended."
+  - "Scope: compare jobs 14 to 17, rows 8 and 9 and the orch's side of job 3 in docs/research/one-instruction-per-job.md with what is left in contracts/orchrole, contracts/stencils and the Go prompt strings for a surviving copy or disagreement."
+  - "Claims: check the commit message's and the research outcome's statements against the diff, among them that the phrase table in contracts/stencils/jobtexts_test.go has a row for each part of the spec."
+---
+
+Seed for round 1. The run has no plan, and the decision record holds only its Goal, so the study's task 5 is what scope is measured against.
