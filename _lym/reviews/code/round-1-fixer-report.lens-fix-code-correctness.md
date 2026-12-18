@@ -3,26 +3,20 @@ lens: fix-code-correctness
 outcome: reported
 ```
 
-Findings for fix-code-correctness:
+Task: check the F4 code change (`HubOfClaudeAccountsDir`, `hubNameOfAccountDir`) for correctness.
 
-**LOW** — `placeText(held.Kind, held.Hub, held.Worktree)` in `forecastAccount` (`forecast.go`)
-- **Summary:** The running and reserved places may name the same hub differently.
-- **Evidence:**
-  - A running entry's `Hub` is "the path of the hub the launch runs in" (`sessionledger.go:60`).
-  - A reservation's `Hub` is `c.worktree.AccountDir` (`accountreserve.go:122`), documented as "the hub's machine-local directory for an engine's account file" (`worktree.go:25`).
-  - If the last path element of `AccountDir` differs from the hub path's, the same hub reads as `models` in one group and something else in the other.
-- **Not established:** The call site that sets `call.Hub` (`accountverbs.go:411`) and the shape of `AccountDir`.
-- **Why LOW:** The review's fix itself prescribed the base name of both fields, and no test mixes the two.
+Trace with accountDir = `/h/models-LYMHUB/_bolt/.lym/claude`:
+- `HubOfClaudeAccountsDir` takes `Dir` three times: `/h/models-LYMHUB/_bolt/.lym`, then `/h/models-LYMHUB/_bolt`, then `/h/models-LYMHUB`. This is the hub, the inverse of `ClaudeAccountsDir` (`HubScratchDir` → `BoltDir` → hub).
+- `hubName` returns `filepath.Base`, which is `models-LYMHUB`. This matches the old behaviour, since the three `Dir` steps are unchanged.
+- An empty `accountDir` returns "" from the new function, and `hubName("")` returns "". The old empty-string guard is therefore kept.
 
-Everything else holds:
-- **Predicates:** `activeOn` and `openOn` are the exact predicates the old inline filters used, so `len(f.active)` and `len(activePlaces)` stay equal and the "N sessions" count matches the list.
-- **Hub-less launch:** A launch with an empty `Hub` renders by kind alone, and an empty kind renders as `unnamed`.
-- **Callers:** `kindCounts` and `kindCountsText` are still used by `accountverbs.go`. `placesText` returns `none` for an empty list.
-- **NaN:** The `!(x >= 0 && x <= 100)` check refuses NaN, and `%g` prints `NaN`, so the message reads "is NaN, outside 0 to 100".
-- **Red-checks:** Both changed tests fail with their defect restored (the NaN row at `config_test.go:265`, the two refusal rows at `forecast_test.go:264`).
+Imports and callers:
+- `filepath` is still used in `forecast.go` by `hubName`, so the import is not dead.
+- `fabriclayout` is a leaf package, and `claudeengine` already imports it in `machineusage.go`, so the new import creates no cycle.
+- The only caller of `hubNameOfAccountDir` is `forecast.go:212`, and its signature is unchanged.
+- `go vet` and the gate passed in the parent's session.
+- The fix added no test, and `forecast_test.go` already builds its input through `ClaudeAccountsDir`, which covers the inverse. The new exported function has no direct test, but test economy allows that.
 
-Calls made:
-1. Grepped `Hub:` assignments in `claudeengine/*.go`, to see where the ledger's and the reservation's `Hub` come from; my context lacked it.
-2. Grepped `hub` in `launchroom.go` and `AccountDir` in `shuttleengine/*.go`, to see what `AccountDir` is; my context lacked it.
+no findings
 
-No throwaway repositories created.
+Tool calls made: none; my context already held every changed file.

@@ -3,37 +3,28 @@ lens: fix-proposal
 outcome: reported
 ```
 
-Task: challenge the proposals the fixer carried out as proposed (F1, F2, F3).
+Task: challenge the F1, F2 and F4 changes through the fix-proposal lens.
 
-**MEDIUM** — F1: the base name of a reservation's `Hub` is the wrong string.
-- Changed text: `placeText(held.Kind, held.Hub, held.Worktree)` in `forecastAccount` (`forecast.go`), and the `/hubs/models` test fixtures.
-- Summary: every reservation reads `build in claude/<worktree>`, so it never names the hub.
-- Evidence:
-  - The reservation's `Hub` is written from `c.worktree.AccountDir` (`accountreserve.go:122`).
-  - `AccountDir` is `fabriclayout.ClaudeAccountsDir(hubPath)` (`beamcli/deps.go:106`).
-  - That function returns `<hub>/<bolt>/.lym/claude` (`fabriclayout/hubpaths.go:112`), and `ClaudeAccountsDirName` is `"claude"` (`lymdirs/dirs.go:101`).
-  - `filepath.Base` therefore gives the constant `claude` for every hub.
-  - Two reservations from different hubs read the same, so the operator still can't tell which hub holds the session to close.
-- The reviewer's fix assumed `reservation.Hub` was the hub path. The code disproves that.
-- The new test rows use `Hub: "/hubs/models"` for reservations, so they pass and hide it.
-- A sound fix needs a different base. For example, take the hub name from three levels up (`<hub>/<bolt>/.lym/claude`), or write the hub path into the reservation.
+**F4 (`HubOfClaudeAccountsDir`, `hubpaths.go`, `forecast.go`): no findings.**
+- `ClaudeAccountsDir(hub)` is `hub/&lt;Bolt&gt;/.lym/claude`, so three `filepath.Dir` steps return `hub`.
+- The empty guard is needed, because `filepath.Dir("")` returns `.`.
+- `hubName("")` returns `""`, so `hubNameOfAccountDir` keeps its old results.
+- `filepath` is still used in `forecast.go` by `hubName`.
+- The gate compiled and passed, so there is no import cycle.
 
-**LOW** — F1: the launch entry's `Hub` may not be a hub path either.
-- Changed text: `placeText(entry.Kind, entry.Hub, "")` in `forecastAccount` (`forecast.go`).
-- Summary: I did not establish what a launch entry's `Hub` holds.
-- Evidence:
-  - `ledgerEntry.Hub` is documented as "the path of the hub" (`sessionledger.go:59`).
-  - It is set from `call.Hub` (`accountverbs.go:411`), and I did not trace where that comes from.
-  - If it is the same `AccountDir`, running launches read `claude` too.
+**F2 (`**Door:** one-way`, `_lym/landing/summary.md`) — LOW:** the first `## Design decisions` bullet is now stale.
+- It still says "No reinterpretation ships: `claude.pacing.fallback_cap` keeps its meaning as a count".
+- The review's F2 premise is that the cap no longer holds below `fallback_from`, so a machine that set the cap now gets a different limit from the same value.
+- A reader sees one-way under Merge danger and a "no reinterpretation" claim two sections up.
+- Reword that bullet to say the cap now holds only at or above `fallback_from`, and that setting `fallback_from` to 0 restores the old hold on a live reading.
 
-**No finding on F2.** `!(x >= 0 && x <= 100)` is correct for NaN, and the red-check showed the new row fails without it.
+**F1 (refusal wording, `_lym/landing/summary.md`) — LOW:** one new claim is unverified.
+- The example text matches `forecast_test.go:224`, so the example is right.
+- The new rationale, "The ledger records no worktree for a launch, so a launch cannot be named by one", comes from the review.
+- `activeLaunch` (`sessionledger.go:105-108`) holds only `Kind` and `Model`, so the no-worktree part holds.
+- It also holds no hub, yet the refusal names launches by hub, as `forecast_test.go:220` shows (`build in models`).
+- I did not find where `activePlaces` gets the hub, so the summary's "by kind and hub" for launches is unconfirmed.
+- Confirm where `activePlaces` is built, and state the rationale as the source actually gives it.
 
-**No finding on F3.** The text reads fine. The only new ambiguity is that the sessions listed after "running" could be mistaken for the "reserved" group in `running A, B and reserved none`, and that is cosmetic.
-
-Tool calls (4):
-1. grep of `Hub:` in `claudeengine/*.go`, because my context didn't show where a reservation's `Hub` comes from.
-2. grep of `AccountDir` plus a read of `launchroom.go:105-120`, to confirm what it holds.
-3. grep of `ClaudeAccountsDir` in `fabriclayout`, to see how `AccountDir` is built.
-4. grep of `ClaudeAccountsDirName` and a read of `accountverbs.go:374-400`, to confirm the constant `claude` and look for where `call.Hub` is set. I didn't find it.
-
-I created no throwaway repositories.
+Calls made:
+1. `grep -n "type activeLaunch" -A12 internal/shuttleengine/claudeengine/*.go`: my context lacked the struct's fields, and I needed them to check the ledger claim.
