@@ -144,7 +144,11 @@
           "end": "2026-12-18T19:02:21.758570673Z"
         }
       ],
-      "budget_exempt": true
+      "budget_exempt": true,
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Burler-Fix/20261218T190224.065246465Z-1"
     }
   ],
   "product": {

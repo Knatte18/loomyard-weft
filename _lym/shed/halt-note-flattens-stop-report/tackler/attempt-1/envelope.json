@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The stop is a blocked Code-Burler-Fix round 1. The verify gate (lym gate test --wait --gate code-burler-fix, exit 1, log .lym/verify/verify-4.log) failed only on a cost baseline: github.com/Knatte18/loomyard/internal/shedengine tier1 on septim used 11.6 CPU seconds against an 11.0 limit (baseline 7.3). The change under test edits that package's test or fixture files. The gate's own reason says no rerun or fixer round mends it, so a resume with a goto would repeat the same failure. Cutting the tests or raising the baseline is a scope and cost choice for the run's parent, so this is a hand-back. Evidence: drive-envelope-20261218-200224-f136.json (reason field); steps/1af17833d91b32ce.trace.log lines 42-53 and 'shed: step done' at line 26; driver.log lines 14-20.",
+  "question": "Shedengine's tests on the Code-Burler-Fix change went over their CPU cost baseline (11.6 s against 11.0 s allowed, baseline 7.3 s), and the verify gate will not pass by rerun. Options: (1) Recommended first: send the run back to cut the shedengine tests to a few broad ones under PATTERN-test-speed, then resume with lym loom resume. This keeps the baseline as it is and needs no approval of a higher cost. (2) State the higher cost with 'lym gate baseline raise github.com/Knatte18/loomyard/internal/shedengine --reason \u003cwhy\u003e', then resume with lym loom resume. Choose this only if the added test cost is intended. Either way the accepted review is kept, so the resume hands the finished fix to judgment.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/halt-note-flattens-stop-report/_lym/shed/halt-note-flattens-stop-report/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/halt-note-flattens-stop-report/_lym/shed/halt-note-flattens-stop-report/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
