@@ -1,14 +1,14 @@
 # Card 2 — offer-public-data
 
 **Create:**
-- `plan:lymnet/peerengine#OfferHub` -> `type OfferHub struct`
-- `plan:lymnet/peerengine#BuildOffer` -> `func BuildOffer(dirs Dirs, request OfferRequest) (Offer, error)`
-- `plan:lymnet/peerengine#EncodeOffer` -> `func EncodeOffer(offer Offer) (string, error)`
-- `plan:lymnet/peerengine#Offer.WithHost` -> `func (o Offer) WithHost(host string) Offer`
-- `plan:lymnet/peerengine#OfferLogin` -> `func OfferLogin(record Record, mode Mode, operator string, sshdAnswers bool) (user, port string, err error)`
-- `plan:lymnet/peerengine#SSHDAnswers` -> `func SSHDAnswers(port string) bool`
-- `plan:lymnet/peerengine#checkPackages` -> `func checkPackages(hubs []OfferHub) error`
-- `plan:lymnet/peerengine#packageNamePattern` -> `var packageNamePattern = regexp.MustCompile("^[a-z0-9][a-z0-9+.-]+$")`
+- `lymnet/peerengine#OfferHub`
+- `lymnet/peerengine#BuildOffer`
+- `lymnet/peerengine#EncodeOffer`
+- `lymnet/peerengine#Offer.WithHost`
+- `lymnet/peerengine#OfferLogin`
+- `lymnet/peerengine#SSHDAnswers`
+- `lymnet/peerengine#checkPackages`
+- `lymnet/peerengine#packageNamePattern`
 
 **Edit:**
 - `lymnet/peerengine#Offer`

@@ -10,7 +10,7 @@
 - `lymnet/peerengine/doc.go`
 
 **Uses:**
-- `plan:lymnet/peerengine#BuildOffer`
+- `lymnet/peerengine#BuildOffer`
 - `lymnet/peerengine_test#machineDirs`
 
 **After:**

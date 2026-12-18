@@ -36,11 +36,11 @@
 - `lymnet/tailnet#Status.Admits`
 - `lymnet/tailnet#Parse`
 - `plan:lymnet/peerservice#HubFacts`
-- `plan:lymnet/peerengine#BuildOffer`
-- `plan:lymnet/peerengine#EncodeOffer`
-- `plan:lymnet/peerengine#Offer.WithHost`
-- `plan:lymnet/peerengine#OfferLogin`
-- `plan:lymnet/peerengine#SSHDAnswers`
+- `lymnet/peerengine#BuildOffer`
+- `lymnet/peerengine#EncodeOffer`
+- `lymnet/peerengine#Offer.WithHost`
+- `lymnet/peerengine#OfferLogin`
+- `lymnet/peerengine#SSHDAnswers`
 - `plan:lymnet/peerengine#RecordPending`
 - `plan:lymnet/peerengine#PendingOffers`
 - `plan:lymnet/peerengine#DiscoveryKey`

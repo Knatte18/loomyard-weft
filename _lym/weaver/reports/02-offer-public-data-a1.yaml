@@ -1,0 +1,21 @@
+status: OK
+head_sha: d6ca93e9137268bc7d8066d6662a5dcecc91fd8e
+journal: |
+  Card 2 added to peerengine: Offer.Hubs/SSHUser/SSHPort, OfferHub, BuildOffer, EncodeOffer, Offer.WithHost, OfferLogin, SSHDAnswers, checkPackages.
+  An offer of a machine that trusts no key has an empty ReleaseKey. Approve still calls requireTrust, and checkOffer compares keys only when the offer names one.
+  linkedHub now carries Origin and Packages (peercli/link.go#offerPackages); deps.sshdAnswers is stubbed true in newHarness.
+  A card that rewords a way forward may break a test outside its targets: internal/gatecli TestFarmBar pins peerCause's text.
+reads:
+  - path: lymnet/peerengine/offer.go
+    holds: "Offer, OfferHub, BuildOffer, OfferLogin, ReadOffer, requireTrust, ensurePeerKey"
+  - path: lymnet/peerengine/record.go
+    lines: 100-265
+    holds: "Approval, Approve, checkOffer, cleanOrigins"
+  - path: internal/peercli/verbs.go
+    holds: "runOffer, offeredHubs, offerLogin, offerDestination, runApprove"
+  - path: internal/peercli/cli.go
+    lines: 50-145
+    holds: "deps and productionDeps"
+  - path: internal/peercli/cli_test.go
+    lines: 40-110
+    holds: "the harness type and newHarness"

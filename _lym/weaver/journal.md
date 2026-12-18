@@ -7,3 +7,17 @@ The card gate ran once after the card's work, before the commit; it passed and t
 Reads:
 - `cmd/lym/networkmodule_test.go` lines 93-98: the networkLayerPackages and farmLayerPackages lists a new lymnet package is placed in
 - `lymnet/spawn/spawn.go` lines 33-60: Command and OutputQuiet, the way a lymnet package runs a program
+
+## Batch 02-offer-public-data, attempt 1
+
+Card 2 added to peerengine: Offer.Hubs/SSHUser/SSHPort, OfferHub, BuildOffer, EncodeOffer, Offer.WithHost, OfferLogin, SSHDAnswers, checkPackages.
+An offer of a machine that trusts no key has an empty ReleaseKey. Approve still calls requireTrust, and checkOffer compares keys only when the offer names one.
+linkedHub now carries Origin and Packages (peercli/link.go#offerPackages); deps.sshdAnswers is stubbed true in newHarness.
+A card that rewords a way forward may break a test outside its targets: internal/gatecli TestFarmBar pins peerCause's text.
+
+Reads:
+- `lymnet/peerengine/offer.go`: Offer, OfferHub, BuildOffer, OfferLogin, ReadOffer, requireTrust, ensurePeerKey
+- `lymnet/peerengine/record.go` lines 100-265: Approval, Approve, checkOffer, cleanOrigins
+- `internal/peercli/verbs.go`: runOffer, offeredHubs, offerLogin, offerDestination, runApprove
+- `internal/peercli/cli.go` lines 50-145: deps and productionDeps
+- `internal/peercli/cli_test.go` lines 40-110: the harness type and newHarness

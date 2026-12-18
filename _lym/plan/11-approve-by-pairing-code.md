@@ -21,7 +21,7 @@
 - `plan:lymnet/peerengine#RecordPending`
 - `plan:lymnet/peerengine#PairingCode`
 - `plan:lymnet/peerengine#PendingOffer.Digest`
-- `plan:lymnet/peerengine#BuildOffer`
+- `lymnet/peerengine#BuildOffer`
 - `plan:lymnet/peerengine#ErrTwoPendingOffers`
 - `lymnet/peerengine#Approve`
 - `internal/peercli#refuseGrant`

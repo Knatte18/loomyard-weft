@@ -28,7 +28,7 @@
 - `plan:lymnet/peerengine#RecordPending`
 - `plan:lymnet/peerengine#DiscoveryKey`
 - `plan:lymnet/peerengine#unmarkKey`
-- `plan:lymnet/peerengine#OfferHub`
+- `lymnet/peerengine#OfferHub`
 - `lymnet/peerengine#pinHubs`
 - `lymnet/peerengine#RootSteps`
 - `lymnet/peerengine#ReadSetupRecords`

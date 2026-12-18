@@ -30,7 +30,7 @@
 - `lymnet/peerengine#validateMachineName`
 - `lymnet/peerengine#Dirs.KeyPath`
 - `lymnet/peerengine_test#machineDirs`
-- `plan:lymnet/peerengine#BuildOffer`
+- `lymnet/peerengine#BuildOffer`
 
 **After:**
 - `2-offer-public-data`
