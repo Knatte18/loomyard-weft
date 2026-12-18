@@ -9174,3 +9174,4 @@
 {"time":"2026-12-18T15:10:05.960021549Z","id":"102211b2ff4ef60d","machine":"neve","actor":"ly:RELAY","slug":"peer-service-pairing","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T15:10:08.677770861Z","id":"9cee484d279f1e2b","machine":"neve","actor":"ly:RELAY","slug":"peer-service-pairing","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T15:10:15.150262424Z","id":"14937258950037e6","machine":"neve","actor":"ly:orch","slug":"peer-service-pairing","kind":"settle","what":"circling accept: Plan-Bouncer round 4","why":""}
+{"time":"2026-12-18T15:10:23.979790746Z","id":"1611995ac41feb99","machine":"neve","actor":"ly:orch","slug":"peer-service-pairing","kind":"settle","what":"resume","why":""}
