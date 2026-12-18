@@ -2,8 +2,6 @@
 
 `typing-lag-no-status-job` · Task · bug, reed, testkit
 
-Depends on: [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md)
-
 ## Seen
 
 `TestTypingLag` (`docs/research/reed/typing-lag`) failed at every `-p` setting of the Neve tier2 bench
