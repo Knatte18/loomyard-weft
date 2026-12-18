@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:45:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:45:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T27 finalize-parent-lock-rehalt-loop
+
+- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: depends_on, because triage agent: waits the B1 listing names
+- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
 
 ## T28 burler-fix-no-review-on-resume
 
 - 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
-
-## T27 finalize-parent-lock-rehalt-loop
-
-- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
 
 ## T12 battencli-code-share-restructure
 
