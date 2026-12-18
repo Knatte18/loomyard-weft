@@ -1,10 +1,8 @@
 # The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join
 
-`peer-service-pairing` · Task · feature, farm, docs, heddle, pattern · running · Dependency-Await · parked ahead of peer-start-root-steps
+`peer-service-pairing` · Task · feature, farm, docs, heddle, pattern · running · Dependency-Await
 
 Decision record: [Sketch](decision-peer-service-pairing.md)
-
-Depends on: [`peer-start-root-steps`](design-peer-start-root-steps.md)
 
 Filed from the Sketch `farm-own-boundary`.
 

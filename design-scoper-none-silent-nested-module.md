@@ -2,8 +2,6 @@
 
 `scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm · starting · Seed-Child
 
-Depends on: [`peer-start-root-steps`](design-peer-start-root-steps.md)
-
 Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.
 
 ## Scoper none skips a nested module silently (issue #489)
