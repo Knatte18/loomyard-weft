@@ -1,23 +1,24 @@
-# A build skew inside a Weave batch is classed escalation-to-human, not build-skew
+# Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew
 
-`weave-batch-skew-misclassed` · Note · bug, loom, webster, shed
+`weave-batch-skew-misclassed` · Task · bug, gate, loom, webster, shed · draft
 
-Imported from [issue #485](https://github.com/Knatte18/loomyard/issues/485).
+Two webster fixes.
 
-## What happened
+## Cold fixer leaves an edit uncommitted (issue #487)
 
-A run halted `blocked` at Weave with anomaly `escalation-to-human`. The reason was a build skew:
+A card gate's cold fixer edited a file outside the card's work (`choicePeriod` in `farmchoice_test.go`) and left it uncommitted,
+so the edit went into the card's commit.
+In another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.
 
-> batch 14-live-farm-tests stopped: weaver: batch prompt edit directive: editdirective: stencilstore: stencil "engine/claude/edit-directive" was written by lym build 28a7f514a37af0e384524146f780501a5cc21e29, which is newer than the running build ce423aa8ff9a56197efb05e274f770c813661e58, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board
+After the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made,
+or refuse to go on while its edits are uncommitted.
 
-## Why it is abnormal
+## A build skew in a Weave batch is classed escalation-to-human (issue #485)
 
-lym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk.
-`loomengine.ClassifyHalt` gives that kind to a `failed` state only, so a skew met inside a Weave batch ends as a `blocked` escalation to a human.
+A run halted `blocked` at Weave with anomaly `escalation-to-human` for a stencil build skew:
+the stencil was written by a newer lym build than the running one.
+lym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk,
+but `loomengine.ClassifyHalt` gives that kind to a `failed` state only.
 The stop also carries two ways forward: the skew's own (restart the driver) and the generic "fix what the stop names, then re-step the Weave row".
 
-## What to do
-
 Carry the skew class through weaver's batch stop, so a stencil or config skew in a batch is classed `build-skew`.
-
-Provenance: lymnet-farm-layer/loom-halt.md
