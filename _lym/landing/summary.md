@@ -1,59 +1,56 @@
-# Weigh host load in run placement and trim farm caches while runs go on
+# Scale local run estimates by host load and trim farm caches live
 
-Two faults kept a whole-tree tier run on a heavily loaded machine instead of a farm with free slots.
-The local estimate came from wall times recorded when the machine was quiet,
-so it said 323 s for a run that took over 17 minutes.
-The farm's estimate carried a 204 s wait, because its caches were 19 MB over their 8192 MB bound,
-and that held every new run until the active runs ended.
+## What changes
 
-## Placement scales this machine's run times by its overrun
+A loaded local machine kept winning placement against a farm that held new runs for a few minutes.
+Two faults caused it, and both are fixed here.
 
-`gateslot.ChooseMachine` now scales this machine's expected run time by the machine's overrun.
-The same factor scales the run times its local queue simulates for holders and waiters.
-The overrun is the median ratio of wall time to unscaled expected run time over this machine's latest 5 weighed runs.
-Only runs that reached a verdict, started within the last hour, and had a weighing that expected a local run time count.
-An overrun of 1 or less scales nothing, so a quiet machine weighs as before.
+### Local run time follows the host's load
 
-`ChoiceRecord` gains `local_overrun`, the factor a weighing applied.
-A later weighing divides the recorded `local_run_seconds` by it before taking the ratio.
-Without that, the ratio to an already scaled estimate would fall back to 1 under steady load.
-The gate trace logs the factor beside `local_run_s`.
+`ChooseMachine` in `internal/gateslot` took the local run time from runs on a quiet machine.
+It now scales this machine's run times by an overrun, the load it carries now:
 
-## The farm trims its caches live, from a low mark
+- The overrun is the median ratio of wall time to unscaled expected run time over the machine's latest 5 runs to a verdict.
+- Only runs started within an hour before the weighing, whose weighing expected a local run time, count.
+- An overrun of 1 or less scales nothing.
+- It scales the run's own local run time and every run time the local queue simulates for its wait.
+- A run's recorded local run time already carries its weighing's overrun.
+  The ratio therefore divides it back out by the recorded `local_overrun`, or a steady load would sink the ratio to 1.
+- The overrun is stored as `local_overrun` in the choice record (omitted when 0) and appears in the placement trace.
+  Records written before this change read as no overrun.
 
-When a grant finds the caches past 80 % of their bound, the farm server's scheduler (`lymnet/farmserve`) starts a live trim on its own goroutine.
-Grants continue while it runs.
-A live trim removes only items a running run survives losing:
+`median` is split out of `medianWall`, and `countsTowardRunTime` is shared by the run history and the overrun.
 
-- the server log;
-- Go build cache files, a new `itemBuildFile` kind, which a build that misses them rebuilds;
-- prebuilt binaries, which a run that uses one still holds.
+### The farm trims while runs keep starting
 
-It removes only items no run used since an hour before the oldest current grant.
-The hour is there because Go's build cache marks a use only on a file over an hour old.
-It checks a build cache file's modification time again just before removing it.
-Dependencies, tree stores and kept builds are never live-trimmed, since a grant may already have told its run that the farm holds them.
+The farm scheduler (`lymnet/farmserve`) used to hold every new grant once the caches passed their bound,
+and trimmed only after no run held slots.
+A farm over its bound by a few MB then stalled behind its active runs.
 
-A live trim that brings the caches back under their bound lifts the hold without waiting for the active runs to end.
-If it cannot get them under the bound, the hold and the full trim at idle work as before.
-The full trim also waits for any running live trim to finish.
-The hold's text now says new runs wait for a live trim or for the active runs to end.
+- A grant that finds the caches past 80 % of the bound, or the root's free space under its floor,
+  starts a live trim beside the running runs, at most one per change of the holders.
+  A free-space shortfall starting a live trim is new behaviour.
+- A live trim removes only items a running run survives losing:
+  the log, and Go build cache files and prebuilt binaries no run used since an hour before the oldest grant.
+  A build that misses a cache file builds it again, and Go marks a use of such a file only once it is an hour old.
+  Each build cache item now carries a kind so the trim can tell them apart.
+- It stops at three quarters of the bound, or when no such item is left.
+- Over the bound, grants are still held, but the hold lifts as soon as a live trim brings the caches under it,
+  not only once no run holds slots.
+  The hold for low free space and the refusal behave as before, as does the full trim after the last run ends.
+- The hold text in the queue report changed:
+  it now ends "new runs wait for a trim to lift it, a live one beside the runs or a full one once the active runs end".
+  The `QueueReport.Hold` comment in `farmwire` says when each kind of hold ends.
+- `rootGauge.pressure` now returns a `rootPressure` (hold reason and past-the-mark flag), and `rootGauge` gains `trimLive`.
 
-## Design decisions
+## To check by hand
 
-- The load signal is the recorded overrun, not the OS load average.
-  It measures the slowdown that matters, works the same on every platform, and keeps `ChooseMachine` a pure function of the records.
-  The cost is lag: a machine that just became loaded shows it only once a weighed run started in the last hour has finished.
-- At most one live trim starts per change of the runs that hold slots, meaning a grant or a release.
-  Without that limit, caches stuck past the mark would start a new cache walk after every weighing.
-- The 80 % low mark and the trim target of three quarters of the bound are constants, not config keys.
-
-## Not run
-
-The changed tests in `internal/gateslot` and `lymnet/farmserve` were compiled and vetted but not run before this description was written.
-Nobody has watched a live trim on a real farm under load.
+- A live trim on a real farm under load was not run: confirm it never removes a file a running build reads,
+  and that a farm over its bound resumes granting once the trim finishes.
+- The one-hour window and the 5-run median for the overrun are untuned guesses.
+  Check them against a loaded machine's placement trace.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** farm
+**Blast radius:** placement
