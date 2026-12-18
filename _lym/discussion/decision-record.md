@@ -20,6 +20,12 @@ Then remove the test from the finalize key's skip list, so it guards again.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): No test seam: TestTypingLag is rewritten to the bar reed has had since 59ce71b62
+
+Decision: The fix changes only TestTypingLag: it drops the #() job assertion and the reed_no_jobs case and adds finalize to its //lym:only marker. No production code changes, so the red-first check is not required.
+
+Rationale: The entry's Idea says to rewrite the test when dropping the #() job is intended; 59ce71b62 dropped it by design and TestStatusFormats_RunNoJob pins that, so the rewritten test passes on the merge base too and no seam can show it fail.
+
 ## Constraints
 
 ## Auto-mode assumptions
