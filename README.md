@@ -99,8 +99,8 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 1d<br>1d | farm, cwd, docs |
-| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Plan-Burler-Review · plans ahead of peer-start-root-steps | neve | `A [1]` | 1d<br>1d | farm, docs, heddle, pattern |
-| T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1d<br>1d | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
+| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Plan-Burler-Review · plans ahead of peer-start-root-steps | neve | `B [2]` | 1d<br>1d | farm, docs, heddle, pattern |
+| T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 1d<br>1d | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
 
 ### Layer A (2)
 
