@@ -1,0 +1,18 @@
+{
+  "slug": "farm-skipped-tes-followup-03762e",
+  "handle": "T49",
+  "title": "Report the local rerun of farm-skipped tests apart from the farm record",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d6954e900d8cd72450d8ba920806c90d1fe163f9",
+  "landing_time": "2026-12-18T09:22:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
