@@ -321,3 +321,11 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 - Ruled by arbiter on 2026-12-18, on finding F6, at round 1 at Code-Bouncer of run autonomy-two-levels: Accept the gap. This part's reconcile notice names only the hold and the Slack post on an operator-only step, which this build makes. It names no user note, since D3's user note is outside this part's Delivers and no code writes one.
   Follow-up work outside the run, filed as the board note autonomy-two-lev-followup-a5f6b1 (Tell hubs about the operator-step user note when it is built).
 <!-- /lym:ruling arbiter-r1-a5f6b1 -->
+
+<!-- lym:ruling arbiter-r2-8e2264 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 2 at Code-Bouncer of run autonomy-two-levels: Accept the gap, as ruling arbiter-r1-6cca84 reads. Drift is registered hub-wide, so no hub worktree has a tracked drift.yaml layer to carry. D10's per-worktree drift carry and its fabriclayout marker are not built, and the diff stays as it is.
+<!-- /lym:ruling arbiter-r2-8e2264 -->
+
+<!-- lym:ruling arbiter-r2-df78c0 -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 2 at Code-Bouncer of run autonomy-two-levels: Accept the gap, as ruling arbiter-r1-a5f6b1 reads. The reconcile notice names only the hold and the Slack post that this build makes. D3's user note is outside this part's Delivers, and the follow-up board note autonomy-two-lev-followup-a5f6b1 already carries the later amendment.
+<!-- /lym:ruling arbiter-r2-df78c0 -->
