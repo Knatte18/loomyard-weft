@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:16:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:16:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-5af1cb
+
+- 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
+- 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
+- 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
+- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
+- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## T17 creel-machine-ma-followup-2b2ddd
 
@@ -669,15 +679,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
 - 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
 - 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
-
-## T52 dobby-pass-wave-followup-5af1cb
-
-- 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
-- 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
-- 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
-- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## gate-speed
 
