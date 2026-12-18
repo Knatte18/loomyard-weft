@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-service-pairing
 
 - 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 15:10 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
 - 12-18 15:04 board-write by operator: replaced the decision record of T17 peer-service-pairing
 - 12-18 15:04 settle by ly:orch: decision add: An offer carries the toolchain library packages too (F29, choice b), because C# is the hub's most important language and its farm needs libunwind8 and libicu-dev; with (a) every dotnet or rust farm keeps a hand-run sudo apt-get step beside lym peer start, two routes for one job, while (b) makes the one start step install everything the farm's gates need.
