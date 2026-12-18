@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:56:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:57:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-probe-fix
 
+- 12-18 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 12:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the removal of the replaced-binary restart. Commit 1886d6e76 added StartThroughReplacement as a stopgap until tenter's probe was fixed. Under v0.11.0 it is dead code whose doc comments are now false, and it would hide the replaced-binary half of the proof subtest. F2-F4 are fixed, no BLOCKING finding is open and the live gate is not red, so the ruling leaves no fixer work.
 - 12-18 12:41 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9288 to ly:tenter-bump-probe-fix:darn, because the orch answered the forward of the question
 - 12-18 12:41 settle by ly:orch: decision add: No test seam: the fix is the tenter v0.11.0 bump, because The probe fix lives in tenter (ten:namespaces-probe-replaced-binary, released as v0.11.0); loomyard holds no defect of its own, so no loomyard test can fail on base.
@@ -921,5 +922,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:30 board-write by operator: changed T16 peer-start-root-steps: depends_on; changed P3 unattended-nights: order; removed T33 farm-boot-restart
 - 12-17 13:24 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed P3 unattended-nights: order; removed T21 drift-config-stale-reinterpret
 - 12-17 13:17 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-boot-restar-followup-f717e5`; notes waiting: none; notes gone: none; tasks released: none, because I set triage_skip on the one listed note, farm-boot-restar-followup-f717e5 (E2), and made no task: its check needs a reboot of a Windows farm machine with no one logged on, which no run agent here can do. It is a step for the operator once farm-boot-restart lands, so the orch may want to file it as a `user` note then.
-- 12-17 12:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
