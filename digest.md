@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:43:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:51:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-service-pairing
+
+- 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## F2 tenting-dotnet-e100cd-decisions
 
@@ -58,10 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
 - 12-18 11:49 board-write by ly:triage: changed U2 tenter-release-probe-fix: triage_skip, because U2 is a user-type note; entry-types makes a user note never a task.
 - 12-18 11:48 board-write by ly:orch: created U2 tenter-release-probe-fix (note)
-
-## peer-service-pairing
-
-- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## guards-refused-scoper-none
 
@@ -816,10 +817,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## host-step-one-confinement
 
 - 12-17 12:55 landing by ly:DOBBY: host-step-one-confinement: landed as 617043b77226
-- 12-17 12:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 12:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 12:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-17 12:45 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision. F1 (BLOCKING) is closed: the verifier confirmed bdae58307 and 7f61793e1 build both rulings. F2 ruled: the parent's later ruling parent-f751db governs over the arbiter's round-1 ruling; the one after measurement on the final head is made once the review rounds are done, outside this segment, so the round leaves no fixer work.
 
 ## Events with no entry
 
