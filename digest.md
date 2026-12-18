@@ -3,6 +3,20 @@
 The important events of the 24 hours up to 2026-12-18T10:54:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## farm-release-swap-back
+
+- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 08:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 08:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-18 08:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F4): option (a), keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md, as ruling arbiter-r1-73d2f5 already reads; its premises hold (update.go report calls keepServed when the farm runs the caller's held serial; farmserve offerRelease offers only a release above the caller's held serial). The follow-up is already filed as board note farm-release-swa-followup-73d2f5. No fixer work, no open BLOCKING finding, live gate not red, round at the hard cap.
+- 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
+- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
+
 ## drift-defer-parent-only
 
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
@@ -179,19 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T40 stencil-repeats-settle (task)
-
-## farm-release-swap-back
-
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 08:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 08:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 08:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F4): option (a), keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md, as ruling arbiter-r1-73d2f5 already reads; its premises hold (update.go report calls keepServed when the farm runs the caller's held serial; farmserve offerRelease offers only a release above the caller's held serial). The follow-up is already filed as board note farm-release-swa-followup-73d2f5. No fixer work, no open BLOCKING finding, live gate not red, round at the hard cap.
-- 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
-- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
 
 ## raddle-filed-line-false-park
 
