@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-filed-line-false-park",
+  "handle": "T12",
+  "title": "Raddle filing line claims a parked task when none is",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7e45fe1423d05fc859620da4f9432982f5b4ffb6",
+  "landing_time": "2026-12-18T11:10:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
