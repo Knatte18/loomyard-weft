@@ -1,6 +1,6 @@
 # Broker smoke test fails under heavy load on its 3 s keep-warm cap
 
-`creel-broker-smoke-load-flake` · Task · bug, creel, testkit · running · Drift-Await
+`creel-broker-smoke-load-flake` · Task · bug, creel, testkit · running · Drift-Expect
 
 ## Seen
 
