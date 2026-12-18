@@ -71,3 +71,19 @@ The tier1 cmd/lym cost baseline was raised with lym gate baseline raise, since t
 Reads:
 - `internal/peercli/link.go` lines 25-107: linkedHub, offerPackages and liveHubs, the model for the hub facts reader
 - `cmd/lym/networkmodule_test.go` lines 93-98: the networkLayerPackages list a new lymnet package is placed in
+
+## Batch 08-offer-exchange, attempt 1
+
+Card 8 added peerservice.Discovery (discovery.go: Run, loop, seams) and the exchange (exchange.go: exchange, ownOffer, needsApproval, frames), farmwire FramePeerHello/FramePeerOffer and PeerHello/PeerOffer.
+The exchange handshakes farmwire under a public discovery token (exchange.go discoveryToken); admission is by tailnet status alone, and a test peer proves with peerservice.DiscoveryToken from export_test.go.
+ownOffer passes FarmUser false to BuildOffer so the exchange never writes the peer record; it forms the offer's SSH from the first IPv4 of Self, or SSHUser and SSHPort with no host.
+The meeting test uses its own mutableFacts, since no netkit set adds a package to a hub; the tier0 test uses StandInHubFacts set "one".
+The gate's cold fixer rewrapped comments to the line rules in five files after the first gate run; the commit holds the fixed text.
+lymnet is its own module: compile-check it with `env -C lymnet go vet ./peerservice`.
+
+Reads:
+- `lymnet/peerengine/pending.go`: RecordPending, PendingOffers, DiscoveryKey, ErrPendingFull and the pending store's caps
+- `lymnet/peerengine/offer.go` lines 49-212: Offer, OfferHub, OfferRequest, BuildOffer, EncodeOffer, WithHost, OfferLogin, SSHDAnswers
+- `lymnet/peerengine/record.go` lines 18-135: Mode, AcceptedHub, DeclinedHub, Peer, Record, ReadRecord and Approval
+- `lymnet/farmwire/conn.go` lines 62-100: Handshake, the token-keyed proof both ends of an exchange run
+- `cmd/lym/daemonwakeups_test.go` lines 25-92: unboundedWaitFiles, the list a loop's file joins

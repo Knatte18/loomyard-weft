@@ -1,0 +1,24 @@
+status: OK
+head_sha: 9f4d0c5308324f2e5dea5c59a7f5a1d926770b3f
+journal: |
+  Card 8 added peerservice.Discovery (discovery.go: Run, loop, seams) and the exchange (exchange.go: exchange, ownOffer, needsApproval, frames), farmwire FramePeerHello/FramePeerOffer and PeerHello/PeerOffer.
+  The exchange handshakes farmwire under a public discovery token (exchange.go discoveryToken); admission is by tailnet status alone, and a test peer proves with peerservice.DiscoveryToken from export_test.go.
+  ownOffer passes FarmUser false to BuildOffer so the exchange never writes the peer record; it forms the offer's SSH from the first IPv4 of Self, or SSHUser and SSHPort with no host.
+  The meeting test uses its own mutableFacts, since no netkit set adds a package to a hub; the tier0 test uses StandInHubFacts set "one".
+  The gate's cold fixer rewrapped comments to the line rules in five files after the first gate run; the commit holds the fixed text.
+  lymnet is its own module: compile-check it with `env -C lymnet go vet ./peerservice`.
+reads:
+  - path: lymnet/peerengine/pending.go
+    holds: RecordPending, PendingOffers, DiscoveryKey, ErrPendingFull and the pending store's caps
+  - path: lymnet/peerengine/offer.go
+    lines: 49-212
+    holds: Offer, OfferHub, OfferRequest, BuildOffer, EncodeOffer, WithHost, OfferLogin, SSHDAnswers
+  - path: lymnet/peerengine/record.go
+    lines: 18-135
+    holds: Mode, AcceptedHub, DeclinedHub, Peer, Record, ReadRecord and Approval
+  - path: lymnet/farmwire/conn.go
+    lines: 62-100
+    holds: Handshake, the token-keyed proof both ends of an exchange run
+  - path: cmd/lym/daemonwakeups_test.go
+    lines: 25-92
+    holds: unboundedWaitFiles, the list a loop's file joins

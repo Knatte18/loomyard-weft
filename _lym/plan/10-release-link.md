@@ -17,14 +17,14 @@
 - `internal/farmlive/peerservice_integration_linux_test.go`
 
 **Edit:**
-- `plan:lymnet/peerservice#Discovery`
-- `plan:lymnet/peerservice#Discovery.exchange`
+- `lymnet/peerservice#Discovery`
+- `lymnet/peerservice#Discovery.exchange`
 - `lymnet/farmserve#RunPeerService`
 - `lymnet/farmserve#runPeerServiceMode`
 - `lymnet/farmserve#RunMode`
 - `lymnet/farmserve#refuseUnknownMode`
 - `lymnet/farmwire_test#TestDecodePairing`
-- `plan:lymnet/peerservice_test#TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending`
+- `lymnet/peerservice_test#TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending`
 - `lymnet/farmlisten/doc.go`
 - `lymnet/farmserve/doc.go`
 - `lymnet/peerservice/doc.go`

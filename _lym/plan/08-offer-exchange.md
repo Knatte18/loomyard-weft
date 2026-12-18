@@ -4,20 +4,20 @@
 - `lymnet/peerservice/testmain_test.go`
 - `lymnet/peerservice/discovery_test.go`
 - `lymnet/peerservice/meeting_integration_test.go`
-- `plan:lymnet/farmwire#FramePeerHello` -> `const FramePeerHello FrameType = 25`
-- `plan:lymnet/farmwire#FramePeerOffer` -> `const FramePeerOffer FrameType = 26`
-- `plan:lymnet/farmwire#PeerHello` -> `type PeerHello struct`
-- `plan:lymnet/farmwire#PeerOffer` -> `type PeerOffer struct`
-- `plan:lymnet/peerservice#Discovery` -> `type Discovery struct`
-- `plan:lymnet/peerservice#Discovery.Run` -> `func (d *Discovery) Run(ctx context.Context) error`
-- `plan:lymnet/peerservice#Discovery.exchange` -> `func (d *Discovery) exchange(ctx context.Context, conn net.Conn, dialled netip.Addr) error`
-- `plan:lymnet/peerservice#Discovery.ownOffer` -> `func (d *Discovery) ownOffer(peer string, host string) (peerengine.Offer, error)`
-- `plan:lymnet/peerservice#needsApproval` -> `func needsApproval(record peerengine.Record, offer peerengine.Offer, trustsNoKey bool) bool`
-- `plan:lymnet/peerservice#statusRecheck` -> `const statusRecheck = time.Minute`
-- `plan:lymnet/peerservice#statusRetry` -> `const statusRetry = 10 * time.Second`
-- `plan:lymnet/peerservice_test#machine` -> `func machine(t *testing.T, name string) peerengine.Dirs`
-- `plan:lymnet/peerservice_test#TestDiscoveryBindsOnlyTheTailnetAddressesItReadAndAnswersOnlyItsOwnUser` -> `func TestDiscoveryBindsOnlyTheTailnetAddressesItReadAndAnswersOnlyItsOwnUser(t *testing.T)`
-- `plan:lymnet/peerservice_test#TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending` -> `func TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending(t *testing.T)`
+- `lymnet/farmwire#FramePeerHello`
+- `lymnet/farmwire#FramePeerOffer`
+- `lymnet/farmwire#PeerHello`
+- `lymnet/farmwire#PeerOffer`
+- `lymnet/peerservice#Discovery`
+- `lymnet/peerservice#Discovery.Run`
+- `lymnet/peerservice#Discovery.exchange`
+- `lymnet/peerservice#Discovery.ownOffer`
+- `lymnet/peerservice#needsApproval`
+- `lymnet/peerservice#statusRecheck`
+- `lymnet/peerservice#statusRetry`
+- `lymnet/peerservice_test#machine`
+- `lymnet/peerservice_test#TestDiscoveryBindsOnlyTheTailnetAddressesItReadAndAnswersOnlyItsOwnUser`
+- `lymnet/peerservice_test#TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending`
 
 **Edit:**
 - `lymnet/farmwire_test#TestDecodePairing`

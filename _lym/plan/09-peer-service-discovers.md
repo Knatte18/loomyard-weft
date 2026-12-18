@@ -6,8 +6,8 @@
 - `plan:lymnet/peerservice#Discovery.Kick` -> `func (d *Discovery) Kick()`
 
 **Edit:**
-- `plan:lymnet/peerservice#Discovery`
-- `plan:lymnet/peerservice#Discovery.Run`
+- `lymnet/peerservice#Discovery`
+- `lymnet/peerservice#Discovery.Run`
 - `lymnet/farmserve#Host`
 - `lymnet/farmserve#PeerService`
 - `lymnet/farmserve#RunPeerService`
