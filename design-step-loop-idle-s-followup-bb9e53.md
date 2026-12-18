@@ -1,6 +1,6 @@
 # Resume a StopFailure usage-limit stall at the limit's reset
 
-`step-loop-idle-s-followup-bb9e53` · Task · enhancement, shuttle, claude
+`step-loop-idle-s-followup-bb9e53` · Task · enhancement, shuttle, claude · starting · Worktree-Create
 
 Depends on: [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md)
 
