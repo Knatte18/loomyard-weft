@@ -1,6 +1,6 @@
 # The dobby runs in the orch pane scope, is OOM-killed with it, and nobody restarts it
 
-`dobby-death-unnoticed` · Task · bug, dobby, orch · running · Drift-Expect
+`dobby-death-unnoticed` · Task · bug, dobby, orch · running · Darn-Write
 
 ## Seen
 
