@@ -2,8 +2,6 @@
 
 `account-cap-after-quota-reset` · Task · bug, dobby, claude
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md)
-
 Imported from [issue #481](https://github.com/Knatte18/loomyard/issues/481).
 
 ## What happens

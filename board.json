@@ -234,32 +234,6 @@
       "filed_by": "area-trial-sandboxes-round-3"
     },
     {
-      "id": 2956,
-      "handle": "T13",
-      "slug": "stall-watch-open-concerns",
-      "title": "Check the open concerns the stall watch landing left",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "orch",
-        "tender",
-        "hibernate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe landing of `stall-watch-fixes` (bb0b3edff) ran no integration run or live chase,\nand its commit lists open concerns under \"To check by hand\":\n\n- `internal/dobbyengine/chaseline.go`, `contracts/orchrole/role-chases.md`: the chase stencils know no repeat or wait.\n- `contracts/orchrole/role-chases.md`, `internal/beamcli/chasewait.go`: the gate stall key holds a `|` and is unquoted in the wait command a chase line could suggest.\n- `internal/dobbyengine/knockoff_test.go`, `internal/dobbyengine/runstall_test.go`: chase-count tests were loosened and could hide a repeat.\n- `internal/dobbyengine/pausestall.go`: a lym pause stall keeps `HeldAt` after another pause covered it.\n- `internal/dobbyengine/runnotice.go`: the child of a paused batten run may still go unread in some states.\n- `internal/tenderengine/pause.go`: a plain pause leaves the lym reason on a live entry in some paths.\n- `internal/dobbyengine/template.yaml`: the halt-chase minutes text may be stale.\n- `internal/dobbyengine/knockoff.go`: a wait silences other stalls at the same place.\n- `internal/hibernateengine/wake.go`: a wake-hold pause may carry no lym reason in some paths.\n\n## Idea\n\nOnce the autonomy module rework lands, check each concern against the code as it then stands,\nand fix those that still hold in one run; drop those the rework removed.\n",
-      "status": "done",
-      "created": "2026-12-17T07:26:07Z",
-      "revised": "2026-12-17T09:57:06Z",
-      "released": "2026-12-17T07:26:45Z",
-      "profile": "light",
-      "project": "unattended-nights"
-    },
-    {
       "id": 2964,
       "handle": "T27",
       "slug": "raddle-approval-twice-to-orch",
@@ -272,9 +246,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "stall-watch-open-concerns"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-17 the raddle agent of autonomy-full-module asked for approval of its proposal.\nThe orch got it twice: once as a run post (#8861) saying the proposal waits for approval,\nand once more (#8866) after the answerer took the question and handed it on, since a raddle approval is the orch's alone.\n\n## Idea\n\nRoute a question the answerer may never settle, such as a raddle approval, straight to the orch,\nand send the orch one item per question rather than a run post beside it.\n",
@@ -298,9 +270,7 @@
         481
       ],
       "recipe": "darn",
-      "depends_on": [
-        "stall-watch-open-concerns"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #481](https://github.com/Knatte18/loomyard/issues/481).\n\n## What happens\n\nRight after the weekly and five-hour windows reset, the dobby starts no released task.\nBoth tasks of the Models hub wait with `waits on account room on A [1]`, and `lym beam status` gives the reason:\n\n```\nA [1]  5h  1% · forecast 1% · resets in 4h 53m\n       7d  0% · forecast 0% · resets in 6d 18h\nnext auto: A [1]: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet,\nand 4 sessions run or are reserved on it, the most an account without one takes\n```\n\nThe account is at 0 % of its weekly quota and 1 % of its five-hour window, yet no run starts.\nThe hub's own limits allow more: `beam.hub_max_runs` 8, and `beam.max_runs` 4 for the prime, which drives no task run.\n\n## Why it is wrong\n\nThe cap on sessions for an account without a measured rate binds exactly when there is the most room: just after a reset.\nThe rate is unmeasured then because nothing has run yet, and nothing runs because the rate is unmeasured.\n\nThe count is also hard to follow. `lym tender status` across the hubs on the machine shows one busy session in this hub, the orch,\none busy darn session in another hub, and several orchs idle at `awaiting-input`.\nStopping one idle orch elsewhere did not lower the count of 4.\nNothing names the sessions counted, so the operator cannot see what to close.\n\n## What would help\n\n- With the windows near empty, admit sessions on the room left, and treat an unmeasured rate as no reason to hold them.\n- Leave idle orchs waiting for input out of the count, or count them at their real cost.\n- Name the sessions counted in `lym beam status`, beside the count.",
@@ -370,7 +340,6 @@
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
       "order": [
-        "stall-watch-open-concerns",
         "account-cap-after-quota-reset",
         "peer-service-pairing",
         "peer-watch-relea-followup-e1f1b8",
@@ -688,7 +657,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "stall-watch-open-concerns",
         "stencil-shared-run-calls"
       ],
       "isolated": false,
@@ -807,9 +775,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "stall-watch-open-concerns"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "The user note on a step only the operator can take (D3 of the autonomy-two-levels record) is now built: commit 32da8fcb7 (run-relay-split) has the run relay file one `user` note naming the commands on a halt of class `operator-step`.\nThe reconcile notice (operatorStepLine in internal/dobbyengine/autonomyfold.go) still names only the hold and the Slack post.\nThis work tells the prime orch in that notice that both autonomy levels now post that note.\n\nThe arbiter of run autonomy-two-levels left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the gap. That part's reconcile notice names only the hold and the Slack post on an operator-only step, since D3's user note was outside its Delivers and no code wrote one.\n",
@@ -848,31 +814,6 @@
       "revised": "2026-12-18T14:07:51Z",
       "released": "2026-12-18T10:44:01Z",
       "profile": "solid"
-    },
-    {
-      "id": 3035,
-      "handle": "T54",
-      "slug": "burler-fork-audit-bare-repo-push",
-      "title": "Burler fork audit fails a run on a push to a bare repository the fork created in the same command",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler",
-        "process"
-      ],
-      "issues": [
-        491
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #491](https://github.com/Knatte18/loomyard/issues/491).\n\n## What happened\n\nA run halted `failed` at `Discussion-Burler-Review` (anomaly `producer-hard-failure`) because the burler fork audit counted a `git push` as a mutation of a repository the fork did not create.\nThe fork had created that repository itself: it ran `git init -q --bare` for the origin and `git init -q -b main` for the working repository, both under its `.scratch/` directory, in one command, and removed them at the end.\n\nHalt text, in part:\n\n```\nreview: burler: fork \"\u003cfork transcript\u003e.jsonl\" ran a git-mutating command (\"d=\u003cworktree\u003e/.scratch/gitcheck-existing-paths; git init -q --bare $d/o.git \u0026\u0026 git init -q -b main $d/w \u0026\u0026 ... \u0026\u0026 git -C $d/w remote add origin $d/o.git \u0026\u0026 ... \u0026\u0026 git -C $d/w push -q origin HEAD:refs/lym/heads/main \u0026\u0026 ... \u0026\u0026 git -C $d/w push -q --force origin HEAD:refs/lym/heads/main \u0026\u0026 ...; rm -r \u003cworktree\u003e/.scratch/gitcheck-existing-paths\"), counted as a push under or after a git config key, or unexpanded text that may hold one, that may redirect it — a fork must never run a state-mutating git command that may change a repository it did not create; no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created, and the push from \u003cworktree\u003e/.scratch/gitcheck-existing-paths/w went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run\n```\n\n## Why it is abnormal\n\nThe audit's own text says it found \"no state-changing git command outside a repository a fork created\" and \"no target change\", yet it failed the run.\nThe push destination is `$d/o.git`, a bare repository created earlier in the same command, but the audit could not place it because the path sits in a shell variable (`$d`) and the push follows a `git config`-style key (`remote add origin`).\nThe throwaway-repository-under-`.scratch/` pattern is one the agent instructions allow (\"A throwaway repository made under `.scratch/` to check how git behaves holds no project\"), so a fork doing it hard-fails the run and needs a manual resume.\n\n## What to do\n\n- Resolve a variable assigned earlier in the same command (here `d=...`) before placing a push destination, or resolve the remote URL from the `git remote add` in the same command.\n- Treat a push whose destination was created by `git init --bare` in the same command, under `.scratch/`, as inside a repository the fork created.\n- Alternatively, downgrade \"destination the audit could not place\" with no target change found from a hard failure to a recorded warning.\n\nprovenance: hubforge-pair-templates/loom-halt.md\n",
-      "status": "done",
-      "created": "2026-12-18T10:40:32Z",
-      "revised": "2026-12-18T14:07:37Z",
-      "released": "2026-12-18T10:44:06Z",
-      "profile": "light"
     },
     {
       "id": 3036,
@@ -1040,8 +981,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "weave-batch-skew-misclassed",
-        "burler-fork-audit-bare-repo-push"
+        "weave-batch-skew-misclassed"
       ],
       "isolated": false,
       "brief": "A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward",
@@ -1156,7 +1096,6 @@
       "recipe": "darn",
       "depends_on": [
         "trial-writer-task-profile",
-        "stall-watch-open-concerns",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
         "intake-untrusted-flood",

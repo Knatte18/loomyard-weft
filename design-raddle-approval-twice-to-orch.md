@@ -2,8 +2,6 @@
 
 `raddle-approval-twice-to-orch` · Task · bug, dobby, loom
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md)
-
 ## Seen
 
 On 2026-12-17 the raddle agent of autonomy-full-module asked for approval of its proposal.
