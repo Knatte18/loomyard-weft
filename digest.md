@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:02:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:02:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-writer-task-profile
+
+- 12-18 16:02 landing by ly:DOBBY: trial-writer-task-profile: landed as a53fa1c3a004
+- 12-18 15:00 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:59 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
 
 ## intake-untrusted-flood
 
@@ -212,15 +222,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 - 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
-
-## trial-writer-task-profile
-
-- 12-18 15:00 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:59 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
 
 ## stall-watch-open-concerns
 
