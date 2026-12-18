@@ -42,3 +42,10 @@ Rationale: A commit after call 4 made its tree no longer the final change, so it
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-5f950f -->
+- Ruled by parent on 2026-12-18, on finding F1: Accept the gap: battencli gets a before/after report with no target, as decided at #9427; task battencli-code-share-restructure carries its restructure
+  Follow-up work outside the run, filed as the board note battencli-code-share-restructure.
+<!-- /lym:ruling parent-5f950f -->
