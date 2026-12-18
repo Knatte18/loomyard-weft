@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "293f29039e01cb5a9b6d80e7ecf068461e10b504",
+  "post_fix_target_id": "b8ca4d78afa456c34cb128be3c6eedeea4ea6e3e",
   "added_decisions": [
     {
       "title": "Before figures now, after figures in note E3",

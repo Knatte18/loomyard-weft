@@ -1,0 +1,9 @@
+---
+round: 3
+focus:
+  - "The dobby process starts in the hub root (internal/dobbyengine/start.go), which may be no git repository, so tendercli.InstallNetworkGate can return before pauserecord.InstallGate. Settle whether every network git and GitHub call of an in-process batten pass (internal/battencli/inprocess.go, wire.go) is now held by a hub-wide pause, the run's own slug pause and an adopt's Bolt hold, and marked in flight. Check that the setGateSlug doc comment and _lym/landing/summary.md say what really holds a pass, and whether a gate on the dobby also holds a dobby step that must run during a pause."
+  - "The Spawn seam in internal/battencli/wire.go starts the bootstrap child. Settle whether a cancel ends that child only through runproc, as PATTERN-child-processes requires, whether it still reaches the child both in an in-process pass and in a step loop process, and whether the registration record is removed on every return path."
+  - "RunPassInProcess (internal/battencli/inprocess.go) recovers a panic only on the pass's own goroutine. Settle what a panic in a goroutine the pass starts does to the dobby, whether a recovered panic leaves file locks taken without a defer held (for example the board write lock in fabricengine Bolt.runPull), whether a panicking run is retried on each probe tick, and whether the record or the change description states what was decided."
+  - "In internal/dobbyengine/loop.go, a replaced binary stops any new pass until every pass in flight has ended. Settle whether that stall is bounded, or accepted and stated in the change description and the dobbyengine doc."
+  - "Settle whether tests cover RunPassInProcess turning a panic into exit 2 and removing its in-process record, and the loop's binary check waiting while a pass is in flight (len(d.flights) == 0 in internal/dobbyengine/loop.go), and if not, whether the change description names the gap."
+---
