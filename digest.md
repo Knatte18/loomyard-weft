@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:43:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:43:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 burler-fix-no-accepted-review
+
+- 12-18 15:43 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: handle B2 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone: bug note, darn light by entry-types; shedadapters/burlercli differ from B1 and B3, so no bundle.
 
 ## T11 bouncer-gate-misses-guards
 
