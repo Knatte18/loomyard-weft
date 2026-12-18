@@ -1,0 +1,16 @@
+{
+  "slug": "intake-untrusted-flood",
+  "handle": "T33",
+  "title": "Intake caps a flood of untrusted issues",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "be48b9a1441de665b54fdb14ea30e54de6d4d72a",
+  "landing_time": "2026-12-18T16:41:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
