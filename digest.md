@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:35:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:35:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-lookups-in-process
+
+- 12-18 07:35 settle by ly:AUTONOMY: started an answerer for question #9098 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9078 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
+- 12-18 07:22 settle by ly:AUTONOMY: handed question #9078 on to ly:orch, because the answerer escalated: The entry's Measure section (decision-record.md lines 18-20) requires the result stated in git calls and processes of the seven packages from `package_costs`, but names no measurement method and grants no gate calls. The record has no plan, and its Scope, Decisions and Constraints sections are empty. Whether to spend seven tier-2 gate runs, and with which flags (`--host local`, `--no-carry`), or to state only the before figures, is a design choice the record leaves open, and I am in doubt.
+- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
+- 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## T20 gate-place-ignores-host-load
 
@@ -36,18 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
-
-## git-lookups-in-process
-
-- 12-18 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9078 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
-- 12-18 07:22 settle by ly:AUTONOMY: handed question #9078 on to ly:orch, because the answerer escalated: The entry's Measure section (decision-record.md lines 18-20) requires the result stated in git calls and processes of the seven packages from `package_costs`, but names no measurement method and grants no gate calls. The record has no plan, and its Scope, Decisions and Constraints sections are empty. Whether to spend seven tier-2 gate runs, and with which flags (`--host local`, `--no-carry`), or to state only the before figures, is a design choice the record leaves open, and I am in doubt.
-- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
-- 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## E2 tent-private-mounts
 
