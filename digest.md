@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:12:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:12:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## costkit-kernel-counts
+
+- 12-18 08:12 settle by ly:AUTONOMY: started an answerer for question #9119 from ly:costkit-kernel-counts:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 07:15 settle by ly:AUTONOMY: relayed the answerer's answer to question #9074 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
+- 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
+- 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## farm-skipped-tests-run-local
 
@@ -210,15 +220,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
 - 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
 - 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
-
-## costkit-kernel-counts
-
-- 12-18 07:15 settle by ly:AUTONOMY: relayed the answerer's answer to question #9074 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
-- 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
-- 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## T49 farm-skipped-tes-followup-03762e
 
