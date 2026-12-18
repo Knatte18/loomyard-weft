@@ -951,6 +951,24 @@
       "revised": "2026-12-18T18:14:26Z",
       "released": "2026-12-18T18:14:31Z",
       "profile": "light"
+    },
+    {
+      "id": 3068,
+      "handle": "E2",
+      "slug": "beam-stop-strand-followup-637556",
+      "title": "Dobby resumes a run already failed by a beam stop's resumable end",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A run whose loop lym beam stop ended for resumption is re-stepped when the next dobby's pass is the first to find the dead loop.\nIf a caller outside a Go driver reports the dead loop first, the run is written failed with cause loop-ended-by-lym-for-resume.\nThe next dobby's pass then skips the run and leaves it halted.\nThe dobby's pass should pick up a failed run whose stop cause is the resumable lym end and re-step it, as the driver's resume_stop row does.\nThe run beam-stop-strands-runs accepted this gap as narrower than its goal.\n\nThe arbiter of run beam-stop-strands-runs left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Accept the gap and keep the code. A run whose beam-stopped loop was reported failed, by a caller outside a Go driver, before the next dobby's pass stays halted, and the summary's Design decisions bullet records it.\n",
+      "created": "2026-12-18T18:15:32Z",
+      "revised": "2026-12-18T18:15:32Z"
     }
   ],
   "prime_owner": "neve",
