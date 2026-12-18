@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:25:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:26:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-service-pairing
+
+- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## T10 burler-fix-rerun-no-review
 
