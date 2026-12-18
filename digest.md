@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:05:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:05:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 tent-grants-by-tool-query
+## tent-grants-by-tool-query
 
+- 12-18 16:05 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:05 board-write by ly:orch: changed T12 tent-grants-by-tool-query: released, status draft → none
 - 12-18 16:05 board-write by ly:orch: created T12 tent-grants-by-tool-query (task)
 
