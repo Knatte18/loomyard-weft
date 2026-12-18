@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:57:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:57:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## trial-writer-task-profile
-
-- 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 14:57 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 14:57 settle by ly:RELAY: started an answerer for question #9353 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:53 settle by ly:RELAY: relayed ly:orch's answer to question #9348 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
 - 12-18 14:53 board-write by operator: replaced the decision record of T34 hubforge-batten-beam-board-fab
@@ -23,6 +15,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
+
+## trial-writer-task-profile
+
+- 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
+- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## T17 peer-service-pairing
 
