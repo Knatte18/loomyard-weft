@@ -1,6 +1,6 @@
 # Raddle proposals refuse a cross-hub depends_on
 
-`raddle-cross-hub-depends` · Task · bug, board · running · Preflight
+`raddle-cross-hub-depends` · Task · bug, board · running · Record-Write
 
 ## Seen
 
