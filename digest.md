@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:54:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:54:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 tenting-dotnet-e100cd-decisions
+
+- 12-18 15:54 board-write by ly:orch: removed F2 tenting-dotnet-e100cd-decisions
+- 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
+- 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
 
 ## T25 typing-lag-no-status-job
 
@@ -509,11 +515,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
 - 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
-
-## F2 tenting-dotnet-e100cd-decisions
-
-- 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
-- 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
 
 ## U2 tenter-release-probe-fix
 
