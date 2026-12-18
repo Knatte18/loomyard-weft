@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:10:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:10:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B2 round-check-unpadded-card-names
@@ -918,6 +918,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 15:10 settle by ly:AUTONOMY: started the triage agent ly:triage over circling-continue-ignores-grant, round-check-unpadded-card-names, because the note-to-task row gives the module the line's notes
 - 12-18 15:01 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 14:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
