@@ -18,6 +18,12 @@ Provenance: raddle-approval-twice-to-orch/loom-halt-2.md, raddle-approval-twice-
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): Close as overtaken by d2661462a
+
+Decision: The task lands no code change; the run closes it as overtaken by d2661462a, which marks the gate-failed round gate_retired so a resume hands on a BudgetExempt Stuck instead of refusing with 'round 1 has no accepted review'. The writer records the finding in its change description, naming TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound as the covering test.
+
+Rationale: The writer traced the only counted-Stuck path from the fix row that archives the review to the gate-failed exit, which d2661462a fixes with a test; no other path is known, so the narrower reading is to close rather than widen scope.
+
 ## Constraints
 
 ## Auto-mode assumptions
