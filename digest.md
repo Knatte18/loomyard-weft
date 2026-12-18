@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:45:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:45:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T51 answerer-swallows-operator-step
 
+- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: released, status draft → none, because B1 task made by triage, no feature label or hold, deps set.
 - 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: depends_on, because B1 waits per the triage line; each is an open task sharing orch or tender.
 - 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
 - 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
