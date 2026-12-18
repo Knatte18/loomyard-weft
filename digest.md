@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:06:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:07:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-release-swa-followup-73d2f5
@@ -1366,6 +1366,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 20:07 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-probe-private-home, because the note-to-task row gives the module the line's notes
 - 12-18 20:04 board-write by operator: changed T28 burler-fix-no-review-on-resume: depends_on; removed T18 burler-fix-no-accepted-review; removed U2 approve-sandbox-agent-policy; removed U3 step-trial-step3-rerun-99d8c0f5
 - 12-18 19:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-trial-step3-rerun-99d8c0f5`; notes waiting: none; notes gone: none; tasks released: none, because U3 is a user-type note, an operator step that the rule set never makes a task, so I set a triage_skip on it.
 - 12-18 19:54 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rerun-99d8c0f5, because the note-to-task row gives the module the line's notes
