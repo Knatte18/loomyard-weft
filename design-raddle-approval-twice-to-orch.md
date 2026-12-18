@@ -1,6 +1,6 @@
 # A raddle approval question reaches the orch twice, once through the answerer
 
-`raddle-approval-twice-to-orch` · Task · bug, dobby, loom · starting · Worktree-Create
+`raddle-approval-twice-to-orch` · Task · bug, dobby, loom · starting · Seed-Child
 
 ## Seen
 
