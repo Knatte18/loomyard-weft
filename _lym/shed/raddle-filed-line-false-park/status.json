@@ -1,12 +1,22 @@
 {
-  "current_producer": "Worktree-Create",
-  "state": "failed",
-  "error": "shedverbs: step Worktree-Create interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step raddle-filed-line-false-park --until-stop only when the run is meant to go on",
+  "current_producer": "Seed-Child",
+  "state": "running",
+  "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Worktree-Create",
-    "last": "",
-    "wait": "shedverbs: step Worktree-Create interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step raddle-filed-line-false-park --until-stop only when the run is meant to go on"
+    "now": "Seed-Child",
+    "last": "Worktree-Create → done",
+    "wait": ""
   },
-  "history": []
+  "history": [
+    {
+      "producer": "Worktree-Create",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-18T10:56:23Z",
+      "started_at": "2026-12-18T10:54:56Z",
+      "by": "restart",
+      "machine": "neve"
+    }
+  ]
 }
