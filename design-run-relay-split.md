@@ -1,6 +1,6 @@
 # The run relay as its own core package, with the user note for an operator-only step
 
-`run-relay-split` · Task · enhancement, dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs
+`run-relay-split` · Task · enhancement, dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-run-relay-split.md)
 
