@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 13:56 UTC; every age below is as of then.
+Rendered 2026-12-18 13:59 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -61,19 +61,19 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T34 |  |  | 6h<br>3h | batten, fabric, testkit |
+| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T34 |  |  | 7h<br>3h | batten, fabric, testkit |
 
 ### Layer M (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T13<br>T26<br>T27<br>T29<br>T5<br>T2<br>T53<br>T55<br>T4<br>T8<br>T34 |  |  | 4h<br>2h | dobby, batten |
+| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T13<br>T26<br>T27<br>T29<br>T5<br>T2<br>T53<br>T55<br>T4<br>T8<br>T34 |  |  | 5h<br>3h | dobby, batten |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 4h<br>4h | dobby, batten |
+| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 5h<br>5h | dobby, batten |
 
 ### Features (1)
 
@@ -93,7 +93,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 1d<br>1d | farm, cwd, docs |
 | T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Dependency-Await · parked ahead of peer-start-root-steps | neve | `A [1]` | 1d<br>1d | farm, docs, heddle, pattern |
-| T26 | **The autonomy module carries triage, intake and tidy removals through lym verbs** | [`autonomy-board-module`](design-autonomy-board-module.md)<br>[Sketch](decision-autonomy-board-module.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>1d | dobby, board, orch, stencil, heddle, pattern, docs |
+| T26 | **The autonomy module carries triage, intake and tidy removals through lym verbs** | [`autonomy-board-module`](design-autonomy-board-module.md)<br>[Sketch](decision-autonomy-board-module.md) | darn · light | Drift-Verify | neve | `A [1]` | 1d<br>1d | dobby, board, orch, stencil, heddle, pattern, docs |
 
 ### Layer A (2)
 
@@ -112,7 +112,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Keep a farm's running release the caller does not hold** | [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md) | darn · solid | T7<br>T1<br>T16<br>T17<br>T3<br>T23<br>T20<br>T32 |  |  | 5h<br>2h | farm, deploy |
+| T21 | **Keep a farm's running release the caller does not hold** | [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md) | darn · solid | T7<br>T1<br>T16<br>T17<br>T3<br>T23<br>T20<br>T32 |  |  | 5h<br>3h | farm, deploy |
 
 ### Operator steps (1)
 
@@ -152,7 +152,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | T17<br>T26<br>T48 |  |  | 17m<br>16m | pattern, lint |
+| T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | T17<br>T26<br>T48 |  |  | 20m<br>20m | pattern, lint |
 | T18 | **Arras release refusal names a motif upsert the motif rule refuses**<br>• The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused | [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md) | darn · light | T26 |  |  | 1d<br>1d | board |
 | T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T16<br>T17 |  |  | 1d<br>22h | heddle, docs |
 | T44 | **State the calls on a run once** | [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md) | darn | T26 |  |  | 22h<br>22h | stencil, orch |
@@ -243,4 +243,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 12d<br>3d | codex, shuttle |
-| E2 |  | **Settle study decision 2, Weaver OK over unrelated gate failures** | [`stencil-shared-c-followup-992085`](design-stencil-shared-c-followup-992085.md) |  | 58m<br>58m | weaver, stencil |
+| E2 |  | **Settle study decision 2, Weaver OK over unrelated gate failures** | [`stencil-shared-c-followup-992085`](design-stencil-shared-c-followup-992085.md) |  | 1h<br>1h | weaver, stencil |

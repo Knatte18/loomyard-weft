@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-18 13:56 UTC; every age below is as of then.
+Rendered 2026-12-18 13:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | T17<br>T26<br>T48 |  |  | 17m<br>16m | pattern, lint |
+| T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | T17<br>T26<br>T48 |  |  | 20m<br>20m | pattern, lint |
 | T18 | **Arras release refusal names a motif upsert the motif rule refuses**<br>• The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused | [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md) | darn · light | T26 |  |  | 1d<br>1d | board |
 | T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T16<br>T17 |  |  | 1d<br>22h | heddle, docs |
 | T44 | **State the calls on a run once** | [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md) | darn | T26 |  |  | 22h<br>22h | stencil, orch |
@@ -105,4 +105,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 12d<br>3d | codex, shuttle |
-| E2 |  | **Settle study decision 2, Weaver OK over unrelated gate failures** | [`stencil-shared-c-followup-992085`](design-stencil-shared-c-followup-992085.md) |  | 58m<br>58m | weaver, stencil |
+| E2 |  | **Settle study decision 2, Weaver OK over unrelated gate failures** | [`stencil-shared-c-followup-992085`](design-stencil-shared-c-followup-992085.md) |  | 1h<br>1h | weaver, stencil |
