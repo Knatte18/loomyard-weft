@@ -1,6 +1,6 @@
 # The dobby spawns no pass for a run with nothing to do
 
-`dobby-pass-wave-cpu` · Task · bug, dobby, batten · running · Darn-Write
+`dobby-pass-wave-cpu` · Task · bug, dobby, batten · halted · Darn-Write
 
 ## Seen
 
