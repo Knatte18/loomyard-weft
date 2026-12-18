@@ -1,13 +1,14 @@
 {
   "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "halted while waiting for the parent lock on \"main\" held by scoper-none-silent-nested-module, as \"lym loom pause --after Finalize\" asked; way forward: run \"lym loom goto --to Finalize\", then \"lym loom resume\"",
+  "state": "paused",
+  "error": "",
   "pause_requested": false,
   "pause_after": "Finalize",
+  "pause_reason": "re-launched onto Finalize",
   "activity": {
     "now": "Finalize",
-    "last": "Finalize → stuck",
-    "wait": "halted while waiting for the parent lock on \"main\" held by scoper-none-silent-nested-module, as \"lym loom pause --after Finalize\" asked; way forward: run \"lym loom goto --to Finalize\", then \"lym loom resume\""
+    "last": "Finalize → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -256,6 +257,12 @@
       "at": "2026-12-18T15:36:41Z",
       "started_at": "2026-12-18T15:36:36Z",
       "budget_exempt": true
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-18T15:37:05Z"
     }
   ],
   "product": {
