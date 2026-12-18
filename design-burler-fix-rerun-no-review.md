@@ -1,6 +1,6 @@
 # Burler fix row reruns a round and halts
 
-`burler-fix-rerun-no-review` · Task · bug, burler, shed · draft
+`burler-fix-rerun-no-review` · Task · bug, burler, shed
 
 Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md), [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md)
 
