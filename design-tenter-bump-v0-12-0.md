@@ -1,6 +1,6 @@
 # Bump the tenter module to v0.12.0: private /tmp and home per start
 
-`tenter-bump-v0-12-0` · Task · enhancement, shuttle · running · Preflight
+`tenter-bump-v0-12-0` · Task · enhancement, shuttle · running · Record-Write
 
 ## Change
 
