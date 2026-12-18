@@ -2,8 +2,6 @@
 
 `tent-private-mounts` · Note · enhancement, shuttle
 
-Depends on: [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md)
-
 ## Seen
 
 tenter confines by a Landlock path allowlist, so every tool that writes somewhere unexpected becomes its own case.
