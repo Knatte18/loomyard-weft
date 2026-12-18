@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:24:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:25:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## batten-fabric-test-restructure
+
+- 12-18 16:25 settle by ly:RELAY: started an answerer for question #9442 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9425 to ly:batten-fabric-test-restructure:darn, because the orch answered the forward of the question
+- 12-18 16:14 settle by ly:orch: decision add: Measurement calls and targets for the battencli and fabriccli restructure, because git_calls counts do not depend on the host, so the farm-first rule holds for the before and after runs and keeps Neve unloaded; a census writes its file into the calling tree, so only the census calls run local. The target comes from the run whose D7 moved fabriccli here, and battencli's fall already met its own target in that run.
+- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 16:14 settle by ly:RELAY: handed question #9425 on to ly:orch, because the answerer escalated: The record does not answer this, and the case is a grant it does not state plus a design choice it leaves open. The goal (decision-record.md lines 17-18) says fabriccli's tier2 git calls fall by "the target that run's record set". It names no number, no measurement calls and no call limit; the 500 and the 250 come from hubforge-batten-beam-board-fab's record, which is another run's state. The plan directory does not exist, so no plan states a call budget either. Allowing 6 calls plus 2 repeats would grant what the entry and record do not state. The asked `--host local` is not backed either: `lym gate timed-host-rule` says `--host farm` when the hub has a farm peer serving the language, and local only when no farm serves the package or the decision record names local times; this record names none. Whether a farm serves Go here is a view across runs and config that the answerer does not have. A numeric or pass/fail target for battencli is a design choice the record leaves open: the goal sets a target only for fabriccli. The orch should confirm the fabriccli target figure, the measurement call budget, the `--host` value, and whether battencli gets a target or only a before/after report.
+- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 16:13 settle by ly:RELAY: started an answerer for question #9425 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:53 board-write by ly:orch: changed T2 batten-fabric-test-restructure: body
+- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
+- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
+- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## farm-vcs-stamp-cost-split
 
@@ -73,20 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-
-## batten-fabric-test-restructure
-
-- 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9425 to ly:batten-fabric-test-restructure:darn, because the orch answered the forward of the question
-- 12-18 16:14 settle by ly:orch: decision add: Measurement calls and targets for the battencli and fabriccli restructure, because git_calls counts do not depend on the host, so the farm-first rule holds for the before and after runs and keeps Neve unloaded; a census writes its file into the calling tree, so only the census calls run local. The target comes from the run whose D7 moved fabriccli here, and battencli's fall already met its own target in that run.
-- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:14 settle by ly:RELAY: handed question #9425 on to ly:orch, because the answerer escalated: The record does not answer this, and the case is a grant it does not state plus a design choice it leaves open. The goal (decision-record.md lines 17-18) says fabriccli's tier2 git calls fall by "the target that run's record set". It names no number, no measurement calls and no call limit; the 500 and the 250 come from hubforge-batten-beam-board-fab's record, which is another run's state. The plan directory does not exist, so no plan states a call budget either. Allowing 6 calls plus 2 repeats would grant what the entry and record do not state. The asked `--host local` is not backed either: `lym gate timed-host-rule` says `--host farm` when the hub has a farm peer serving the language, and local only when no farm serves the package or the decision record names local times; this record names none. Whether a farm serves Go here is a view across runs and config that the answerer does not have. A numeric or pass/fail target for battencli is a design choice the record leaves open: the goal sets a target only for fabriccli. The orch should confirm the fabriccli target figure, the measurement call budget, the `--host` value, and whether battencli gets a target or only a before/after report.
-- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:13 settle by ly:RELAY: started an answerer for question #9425 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:53 board-write by ly:orch: changed T2 batten-fabric-test-restructure: body
-- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
-- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
-- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## gates-skip-guards-and-new-tests
 
