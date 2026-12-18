@@ -1175,10 +1175,10 @@
     },
     {
       "id": 3056,
-      "handle": "B3",
+      "handle": "T22",
       "slug": "burler-fix-gate-no-comment-lint",
       "title": "Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
@@ -1188,12 +1188,15 @@
       "issues": [
         497
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #497](https://github.com/Knatte18/loomyard/issues/497).\n\nWhat happened: an agent fixing code review round 1 wrote hand-wrapped comment lines. `lym loom lint-comments` refused lines broken at a comma inside a sentence, three times, and each refusal cost a second gate run. The gate itself prints that it does not check comments for this gate:\n\n```\ngate test: --gate \"code-burler-fix\" lints no comments, so this call checked none; check them with `lym loom lint-comments --base \u003csha\u003e`\n```\n\nWhy abnormal: the comment lint is a separate step from the gate, so a comment rule failure shows only after a full gate run has passed and costs another.\n\nWhat to do: run the comment lint inside the code-burler-fix gate, or make the fixer prompt run `lym loom lint-comments` before the gate; consider telling the writer the line-break rule at the first refusal with every offending line listed.\n\nProvenance: drift-defer-parent-only/burler-code-r1.md, loomcli-core-landing-wiring/loom-halt.md",
+      "status": "draft",
       "created": "2026-12-18T15:43:06Z",
-      "revised": "2026-12-18T15:43:06Z"
+      "revised": "2026-12-18T15:43:59Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
