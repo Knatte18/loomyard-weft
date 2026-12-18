@@ -1,0 +1,17 @@
+{
+  "slug": "stencil-fragment-includes",
+  "handle": "T41",
+  "title": "Let every stencil include a fragment",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ac17b2038243b47e08f0b941de397960e32d146b",
+  "landing_time": "2026-12-18T11:10:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
