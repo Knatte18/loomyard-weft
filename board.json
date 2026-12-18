@@ -634,27 +634,6 @@
       "project": "closed-area"
     },
     {
-      "id": 3004,
-      "handle": "T42",
-      "slug": "stencil-shared-review-rules",
-      "title": "State the rules writers and reviewers share once",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 3 of five that change `contracts/stencils` in series.\nJob 4, test economy, already landed in a53d6ba5f as the shipped fragment `loom-fragment-test-economy`.\n\n## What to build\n\nState the rules writers and reviewers share once each, as the report's shared texts give them:\njobs 1 to 3, 5 and 6, 20 and 21, with row 10 of its first table.\nEvery stencil that states one of them today includes the shared fragment instead.\n",
-      "status": "done",
-      "created": "2026-12-17T15:21:34Z",
-      "revised": "2026-12-17T15:21:34Z",
-      "released": "2026-12-17T15:22:44Z"
-    },
-    {
       "id": 3005,
       "handle": "T43",
       "slug": "stencil-shared-code-rules",
@@ -667,9 +646,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "stencil-shared-review-rules"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 4 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the rules for changing code once each, as the report's shared texts give them:\njobs 7 to 13, with rows 4 to 6 of its first table.\nEvery stencil that states one of them today, the arbiter's and the Bouncer's copies included, includes the shared fragment instead.\n",
