@@ -1,0 +1,664 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index e8ec2c774..9d3c5e042 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -196,6 +196,11 @@ Report in your pane, with the stop and your reason:
+ 
+ A halt stamped `settle: operator` is no stop you settle: lym holds the run for the operator and posts the halt to Slack.
+ For a step only the operator can take, such as `lym tenter approve`, lym also files a user note on the board naming it.
++When the run relay's answerer hands you an agent's question that asks for such a step, lym files one for it too, and you file none;
++a question asking for such a step that reaches you with no such note on the board takes one from you, as the notes rule below says.
++Answer the question once the operator has taken the step, never with an instruction to wait,
++since the open question is what keeps the run chased until the step is taken.
++lym closes that note once the run has moved on.
+ 
+ ## Investigating a stop
+ 
+diff --git a/contracts/stencils/autonomy/autonomy-answerer.md b/contracts/stencils/autonomy/autonomy-answerer.md
+index 58530988a..3ddb1c24a 100644
+--- a/contracts/stencils/autonomy/autonomy-answerer.md
++++ b/contracts/stencils/autonomy/autonomy-answerer.md
+@@ -45,6 +45,9 @@ Hand the question on to the orch, with your reason, when any of these holds:
+ - The question asks a design choice the record leaves open.
+ - The answer would widen the run's scope.
+ - It needs a view across runs, such as a checkout of another commit, another run's state, an account or the start queue.
++- It asks for a step only the operator can take, one that needs the operator's terminal or hands, such as `lym tenter approve`.
++  Never answer such a question, not even by telling the asker to wait for the step:
++  an answer reaches no one who can take it.
+ - You are in doubt.
+ 
+ ## What you never do
+@@ -62,3 +65,6 @@ Write `{{.verdict_path}}` last, as YAML with these keys, then end your turn:
+ - `verdict`: `answer` when the run's records answer the question, or `escalate` to hand it on to the orch.
+ - `answer`: on `answer`, the answer the asker gets, naming the record's line it rests on.
+ - `reason`: on `escalate`, why the records do not answer it, naming which case above holds.
++- `operator_step`: on `escalate` of a question that asks for a step only the operator can take,
++  the exact command the operator runs, with its arguments as the question gives them; leave it out otherwise.
++  lym files that command on the board as a note for the operator.
+diff --git a/internal/beamcli/dobbyrelay.go b/internal/beamcli/dobbyrelay.go
+index 9ba8d0f3f..0933c0b95 100644
+--- a/internal/beamcli/dobbyrelay.go
++++ b/internal/beamcli/dobbyrelay.go
+@@ -133,7 +133,8 @@ func relayAnswererDeps(prime, worktree *lymcwd.Location, dirs configengine.Dirs)
+ }
+ 
+ // pairRunState returns a read of the run slug's own shed run in its pair over the hub of prime.
+-// The read gives the run's state and error, and the halt key of its newest history entry, empty where that records none.
++// The read gives the run's state, error, row and row exits,
++// and the halt key of its newest history entry, empty where that records none.
+ // It reports whether the run's status exists.
+ func pairRunState(prime *lymcwd.Location) func(slug string) (relayengine.RunStatus, bool, error) {
+ 	return func(slug string) (relayengine.RunStatus, bool, error) {
+@@ -142,7 +143,13 @@ func pairRunState(prime *lymcwd.Location) func(slug string) (relayengine.RunStat
+ 			return relayengine.RunStatus{}, false, err
+ 		}
+ 		status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID))
+-		reading := relayengine.RunStatus{State: status.State, Error: status.Error}
++		reading := relayengine.RunStatus{State: status.State, Error: status.Error, Row: status.CurrentProducer}
++		for _, entry := range status.History {
++			switch entry.Outcome {
++			case shedengine.Done, shedengine.OutcomeReroute, shedengine.OutcomeSkipped:
++				reading.RowExits++
++			}
++		}
+ 		if newest := len(status.History) - 1; newest >= 0 {
+ 			reading.Halt = status.History[newest].Halt
+ 		}
+diff --git a/internal/dobbyengine/chaseline.go b/internal/dobbyengine/chaseline.go
+index 0cc7e1fe6..f8704a2a7 100644
+--- a/internal/dobbyengine/chaseline.go
++++ b/internal/dobbyengine/chaseline.go
+@@ -72,14 +72,14 @@ const operatorStepNotePrefix = "step-"
+ // stepNoteDigestLength is how many hex digits of a digest end a user note's slug cut to the board's limit.
+ const stepNoteDigestLength = 8
+ 
+-// OperatorStepNote returns the slug of the user note that puts the operator's step of a halt on the board.
+-// The halt is the run slug's halt haltKey.
+-// It is built from both, folded to the board's slug grammar, so one halt of one run names one note.
+-// A slug past the board's limit is cut and ends with a digest of the whole, so two halts never share one.
+-func OperatorStepNote(slug, haltKey string) string {
++// OperatorStepNote returns the slug of the user note that puts an operator's step of the run slug on the board.
++// key names what the step belongs to, a halt's key or a question's.
++// It is built from both, folded to the board's slug grammar, so one halt or question of one run names one note.
++// A slug past the board's limit is cut and ends with a digest of the whole, so two keys never share one.
++func OperatorStepNote(slug, key string) string {
+ 	var b strings.Builder
+ 	dash := false
+-	for _, r := range strings.ToLower(operatorStepNotePrefix + slug + "-" + haltKey) {
++	for _, r := range strings.ToLower(operatorStepNotePrefix + slug + "-" + key) {
+ 		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+ 			b.WriteRune(r)
+ 			dash = false
+diff --git a/internal/relayengine/answerer.go b/internal/relayengine/answerer.go
+index 3bd7c97b5..eb982209f 100644
+--- a/internal/relayengine/answerer.go
++++ b/internal/relayengine/answerer.go
+@@ -180,6 +180,8 @@ type answererVerdict struct {
+ 	Answer string `yaml:"answer"`
+ 	// Reason is why an escalate verdict hands the question on.
+ 	Reason string `yaml:"reason"`
++	// OperatorStep is the command only the operator can run that an escalated question asks for, empty for none.
++	OperatorStep string `yaml:"operator_step"`
+ }
+ 
+ // offerAnswerer starts an answerer on the question item, at every autonomy level.
+@@ -308,6 +310,7 @@ func (m *Relay) settleAnswerers(ctx context.Context, now time.Time) error {
+ // The deadline moves out by the time the answerer waited at usage limits.
+ // An answer is relayed to the asker.
+ // An escalate hands the question on at once.
++// One naming a step only the operator can take also files that step's user note.
+ // A verdict that does not read may be caught mid-write, so it hands the question on only once the deadline has passed.
+ // A question settled, moved to the orch or gone, or whose run left this dobby, ends its answerer with no hand-on.
+ func (m *Relay) settleAnswerer(ctx context.Context, now time.Time, entry answererEntry, runs []string, runsKnown bool) error {
+@@ -339,6 +342,9 @@ func (m *Relay) settleAnswerer(ctx context.Context, now time.Time, entry answere
+ 		return m.relayAnswer(ctx, now, entry, verdict.Answer)
+ 	case written && err == nil:
+ 		m.stopAnswerer(entry)
++		if err := m.takeUpStep(ctx, entry, verdict.OperatorStep); err != nil {
++			return err
++		}
+ 		return m.startHandOn(ctx, entry, "the answerer escalated: "+verdict.Reason)
+ 	case now.Before(m.answererDeadline(entry, now)):
+ 		return nil
+diff --git a/internal/relayengine/answerer_test.go b/internal/relayengine/answerer_test.go
+index 2c606caa5..b3a9a466e 100644
+--- a/internal/relayengine/answerer_test.go
++++ b/internal/relayengine/answerer_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/relayengine"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
+@@ -230,4 +231,46 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 		t.Errorf("stopped strands = %v; want %s last of 6", shuttle.stopped, want)
+ 	}
+ 	assertSettled(t, w, orphaned)
++
++	// A question asking for a step only the operator can take goes on to the orch,
++	// and the step goes on the board as one user note naming its command.
++	// The note closes once the run has moved on from the row and row exits it asked at.
++	w.listedRuns = []string{runSlug}
++	board := &boardNotes{t: t, notes: map[string]map[string]any{}}
++	status := relayengine.RunStatus{State: shedengine.StateRunning, Row: "Darn-Write", RowExits: 4}
++	w.verb = board.run
++	w.runState = func(string) (relayengine.RunStatus, bool, error) { return status, true, nil }
++	stepped := w.newRelay()
++	w.post("please have the operator run lym tenter approve on my policy copy", true)
++	w.tick(stepped)
++	writeVerdict(t, shuttle, "verdict: escalate\nreason: only the operator can approve a policy\noperator_step: \"`lym tenter approve`\"\n")
++	w.tick(stepped)
++	w.tick(stepped)
++	if handed := forwardFileOf(t, w.forwardOf(questionPrefix), questionPrefix); !strings.Contains(handed, "the answerer escalated: only the operator can approve a policy") {
++		t.Errorf("the operator step's forward lacks the answerer's reason:\n%s", handed)
++	}
++	if board.upserts != 1 || len(board.notes) != 1 {
++		t.Fatalf("the relay filed %d user notes, %d kept; want 1 and 1", board.upserts, len(board.notes))
++	}
++	var filed map[string]any
++	for _, note := range board.notes {
++		filed = note
++	}
++	if labels := fmt.Sprint(filed["labels"]); labels != "[user]" || !strings.Contains(fmt.Sprint(filed["body"]), "The step: `lym tenter approve`") {
++		t.Errorf("the filed note = %v; want a note labelled [user] whose body names the step `lym tenter approve`", filed)
++	}
++	w.tick(stepped)
++	if got := filed["status"]; got != nil {
++		t.Errorf("the note's status while the run stands where it asked = %v; want none set", got)
++	}
++	status.State = shedengine.StateBlocked
++	w.tick(stepped)
++	if got := filed["status"]; got != nil {
++		t.Errorf("the note's status while the run halts at the row it asked at = %v; want none set", got)
++	}
++	status.RowExits = 5
++	w.tick(stepped)
++	if got := filed["status"]; got != "done" {
++		t.Errorf("the note's status once the run moved on = %v; want done", got)
++	}
+ }
+diff --git a/internal/relayengine/doc.go b/internal/relayengine/doc.go
+index 08a5e51fa..d91487c10 100644
+--- a/internal/relayengine/doc.go
++++ b/internal/relayengine/doc.go
+@@ -51,6 +51,14 @@
+ // The answer is quoted under it.
+ // Other ends send the question to the orch as the relay forwards any question.
+ // The answerer's reason is quoted under it.
++// The answerer hands on every question that asks for a step only the operator can take, naming the step's command.
++// The relay then files one user note naming that command, with `lym board upsert` under the relay's name.
++// Its slug is built from the run's slug and the question's id, and `lym board get` reads it first, so it is filed once.
++// The relay record keeps the step with the row and row exits the run's status stood at when the note was filed.
++// A row exit is a history entry whose outcome ends a visit to a row, so a halt at the same row leaves the note open.
++// Tick closes the note done once the status stands at another row or counts more row exits,
++// or the run leaves the dobby, and then drops the step.
++// A note that fails to file or close stays owed, and Tick retries it.
+ // The ends are these: an escalate; a reply creel refuses;
+ // a verdict that does not read past the deadline; and a deadline past.
+ // The deadline moves out by the answerer's waits at a usage limit.
+diff --git a/internal/relayengine/held_test.go b/internal/relayengine/held_test.go
+index 6ffe048d7..87cf4ff91 100644
+--- a/internal/relayengine/held_test.go
++++ b/internal/relayengine/held_test.go
+@@ -28,7 +28,8 @@ type heldHold struct {
+ 	slug, note string
+ }
+ 
+-// boardNotes answers the relay's `lym board get` and `lym board upsert` of user notes, keeping each note it files.
++// boardNotes answers the relay's `lym board get`, `lym board upsert` and `lym board set-status` of user notes.
++// It keeps each note filed with the status it was last set to.
+ type boardNotes struct {
+ 	t     *testing.T
+ 	notes map[string]map[string]any
+@@ -50,8 +51,18 @@ func (b *boardNotes) run(_ context.Context, envelope any, args ...string) error
+ 		slug, _ := fields["slug"].(string)
+ 		b.notes[slug] = fields
+ 		b.upserts++
++	case len(args) == 3 && args[0] == "board" && args[1] == "set-status":
++		var fields map[string]string
++		if err := json.Unmarshal([]byte(args[2]), &fields); err != nil {
++			b.t.Fatalf("the set-status payload %q does not parse: %v", args[2], err)
++		}
++		note, filed := b.notes[fields["slug"]]
++		if !filed {
++			b.t.Fatalf("the relay set the status of %q, which it never filed", fields["slug"])
++		}
++		note["status"] = fields["status"]
+ 	default:
+-		b.t.Fatalf("the relay ran lym %v; want only the board's get and upsert", args)
++		b.t.Fatalf("the relay ran lym %v; want only the board's get, upsert and set-status", args)
+ 	}
+ 	raw, err := json.Marshal(printed)
+ 	if err != nil {
+diff --git a/internal/relayengine/mailbox.go b/internal/relayengine/mailbox.go
+index 6df48a43c..b7bf3839f 100644
+--- a/internal/relayengine/mailbox.go
++++ b/internal/relayengine/mailbox.go
+@@ -26,6 +26,7 @@ import (
+ // It marks what the relay holds.
+ // It sends the orch each escalated round the takeover left owed to it.
+ // It drops the held halts of runs gone from the dobby, and retries the holds and user notes still owed.
++// It closes the user note of each operator step an agent asked for once the agent's run has moved on.
+ // It removes the forward files and answerer directories the relay no longer needs.
+ // It writes the tick record only once the read of its own mailbox succeeded.
+ // Each step's failure is logged once per episode and the later steps still run.
+@@ -47,6 +48,7 @@ func (m *Relay) Tick(ctx context.Context, now time.Time) error {
+ 		m.noteStep("send the escalated rounds", m.sendEscalatedRounds()),
+ 		m.noteStep("prune the held halts", m.pruneHeld()),
+ 		m.noteStep("retry the owed holds and notes", m.retryHeld(ctx)),
++		m.noteStep("settle the notes of asked operator steps", m.settleSteps(ctx)),
+ 		m.noteStep("prune the forwards and answerers", m.pruneFiles(now)),
+ 	}
+ 	if readErr == nil {
+diff --git a/internal/relayengine/relay.go b/internal/relayengine/relay.go
+index 79dfffc97..7a966b118 100644
+--- a/internal/relayengine/relay.go
++++ b/internal/relayengine/relay.go
+@@ -72,6 +72,8 @@ type relayRecord struct {
+ 	Answerers map[int64]answererEntry `json:"answerers,omitempty"`
+ 	// Waits maps each run agent the relay relayed an answer to, and that has posted nothing since, to its wait.
+ 	Waits map[string]agentWait `json:"waits,omitempty"`
++	// Steps maps the slug of each user note filed for a step an agent's question asks of the operator to that step.
++	Steps map[string]askedStep `json:"steps,omitempty"`
+ }
+ 
+ // mailboxLists returns pointers to the lists of the relay's own mailbox, or of the old module's for takenOver.
+diff --git a/internal/relayengine/relayer.go b/internal/relayengine/relayer.go
+index 2df98f6e4..6a700d12b 100644
+--- a/internal/relayengine/relayer.go
++++ b/internal/relayengine/relayer.go
+@@ -71,12 +71,14 @@ type Deps struct {
+ 	Hold func(slug, note string) error
+ 	// Verb runs `lym` with args as a child under the relay's own program name.
+ 	// It decodes the last envelope the child prints into envelope; a refusal is an envelope too.
+-	// The relay files the user note of an operator's step through it, and nil files none.
++	// The relay reads, files and closes the user notes of operators' steps through it, and nil files none.
+ 	Verb func(ctx context.Context, envelope any, args ...string) error
+ 	// RunState reads the run slug's own shed run as its status holds it now, and reports whether the status exists.
+ 	// The relay reads it again before it forwards a review escalation or a run-watch halt line.
+ 	// It also reads it to name the operator's step in a hold's note.
+-	// Nil reads none, so every such item goes out and a hold's note names the halt alone.
++	// It reads it too to close the user note of a step an agent asked for once the run has moved on.
++	// Nil reads none, so every such item goes out, a hold's note names the halt alone,
++	// and an asked step's note closes only once its run leaves the dobby.
+ 	RunState func(slug string) (status RunStatus, found bool, err error)
+ 	// Answerer starts the answerers that take a run agent's question.
+ 	Answerer AnswererDeps
+@@ -90,6 +92,10 @@ type RunStatus struct {
+ 	Halt string
+ 	// Error is the error the run stopped on, empty for none.
+ 	Error string
++	// Row is the row the run stands at.
++	// RowExits is the count of its status history's entries whose outcome ends a row visit: done, reroute or skipped.
++	Row      string
++	RowExits int
+ }
+ 
+ // Relay is the run relay of one dobby.
+diff --git a/internal/relayengine/relayer_test.go b/internal/relayengine/relayer_test.go
+index d458fe3cc..a4e8e5093 100644
+--- a/internal/relayengine/relayer_test.go
++++ b/internal/relayengine/relayer_test.go
+@@ -129,6 +129,8 @@ type relayWorld struct {
+ 	onLevel func(slug string)
+ 	// runState reads the run's state again before a forward, nil for a relay that reads none.
+ 	runState func(slug string) (relayengine.RunStatus, bool, error)
++	// verb runs the relay's `lym` children, nil for a relay that runs none.
++	verb func(ctx context.Context, envelope any, args ...string) error
+ 	// takeOver is where an older build's module kept its relay files, zero for a relay that takes nothing over.
+ 	takeOver relayengine.Paths
+ 	// takeOverOffers receives the draft offers the takeover hands on, nil for a relay that hands none.
+@@ -186,6 +188,7 @@ func (w *relayWorld) newRelay() *relayengine.Relay {
+ 		Paths:       w.paths,
+ 		Record:      func(draft hubevents.Draft) { w.events = append(w.events, draft) },
+ 		RunState:    w.runState,
++		Verb:        w.verb,
+ 		Answerer:    w.answerer,
+ 	})
+ }
+diff --git a/internal/relayengine/stepnote.go b/internal/relayengine/stepnote.go
+new file mode 100644
+index 000000000..b55066b69
+--- /dev/null
++++ b/internal/relayengine/stepnote.go
+@@ -0,0 +1,187 @@
++// stepnote.go files the user note of a step only the operator can take that a run agent's question asks for.
++// It closes the note once the run has left the row where its agent asked.
++
++package relayengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++)
++
++// askedStepWhy is the why of the hub events of the user notes the relay files and closes for an agent's question.
++const askedStepWhy = "a run agent asked for a step only the operator can take, and the board holds it until the run moves on"
++
++// askedStep is what the relay keeps of one step only the operator can take that a run agent's question asks for.
++type askedStep struct {
++	// Run is the slug of the asker's run, Asker the agent and QuestionID the id of its question.
++	Run        string `json:"run"`
++	Asker      string `json:"asker"`
++	QuestionID int64  `json:"question_id"`
++	// Step is the command the operator runs, as the answerer named it.
++	Step string `json:"step"`
++	// NoteOwed reports that the user note has not been filed yet.
++	NoteOwed bool `json:"note_owed,omitempty"`
++	// Placed reports that the run's status read when the note was filed; Row and RowExits are where it stood then.
++	Placed   bool   `json:"placed,omitempty"`
++	Row      string `json:"row,omitempty"`
++	RowExits int    `json:"row_exits,omitempty"`
++}
++
++// askedStepNote returns the slug of the user note of the step the question questionID of the run slug asks for.
++func askedStepNote(slug string, questionID int64) string {
++	return dobbyengine.OperatorStepNote(slug, fmt.Sprintf("question-%d", questionID))
++}
++
++// takeUpStep files the user note of step, a command only the operator can run that entry's question asks for.
++// An empty step, or a relay with no Verb, files none, and a step already taken up files nothing more.
++// The step is recorded before the note is filed, so a note that fails stays owed and Tick retries it.
++// A step that could not be recorded returns the error, which leaves the verdict for the next tick to read again.
++// A failure is logged once per episode.
++func (m *Relay) takeUpStep(ctx context.Context, entry answererEntry, step string) error {
++	step = strings.ReplaceAll(strings.TrimSpace(step), "`", "")
++	if step == "" || m.deps.Verb == nil {
++		return nil
++	}
++	key := askedStepNote(entry.Run, entry.OriginalID)
++	record, err := m.readRecord()
++	if err := m.noteStep("record the operator step "+key, err); err != nil {
++		return err
++	}
++	if _, taken := record.Steps[key]; taken {
++		return nil
++	}
++	asked := askedStep{Run: entry.Run, Asker: entry.Asker, QuestionID: entry.OriginalID, Step: step, NoteOwed: true}
++	if err := m.noteStep("record the operator step "+key, m.putStep(key, asked)); err != nil {
++		return err
++	}
++	_ = m.noteStep("record the operator step "+key, m.putStep(key, m.payStep(ctx, key, asked)))
++	return nil
++}
++
++// payStep files the user note asked owes under key, and returns asked with what stays owed.
++// It first reads where the run's status stands, so the note can close once the run has left that row.
++// A failure is logged and recorded once per episode.
++func (m *Relay) payStep(ctx context.Context, key string, asked askedStep) askedStep {
++	if !asked.Placed && m.deps.RunState != nil {
++		status, found, err := m.deps.RunState(asked.Run)
++		if m.noteStep("read where "+asked.Run+" stands", err) == nil && found {
++			asked.Placed, asked.Row, asked.RowExits = true, status.Row, status.RowExits
++		}
++	}
++	step := "note " + key
++	retried := m.failing[step]
++	if err := m.noteStep(step, m.fileStepNote(ctx, key, asked)); err != nil {
++		if !retried {
++			m.record(asked.Run, fmt.Sprintf("did not file the user note %s: %v", key, err), askedStepWhy)
++		}
++		return asked
++	}
++	asked.NoteOwed = false
++	return asked
++}
++
++// fileStepNote files the user note note of asked, unless one stands.
++// Its body names the asker, the run, the step and the command that closes the note.
++func (m *Relay) fileStepNote(ctx context.Context, note string, asked askedStep) error {
++	standing, err := m.userNoteStands(ctx, note)
++	if err != nil {
++		return err
++	}
++	if standing {
++		m.record(asked.Run, fmt.Sprintf("filed no user note for %s: %s already stands", asked.Run, note), askedStepWhy)
++		return nil
++	}
++	body := fmt.Sprintf("Agent `%s` of run `%s` asked, in its question #%d, for a step only the operator can take.\n\n"+
++		"The step: `%s`\n\n"+
++		"The question waits on the orch, which answers it once the step is taken.\n"+
++		"lym closes this note once the run has moved on; close it sooner with %s.\n",
++		asked.Asker, asked.Run, asked.QuestionID, asked.Step, dobbyengine.CloseOperatorStepNote(note))
++	title := fmt.Sprintf("Operator step for %s, asked in question #%d", asked.Run, asked.QuestionID)
++	why := fmt.Sprintf("an agent of run %s asked for a step only the operator can take", asked.Run)
++	if err := m.upsertUserNote(ctx, note, title, body, why); err != nil {
++		return err
++	}
++	m.record(asked.Run, fmt.Sprintf("filed the user note %s for %s", note, asked.Run), askedStepWhy)
++	return nil
++}
++
++// settleSteps files every user note of an asked step still owed, and closes each filed note whose run has moved on.
++// A run has moved on once the run listing no longer holds it.
++// It has moved on too once its status stands at another row, or counts more row exits, than when the note was filed.
++// A note filed while the status did not read closes only once the run leaves the listing.
++// A step whose run left before its note was filed files none.
++// A closed note drops its step; a close that fails is retried at the next tick.
++func (m *Relay) settleSteps(ctx context.Context) error {
++	if m.deps.Verb == nil {
++		return nil
++	}
++	record, err := m.readRecord()
++	if err != nil || len(record.Steps) == 0 {
++		return err
++	}
++	var runs []string
++	known := false
++	if m.deps.Runs != nil {
++		runs, known = m.deps.Runs()
++	}
++	var failures []error
++	for _, key := range slices.Sorted(maps.Keys(record.Steps)) {
++		asked := record.Steps[key]
++		gone := known && !slices.Contains(runs, asked.Run)
++		switch {
++		case gone && asked.NoteOwed:
++			failures = append(failures, m.removeStep(key))
++		case asked.NoteOwed:
++			failures = append(failures, m.putStep(key, m.payStep(ctx, key, asked)))
++		case gone || m.runMovedOn(asked):
++			closed, err := m.closeUserNote(ctx, key)
++			if err != nil {
++				failures = append(failures, err)
++				continue
++			}
++			why := "the run moved on from where its agent asked for the operator's step"
++			if closed {
++				m.record(asked.Run, fmt.Sprintf("closed the user note %s", key), why)
++			} else {
++				m.record(asked.Run, fmt.Sprintf("dropped the step of %s: its user note no longer stands", key), why)
++			}
++			failures = append(failures, m.removeStep(key))
++		}
++	}
++	return errors.Join(failures...)
++}
++
++// runMovedOn reports whether the status of asked's run has left the row its note was filed at, or counts more row exits.
++// A row exit is a history entry that ends a visit to a row, so a halt or failure at the same row is no move.
++// A step with no place, a relay that reads no status, and a status that does not read report false.
++func (m *Relay) runMovedOn(asked askedStep) bool {
++	if !asked.Placed || m.deps.RunState == nil {
++		return false
++	}
++	status, found, err := m.deps.RunState(asked.Run)
++	if m.noteStep("read where "+asked.Run+" stands", err) != nil || !found {
++		return false
++	}
++	return status.Row != asked.Row || status.RowExits != asked.RowExits
++}
++
++// putStep records asked under key.
++func (m *Relay) putStep(key string, asked askedStep) error {
++	return m.updateRecord(func(record *relayRecord) {
++		if record.Steps == nil {
++			record.Steps = map[string]askedStep{}
++		}
++		record.Steps[key] = asked
++	})
++}
++
++// removeStep drops the step recorded under key.
++func (m *Relay) removeStep(key string) error {
++	return m.updateRecord(func(record *relayRecord) { delete(record.Steps, key) })
++}
+diff --git a/internal/relayengine/usernote.go b/internal/relayengine/usernote.go
+index acf07771d..99f2463ef 100644
+--- a/internal/relayengine/usernote.go
++++ b/internal/relayengine/usernote.go
+@@ -1,4 +1,5 @@
+ // usernote.go files the user note that puts a held run's operator-only step on the board.
++// It also holds the board calls every user note of the relay is read, filed and closed with.
+ 
+ package relayengine
+ 
+@@ -15,6 +16,15 @@ import (
+ // userNoteWhy is the why of the hub events of the user notes the relay files.
+ const userNoteWhy = "the run waits on a step only the operator can take, and the board holds it until the operator closes it"
+ 
++// userNoteDone is the status a user note is closed with once its step is taken.
++const userNoteDone = "done"
++
++// boardEnvelope is what the relay reads of the envelope a board verb prints.
++type boardEnvelope struct {
++	OK    bool   `json:"ok"`
++	Error string `json:"error"`
++}
++
+ // payNote files the user note halt still owes under key, and returns halt with what stays owed.
+ // A halt with no step yet reads it first.
+ // The note stays owed while the run's status does not give the step, and is owed no more once the status names none.
+@@ -41,25 +51,16 @@ func (m *Relay) payNote(ctx context.Context, key string, halt heldHalt) heldHalt
+ 	return halt
+ }
+ 
+-// fileUserNote files the user note of halt with `lym board upsert`, once it read with `lym board get` that none stands.
++// fileUserNote files the user note of halt, unless one stands.
+ // The note's slug is built from the run's slug and the halt's key, so one halt files one note.
+ // Its body names the run, the step and the commands that close the note, lift the hold and resume the run.
+ func (m *Relay) fileUserNote(ctx context.Context, halt heldHalt) error {
+ 	note := dobbyengine.OperatorStepNote(halt.Slug, halt.Halt)
+-	var got struct {
+-		OK    bool   `json:"ok"`
+-		Error string `json:"error"`
+-		Task  *struct {
+-			Slug string `json:"slug"`
+-		} `json:"task"`
+-	}
+-	if err := m.deps.Verb(ctx, &got, "board", "get", note); err != nil {
+-		return fmt.Errorf("read the user note %s: %w", note, err)
+-	}
+-	if !got.OK {
+-		return fmt.Errorf("read the user note %s: %s", note, got.Error)
++	standing, err := m.userNoteStands(ctx, note)
++	if err != nil {
++		return err
+ 	}
+-	if got.Task != nil {
++	if standing {
+ 		m.record(halt.Slug, fmt.Sprintf("filed no user note for %s: %s already stands", halt.Slug, note), userNoteWhy)
+ 		return nil
+ 	}
+@@ -70,27 +71,73 @@ func (m *Relay) fileUserNote(ctx context.Context, halt heldHalt) error {
+ 		"- lift the run's hold with `lym tender resume %s`;\n"+
+ 		"- resume the run with `lym loom resume` in its worktree.\n",
+ 		halt.Slug, halt.Halt, halt.Step, dobbyengine.CloseOperatorStepNote(note), halt.Slug)
++	title := fmt.Sprintf("Operator step for %s at %s", halt.Slug, halt.Halt)
++	why := fmt.Sprintf("run %s halted at %s on a step only the operator can take", halt.Slug, halt.Halt)
++	if err := m.upsertUserNote(ctx, note, title, body, why); err != nil {
++		return err
++	}
++	m.record(halt.Slug, fmt.Sprintf("filed the user note %s for %s", note, halt.Slug), userNoteWhy)
++	return nil
++}
++
++// userNoteStands reports whether the board holds the entry note, read with `lym board get`.
++func (m *Relay) userNoteStands(ctx context.Context, note string) (bool, error) {
++	var got struct {
++		boardEnvelope
++		Task *struct {
++			Slug string `json:"slug"`
++		} `json:"task"`
++	}
++	if err := m.deps.Verb(ctx, &got, "board", "get", note); err != nil {
++		return false, fmt.Errorf("read the user note %s: %w", note, err)
++	}
++	if !got.OK {
++		return false, fmt.Errorf("read the user note %s: %s", note, got.Error)
++	}
++	return got.Task != nil, nil
++}
++
++// upsertUserNote files the user note note, titled title with body, with `lym board upsert`.
++// why is the board write's reason.
++func (m *Relay) upsertUserNote(ctx context.Context, note, title, body, why string) error {
+ 	payload, err := json.Marshal(map[string]any{
+ 		"slug":   note,
+-		"title":  fmt.Sprintf("Operator step for %s at %s", halt.Slug, halt.Halt),
++		"title":  title,
+ 		"kind":   boardengine.KindNote,
+ 		"labels": []string{boardengine.UserType},
+ 		"body":   body,
+-		"why":    fmt.Sprintf("run %s halted at %s on a step only the operator can take", halt.Slug, halt.Halt),
++		"why":    why,
+ 	})
+ 	if err != nil {
+ 		return fmt.Errorf("encode the user note %s: %w", note, err)
+ 	}
+-	var put struct {
+-		OK    bool   `json:"ok"`
+-		Error string `json:"error"`
+-	}
++	var put boardEnvelope
+ 	if err := m.deps.Verb(ctx, &put, "board", "upsert", string(payload)); err != nil {
+ 		return fmt.Errorf("file the user note %s: %w", note, err)
+ 	}
+ 	if !put.OK {
+ 		return errors.New(put.Error)
+ 	}
+-	m.record(halt.Slug, fmt.Sprintf("filed the user note %s for %s", note, halt.Slug), userNoteWhy)
+ 	return nil
+ }
++
++// closeUserNote closes the user note note done with `lym board set-status`, once `lym board get` read that it stands.
++// A note no longer on the board needs no close, and closed is false for it.
++func (m *Relay) closeUserNote(ctx context.Context, note string) (closed bool, err error) {
++	standing, err := m.userNoteStands(ctx, note)
++	if err != nil || !standing {
++		return false, err
++	}
++	payload, err := json.Marshal(map[string]string{"slug": note, "status": userNoteDone})
++	if err != nil {
++		return false, fmt.Errorf("encode the close of the user note %s: %w", note, err)
++	}
++	var put boardEnvelope
++	if err := m.deps.Verb(ctx, &put, "board", "set-status", string(payload)); err != nil {
++		return false, fmt.Errorf("close the user note %s: %w", note, err)
++	}
++	if !put.OK {
++		return false, fmt.Errorf("close the user note %s: %s", note, put.Error)
++	}
++	return true, nil
++}
+diff --git a/pattern/PATTERN-run-relay.md b/pattern/PATTERN-run-relay.md
+index d024a97b5..1cb165419 100644
+--- a/pattern/PATTERN-run-relay.md
++++ b/pattern/PATTERN-run-relay.md
+@@ -14,7 +14,7 @@ The relay holds a run, starts the answerer, or mails the orch one `[relay]` line
+ That line names a forward file whose instruction carries the item's disposition.
+ A second path to the orch gives the orch the same item twice, or with a different disposition.
+ On a halt stamped `settle: operator` the relay holds the run and posts nothing, since the halt's knock-off stands;
+-on one of class `operator-step` it also files one user note, the one board write the board admits from its name.
++on one of class `operator-step` it also files one user note, and it files one too for an agent's question its answerer hands on as asking for such a step, closing that note once the run moves on; a user note is the only board entry the board admits a write of from its name.
+ 
+ - Bound: the dobby's own refusal of a run's mistyped level goes to the orch by its own post,
+   since it says that a level did not read.
