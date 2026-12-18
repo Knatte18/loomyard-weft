@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:30:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:30:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typing-lag-no-status-job
 
+- 12-18 17:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:30 settle by ly:RELAY: started an answerer for question #9468 from ly:typing-lag-no-status-job:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 17:25 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:48 board-write by ly:orch: changed T25 typing-lag-no-status-job: depends_on
