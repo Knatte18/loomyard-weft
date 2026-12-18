@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:34:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:35:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 gate-place-ignores-host-load
@@ -850,5 +850,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 07:45 board-write by operator: changed T19 skills-only-load-sources: depends_on; changed T18 one-instruction-per-job: depends_on; changed T13 stall-watch-open-concerns: depends_on; removed T4 entry-type-rule-set
-- 12-17 07:34 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-policy-refused` (`tenting-approved-policy-refused`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-policy-refused`, because B1 was the only listed note; it became its own light darn task by the one-group rule and was released with no dependencies, as it named none and no board write asked for a chain.
 
