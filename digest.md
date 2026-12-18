@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:57:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:08:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-skipped-tests-run-local
+
+- 12-18 08:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 07:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 07:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 07:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the Cost section's log-derived figure stands as the Measure, stated as a projection from call 1797452787313008557-815929 next to the lym gate report counts it quotes, since the report folds the local rerun into the farm record and a reading would need a whole-tree finalize call placed on a farm peer; the next round's fixer rewords the Cost section. F1, F2 and F4 were fixed in round 1 and round 2 reviews them.
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## tenting-dotnet-nuget-denied
 
@@ -221,15 +231,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
 - 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
-## farm-skipped-tests-run-local
-
-- 12-18 07:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 07:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 07:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the Cost section's log-derived figure stands as the Measure, stated as a projection from call 1797452787313008557-815929 next to the lym gate report counts it quotes, since the report folds the local rerun into the farm record and a reading would need a whole-tree finalize call placed on a farm peer; the next round's fixer rewords the Cost section. F1, F2 and F4 were fixed in round 1 and round 2 reviews them.
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
-
 ## F4 test-git-call-sources-decisions
 
 - 12-18 06:57 board-write by ly:orch: removed F4 test-git-call-sources-decisions
@@ -296,9 +297,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 06:37 landing by ly:DOBBY: intake-trusted-logins: landed as b9ef024ac6c6
 - 12-17 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:59 board-write by ly:orch: changed T28 intake-trusted-logins: run_settings
-- 12-17 07:59 board-write by ly:orch: changed T28 intake-trusted-logins: released, status draft → none
-- 12-17 07:59 board-write by ly:orch: created T28 intake-trusted-logins (task)
 
 ## T47 fork-git-guard-heredoc-data
 
@@ -667,10 +665,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T29 account-cap-after-quota-reset
 
 - 12-17 09:57 board-write by ly:orch: changed T29 account-cap-after-quota-reset: project none → unattended-nights
-- 12-17 08:00 board-write by ly:triage: changed T29 account-cap-after-quota-reset: released, status draft → none, because Release of the triage task for B1: no feature label, no operator hold, waits set
-- 12-17 07:59 board-write by ly:triage: changed T29 account-cap-after-quota-reset: depends_on, because Waits named by the triage line for B1: open released tasks sharing a module label
-- 12-17 07:59 board-write by ly:triage: changed T29 account-cap-after-quota-reset: handle B1 → T29, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1, a lone bug note, made a darn task by the by-type rule; solid since it changes session admission and what lym beam status reports
-- 12-17 07:59 intake-import by ly:orch: imported issue #481 as note B1 account-cap-after-quota-reset
 
 ## T13 stall-watch-open-concerns
 
@@ -751,42 +745,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: depends_on, because triage of note arras-hint-lacks-motif-reason: the waits its triage item names, open released tasks sharing the board label
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note arras-hint-lacks-motif-reason: a lone bug note becomes a darn task, profile light for an ordinary change
 - 12-17 08:09 board-write by ly:orch: created B1 arras-hint-lacks-motif-reason (note)
-
-## tenter-check-slow-loose-objects
-
-- 12-17 08:06 landing by ly:DOBBY: tenter-check-slow-loose-objects: landed as f2aade5692f0
-
-## one-instruction-per-job
-
-- 12-17 08:06 landing by ly:DOBBY: one-instruction-per-job: landed as a4e8d66bbb55
-
-## T30 guards-refused-scoper-none
-
-- 12-17 08:01 board-write by ly:triage: changed T30 guards-refused-scoper-none: released, status draft → none, because triage agent: release at full autonomy; no feature label and no operator hold
-- 12-17 08:01 board-write by ly:triage: changed T30 guards-refused-scoper-none: depends_on, because triage agent: the waits the triage line names for B3 and B4, less the wait on the bundled note
-- 12-17 08:01 board-write by ly:triage: changed T30 guards-refused-scoper-none: body, handle B3 → T30, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B4 design-finding-no-parent-handoff into guards-refused-scoper-none, because triage agent: B3 and B4 both change the burler fix half, so the bundling rule makes them one darn task of profile solid
-- 12-17 07:59 intake-import by ly:orch: imported issue #482 as note B3 guards-refused-scoper-none
-
-## B4 design-finding-no-parent-handoff
-
-- 12-17 07:59 intake-import by ly:orch: imported issue #483 as note B4 design-finding-no-parent-handoff
-
-## T27 raddle-approval-twice-to-orch
-
-- 12-17 07:59 board-write by ly:triage: changed T27 raddle-approval-twice-to-orch: released, status draft → none, because Triage release of the darn task made from note raddle-approval-twice-to-orch: no feature label and no operator hold.
-- 12-17 07:59 board-write by ly:triage: changed T27 raddle-approval-twice-to-orch: depends_on, because Waits named for note raddle-approval-twice-to-orch by the triage line, plus raddle-filed-line-false-park, released since and sharing the loom label.
-- 12-17 07:58 board-write by ly:triage: changed T27 raddle-approval-twice-to-orch: handle B1 → T27, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of the lone note raddle-approval-twice-to-orch: a bug becomes a darn task of profile light by lym board entry-types.
-- 12-17 07:58 board-write by ly:orch: created B1 raddle-approval-twice-to-orch (note)
-
-## T12 raddle-filed-line-false-park
-
-- 12-17 07:58 board-write by ly:triage: changed T12 raddle-filed-line-false-park: released, status draft → none, because release of triage task raddle-filed-line-false-park: bug note, no hold, waits set
-- 12-17 07:57 board-write by ly:triage: changed T12 raddle-filed-line-false-park: depends_on, because waits the triage line names for raddle-filed-line-false-park
-- 12-17 07:57 board-write by ly:triage: changed T12 raddle-filed-line-false-park: handle B1 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of raddle-filed-line-false-park: a lone bug note becomes a darn light task under the entry-types rule
-
-## autonomy-full-module
-
-- 12-17 07:57 landing by ly:DOBBY: autonomy-full-module: landed, commit unknown
 
 ## Events with no entry
 
@@ -869,9 +827,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 08:05 board-write by operator: changed T5 step-loop-idle-stalled-unbounded: depends_on; changed T19 skills-only-load-sources: depends_on; changed F3 one-instruction-178ec6-decisions: depends_on; removed T2 tenter-check-slow-loose-objects; removed T18 one-instruction-per-job
-- 12-17 08:02 settle by ly:triage: the triage agent settled its line: tasks made: `guards-refused-scoper-none` (`guards-refused-scoper-none`, `design-finding-no-parent-handoff`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `guards-refused-scoper-none`, because B3 and B4 both change the burler fix half, so they are bundled into one solid darn task, T30, released with the waits the line named; the board's sibling notices need no further chaining, since those siblings are already waits of T30.
-- 12-17 08:00 settle by ly:triage: the triage agent settled its line: tasks made: `account-cap-after-quota-reset` (`account-cap-after-quota-reset`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `account-cap-after-quota-reset`, because Made B1 a darn task of profile solid (now T29), set its waits to the entries the line named and released it, since it is a lone bug note with no operator hold. The board's warning that its body names creating tasks on another hub needs no step, since the body only reports the Models hub's waiting tasks.
-- 12-17 07:59 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-approval-twice-to-orch` (`raddle-approval-twice-to-orch`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-approval-twice-to-orch`, because Made the lone bug note a darn task of profile light (handle T27), added the loom label since the raddle approval notice is posted from the loom verbs, and released it waiting on the line's six waits plus raddle-filed-line-false-park, so every chain the board's notices asked for already holds.
-- 12-17 07:58 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-filed-line-false-park` (`raddle-filed-line-false-park`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-filed-line-false-park`, because Made the bug note raddle-filed-line-false-park a darn task of profile light and released it, waiting on run-machinery-core and autonomy-two-levels as the triage line names.
 
