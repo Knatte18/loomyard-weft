@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:46:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:47:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 beam-stop-strands-runs
 
+- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
 - 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
 - 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
 
