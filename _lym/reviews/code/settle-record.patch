@@ -1,0 +1,141 @@
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 74517aeef..be066d03f 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -407,7 +407,8 @@
+ //     or the row a running child stands at, by row and history length.
+ //     A chased stall that stands and no pause holds covers each stall at its place not yet chased:
+ //     the covered stall is recorded as covered, and is neither chased nor posted.
+-//     A chased idle or row-overrun stall covers only another idle or row-overrun stall; one under a wait covers no question.
++//     A chased idle or row-overrun stall covers only another idle or row-overrun stall;
++//     one under a wait covers none, since the wait answers that stall alone.
+ //     Once nothing covers a stall its chase interval counts anew from that tick,
+ //     and its post follows its chase as any other's does.
+ //   - A pause lym set on its own judgment, whose covering entries all carry a lym reason and no hold reason,
+diff --git a/internal/dobbyengine/knockoff.go b/internal/dobbyengine/knockoff.go
+index dad89c349..1145ba33c 100644
+--- a/internal/dobbyengine/knockoff.go
++++ b/internal/dobbyengine/knockoff.go
+@@ -6,7 +6,7 @@
+ // It chases a stall that still stands again each beam.halt_chase_min, unless the orch set a wait on it.
+ // It also posts a stall that stands past its second chase as a knock-off.
+ // A chased stall covers the later stalls at its stop or row while it stands;
+-// a chased idle or row-overrun stall covers only those two kinds, and one under a chase wait covers no question.
++// a chased idle or row-overrun stall covers only those two kinds, and one under a chase wait covers none.
+ // The dobby first nudges the agent holding the row of an idle or row-overrun stall itself.
+ // A batten run halted at one of its own rows gets its posts and chases as a running run's child does.
+ // A pause holds every stall of its run.
+@@ -409,7 +409,7 @@ func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, re
+ // coverStall reports whether a chased stall covers stalls[i] at now, and records on it when the cover began or ended.
+ // A stall not yet chased nor held is covered while another stall at its place stands chased and not held.
+ // A chased stall that is slowness alone covers only a stall that is slowness alone.
+-// One that a wait of waits keeps quiet covers no question, which its wait does not answer.
++// One that a wait of waits keeps quiet covers no stall, since its wait answers that stall alone.
+ // Once the cover ends, the stall's chase interval counts anew from now.
+ func coverStall(stalls []StallState, i int, waits []ChaseWait, now time.Time) bool {
+ 	stall := &stalls[i]
+@@ -418,8 +418,7 @@ func coverStall(stalls []StallState, i int, waits []ChaseWait, now time.Time) bo
+ 	}
+ 	covered := slices.ContainsFunc(stalls, func(by StallState) bool {
+ 		return by.Place != "" && by.Place == stall.Place && !by.ChasedAt.IsZero() && by.HeldAt.IsZero() &&
+-			(!slowKind(by.Kind) || slowKind(stall.Kind)) &&
+-			(stall.Kind != stallKindQuestion || !chaseWaitStands(waits, by.Key, now))
++			(!slowKind(by.Kind) || slowKind(stall.Kind)) && !chaseWaitStands(waits, by.Key, now)
+ 	})
+ 	switch {
+ 	case covered && stall.CoveredAt.IsZero():
+diff --git a/internal/dobbyengine/knockoff_test.go b/internal/dobbyengine/knockoff_test.go
+index 516220f32..a73982c78 100644
+--- a/internal/dobbyengine/knockoff_test.go
++++ b/internal/dobbyengine/knockoff_test.go
+@@ -1341,22 +1341,63 @@ func TestKnockOffs_ChaseWait(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AWaitOnAChasedVerifyLeavesAQuestionAtItsRowItsChase", func(t *testing.T) {
++	t.Run("AWaitLeavesALaterStallAtItsPlaceItsChase", func(t *testing.T) {
+ 		t.Parallel()
+-		h, _, s, st := newStallHarness(t)
+-		h.d.deps.RunNotices.Quiet = 0
+-		t0 := h.clock.now()
+-		st.verify, st.verifyRunning = VerifyReading{Started: t0, PID: 300}, true
+-		h.probeAfter(0)
+-		verifyKey := fmt.Sprintf("verify-300-%d", t0.Unix())
+-		if err := RecordChaseWait(h.d.geom.StatePath, "task", verifyKey, t0.Add(3*time.Hour), h.clock.now()); err != nil {
+-			t.Fatalf("RecordChaseWait() = %v; want nil", err)
++		tests := []struct {
++			name string
++			// chased opens a stall and ticks it to its chase, returning its key; later then opens a second stall at its place.
++			chased func(h *passHarness, f *noticeFake, st *stallFake) string
++			later  func(h *passHarness, s *knockOffFake)
++			// laterKey is the key the second stall's chase names; ticks drive the clock to that chase.
++			laterKey string
++			ticks    []time.Duration
++		}{
++			{
++				name: "AQuestionAtAVerifysRow",
++				chased: func(h *passHarness, _ *noticeFake, st *stallFake) string {
++					st.verify, st.verifyRunning = VerifyReading{Started: h.clock.now(), PID: 300}, true
++					key := fmt.Sprintf("verify-300-%d", h.clock.now().Unix())
++					h.probeAfter(0)
++					return key
++				},
++				later: func(h *passHarness, s *knockOffFake) {
++					s.questions = []QuestionReading{{ID: 7, From: "ly:task:driver", Asked: h.clock.now()}}
++				},
++				laterKey: "question-7",
++				ticks:    []time.Duration{time.Minute, 11 * time.Minute},
++			},
++			{
++				name: "AnArbiterStallAtAHaltsStop",
++				chased: func(h *passHarness, f *noticeFake, _ *stallFake) string {
++					stoppedAt(h, f, "blocked", "Code-Review")
++					f.child.Halt = HaltReading{Class: "unnamed", Settle: "orch", HaltsAtRow: 3, Key: "Code-Review/k1"}
++					h.probeAfter(11 * time.Minute)
++					return "Code-Review/k1"
++				},
++				later: func(h *passHarness, s *knockOffFake) {
++					s.attempts = []ArbiterAttemptReading{{Number: 1, Row: "Code-Review", HistoryLen: 4, State: "blocked", Deadline: h.clock.now().Add(time.Hour)}}
++				},
++				laterKey: "arbiter-Code-Review-1",
++				ticks:    []time.Duration{0, 50 * time.Second},
++			},
+ 		}
+-		s.questions = []QuestionReading{{ID: 7, From: "ly:task:driver", Asked: h.clock.now()}}
+-		h.probeAfter(time.Minute)
+-		h.probeAfter(11 * time.Minute)
+-		if diff := cmp.Diff([]string{"task " + verifyKey, "task question-7"}, chaseKeys(s.orch)); diff != "" {
+-			t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h, f, s, st := newStallHarness(t)
++				h.d.deps.RunNotices.Quiet = 0
++				key := tt.chased(h, f, st)
++				if err := RecordChaseWait(h.d.geom.StatePath, "task", key, h.clock.now().Add(3*time.Hour), h.clock.now()); err != nil {
++					t.Fatalf("RecordChaseWait() = %v; want nil", err)
++				}
++				tt.later(h, s)
++				for _, tick := range tt.ticks {
++					h.probeAfter(tick)
++				}
++				if diff := cmp.Diff([]string{"task " + key, "task " + tt.laterKey}, chaseKeys(s.orch)); diff != "" {
++					t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++				}
++			})
+ 		}
+ 	})
+ 
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 5124f4ac7..ea1b913d6 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -17,7 +17,7 @@ account: "auto"  # per task: the Claude account the worktree's sessions run unde
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and chases the orch about it in place of the notice once the chase is sent; 0 sends neither
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+-halt_chase_min: 10  # the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens; a stall is chased again after each further interval while it stands, unless the orch set a wait with `lym beam chase-wait`; a stall of any kind still standing this many minutes after its second chase is posted to Slack as a knock-off; at least 1
++halt_chase_min: 10  # the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens, and so is a run that a pause lym set on its own has held past the quiet window; a stall is chased again after each further interval while it stands, unless the orch set a wait with `lym beam chase-wait`; a stall of any kind still standing this many minutes after its second chase is posted to Slack as a knock-off; at least 1
+ intake_interval_min: 60  # while the settlement table's intake row gives the prime's autonomy module the step, the minutes between two listings of the hub repository's open issues by the prime's dobby on the prime's owner machine; a listing holding an issue written wholly by the hub's own GitHub account and those board.intake_trusted_logins lists starts the intake agent, and an issue any other account wrote to stays open and is reported once as waiting for the operator's vetting; only the prime's value applies; at least 5
+ orch_wake_batched: "landing,lym-settle"  # at every autonomy level, the event classes of a run whose parent is this worktree that reach the orch in this worktree's dobby's batched report instead of waking it at once, as one comma-separated text of run-notice, landing and lym-settle; "" batches none; a hand-back, a chase, a gate-hold notice and a motif run's Sketch line always wake the orch; read from this worktree's beam.yaml alone, never a task's run_settings
+ report_batch_min: 60  # the minutes between two batched reports of this worktree's dobby; each lists every batched event of its runs not yet reported, and none goes while there is none; at least 1
