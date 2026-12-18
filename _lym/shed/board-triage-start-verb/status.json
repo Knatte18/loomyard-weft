@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-18T11:32:50Z",
       "started_at": "2026-12-18T11:32:25Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-18T11:39:58Z",
+      "started_at": "2026-12-18T11:32:52Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-18T11:39:56.668087372Z",
+          "end": "2026-12-18T11:39:56.669356264Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-18T11:39:56.822119768Z",
+          "end": "2026-12-18T11:39:56.823229041Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
