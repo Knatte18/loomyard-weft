@@ -1,6 +1,6 @@
 # A triage line the dobby starts on a live triage strand can go undelivered
 
-`triage-line-undelivered` · Task · bug, dobby · starting · Seed-Child
+`triage-line-undelivered` · Task · bug, dobby · starting · Open-Window
 
 ## Seen
 
