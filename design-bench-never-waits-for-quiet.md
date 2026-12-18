@@ -1,6 +1,6 @@
 # A bench never waits for a quiet machine
 
-`bench-never-waits-for-quiet` · Task · enhancement, heddle · draft
+`bench-never-waits-for-quiet` · Task · enhancement, heddle
 
 ## Seen
 
