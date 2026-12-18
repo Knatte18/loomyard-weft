@@ -2,7 +2,7 @@
 
 `farm-skipped-tests-hide-failures` · Task · bug, gate, farm
 
-Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md), [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md)
+Depends on: [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md)
 
 Two gate-output faults in `internal/gatecli`, from issues #495 and #494.
 
