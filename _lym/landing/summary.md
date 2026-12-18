@@ -1,28 +1,26 @@
-# Fork audit: refspec and upstream keys no longer count a push
+# burlerengine: don't count pushes after refspec or upstream config keys
 
-The git-mutation audit of burler's forks counted every push after a git config key that starts with `remote.` or `branch.`.
-A fork that built a throwaway origin and working repository under `.scratch/` failed the run.
-It had set a fetch refspec and the branch upstream, then pushed to the bare repository it had created in the same command.
-The halt text itself said no target change was found.
+The git-mutation audit of a burler fork failed a run when the fork pushed to a bare repository it had itself created,
+after setting a fetch refspec or a branch upstream in its own throwaway repository.
+The audit treated every push after a config key under `remote.` or `branch.` as one that may be redirected.
 
-Now a key of a remote or branch subsection whose variable only picks refs or an upstream leaves later pushes alone:
-`remote.<name>.fetch`, `remote.<name>.push`, `branch.<name>.remote`, `branch.<name>.pushremote` and `branch.<name>.merge`.
-The rule applies to keys set with `git config`, `-c`, `--config-env` and `git clone -c`/`--config`.
-Section and variable compare case-insensitively, as git compares them.
+These keys no longer count:
+
+- `remote.<name>.fetch` and `remote.<name>.push`
+- `branch.<name>.remote`, `branch.<name>.pushremote` and `branch.<name>.merge`
+
+A push that names its destination reaches the same repository whatever they hold:
+the refspec keys only pick refs, and the upstream keys matter to a push with no destination.
+A push with no destination still never passes the audit.
+
+The exemption applies to keys set by `git config`, `-c`, `--config-env` and `git clone -c` or `--config`.
+It does not apply to a `git config` section rename or removal:
+those move or drop every key of a section, so a section name that happens to end in one of these words still counts.
+All other keys under `remote.`, `url.`, `branch.`, `include.` and `includeif.` count as before.
+
+The test row that expected a push to a named destination to count after `branch.main.remote` is dropped for this reason.
 
 Closes #491
-
-## Design decisions
-
-- A push with a named destination reaches that destination whatever these keys hold.
-  A refspec only picks refs within the remote's own repository.
-  The branch keys matter only to a push with no destination, and the audit already counts every such push.
-- A `git config --rename-section` or `--remove-section` call keeps counting for any `remote.` or `branch.` name, whatever it ends in.
-  The key there names a section, so a name such as `remote.t.push` can move another remote's URLs onto a remote the audit trusts.
-- Every other `remote.`, `url.`, `branch.`, `include.` and `includeif.` key still counts, as do keys the audit cannot expand.
-  A value or option word of a `git config` call is still checked against those prefixes as before.
-- The existing test row that expected a push to count after `config branch.main.remote x` now expects no count.
-  Its place goes to the halt's command shape and to a section-rename row that still counts.
 
 ## Merge danger
 
