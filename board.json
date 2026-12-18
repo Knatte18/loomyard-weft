@@ -1743,7 +1743,7 @@
       "id": 3033,
       "handle": "B1",
       "slug": "dobby-death-unnoticed",
-      "title": "A dead dobby goes unnoticed and the queue stands still",
+      "title": "The dobby runs in the orch pane scope, is OOM-killed with it, and nobody restarts it",
       "kind": "note",
       "labels": [
         "bug",
@@ -1753,10 +1753,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "The prime dobby died near 09:20 and nothing restarted it for 2h20m.",
-      "body": "## Seen\n\nOn 2026-12-18 the prime's dobby logged its last line at 08:18Z and was gone by 09:20 local.\nThat was when the orch session was relaunched and the OOM killer hit test processes.\nNothing started it again.\nFor 2h20m the runs already going landed on their own through their batten loops,\nbut no landed run was cleared and no released task started, so the queue stood still.\n`lym beam status` showed `dobby prime: not running` and every landed run still `running · Finalize`.\nThe orch's watcher was live the whole time and raised nothing.\nA manual `lym beam start` brought the dobby back.\n\n## Idea\n\nWhen the prime's dobby is gone, lym notices within minutes and starts it again, or mails the orch once.\nThat check runs in the orch's watcher, which already runs, so the check costs no new process.\nThe dobby's log records why the previous one ended when the cause can be known, such as a signal or an OOM kill.\n",
+      "brief": "A dobby started from the orch pane shares its 8 GiB cap with every batten run; at 09:20 the kernel killed it and the queue stood 2h20m.",
+      "body": "## Seen\n\nOn 2026-12-18 at 09:20:56 the kernel's memory cgroup OOM killer killed the prime's dobby (pid 3549189),\ntogether with three of its `lym batten run` children.\nThe cgroup was `app.slice/lym-pane-3711678.scope`, the orch's pane scope, whose `memory.max` is 8 GiB.\nThe dobby had been started from the orch's pane, so it, and every `lym batten run` it spawns at about 300 MB each,\ncounted against the orch pane's cap.\nWith ten runs going, the scope reached its cap, and the orch session was relaunched in the same second.\n\nNothing started the dobby again.\nFor 2h20m the runs already going landed on their own,\nbut no landed run was cleared and no released task started, so the queue stood still.\n`lym beam status` showed `dobby prime: not running`, and the orch's watcher raised nothing.\n\n`lym beam start` run from the orch's pane put the new dobby in the new orch pane's scope again:\nright after it started, that scope held the dobby and twenty `lym batten run` children at 5.4 of 8 GiB.\n`lym beam start` warns that it runs in the orch's pane, but only about the account check.\n\n## Idea\n\n- The dobby never runs inside a pane's memory scope.\n  However it is started, from the orch's pane or from a host shell, it gets its own scope with a cap sized for its runs.\n- When the prime's dobby is gone, lym notices within minutes and starts it again, or mails the orch once.\n  That check runs in the orch's watcher, which already runs.\n- The dobby's log records why the previous one ended when lym can know it, such as an OOM kill in its scope.\n",
       "created": "2026-12-18T10:39:25Z",
-      "revised": "2026-12-18T10:39:25Z"
+      "revised": "2026-12-18T10:40:49Z"
     },
     {
       "id": 3034,
