@@ -1,0 +1,678 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 7ff2cafc1..2d1940ef6 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -27,7 +27,7 @@ var fileLengthRoots = scankit.SourceRoots()
+ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1107,
+ 	"internal/battencli/wire.go":              1691,
+-	"internal/battenshed/innerrun.go":         1273,
++	"internal/battenshed/innerrun.go":         1271,
+ 	"internal/beamcli/dobbydeps.go":           1137,
+ 	"internal/boardcli/cli.go":                1444,
+ 	"internal/boardengine/render.go":          1053,
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 95da796c9..390748ded 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -17,6 +17,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -333,9 +334,12 @@ type runActs struct {
+ // A parked run with a dependency pending takes no slot.
+ // A parked run also carries whether its child's driver lock is held.
+ // A running run carries whether its child drives.
+-// Such a child's status reads running and its driver lock is held.
++// Such a child's status reads running and its Go driver lock or its run lock is held.
+ // No parent lock record names its run, and its batten-watched marker is as a pass would leave it.
+-// A read of any of these that fails leaves the child not driving, with one Warn per episode.
++// A halted run carries whether its child's halt is quiet.
++// Such a child is blocked or failed, and the record batten's Run-Shed row keeps shows nothing for a pass to do yet.
++// The same lock record and marker readings hold for it.
++// A read of any of these that fails leaves the child not driving and its halt not quiet, with one Warn per episode.
+ // Whether its pair is present is read from its task worktree's path.
+ // It also carries whether a cancel kept its pair and when that cancel finished.
+ // It carries whether the registry reads its owner as another machine and whether a Bolt hold holds it.
+@@ -429,6 +433,16 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 				view.ChildDriving = driving
+ 				return nil
+ 			},
++			func() error {
++				quiet, err := childHaltQuiet(prime, view.Run, records, parentLocks, pair, slug, now)
++				if err != nil {
++					unreadableChildHalt.Fail(slug, "battencli: whether a halted run's child halt is quiet is unreadable, so it keeps its probe passes", "slug", slug, "error", err)
++					return nil
++				}
++				unreadableChildHalt.Recover(slug, "battencli: whether a halted run's child halt is quiet reads again", "slug", slug)
++				view.ChildHaltQuiet = quiet
++				return nil
++			},
+ 			func() error {
+ 				recipe, err := shedrun.ReadChildRecipe(prime, slug)
+ 				view.Motif = recipe == shedrun.RecipeMotif
+@@ -507,20 +521,51 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ // It is keyed by slug, so a persistent failure logs one Warn, not one line per dobby tick.
+ var unreadableChildDriving logger.EpisodeSet
+ 
++// unreadableChildHalt keeps one failure episode per halted run whose child halt does not read.
++// It is keyed by slug, so a persistent failure logs one Warn, not one line per dobby tick.
++var unreadableChildHalt logger.EpisodeSet
++
+ // childDriving reports whether the child in pair of slug's run, in state run, drives.
+-// It does when the run is running, the child's status in records reads running and the child's Go driver lock is held.
+-// No parent lock record in locks may name the child's run, and the run's batten-watched marker must be in step.
+-// A child that drives needs no batten pass until a status write, since a pass would only find it at work;
+-// a record naming its run needs the pass that watches the lock for idleness,
+-// and a marker out of step needs the pass that rewrites it, since the child's driver reads it at every stop.
++// It does when the run is running, the child's status in records reads running,
++// and the child's Go driver lock or its run lock is held; a step of an llm driver holds the run lock.
++// No parent lock record in locks may name its run, and the run's batten-watched marker must be in step.
++// A child that drives needs no batten pass until a status write, since a pass would only find it at work.
+ func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string) (bool, error) {
+ 	if run != runfsm.Running || !records.ChildFound || records.Child.State != shedengine.StateRunning {
+ 		return false, nil
+ 	}
+-	held, err := lockHeld(shedrun.DriverLock(pair, shedrun.SelfRunID))
+-	if err != nil || !held {
++	for _, path := range []string{shedrun.DriverLock(pair, shedrun.SelfRunID), shedrun.RunLock(pair, shedrun.SelfRunID)} {
++		held, err := lockHeld(path)
++		if err != nil {
++			return false, err
++		}
++		if held {
++			return passWatchesNothing(prime, locks, pair, slug)
++		}
++	}
++	return false, nil
++}
++
++// childHaltQuiet reports whether the blocked or failed child in pair of slug's run, in state run, has a quiet halt.
++// It has when the run is halted and the record batten's Run-Shed row keeps shows nothing for a pass to do at now.
++// No parent lock record in locks may name its run, and the run's batten-watched marker must be in step.
++// A quiet halt needs no batten pass until a status write or until its binary re-step is due.
++func childHaltQuiet(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string, now time.Time) (bool, error) {
++	if run != runfsm.Halted || !records.ChildFound {
++		return false, nil
++	}
++	quiet, err := battenshed.HaltQuiet(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, records.Child, now)
++	if err != nil || !quiet {
+ 		return false, err
+ 	}
++	return passWatchesNothing(prime, locks, pair, slug)
++}
++
++// passWatchesNothing reports whether a pass of slug's run, whose child is in pair, has no lock record or marker to tend.
++// No parent lock record in locks may name the child's run, and the run's batten-watched marker must be in step.
++// A record naming its run needs the pass that watches the lock for idleness,
++// and a marker out of step needs the pass that rewrites it, since the child's driver reads it at every stop.
++func passWatchesNothing(prime *lymcwd.Location, locks *parentlock.Store, pair *lymcwd.Location, slug string) (bool, error) {
+ 	_, named, err := runLockRecord(locks, slug, pair.WorktreePath())
+ 	if err != nil || named {
+ 		return false, err
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index 450956916..e7c73711c 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -195,7 +195,7 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ // TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn reads a pending dependency off the entry's current depends_on.
+ // It reads no slot for a parked run that waits on one.
+ // It reads the child driver lock of a parked run only.
+-// It reads a running run's child as driving under its held driver lock.
++// It reads a running run's child as driving under its held driver lock, or under the run lock an llm driver's step holds.
+ // That holds only while no parent lock record names its run and its batten-watched marker is in step.
+ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -210,6 +210,8 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		slug            string
+ 		parked          bool
+ 		childDriverHeld bool
++		// childRunHeld holds the child's run lock, as a step of its llm driver does.
++		childRunHeld bool
+ 		// lockNamed writes a parent lock record naming the run's child.
+ 		lockNamed bool
+ 		// staleMarker writes a batten-watched marker no orch strand accounts for.
+@@ -220,6 +222,7 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		{slug: working, childDriverHeld: true},
+ 		{slug: "landing", childDriverHeld: true, lockNamed: true},
+ 		{slug: "unsynced", childDriverHeld: true, staleMarker: true},
++		{slug: "stepping", childRunHeld: true},
+ 	}
+ 	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{working}})
+ 	// The board holds the dependency as the entry's current depends_on, which the run's own records do not name.
+@@ -229,7 +232,8 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		`{"id":2,"slug":"ready","title":"R","kind":"task","labels":["bug"],"status":"running · Ahead-Await"},`+
+ 		`{"id":3,"slug":"`+working+`","title":"K","kind":"task","labels":["bug"],"status":"running · Webster"},`+
+ 		`{"id":4,"slug":"landing","title":"L","kind":"task","labels":["bug"],"status":"running · Webster"},`+
+-		`{"id":5,"slug":"unsynced","title":"U","kind":"task","labels":["bug"],"status":"running · Webster"}]}`)
++		`{"id":5,"slug":"unsynced","title":"U","kind":"task","labels":["bug"],"status":"running · Webster"},`+
++		`{"id":6,"slug":"stepping","title":"S","kind":"task","labels":["bug"],"status":"running · Webster"}]}`)
+ 	for _, run := range runs {
+ 		if run.slug != working {
+ 			hubforge.AddPair(t, h, run.slug)
+@@ -253,6 +257,9 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		if run.childDriverHeld {
+ 			holdLock(t, shedrun.DriverLock(pair, shedrun.SelfRunID))
+ 		}
++		if run.childRunHeld {
++			holdLock(t, shedrun.RunLock(pair, shedrun.SelfRunID))
++		}
+ 		if run.lockNamed {
+ 			store := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(h.Path))}
+ 			owner := parentlock.Owner{Slug: run.slug, Pair: pair.WorktreePath(), RunID: shedrun.SelfRunID, PID: os.Getpid()}
+@@ -302,6 +309,7 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		working:    {childDriving: true},
+ 		"landing":  {},
+ 		"unsynced": {},
++		"stepping": {childDriving: true},
+ 	}
+ 	if !maps.Equal(got, want) {
+ 		t.Errorf("DobbyRuns() readings = %+v; want %+v", got, want)
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 5f234fd37..84c06a941 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -64,6 +64,8 @@
+ // The InnerRun row also reads the hub's pause record through the Pause seam.
+ // While it covers the slug, the row spawns, resumes and revives nothing.
+ // RespawnCapReached reads the respawn count for a reader outside the row.
++// HaltQuiet reads for such a reader whether a blocked or failed child's pass has work yet.
++// It has none once a pass saw the halt, spent its revive and sent its notices, until the halt's binary re-step is due.
+ //
+ // The InnerRun row notifies through the injected Notify seam (notice.go).
+ // A notice is one line, sent once per episode and informational: a delivery failure is only warned about.
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index 6bb074c6e..cf7fcc53d 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -60,8 +60,8 @@ func haltWarnedFile(scratchDir, producer string) string {
+ 	return filepath.Join(scratchDir, producer+haltWarnedFileSuffix)
+ }
+ 
+-// revivedFileSuffix is the fixed suffix of the marker recording that a driver revive was tried in this halt episode.
+-// It holds the attempting process's pid and the attempt's result, `ok` or `failed`, on one line; only its presence is read.
++// revivedFileSuffix is the fixed suffix of the marker recording that the driver revive of this halt episode is spent.
++// It holds the writing process's pid and the result, `ok`, `failed` or `none` for no strand to revive, on one line.
+ const revivedFileSuffix = "-revived"
+ 
+ // revivedFile returns the path of the revive once-marker.
+@@ -960,8 +960,8 @@ type driverRevival struct {
+ // A retiring strand is left to `lym loom start`.
+ // A live strand needs nothing.
+ // A child with no driver strand has nothing to revive, which it never tells from a Go-driven child by the seed.
+-// The attempt is recorded in the revived marker, which stands until the episode ends;
+-// its presence alone says the episode was tried, since each pass is a new process.
++// The attempt, or the finding of no strand, is recorded in the revived marker, which stands until the episode ends;
++// a marker recording an attempt says the episode was tried, since each pass builds a new producer.
+ // It changes no run state and removes no park marker.
+ // Every failure is warned about and never fails the row; a repeating strand is read once per episode.
+ func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
+@@ -973,14 +973,16 @@ func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
+ 	p.seamRecovered(failDriverStrandRead)
+ 	switch strand {
+ 	case ChildDriverNone:
++		if _, found := readReviveResult(p.scratchDir, p.name); !found {
++			p.writeRevivedMarker(reviveResultNone)
++		}
+ 		return driverRevival{startFallback: true}
+ 	case ChildDriverDead:
+ 	default:
+ 		return driverRevival{}
+ 	}
+ 
+-	markerPath := revivedFile(p.scratchDir, p.name)
+-	if _, err := os.Stat(markerPath); err == nil {
++	if result, found := readReviveResult(p.scratchDir, p.name); found && result != reviveResultNone {
+ 		// Already tried in this episode,
+ 		// and the strand is dead still.
+ 		return driverRevival{startFallback: true}
+@@ -990,17 +992,13 @@ func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
+ 	reviveErr := p.deps.ReviveStrands(ctx)
+ 	after, readErr := p.deps.DriverStrand(ctx)
+ 	revived := reviveErr == nil && readErr == nil && after == ChildDriverLive
+-	result := "failed"
++	result := reviveResultFailed
+ 	if revived {
+-		result = "ok"
++		result = reviveResultOK
+ 	} else {
+ 		logger.Warn("battenshed: the revive left the child's driver strand not live", "producer", p.name, "slug", p.slug, "revive_error", reviveErr, "read_error", readErr, "strand", after)
+ 	}
+-	if err := os.MkdirAll(p.scratchDir, 0o755); err != nil {
+-		logger.Warn("battenshed: create scratch directory for revived marker failed", "producer", p.name, "slug", p.slug, "scratchDir", p.scratchDir, "error", err)
+-	} else if err := os.WriteFile(markerPath, []byte(strconv.Itoa(os.Getpid())+" "+result+"\n"), 0o644); err != nil {
+-		logger.Warn("battenshed: write revived marker failed", "producer", p.name, "slug", p.slug, "path", markerPath, "error", err)
+-	}
++	p.writeRevivedMarker(result)
+ 	return driverRevival{startFallback: !revived}
+ }
+ 
+diff --git a/internal/battenshed/innerrun_binaryrestep.go b/internal/battenshed/innerrun_binaryrestep.go
+index a33788633..ac01ccfa8 100644
+--- a/internal/battenshed/innerrun_binaryrestep.go
++++ b/internal/battenshed/innerrun_binaryrestep.go
+@@ -43,6 +43,8 @@ type restepWatch struct {
+ 	attempts int
+ 	// dirtyLogged is the uncommitted-path list last logged at Info for this halt and build, so an unchanged list logs at Debug.
+ 	dirtyLogged []string
++	// off reports that the re-step never acts on this halt: it is not wired, or the halt is a hand-back halt.
++	off bool
+ }
+ 
+ // restepStopKey identifies one halt of the child: its state, its row and the length of its history.
+@@ -59,6 +61,8 @@ func restepStopKey(status shedengine.Status) string {
+ // the on-disk build differs from the child's last step's,
+ // and the task pair has no uncommitted path outside the run's records;
+ // and the marker does not already name this halt and this build.
++// A blocked or failed halt it never acts on, with the re-step unwired or a hand-back halt, is recorded as off,
++// so a reader outside the row knows no check of that halt is ever due.
+ // It spawns nothing while another machine owns the run,
+ // and a spawn refused as owned elsewhere pauses the run and writes no marker.
+ // The marker is written only after the spawn returns success, so a batten restart repeats nothing.
+@@ -69,11 +73,18 @@ func restepStopKey(status shedengine.Status) string {
+ // It returns to the probe on a change.
+ func (p *innerRunProducer) binaryRestep(ctx context.Context, w *childWait) *waitEnd {
+ 	status := w.status
+-	if !p.restepOn || p.ownedBy != "" || (status.State != shedengine.StateBlocked && status.State != shedengine.StateFailed) || p.deps.HandBack(status) {
++	if status.State != shedengine.StateBlocked && status.State != shedengine.StateFailed {
+ 		return nil
+ 	}
+ 	stop := restepStopKey(status)
+-	if stop != p.restep.stop {
++	if !p.restepOn || p.deps.HandBack(status) {
++		p.restep = restepWatch{stop: stop, off: true}
++		return nil
++	}
++	if p.ownedBy != "" {
++		return nil
++	}
++	if stop != p.restep.stop || p.restep.off {
+ 		p.restep = restepWatch{stop: stop, interval: p.noticeProbe}
+ 	}
+ 	now := p.deps.Now()
+diff --git a/internal/battenshed/innerrun_halted_test.go b/internal/battenshed/innerrun_halted_test.go
+index 6f2c05280..41a2bbc7d 100644
+--- a/internal/battenshed/innerrun_halted_test.go
++++ b/internal/battenshed/innerrun_halted_test.go
+@@ -268,7 +268,8 @@ func TestInnerRun_HaltedRevivesADeadDriverOncePerEpisode(t *testing.T) {
+ 		{name: "AnEarlierPassMarkerStandsForTheEpisode", strands: []ChildDriverStrand{ChildDriverDead}, marker: strconv.Itoa(os.Getpid()+1) + " failed\n", warned: "2\n", wantStart: true, wantMarkerAs: strconv.Itoa(os.Getpid()+1) + " failed"},
+ 		{name: "RetiringStrandIsLeftToStart", strands: []ChildDriverStrand{ChildDriverRetiring}},
+ 		{name: "LiveStrandNeedsNothing", strands: []ChildDriverStrand{ChildDriverLive}},
+-		{name: "NoStrandHasNothingToReviveAndNamesStart", strands: []ChildDriverStrand{ChildDriverNone}, wantStart: true},
++		{name: "NoStrandHasNothingToReviveAndNamesStart", strands: []ChildDriverStrand{ChildDriverNone}, wantStart: true, wantMarkerAs: strconv.Itoa(os.Getpid()) + " none"},
++		{name: "AStrandDeadAfterNoneIsStillRevived", strands: []ChildDriverStrand{ChildDriverDead, ChildDriverLive}, marker: strconv.Itoa(os.Getpid()) + " none\n", warned: "2\n", wantRevives: 1, wantMarkerAs: strconv.Itoa(os.Getpid()) + " ok"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -662,3 +663,65 @@ func TestInnerRun_BinaryChangeSkipsALandingHalt(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep runs passes over a blocked child with a new producer each.
++// It then reads the record they leave as a reader outside the row does.
++// A halt is quiet once a pass saw it, spent its revive and sent its notices, until its binary re-step is due.
++func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		strand   ChildDriverStrand
++		handBack bool
++		unsent   bool
++		passes   int
++		// after is how long after the last pass the record is read.
++		after time.Duration
++		// read changes the child status the record is read against.
++		read func(status *shedengine.Status)
++		want bool
++	}{
++		{name: "ASpentHaltBeforeItsReStepIsQuiet", passes: 1, want: true},
++		{name: "AHaltWhoseReStepIsDueIsNot", passes: 1, after: 2 * time.Second},
++		{name: "AHandBackHaltHasNoReStepToWaitFor", handBack: true, passes: 1, after: time.Hour, want: true},
++		{name: "ALiveDriverStrandLeavesTheReviveUnspent", strand: ChildDriverLive, passes: 1},
++		{name: "AnUnsentNoticeIsNot", unsent: true, passes: 1},
++		{name: "AFailedReviveOwesItsDriverDeadNotice", strand: ChildDriverDead, passes: 1},
++		{name: "AFailedReviveWithBothNoticesSentIsQuiet", strand: ChildDriverDead, passes: 2, want: true},
++		{name: "ALongerHistoryIsANewHalt", passes: 1, read: func(s *shedengine.Status) { s.History = append(s.History, shedengine.HistoryEntry{}) }},
++		{name: "AChildBackRunningIsNot", passes: 1, read: func(s *shedengine.Status) { s.State = shedengine.StateRunning }},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newRestepHarness(t)
++			h.strand, h.changed = tt.strand, false
++			if tt.handBack {
++				h.handBack = func(shedengine.Status) bool { return true }
++			}
++			h.producer()
++			h.deps.PairDir = func() (string, error) { return "/wt/task", nil }
++			h.deps.Notify = func(context.Context, string) (bool, error) { return !tt.unsent, nil }
++			for pass := range tt.passes {
++				if pass > 0 {
++					h.clock.Sleep(context.Background(), h.poll)
++				}
++				if outcome, ptr, err := h.producer().Call(context.Background()); err != nil || outcome != shedengine.Yield {
++					t.Fatalf("pass %d = %v %+v %v; want a Yield", pass, outcome, ptr, err)
++				}
++			}
++			child := h.status
++			child.History = slices.Clone(h.status.History)
++			if tt.read != nil {
++				tt.read(&child)
++			}
++
++			got, err := HaltQuiet(h.scratchDir, "innerrun", child, h.clock.Now().Add(tt.after))
++
++			if err != nil || got != tt.want {
++				t.Errorf("HaltQuiet() = %v, %v; want %v, nil", got, err, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/battenshed/innerrun_haltquiet.go b/internal/battenshed/innerrun_haltquiet.go
+new file mode 100644
+index 000000000..c941e7b93
+--- /dev/null
++++ b/internal/battenshed/innerrun_haltquiet.go
+@@ -0,0 +1,107 @@
++// innerrun_haltquiet.go reads, for a reader outside the Run-Shed row, whether a halted child's pass has work yet.
++// It also keeps the revived marker that reading rests on.
++
++package battenshed
++
++import (
++	"os"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// The results a revived marker records.
++const (
++	// reviveResultOK is a revive that left the driver strand live.
++	reviveResultOK = "ok"
++	// reviveResultFailed is a revive that failed or left the driver strand not live.
++	reviveResultFailed = "failed"
++	// reviveResultNone is a halt whose child had no driver strand to revive.
++	reviveResultNone = "none"
++)
++
++// readReviveResult reads the revived marker of producer under scratchDir: the result it records, and whether it exists.
++// A marker that holds no pid and result pair reads with an empty result, and one that does not read reads as absent.
++func readReviveResult(scratchDir, producer string) (result string, found bool) {
++	raw, err := os.ReadFile(revivedFile(scratchDir, producer))
++	if err != nil {
++		return "", false
++	}
++	fields := strings.Fields(string(raw))
++	if len(fields) != 2 {
++		return "", true
++	}
++	return fields[1], true
++}
++
++// writeRevivedMarker records result as the episode's revive in the revived marker, beside this process's pid.
++// A failed write only warns: the next probe then reads the revive as not spent.
++func (p *innerRunProducer) writeRevivedMarker(result string) {
++	markerPath := revivedFile(p.scratchDir, p.name)
++	if err := os.MkdirAll(p.scratchDir, 0o755); err != nil {
++		logger.Warn("battenshed: create scratch directory for revived marker failed", "producer", p.name, "slug", p.slug, "scratchDir", p.scratchDir, "error", err)
++		return
++	}
++	if err := os.WriteFile(markerPath, []byte(strconv.Itoa(os.Getpid())+" "+result+"\n"), 0o644); err != nil {
++		logger.Warn("battenshed: write revived marker failed", "producer", p.name, "slug", p.slug, "path", markerPath, "error", err)
++	}
++}
++
++// HaltQuiet reports whether the record under scratchDir shows nothing for a pass of producer to do at now.
++// child is the blocked or failed child's status as the reader read it.
++// A scheduler that reads it true can hold the next pass until the child's status is written or the reading turns false.
++// It reads true only when every one of these holds:
++//   - a pass saw this halt: the record's episode is in child's state and the halt-warned marker holds child's history length;
++//   - no other machine stands as the run's owner and no owner check is due;
++//   - the episode's revive is spent: it was tried, or the child had no driver strand to revive;
++//   - the episode's state-changed notice went or was dropped, and so did its driver-dead notice after a failed revive;
++//   - the binary re-step of this halt is off, or its next check is due after now.
++//
++// A missing record or marker reads as false, and a read that fails for another reason is returned.
++func HaltQuiet(scratchDir, producer string, child shedengine.Status, now time.Time) (bool, error) {
++	if child.State != shedengine.StateBlocked && child.State != shedengine.StateFailed {
++		return false, nil
++	}
++	memory, found, err := state.ReadJSON[innerRunMemory](innerRunMemoryFile(scratchDir, producer), innerRunMemoryLockFile(scratchDir, producer))
++	if err != nil || !found {
++		return false, err
++	}
++	episode, restep := memory.Episode, memory.Restep
++	if !episode.Known || episode.State != child.State || memory.OwnedBy != "" || memory.OwnerDue {
++		return false, nil
++	}
++	if restep.Stop != restepStopKey(child) || !restep.Off && !restep.NextAt.After(now) {
++		return false, nil
++	}
++	warned, err := os.ReadFile(haltWarnedFile(scratchDir, producer))
++	if os.IsNotExist(err) {
++		return false, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	if strings.TrimSpace(string(warned)) != strconv.Itoa(len(child.History)) {
++		return false, nil
++	}
++	result, tried := readReviveResult(scratchDir, producer)
++	if !tried {
++		return false, nil
++	}
++	stamp := episode.Since.UnixNano()
++	owed := []string{noticeKey(noticeStateChanged, child.State, stamp)}
++	if result == reviveResultFailed {
++		owed = append(owed, noticeKey(noticeDriverDead, child.State, stamp))
++	}
++	sent := readNoticeKeys(noticeEpisodeFile(scratchDir, producer))
++	for _, key := range owed {
++		if !slices.Contains(sent, key) && !episode.Deliveries[key].Dropped {
++			return false, nil
++		}
++	}
++	return true, nil
++}
+diff --git a/internal/battenshed/innerrun_memory.go b/internal/battenshed/innerrun_memory.go
+index 2e061f402..4ffd6a7ba 100644
+--- a/internal/battenshed/innerrun_memory.go
++++ b/internal/battenshed/innerrun_memory.go
+@@ -107,6 +107,8 @@ type memoryRestep struct {
+ 	NextAt      time.Time     `json:"next_at"`
+ 	Attempts    int           `json:"attempts"`
+ 	DirtyLogged []string      `json:"dirty_logged"`
++	// Off reports that the re-step never acts on the halt Stop names.
++	Off bool `json:"off"`
+ }
+ 
+ // loadMemory reads the memory record into the producer and into a fresh childWait, which becomes the Call's wait state.
+@@ -139,7 +141,7 @@ func (p *innerRunProducer) applyMemory(memory innerRunMemory) {
+ 	p.driverBusyNoticed = memory.DriverBusyNoticed
+ 	p.ownedBy, p.ownedSubject, p.ownerNoticed, p.ownerDue, p.ownerCovered = memory.OwnedBy, memory.OwnedSubject, memory.OwnerNoticed, memory.OwnerDue, memory.OwnerCovered
+ 	p.failures.Restore(memory.Failures)
+-	p.restep = restepWatch{stop: memory.Restep.Stop, build: memory.Restep.Build, interval: memory.Restep.Interval, nextAt: memory.Restep.NextAt, attempts: memory.Restep.Attempts, dirtyLogged: memory.Restep.DirtyLogged}
++	p.restep = restepWatch{stop: memory.Restep.Stop, build: memory.Restep.Build, interval: memory.Restep.Interval, nextAt: memory.Restep.NextAt, attempts: memory.Restep.Attempts, dirtyLogged: memory.Restep.DirtyLogged, off: memory.Restep.Off}
+ 	p.watchedAnswer = watchedAnswer(memory.WatchedAnswer)
+ 	p.respawns, p.respawnStatusTime = memory.Respawns, memory.RespawnStatusTime
+ 
+@@ -169,7 +171,7 @@ func (p *innerRunProducer) saveMemory() {
+ 		OwnerDue:          p.ownerDue,
+ 		OwnerCovered:      p.ownerCovered,
+ 		Failures:          p.failures.Ticks(),
+-		Restep:            memoryRestep{Stop: p.restep.stop, Build: p.restep.build, Interval: p.restep.interval, NextAt: p.restep.nextAt, Attempts: p.restep.attempts, DirtyLogged: p.restep.dirtyLogged},
++		Restep:            memoryRestep{Stop: p.restep.stop, Build: p.restep.build, Interval: p.restep.interval, NextAt: p.restep.nextAt, Attempts: p.restep.attempts, DirtyLogged: p.restep.dirtyLogged, Off: p.restep.off},
+ 		WatchedAnswer:     int(p.watchedAnswer),
+ 		Respawns:          p.respawns,
+ 		RespawnStatusTime: p.respawnStatusTime,
+diff --git a/internal/battenshed/notice.go b/internal/battenshed/notice.go
+index 880eb5ed4..a3347fdec 100644
+--- a/internal/battenshed/notice.go
++++ b/internal/battenshed/notice.go
+@@ -322,12 +322,8 @@ const driverNotRevivedText = "driver strand could not be revived; " + loomStartR
+ 
+ // reviveFailed reports whether the revive marker says the revive of the episode's driver strand failed.
+ func (p *innerRunProducer) reviveFailed() bool {
+-	raw, err := os.ReadFile(revivedFile(p.scratchDir, p.name))
+-	if err != nil {
+-		return false
+-	}
+-	fields := strings.Fields(string(raw))
+-	return len(fields) == 2 && fields[1] == "failed"
++	result, _ := readReviveResult(p.scratchDir, p.name)
++	return result == reviveResultFailed
+ }
+ 
+ // stateChangeReady decides whether the state-changed notice may go now, and returns its report clause.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 2104023b1..7e78c3d0a 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -85,24 +85,24 @@
+ //     That includes a hold set and lifted between two ticks, which the pause record's resumed entry shows.
+ //   - A done batten run is driven no further and takes no slot under `beam.max_runs`.
+ //     Nor is a cancelled one, whether or not its cancel kept its pair: it is owed no pass and leaves the state record.
+-//   - A continue pass needs the run at Run-Shed with no full pass owed and no lift to answer.
+-//     Every other pass is full.
++//   - A continue pass needs the run at Run-Shed with no full pass owed and no lift to answer; every other pass is full.
+ //     The state record keeps a full pass owed until one exits 0.
+ //   - A probe tick alone gives no continue pass to a run whose child drives (RunView.ChildDriving):
+-//     the child's status reads running under its held Go driver lock, no parent lock record names its run,
+-//     and the run's batten-watched marker is as a pass would leave it.
+-//     Such a pass would only find the child at work, so the run's next pass waits for a status write,
+-//     batten's or the child's, or another trigger.
+-//     The run still keeps the loop waking at the probe interval.
++//     the child's status reads running under its held Go driver lock or the run lock a step of its llm driver holds,
++//     no parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
++//     Such a pass would only find the child at work, so the next pass waits for a status write or another trigger.
++//     Nor does it give one to a run whose child's halt is quiet (RunView.ChildHaltQuiet):
++//     the child is blocked or failed, a pass saw the halt, spent its revive and sent its notices,
++//     its binary re-step is off or not yet due, and the same lock record and marker readings hold.
++//     Either run keeps the loop waking at the probe interval, so a probe tick once its re-step is due gives the pass.
+ //   - Each pass runs inside the dobby's process and wakes the loop when it exits, as a watch event does.
+ //     When the pass moved the run on, to another producer or a longer history, or refused to continue it,
+-//     that tick gives the run its next pass, so the next row starts without waiting for a probe tick.
+-//     A pass that yielded where the run stood gives none, so a run waiting at a row is not passed on every wake.
++//     that tick gives the run its next pass; a pass that yielded where the run stood gives none.
+ //   - A pass that exits as owned by another machine keeps the run's full pass owed and marks it owned elsewhere.
+-//     Dobby pauses nothing: it releases the parent lock record naming its child and owes the catch-up from origin.
+-//     It posts one notice per owner episode naming `lym adopt <subject>`.
+-//   - A covered pass, a pass a live batten driver of the run refused, or a pass its catch-up stopped, counts as no failure.
+-//     The third failure in a row with one error text posts one notice to the nearest live orch.
++//     Dobby pauses nothing: it releases the parent lock record naming its child and owes the catch-up from origin,
++//     and posts one notice per owner episode naming `lym adopt <subject>`.
++//   - A covered pass, a pass a live batten driver of the run refused, or a pass its catch-up stopped, counts as no failure;
++//     the third failure in a row with one error text posts one notice to the nearest live orch.
+ //   - A task waits on the board as `draft` until released, and dobby starts it from an empty status.
+ //     A task starts only when its dependencies are done or it starts ahead of them, its parent is this dobby's worktree,
+ //     no other machine owns it, no refusal awaits every start of its slug, no pause covers the hub or the slug,
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index e16b577b7..666c858e3 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -66,9 +66,15 @@ type RunView struct {
+ 	// It is read for a parked run only.
+ 	ChildDriverLockHeld bool
+ 	// ChildDriving reports whether the child of a running run is driving:
+-	// its status reads running, its Go driver lock is held, no parent lock record names its run,
++	// its status reads running, its Go driver lock or its run lock is held, no parent lock record names its run,
+ 	// and the run's batten-watched marker is as a pass would leave it.
++	// A step of an llm driver holds the run lock, so between two of its steps the child does not read as driving.
+ 	ChildDriving bool
++	// ChildHaltQuiet reports whether the child of a halted run has nothing for a pass to do yet:
++	// it is blocked or failed, a pass saw the halt, spent its revive and sent its notices,
++	// and the halt's binary re-step is off or not yet due.
++	// No parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
++	ChildHaltQuiet bool
+ 	// DependencyPending reports whether the board lists a pending dependency in the run entry's current depends_on.
+ 	DependencyPending bool
+ 	// AheadMarked reports whether the run's board entry carries a plan-ahead mark:
+@@ -195,8 +201,8 @@ type passTrigger struct {
+ // The lift of a pause that covered the run gives the full pass, and an owed full pass is given with it.
+ // A continue pass needs the run at Run-Shed, with no full pass owed and no lift to answer.
+ // Every other pass is full.
+-// A probe tick alone gives no continue pass to a run whose child is driving:
+-// that pass would only find the child still at work, at the cost of a chain of processes.
++// A probe tick alone gives no continue pass to a run whose child is driving or whose child's halt is quiet:
++// that pass would only find the child still at work, or its halt with nothing to do, at the cost of a chain of processes.
+ // A run recorded owned elsewhere gets a full pass at the lift and on each probe tick; no other trigger gives it one.
+ func planPass(run RunView, rs RunState, trigger passTrigger) passKind {
+ 	if !drivable(run) || run.CancelMarker || trigger.InFlight || run.DriverLockHeld {
+@@ -219,7 +225,7 @@ func planPass(run RunView, rs RunState, trigger passTrigger) passKind {
+ 	if rs.FullPassOwed || run.Producer != producerRunShed || trigger.Lift {
+ 		return passFull
+ 	}
+-	if run.ChildDriving && !changed {
++	if (run.ChildDriving || run.ChildHaltQuiet) && !changed {
+ 		return passNone
+ 	}
+ 	return passContinue
+@@ -260,7 +266,7 @@ type passEnd struct {
+ // A done or cancelled run is driven no further.
+ // Unless a pass of it is in flight, it takes no slot, is planned no pass, and its state entry is dropped.
+ // It leaves d.busy set while any run is in flight or could be given a pass on the next probe tick.
+-// A run whose child drives sets it too.
++// A run whose child drives, or whose child's halt is quiet, sets it too.
+ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	d.tickCtx = ctx
+ 	d.collectExits(now)
+@@ -308,8 +314,9 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 		case kind != passNone:
+ 			d.busy = true
+ 			d.spawn(run, kind, now)
+-		case planPass(run, rs, probe) != passNone || planLiftPass(run, rs, probe) != passNone || drivable(run) && run.ChildDriving:
+-			// A run whose child drives gets no pass from a probe tick, but its notices and stall watch still run on one.
++		case planPass(run, rs, probe) != passNone || planLiftPass(run, rs, probe) != passNone || drivable(run) && (run.ChildDriving || run.ChildHaltQuiet):
++			// A run whose child drives or whose child's halt is quiet gets no pass from a probe tick.
++			// Its notices and stall watch still run on one, and a later probe tick reads whether its halt turned due.
+ 			d.busy = true
+ 		}
+ 	}
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 4ed588916..5a19880b2 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -67,6 +67,8 @@ func TestPlanPass(t *testing.T) {
+ 			rs.LastPassExit = exited.Add(-time.Second)
+ 		}, probe, passContinue},
+ 		{"ChildDrivingOwedGivesFull", func(run *RunView, rs *RunState) { run.ChildDriving = true; rs.FullPassOwed = true }, probe, passFull},
++		{"ChildHaltQuietProbeGivesNone", func(run *RunView, _ *RunState) { run.ChildHaltQuiet = true }, probe, passNone},
++		{"ChildHaltQuietChildWriteGivesContinue", func(run *RunView, _ *RunState) { run.ChildHaltQuiet = true }, passTrigger{ProbeTick: true, ChildWrite: true}, passContinue},
+ 	}
+ 
+ 	// A run whose verdict does not act, and a run with a cancel under way beside an act verdict, get none on every trigger.
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index a74cea845..66beb673e 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -543,7 +543,7 @@ func (s *Shed) Run(ctx context.Context) (Result, error) {
+ 	// internal/state's per-write lock does not substitute for it.
+ 	// That lock is held only for one write, never across a whole Call.
+ 	// Two concurrent runs could therefore both read the same current_producer and both spawn it.
+-	runLock, locked, err := lock.TryAcquireWriteLock(s.LockPath)
++	runLock, locked, err := lock.AcquireWriteLockWithin(s.LockPath, lock.ProbeGrace)
+ 	if err != nil {
+ 		return Result{}, fmt.Errorf("shedengine: acquire run lock %q: %w", s.LockPath, err)
+ 	}
+@@ -602,7 +602,7 @@ func (s *Shed) Step(ctx context.Context) (StepResult, error) {
+ 		return StepResult{}, err
+ 	}
+ 
+-	runLock, locked, err := lock.TryAcquireWriteLock(s.LockPath)
++	runLock, locked, err := lock.AcquireWriteLockWithin(s.LockPath, lock.ProbeGrace)
+ 	if err != nil {
+ 		return StepResult{}, fmt.Errorf("shedengine: acquire run lock %q: %w", s.LockPath, err)
+ 	}
