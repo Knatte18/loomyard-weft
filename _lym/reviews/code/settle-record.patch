@@ -1,0 +1,1091 @@
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index e60205292..97ec788ab 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -102,7 +102,7 @@ type unreachableFunction struct {
+ // It also fails for an allowlist entry that matches no unreachable function, so the list tracks the tree.
+ //
+ //lym:guard
+-//lym:only upkeep
++//lym:only darn-guards upkeep
+ func TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/contracts/stencils/loom/loom-rubric-code-review-brief.md b/contracts/stencils/loom/loom-rubric-code-review-brief.md
+index 6503067f0..020bfcb4e 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review-brief.md
++++ b/contracts/stencils/loom/loom-rubric-code-review-brief.md
+@@ -40,6 +40,7 @@ A finding a ruling in the record's `## Rulings` section settles is not raised ag
+ - Stencil wording
+ - Wording criteria
+ - Test economy
++- Changed tests left unrun
+ 
+ ## Do not flag
+ 
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index 3cca3df57..e0dc35dc6 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -173,9 +173,20 @@ Do not flag any of the following as a finding:
+   - a tautological test names the independent value it should assert;
+   - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
+     names the uncovered behavior and is MEDIUM at most.
++- **Changed tests left unrun.**
++  Read `## Changed tests left unrun` below.
++  A test it names that the change description does not name among what was not run is a finding, MEDIUM at most.
++  The finding names the test and the call that runs it, and its fix text adds both to the change description's account of what was not run.
+ 
+ {{template "loom-fragment-run-limits"}}
+ 
++## Changed tests left unrun
++
++{{.unrun_tests}}
++
++Each line above names tests of one tier and package that the diff adds or changes and that the latest passing verify call of the writer or of a fix round did not run, with the call that runs them.
++`none` means that call named none, or no such call has passed on this branch.
++
+ ## Amendment
+ 
+ {{.amendment}}
+diff --git a/contracts/stencils/rubric_test.go b/contracts/stencils/rubric_test.go
+index 7082f44fe..06f020a10 100644
+--- a/contracts/stencils/rubric_test.go
++++ b/contracts/stencils/rubric_test.go
+@@ -17,11 +17,11 @@ import (
+ )
+ 
+ // rubricMarkerAllowlist is the complete set of top-level stencil markers a rubric may carry.
+-// They are specs_dir, stencils_dir, webster_record, gate_tiers, amendment and review_base.
++// They are specs_dir, stencils_dir, webster_record, gate_tiers, amendment, review_base and unrun_tests.
+ // internal/shedadapters.ReadRubric fills these markers as the rubric's own template at read time.
+ // A marker outside this set would sit inside the value the Bouncer and Burler prompts interpolate the rubric as.
+ // The fill's required-marker check cannot see such a marker, so this test must fail on it.
+-var rubricMarkerAllowlist = map[string]bool{"specs_dir": true, "stencils_dir": true, "webster_record": true, "gate_tiers": true, "amendment": true, "review_base": true}
++var rubricMarkerAllowlist = map[string]bool{"specs_dir": true, "stencils_dir": true, "webster_record": true, "gate_tiers": true, "amendment": true, "review_base": true, "unrun_tests": true}
+ 
+ // TestLoomRubrics asserts, for each stencil-sourced rubric:
+ //   - its top-level marker set is a subset of rubricMarkerAllowlist, the same allowed set for every rubric:
+diff --git a/internal/gatecli/carddependents_integration_test.go b/internal/gatecli/carddependents_integration_test.go
+index 5912bb71b..1ded80969 100644
+--- a/internal/gatecli/carddependents_integration_test.go
++++ b/internal/gatecli/carddependents_integration_test.go
+@@ -65,6 +65,26 @@ func TestImportersOf_NamesThePackagesWhoseBuildOrTestsImportTheChange(t *testing
+ 	}
+ }
+ 
++func TestScanGuards_AWholeScopeKeepsTheWatchedGuardTestsItsChangesLeaveAlone(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	root := t.TempDir()
++	plankit.WriteTree(t, root, map[string]string{
++		"go.mod":      "module example.com/m\n\ngo 1.22\n",
++		"w/w_test.go": "package w\n\nimport \"testing\"\n\n//lym:guard\n//lym:watch *_linux.go\nfunc TestWatchedGuard(t *testing.T) {}\n",
++	})
++	sc := scope{form: scopeComputed, whole: true, guardDir: ".", changed: []string{"README.md"}, changesRead: true}
++
++	got, err := scanGuards(sc, root)
++	if err != nil {
++		t.Fatalf("scanGuards() error = %v", err)
++	}
++	if want := map[int]map[string][]string{0: {"w": {"TestWatchedGuard"}}}; !reflect.DeepEqual(got.guards, want) {
++		t.Errorf("scanGuards() guards = %v; want %v", got.guards, want)
++	}
++}
++
+ func TestScanGuards_RunsTheRecordingTestsBesideTheGuardTests(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/gatecli/cardtiers.go b/internal/gatecli/cardtiers.go
+index ffcf516ea..db32118f8 100644
+--- a/internal/gatecli/cardtiers.go
++++ b/internal/gatecli/cardtiers.go
+@@ -1,6 +1,7 @@
+ // cardtiers.go picks the tiers a --card scope's files bring into a call beyond its listed tiers.
+ // One kind is the tiers whose build tag adds a file to a scope package, which the vet step compiles.
+-// Another is tier1, which runs over the scope packages that hold tier1 tests where the change edits a test file.
++// Another is tier1, which runs over the scope packages that hold tier1 tests where the change edits a test file;
++// a --gate key of scope own takes it too, over the packages that hold a changed test file.
+ // The tests of the change's test files that no run of the call reaches are named, with the call that runs them.
+ 
+ package gatecli
+@@ -84,7 +85,9 @@ type scopePackage struct {
+ // editedTier is the integration tier that a --card scope runs over the packages where the change edits a test file.
+ const editedTier = 1
+ 
+-// withEditedTiers returns the --card scope sc with a share for tier1 over the packages that hold tier1 tests.
++// withEditedTiers returns sc with a share for tier1 over the packages that hold tier1 tests.
++// sc is a --card scope, or the scope of a --gate key of scope own.
++// The own scope's modules are the packages of the changed test files.
+ // Only a package where the change edits a test file counts.
+ // So a card that edits a package's tests, support files included, runs the package's tier1 tests.
+ // A test of theirs it breaks then fails there.
+@@ -158,7 +161,8 @@ func scopePackages(sc scope) map[string]scopePackage {
+ }
+ 
+ // unrunEditedTestLines returns the lines naming the tests the call leaves unrun in the changed test files of sc.
+-// sc is a --card scope with its guard tests scanned, and plan holds the runs the call reached.
++// sc is a --card scope with its guard tests scanned, or the scope of a --gate key of scope own.
++// plan holds the runs the call reached.
+ // A test counts when neither plan nor the guard step runs it and its tier is declared and not manual.
+ // A manual tier is left out since only a call that names it runs it.
+ // Only a changed `_test.go` file in a package of the scope counts.
+@@ -195,7 +199,7 @@ func unrunEditedTestLines(cfg gateslot.Config, root string, sc scope, plan []tie
+ 		for _, dir := range slices.Sorted(maps.Keys(unrun[number])) {
+ 			names := slices.Compact(slices.Sorted(slices.Values(unrun[number][dir])))
+ 			pkg := packages[dir]
+-			lines = append(lines, fmt.Sprintf("gate test: the change adds or edits %s tests in %s that this call does not run: %s; way forward: %s",
++			lines = append(lines, fmt.Sprintf("%s%s tests in %s that this call does not run: %s; way forward: %s", gateslot.UnrunTestsPrefix,
+ 				tierName(number), dir, strings.Join(names, ", "), tierTestsCall(cfg, number, sc.modules[pkg.module].dir, pkg.target, names)))
+ 		}
+ 	}
+diff --git a/internal/gatecli/changereach.go b/internal/gatecli/changereach.go
+index cfcca8c9b..e5c7391a6 100644
+--- a/internal/gatecli/changereach.go
++++ b/internal/gatecli/changereach.go
+@@ -164,11 +164,11 @@ func targetsReach(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ // cardChanges returns the worktree-relative paths that differ from the parent branch's merge base.
+ // The comparison is against the working tree.
+ // It reports false when the worktree has no parent branch or the diff cannot be read.
+-// Every watched test of the scope then runs.
++// Every watched test of the scope then runs, and the call names no unrun changed test.
+ func cardChanges(ctx context.Context, location *lymcwd.Location, root string) ([]string, bool) {
+ 	base, ok, err := parentMergeBase(location)
+ 	if err != nil {
+-		logger.Warn("gate test: could not read the merge base with the parent branch; every watched test of the card scope runs", "cause", err)
++		logger.Warn("gate test: could not read the merge base with the parent branch; every watched test of the scope runs and no unrun changed test is named", "cause", err)
+ 		return nil, false
+ 	}
+ 	if !ok {
+@@ -176,12 +176,70 @@ func cardChanges(ctx context.Context, location *lymcwd.Location, root string) ([
+ 	}
+ 	paths, err := impactset.ChangedPaths(ctx, root, base)
+ 	if err != nil {
+-		logger.Warn("gate test: could not read the files changed since the merge base; every watched test of the card scope runs", "base", base, "cause", err)
++		logger.Warn("gate test: could not read the files changed since the merge base; every watched test of the scope runs and no unrun changed test is named", "base", base, "cause", err)
+ 		return nil, false
+ 	}
+ 	return paths, true
+ }
+ 
++// isOwnCall reports whether request runs a --gate key of scope own under a scoper that narrows it.
++func isOwnCall(cfg gateslot.Config, request testRequest) bool {
++	return request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn && !cfg.Language().Gate.OwnAsDiff
++}
++
++// withChangedTests returns sc with the change's files read from the parent merge base, for a --gate key of scope own.
++// Its modules become the packages that hold a changed `_test.go` file.
++// So the call can run the edited tier over them and name the changed tests it leaves unrun.
++// That holds whatever narrowing sc carries.
++// A call of another key, and one whose change cannot be read, return sc as it is.
++func withChangedTests(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, sc scope) scope {
++	if !isOwnCall(cfg, request) {
++		return sc
++	}
++	sc.changed, sc.changesRead = cardChanges(ctx, location, root)
++	if sc.changesRead {
++		sc.modules = changedTestModules(cfg, root, sc.changed)
++	}
++	return sc
++}
++
++// changedTestModules returns the packages that hold a changed `_test.go` file of changed, per Go module.
++// The modules are the hub's tier module and those nested in it.
++// changed holds worktree-relative paths; a package is the module-relative target `./<dir>`, or `.` for the module root.
++// A test file in the deepest module holding its directory counts, and one outside every module or package does not.
++func changedTestModules(cfg gateslot.Config, root string, changed []string) []moduleTargets {
++	module, err := goModuleOf(cfg, root)
++	if err != nil {
++		return nil
++	}
++	modules, err := goModulesWithNested(module)
++	if err != nil {
++		return nil
++	}
++	var found []moduleTargets
++	for _, file := range changed {
++		dir := path.Dir(file)
++		if !strings.HasSuffix(file, "_test.go") {
++			continue
++		}
++		var holder *goModule
++		for i := range modules {
++			if isModulePackage(modules[i].rel, dir) && (holder == nil || len(modules[i].rel) > len(holder.rel)) {
++				holder = &modules[i]
++			}
++		}
++		if holder == nil {
++			continue
++		}
++		target := modulePackageOf(holder.rel, dir)
++		if target != "." {
++			target = "./" + target
++		}
++		found = append(found, moduleTargets{dir: holder.rel, targets: []string{target}})
++	}
++	return mergedModules(found)
++}
++
+ // parentMergeBase returns the merge base of HEAD with the parent branch the pair's fabric origin record names.
+ // A worktree with no origin record or no parent branch, such as the prime on main, reports false.
+ func parentMergeBase(location *lymcwd.Location) (string, bool, error) {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ecdd55548..86017ac22 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -237,6 +237,11 @@
+ // It falls back to whole wherever the derivation does, naming the reason on stderr.
+ // A `--gate` key of scope `own` takes `impactset.DeriveChangedTargets` instead: the changed packages alone.
+ // Its guard step takes the guard tests of the packages that depend on them, and a key of scope `all` runs those packages.
++// It reads the change from the parent merge base, whether the derivation narrows or widens to whole.
++// An explicit-targets call reads it too.
++// It names the changed tests it leaves unrun, as the steps section states.
++// It takes the edited tier unless the call takes explicit targets,
++// and a `--guards` call over explicit targets names none.
+ // A change that touches a path a `gate.risk.high_paths` pattern matches widens such a key to `impactset.DeriveTargets`,
+ // and the call says so on stderr.
+ // A change whose every file a `gate.risk.low_paths` pattern matches narrows a `--gate` key of scope `diff`.
+diff --git a/internal/gatecli/guardscan.go b/internal/gatecli/guardscan.go
+index c20208285..d25f74b19 100644
+--- a/internal/gatecli/guardscan.go
++++ b/internal/gatecli/guardscan.go
+@@ -189,7 +189,8 @@ func guardScanDir(cfg gateslot.Config, request testRequest, sc scope) (string, e
+ // A guard test of a tier outside sc.guardTiers is dropped, when the scope names those tiers.
+ // The tests of sc.recordings join them.
+ // It scans the guard packages for `//lym:watch` markers too.
+-// When the scope read its changes, it drops each watched guard test those changes leave alone.
++// When a narrower scope read its changes, it drops each watched guard test those changes leave alone.
++// A whole scope keeps them all, since it runs whole for want of knowing what the change reaches.
+ // A scan error is returned as the refusal.
+ func scanGuards(sc scope, root string) (scope, error) {
+ 	moduleDir := resolveRunDir(root, sc.guardDir)
+@@ -209,7 +210,7 @@ func scanGuards(sc scope, root string) (scope, error) {
+ 	if err != nil {
+ 		return scope{}, errors.New(guardScanRefusal(moduleDir, err))
+ 	}
+-	dropUnconcernedWatched(leftOut, watched, moduleRelative(root, sc.guardDir, sc.changed), sc.changesRead)
++	dropUnconcernedWatched(leftOut, watched, moduleRelative(root, sc.guardDir, sc.changed), sc.changesRead && !sc.whole)
+ 	sc.guards = gatecore.GuardsByTier(leftOut)
+ 	return sc, nil
+ }
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index aaf754452..3bd3e2422 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -326,11 +326,10 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	budget.printLine(request.stderr)
+ 	code := failed.code
+ 	exe.keepMeasurements(code)
+-	if sc.form == scopeCard {
+-		printLines(request.stderr, unrunEditedTestLines(cfg, request.root, sc, reached))
+-		if code == 0 {
+-			printNotRunTiers(request.stderr, notRunTiers(cfg, plan))
+-		}
++	// A --card scope and a --gate key of scope own read the change's files, so both name the changed tests they leave unrun.
++	printLines(request.stderr, unrunEditedTestLines(cfg, request.root, sc, reached))
++	if sc.form == scopeCard && code == 0 {
++		printNotRunTiers(request.stderr, notRunTiers(cfg, plan))
+ 	}
+ 	if closingLines := scopeKindOf(cfg).closingLines; closingLines != nil {
+ 		for _, line := range closingLines(cfg, plan, sc) {
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 61f00e609..31a9641df 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -9,7 +9,6 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
+-	"io/fs"
+ 	"maps"
+ 	"os"
+ 	"path"
+@@ -101,13 +100,18 @@ type scope struct {
+ 	// recordings maps each guard module's package directory to its tests that replay a recording.
+ 	// The guard step runs them beside the guard tests.
+ 	recordings map[string][]gatecore.GuardTest
+-	// editedTiers holds tier1 when a --card scope runs it beside its listed tiers, over its share in tiers:
+-	// no listed tier is or covers tier1, and a package of the scope holds tier1 tests where the change edits a test file.
++	// editedTiers holds tier1 when a --card scope or a --gate key of scope own runs it beside its listed tiers.
++	// It runs over its share in tiers.
++	// That holds when no listed tier is or covers tier1.
++	// A package of the scope must also hold tier1 tests where the change edits a test file.
+ 	editedTiers []int
+ 	// skip names the `//lym:watch` tests of modules that the scope's changed files leave alone, sorted.
+ 	// Each listed tier's run skips them.
+ 	skip []string
+ 	// changed holds the worktree-relative paths a --card scope's changes are read as, when changesRead is set.
++	// A --gate key of scope own reads them too, for its edited tier and its unrun changed tests.
++	// It does so whatever its scope narrowed to.
++	// Its modules then hold the packages of the changed test files alone.
+ 	// The guard scan drops the watched guard tests they leave alone.
+ 	changed     []string
+ 	changesRead bool
+@@ -267,6 +271,11 @@ func printLines(w io.Writer, lines []string) {
+ // The set is derived once per base and shared by the tiers that land on it.
+ // Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so;
+ // the guard step then takes the guard tests of the packages that depend on them.
++// Such a key also runs tier1 over the packages where the change edits a test file, as a --card scope does.
++// It reads the change's files from the parent merge base as a --card scope does.
++// That holds whether the derivation narrowed, widened to whole or took explicit targets.
++// A --guards call over explicit targets reads none.
++// So the call names the changed tests it leaves unrun; explicit targets run no tier1 beside them.
+ // A change touching a gate.risk.high_paths pattern's path widens a key of scope own to the dependents.
+ // A change whose every file a gate.risk.low_paths pattern matches narrows a key of scope diff.
+ // That key then runs the changed packages alone.
+@@ -308,7 +317,7 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 		if request.guards {
+ 			return targetsReach(ctx, cfg, location, root, request)
+ 		}
+-		return scope{form: scopeTargets}, nil
++		return withChangedTests(ctx, cfg, location, root, request, scope{form: scopeTargets}), nil
+ 	case request.all:
+ 		sc := allScope(ctx, cfg, location, root, request)
+ 		if request.tier0Base != "" && sc.whole {
+@@ -401,7 +410,7 @@ func goPackagesScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.
+ 
+ 	groups, wholeTiers := diffBaseGroups(cfg, location, root, request, form, green)
+ 	derive := impactset.DeriveTargets
+-	ownScope := request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn && !cfg.Language().Gate.OwnAsDiff && !highRiskChange(ctx, cfg, location, root, request)
++	ownScope := isOwnCall(cfg, request) && !highRiskChange(ctx, cfg, location, root, request)
+ 	changedOnly := ownScope || lowRiskChange(ctx, cfg, location, root, request)
+ 	if changedOnly {
+ 		derive = impactset.DeriveChangedTargets
+@@ -432,14 +441,36 @@ func goPackagesScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.
+ 		outcomes = append(outcomes, outcome)
+ 	}
+ 	fold := gatecore.FoldGoScope(tier0.Dir, outcomes, wholeTiers)
+-	if fold.Whole {
+-		return scope{form: form, whole: true, guardStep: true, guardDir: fold.GuardDir}, nil
++	sc := scope{form: form, whole: true, guardStep: true, guardDir: fold.GuardDir}
++	if !fold.Whole {
++		sc = scope{form: form, tiers: scopeShares(fold.Shares), guardStep: true, guardDir: fold.GuardDir, guards: fold.Guards}
++		if changedOnly {
++			sc.importers = importersOf(ctx, root, changed, request.stderr)
++		}
+ 	}
+-	sc := scope{form: form, tiers: scopeShares(fold.Shares), guardStep: true, guardDir: fold.GuardDir, guards: fold.Guards}
+-	if changedOnly {
+-		sc.importers = importersOf(ctx, root, changed, request.stderr)
++	// A key of scope own reads the change from the parent merge base whatever the derivation narrowed to,
++	// so a changed test of a tier the key does not list runs through the edited tier or is named as unrun.
++	// Every listed tier runs its own share, so the modules reach only the edited tier.
++	sc = withChangedTests(ctx, cfg, location, root, request, sc)
++	return withEditedTiers(cfg, request, root, sc), nil
++}
++
++// mergedModules returns modules with each module directory once.
++// Each holds the targets of all its entries, once each and sorted.
++func mergedModules(modules []moduleTargets) []moduleTargets {
++	targets := map[string][]string{}
++	var dirs []string
++	for _, module := range modules {
++		if _, seen := targets[module.dir]; !seen {
++			dirs = append(dirs, module.dir)
++		}
++		targets[module.dir] = append(targets[module.dir], module.targets...)
+ 	}
+-	return sc, nil
++	merged := make([]moduleTargets, len(dirs))
++	for i, dir := range dirs {
++		merged[i] = moduleTargets{dir: dir, targets: slices.Compact(slices.Sorted(slices.Values(targets[dir])))}
++	}
++	return merged
+ }
+ 
+ // highRiskChange reports whether the task's change touches a path a gate.risk.high_paths pattern matches.
+@@ -927,45 +958,3 @@ func moduleRelative(root, dir string, changed []string) []string {
+ 	}
+ 	return relative
+ }
+-
+-// cardPackages returns the Go packages of the named cards per module, read from the plan at the worktree's anchor.
+-func cardPackages(location *lymcwd.Location, root string, ids []string) ([]planparser.ModulePackages, error) {
+-	plan, cards, err := readCards(location, ids)
+-	if err != nil {
+-		return nil, err
+-	}
+-	return planparser.CardPackages(plan, cards, root), nil
+-}
+-
+-// readCards reads the plan at the worktree's anchor and returns it with the named cards, in the order of ids.
+-// An id is a card's number, or its number and slug as `N-slug`, with leading zeros ignored.
+-// An unknown id is refused naming the plan's ids,
+-// and a worktree with no plan is refused naming --all and explicit targets.
+-func readCards(location *lymcwd.Location, ids []string) (*planparser.Plan, []planparser.Card, error) {
+-	planDir := planparser.PlanDir(location.AnchorPath())
+-	if _, err := os.Stat(planparser.PlanOverview(location.AnchorPath())); errors.Is(err, fs.ErrNotExist) {
+-		return nil, nil, fmt.Errorf("gate test: --card needs the plan at %s, which this worktree does not hold; way forward: run the call from the task worktree that holds the plan, or use --all or explicit targets, then re-run the same command", planDir)
+-	}
+-	plan, err := planparser.ParsePlan(planDir)
+-	if err != nil {
+-		return nil, nil, fmt.Errorf("gate test: cannot read the plan at %s: %w; way forward: fix the plan, or use --all or explicit targets, then re-run the same command", planDir, err)
+-	}
+-	var cards []planparser.Card
+-	for _, id := range ids {
+-		index := slices.IndexFunc(plan.Cards, func(card planparser.Card) bool { return cardMatches(card, id) })
+-		if index < 0 {
+-			known := make([]string, len(plan.Cards))
+-			for i, card := range plan.Cards {
+-				known[i] = card.ID()
+-			}
+-			return nil, nil, errors.New(gatecore.UnknownCardRefusal(id, known))
+-		}
+-		cards = append(cards, plan.Cards[index])
+-	}
+-	return plan, cards, nil
+-}
+-
+-// cardMatches reports whether id names card: its number alone, or its number and slug as `N-slug`, leading zeros ignored.
+-func cardMatches(card planparser.Card, id string) bool {
+-	return gatecore.CardMatches(card.Number, card.Slug, id)
+-}
+diff --git a/internal/gatecli/scopecards.go b/internal/gatecli/scopecards.go
+new file mode 100644
+index 000000000..7fb362e05
+--- /dev/null
++++ b/internal/gatecli/scopecards.go
+@@ -0,0 +1,58 @@
++// scopecards.go reads the plan's cards that a `lym gate test --card` call names.
++// It resolves the card ids to cards and the cards to the Go packages they touch per module.
++
++package gatecli
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/gatecore"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// cardPackages returns the Go packages of the named cards per module, read from the plan at the worktree's anchor.
++func cardPackages(location *lymcwd.Location, root string, ids []string) ([]planparser.ModulePackages, error) {
++	plan, cards, err := readCards(location, ids)
++	if err != nil {
++		return nil, err
++	}
++	return planparser.CardPackages(plan, cards, root), nil
++}
++
++// readCards reads the plan at the worktree's anchor and returns it with the named cards, in the order of ids.
++// An id is a card's number, or its number and slug as `N-slug`, with leading zeros ignored.
++// An unknown id is refused naming the plan's ids,
++// and a worktree with no plan is refused naming --all and explicit targets.
++func readCards(location *lymcwd.Location, ids []string) (*planparser.Plan, []planparser.Card, error) {
++	planDir := planparser.PlanDir(location.AnchorPath())
++	if _, err := os.Stat(planparser.PlanOverview(location.AnchorPath())); errors.Is(err, fs.ErrNotExist) {
++		return nil, nil, fmt.Errorf("gate test: --card needs the plan at %s, which this worktree does not hold; way forward: run the call from the task worktree that holds the plan, or use --all or explicit targets, then re-run the same command", planDir)
++	}
++	plan, err := planparser.ParsePlan(planDir)
++	if err != nil {
++		return nil, nil, fmt.Errorf("gate test: cannot read the plan at %s: %w; way forward: fix the plan, or use --all or explicit targets, then re-run the same command", planDir, err)
++	}
++	var cards []planparser.Card
++	for _, id := range ids {
++		index := slices.IndexFunc(plan.Cards, func(card planparser.Card) bool { return cardMatches(card, id) })
++		if index < 0 {
++			known := make([]string, len(plan.Cards))
++			for i, card := range plan.Cards {
++				known[i] = card.ID()
++			}
++			return nil, nil, errors.New(gatecore.UnknownCardRefusal(id, known))
++		}
++		cards = append(cards, plan.Cards[index])
++	}
++	return plan, cards, nil
++}
++
++// cardMatches reports whether id names card: its number alone, or its number and slug as `N-slug`, leading zeros ignored.
++func cardMatches(card planparser.Card, id string) bool {
++	return gatecore.CardMatches(card.Number, card.Slug, id)
++}
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 0f418d80b..f2ccaac1f 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -602,6 +602,34 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		}
+ 	})
+ 
++	f.step(t, "a key of scope own runs tier1 over a changed package whose tier1 test file the change edits and names a changed test no run of it reaches, explicit targets included", func(t *testing.T) {
++		f.writeGates(t, "go", nil)
++		f.edit(t, "lib/use_test.go", fmt.Sprintf(scopesTier1File, "One"))
++		f.edit(t, "lib/late_test.go", "//go:build tier3\n\npackage lib\n\nimport \"testing\"\n\nfunc TestLate(t *testing.T) {}\n")
++		g := f.gate(t, f.pair, nil, "--gate", "darn-write")
++		if got := g.tierArgs(t); len(got) < 2 || !slices.Equal(got[0], []string{"./lib"}) || !slices.Equal(got[1], []string{"./lib"}) {
++			t.Errorf("tier invocations = %q; want tier0 and then tier1 over the changed package ./lib first", got)
++		}
++		for _, want := range []string{
++			"gate test: the change edits test files in lib, so tier1 runs over those packages too\n",
++			"gate test: the change adds or edits tier3 tests in lib that this call does not run: TestLate; way forward: lym gate test --tier 3 ./lib -- -run '^(TestLate)$'\n",
++		} {
++			if !strings.Contains(g.stdout.String(), want) {
++				t.Errorf("stdout = %q; want the line %q", g.stdout.String(), want)
++			}
++		}
++
++		// The pass above is on this tree, so the next call needs a record of its own to run.
++		// The tree-scoped command is the key's call followed by targets, which run alone and still leave the changed tests unrun.
++		f.removeGreen(t)
++		targeted := f.gate(t, f.pair, nil, "--gate", "darn-write", "./other")
++		f.wantArgs(t, targeted, []string{"./other"})
++		want := "gate test: the change adds or edits tier3 tests in lib that this call does not run: TestLate; way forward: lym gate test --tier 3 ./lib -- -run '^(TestLate)$'\n"
++		if !strings.Contains(targeted.stdout.String(), want) {
++			t.Errorf("explicit-targets stdout = %q; want the line %q", targeted.stdout.String(), want)
++		}
++	})
++
+ 	f.step(t, "a computed scope under dotnet runs the selected test project once with its class filter", func(t *testing.T) {
+ 		f.writeDotnet(t, nil)
+ 		f.edit(t, "cs/Lib/Circle.cs", "namespace Lib;\n\npublic class Circle { public int Radius; }\n")
+diff --git a/internal/gatecli/stepsdoc.go b/internal/gatecli/stepsdoc.go
+index 4240ac8a4..8350eb79a 100644
+--- a/internal/gatecli/stepsdoc.go
++++ b/internal/gatecli/stepsdoc.go
+@@ -40,6 +40,8 @@
+ // # Edited tiers
+ //
+ // Under the `go` scoper a `--card` scope also runs tier1 over the packages that hold tier1 tests.
++// A `--gate` key of scope `own` does so too, over the packages that hold a changed test file.
++// Explicit targets add no such run.
+ // Only a package where the change edits a test file counts.
+ // So a card that edits a package's tests, support files included, runs the package's tier1 tests at its gate.
+ // That holds though the gate lists only tier0, and a tier1 test the card breaks in the package fails there.
+@@ -55,8 +57,13 @@
+ // Its packages are those of the scope where the change edits a test file and some test file holds a tier1 test.
+ // A stderr line names tier1 and its packages.
+ // Bound: a tier1 test in a package where the change edits no test file waits for the batch gate.
++// Under a key of scope `own` it waits for the landing gate.
+ //
+ // A `--card` call then names the tests of the change's test files that it leaves unrun, passing or failing.
++// A call of a key of scope `own` names them too.
++// It reads the change from the parent merge base whatever its derivation narrowed to.
++// A high-risk, whole or explicit-targets call is included.
++// Bound: a `--guards` call over explicit targets names none.
+ // A test counts when its file is a changed `_test.go` file in a package of the scope.
+ // Its tier must also be declared and not manual, and the call must not run it.
+ // A run of its tier, or of a covering tier, runs it when it holds the test's package and does not skip it as held,
+@@ -68,6 +75,7 @@
+ // A command that takes targets and no `{args}` gets `--tier <n> <package>`.
+ // One that takes no targets gets `--tier <n>` alone.
+ // So a card whose own test is tier2 never reads its card gate as having run that test.
++// Nor does a writer whose verify call runs a key of scope `own`.
+ //
+ // # Guard step
+ //
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 98349c974..5ff5d49fc 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -34,7 +34,7 @@ package_budget_exempt: []
+ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|own|all|marked}.
+-# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole; a gate.tiers.<tier>.diff_only tier, and on the finalize key every tier on a change inside gate.risk.low_paths, runs over the diff from the merge base), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize; the guard step still runs every guard test outside them), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole; a gate.tiers.<tier>.diff_only tier, and on the finalize key every tier on a change inside gate.risk.low_paths, runs over the diff from the merge base), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize; the guard step still runs every guard test outside them; like card, a call also runs tier1 over a changed package whose test files the change edits and names each changed test it leaves unrun, with the call that runs it), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+ # A hub may also declare darn-guards, of scope marked, which the template leaves out: each time Darn-Write's verify gate passes, the row runs the key's call, and a failure goes to its cold gate fixer alone, never to the writer; Weave runs the same call once its implementer is done, before Code-Review, with its failure going to a cold gate fixer the same way; a hub without the key runs no such pass.
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+diff --git a/internal/gateslot/unruntests.go b/internal/gateslot/unruntests.go
+new file mode 100644
+index 000000000..4ef5ad35a
+--- /dev/null
++++ b/internal/gateslot/unruntests.go
+@@ -0,0 +1,25 @@
++// unruntests.go holds the stderr line on which a gate call names the changed tests it leaves unrun, and its reader.
++
++package gateslot
++
++import (
++	"slices"
++	"strings"
++)
++
++// UnrunTestsPrefix opens the stderr line on which a gate call names tests of one tier and package.
++// They are tests the change adds or edits that the call does not run.
++// A reader of the call's output finds those lines by it.
++const UnrunTestsPrefix = "gate test: the change adds or edits "
++
++// UnrunTestLines returns the lines of log that UnrunTestsPrefix opens, trimmed, each once, in log order.
++func UnrunTestLines(log string) []string {
++	var lines []string
++	for _, line := range strings.Split(strings.ReplaceAll(log, "\r\n", "\n"), "\n") {
++		line = strings.TrimSpace(line)
++		if strings.HasPrefix(line, UnrunTestsPrefix) && !slices.Contains(lines, line) {
++			lines = append(lines, line)
++		}
++	}
++	return lines
++}
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index 525d7ba5b..c95caaac7 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -59,6 +59,10 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // budget is the told time budget, counted from the gate's first arrival; a zero Limit or a nil Notify turns it off.
+ // Once it is spent, Notify gets one line naming the attempt and the failed runs so far, and the attempts go on.
+ // The line goes out at an arrival or while a verify command runs, never after the gate stopped running.
++// With recordsUnrun set, an arrival whose command passes records the changed tests the command left unrun.
++// Those are the lines of its log that name them, kept through verifytree.WriteUnrunTests in verifyDir for the review.
++// A pass that names none, and a darn-form pass that ran no command, clear the record.
++// A skipped arrival leaves it as it is.
+ //
+ // With treeScope nil the gate takes the round form.
+ // The comment lint runs before any test, from its own base.
+@@ -109,7 +113,7 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A command, merge base, tree scope or comment extension read error is a returned error.
+ // So is a failure to read git, a lint run error or a cancelled verify.
+ // None is a defect the writer can fix.
+-func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget) shuttleengine.Gate {
++func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget, recordsUnrun bool) shuttleengine.Gate {
+ 	attempt := 0
+ 	darnForm := treeScope != nil
+ 	paths := verifytree.NewPaths(worktreeRoot, verifyDir)
+@@ -200,6 +204,11 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 			switch {
+ 			case isScoped && scoped == "":
+ 				logger.Info("loomshed: verify gate ran nothing, the tree-scoped command is empty", "gate", siteLabel, "attempt", attempt)
++				if recordsUnrun {
++					if err := recordUnrunTests(verifyDir, ""); err != nil {
++						return shuttleengine.GateResult{}, err
++					}
++				}
+ 				return shuttleengine.GateResult{Passed: true}, nil
+ 			case isScoped:
+ 				runCommand = scoped
+@@ -227,6 +236,11 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 		}
+ 		switch res.Status {
+ 		case verifytree.StatusPassed, verifytree.StatusSkipped:
++			if recordsUnrun && res.Status == verifytree.StatusPassed {
++				if err := recordUnrunTests(verifyDir, res.Log); err != nil {
++					return shuttleengine.GateResult{}, err
++				}
++			}
+ 			return shuttleengine.GateResult{Passed: true}, nil
+ 		case verifytree.StatusDirty:
+ 			return dirtyResult(res, siteLabel, attempt), nil
+@@ -242,6 +256,23 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 	}
+ }
+ 
++// recordUnrunTests records in verifyDir the changed tests that the passing run's log at logPath names as left unrun.
++// An empty logPath records none.
++func recordUnrunTests(verifyDir, logPath string) error {
++	var lines []string
++	if logPath != "" {
++		log, err := os.ReadFile(logPath)
++		if err != nil {
++			return fmt.Errorf("loomshed: verify gate: read the verify log for its unrun tests: %w", err)
++		}
++		lines = gateslot.UnrunTestLines(string(log))
++	}
++	if err := verifytree.WriteUnrunTests(verifyDir, lines); err != nil {
++		return fmt.Errorf("loomshed: verify gate: %w", err)
++	}
++	return nil
++}
++
+ // runFailedTestsAlone runs failed alone through verifytree.Verify before the full command.
+ // It reports whether that run settles the arrival.
+ // A dirty tree settles it with the dirty paths and keeps failed for the next arrival.
+diff --git a/internal/loomshed/verifygate_budget_integration_test.go b/internal/loomshed/verifygate_budget_integration_test.go
+index 5de12abe4..91b864cd2 100644
+--- a/internal/loomshed/verifygate_budget_integration_test.go
++++ b/internal/loomshed/verifygate_budget_integration_test.go
+@@ -40,7 +40,7 @@ func TestVerifyGate_NoticesTheParentOnceItsBudgetIsSpent(t *testing.T) {
+ 			return func() { cancelled++ }
+ 		},
+ 	}
+-	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget)
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget, false)
+ 	requireFailure := func(t *testing.T) {
+ 		t.Helper()
+ 		if got, err := gate(); err != nil || got.Passed {
+diff --git a/internal/loomshed/verifygate_crash_integration_test.go b/internal/loomshed/verifygate_crash_integration_test.go
+index 953b5c293..55e3f1178 100644
+--- a/internal/loomshed/verifygate_crash_integration_test.go
++++ b/internal/loomshed/verifygate_crash_integration_test.go
+@@ -41,7 +41,7 @@ func TestVerifyGate_TerminalOnlyForARunnerCrash(t *testing.T) {
+ 			}
+ 			command := "cat '" + logSource + "'; exit " + tt.exit
+ 
+-			got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{})()
++			got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{}, false)()
+ 
+ 			if err != nil {
+ 				t.Fatalf("gate() error = %v; want nil", err)
+diff --git a/internal/loomshed/verifygate_integration_test.go b/internal/loomshed/verifygate_integration_test.go
+index 960c6028c..123763a33 100644
+--- a/internal/loomshed/verifygate_integration_test.go
++++ b/internal/loomshed/verifygate_integration_test.go
+@@ -54,7 +54,7 @@ func TestVerifyGate_Scenario(t *testing.T) {
+ 	}
+ 	runGate := func(t *testing.T) (passed bool, findings string) {
+ 		t.Helper()
+-		got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{})()
++		got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{}, true)()
+ 		if err != nil {
+ 			t.Fatalf("gate() error = %v; want nil", err)
+ 		}
+@@ -85,6 +85,27 @@ func TestVerifyGate_Scenario(t *testing.T) {
+ 		return
+ 	}
+ 
++	if !t.Run("records the changed tests a passing command names as left unrun, and clears them on a pass naming none", func(t *testing.T) {
++		line := "gate test: the change adds or edits tier2 tests in a that this call does not run: TestLate; way forward: lym gate test --tier 2 ./a"
++		setVerifyCommand(t, "echo progress; echo '"+line+"'")
++		if passed, findings := runGate(t); !passed {
++			t.Fatalf("gate() findings = %q; want a pass", findings)
++		}
++		if got, err := verifytree.ReadUnrunTests(verifyDir); err != nil || got != line {
++			t.Errorf("ReadUnrunTests() = %q, %v; want %q", got, err, line)
++		}
++
++		setVerifyCommand(t, "echo nothing left unrun")
++		if passed, findings := runGate(t); !passed {
++			t.Fatalf("gate() findings = %q; want a pass", findings)
++		}
++		if got, err := verifytree.ReadUnrunTests(verifyDir); err != nil || got != "" {
++			t.Errorf("ReadUnrunTests() after a pass naming none = %q, %v; want no record", got, err)
++		}
++	}) {
++		return
++	}
++
+ 	if !t.Run("passes without running on a verified tree", func(t *testing.T) {
+ 		setVerifyCommand(t, "true")
+ 		paths := verifytree.NewPaths(worktree, verifyDir)
+@@ -184,7 +205,7 @@ func (f roundGateFixture) commitFiles(t *testing.T, files map[string]string) str
+ // runGate runs the round form of the gate once, told the fixture's command and the given merge base reader, which may be nil.
+ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)) (passed bool, findings string) {
+ 	t.Helper()
+-	got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{})()
++	got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{}, false)()
+ 	if err != nil {
+ 		t.Fatalf("gate() error = %v; want nil", err)
+ 	}
+@@ -193,7 +214,7 @@ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)
+ 
+ // diffGate runs the darn form of the gate once, told the given command source, merge base reader and tree scope reader.
+ func (f roundGateFixture) diffGate(command, mergeBase func() (string, error), treeScope func() (string, bool, error)) (shuttleengine.GateResult, error) {
+-	return NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{})()
++	return NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{}, false)()
+ }
+ 
+ // TestVerifyGate_RoundScenario drives NewVerifyGate over a repo holding a small Go module and its gate.yaml, through the told command, the lint and the refusals.
+@@ -378,7 +399,7 @@ func TestVerifyGate_RoundScenario(t *testing.T) {
+ 			{"TreeScopeError", toldCommand, baseOf(firstPass.Commit), func() (string, bool, error) { return "", false, errors.New("tree scope unreadable") }, "tree scope unreadable"},
+ 		}
+ 		for _, tt := range tests {
+-			got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{})()
++			got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{}, false)()
+ 			if err == nil || !strings.Contains(err.Error(), tt.want) {
+ 				t.Errorf("%s: gate() error = %v; want it to contain %q", tt.name, err, tt.want)
+ 			}
+diff --git a/internal/loomshed/verifygate_rerun_integration_test.go b/internal/loomshed/verifygate_rerun_integration_test.go
+index e57e02564..9295a792e 100644
+--- a/internal/loomshed/verifygate_rerun_integration_test.go
++++ b/internal/loomshed/verifygate_rerun_integration_test.go
+@@ -64,7 +64,7 @@ func TestVerifyGate_DarnFormRunsTheFailedTestsAloneFirst(t *testing.T) {
+ 		return "echo full >> '" + fullRuns + "'; cat '" + fullReport + "'; exit " + fullExit, true, nil
+ 	}
+ 	told := func() (string, error) { return "lym gate test --wait --gate darn-write --stop-on-fail", nil }
+-	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{})
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{}, false)
+ 	wantAlone := "gate test --wait --stop-on-fail --tier 1 example.com/m/a -- -run ^(TestA)$"
+ 
+ 	if !t.Run("a failed full run names its failed tests and runs nothing alone", func(t *testing.T) {
+diff --git a/internal/shedadapters/rubric.go b/internal/shedadapters/rubric.go
+index 52a358fbc..d99b46381 100644
+--- a/internal/shedadapters/rubric.go
++++ b/internal/shedadapters/rubric.go
+@@ -24,6 +24,8 @@ type RubricNotes struct {
+ 	Amendment string
+ 	// ReviewBase fills review_base with the commit the Code-Review rubric's review range starts from.
+ 	ReviewBase string
++	// UnrunTests fills unrun_tests with the lines naming the changed tests the latest passing verify call left unrun.
++	UnrunTests string
+ }
+ 
+ // ReadRubric reads the rubric stencil name from stencilsDir and strips its stamp banner.
+@@ -55,6 +57,7 @@ func ReadRubric(stencilsDir, engine, name, specsDir string, notes RubricNotes) (
+ 		"gate_tiers":     noteOrNone(notes.GateTiers),
+ 		"amendment":      noteOrNone(notes.Amendment),
+ 		"review_base":    noteOrNone(notes.ReviewBase),
++		"unrun_tests":    noteOrNone(notes.UnrunTests),
+ 	})
+ 	if err != nil {
+ 		return "", fmt.Errorf("shedadapters: read rubric %q: %w", name, err)
+diff --git a/internal/shedadapters/rubric_test.go b/internal/shedadapters/rubric_test.go
+index 78f8b325a..4aa62019c 100644
+--- a/internal/shedadapters/rubric_test.go
++++ b/internal/shedadapters/rubric_test.go
+@@ -52,9 +52,19 @@ func TestReadRubric(t *testing.T) {
+ 		reviewBase string
+ 		// gateTiers is the text ReadRubric fills the gate_tiers marker from.
+ 		gateTiers string
+-		want      string
+-		wantErr   string
++		// unrunTests is the text ReadRubric fills the unrun_tests marker from.
++		unrunTests string
++		want       string
++		wantErr    string
+ 	}{
++		{
++			name:       "renders the unrun changed tests verbatim",
++			rubric:     "bouncer-rubric-test",
++			body:       "# Rubric\n\nUnrun:\n{{.unrun_tests}}\n",
++			specsDir:   "/abs/specs",
++			unrunTests: "gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLate",
++			want:       "# Rubric\n\nUnrun:\ngate test: the change adds or edits tier2 tests in lib that this call does not run: TestLate\n",
++		},
+ 		{
+ 			name:      "renders the gate tiers verbatim",
+ 			rubric:    "bouncer-rubric-test",
+@@ -186,7 +196,7 @@ func TestReadRubric(t *testing.T) {
+ 				writeStampedRubric(t, dir, name, body)
+ 			}
+ 
+-			got, err := ReadRubric(dir, rubricTestEngine, tt.rubric, tt.specsDir, RubricNotes{WebsterRecord: tt.websterRecord, Amendment: tt.amendment, GateTiers: tt.gateTiers, ReviewBase: tt.reviewBase})
++			got, err := ReadRubric(dir, rubricTestEngine, tt.rubric, tt.specsDir, RubricNotes{WebsterRecord: tt.websterRecord, Amendment: tt.amendment, GateTiers: tt.gateTiers, ReviewBase: tt.reviewBase, UnrunTests: tt.unrunTests})
+ 			if tt.wantErr != "" {
+ 				if err == nil {
+ 					t.Fatalf("ReadRubric() = nil error; want one containing %q", tt.wantErr)
+diff --git a/internal/shedrecipe/entries_burler.go b/internal/shedrecipe/entries_burler.go
+index 95017bad7..c6a48430e 100644
+--- a/internal/shedrecipe/entries_burler.go
++++ b/internal/shedrecipe/entries_burler.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // hasFanName reports whether any entry of the fan list names a fan; a nil list and a list of "" entries name none.
+@@ -221,7 +222,8 @@ func amendmentTitlesAt(path string) func() ([]string, error) {
+ // reviewRubricNotes gathers the notes that fill a review row's rubric stencil from env and the run directory's records.
+ // The row calls it at build and again at each round.
+ // The amendment note follows the generation record.
+-// A failed review base read is an error naming row.
++// The unrun-tests note is the record in env.VerifyDir of the changed tests the latest passing verify call left unrun.
++// A failed review base or record read is an error naming row.
+ func reviewRubricNotes(row RowIdentity, env Env, runDir string) (shedadapters.RubricNotes, error) {
+ 	notes := shedadapters.RubricNotes{
+ 		GateTiers: env.GateTiers,
+@@ -237,6 +239,13 @@ func reviewRubricNotes(row RowIdentity, env Env, runDir string) (shedadapters.Ru
+ 		}
+ 		notes.ReviewBase = base
+ 	}
++	if env.VerifyDir != "" {
++		unrun, err := verifytree.ReadUnrunTests(env.VerifyDir)
++		if err != nil {
++			return shedadapters.RubricNotes{}, fmt.Errorf("shedrecipe: BurlerReview: row %q: read the unrun changed tests: %w", row.Name, err)
++		}
++		notes.UnrunTests = unrun
++	}
+ 	return notes, nil
+ }
+ 
+diff --git a/internal/shedrecipe/entries_burlerhalves_test.go b/internal/shedrecipe/entries_burlerhalves_test.go
+index 72afd5e3d..eb18eb2bc 100644
+--- a/internal/shedrecipe/entries_burlerhalves_test.go
++++ b/internal/shedrecipe/entries_burlerhalves_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ 
+ 	"gopkg.in/yaml.v3"
+ )
+@@ -417,6 +418,20 @@ func TestBurlerReviewEntry_RubricStencil(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("FillsTheUnrunTestsNote", func(t *testing.T) {
++		env := newTestEnv(t)
++		const line = "gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLate"
++		if err := verifytree.WriteUnrunTests(env.VerifyDir, []string{line}); err != nil {
++			t.Fatalf("WriteUnrunTests() error = %v; want nil", err)
++		}
++		writeStencil(t, env.StencilsDir, "round-rubric", "Unrun:\n{{.unrun_tests}}\n")
++
++		profile, _ := captureReview(t, "review-row", stencilCfg, env)
++		if profile.Rubric != "Unrun:\n"+line+"\n" {
++			t.Errorf("profile.Rubric = %q; want the verify directory's unrun-tests record filled into the marker", profile.Rubric)
++		}
++	})
++
+ 	t.Run("FillsTheAmendmentNote", func(t *testing.T) {
+ 		env := newTestEnv(t)
+ 		writeStencil(t, env.StencilsDir, "round-rubric", "Amendment: {{.amendment}}\n")
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 3fdf893a9..7e3e18766 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -307,7 +307,8 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		if env.VerifyTreeScope != nil {
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
+-		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget), nil
++		// The writer's and the fix rounds' verify calls record the changed tests they leave unrun, which the review reads.
++		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget, true), nil
+ 	case gateDrift:
+ 		d := env.Drift
+ 		err := requireDriftSeams(entry, driftSeams{
+diff --git a/internal/shedrecipe/entries_gatefixer.go b/internal/shedrecipe/entries_gatefixer.go
+index 6c76562dc..5edc32afa 100644
+--- a/internal/shedrecipe/entries_gatefixer.go
++++ b/internal/shedrecipe/entries_gatefixer.go
+@@ -187,5 +187,6 @@ func resolveGuardsGate(row, key string, env Env) (shuttleengine.Gate, error) {
+ 		return nil, nil
+ 	}
+ 	command := func() (string, error) { return env.GuardCommand(key) }
+-	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}), nil
++	// The guard pass runs marked tests alone, so it leaves the verify call's record of unrun changed tests as it is.
++	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}, false), nil
+ }
+diff --git a/internal/shedrecipe/seam_enforcement_test.go b/internal/shedrecipe/seam_enforcement_test.go
+index 352126f61..fd880fb80 100644
+--- a/internal/shedrecipe/seam_enforcement_test.go
++++ b/internal/shedrecipe/seam_enforcement_test.go
+@@ -50,7 +50,8 @@ var shedrecipeAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine",
+ 	// internal/agentname is imported to validate a row's role_prefix; it forms no name here.
+ 	"github.com/Knatte18/loomyard/internal/agentname",
+-	// internal/verifytree is imported for the told PauseHold type of Env.VerifyHold; it resolves no geometry.
++	// internal/verifytree is imported for the told PauseHold type of Env.VerifyHold.
++	// It also reads the unrun-tests record in the told Env.VerifyDir, and it resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/verifytree",
+ 	// internal/darnengine is imported for the setting naming the darn writer's model; it resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/darnengine",
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index d2d21f538..8299919db 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -44,5 +44,9 @@
+ // It adds an optional trace of the failure to the plan.
+ // A later verify at that row that writes no record, a passing one included, removes it through RemoveLandingFailure.
+ //
++// The unrun-tests record is the never-tracked file `unrun-tests.txt` in the verify directory.
++// WriteUnrunTests keeps there the lines on which the latest passing verify call named the changed tests it left unrun.
++// ReadUnrunTests reads them for the review.
++//
+ // The package imports no resolver: the worktree and the directory are told through Paths.
+ package verifytree
+diff --git a/internal/verifytree/unruntests.go b/internal/verifytree/unruntests.go
+new file mode 100644
+index 000000000..615c0e8f4
+--- /dev/null
++++ b/internal/verifytree/unruntests.go
+@@ -0,0 +1,46 @@
++// unruntests.go keeps the record of the changed tests the latest passing verify call named as left unrun.
++
++package verifytree
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++)
++
++// unrunTestsName is the record's file in the verify directory.
++const unrunTestsName = "unrun-tests.txt"
++
++// WriteUnrunTests records lines in the verify directory dir.
++// The lines name the tests a passing verify call left unrun that the change adds or edits, one tier and package each.
++// Each call replaces the record, and one with no lines removes it, so the record speaks for the latest pass alone.
++func WriteUnrunTests(dir string, lines []string) error {
++	path := filepath.Join(dir, unrunTestsName)
++	if len(lines) == 0 {
++		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++			return fmt.Errorf("verifytree: remove the unrun-tests record: %w", err)
++		}
++		return nil
++	}
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		return fmt.Errorf("verifytree: create verify directory: %w", err)
++	}
++	if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
++		return fmt.Errorf("verifytree: write the unrun-tests record: %w", err)
++	}
++	return nil
++}
++
++// ReadUnrunTests returns the record WriteUnrunTests keeps in dir, its lines joined by newlines.
++// It returns "" when there is no record.
++func ReadUnrunTests(dir string) (string, error) {
++	data, err := os.ReadFile(filepath.Join(dir, unrunTestsName))
++	if os.IsNotExist(err) {
++		return "", nil
++	}
++	if err != nil {
++		return "", fmt.Errorf("verifytree: read the unrun-tests record: %w", err)
++	}
++	return strings.TrimSpace(string(data)), nil
++}
+diff --git a/internal/webstercli/verify_parity_integration_test.go b/internal/webstercli/verify_parity_integration_test.go
+index d4cb98234..b6d6cd2da 100644
+--- a/internal/webstercli/verify_parity_integration_test.go
++++ b/internal/webstercli/verify_parity_integration_test.go
+@@ -99,7 +99,7 @@ func TestGateParity_VerifyGate(t *testing.T) {
+ 			if got, err := finalCall(); err != nil || got != "lym gate test --wait --gate webster" {
+ 				t.Fatalf("webster verify call = (%q, %v); want (%q, nil)", got, err, "lym gate test --wait --gate webster")
+ 			}
+-			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.PaneCwd, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, nil, loomshed.VerifyBudget{})())
++			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.PaneCwd, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, nil, loomshed.VerifyBudget{}, false)())
+ 
+ 			websterFx := prepare()
+ 			wgeom := websterFx.CLI.geom
+diff --git a/pattern/PATTERN-test-only-code.md b/pattern/PATTERN-test-only-code.md
+index 0e87bec99..900592331 100644
+--- a/pattern/PATTERN-test-only-code.md
++++ b/pattern/PATTERN-test-only-code.md
+@@ -30,9 +30,12 @@ It loads every package of `lymnet`, so one that no `main` imports is examined to
+ It fails naming each function of a production file that no root reaches, outside the test-support packages.
+ An entry of its allowlist admits a function, with the reason naming the tests it serves or what reaches it that the analysis cannot see.
+ An entry that matches no unreachable function fails the guard.
+-The guard carries `//lym:only upkeep`, so no task's gate runs it:
+-the upkeep run on the main branch does, and each function it names becomes a board note.
+-A card may therefore add a function that only a later card calls.
++The guard carries `//lym:only darn-guards upkeep`.
++Every hub of this repository declares `gate.gates.darn-guards`, since a marker naming a key `gate.gates` does not hold refuses the gate.
++The guard pass runs it once a task's implementation is done, after Darn-Write's verify gate passes and after Weave,
++so a function the change leaves with no production caller fails ahead of Code-Review, and the pass's cold fixer gets it.
++No card, batch or landing gate runs it, so a card may add a function that only a later card calls.
++The upkeep run on the main branch runs it too, and each function it names becomes a board note.
+ 
+ - Bound: the analysis reads the Linux build alone, so the guard compiles on Linux only.
+   A function that only a Windows file calls fails the guard until it moves into a Windows-only file.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 595d8b2a1..10aa8df27 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -200,6 +200,8 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+ - A check that need not stop a task names `upkeep`:
+   the dead-code guard of [PATTERN-test-only-code](PATTERN-test-only-code.md),
+   and every test that builds a real .NET project, whatever its package and whether or not it is watched.
++  The dead-code guard names `darn-guards` beside it, so the guard pass runs it once per implementation,
++  where a card gate would fail a card whose new function only a later card calls.
+   The `upkeep` key's scope `marked` runs only the tests marked for it,
+   each under its own file's tier whatever tiers the key lists,
+   except that a `manual` tier must be listed by the key or covered by a tier it lists.
+@@ -211,7 +213,8 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+ - A marker naming a key `gate.gates` does not hold refuses the gate, naming the test.
+ - The marker stacks with the other directive lines in any order.
+ - Bound: a break only a landing check sees fails a task first at Finalize, which costs a landing round.
+-- Bound: dead code lands on `main` and waits for the next upkeep run to become a note.
++- Bound: dead code the guard pass's fixer leaves, or a merge from the parent brings in,
++  lands on `main` and waits for the next upkeep run to become a note.
+ 
+ ## Reflective tests carry `//lym:seam`
+ 

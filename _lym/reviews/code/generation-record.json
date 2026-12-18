@@ -3,10 +3,10 @@
   "judge_subject": {
     "kind": "code",
     "merge_base": "f2383044342cdb68ad5cf5f7a0632bd26112a2ba",
-    "head": "28b3dfbd17a20f78d402b078061893db2750bfc5",
-    "full_hash": "5fb527309a7510c24fbfd28777b1b3fe6fc78ba17d528737bdbae0814e2bf120",
-    "patch_id": "04474c65df95c7e4e4e3916f93a14deaf160178c"
+    "head": "43c4da7c126ed8c1a410bbf2f04d58667b50477a",
+    "full_hash": "e795a7a06e5f6eac6a7ff93fd3291b7679a909da5fc44ef5fdffb4b62b95fc0f",
+    "patch_id": "c9ce3163fd31ff7ef175c92eb110f26495c25c87"
   },
   "judge_base": "f2383044342cdb68ad5cf5f7a0632bd26112a2ba",
-  "judge_at": "2026-12-18T16:58:52Z"
+  "judge_at": "2026-12-18T17:12:43Z"
 }
