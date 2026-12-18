@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-18T21:27:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## trial-step3-rer-1b9c97-decisions
+
+- 12-18 21:27 landing by ly:DOBBY: trial-step3-rer-1b9c97-decisions: landed as 529159ce1fbf
+- 12-18 21:06 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: released, status draft → none, because research-note row: release the trial rerun; no operator hold
+- 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: body, profile none → driver, recipe none → darn, title, touches, because Promoted research note: a trial against real sandbox hubs takes profile driver
+- 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: handle R1 → T3, kind note → task, status none → draft, because research-note row: its wait tent-probe-private-home landed as 42084e2a7
+- 12-18 20:33 board-write by ly:orch: changed R1 trial-step3-rer-1b9c97-decisions: handle F2 → R1, labels, because The note is a trial rerun, so its type is research; it then promotes by the research-note row once tent-probe-private-home lands
+
 ## creel-machine-ma-followup-2b2ddd
 
 - 12-18 21:27 settle by ly:RELAY: relayed ly:orch's answer to question #9662 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
@@ -115,14 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 - 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
-
-## trial-step3-rer-1b9c97-decisions
-
-- 12-18 21:06 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: released, status draft → none, because research-note row: release the trial rerun; no operator hold
-- 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: body, profile none → driver, recipe none → darn, title, touches, because Promoted research note: a trial against real sandbox hubs takes profile driver
-- 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: handle R1 → T3, kind note → task, status none → draft, because research-note row: its wait tent-probe-private-home landed as 42084e2a7
-- 12-18 20:33 board-write by ly:orch: changed R1 trial-step3-rer-1b9c97-decisions: handle F2 → R1, labels, because The note is a trial rerun, so its type is research; it then promotes by the research-note row once tent-probe-private-home lands
 
 ## dobby-pass-wave-followup-5af1cb
 
