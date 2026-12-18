@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:56:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:56:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-bump-probe-fix
+
+- 12-18 12:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the removal of the replaced-binary restart. Commit 1886d6e76 added StartThroughReplacement as a stopgap until tenter's probe was fixed. Under v0.11.0 it is dead code whose doc comments are now false, and it would hide the replaced-binary half of the proof subtest. F2-F4 are fixed, no BLOCKING finding is open and the live gate is not red, so the ruling leaves no fixer work.
+- 12-18 12:41 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9288 to ly:tenter-bump-probe-fix:darn, because the orch answered the forward of the question
+- 12-18 12:41 settle by ly:orch: decision add: No test seam: the fix is the tenter v0.11.0 bump, because The probe fix lives in tenter (ten:namespaces-probe-replaced-binary, released as v0.11.0); loomyard holds no defect of its own, so no loomyard test can fail on base.
+- 12-18 12:41 settle by ly:AUTONOMY: handed question #9288 on to ly:orch, because the answerer escalated: The question asks to record a decision with `lym loom decision add` under a title opening 'No test seam'. An answerer never records a decision, and a `lym` verb that changes a run is refused to it. The board entry body and the decision record (Goal only; Scope, Decisions, Constraints and Acceptance criteria are empty) say only that loomyard bumps the tenter module. Neither says whether the red-first gate may pass on base or waives a test seam for a dependency-only fix. That is a design choice the record leaves open, so the orch decides it. The run has no plan under `_lym/plan`.
+- 12-18 12:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:41 settle by ly:AUTONOMY: started an answerer for question #9288 from ly:tenter-bump-probe-fix:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 12:32 board-write by ly:orch: changed T12 tenter-bump-probe-fix: recipe none → darn, triage_skip
+- 12-18 12:31 run-start by ly:DOBBY: started the run's first pass
+- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
+- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
+- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
+- 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
+- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## loomcli-core-landing-wiring
 
@@ -48,25 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
 - 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
-
-## tenter-bump-probe-fix
-
-- 12-18 12:41 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9288 to ly:tenter-bump-probe-fix:darn, because the orch answered the forward of the question
-- 12-18 12:41 settle by ly:orch: decision add: No test seam: the fix is the tenter v0.11.0 bump, because The probe fix lives in tenter (ten:namespaces-probe-replaced-binary, released as v0.11.0); loomyard holds no defect of its own, so no loomyard test can fail on base.
-- 12-18 12:41 settle by ly:AUTONOMY: handed question #9288 on to ly:orch, because the answerer escalated: The question asks to record a decision with `lym loom decision add` under a title opening 'No test seam'. An answerer never records a decision, and a `lym` verb that changes a run is refused to it. The board entry body and the decision record (Goal only; Scope, Decisions, Constraints and Acceptance criteria are empty) say only that loomyard bumps the tenter module. Neither says whether the red-first gate may pass on base or waives a test seam for a dependency-only fix. That is a design choice the record leaves open, so the orch decides it. The run has no plan under `_lym/plan`.
-- 12-18 12:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:41 settle by ly:AUTONOMY: started an answerer for question #9288 from ly:tenter-bump-probe-fix:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 12:32 board-write by ly:orch: changed T12 tenter-bump-probe-fix: recipe none → darn, triage_skip
-- 12-18 12:31 run-start by ly:DOBBY: started the run's first pass
-- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
-- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
-- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
-- 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
-- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## T10 burler-fix-rerun-no-review
 
