@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:28:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:28:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 creel-machine-ma-followup-2b2ddd
+## creel-machine-ma-followup-2b2ddd
 
+- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:28 board-write by operator: changed T8 creel-machine-ma-followup-2b2ddd: status running · Raddle-File → done
 - 12-18 21:28 settle by ly:RELAY: relayed ly:orch's answer to question #9667 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
 - 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
