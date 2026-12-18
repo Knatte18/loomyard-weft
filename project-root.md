@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T4<br>T10 |  |  | 22h<br>22h | loom |
-| T14 | **Let the listing hub orch run lym drift defer on a sandbox hub**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) | darn | T10 |  |  | 23h<br>1m | drift |
+| T14 | **Let the listing hub orch run lym drift defer on a sandbox hub**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) | darn | T10 |  |  | 23h<br>2m | drift |
 | T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T15<br>T4<br>T10 |  |  | 22h<br>22h | gate, burler, shed |
 | T42 | **State the rules writers and reviewers share once** | [`stencil-shared-review-rules`](design-stencil-shared-review-rules.md) | darn | T41 |  |  | 15h<br>15h | stencil |
 
@@ -80,7 +80,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | T21 |  | 15h<br>15h |  |
 
-## Bugs (4)
+## Bugs (5)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -88,6 +88,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B2 |  | **Card gate's cold fixer leaves an edit uncommitted, which lands in the card's commit** | [`cold-fixer-uncommitted-edit`](design-cold-fixer-uncommitted-edit.md) |  | 0m<br>0m | gate, webster |
 | B3 |  | **Race in TestPlaceTier_FarmRequestLostWithTheFarm hangs a gate for the tier timeout** | [`place-tier-farm-lost-race`](design-place-tier-farm-lost-race.md) |  | 0m<br>0m | gate, testkit, farm |
 | B4 |  | **A build skew inside a Weave batch is classed escalation-to-human, not build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) |  | 0m<br>0m | loom, webster, shed |
+| B5 |  | **Fork git guard reads quoted-heredoc data as a git command and fails the review round** | [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md) |  | 0m<br>0m | process, burler |
 
 ## Enhancements (3)
 
@@ -95,4 +96,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 11d<br>2d | codex, shuttle |
 | E2 |  | **Scoper none silently skips a nested Go module's tests** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) |  | 1m<br>1m | gate |
-| E3 |  | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) |  | 0m<br>0m | gate, burler, loom |
+| E3 |  | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) |  | 1m<br>1m | gate, burler, loom |

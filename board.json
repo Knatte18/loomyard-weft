@@ -1481,6 +1481,27 @@
       "body": "Imported from [issue #485](https://github.com/Knatte18/loomyard/issues/485).\n\n## What happened\n\nA run halted `blocked` at Weave with anomaly `escalation-to-human`. The reason was a build skew:\n\n\u003e batch 14-live-farm-tests stopped: weaver: batch prompt edit directive: editdirective: stencilstore: stencil \"engine/claude/edit-directive\" was written by lym build 28a7f514a37af0e384524146f780501a5cc21e29, which is newer than the running build ce423aa8ff9a56197efb05e274f770c813661e58, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board\n\n## Why it is abnormal\n\nlym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk.\n`loomengine.ClassifyHalt` gives that kind to a `failed` state only, so a skew met inside a Weave batch ends as a `blocked` escalation to a human.\nThe stop also carries two ways forward: the skew's own (restart the driver) and the generic \"fix what the stop names, then re-step the Weave row\".\n\n## What to do\n\nCarry the skew class through weaver's batch stop, so a stencil or config skew in a batch is classed `build-skew`.\n\nProvenance: lymnet-farm-layer/loom-halt.md\n",
       "created": "2026-12-18T06:34:28Z",
       "revised": "2026-12-18T06:34:28Z"
+    },
+    {
+      "id": 3013,
+      "handle": "B5",
+      "slug": "fork-git-guard-heredoc-data",
+      "title": "Fork git guard reads quoted-heredoc data as a git command and fails the review round",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "process",
+        "burler"
+      ],
+      "issues": [
+        484
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #484](https://github.com/Knatte18/loomyard/issues/484).\n\n## What happened\n\nA run halted `failed` at Code-Burler-Review (anomaly `producer-hard-failure`).\nThe review fork's command was a test loop: it matched a pattern with `grep` against a list of example command strings fed through a quoted heredoc (`done \u003c\u003c'LIST'`).\nOne of the example strings was a `git mv` line.\nNo git command was executed by the script.\n\nlym's report (the fork's command elided, home paths removed):\n\n\u003e shedadapters: Code-Burler-Review (burler-review): round 1 attempt 1: review: burler: fork \"\u003ctranscript\u003e\" ran a git-mutating command (\"...\"), counted as a state-changing git command outside every repository the fork created, run in the command's starting directory — a fork must never run a state-mutating git command that may change a repository it did not create; way forward: inspect the target's working tree, HEAD, branches, tags and remotes for what the fork changed, undo it, and resume the run\n\nHeredoc lines that are plain data in that command include `git mv app/s /r/_lym/s` and `git -C /r mv app/s _lym/s`.\n\n## Why it is abnormal\n\nThe fork-command check reads the body of a quoted heredoc as commands.\nA harmless command fails the whole round, and the way forward asks for an inspection and undo of changes that never happened.\n\n## What to do\n\nHave the check treat a heredoc body as data unless the heredoc feeds a shell, and add this case to its tests.\n\nProvenance: lym-dir-outside-anchor/loom-halt.md\n",
+      "created": "2026-12-18T06:34:36Z",
+      "revised": "2026-12-18T06:34:36Z"
     }
   ],
   "prime_owner": "neve",
