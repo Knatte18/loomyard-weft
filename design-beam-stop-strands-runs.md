@@ -1,6 +1,6 @@
 # Runs a beam stop ended stay halted under the next dobby
 
-`beam-stop-strands-runs` · Task · bug, dobby · running · PR-Review
+`beam-stop-strands-runs` · Task · bug, dobby · landing · Finalize
 
 ## Seen
 
