@@ -239,6 +239,12 @@ Decision: Shorten the line; move the cross-hub sender confirmation, the cross-ma
 
 Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
 
+### Added after Discussion (parent, 2026-12-18): Shorten PATTERN-tent-exits
+
+Decision: Shorten the line; move 'routes holding tokens' and the older lym's mid-session credential write to its background file.
+
+Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
@@ -287,3 +293,4 @@ Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrin
 - `PATTERN-gitrepo-client-boundary` — changes: Running git or writing remote-tracking refs: via gitexec/gitrepo; lym hooks only, no repo programs; only gitrepo/dotgit parse git output; fetch/pull/push under the remote-refs lock. (test) — added after Discussion (parent, 2026-12-18)
 - `PATTERN-owner-machine` — changes: Starting, resuming, pushing or landing a run, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf`; after absence, a catch-up from origin first. — added after Discussion (parent, 2026-12-18)
 - `PATTERN-agent-addressing` — changes: Naming or messaging an agent: names via `internal/agentname`, messages only through creel; authority only for a trusted hub's or approved machine's orch. (test) — added after Discussion (parent, 2026-12-18)
+- `PATTERN-tent-exits` — changes: Reaching out of a tent: network only via tenter's proxy; no lym credential readable; Slack within creel's daily budget; mail to untented strands only to its own hub's orch; no GitHub write but the host's `webster-reset` push. (test) — added after Discussion (parent, 2026-12-18)
