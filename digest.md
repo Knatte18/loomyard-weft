@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:23:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:23:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T45 weave-batch-skew-misclassed
+## weave-batch-skew-misclassed
 
+- 12-18 17:23 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
 - 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
