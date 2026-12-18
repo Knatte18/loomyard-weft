@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:44:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:44:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T51 answerer-swallows-operator-step
+
+- 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
+- 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
+- 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
 
 ## U2 approve-t21-nuget-policy
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 07:44 board-write by ly:triage: changed E2 tent-private-mounts: triage_skip, because E2 tent-private-mounts: not for now, its own text waits on the C# tent trial result.
 - 12-18 07:19 board-write by ly:orch: created E2 tent-private-mounts (note)
-
-## B1 answerer-swallows-operator-step
-
-- 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
-- 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
 
 ## T33 intake-untrusted-flood
 
