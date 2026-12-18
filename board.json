@@ -1355,23 +1355,32 @@
     },
     {
       "id": 3007,
-      "handle": "E2",
+      "handle": "T23",
       "slug": "scoper-none-silent-nested-module",
-      "title": "Scoper none silently skips a nested Go module's tests",
-      "kind": "note",
+      "title": "Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race",
+      "kind": "task",
       "labels": [
         "enhancement",
-        "gate"
+        "bug",
+        "gate",
+        "parsers",
+        "testkit",
+        "farm"
       ],
       "issues": [
-        489
+        489,
+        488,
+        486
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #489](https://github.com/Knatte18/loomyard/issues/489).\n\n## What happened\n\nA tier0 call on a live farm rig was expected to run the tests of two modules. The rig's hub declared no scoper:\n\n\u003e The default `none` takes no Go extras, so no nested module ran and nothing on stderr said so.\n\u003e The subtest had to set `scoper: go` itself; finding that took several farm test runs with temporary debug output.\n\n## Why it is abnormal\n\nA gate run that leaves out a nested module's tests looks the same as one that ran them, so the run can pass with tests never run.\n\n## What to do\n\nWhen the scoper is `none` and the named targets reach a nested Go module that is then not run, say so on stderr or in the result, naming the `scoper: go` setting.\n\nProvenance: lymnet-module-base/weaver-20-farm-provisions-every-module-a1.md\n",
+      "body": "Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.\n\n## Scoper none skips a nested module silently (issue #489)\n\nA tier0 call on a farm rig whose hub declared no scoper ran no nested Go module, and nothing on stderr said so.\nA run can pass with tests never run.\n\nWhen the scoper is `none` and the named targets reach a nested Go module that is then not run,\nsay so on stderr or in the result, naming the `scoper: go` setting.\n\n## Card gate passes extensionless renames to go test (issue #488)\n\nA card that lists extensionless data files (`neve-status`, the probe recordings) as renames made the gate pass each to `go test` as a package.\nTier0 failed on all of them, and no change to the card's code could clear it.\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files,\nso that only Go package targets reach `go test`.\n\n## Race in the place-tier farm-lost test (issue #486)\n\n`TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`) hung a gate for the tier's timeout, through a race in the test's fake.\nRaising `choicePeriod` in `farmchoice_test.go` is a timing change and may leave the race in place.\n\nRemove the race in the test's fake,\nand make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n",
+      "status": "draft",
       "created": "2026-12-18T06:33:07Z",
-      "revised": "2026-12-18T06:33:07Z"
+      "revised": "2026-12-18T06:35:51Z",
+      "profile": "solid"
     },
     {
       "id": 3008,
@@ -1396,28 +1405,6 @@
       "revised": "2026-12-18T06:33:32Z"
     },
     {
-      "id": 3009,
-      "handle": "B1",
-      "slug": "card-gate-extensionless-renames",
-      "title": "Card gate passes renamed extensionless data files to go test as packages",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "webster",
-        "parsers"
-      ],
-      "issues": [
-        488
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #488](https://github.com/Knatte18/loomyard/issues/488).\n\n## What happened\n\n\u003e The card lists extensionless data files (`neve-status`, the probe recordings) as renames.\n\u003e The gate passed each of them to `go test` as a package and failed tier0 on all four, with no change to the card's code able to clear it.\n\u003e The gate's cold fixer changed `internal/planparser` outside the card's targets; it is committed as `16: farm-packages-move (fix)`, and the installed `lym` does not hold it yet.\n\n## Why it is abnormal\n\nA card that renames data files cannot pass its gate, and only a change to lym's own parser cleared it.\n\n## What to do\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files, so that only Go package targets reach `go test`.\nUntil the installed `lym` holds it, the failure recurs.\n\nProvenance: lymnet-farm-layer/weaver-16-farm-packages-move-a1.md\n",
-      "created": "2026-12-18T06:33:40Z",
-      "revised": "2026-12-18T06:33:40Z"
-    },
-    {
       "id": 3010,
       "handle": "B2",
       "slug": "cold-fixer-uncommitted-edit",
@@ -1437,28 +1424,6 @@
       "body": "Imported from [issue #487](https://github.com/Knatte18/loomyard/issues/487).\n\n## What happened\n\nA card gate's cold fixer edited a file outside the card's work and did not commit it:\n\n\u003e The gate's cold fixer raised its `choicePeriod` in `farmchoice_test.go` and left the edit uncommitted, so it went into the card's commit.\n\nIn another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.\n\n## Why it is abnormal\n\nThe card's commit holds a change the card does not describe, so history and review attribute the fixer's edit to the card.\n\n## What to do\n\nAfter the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made, or refuse to go on while its edits are uncommitted.\n\nProvenance: lymnet-farm-layer/weaver-09-link-channels-a1.md, lymnet-farm-layer/weaver-16-farm-packages-move-a1.md\n",
       "created": "2026-12-18T06:33:48Z",
       "revised": "2026-12-18T06:33:48Z"
-    },
-    {
-      "id": 3011,
-      "handle": "B3",
-      "slug": "place-tier-farm-lost-race",
-      "title": "Race in TestPlaceTier_FarmRequestLostWithTheFarm hangs a gate for the tier timeout",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "testkit",
-        "farm"
-      ],
-      "issues": [
-        486
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #486](https://github.com/Knatte18/loomyard/issues/486).\n\n## What happened\n\nA card gate hung until the tier timeout in a test the card did not touch:\n\n\u003e The first gate run stuck for the tier's 20 minute timeout in `TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`), a race in that test's fake that the card does not touch.\n\u003e The gate's cold fixer raised its `choicePeriod` in `farmchoice_test.go`\n\n## Why it is abnormal\n\nA race in a test fake costs a whole tier timeout in any run that hits it.\nRaising a period is a timing change and may leave the race in place.\n\n## What to do\n\nRemove the race in the test's fake, and make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n\nProvenance: lymnet-farm-layer/weaver-09-link-channels-a1.md\n",
-      "created": "2026-12-18T06:34:21Z",
-      "revised": "2026-12-18T06:34:21Z"
     },
     {
       "id": 3012,

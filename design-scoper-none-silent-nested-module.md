@@ -1,22 +1,29 @@
-# Scoper none silently skips a nested Go module's tests
+# Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race
 
-`scoper-none-silent-nested-module` · Note · enhancement, gate
+`scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm · draft
 
-Imported from [issue #489](https://github.com/Knatte18/loomyard/issues/489).
+Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.
 
-## What happened
+## Scoper none skips a nested module silently (issue #489)
 
-A tier0 call on a live farm rig was expected to run the tests of two modules. The rig's hub declared no scoper:
+A tier0 call on a farm rig whose hub declared no scoper ran no nested Go module, and nothing on stderr said so.
+A run can pass with tests never run.
 
-> The default `none` takes no Go extras, so no nested module ran and nothing on stderr said so.
-> The subtest had to set `scoper: go` itself; finding that took several farm test runs with temporary debug output.
+When the scoper is `none` and the named targets reach a nested Go module that is then not run,
+say so on stderr or in the result, naming the `scoper: go` setting.
 
-## Why it is abnormal
+## Card gate passes extensionless renames to go test (issue #488)
 
-A gate run that leaves out a nested module's tests looks the same as one that ran them, so the run can pass with tests never run.
+A card that lists extensionless data files (`neve-status`, the probe recordings) as renames made the gate pass each to `go test` as a package.
+Tier0 failed on all of them, and no change to the card's code could clear it.
 
-## What to do
+Confirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files,
+so that only Go package targets reach `go test`.
 
-When the scoper is `none` and the named targets reach a nested Go module that is then not run, say so on stderr or in the result, naming the `scoper: go` setting.
+## Race in the place-tier farm-lost test (issue #486)
 
-Provenance: lymnet-module-base/weaver-20-farm-provisions-every-module-a1.md
+`TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`) hung a gate for the tier's timeout, through a race in the test's fake.
+Raising `choicePeriod` in `farmchoice_test.go` is a timing change and may leave the race in place.
+
+Remove the race in the test's fake,
+and make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.
