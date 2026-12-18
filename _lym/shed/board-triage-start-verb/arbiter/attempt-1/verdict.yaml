@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap, with the task's scope closed. The one decision finding, F6, is ruled: triageWorktree keeps its refusal of a worktree that is neither the prime nor a beam. D8 says the dobby concludes the agent from the triage record, and only the prime's or a beam's dobby runs, so an agent started anywhere else would leave a record nobody concludes. D8 also reads each note under the worktree's beam, which assumes a beam. The ruling stays within the board entry's goal and leaves the fixer nothing to do.
+  The BLOCKING finding F1 is closed: the verifier confirmed it fixed in 5cc1f89ac. The judge's verdict is CONTINUE. The round-1 fixer answered the MEDIUM design findings F3 and F4, and the LOW finding F7, with fixes that differ from the ones the review proposed. It answered F2 and F5 with new code and tests. Round 2's focus already covers those areas. So I chose continue over accept, letting round 2 re-review those fixes. Without the decision finding, the loop would have continued on its own anyway.
+verbs:
+  - |-
+    lym loom circling continue board-triage-start-verb --why "Arbiter ruling F6 (unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree, since D8 has the dobby conclude the agent from the record and only the prime's or a beam's dobby does, and D8 reads notes under the worktree's beam; it leaves no fixer work. Continue rather than accept: the judge's verdict is CONTINUE and the fixer answered F3, F4 and F7 differently and F2 and F5 with new code, so round 2 re-reviews them under its focus."
+rulings:
+  - finding: F6
+    call: |-
+      Keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam. D8 has the dobby conclude the agent from the record, and only the prime's or a beam's dobby does. Without the refusal, the record of an agent started elsewhere would never be concluded.
