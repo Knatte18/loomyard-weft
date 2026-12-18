@@ -1346,6 +1346,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 19:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-trial-step3-rerun-99d8c0f5`; notes waiting: none; notes gone: none; tasks released: none, because U3 is a user-type note, an operator step that the rule set never makes a task, so I set a triage_skip on it.
 - 12-18 19:54 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rerun-99d8c0f5, because the note-to-task row gives the module the line's notes
 - 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hold-bound`; notes waiting: none; notes gone: none; tasks released: none, because E2 opens with measuring the re-exec hold over a day of landings in a deployed dobby, which no agent run supplies, so I set a `triage_skip` on it, as was done for the sibling measure note E3.
 - 12-18 19:53 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hold-bound, because the note-to-task row gives the module the line's notes
