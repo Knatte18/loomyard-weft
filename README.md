@@ -75,7 +75,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T5<br>T2<br>T56<br>T53<br>T55<br>T4<br>T8<br>T34 |  |  | 2h<br>46m | dobby, batten |
+| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T5<br>T2<br>T56<br>T53<br>T55<br>T4<br>T8<br>T34 |  |  | 2h<br>47m | dobby, batten |
 
 ### Enhancements (1)
 
@@ -249,20 +249,20 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T30<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>2m | gate, landing, dobby, farm |
+| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T30<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>3m | gate, landing, dobby, farm |
 
 ### Layer K (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid | T7<br>T1<br>T16<br>T17<br>T30<br>T6<br>T3<br>T23<br>T46<br>T45<br>T20<br>T32<br>T21<br>T53<br>T12 |  |  | 4m<br>2m | gate, farm |
-| T55 | **A triage line the dobby starts on a live triage strand can go undelivered**<br>• After a beam stop and start, the triage agent idled with an empty line while the dobby counted it running. | [`triage-line-undelivered`](design-triage-line-undelivered.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T53 |  |  | 1h<br>59m | dobby |
+| T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid | T7<br>T1<br>T16<br>T17<br>T30<br>T6<br>T3<br>T23<br>T46<br>T45<br>T20<br>T32<br>T21<br>T53<br>T12 |  |  | 5m<br>2m | gate, farm |
+| T55 | **A triage line the dobby starts on a live triage strand can go undelivered**<br>• After a beam stop and start, the triage agent idled with an empty line while the dobby counted it running. | [`triage-line-undelivered`](design-triage-line-undelivered.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T53 |  |  | 1h<br>1h | dobby |
 
 ### Layer L (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T56<br>T53<br>T55 |  |  | 57m<br>57m | dobby |
+| T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T56<br>T53<br>T55 |  |  | 58m<br>57m | dobby |
 
 ### Layer M (1)
 
@@ -274,7 +274,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T43<br>T52<br>T56<br>T53<br>T55<br>T4<br>T8 |  |  | 20m<br>19m | dobby, arbiter |
+| T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T43<br>T52<br>T56<br>T53<br>T55<br>T4<br>T8 |  |  | 20m<br>20m | dobby, arbiter |
 
 ### Enhancements (1)
 
