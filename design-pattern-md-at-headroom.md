@@ -1,6 +1,6 @@
 # PATTERN.md sits at its headroom line, so every new entry stalls a run
 
-`pattern-md-at-headroom` · Task · enhancement, pattern, lint · running · Code-Burler-Fix
+`pattern-md-at-headroom` · Task · enhancement, pattern, lint · running · Code-Bouncer
 
 ## Seen
 
