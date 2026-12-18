@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:14:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:14:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-records-await
@@ -843,6 +843,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 13:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:58 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `stencil-shared-c-followup-992085`; notes waiting: none; notes gone: none; tasks released: none, because The one note asks the operator to decide whether Weaver may report OK over unrelated gate failures, so no run can build it yet; I set a triage_skip on it.
 - 12-18 12:54 settle by ly:AUTONOMY: dropped ly:peer-service-pairing:plan's reply #9306, because its forward has no entry in the relay record
