@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:42:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:42:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 septim-unattended-setup
 
+- 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: brief, because Brief still named 48 GB after the operator set 32 GB.
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 - 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
