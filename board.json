@@ -1383,15 +1383,15 @@
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Bump the tenter module in go.mod to the release that carries ten:namespaces-probe-replaced-binary.\nThat fix makes tenter's namespaces probe independent of its binary's path, so a pane start launched or revived through Confinement.Argv (internal/claudecli/machine.go) is no longer refused while an install renames a new lym over the running one.\nDecided on run tenting-approved-followup-6eea60 (option a): the fix lives in tenter, and loomyard only bumps the module.\nThe tenter release tag is the operator's call; ten:orch mails the version once tagged.",
       "created": "2026-12-17T14:23:09Z",
-      "revised": "2026-12-18T12:31:41Z",
+      "revised": "2026-12-18T12:31:59Z",
       "released": "2026-12-18T12:31:50Z",
-      "project": "closed-area",
-      "triage_skip": "triage agent 2026-12-18: waits on the tenter release tag, which the operator decides and ten:orch mails; the version to bump to is not known yet."
+      "project": "closed-area"
     },
     {
       "id": 3044,
