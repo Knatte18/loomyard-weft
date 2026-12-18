@@ -1,6 +1,6 @@
 # State the rules for changing code once
 
-`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · halted · Code-Bouncer
+`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · running · Code-Bouncer
 
 ## Source
 
