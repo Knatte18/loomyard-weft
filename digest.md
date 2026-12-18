@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:53:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:53:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 neve-gate-paral-150fed-decisions
+
+- 12-18 15:53 board-write by ly:orch: removed F1 neve-gate-paral-150fed-decisions
 
 ## B2 typing-lag-no-status-job
 
