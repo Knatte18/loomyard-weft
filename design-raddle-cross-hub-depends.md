@@ -1,6 +1,6 @@
 # Raddle proposals refuse a cross-hub depends_on
 
-`raddle-cross-hub-depends` · Task · bug, board · running · Drift-Verify
+`raddle-cross-hub-depends` · Task · bug, board · running · Code-Bouncer
 
 ## Seen
 
