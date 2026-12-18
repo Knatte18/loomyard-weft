@@ -1,6 +1,6 @@
 # Creel machine mail over a peer link without Slack
 
-`creel-machine-ma-followup-2b2ddd` · Note · enhancement, creel, farm
+`creel-machine-ma-followup-2b2ddd` · Task · enhancement, creel, farm · draft
 
 Two machines that a mail-carrying peer link joins exchange no creel mail unless both have Slack set up:
 a post still needs SendReady, meaning the orch's slack button and Slack readiness, and DeliverMachine needs the

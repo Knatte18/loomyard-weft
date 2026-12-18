@@ -924,10 +924,10 @@
     },
     {
       "id": 3082,
-      "handle": "E4",
+      "handle": "T17",
       "slug": "creel-machine-ma-followup-2b2ddd",
       "title": "Creel machine mail over a peer link without Slack",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "creel",
@@ -938,6 +938,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two machines that a mail-carrying peer link joins exchange no creel mail unless both have Slack set up:\na post still needs SendReady, meaning the orch's slack button and Slack readiness, and DeliverMachine needs the\ndaemon's Slack bridge. Letting a post to a machine that a mail-carrying link reaches pass without Slack\nreadiness, and letting a link's letter be delivered in a daemon without the Slack bridge, changes who may post\nacross machines, so it needs its own design of that gate. The run that added peer-link mail kept the narrower reading.\n\nThe arbiter of run creel-machine-mail-peer-links left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge, so the trust gate on cross-machine posts stays as it is.\n",
+      "status": "draft",
       "created": "2026-12-18T20:14:55Z",
       "revised": "2026-12-18T20:14:55Z",
       "project": "peer-machines"
