@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:44:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:44:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-local-tcp-blocks-vstest
 
+- 12-18 21:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:44 settle by ly:RELAY: started an answerer for question #9708 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:30 settle by ly:RELAY: relayed ly:orch's answer to question #9683 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
 - 12-18 21:30 settle by ly:RELAY: handed question #9683 on to ly:orch, because the answerer escalated: The decision record (Added after Discussion, parent, 2026-12-18) says the writer hands off with a halt naming the wait until tenter v0.15.0 exists. It says the orch resumes the run when ten:orch reports the tag. That matches the asker's plan to stay halted. The record says nothing about the red-first gate holding that handoff, or about adding the test in the same commit as the bump. How to get a halt handoff past the gate is a choice the record leaves open, and the orch controls the resume. I am in doubt, so the orch decides.
