@@ -27,3 +27,9 @@ and starts the strand again when the agent stays idle with the line undelivered.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-e8d336 -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 1 at Code-Bouncer of run triage-line-undelivered: Keep the change. The Idea's "already live" clause describes the Seen case and does not guard the check. Every start opens a fresh strand, so the literal condition never holds. The check and restart run on every triage agent before its deadline.
+<!-- /lym:ruling arbiter-r1-e8d336 -->
