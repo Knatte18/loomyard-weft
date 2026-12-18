@@ -71,7 +71,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Burler fix row reruns a round and halts**<br>• Code-Burler-Fix ran round 1 twice and the second pass halted with no accepted review | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T46<br>T45<br>T47<br>T54 |  |  | 2m<br>2m | burler, shed |
+| T10 | **Burler fix row reruns a round and halts**<br>• Code-Burler-Fix ran round 1 twice and the second pass halted with no accepted review | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T46<br>T45<br>T47<br>T54 |  |  | 3m<br>2m | burler, shed |
 | T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T16<br>T17<br>T6<br>T3<br>T34<br>T23<br>T46<br>T45<br>T2<br>T20 |  |  | 4h<br>1h | gate, farm, testkit |
 
 ## Layer I (1)
