@@ -2,7 +2,7 @@
 
 `budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm, shed
 
-Depends on: [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
+Depends on: [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
 
 Imported from [issue #499](https://github.com/Knatte18/loomyard/issues/499).
 

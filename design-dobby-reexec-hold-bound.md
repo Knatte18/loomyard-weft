@@ -2,8 +2,6 @@
 
 `dobby-reexec-hold-bound` · Note · enhancement, dobby
 
-Depends on: [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
-
 ## Seen
 
 With passes in the dobby's process, the binary check re-execs onto a changed lym binary only once no pass is in flight, and no pass starts until then.
