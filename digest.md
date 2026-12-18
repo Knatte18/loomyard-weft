@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:52:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:53:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
