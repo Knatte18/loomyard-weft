@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 21,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T13:51:26.896574746+01:00",
+  "deadline": "2026-12-18T14:21:26.896574746+01:00",
+  "strand_guid": "fec2af808c92a40fedd932846b69aa4f",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/drive-reports/drive-envelope-20261218-135126-b255.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/drive-reports/drive-report-20261218-135126-bb37.md",
+  "snapshot": {
+    "head": "11462b6eb53ea707d8105b5e6fb1071a826d6f98",
+    "branch": "loomcli-core-landing-wiring",
+    "dirty": {}
+  }
+}

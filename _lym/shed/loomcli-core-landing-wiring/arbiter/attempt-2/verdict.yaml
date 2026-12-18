@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Decision escalation at Code-Bouncer round 1. The task's scope is closed, and the review lists one decision finding, F2. The Refusal section reads none, the round has no BLOCKING finding (round-1-facts.md: 0), and the live gate is not red (live_red: false).
+
+  F2 says two queue subtests are kept beyond D3's four flows: AFailedEntryRemovalKeepsDone (finalize_queue_integration_test.go:566) and ACulpritLeaderLandsNothingAndGoesToItsFixer (finalize_queue_bisect_test.go:84). This is a reading of how far D3 reaches. D3 drops the other subtests "since internal/landingshed's tests hold the queue's rules". These two steps check wired-seam behaviour over the real hub. The first is a queue-entry removal that fails on the real store, made unwritable by chmod. The second is a culprit's hand-off to its fixer, with the merge record and failure log written by a real bisect. The change description says no table row can drive either case. So they fall outside the reason D3 gives for dropping a subtest. The queue family also stays under D3's bar: 2,461 git calls against 2,600. Keeping them leaves no fixer work.
+
+  The round's other findings are fixed. The fixer fixed F1 in 9464a4806, including a red check showing the restored assertion fails when the hardener branch is broken. It fixed F3 in 11462b6eb. Its tier-1 gate of ./internal/loomcli passed. With no fixer work left, no BLOCKING finding and a green gate, I accepted the round rather than spending a continue. No commit was made, and the worktree is unchanged.
+verbs:
+  - |-
+    lym loom circling accept loomcli-core-landing-wiring --why "Arbiter ruling on F2: keep AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer; D3 drops a subtest because landingshed's tests hold its rule, and these two assert wired-seam cases (a failed queue-entry removal over the real store, the culprit's hand-off to its fixer over a real bisect) no table row drives, with the queue family at 2,461 under D3's 2,600 bar. F1 and F3 are fixed by the round's fixer, the round has no BLOCKING finding and its gate is green, so no fixer work is left."
+  - |-
+    lym loom output-paths
+rulings:
+  - finding: F2
+    call: |-
+      Keep both AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer. D3's drop covers only subtests whose rule landingshed's tests hold, and no table row drives these two wired-seam cases. The queue family stays under D3's 2,600 bar, at 2,461, and the change description's two design-decision bullets stand.
