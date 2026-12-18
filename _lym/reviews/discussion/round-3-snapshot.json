@@ -1,0 +1,18 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "d8da7c66e3bc0d1c3e34473c3dbc00624c7ee01ebf0cc8e5750b497d201896ef",
+  "added_decisions": [
+    {
+      "title": "One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13)",
+      "digest": "93c97204b2942d2e6b88945c7d5409816292536bf318ab95a9846de4dc29dcee"
+    },
+    {
+      "title": "D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12)",
+      "digest": "75bf67a2c380e05fa1f59e267ef42ff250f6d7156ca042596f81c501980e519e"
+    }
+  ]
+}
