@@ -1,6 +1,6 @@
 # Halt note flattens the stop report and cuts the log tail mid-line
 
-`halt-note-flattens-stop-report` · Task · bug, friction · starting · Open-IDE
+`halt-note-flattens-stop-report` · Task · bug, friction · running · Preflight
 
 Imported from [issue #505](https://github.com/Knatte18/loomyard/issues/505).
 
