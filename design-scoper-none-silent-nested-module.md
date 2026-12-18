@@ -1,6 +1,6 @@
 # Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race
 
-`scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm · starting · Worktree-Create
+`scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm · starting · Seed-Child
 
 Depends on: [`peer-start-root-steps`](design-peer-start-root-steps.md)
 
