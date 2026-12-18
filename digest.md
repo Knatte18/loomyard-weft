@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:12:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:13:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-runs-in-process
 
+- 12-18 19:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 19:12 settle by arbiter: circling continue: Code-Bouncer round 1, because budget escalation at round 1, below the hard cap: BLOCKING F1 (inprocess-pass-rewrites-process-pause-gate-slug) is open and not deferred, the accept is closed and the continue is open, so the segment takes one more round for the reviewer to judge the fixer's fixed-differently answer to F1. Decision findings F4 and F6 are not ruled here: --in-scope and rulings do not apply at a budget cause.
 - 12-18 18:42 settle by ly:orch: decision add: Before figures now, after figures in note E3, because Board policy: an entry measuring a lym verb its own change alters plans only its before figures in its run; E3 already holds the after-deploy dobby measurement, so one note carries it.
 - 12-18 18:41 settle by ly:RELAY: handed question #9518 on to ly:orch, because the answerer escalated: The record leaves the choice open, and the answer needs a view across runs. The Bounds line "The change description names the dobby's resident memory and process count with nine runs, before and after." asks for the figures but does not say whether a derived "before" or a post-landing measurement may stand in for them. The decision record has no Decisions, Constraints or Auto-mode assumptions entries and no `Added after Discussion` entry on this point. Choosing (a) would relax a Bounds line, and choosing (b) needs a measurement on the live hub with nine runs, which is outside this run's records. The run has no plan. This is a design choice the record leaves open, and the answer would change the entry's scope.
