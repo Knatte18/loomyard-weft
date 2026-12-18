@@ -1,0 +1,1 @@
+Review segment of task `tent-grants-by-c0d30c-decisions` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept tent-grants-by-c0d30c-decisions" or "lym loom circling continue tent-grants-by-c0d30c-decisions".
