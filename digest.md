@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:43:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:44:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 dobby-catchup-board-ahead
 
+- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
 - 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
 - 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
