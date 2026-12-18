@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:16:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:16:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 beam-stop-strand-followup-637556
+
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
+- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## peer-service-pairing
 
@@ -31,11 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
 - 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
-
-## T9 beam-stop-strand-followup-637556
-
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
-- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## beam-stop-strands-runs
 
