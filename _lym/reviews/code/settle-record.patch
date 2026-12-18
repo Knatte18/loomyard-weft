@@ -1,0 +1,1204 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index be71932ca..ad902c7d2 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -113,8 +113,8 @@ The farm machine's forced command, its login, hands the start to `lym farm entry
+ which starts the farm's server in a session of its own, as the farm user, with its output in a log.
+ A start fetches no build.
+ The farm's `lym` is the operator's, which the peer setup script installs on the farm machine whenever it differs from the installed one,
+-and a signed, newer release a caller deploys replaces it, see Releases over the peer links below.
+-A farm that holds a release swaps to another only by update or by such a deploy.
++and a signed, newer release a caller deploys or the farm machine shares replaces it, see Releases over the peer links below.
++A farm that holds a release swaps to another only by update, by such a deploy or by its machine's shared release.
+ The deploy reaches the farm machine through its login, which runs no `lym`,
+ so a `lym` there that cannot serve never blocks the next release.
+ A swapped start whose start probes fail puts the previous `lym` back.
+@@ -230,7 +230,8 @@ A machine with the farm user keeps a peer setup script beside the peer record, a
+ The operator runs it as root inside the distribution that serves: `sudo sh <path>`.
+ It refuses when `runuser` or the farm user is missing.
+ It installs `openssh-server`, git and tmux, when the distribution lacks one.
+-It makes the policy directory and the status directory `/var/lib/lymfarm-status`, and installs this machine's `lym` as the farm server.
++It makes the policy directory, the release share `/var/lib/lymfarm-release` and the status directory `/var/lib/lymfarm-status`,
++and installs this machine's `lym` as the farm server.
+ It writes the policy file's directory but no peer: the policy holds each peer's key and ports, written by every verb that changes them.
+ It writes the login and the keys command wrapper, owned by root,
+ leaves the farm user's `authorized_keys` empty and root-owned, and writes the sshd drop-in with the SSH port, then restarts sshd.
+@@ -305,7 +306,27 @@ A machine passes on a release it installed:
+ its listeners restart as the new `lym` once their runs have ended, and connect again.
+ A farm server that serves as the operator's own user restarts the same way.
+ A farm user's server takes a new `lym` from a caller's deploy over SSH, a caller's push over the link,
+-or the next run of the peer setup script.
++the release its own machine shares, or the next run of the peer setup script.
++
++### A farm user's server follows its machine's release
++
++On a farm-user machine the operator's peer service shares the release the machine holds with the farm user's server.
++At each of its syncs, once a minute and at each change of the peer record, it copies that release and its `lym`
++into `/var/lib/lymfarm-release`, which the peer setup script makes owned by the operator and readable by the farm user.
++It shares only a release that verifies against the key the machine trusts and whose `lym` is the installed one,
++so a dev build or a hand deploy shares nothing.
++A production deploy on a machine that holds the release key signs a release.
++That release, or one the machine's peer service installs, so reaches the farm user's server within a minute.
++A deploy on a machine without the key signs no release,
++so the `lym` it installs is shared only when it matches a release the machine already holds.
++
++The server reads the share at its start, at each change there and on a timer that backs off to a minute.
++It takes the release there as a caller's push: verified against its pin, newer than the release it stores, runs or takes,
++refused neither by build nor by serial, its plugin tar matching the manifest and its `lym` probed before the swap.
++A release whose `lym` the server runs already, as after a run of the peer setup script, is stored and offered to every caller.
++So a machine that only sends runs to the farm takes the new release from the farm's offer at its next connection.
++A machine whose peer setup script ran before the share was one of its steps shares nothing until the script runs again,
++which `lym peer start` names as lacking.
+ 
+ ### Deploying to a farm-user machine over SSH
+ 
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index bbb97311d..414dc8acd 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -14,6 +14,8 @@
+ // Its peer-service mode, RunPeerService, runs until a signal and keeps the policy file in step with the peer record:
+ // it syncs at its start, at each change of the record and once a minute,
+ // so a policy directory made later gets the policy.
++// On a machine with the farm user each sync also shares the release the machine holds, and its lym.
++// It copies them into the release share the peer setup script makes, for the farm user's server to follow.
+ // It runs peerservice's discovery beside the sync, with the hubs the Host's HubFacts returns.
+ // It runs discovery again after a minute when it returns an error.
+ // A discovery that installed a release a peer pushed ends the service,
+@@ -64,6 +66,8 @@
+ // # Update
+ //
+ // The server changes its binary only by a release a caller pushes: the signed manifest, the plugin tar and the lym.
++// A farm user's server also follows the release its machine shares, which it judges and puts in place as a push.
++// Shared release below covers that.
+ // A request to update to another build by its SHA-256 alone is refused, and its caller is granted no run.
+ // A push is refused, and its caller granted no run, when its release fails a check.
+ // The release must verify against the pin and be of the server's platform.
+@@ -129,6 +133,20 @@
+ // A swapped start that runs the stored release and fails its start probes gives it up.
+ // When that cannot be recorded it puts nothing back and ends with the error.
+ //
++// # Shared release
++//
++// A farm user's server reads the release share of its machine at its start, at each change of the share and on a timer.
++// The timer's wait doubles from five seconds to a minute, and a change sets it back.
++// The operator's peer service copies the release the machine holds there, with its lym, which the farm user may read.
++// The server takes the release there when it verifies against the pin for this platform.
++// Its serial must be above the stored, running and pending ones, and neither its build nor its serial refused for good.
++// It copies the plugin tar into the install directory, which must unpack to the manifest's tree hash.
++// A release whose lym the server runs already is then stored, and offered to each caller as a stored release is.
++// For any other it copies the lym too, which must match the manifest's SHA-256, and takes it as an update.
++// A release whose parts fail such a check is not staged again until the share is written anew.
++// That update waits, probes, swaps and restarts as a pushed one does, and a failed probe refuses it for good.
++// A release refused, or one that cannot be put in place, leaves the server following the share for the next.
++//
+ // # RAM root
+ //
+ // The files of a run live in a tmpfs at the RAM root.
+diff --git a/lymnet/farmserve/installedrelease.go b/lymnet/farmserve/installedrelease.go
+index 25d2f2164..1e578d81f 100644
+--- a/lymnet/farmserve/installedrelease.go
++++ b/lymnet/farmserve/installedrelease.go
+@@ -1,5 +1,6 @@
+ // installedrelease.go has an own-user server follow a release its machine installs by another way than the server.
+ // The server then restarts as that release's lym, and so offers it over its links.
++// It also holds the wait both own-user and farm-user servers follow a release directory of their machine by.
+ 
+ package farmserve
+ 
+@@ -24,7 +25,16 @@ const (
+ // It reads the machine's release at a change of the release directory and on a timer.
+ // It returns once it took one or the server ends.
+ func (u *updater) followInstalled() {
+-	dir := u.releases.dirs().ReleaseDir()
++	u.followRelease(u.releases.dirs().ReleaseDir(), func() bool {
++		build, found := u.installedBuild()
++		return found && u.takeInstalled(build)
++	})
++}
++
++// followRelease calls take at its start, at each change of dir and on a timer whose wait doubles up to a minute.
++// A change of dir sets the wait back to its first value.
++// It returns once take reports true or the server ends.
++func (u *updater) followRelease(dir string, take func() bool) {
+ 	var watcher *watch.Watcher
+ 	var events <-chan watch.Event
+ 	defer func() {
+@@ -43,7 +53,7 @@ func (u *updater) followInstalled() {
+ 				watcher, events = opened, opened.Events()
+ 			}
+ 		}
+-		if build, found := u.installedBuild(); found && u.takeInstalled(build) {
++		if take() {
+ 			return
+ 		}
+ 		select {
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index 85659e803..e6192d93d 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -449,6 +449,7 @@ func serveOptions(host Host, args []string) (Options, string, bool) {
+ 		Backoff:          DefaultBackoff(),
+ 		IDFiles:          idFiles,
+ 		PolicyFile:       filepath.Join(netdirs.FarmPolicyDir, netdirs.FarmPolicyFileName),
++		ReleaseShare:     netdirs.FarmReleaseShareDir,
+ 	}
+ 	if *testBackoff > 0 {
+ 		if *testBackoff < testBackoffFloor {
+@@ -476,6 +477,8 @@ func serveOptions(host Host, args []string) (Options, string, bool) {
+ 		}
+ 		opts.PolicyRecheck = *testPolicyRecheck
+ 		opts.HubsRecheck = *testHubsRecheck
++		// A test's server never takes the release the machine running the test shares.
++		opts.ReleaseShare = ""
+ 	}
+ 	return opts, *failStart, true
+ }
+diff --git a/lymnet/farmserve/peerservice.go b/lymnet/farmserve/peerservice.go
+index 6af241db0..a9c5fb6f9 100644
+--- a/lymnet/farmserve/peerservice.go
++++ b/lymnet/farmserve/peerservice.go
+@@ -56,13 +56,17 @@ type PeerService struct {
+ 	After func(time.Duration) <-chan time.Time
+ 	// Discovery finds the machine's peers and exchanges offers with them; nil runs no discovery.
+ 	Discovery *peerservice.Discovery
++	// Release is the machine whose release a machine with the farm user shares in Dirs.ReleaseShare.
++	// A Release with no Lym shares none.
++	Release lymrelease.Machine
+ }
+ 
+ // RunPeerService keeps the policy file in step with the peer record until ctx ends, and then returns nil.
+ // It syncs at its start, at each change of the record, and once every recheck period,
+ // so a policy directory a root step makes later gets the policy within that period.
++// On a machine with the farm user each sync also shares the release the machine holds with the farm user's server.
+ // Two syncs start at least a second apart.
+-// A failed sync is logged once per episode and never ends the service.
++// A failed sync or share is logged once per episode and never ends the service.
+ // It runs the service's Discovery beside the sync, and kicks it at each change of the record.
+ // A discovery that returns an error is logged once per episode and run again after the recheck period.
+ // A discovery that returns peerservice.ErrInstalled ends the service, which returns that error.
+@@ -120,9 +124,10 @@ func RunPeerService(ctx context.Context, service PeerService) error {
+ 		}()
+ 	}
+ 
+-	warned := false
++	warned, shareWarned := false, false
+ 	for {
+-		if _, err := peerengine.SyncPolicy(service.Dirs, farmUser()); err != nil {
++		hasFarmUser := farmUser()
++		if _, err := peerengine.SyncPolicy(service.Dirs, hasFarmUser); err != nil {
+ 			err = fmt.Errorf("%w; way forward: fix the cause named there, or run `lym peer start` on this machine", err)
+ 			if warned {
+ 				netlog.Debug("farmserve: the policy is still not in step with the peer record", "err", err)
+@@ -133,6 +138,9 @@ func RunPeerService(ctx context.Context, service PeerService) error {
+ 		} else {
+ 			warned = false
+ 		}
++		if hasFarmUser {
++			shareWarned = shareRelease(service, shareWarned)
++		}
+ 		floor := after(peerServiceFloor)
+ 		wake := after(recheck)
+ 		for woken := false; !woken; {
+@@ -164,6 +172,25 @@ func RunPeerService(ctx context.Context, service PeerService) error {
+ 	}
+ }
+ 
++// shareRelease shares the release service's machine holds with the farm user's server, and reports whether it failed.
++// A failure is warned about when warned is false, the first of its episode, and logged at debug while it repeats.
++func shareRelease(service PeerService, warned bool) bool {
++	if service.Release.Lym == "" || service.Dirs.ReleaseShare == "" {
++		return false
++	}
++	_, err := lymrelease.Share(service.Release, service.Dirs.ReleaseShare)
++	if err == nil {
++		return false
++	}
++	err = fmt.Errorf("%w; way forward: fix the cause named there, after which the next sync shares the release", err)
++	if warned {
++		netlog.Debug("farmserve: the release is still not shared with the farm user", "err", err)
++	} else {
++		netlog.Warn("farmserve: the release is not shared with the farm user", "err", err)
++	}
++	return true
++}
++
+ // runDiscovery runs discovery until ctx ends and runs it again after the wait whenever it returns an error.
+ // An error is logged once per episode, which the next run that stays up ends.
+ // It reports true, and runs discovery no more, once discovery installed a release.
+@@ -291,6 +318,15 @@ func runPeerServiceMode(host Host, args []string) int {
+ 		dirs.PolicyFile = filepath.Join(dirs.State, netdirs.PeersDirName, "test-"+netdirs.FarmPolicyFileName)
+ 		service.FarmUser = func() bool { return false }
+ 	}
++	release := lymrelease.Machine{
++		Dirs: dirs.Release, Lym: lym, Home: home,
++		Production: host.Production,
++		ProbeBound: farmwire.UpdateProbeBound,
++		Probe: func(ctx context.Context, binary string) (string, error) {
++			return lymrelease.RunProbe(ctx, binary, farmwire.UpdateProbeBound)
++		},
++		TempDir: host.TempDir,
++	}
+ 	discovery := &peerservice.Discovery{
+ 		Dirs:     dirs,
+ 		Facts:    host.HubFacts,
+@@ -299,15 +335,7 @@ func runPeerServiceMode(host Host, args []string) int {
+ 		Operator: operator.Username,
+ 		WSL:      peerservice.InWSL(),
+ 		Status:   tailnet.Read,
+-		Release: lymrelease.Machine{
+-			Dirs: dirs.Release, Lym: lym, Home: home,
+-			Production: host.Production,
+-			ProbeBound: farmwire.UpdateProbeBound,
+-			Probe: func(ctx context.Context, binary string) (string, error) {
+-				return lymrelease.RunProbe(ctx, binary, farmwire.UpdateProbeBound)
+-			},
+-			TempDir: host.TempDir,
+-		},
++		Release:  release,
+ 	}
+ 	if listen != "" {
+ 		meetOnTestAddresses(discovery, listen, peer)
+@@ -315,7 +343,7 @@ func runPeerServiceMode(host Host, args []string) int {
+ 	if recheck > 0 {
+ 		discovery.After = func(wait time.Duration) <-chan time.Time { return time.After(min(wait, recheck)) }
+ 	}
+-	service.Dirs, service.Discovery = dirs, discovery
++	service.Dirs, service.Discovery, service.Release = dirs, discovery, release
+ 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+ 	defer stop()
+ 	err = RunPeerService(ctx, service)
+diff --git a/lymnet/farmserve/push.go b/lymnet/farmserve/push.go
+index 75485f008..a89401ddd 100644
+--- a/lymnet/farmserve/push.go
++++ b/lymnet/farmserve/push.go
+@@ -257,12 +257,9 @@ func (c *connection) dropRelease() {
+ // A failed store refuses the caller runs and closes the connection after the retry span.
+ func (c *connection) storeRunningRelease(release *incomingRelease) {
+ 	updates := c.dialer.updates
+-	previous := filepath.Join(updates.opts.InstallDir, netdirs.FarmPreviousServerName)
+-	// The binary the server runs stays even when it is no earlier release's lym.
+-	keepPrevious := keepsPrevious(updates.opts.InstallDir) || updates.opts.RunnerBinary == previous
+ 	var err error
+ 	if updates.opts.OwnUser == nil {
+-		err = updates.releases.store(release, keepPrevious)
++		err = updates.releases.store(release, updates.keepsPreviousBinary())
+ 	} else {
+ 		err = updates.installRelease(release, updates.opts.RunnerBinary)
+ 	}
+@@ -277,6 +274,13 @@ func (c *connection) storeRunningRelease(release *incomingRelease) {
+ 	c.closeAt(c.dialer.opts.Now().Add(updateRetryAfter))
+ }
+ 
++// keepsPreviousBinary reports whether a store of the release whose lym the server runs keeps the previous binary.
++// It keeps an earlier release's lym, and the binary the server runs even when that is no earlier release's lym.
++func (u *updater) keepsPreviousBinary() bool {
++	previous := filepath.Join(u.opts.InstallDir, netdirs.FarmPreviousServerName)
++	return keepsPrevious(u.opts.InstallDir) || u.opts.RunnerBinary == previous
++}
++
+ // takeReleaseUpdate takes release's lym as an update, whose chunks the caller sends next.
+ func (c *connection) takeReleaseUpdate(release *incomingRelease) {
+ 	updates := c.dialer.updates
+diff --git a/lymnet/farmserve/serve.go b/lymnet/farmserve/serve.go
+index 25062685d..31b3fc549 100644
+--- a/lymnet/farmserve/serve.go
++++ b/lymnet/farmserve/serve.go
+@@ -61,7 +61,7 @@ type Options struct {
+ 	// When its start probes fail, it puts the previous binary back and restarts as it.
+ 	Swapped bool
+ 	// BuildID, Machine and Threads are what the server tells each caller about itself, beside its pool.
+-	// The server changes its build only by a release a caller pushes.
++	// The server changes its build only by a release a caller pushes or its machine shares.
+ 	BuildID string
+ 	Machine string
+ 	// Threads is the machine's hardware thread count, by which a caller sizes the parallelism of its runs.
+@@ -130,6 +130,10 @@ type Options struct {
+ 	IDFiles IDFiles
+ 	// OwnUser is set in own-user mode, as AsOwnUser sets it; nil for a farm user's server.
+ 	OwnUser *OwnUser
++	// ReleaseShare is the directory a farm user's server finds the release its machine's operator shares in.
++	// The server takes that release by the checks of a caller's push.
++	// Empty, and every start in own-user mode, follows none.
++	ReleaseShare string
+ 	// Ready is called once the server is about to serve its stored pairings; nil calls nothing.
+ 	Ready func()
+ }
+@@ -181,6 +185,7 @@ func BuildID(path string) (string, error) {
+ // It returns an error naming the field for a pairing it cannot serve,
+ // and an error wrapping ctx's error when ctx ends before the pairing is read.
+ // A caller may update the server by pushing a release the pinned key signed, newer than the one it runs.
++// A farm user's server takes such a release from opts.ReleaseShare too, where its machine shares the one it holds.
+ // Run then replaces the process with a swapped start of the binary the update put in place.
+ // It returns only when that fails.
+ // A swapped start reads no pairing, and returns ErrRunning when another server holds the lock.
+@@ -400,6 +405,8 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 		if opts.OwnUser.Senders != nil {
+ 			s.loops.Go(s.followSenders)
+ 		}
++	} else if opts.ReleaseShare != "" {
++		s.loops.Go(s.updates.followShared)
+ 	}
+ 	if opts.StatusDir != "" {
+ 		readyStatusDir(opts)
+diff --git a/lymnet/farmserve/sharedrelease.go b/lymnet/farmserve/sharedrelease.go
+new file mode 100644
+index 000000000..dcea03802
+--- /dev/null
++++ b/lymnet/farmserve/sharedrelease.go
+@@ -0,0 +1,216 @@
++// sharedrelease.go has a farm user's server follow the release its machine's operator shares with it.
++// The server judges that release as one a caller pushes: verified against its pin, newer, not refused, then probed.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"syscall"
++
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
++	"github.com/Knatte18/lymnet/netlog"
++)
++
++// followShared takes each release the share directory holds that the farm is to take, until the server ends.
++// It reads the share at a change of the directory and on a timer.
++func (u *updater) followShared() {
++	u.followRelease(u.opts.ReleaseShare, func() bool {
++		u.takeShared()
++		// A release the farm refuses leaves the server serving, and it follows the share on for a newer one.
++		return false
++	})
++}
++
++// takeShared takes the release in the share directory when the farm is to take it, and reports whether it took one.
++// A release whose lym the server runs already is stored, as a caller's push of it is.
++// Any other release's lym is taken as an update, which waits for the farm's runs to end.
++// The update is then probed and put in place as a pushed release's lym is.
++// The plugin tar, and the lym of an update, are copied into the install directory and checked against the manifest first.
++// A release whose parts fail that check is not staged again until the share is written anew.
++// One the farm machine failed to copy or unpack is tried again at the next read.
++func (u *updater) takeShared() bool {
++	if u.busy() {
++		return false
++	}
++	// The signature is the last file a writer of the share replaces, so it identifies what the share holds.
++	// It is read before the release, so a share written meanwhile is never taken for the one that failed.
++	written, err := os.Stat(filepath.Join(u.opts.ReleaseShare, netdirs.ReleaseSignatureFileName))
++	if err != nil {
++		return false
++	}
++	if u.unfitShare != nil && os.SameFile(u.unfitShare, written) && u.unfitShare.ModTime().Equal(written.ModTime()) {
++		netlog.Debug("farmserve: the shared release failed its check and is not staged again", "dir", u.opts.ReleaseShare)
++		return false
++	}
++	signed, manifest, ok := u.sharedOffer()
++	if !ok {
++		return false
++	}
++	warnNotTaken := func(err error) {
++		netlog.Warn("farmserve: the shared release is not taken", "serial", manifest.Serial, "err", err)
++	}
++	// The unpack's directory is asked for before the release is staged.
++	// A refusal of it is no fault of the release, and may carry no system call's error.
++	if _, err := processTempDir(u.opts.TempDir); err != nil {
++		warnNotTaken(err)
++		return false
++	}
++	notTaken := func(err error) bool {
++		warnNotTaken(err)
++		// A system call's error is the farm machine's failure, which a later read may not meet.
++		if !errors.As(err, new(syscall.Errno)) {
++			u.unfitShare = written
++		}
++		return false
++	}
++	release, err := u.stageSharedPlugin(signed, manifest)
++	if err != nil {
++		return notTaken(err)
++	}
++	if manifest.LymSHA256 == u.opts.BuildID {
++		err := u.releases.store(release, u.keepsPreviousBinary())
++		release.discard()
++		if err != nil {
++			netlog.Warn("farmserve: the shared release of the lym the farm runs is not stored", "serial", manifest.Serial, "err", err)
++			return false
++		}
++		netlog.Info("farmserve: stored the shared release of the lym the farm runs", "serial", manifest.Serial)
++		return true
++	}
++	binary, err := u.stageSharedLym(manifest)
++	if err != nil {
++		release.discard()
++		return notTaken(err)
++	}
++	u.mu.Lock()
++	defer u.mu.Unlock()
++	if u.pending != nil || u.sched.draining() {
++		release.discard()
++		removeStaged(binary)
++		return false
++	}
++	p := &incomingUpdate{
++		build: manifest.LymSHA256, path: binary, release: release, shared: true, arrived: true,
++		whole: make(chan struct{}), over: make(chan struct{}),
++	}
++	close(p.whole)
++	u.pending = p
++	idle := u.sched.holdForUpdate("update: the farm takes lym build " + shortBuild(p.build) +
++		", which its machine shares, once its active runs end; new runs wait for it")
++	netlog.Info("farmserve: taking the release its machine shares", "serial", manifest.Serial, "build", p.build)
++	u.goroutines.Go(func() { u.await(p, idle) })
++	return true
++}
++
++// busy reports whether the farm takes an update or drains, so it takes no other.
++func (u *updater) busy() bool {
++	u.mu.Lock()
++	defer u.mu.Unlock()
++	return u.pending != nil || u.sched.draining()
++}
++
++// sharedOffer returns the release in the share directory when the farm is to take it.
++// The release must verify against the farm's pin for this platform, and its serial must be above the stored one's.
++// It must also pass the checks of a caller's push.
++// Its serial is then above the running and pending ones, and neither its build nor its serial is refused.
++func (u *updater) sharedOffer() (lymrelease.Signed, lymrelease.Manifest, bool) {
++	share := u.opts.ReleaseShare
++	none := func(err error) (lymrelease.Signed, lymrelease.Manifest, bool) {
++		if err != nil {
++			netlog.Debug("farmserve: the shared release is not read", "dir", share, "err", err)
++		}
++		return lymrelease.Signed{}, lymrelease.Manifest{}, false
++	}
++	pin, pinned, err := u.releases.trusted()
++	if err != nil || !pinned {
++		return none(err)
++	}
++	signed, found, err := lymrelease.ReadRelease(share)
++	if err != nil || !found {
++		return none(err)
++	}
++	manifest, err := lymrelease.Verify(signed, pin.PublicKey, lymrelease.ThisPlatform())
++	if err != nil {
++		return none(err)
++	}
++	if stored, _ := u.releases.storedAbove(manifest.Serial); stored >= manifest.Serial {
++		return none(nil)
++	}
++	_, running, _ := u.releases.running()
++	if refusal := u.pushRefusal(signed, manifest, running.Serial); refusal != "" {
++		netlog.Debug("farmserve: the shared release is not taken", "serial", manifest.Serial, "cause", refusal)
++		return none(nil)
++	}
++	return signed, manifest, true
++}
++
++// stageSharedPlugin copies the shared release's plugin tar into the install directory and checks it against manifest.
++// It returns the release of signed, whose plugin tar arrived whole and checked.
++func (u *updater) stageSharedPlugin(signed lymrelease.Signed, manifest lymrelease.Manifest) (*incomingRelease, error) {
++	tarPath, err := u.copyFromShare(netdirs.ReleasePluginTarFileName)
++	if err != nil {
++		return nil, err
++	}
++	release := &incomingRelease{signed: signed, manifest: manifest, tarPath: tarPath, whole: true}
++	if err := checkPluginTar(tarPath, manifest.PluginTreeHash, u.opts.TempDir); err != nil {
++		release.discard()
++		return nil, err
++	}
++	return release, nil
++}
++
++// stageSharedLym copies the shared release's lym into the install directory and returns the copy's path.
++// It returns an error, and leaves no copy, when the copy does not hash to the manifest's lym.
++func (u *updater) stageSharedLym(manifest lymrelease.Manifest) (string, error) {
++	binary, err := u.copyFromShare(netdirs.ReleaseShareLymName)
++	if err != nil {
++		return "", err
++	}
++	sum, err := lymrelease.FileSHA256(binary)
++	if err == nil && sum != manifest.LymSHA256 {
++		err = fmt.Errorf("the shared lym has SHA-256 %s, not the manifest's %s", shortBuild(sum), shortBuild(manifest.LymSHA256))
++	}
++	if err != nil {
++		removeStaged(binary)
++		return "", err
++	}
++	return binary, nil
++}
++
++// copyFromShare copies the file name of the share directory into a new file of the install directory.
++// It returns the new file's path.
++// A file past maxUpdateBytes is refused, as a caller's push past that bound is.
++func (u *updater) copyFromShare(name string) (string, error) {
++	source, err := os.Open(filepath.Join(u.opts.ReleaseShare, name))
++	if err != nil {
++		return "", fmt.Errorf("read the shared %s: %w", name, err)
++	}
++	defer source.Close()
++	target, err := os.CreateTemp(u.opts.InstallDir, netdirs.FarmUpdatePrefix+"*")
++	if err != nil {
++		return "", fmt.Errorf("copy the shared %s: %w", name, err)
++	}
++	copied, copyErr := io.Copy(target, io.LimitReader(source, maxUpdateBytes+1))
++	err = errors.Join(copyErr, target.Close())
++	if err == nil && copied > maxUpdateBytes {
++		err = fmt.Errorf("it passes the bound of %d bytes", maxUpdateBytes)
++	}
++	if err != nil {
++		removeStaged(target.Name())
++		return "", fmt.Errorf("copy the shared %s: %w", name, err)
++	}
++	return target.Name(), nil
++}
++
++// removeStaged removes the file at path, which the server staged in its install directory, and warns when it stays.
++func removeStaged(path string) {
++	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		netlog.Warn("farmserve: a staged file stays in the install directory", "path", path, "err", err)
++	}
++}
+diff --git a/lymnet/farmserve/sharedrelease_integration_linux_test.go b/lymnet/farmserve/sharedrelease_integration_linux_test.go
+new file mode 100644
+index 000000000..fa8637651
+--- /dev/null
++++ b/lymnet/farmserve/sharedrelease_integration_linux_test.go
+@@ -0,0 +1,134 @@
++// sharedrelease_integration_linux_test.go drives a farm user's server over the release its machine shares.
++// The probe it runs is real, of a script that passes it.
++
++package farmserve
++
++import (
++	"bytes"
++	"crypto/ed25519"
++	"os"
++	"path/filepath"
++	"strconv"
++	"testing"
++
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
++	"github.com/Knatte18/lymnet/testkit/netkit"
++	"github.com/Knatte18/lymnet/testkit/tiercheck"
++)
++
++// shareOnMachine writes into share a release with serial, signed by signer, whose lym is the file at lym, and that lym.
++func shareOnMachine(t *testing.T, share string, signer ed25519.PrivateKey, serial uint64, lym string) {
++	t.Helper()
++	ref, pluginTar := netkit.Plugin(t, "plugin")
++	signed := netkit.Release(t, signer, serial, "commit", lym, ref, pluginTar)
++	mustDo(t, lymrelease.WriteRelease(share, signed, bytes.NewReader(pluginTar)))
++	content, err := os.ReadFile(lym)
++	mustDo(t, err)
++	mustDo(t, os.WriteFile(filepath.Join(share, netdirs.ReleaseShareLymName), content, 0o755))
++}
++
++func TestAFarmUserServerTakesOnlyAVerifiedNewerSharedRelease(t *testing.T) {
++	tiercheck.Require(t, 1)
++	t.Parallel()
++	const sharedSerial = 2
++	tests := []struct {
++		name string
++		// arrange shares a release for u's farm, whose pin is netkit.Signer(1).
++		// script is a lym that passes the probe, and u.opts.RunnerBinary the lym the server runs.
++		arrange     func(t *testing.T, u *updater, share, script string)
++		wantTaken   bool
++		wantRestart bool
++		wantStored  uint64
++		// wantUnfit says the release is left alone, with its lym put right, until the share is written anew.
++		wantUnfit bool
++	}{
++		{"ANewerReleaseIsProbedAndPutInPlace", func(t *testing.T, _ *updater, share, script string) {
++			shareOnMachine(t, share, netkit.Signer(1), sharedSerial, script)
++		}, true, true, sharedSerial, false},
++		{"AReleaseOfTheLymTheServerRunsIsStoredWithNoRestart", func(t *testing.T, u *updater, share, _ string) {
++			shareOnMachine(t, share, netkit.Signer(1), sharedSerial, u.opts.RunnerBinary)
++		}, true, false, sharedSerial, false},
++		{"AReleaseOfAnotherKeyIsNotTaken", func(t *testing.T, _ *updater, share, script string) {
++			shareOnMachine(t, share, netkit.Signer(2), sharedSerial, script)
++		}, false, false, 0, false},
++		{"AReleaseNotAboveTheStoredOneIsNotTaken", func(t *testing.T, u *updater, share, script string) {
++			storeOnFarm(t, u.opts.InstallDir, script, sharedSerial+1)
++			shareOnMachine(t, share, netkit.Signer(1), sharedSerial, script)
++		}, false, false, sharedSerial + 1, false},
++		{"ARefusedBuildIsNotTakenAgain", func(t *testing.T, u *updater, share, script string) {
++			build, err := lymrelease.FileSHA256(script)
++			mustDo(t, err)
++			changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) {
++				record.refuseRelease(build, sharedSerial, "its probe failed")
++			})
++			shareOnMachine(t, share, netkit.Signer(1), sharedSerial, script)
++		}, false, false, 0, false},
++		{"ALymThatDoesNotMatchItsManifestIsNotTaken", func(t *testing.T, _ *updater, share, script string) {
++			shareOnMachine(t, share, netkit.Signer(1), sharedSerial, script)
++			mustDo(t, os.WriteFile(filepath.Join(share, netdirs.ReleaseShareLymName), []byte("another lym"), 0o755))
++		}, false, false, 0, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			installDir, share := t.TempDir(), t.TempDir()
++			u := updaterIn(t, installDir)
++			u.opts.ReleaseShare = share
++			u.opts.RunnerBinary = filepath.Join(installDir, "own-lymfarm")
++			mustDo(t, os.WriteFile(u.opts.RunnerBinary, []byte("own lym"), 0o700))
++			ownID, err := lymrelease.FileSHA256(u.opts.RunnerBinary)
++			mustDo(t, err)
++			u.opts.BuildID = ownID
++			u.releases = newReleaseStore(installDir, ownID)
++			pinRelease(t, installDir, netkit.Signer(1))
++			restarted := make(chan string, 1)
++			u.restart = func(binary string) { restarted <- binary }
++			script := scriptRunner(t, "echo "+strconv.Itoa(u.opts.HandshakeVersion))
++			tt.arrange(t, u, share, script)
++
++			if taken := u.takeShared(); taken != tt.wantTaken {
++				t.Fatalf("takeShared() = %v; want %v", taken, tt.wantTaken)
++			}
++
++			if tt.wantRestart {
++				installed := filepath.Join(installDir, netdirs.FarmServerName)
++				if got := awaited(t, restarted, "restart as the shared lym"); got != installed {
++					t.Errorf("restart(%q); want %q", got, installed)
++				}
++				want, err := os.ReadFile(script)
++				mustDo(t, err)
++				if got, err := os.ReadFile(installed); err != nil || !bytes.Equal(got, want) {
++					t.Errorf("installed server = %q, %v; want the shared lym", got, err)
++				}
++			} else {
++				if u.busy() {
++					t.Error("the farm takes an update; want none pending")
++				}
++				leftovers, err := filepath.Glob(filepath.Join(installDir, netdirs.FarmUpdatePrefix+"*"))
++				mustDo(t, err)
++				if len(leftovers) != 0 {
++					t.Errorf("the install directory keeps %v; want no staged file", leftovers)
++				}
++			}
++			if got := storedSerial(t, releaseDirs(installDir).ReleaseDir()); got != tt.wantStored {
++				t.Errorf("stored release's serial = %d; want %d", got, tt.wantStored)
++			}
++
++			if tt.wantUnfit {
++				u.restart = func(binary string) { restarted <- binary }
++				content, err := os.ReadFile(script)
++				mustDo(t, err)
++				mustDo(t, os.WriteFile(filepath.Join(share, netdirs.ReleaseShareLymName), content, 0o755))
++				if u.takeShared() {
++					t.Error("takeShared() = true before the share was written anew; want false")
++				}
++				shareOnMachine(t, share, netkit.Signer(1), sharedSerial, script)
++				if !u.takeShared() {
++					t.Fatal("takeShared() = false once the share was written anew; want true")
++				}
++				awaited(t, restarted, "restart as the shared lym")
++			}
++		})
++	}
++}
+diff --git a/lymnet/farmserve/update.go b/lymnet/farmserve/update.go
+index 1b8dc27ac..066783db2 100644
+--- a/lymnet/farmserve/update.go
++++ b/lymnet/farmserve/update.go
+@@ -190,6 +190,9 @@ type updater struct {
+ 	releases *releaseStore
+ 	// connectedOnce settles the previous binary at a swapped start's first connection.
+ 	connectedOnce sync.Once
++	// unfitShare is the signature file of the last shared release whose parts failed their check, nil while none did.
++	// Only the goroutine that follows the release share reads and writes it.
++	unfitShare os.FileInfo
+ 
+ 	// mu guards pending, blocked and the received state, release and claimed mark of each update.
+ 	mu      sync.Mutex
+@@ -209,6 +212,9 @@ type incomingUpdate struct {
+ 	release *incomingRelease
+ 	// installed says the server's machine installed the binary itself, so no caller sends it and conn and file are nil.
+ 	installed bool
++	// shared says the binary is the lym of the release the server's machine shares.
++	// No caller sends it, so conn and file are nil.
++	shared bool
+ 	// claimed is set by whichever comes first: the swap, or a repin that gives the update up.
+ 	claimed bool
+ 	// digest and size are those of what arrived so far.
+@@ -236,9 +242,13 @@ func (u *updater) begin(c *connection, build string) (*incomingUpdate, string) {
+ 	}
+ 	if u.pending != nil {
+ 		u.blocked = append(u.blocked, c)
+-		if u.pending.installed {
++		switch {
++		case u.pending.installed:
+ 			return nil, fmt.Sprintf("the farm restarts as lym build %s, which its machine installed; "+
+ 				"way forward: this caller asks again at its next connection, once the farm has restarted", shortBuild(u.pending.build))
++		case u.pending.shared:
++			return nil, fmt.Sprintf("the farm takes lym build %s, which its machine shares; "+
++				"way forward: this caller asks again at its next connection, once that update has ended", shortBuild(u.pending.build))
+ 		}
+ 		return nil, takenFromAnother(u.pending.build)
+ 	}
+@@ -383,7 +393,8 @@ func (u *updater) await(p *incomingUpdate, idle <-chan struct{}) {
+ 	}
+ 	u.machine.releaseProvisions()
+ 	u.giveUp(p, refusal)
+-	if !retryAt.IsZero() {
++	// An update no caller sent is taken again at the next read of its directory.
++	if !retryAt.IsZero() && p.conn != nil {
+ 		p.conn.closeAt(retryAt)
+ 	}
+ }
+@@ -399,7 +410,7 @@ func (u *updater) pendingSerial() uint64 {
+ }
+ 
+ // dropUnpinned gives up the pending update whose release does not verify against key, unless its swap has begun.
+-// It closes that caller's connection, so the caller connects again and is told the pin.
++// It closes the connection of the caller that sent it, so the caller connects again and is told the pin.
+ func (u *updater) dropUnpinned(key ed25519.PublicKey) {
+ 	u.mu.Lock()
+ 	p := u.pending
+@@ -417,13 +428,16 @@ func (u *updater) dropUnpinned(key ed25519.PublicKey) {
+ 	}
+ 	netlog.Warn("farmserve: gave up an update whose release the new pin does not verify", "build", p.build)
+ 	u.giveUp(p, "")
+-	p.conn.conn.Close()
++	if p.conn != nil {
++		p.conn.conn.Close()
++	}
+ }
+ 
+ // giveUp ends p without putting it in place.
+ // It removes the received file and the release's plugin spool, and lifts the hold on new grants.
+ // It closes the connections refused meanwhile, so their callers ask anew.
+ // A non-empty refusal is why the farm takes no run of p's caller, and the caller is told it.
++// The refusal of an update no caller sent is logged instead.
+ func (u *updater) giveUp(p *incomingUpdate, refusal string) {
+ 	u.mu.Lock()
+ 	if u.pending != p {
+@@ -448,8 +462,12 @@ func (u *updater) giveUp(p *incomingUpdate, refusal string) {
+ 	for _, c := range blocked {
+ 		c.conn.Close()
+ 	}
+-	if refusal != "" {
++	switch {
++	case refusal == "":
++	case p.conn != nil:
+ 		p.conn.refuseRuns(refusal)
++	default:
++		netlog.Warn("farmserve: gave up an update no caller sent", "build", p.build, "cause", refusal)
+ 	}
+ }
+ 
+diff --git a/lymnet/lymrelease/doc.go b/lymnet/lymrelease/doc.go
+index 99b961092..33810c134 100644
+--- a/lymnet/lymrelease/doc.go
++++ b/lymnet/lymrelease/doc.go
+@@ -41,4 +41,8 @@
+ // It keeps user and hub config, stencils, heddle layers and the credential directory.
+ // It also keeps all state outside the plugin's cache version directory, as a hand deploy does.
+ // It renames lym last, so an install that dies part way leaves a machine that holds no release and installs again.
++//
++// Share copies the release a machine holds, with its lym, into a directory every user of the machine reads.
++// A server that runs as another user on the machine follows the release there.
++// It checks that release against its own trusted key, as it checks any release it receives.
+ package lymrelease
+diff --git a/lymnet/lymrelease/share.go b/lymnet/lymrelease/share.go
+new file mode 100644
+index 000000000..2f0d43340
+--- /dev/null
++++ b/lymnet/lymrelease/share.go
+@@ -0,0 +1,135 @@
++// share.go copies the release a machine holds, with its lym, into a directory every user of the machine reads.
++
++package lymrelease
++
++import (
++	"bytes"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/lymnet/internal/filelock"
++	"github.com/Knatte18/lymnet/internal/records"
++	"github.com/Knatte18/lymnet/netdirs"
++)
++
++const (
++	// shareFileMode lets every user of the machine read a shared file.
++	shareFileMode = 0o644
++	// shareLymMode lets every user of the machine read and run the shared lym.
++	shareLymMode = 0o755
++)
++
++// Share copies the release machine holds into the directory share, with its lym, readable by every user of the machine.
++// The release is the one in the machine's release directory.
++// It must verify against the key the machine trusts for this platform.
++// The machine holds it while its installed lym hashes to the manifest's value, which a dev build or a hand deploy ends.
++// It reports whether share holds that release once it returns, and writes nothing when share holds it already.
++// A missing share, an unlinked machine and a release the machine does not hold report false with no error.
++// It reads the release under the machine's install lock, so no install changes it part way.
++// It writes the signature last.
++// A reader that finds the signature beside another release's lym or plugin tar so finds parts that fail their check.
++func Share(machine Machine, share string) (bool, error) {
++	releaseDir := machine.Dirs.ReleaseDir()
++	for _, dir := range []string{share, releaseDir} {
++		if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
++			return false, nil
++		} else if err != nil {
++			return false, fmt.Errorf("share the release: %w", err)
++		}
++	}
++	held, err := filelock.Acquire(filepath.Join(releaseDir, netdirs.ReleaseInstallLockName))
++	if err != nil {
++		return false, fmt.Errorf("share the release: lock the release install: %w", err)
++	}
++	defer held.Release()
++
++	trust, linked, err := Trusted(machine.Dirs)
++	if err != nil || !linked {
++		return false, err
++	}
++	signed, found, err := ReadRelease(releaseDir)
++	if err != nil || !found {
++		return false, err
++	}
++	manifest, err := Verify(signed, trust.Key, ThisPlatform())
++	if err != nil {
++		return false, nil
++	}
++	if installed, err := fileHashesTo(machine.Lym, manifest.LymSHA256); err != nil || !installed {
++		return false, err
++	}
++	sharedLym := filepath.Join(share, netdirs.ReleaseShareLymName)
++	shared, found, err := ReadRelease(share)
++	if err != nil {
++		return false, err
++	}
++	if found && bytes.Equal(shared.Manifest, signed.Manifest) && bytes.Equal(shared.Signature, signed.Signature) {
++		if whole, err := fileHashesTo(sharedLym, manifest.LymSHA256); err != nil || whole {
++			return whole, err
++		}
++	}
++	tar := filepath.Join(releaseDir, netdirs.ReleasePluginTarFileName)
++	if err := writeShare(share, signed, manifest.LymSHA256, machine.Lym, tar); err != nil {
++		return false, fmt.Errorf("share the release: %w", err)
++	}
++	return true, nil
++}
++
++// writeShare replaces the release in share with signed.
++// Its lym is the file at lym, and its plugin tar the file at tar.
++// It returns an error, and leaves share with no signature, when the copied lym does not hash to lymSHA256.
++func writeShare(share string, signed Signed, lymSHA256, lym, tar string) error {
++	signature := filepath.Join(share, netdirs.ReleaseSignatureFileName)
++	if err := os.Remove(signature); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return fmt.Errorf("remove the shared signature: %w", err)
++	}
++	sharedLym := filepath.Join(share, netdirs.ReleaseShareLymName)
++	if err := copyShared(lym, sharedLym, shareLymMode); err != nil {
++		return err
++	}
++	// A deploy renames a new lym into place without the install lock, so the copy may be of another lym.
++	whole, err := fileHashesTo(sharedLym, lymSHA256)
++	if err != nil {
++		return err
++	}
++	if !whole {
++		return fmt.Errorf("the lym at %s changed while it was copied, so it is not the manifest's", lym)
++	}
++	if err := copyShared(tar, filepath.Join(share, netdirs.ReleasePluginTarFileName), shareFileMode); err != nil {
++		return err
++	}
++	if err := records.WriteFile(filepath.Join(share, netdirs.ReleaseManifestFileName), signed.Manifest, shareFileMode); err != nil {
++		return fmt.Errorf("write the shared manifest: %w", err)
++	}
++	if err := records.WriteFile(signature, signed.Signature, shareFileMode); err != nil {
++		return fmt.Errorf("write the shared signature: %w", err)
++	}
++	return nil
++}
++
++// copyShared copies the file at source to target with mode, through a temporary file beside target and a rename.
++func copyShared(source, target string, mode os.FileMode) error {
++	in, err := os.Open(source)
++	if err != nil {
++		return fmt.Errorf("share %s: %w", source, err)
++	}
++	defer in.Close()
++	temp, err := os.CreateTemp(filepath.Dir(target), ".tmp-")
++	if err != nil {
++		return fmt.Errorf("share %s: %w", source, err)
++	}
++	// Removing fails harmlessly once the rename has moved the file.
++	defer os.Remove(temp.Name())
++	_, copyErr := io.Copy(temp, in)
++	if err := errors.Join(copyErr, temp.Chmod(mode), temp.Close()); err != nil {
++		return fmt.Errorf("share %s: %w", source, err)
++	}
++	if err := os.Rename(temp.Name(), target); err != nil {
++		return fmt.Errorf("share %s: %w", source, err)
++	}
++	return nil
++}
+diff --git a/lymnet/lymrelease/share_test.go b/lymnet/lymrelease/share_test.go
+new file mode 100644
+index 000000000..33d10a52a
+--- /dev/null
++++ b/lymnet/lymrelease/share_test.go
+@@ -0,0 +1,128 @@
++// share_test.go tests the copy of a machine's release into a directory every user of the machine reads.
++
++package lymrelease_test
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
++	"github.com/Knatte18/lymnet/testkit/netkit"
++	"github.com/Knatte18/lymnet/testkit/tiercheck"
++)
++
++func TestShareCopiesOnlyAHeldVerifiedReleaseForEveryUser(t *testing.T) {
++	tiercheck.Require(t, 0)
++	t.Parallel()
++
++	// heldRelease returns a machine that signs releases and holds one of its lym, and that release.
++	heldRelease := func(t *testing.T) (lymrelease.Machine, lymrelease.Signed, []byte) {
++		t.Helper()
++		lym := filepath.Join(t.TempDir(), "lym")
++		if err := os.WriteFile(lym, []byte("released lym"), 0o700); err != nil {
++			t.Fatal(err)
++		}
++		machine := netkit.Machine(t, lym)
++		signer := netkit.Signer(1)
++		netkit.OwnKey(t, machine, signer)
++		ref, pluginTar := netkit.Plugin(t, "plugin")
++		signed := netkit.Release(t, signer, 7, "commit", lym, ref, pluginTar)
++		netkit.Hold(t, machine, signed, pluginTar)
++		return machine, signed, pluginTar
++	}
++	readShared := func(t *testing.T, share, name string, mode os.FileMode) []byte {
++		t.Helper()
++		path := filepath.Join(share, name)
++		info, err := os.Stat(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if info.Mode().Perm() != mode {
++			t.Errorf("mode of the shared %s = %v; want %v", name, info.Mode().Perm(), mode)
++		}
++		content, err := os.ReadFile(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return content
++	}
++
++	t.Run("AHeldReleaseIsSharedOnceForEveryUserToRead", func(t *testing.T) {
++		t.Parallel()
++		machine, signed, pluginTar := heldRelease(t)
++		share := t.TempDir()
++
++		if shared, err := lymrelease.Share(machine, share); err != nil || !shared {
++			t.Fatalf("Share() = %v, %v; want true, nil", shared, err)
++		}
++		if got := readShared(t, share, netdirs.ReleaseManifestFileName, 0o644); !bytes.Equal(got, signed.Manifest) {
++			t.Errorf("shared manifest = %q; want %q", got, signed.Manifest)
++		}
++		if got := readShared(t, share, netdirs.ReleaseSignatureFileName, 0o644); !bytes.Equal(got, signed.Signature) {
++			t.Errorf("shared signature = %q; want the release's", got)
++		}
++		if got := readShared(t, share, netdirs.ReleasePluginTarFileName, 0o644); !bytes.Equal(got, pluginTar) {
++			t.Error("shared plugin tar differs from the release's")
++		}
++		if got := readShared(t, share, netdirs.ReleaseShareLymName, 0o755); string(got) != "released lym" {
++			t.Errorf("shared lym = %q; want %q", got, "released lym")
++		}
++
++		lymPath := filepath.Join(share, netdirs.ReleaseShareLymName)
++		before, err := os.Stat(lymPath)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if shared, err := lymrelease.Share(machine, share); err != nil || !shared {
++			t.Fatalf("second Share() = %v, %v; want true, nil", shared, err)
++		}
++		after, err := os.Stat(lymPath)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if !os.SameFile(before, after) {
++			t.Error("the second Share() replaced the shared lym; want the share left as it was")
++		}
++	})
++
++	tests := []struct {
++		name string
++		// unshare changes the machine or the share so that the machine shares nothing, and returns the share.
++		unshare func(t *testing.T, machine lymrelease.Machine) string
++	}{
++		{"AHandDeployedLymIsNotTheReleasesSoNothingIsShared", func(t *testing.T, machine lymrelease.Machine) string {
++			if err := os.WriteFile(machine.Lym, []byte("hand deployed lym"), 0o700); err != nil {
++				t.Fatal(err)
++			}
++			return t.TempDir()
++		}},
++		{"AMachineThatTrustsAnotherKeySharesNothing", func(t *testing.T, machine lymrelease.Machine) string {
++			netkit.Pin(t, machine, netkit.Signer(2))
++			return t.TempDir()
++		}},
++		{"AMissingShareIsLeftMissing", func(t *testing.T, _ lymrelease.Machine) string {
++			return filepath.Join(t.TempDir(), "missing")
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			machine, _, _ := heldRelease(t)
++			share := tt.unshare(t, machine)
++
++			if shared, err := lymrelease.Share(machine, share); err != nil || shared {
++				t.Errorf("Share() = %v, %v; want false, nil", shared, err)
++			}
++			entries, err := os.ReadDir(share)
++			if err != nil && !os.IsNotExist(err) {
++				t.Fatal(err)
++			}
++			if len(entries) != 0 {
++				t.Errorf("the share holds %d entries; want none", len(entries))
++			}
++		})
++	}
++}
+diff --git a/lymnet/netdirs/netdirs.go b/lymnet/netdirs/netdirs.go
+index 4faba1329..63d34357f 100644
+--- a/lymnet/netdirs/netdirs.go
++++ b/lymnet/netdirs/netdirs.go
+@@ -151,6 +151,14 @@ const FarmPolicyDir = "/var/lib/lymfarm-policy"
+ // It names each approved peer, the hubs and ports it may use and its slot cap, for the farm user's server to read.
+ const FarmPolicyFileName = "policy.json"
+ 
++// FarmReleaseShareDir is the absolute directory on a farm-user machine that holds the release the machine holds.
++// It holds that release's manifest, signature and plugin tar, and its lym, for the farm user's server to follow.
++// The peer setup script makes it, owned by the operator's user and readable by the farm user, which writes nothing there.
++const FarmReleaseShareDir = "/var/lib/lymfarm-release"
++
++// ReleaseShareLymName is the file in the release share directory that holds the shared release's lym.
++const ReleaseShareLymName = "lym"
++
+ // FarmStatusDir is the absolute directory on a farm-user machine that holds the status record of the runs for peers.
+ // The peer setup script makes it, owned by the farm user and readable by every user, and each run's runner masks it.
+ const FarmStatusDir = "/var/lib/lymfarm-status"
+diff --git a/lymnet/peerengine/dirs.go b/lymnet/peerengine/dirs.go
+index 3e88f8fc7..c56b5ff12 100644
+--- a/lymnet/peerengine/dirs.go
++++ b/lymnet/peerengine/dirs.go
+@@ -20,6 +20,8 @@ type Dirs struct {
+ 	State string
+ 	// PolicyFile is the path of the policy file a farm-user machine keeps apart from the record.
+ 	PolicyFile string
++	// ReleaseShare is the directory a farm-user machine shares the release it holds in, for the farm user's server to follow.
++	ReleaseShare string
+ 	// Lym is the path of the operator's lym.
+ 	// The peer setup script installs it as the farm server, and the Windows script runs it in the distribution.
+ 	// WriteRootSteps refuses it empty.
+@@ -47,6 +49,7 @@ func UserDirs(state string) Dirs {
+ 		Release:        lymrelease.UserDirs(state),
+ 		State:          state,
+ 		PolicyFile:     filepath.Join(netdirs.FarmPolicyDir, netdirs.FarmPolicyFileName),
++		ReleaseShare:   netdirs.FarmReleaseShareDir,
+ 		SetupRecordDir: netdirs.FarmSetupRecordDir,
+ 		BootIDFile:     netdirs.BootIDFile,
+ 		DpkgStatus:     netdirs.FarmDpkgStatusFile,
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index a4338f1a6..1006233e9 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -59,6 +59,7 @@
+ // The drop-in's Match User block has sshd run the keys wrapper as the farm user.
+ // So sshd never runs that user's lym as root.
+ // It also makes the directory the farm user's server keeps its status record in.
++// It makes the release share too, owned by the operator's user, which the peer service copies the machine's release into.
+ // The Windows script serves a farm machine in WSL.
+ // It creates the farm user and its directories, and installs no package.
+ // It registers the one logon task that holds WSL up and points the SSH and discovery ports at it.
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index 9b2d2dba4..b704d1b39 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -697,7 +697,7 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 			}
+ 		}
+ 		for _, want := range []string{
+-			"revision=1\n",
++			"revision=2\n",
+ 			"Match User lymfarm\nAuthorizedKeysCommand /usr/local/lib/lymfarm/keys %u\nAuthorizedKeysCommandUser lymfarm\n",
+ 			"printf '%s' '' >\"$file\"\nchown root:root \"$file\"\nchmod 0644 \"$file\"\nmv -f \"$file\" \"$home/.ssh\"/authorized_keys\n",
+ 			"runuser -u lymfarm -- sh -c '",
+diff --git a/lymnet/peerengine/setup.go b/lymnet/peerengine/setup.go
+index ce7fb5bb2..f2988a235 100644
+--- a/lymnet/peerengine/setup.go
++++ b/lymnet/peerengine/setup.go
+@@ -361,6 +361,7 @@ func renderSetupScript(dirs Dirs, steps RootSteps) (string, error) {
+ 	b.add(`if [ -n "$missing" ]; then apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $missing; fi`)
+ 
+ 	b.add("install -d -m 0755 -o " + uid + " -g " + gid + " " + netdirs.FarmPolicyDir)
++	b.add("install -d -m 0755 -o " + uid + " -g " + gid + " " + netdirs.FarmReleaseShareDir)
+ 	b.add("[ -d " + netdirs.FarmInstallDir + " ] || install -d -o " + netdirs.FarmUserName + " -g " + netdirs.FarmUserName +
+ 		" -m 0700 " + netdirs.FarmInstallDir)
+ 	// Ahead of the server's install, so a server that starts next finds the directory its status record goes to.
+diff --git a/lymnet/peerengine/setuprecord.go b/lymnet/peerengine/setuprecord.go
+index 3d6bba2c9..baf10f818 100644
+--- a/lymnet/peerengine/setuprecord.go
++++ b/lymnet/peerengine/setuprecord.go
+@@ -17,7 +17,7 @@ import (
+ const (
+ 	// PeerSetupRevision is the revision the peer setup script carries.
+ 	// It rises only when the script itself changes, never for an approval, a revoke, a keep-off or a serve.
+-	PeerSetupRevision = 1
++	PeerSetupRevision = 2
+ 	// WindowsSetupRevision is the revision the Windows script carries.
+ 	// It rises only when the script itself changes, never for an approval, a revoke, a keep-off or a serve.
+ 	WindowsSetupRevision = 1
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index dfb35b87d..2139294e4 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -201,6 +201,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   it waits from five seconds, doubling to a minute while no other release is installed;
+   a `lymnet/internal/watch` event on the release directory also wakes it, never within a second of that event,
+   and it spawns nothing,
++- the farm user's farm server's read of the release share in `lymnet/farmserve/sharedrelease.go`:
++  it waits from five seconds, doubling to a minute, for as long as the server serves;
++  a `lymnet/internal/watch` event on the share also wakes it, never within a second of that event;
++  and it spawns one probe only for a shared release it takes as an update,
+ - the `lymfarm watch` window's retry in the Windows script that `lymnet/peerengine/windowssetup.go` renders:
+   it runs `lym farm watch` again after each failure, from 5 seconds doubling to 60 seconds,
+   and spawns one `wsl.exe` per try,
+diff --git a/pattern/PATTERN-lym-release.md b/pattern/PATTERN-lym-release.md
+index 94ee1e6b4..e4ab17fb2 100644
+--- a/pattern/PATTERN-lym-release.md
++++ b/pattern/PATTERN-lym-release.md
+@@ -38,6 +38,11 @@ Each clause below names what holds it.
+   `TestAReleaseOfferShortOfTheProbeInstallsNothing` in `lymnet/farmlisten` holds that.
+   An own-user server restarts as a release its machine installed by another way, and then offers it;
+   `TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes` in `internal/farmlive` holds that.
++- From its own machine to a farm user's server: the operator's peer service shares only a release the machine holds verified,
++  and the server takes it by a caller's push's checks, its pin, a newer serial, no refusal and the plugin's tree hash,
++  then probes and swaps to it as to a push.
++  `TestShareCopiesOnlyAHeldVerifiedReleaseForEveryUser` in `lymnet/lymrelease`
++  and `TestAFarmUserServerTakesOnlyAVerifiedNewerSharedRelease` in `lymnet/farmserve` hold it.
+ - Both ways over the link between two peer services, which carries a release only to a peer that names the sender's key:
+   `TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHolds` in `internal/farmlive` holds it.
+ 
