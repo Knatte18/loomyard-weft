@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## trial-step3-rerun-cs-sbone
 
+- 12-18 20:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 19:59 settle by ly:RELAY: closed the user note step-trial-step3-rerun-99d8c0f5, because the run moved on from where its agent asked for the operator's step
 - 12-18 19:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
