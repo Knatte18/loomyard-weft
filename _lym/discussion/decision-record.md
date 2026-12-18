@@ -24,3 +24,9 @@ A fragment may include one more level.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-8de9a0 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run stencil-fragment-includes: Keep the three-reader reading (option a). The board entry names exactly ReadRubric, the Bouncer and internal/shedarbiter as the readers that move to stencilstore.ReadForEngine, so the other plain stencilstore.Read callers stay unchanged in this task.
+<!-- /lym:ruling arbiter-r1-8de9a0 -->
