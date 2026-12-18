@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:28:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:28:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-local-tcp-blocks-vstest
+
+- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
+- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -33,13 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
 - 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
 - 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
-
-## tent-local-tcp-blocks-vstest
-
-- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
-- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## trial-step3-rer-1b9c97-decisions
 
