@@ -81,11 +81,11 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T34 |  |  | 4h<br>1m | batten, fabric, testkit |
 
-### Draft (1)
+### Layer O (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T52 | `draft` **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T5<br>T2<br>T56<br>T53<br>T55<br>T4<br>T8<br>T34 |  |  | 2h<br>0m | dobby, batten |
+| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T5<br>T2<br>T56<br>T53<br>T55<br>T4<br>T8<br>T34 |  |  | 2h<br>0m | dobby, batten |
 
 ### Enhancements (1)
 
