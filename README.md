@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Creel machine mail over a peer link without Slack** | [`creel-machine-ma-followup-2b2ddd`](design-creel-machine-ma-followup-2b2ddd.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 50m<br>37m | creel, farm |
+| T17 | **Creel machine mail over a peer link without Slack** | [`creel-machine-ma-followup-2b2ddd`](design-creel-machine-ma-followup-2b2ddd.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 51m<br>37m | creel, farm |
 
 ### Research (1)
 
@@ -55,7 +55,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T15<br>T9<br>T14 |  |  | 16m<br>4m | dobby, batten |
+| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T15<br>T9<br>T14 |  |  | 17m<br>5m | dobby, batten |
 
 ### Enhancements (1)
 
@@ -102,7 +102,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T15 | **The dobby stops scheduling when a deferred board push leaves the board ahead of origin**<br>• A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand | [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md) | darn · light | Darn-Write | neve | `B [2]` | 6h<br>6h | dobby, board |
-| T22 | **Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs** | [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md) | darn · light | Code-Bouncer | neve | `B [2]` | 5h<br>1h | gate, burler, lint |
+| T22 | **Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs** | [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md) | darn · light | Drift-Recheck | neve | `B [2]` | 5h<br>1h | gate, burler, lint |
 
 ### Layer A (3)
 
