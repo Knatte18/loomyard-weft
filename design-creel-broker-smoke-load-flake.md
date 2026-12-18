@@ -1,6 +1,6 @@
 # Broker smoke test fails under heavy load on its 3 s keep-warm cap
 
-`creel-broker-smoke-load-flake` · Task · bug, creel, testkit
+`creel-broker-smoke-load-flake` · Task · bug, creel, testkit · starting · Worktree-Create
 
 Depends on: [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md)
 
