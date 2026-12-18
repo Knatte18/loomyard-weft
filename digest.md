@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:58:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:58:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-line-undelivered
+
+- 12-18 16:58 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -> RunnerShuttle.StartNamed -> runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.
+- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:08 board-write by ly:orch: changed T55 triage-line-undelivered: depends_on
+- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: released, status draft → none, because Release of triage-line-undelivered after its waits were set, per the release write.
+- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
+- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
+- 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
 
 ## batten-fabric-test-restructure
 
@@ -304,15 +314,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-
-## triage-line-undelivered
-
-- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:08 board-write by ly:orch: changed T55 triage-line-undelivered: depends_on
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: released, status draft → none, because Release of triage-line-undelivered after its waits were set, per the release write.
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
-- 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
 
 ## scoper-none-silent-nested-module
 
