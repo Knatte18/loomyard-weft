@@ -932,7 +932,7 @@
   "foreign_waits": {
     "ten:release-v0-14-0": {
       "handle": "T2",
-      "state": "open"
+      "state": "done"
     }
   },
   "draft_status": true
