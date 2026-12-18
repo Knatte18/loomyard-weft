@@ -3,14 +3,9 @@
 The important events of the 24 hours up to 2026-12-18T07:52:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 dobby-pass-wave-cpu
+## hubforge-pair-templates
 
-- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
-- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
-- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
-
-## S1 hubforge-pair-templates
-
+- 12-18 07:52 landing by ly:DOBBY: hubforge-pair-templates: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hubforge-pair-templates shows it
 - 12-18 07:52 board-write by operator: changed S1 hubforge-pair-templates: handle T37 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-18 07:52 board-write by operator: changed T37 hubforge-pair-templates: discussed, record_body_sha256
 - 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
@@ -18,6 +13,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
+
+## T4 dobby-pass-wave-cpu
+
+- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
+- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
+- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
 
 ## shuttle-run-no-skill-flag
 
