@@ -9465,3 +9465,4 @@
 {"time":"2026-12-18T10:39:55.882785023Z","id":"930ede3c3d8e5770","machine":"neve","actor":"ly:DOBBY","slug":"finalize-gate-reruns-same-head","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T10:40:02.643820294Z","id":"03b8414e397ce6d2","machine":"neve","actor":"ly:DOBBY","slug":"board-triage-start-verb","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T10:40:06.709101027Z","id":"183e65903da63a96","machine":"neve","actor":"ly:DOBBY","slug":"raddle-filed-line-false-park","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T10:40:07.799804441Z","id":"d0ab49b0e6b50434","machine":"neve","actor":"ly:DOBBY","slug":"step-loop-idle-s-followup-bb9e53","kind":"run-start","what":"started the run's first pass","why":""}
