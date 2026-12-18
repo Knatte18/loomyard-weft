@@ -83,7 +83,11 @@
           "end": "2026-12-18T11:31:14.542196267Z"
         }
       ],
-      "budget_exempt": true
+      "budget_exempt": true,
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Darn-Write/20261218T113117.582729506Z-1"
     }
   ],
   "product": {

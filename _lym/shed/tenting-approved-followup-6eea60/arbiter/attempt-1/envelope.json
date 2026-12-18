@@ -1,0 +1,12 @@
+{
+  "verdict": "hand-on",
+  "reason": "The tackler's question (options a, b and c) is already settled by the parent's recorded decision\n\"Added after Discussion (parent, 2026-12-18): The probe fix goes to the tenter hub\". That decision\ntakes option (a). The run makes no code change here and ends with a stop report naming the tenter\nfix. The go.mod bump to a fixed tenter release is a later task on this board. The Darn-Write\nsession did exactly that: the worktree is clean, it committed no code, the darn-guards gate passed,\nand it stopped with the report. So this stop is the run's intended end, not a fault. A resume or\ngoto to Darn-Write would only produce the same stop again, and no decision is left for me to\nrecord. The arbiter has no verb that closes or ends a run, so ending it is the parent's call.\nFacts checked: go.mod still requires github.com/Knatte18/tenter v0.10.0. The tenter repository's\nnewest tag is v0.10.0, and its main branch is at 0.11.0-dev, so no fixed release exists yet. The\ntenter hub has a task worktree, namespaces-probe-replaced-binary, with no commits beyond main.",
+  "question": "Run tenting-approved-followup-6eea60 stopped at Darn-Write with no code change. Your recorded\ndecision (\"The probe fix goes to the tenter hub\") calls for exactly that ending, so this stop is\nthe run's intended outcome. Re-launching would only repeat it. How do you close it?\nRecommended first: (1) close the run without landing anything. Mark the task done, or retire it\nin favour of the tenter hub's task namespaces-probe-replaced-binary (it exists, with no commits\nyet). Keep or file the board task that bumps github.com/Knatte18/tenter in go.mod once a tenter\nrelease past v0.10.0 carries the runNamespacesProbe fix. No such release exists yet: the newest\ntag is v0.10.0.\n(2) Park this run until that tenter release exists, then send it back to Darn-Write to do the\ngo.mod bump itself. Your decision assigns that bump to a later task, so this needs a new decision\nfrom you.\nOptions (b), editing a tenter worktree, and (c), a pane-start retry with a stderr pipe, are\nalready rejected by your decision.",
+  "goto": "",
+  "verbs": [],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-followup-6eea60/_lym/shed/tenting-approved-followup-6eea60/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-followup-6eea60/_lym/shed/tenting-approved-followup-6eea60/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

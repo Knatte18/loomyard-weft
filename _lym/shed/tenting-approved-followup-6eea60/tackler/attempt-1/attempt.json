@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Darn-Write",
+    "history_length": 6,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "c2bd8d6d922db83a4e2df82cfafb72788749f4ff",
+    "branch": "tenting-approved-followup-6eea60",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-18T12:31:17.663996674+01:00",
+  "deadline": "2026-12-18T12:41:17.663996674+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-followup-6eea60/_lym/shed/tenting-approved-followup-6eea60/drive-reports/drive-envelope-20261218-123117-c04c.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-approved-followup-6eea60/_lym/shed/tenting-approved-followup-6eea60/drive-reports/drive-report-20261218-123117-6cd3.md",
+  "strand_guid": "daaee083e5e858fe8797b828a7a4f474"
+}
