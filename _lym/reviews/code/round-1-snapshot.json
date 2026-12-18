@@ -7,5 +7,6 @@
       "title": "No test seam: the fix is the tenter v0.11.0 bump",
       "digest": "2cbd6d1ba30e6e26f957d9ec6759035bc7f45196995d7cf491caa717accd22f4"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
