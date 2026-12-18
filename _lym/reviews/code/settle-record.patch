@@ -1,0 +1,534 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 7150d36f8..74f1f7458 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2658,6 +2658,8 @@ a hand-on asks the orch to release the agent's tasks still drafts.
+ An escalate, an unreadable report and the deadline hand the line on to the orch, rendered again over the notes still covered,
+ ending with the tasks the agent made, the notes it removed and its question or reason; it is posted until it posts.
+ The record keeps the owed hand-on and marks it mailed once it is out, so no retry or restart mails it twice.
++Before the deadline, the dobby also ends an agent with no report whose session, idle or holding a draft, never started its line,
++and removes its record with its notes unmarked, so the line goes again; it does so a capped number of times.
+ The agent's board writes reach `digest.md`.
+ 
+ Each dobby runs a run relay (`internal/relayengine`), signed `<shortname>:RELAY` or `<shortname>:<slug>:RELAY`.
+diff --git a/internal/beamcli/dobbyagents.go b/internal/beamcli/dobbyagents.go
+index 484833281..9235f9443 100644
+--- a/internal/beamcli/dobbyagents.go
++++ b/internal/beamcli/dobbyagents.go
+@@ -33,8 +33,32 @@ import (
+ 
+ // dobbyTriageAgentDeps fills the seams the dobby of worktree concludes its triage agent through.
+ // The autonomy module starts the agent through `lym board triage start`, and it runs in the worktree.
++// The seams also read whether the agent's session took its line.
+ func dobbyTriageAgentDeps(worktree *lymcwd.Location) dobbyengine.TriageAgentDeps {
+-	return dobbyengine.TriageAgentDeps{Shuttle: &runnerAgentShuttle{worktree: worktree}}
++	shuttle := &runnerAgentShuttle{worktree: worktree}
++	return dobbyengine.TriageAgentDeps{Shuttle: shuttle, LineUndelivered: shuttle.LineUndelivered}
++}
++
++// LineUndelivered reads whether the start prompt of strand guid has started a turn.
++// While it has not, it also reads whether the session is idle or holds a draft in its input box.
++// A draft is a line pasted but never submitted, so it counts as idle.
++func (s *runnerAgentShuttle) LineUndelivered(guid string) (dobbyengine.TriageLineReading, error) {
++	s.once.Do(func() { s.runner, s.err = battencli.ShuttleRunner(s.worktree) })
++	if s.err != nil {
++		return dobbyengine.TriageLineReading{}, s.err
++	}
++	taken, err := s.runner.PromptTaken(guid)
++	if err != nil {
++		return dobbyengine.TriageLineReading{}, err
++	}
++	if taken {
++		return dobbyengine.TriageLineReading{Taken: true}, nil
++	}
++	probe, err := s.runner.SessionIdle(guid)
++	if err != nil {
++		return dobbyengine.TriageLineReading{}, err
++	}
++	return dobbyengine.TriageLineReading{Idle: probe.Idle || probe.Draft}, nil
+ }
+ 
+ // dobbyFrictionReflectDeps fills the friction reflection step's seams for the dobby of worktree.
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 689dd24d7..6980a251e 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -41,6 +41,7 @@
+ // The triage seams also conclude the triage agent, which takes a line at `full` in place of the orch.
+ // The autonomy module starts it, running `lym board triage start` as a child in the dobby's worktree.
+ // The child runs under `<shortname>:AUTONOMY`.
++// The triage seams read whether the agent's session took its line from its run record and its pane.
+ // Only the prime's dobby is wired with the issue intake, whose seams also read the hub repository's open issues.
+ // The module is hub-only, so it declares no `cliwire.Module`.
+ // Every verb but `start`, `stop` and `triage-rules` resolves its location through `battencli.ResolveBattenPrime`,
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 78e377a90..6185bf0ac 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -49,8 +49,7 @@
+ //   - Between ticks the binary check re-execs onto a changed lym binary.
+ //   - Any existing path of Geometry.MoveRecords means an anchor change stands.
+ //     While it stands, a tick spawns no pass, starts no task, runs no tidy or landing step and sends no notice.
+-//     An owed full pass stays owed.
+-//     An empty list gates nothing.
++//     An owed full pass stays owed, and an empty list gates nothing.
+ //   - The log records changes only, each one line stamped with its time, and a heartbeat.
+ //     The in-process memory of logged states means a re-exec logs no change it did not see.
+ //
+@@ -223,8 +222,7 @@
+ //   - Each tick hands every leftover pair whose wait ran out to one call of Deps.TearDownLeftovers,
+ //     with a retry wait that doubles up to an hour after each failure.
+ //     A pair the teardown keeps on purpose, reported by a PairKeptError with its reason, waits as a failed one does.
+-//     A teardown in flight holds the binary check until it ends.
+-//     A nil TearDownLeftovers tears nothing down.
++//     A teardown in flight holds the binary check until it ends, and a nil TearDownLeftovers tears nothing down.
+ //   - The pair of a cancelled run whose cancel kept it stays, and each fresh start posts one notice naming it.
+ //
+ // The landing step:
+@@ -935,6 +933,8 @@
+ //     Its grouping follows `lym beam triage-rules`, and each task's recipe and profile `lym board entry-types`.
+ //   - At the end of every tick, whatever hold stands, the dobby concludes the agent once its report reads,
+ //     or once its deadline, moved out by its waits at a usage limit, has passed.
++//     Before the deadline it ends an agent with no report whose session, idle or holding a draft, never started its line,
++//     and removes its record with its notes unmarked, so the line goes again, up to `triageLineRestarts` times.
+ //     It marks the triage record ended before it stops the strand, so the board refuses the strand's writes from then on.
+ //   - A settled report records one lym-settle event with the agent's strand as actor,
+ //     naming each task made with its notes and each note skipped, waiting or gone.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 9ef9f2c94..b9bf2eaea 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -638,6 +638,16 @@ type daemon struct {
+ 	triageFailures           logger.Episode
+ 	triageAgentFailures      logger.Episode
+ 	triageHandOnPostedStrand string
++	// triageUndeliveredStrand is the triage agent first read idle with its line never started at triageUndeliveredSince.
++	// A session holding a draft in its input box counts as idle.
++	// triageLineRestarts counts the restarts of such agents since a line was last read as taken.
++	// triageLineReads is the failure episode of that reading.
++	// triageCapLoggedStrand is the strand whose line about standing past the restart cap was logged.
++	triageCapLoggedStrand   string
++	triageUndeliveredStrand string
++	triageUndeliveredSince  time.Time
++	triageLineRestarts      int
++	triageLineReads         logger.Episode
+ 	// intakeMarkReads is the failure episode of the triage step's read of the intake record.
+ 	intakeMarkReads logger.Episode
+ 	// cacheTrim delivers the outcome of the build cache trim in flight, nil when none is; cacheTrimFailures guards its step.
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index bf7dc9711..10c5df682 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -3,6 +3,7 @@
+ // The dobby builds the line the module is handed, and concludes the agent from the triage record that verb writes.
+ // A settled report records a lym-settle event.
+ // An escalate, a report that does not read or the deadline owe the orch the line, mailed once.
++// An agent whose line never reached its idle session is restarted.
+ 
+ package dobbyengine
+ 
+@@ -46,11 +47,34 @@ const (
+ 	triageOutcomeGone = "gone"
+ )
+ 
++// The bounds on restarting a triage agent whose line never reached its session.
++const (
++	// triageLineGrace is how long an agent reads idle with its line never started before the dobby restarts it.
++	// The start returns once the provider read the line as submitted, so the line's turn starts within seconds.
++	triageLineGrace = 2 * time.Minute
++	// triageLineRestarts caps such restarts since a line was last read as taken.
++	// Past it the agent stands, and its deadline hands its line on to the orch.
++	triageLineRestarts = 2
++)
++
++// TriageLineReading is what one reading of a triage agent's line finds.
++type TriageLineReading struct {
++	// Taken reports whether the line has started a turn.
++	Taken bool
++	// Idle reports whether the agent's session reads idle, or held with a draft in its input box.
++	// It is meaningful only while Taken is false.
++	Idle bool
++}
++
+ // TriageAgentDeps are the seams the dobby concludes the triage agent through, which the hub wiring gives to every dobby.
+ // A nil Shuttle concludes no triage agent, and the autonomy module is then handed no triage line.
+ type TriageAgentDeps struct {
+ 	// Shuttle stops a triage agent's strand and reads its waits at a usage limit.
+ 	Shuttle AgentShuttle
++	// LineUndelivered reads whether the line of strand guid has started a turn.
++	// It also reads whether the session reads idle or holds a draft.
++	// A nil LineUndelivered restarts no agent.
++	LineUndelivered func(guid string) (TriageLineReading, error)
+ }
+ 
+ // TriageAgentReport is what a triage agent writes to its report file.
+@@ -143,6 +167,7 @@ func (d *daemon) standingTriageAgent() (triageagent.Record, bool, error) {
+ // concludeTriageAgent concludes the triage agent the triage record holds.
+ // It concludes the agent on the tick its report reads, or once its deadline has passed.
+ // The agent's waits at a usage limit move the deadline out.
++// Before the deadline, an agent with no report whose line never reached its session may be restarted.
+ // A report caught mid-write may not read, so one that does not read concludes the agent only at the deadline.
+ // An agent that owes the orch its line tries the hand-on again.
+ // A failure is logged once per episode, and the next tick tries again.
+@@ -173,6 +198,9 @@ func (d *daemon) concludeTriageAgent(ctx context.Context, now time.Time) {
+ 			d.oweTriageHandOn(ctx, now, agent, "the triage agent escalated: "+report.Question)
+ 		}
+ 	case now.Before(d.agentDeadline(d.deps.Triage.Agent.Shuttle, agent.StrandGUID, agent.Deadline, now)):
++		if !written {
++			d.restartUndeliveredTriageAgent(now, agent)
++		}
+ 	case written:
+ 		if d.endTriageAgent(agent) {
+ 			d.oweTriageHandOn(ctx, now, agent, "the triage agent's report does not read: "+err.Error())
+@@ -184,6 +212,73 @@ func (d *daemon) concludeTriageAgent(ctx context.Context, now time.Time) {
+ 	}
+ }
+ 
++// restartUndeliveredTriageAgent restarts agent when its line never reached its session.
++// Nothing waits on the agent once its start has sent the line, so a line the provider dropped is never typed again.
++// The line is undelivered while the session reads idle, or held with a draft in its input box, and no turn of it started.
++// The agent is restarted once every reading has said so for a grace of a few minutes since the first.
++// A reading that finds the line untaken but the session held with no draft starts the grace again.
++// The restarts stay counted then.
++// The restart ends the agent and removes the triage record with its notes unmarked.
++// A restart whose record write failed after the strand stopped is finished on the next tick, before any reading.
++// Past a capped number of restarts with no line taken between them, the agent stands until its deadline.
++// A reading that fails is logged once per episode and changes nothing.
++func (d *daemon) restartUndeliveredTriageAgent(now time.Time, agent triageagent.Record) {
++	read := d.deps.Triage.Agent.LineUndelivered
++	if read == nil {
++		return
++	}
++	// No other path leaves a record ended with no report before its deadline, and the stopped strand reads no more.
++	if agent.Ended {
++		d.finishUndeliveredRestart(now, agent)
++		return
++	}
++	reading, err := read(agent.StrandGUID)
++	stepFailed(&d.triageLineReads, d.geom.WorktreeName, "read whether the triage agent took its line", err)
++	switch {
++	case err != nil:
++		return
++	case reading.Taken:
++		d.triageUndeliveredStrand, d.triageLineRestarts = "", 0
++		return
++	case !reading.Idle:
++		d.triageUndeliveredStrand = ""
++		return
++	case d.triageUndeliveredStrand != agent.StrandGUID:
++		d.triageUndeliveredStrand, d.triageUndeliveredSince = agent.StrandGUID, now
++		if d.triageLineRestarts >= triageLineRestarts && d.triageCapLoggedStrand != agent.StrandGUID {
++			d.triageCapLoggedStrand = agent.StrandGUID
++			d.logLine(now, fmt.Sprintf("triage agent %s sits idle with its line never started after %d restarts, so it stands until its deadline",
++				agent.Strand, triageLineRestarts))
++		}
++		return
++	case now.Sub(d.triageUndeliveredSince) < triageLineGrace || d.triageLineRestarts >= triageLineRestarts:
++		return
++	}
++	if d.endTriageAgent(agent) {
++		d.finishUndeliveredRestart(now, agent)
++	}
++}
++
++// finishUndeliveredRestart removes the record of agent, whose strand is stopped, and owes the line of a triage agent.
++// A failed write is logged once per episode, and the next tick tries again.
++func (d *daemon) finishUndeliveredRestart(now time.Time, agent triageagent.Record) {
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Triage.LineOwed = s.Triage.LineOwed || !agent.Sweep
++		return nil
++	})
++	if err == nil {
++		err = triageagent.Remove(d.geom.TriageRecord)
++	}
++	if err != nil {
++		stepFailed(&d.triageAgentFailures, d.geom.WorktreeName, "remove the record of a triage agent its line never reached", err)
++		return
++	}
++	stepFailed(&d.triageAgentFailures, d.geom.WorktreeName, "", nil)
++	d.triageUndeliveredStrand = ""
++	d.triageLineRestarts++
++	d.logLine(now, fmt.Sprintf("triage agent %s restarted: its session sat idle and its line never started a turn", agent.Strand))
++}
++
+ // readTriageAgentReport reads the report at path and reports whether it is written.
+ // It refuses a verdict other than settled or escalate, a report with no why, and an escalate with no question.
+ // It refuses a note listing does not hold, and an outcome other than `task <slug>`, skipped, waits or gone.
+diff --git a/internal/dobbyengine/triageagent_test.go b/internal/dobbyengine/triageagent_test.go
+index b724ebe40..2b874c235 100644
+--- a/internal/dobbyengine/triageagent_test.go
++++ b/internal/dobbyengine/triageagent_test.go
+@@ -2,6 +2,7 @@
+ // It covers when a `[dobby triage]` line is handed to the autonomy module in place of the orch's post.
+ // It covers what the dobby remembers of each outcome the module settles it with.
+ // It also covers how a settle, an escalate, a report that does not read, the deadline and a restart conclude the agent.
++// It covers the restart of an agent whose line never reached its idle session.
+ // It covers how the records an older build left are concluded or removed.
+ // The module's Hand stands in for the module and its start verb's child process.
+ // It starts the agent through triageagent.Start.
+@@ -72,6 +73,8 @@ type triageAgentFake struct {
+ 	// entries are the board entries the board reading answers.
+ 	entries []TaskView
+ 	events  []hubevents.Draft
++	// reading is what every agent's line reads as: the zero value is a held session with its line never started.
++	reading TriageLineReading
+ }
+ 
+ // wire gives the daemon of h the triage agent's seams, a module, the board reading and an event recorder.
+@@ -79,7 +82,7 @@ type triageAgentFake struct {
+ func (f *triageAgentFake) wire(h *intakeHarness) {
+ 	d := h.d
+ 	f.shuttle.recordPath = d.geom.TriageRecord
+-	d.deps.Triage.Agent = TriageAgentDeps{Shuttle: f.shuttle}
++	d.deps.Triage.Agent = TriageAgentDeps{Shuttle: f.shuttle, LineUndelivered: func(string) (TriageLineReading, error) { return f.reading, nil }}
+ 	d.deps.Module = ModuleDeps{
+ 		Runs: func() bool { return !f.moduleOff },
+ 		Hand: func(_ context.Context, line autonomyengine.Line) autonomyengine.Outcome { return f.hand(h, line) },
+@@ -695,6 +698,78 @@ func TestTriageAgent(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnAgentWhoseLineNeverReachedItsIdleSessionIsRestartedTwice", func(t *testing.T) {
++		t.Parallel()
++		h, f := newTriageAgentHarness(t)
++		f.reading = TriageLineReading{Idle: true}
++		h.notes = []NoteView{immediateNote("alpha")}
++		triageTick(h, triageMinute(1))
++		triageTick(h, triageMinute(2))
++		triageTick(h, triageMinute(3))
++		if len(f.payloads) != 1 || len(f.shuttle.stopped) != 0 {
++			t.Fatalf("within the grace: starts %d, strands stopped %q; want 1 and none", len(f.payloads), f.shuttle.stopped)
++		}
++
++		triageTick(h, triageMinute(4))
++
++		want := []triageagent.PayloadNote{{Slug: "alpha", New: true}}
++		if len(f.payloads) != 2 || !slices.Equal(f.payloads[1].Notes, want) || !slices.Equal(f.shuttle.stopped, []string{"strand-1"}) ||
++			!slices.Equal(f.shuttle.endedAtStop, []bool{true}) || len(h.posts) != 0 {
++			t.Fatalf("past the grace: starts %+v, strands stopped %q, ended at each stop %v, posts %+v; "+
++				"want a second start over alpha as new, strand-1 stopped once its record was ended, and no post",
++				f.payloads, f.shuttle.stopped, f.shuttle.endedAtStop, h.posts)
++		}
++		if record, _ := standingRecord(t, h); record.StrandGUID != "strand-2" {
++			t.Errorf("triage record strand = %q; want strand-2", record.StrandGUID)
++		}
++
++		// A restart whose record write failed after its strand stopped is finished on the next tick, with no reading.
++		record, _ := standingRecord(t, h)
++		err := triageagent.Update(h.d.geom.TriageRecord, record.StrandGUID, func(r *triageagent.Record) { r.Ended = true })
++		if err != nil {
++			t.Fatalf("Update() = %v; want nil", err)
++		}
++		triageTick(h, triageMinute(5))
++		if len(f.payloads) != 3 || !slices.Equal(f.shuttle.stopped, []string{"strand-1"}) {
++			t.Fatalf("after the interrupted restart: starts %d, strands stopped %q; want 3 and strand-1 alone", len(f.payloads), f.shuttle.stopped)
++		}
++
++		// A held reading with the line still untaken starts the grace again and leaves the restarts counted.
++		f.reading = TriageLineReading{}
++		triageTick(h, triageMinute(6))
++		f.reading = TriageLineReading{Idle: true}
++		for minute := 7; minute <= 14; minute++ {
++			triageTick(h, triageMinute(minute))
++		}
++		if len(f.payloads) != 3 || !slices.Equal(f.shuttle.stopped, []string{"strand-1"}) {
++			t.Errorf("past two restarts: starts %d, strands stopped %q; want 3 and strand-1 alone", len(f.payloads), f.shuttle.stopped)
++		}
++
++		// A line read as taken resets the count, so the next idle agent with its line never started is restarted again.
++		f.reading = TriageLineReading{Taken: true, Idle: true}
++		triageTick(h, triageMinute(15))
++		f.reading = TriageLineReading{Idle: true}
++		for minute := 16; minute <= 18; minute++ {
++			triageTick(h, triageMinute(minute))
++		}
++		if len(f.payloads) != 4 || !slices.Equal(f.shuttle.stopped, []string{"strand-1", "strand-3"}) {
++			t.Errorf("after a taken reading: starts %d, strands stopped %q; want 4, and strand-1 then strand-3", len(f.payloads), f.shuttle.stopped)
++		}
++	})
++
++	t.Run("AnAgentWhoseLineWasTakenIsNeverRestarted", func(t *testing.T) {
++		t.Parallel()
++		h, f := newTriageAgentHarness(t)
++		f.reading = TriageLineReading{Taken: true, Idle: true}
++		h.notes = []NoteView{immediateNote("alpha")}
++		for minute := 1; minute <= 10; minute++ {
++			triageTick(h, triageMinute(minute))
++		}
++		if len(f.payloads) != 1 || len(f.shuttle.stopped) != 0 {
++			t.Errorf("an idle agent that took its line: starts %d, strands stopped %q; want 1 and none", len(f.payloads), f.shuttle.stopped)
++		}
++	})
++
+ 	t.Run("AnOlderBuildsRecords", func(t *testing.T) {
+ 		t.Parallel()
+ 		// bare is the triage record an older build wrote beside its state record's agent: the strand and its listing alone.
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 5a00f5967..664bc8734 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -411,6 +411,7 @@
+ // Run.DeliverPendingPrompt types it through the guarded paste-submit.
+ // It does so when no turn start carries it past RunState.PromptOffset,
+ // so a step that died between its skill-load turns and its prompt delivery still gets its task.
++// Runner.PromptTaken reads the same turn start for a caller that does not wait on the run.
+ // The run's events offset is the events file's size just before the prompt is sent;
+ // readers that replay the events file without Waiting, such as Attach, start there.
+ //
+diff --git a/internal/shuttleengine/sendsignals.go b/internal/shuttleengine/sendsignals.go
+index 8e1a15800..99dd6354e 100644
+--- a/internal/shuttleengine/sendsignals.go
++++ b/internal/shuttleengine/sendsignals.go
+@@ -21,8 +21,13 @@ func turnStartedSince(engine Engine, eventsPath string, offset int64) bool {
+ // Its instruction is promptLine, trimmed; a turn the operator or another send started never counts as the prompt's.
+ // An engine that cannot parse session signals, or an unreadable events file, reports false.
+ func promptTurnStartedSince(engine Engine, eventsPath string, offset int64, promptLine string) bool {
++	return turnStartMatchedSince(engine, eventsPath, offset, promptTurnMatch(promptLine))
++}
++
++// promptTurnMatch accepts the turn start whose instruction is promptLine, trimmed.
++func promptTurnMatch(promptLine string) func(SessionSignal) bool {
+ 	instruction := strings.TrimSpace(promptLine)
+-	return turnStartMatchedSince(engine, eventsPath, offset, func(signal SessionSignal) bool { return signal.Instruction == instruction })
++	return func(signal SessionSignal) bool { return signal.Instruction == instruction }
+ }
+ 
+ // commandTurnStartedSince reports whether the events file holds a turn start past byte offset.
+@@ -47,7 +52,12 @@ func turnStartMatchedSince(engine Engine, eventsPath string, offset int64, match
+ 	if err != nil || offset > int64(len(data)) {
+ 		return false
+ 	}
+-	signals, _ := parser.ParseSessionSignals(data[offset:])
++	return turnStartMatchedIn(parser, data[offset:], match)
++}
++
++// turnStartMatchedIn reports whether events, the bytes of an events file, hold a turn start that match accepts.
++func turnStartMatchedIn(parser SessionSignalParser, events []byte, match func(SessionSignal) bool) bool {
++	signals, _ := parser.ParseSessionSignals(events)
+ 	for _, signal := range signals {
+ 		if signal.Kind == SessionSignalTurnStart && match(signal) {
+ 			return true
+diff --git a/internal/shuttleengine/startprompt.go b/internal/shuttleengine/startprompt.go
+index b43fa39bd..3d121d1be 100644
+--- a/internal/shuttleengine/startprompt.go
++++ b/internal/shuttleengine/startprompt.go
+@@ -1,5 +1,6 @@
+ // startprompt.go keeps the prompt a run was started with in its run directory.
+ // Only the start writes that file, while a relaunch replaces the prompt file with its own one-line text.
++// It also reads whether a run's deferred prompt line has started a turn, for a caller that does not wait on the run.
+ 
+ package shuttleengine
+ 
+@@ -23,3 +24,38 @@ func (r *Runner) prepareStart(engine Engine, runDir string, spec Spec) (Launch,
+ 	}
+ 	return launch, nil
+ }
++
++// PromptTaken reports whether the deferred prompt line of the run of strand guid has started a turn.
++// A provider can drop a line the start read as submitted.
++// A caller that does not wait on the run reads through PromptTaken whether the run took its task.
++// A run whose prompt rode on its launch line, with no deferred line, reads as taken.
++// So does a run on an engine that parses no session signals, since nothing then shows the line's turn.
++// A guid no run record names, an events file that does not read and one that ends before the prompt's offset fail.
++func (r *Runner) PromptTaken(guid string) (bool, error) {
++	if r.toldErr != nil {
++		return false, r.toldErr
++	}
++	state, _, err := FindRun(r.cfg, r.anchorPath, guid)
++	if err != nil {
++		return false, err
++	}
++	if state.PromptLine == "" {
++		return true, nil
++	}
++	engine, _, err := r.engineFor(state)
++	if err != nil {
++		return false, err
++	}
++	parser, parses := engine.(SessionSignalParser)
++	if !parses {
++		return true, nil
++	}
++	events, err := os.ReadFile(state.EventsPath)
++	if err != nil {
++		return false, fmt.Errorf("shuttle: read the events of strand %q for its prompt's turn: %w", guid, err)
++	}
++	if state.PromptOffset > int64(len(events)) {
++		return false, fmt.Errorf("shuttle: the events of strand %q end before its prompt's offset %d", guid, state.PromptOffset)
++	}
++	return turnStartMatchedIn(parser, events[state.PromptOffset:], promptTurnMatch(state.PromptLine)), nil
++}
+diff --git a/internal/shuttleengine/startprompt_test.go b/internal/shuttleengine/startprompt_test.go
+new file mode 100644
+index 000000000..fddbc14fd
+--- /dev/null
++++ b/internal/shuttleengine/startprompt_test.go
+@@ -0,0 +1,68 @@
++// startprompt_test.go covers the read of whether a run's deferred prompt line has started a turn.
++
++package shuttleengine
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRunner_PromptTaken pins when a run the caller does not wait on reads as having taken its deferred prompt line.
++func TestRunner_PromptTaken(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const promptLine = "Read the task prompt and carry it out."
++	const loadTurns = "START\nSTOP:loaded\n"
++	tests := []struct {
++		name         string
++		promptLine   string
++		events       string
++		promptOffset int64
++		wantTaken    bool
++		wantErr      bool
++	}{
++		{name: "a record with no prompt line reads taken", events: loadTurns, promptOffset: int64(len(loadTurns)), wantTaken: true},
++		{
++			name: "a turn start of the prompt line past the offset reads taken", promptLine: promptLine,
++			events: loadTurns + "START:" + promptLine + "\n", promptOffset: int64(len(loadTurns)), wantTaken: true,
++		},
++		{
++			name: "a turn start of another instruction alone reads untaken", promptLine: promptLine,
++			events: loadTurns + "START:fortsett?\n", promptOffset: int64(len(loadTurns)),
++		},
++		{
++			name: "a turn start of the prompt line before the offset reads untaken", promptLine: promptLine,
++			events: "START:" + promptLine + "\n" + loadTurns, promptOffset: int64(len("START:"+promptLine+"\n") + len(loadTurns)),
++		},
++		{
++			name: "an offset past the end of the events fails", promptLine: promptLine,
++			events: loadTurns, promptOffset: int64(len(loadTurns)) + 1, wantErr: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newFixture(t, &fakeReed{}, &sessionFakeEngine{}, withConfig(gateConfig), withStrand("strand-1"))
++			record := RunState{
++				RunID: "run-1", StrandGUID: "strand-1", EventsPath: fx.EventsPath,
++				PromptLine: tt.promptLine, PromptOffset: tt.promptOffset,
++			}
++			if err := saveRunState(filepath.Dir(fx.EventsPath), record); err != nil {
++				t.Fatalf("saveRunState: %v", err)
++			}
++			if err := os.WriteFile(fx.EventsPath, []byte(tt.events), 0o644); err != nil {
++				t.Fatalf("seed the events file: %v", err)
++			}
++
++			taken, err := fx.Runner.PromptTaken("strand-1")
++
++			if taken != tt.wantTaken || (err != nil) != tt.wantErr {
++				t.Errorf("PromptTaken() = %v, error %v; want %v, error %t", taken, err, tt.wantTaken, tt.wantErr)
++			}
++		})
++	}
++}
