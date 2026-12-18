@@ -3,6 +3,21 @@
 The important events of the 24 hours up to 2026-12-18T10:44:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## costkit-kernel-counts
+
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 08:13 settle by ly:AUTONOMY: batched the held-turn notice #9120 of ly:costkit-kernel-counts:darn, because its last question was answered at 2026-12-18T08:13:10Z and it has posted nothing since
+- 12-18 08:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9119 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
+- 12-18 08:12 settle by ly:AUTONOMY: started an answerer for question #9119 from ly:costkit-kernel-counts:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 07:15 settle by ly:AUTONOMY: relayed the answerer's answer to question #9074 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
+- 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
+- 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
+
 ## stencil-repeats-settle
 
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -41,20 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 07:50 run-start by ly:DOBBY: started the run's first pass
-
-## costkit-kernel-counts
-
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 08:13 settle by ly:AUTONOMY: batched the held-turn notice #9120 of ly:costkit-kernel-counts:darn, because its last question was answered at 2026-12-18T08:13:10Z and it has posted nothing since
-- 12-18 08:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9119 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
-- 12-18 08:12 settle by ly:AUTONOMY: started an answerer for question #9119 from ly:costkit-kernel-counts:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 07:15 settle by ly:AUTONOMY: relayed the answerer's answer to question #9074 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
-- 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
-- 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## bench-never-waits-for-quiet
 
