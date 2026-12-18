@@ -1,6 +1,6 @@
 # Find why dotnet restore and build fail inside a tent on the C# hub
 
-`tenting-dotnet-nuget-denied` · Task · research, dotnet · running · Drift-Await
+`tenting-dotnet-nuget-denied` · Task · research, dotnet · running · Drift-Expect
 
 ## Seen
 
