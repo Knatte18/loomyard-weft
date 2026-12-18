@@ -1,0 +1,16 @@
+{
+  "slug": "timed-calls-on-farm",
+  "handle": "T12",
+  "title": "Timed gate calls go to the farm, not --host local",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "74bfbf2e2736f053f57d1cc72684eabe76eb11e8",
+  "landing_time": "2026-12-18T11:48:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
