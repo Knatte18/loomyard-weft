@@ -1,6 +1,6 @@
 # Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off
 
-`autonomy-two-levels` · Task · enhancement, dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs · running · Code-Bouncer
+`autonomy-two-levels` · Task · enhancement, dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs · halted · Code-Bouncer
 
 Decision record: [Sketch](decision-autonomy-two-levels.md)
 
