@@ -1,0 +1,23 @@
+## Goal
+
+```markdown
+## Seen
+
+After batten-fabric-test-restructure, `internal/battencli` still started 9,300 tier2 git processes, and its fixture git is already on shared templates: the bulk is the code under test. The census on that run named `TestWorktreeCreate_ForksFromTheBeam` (587 code), `TestBattenIntegration_RowsSeedChild` (553) and `TestBattenIntegration_RowsFourRowRun` (480) as the heaviest.
+
+## Idea
+
+Fold repeated verb runs in those flows into fewer broad tests, or move the decisions they repeat to tier0 rows, and count again with `internal/testkit/costkit`s `-costkit.git-census` flags.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
