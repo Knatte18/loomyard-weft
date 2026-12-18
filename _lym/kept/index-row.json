@@ -1,0 +1,16 @@
+{
+  "slug": "hubforge-onerepo-fabric-teardown",
+  "handle": "T10",
+  "title": "One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c141625acc804628c1e73ee6f65f0bc4d801f1eb",
+  "landing_time": "2026-12-18T11:44:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
