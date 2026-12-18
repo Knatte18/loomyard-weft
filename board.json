@@ -1466,11 +1466,5 @@
       "name": "neve"
     }
   },
-  "foreign_waits": {
-    "ten:release-v0-11-0": {
-      "handle": "T2",
-      "state": "done"
-    }
-  },
   "draft_status": true
 }
