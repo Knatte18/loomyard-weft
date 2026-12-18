@@ -29,3 +29,22 @@ Reads:
 - `lymnet/farmserve/modes.go`: mode words, RunMode and its doc, runEntryMode, runKeysMode, serveOptions and the -test- flags
 - `lymnet/farmserve/entry_integration_linux_test.go`: entryFlags, the keys mode's test and the entry's test
 - `lymnet/testkit/farmkit/probes.go`: PolicyFile, PeerPolicy, ProbeFlags, ProbeFlagsWithPolicy
+
+## Batch 04-root-step-scripts, attempt 1
+
+WriteRootSteps(dirs, RootSteps) writes both scripts. RootSteps.Port is a string, as Record.SetupPort returns it.
+The caller fills Packages (empty for now), HubRecords and HubPathKey from lym's own names; with either hub field empty the Windows script skips its hub check.
+approveWithKeySuffix was not deleted: TestKeyLinesHoldEachApprovedPeerToItsForcedCommandAndPorts in peerengine_test.go still uses it, so it moved there from setup_integration_test.go.
+The gate fixer shortened the Windows script's logon command and put it in the batch variable lymlogon, because the registration line passed 8191 characters.
+The fixer also added farmWatchMode in setup.go, since the guard forbids a peerengine import of farmwire. It repeats farmwire.WatchMode and no test holds the two equal.
+The Windows script is not run on Windows anywhere; only its text is tested.
+windowsHostPath(distro, linuxPath) in setup.go builds the \\wsl.localhost path of a file. It is unexported, so the card that prints the Windows script's path needs an exported form.
+checkWindowsSteps caps neither the Distro nor the User length, so a very long name could push the run-once line past 8191 characters.
+gatecli still holds its own Windows script until the hub-side card.
+SyncPolicy and HasFarmUser still have no production caller, and peercli still does its own user.Lookup.
+
+Reads:
+- `lymnet/peerengine/setup.go`: RootSteps, WriteRootSteps, renderSetupScript, keysWrapperScript, sshdDropInText, installServerScript and scriptBuilder
+- `lymnet/peerengine/windowssetup.go`: renderWindowsSetupScript, the logon command, encodePowerShellCommand and the Windows script constants
+- `lymnet/testkit/farmstart/sshdinit_linux.go` lines 312-400: mountHostParts with the /usr tmpfs and installLogin with the keys command
+- `lymnet/testkit/farmkit/peers.go` lines 41-70: SetupSSHD, which reads the drop-in, keys wrapper and login out of the written peer setup script

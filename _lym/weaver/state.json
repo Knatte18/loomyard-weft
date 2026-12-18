@@ -123,7 +123,7 @@
         "04-root-step-scripts"
       ],
       "profile": "dag",
-      "estimate": 272958,
+      "estimate": 272994,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -139,13 +139,13 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 32496,
+        "read_union": 32532,
         "cards": [
           {
             "card": 4,
             "card_text": 1644,
             "reads": {
-              "file:lymnet/peerengine/doc.go": 636,
+              "file:lymnet/peerengine/doc.go": 672,
               "file:lymnet/testkit/farmstart/doc.go": 168,
               "file:pattern/PATTERN-daemon-wakeups.md": 3000,
               "file:pattern/PATTERN-lym-files.md": 3048,
@@ -174,7 +174,7 @@
         "06-forward-policy-recheck"
       ],
       "profile": "dag",
-      "estimate": 146926,
+      "estimate": 146938,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -190,7 +190,7 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 26536,
+        "read_union": 26548,
         "cards": [
           {
             "card": 5,
@@ -209,7 +209,7 @@
             "card": 6,
             "card_text": 396,
             "reads": {
-              "file:lymnet/farmserve/doc.go": 6564,
+              "file:lymnet/farmserve/doc.go": 6576,
               "file:pattern/PATTERN-daemon-wakeups.md": 3000,
               "package:cmd/lym": 2000,
               "package:lymnet/farmserve": 2000,
@@ -229,7 +229,7 @@
         "07-peer-service-mode"
       ],
       "profile": "dag",
-      "estimate": 162974,
+      "estimate": 162986,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -245,13 +245,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 35372,
+        "read_union": 35384,
         "cards": [
           {
             "card": 7,
             "card_text": 564,
             "reads": {
-              "file:lymnet/farmserve/doc.go": 6564,
+              "file:lymnet/farmserve/doc.go": 6576,
               "file:lymnet/farmwire/doc.go": 2196,
               "file:pattern/PATTERN-daemon-wakeups.md": 3000,
               "file:pattern/PATTERN-lym-files.md": 3048,
@@ -277,7 +277,7 @@
         "08-farm-process-units"
       ],
       "profile": "dag",
-      "estimate": 257856.00000000003,
+      "estimate": 257868.00000000003,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -293,13 +293,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 36360,
+        "read_union": 36372,
         "cards": [
           {
             "card": 8,
             "card_text": 1308,
             "reads": {
-              "file:lymnet/farmserve/doc.go": 6564,
+              "file:lymnet/farmserve/doc.go": 6576,
               "file:pattern/PATTERN-lym-files.md": 3048,
               "file:pattern/PATTERN-test-stand-ins.md": 1440,
               "package:internal/lymdirs": 2000,
@@ -326,7 +326,7 @@
         "09-start-engine"
       ],
       "profile": "dag",
-      "estimate": 163628,
+      "estimate": 163664,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -342,13 +342,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 9572,
+        "read_union": 9608,
         "cards": [
           {
             "card": 9,
             "card_text": 936,
             "reads": {
-              "file:lymnet/peerengine/doc.go": 636,
+              "file:lymnet/peerengine/doc.go": 672,
               "package:lymnet/farmserve": 2000,
               "package:lymnet/peerengine": 2000,
               "tests:lymnet/farmserve": 2000,
@@ -501,7 +501,7 @@
         "14-way-forwards-name-peer-start"
       ],
       "profile": "dag",
-      "estimate": 225190,
+      "estimate": 225202,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -517,7 +517,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 37888,
+        "read_union": 37900,
         "cards": [
           {
             "card": 14,
@@ -526,7 +526,7 @@
               "file:internal/gatecli/doc.go": 11256,
               "file:internal/peercli/doc.go": 732,
               "file:lymnet/farmlisten/doc.go": 2688,
-              "file:lymnet/farmserve/doc.go": 6564,
+              "file:lymnet/farmserve/doc.go": 6576,
               "package:internal/gatecli": 2000,
               "package:internal/peercli": 2000,
               "package:lymnet/farmlisten": 2000,
@@ -645,6 +645,21 @@
       "cardShas": [
         "b696d6e42d53da23502a6764f6c5683fd59b52b4"
       ]
+    },
+    "4": {
+      "slug": "root-step-scripts",
+      "cards": [
+        "04-root-step-scripts"
+      ],
+      "cardHashes": {
+        "04-root-step-scripts": "0442b0bdbdccb7a4fe3ee963a9017d6538e2e888455cd206f6a8d038508babbc"
+      },
+      "startSha": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T12:40:35Z",
+      "begunAt": "2026-12-18T12:40:35Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -667,11 +682,24 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T12:33:26Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/04-root-step-scripts-a1.yaml",
+      "strandGuid": "bdef75cf243845d42c05a5993309a600",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "inFlight": true,
+      "outcome": "failed",
+      "cause": "runplan: the post-batch done-checks reported a blocking finding: delete-not-done/4-root-step-scripts[blocking]: Delete target \"lymnet/peerengine_test#approveWithKeySuffix\" still resolves: looked up \"lymnet/peerengine_test#approveWithKeySuffix\", quarry answered found",
+      "beganAt": "2026-12-18T12:40:35Z"
     }
   ],
   "batchEnds": {
     "1": "480edd1b4bc0c6e5fe023f775780dcf452ca3dd1",
-    "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4"
+    "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
+    "4": "d8a1c14fe1632ba7790ed31a8498d2b748251fb5"
   },
-  "lastEnd": "b696d6e42d53da23502a6764f6c5683fd59b52b4"
+  "lastEnd": "d8a1c14fe1632ba7790ed31a8498d2b748251fb5"
 }
