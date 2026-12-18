@@ -21,6 +21,12 @@ Then lower the raised baseline back to the counts a farm run and a local run sha
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): No test seam: VCS stamping shows only where the module root is a git checkout
+
+Decision: The fix passes -buildvcs=false in lymbin's go build of ./cmd/lym; the regression guard is the assertion that the built binary's build info holds no vcs setting, which bites on hosts that stamp, such as the farm. No red-first proof on Neve is required.
+
+Rationale: Neve's red-first run on the merge base showed no vcs stamping, since the tree there is not one go stamps from; lymbin always builds from the module root the test binary's working directory gives, so a red-first test would need a copy of the whole module in a repository per test, which costs more than the fix guards.
+
 ## Constraints
 
 ## Auto-mode assumptions
