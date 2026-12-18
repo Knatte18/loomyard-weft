@@ -1,0 +1,16 @@
+{
+  "slug": "peer-watch-relea-followup-e1f1b8",
+  "handle": "T7",
+  "title": "Farm-user server follows the operator's verified release",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3b57302d689cd41382529e9ae656a01fe8b5a9dc",
+  "landing_time": "2026-12-18T19:23:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
