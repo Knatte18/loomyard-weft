@@ -1,6 +1,6 @@
 # lym shuttle run has no --skill, so a hand-started session loses every plugin
 
-`shuttle-run-no-skill-flag` · Task · bug, shuttle · running · Drift-Baseline
+`shuttle-run-no-skill-flag` · Task · bug, shuttle · running · Drift-Await
 
 Reported by the Models hub orch on osl46, 2026-12-17.
 
