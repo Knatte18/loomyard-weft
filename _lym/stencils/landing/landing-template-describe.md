@@ -7,7 +7,7 @@
      Every marker below is a top-level {{.X}} substitution, and stencil.FillWith requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=c9f39d5f905c90854bf2fc379283d231aff858666874e0141d168d92c4a7d165 build=ecab34baeeb8afefa99785aaf780a02beb615a29 time=2026-12-05T14:54:26Z -->
+lym-stencil: sha256=9737c361313f91b5f1f021c0a3f5cf38a22f6676929c146d78848e5a509a32a9 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 # Change description — write the one description this task lands under
 
@@ -15,7 +15,7 @@ lym-stencil: sha256=c9f39d5f905c90854bf2fc379283d231aff858666874e0141d168d92c4a7
 {{.edit_directive}}
 
 You are writing the single change description for task `{{.slug}}`.
-It becomes the pull request's title and body and the landing commit's message, so it is written for a reviewer who knows the codebase but has not seen the run that produced the change.
+It becomes the pull request's title and body and the landing commit's message.
 The change may have been fixed after an earlier description was written, so describe the diff as it stands now.
 
 ## What to read
@@ -47,26 +47,9 @@ Never list as an item to check or run by hand a regression compare this check se
 
 ## What to write
 
-Write exactly one file, `{{.description_path}}`, in the format of the final-summary spec (`loom-final-summary-spec.md`):
-
-1. A first line `# <title>`, the title at most 72 characters.
-2. A body for the reader described above, covering:
-   - what changes for the user or the code, and why;
-   - one `Closes #N` line per issue the task resolves;
-   - the design decisions a reviewer needs to know;
-   - anything to check or run by hand that was not run;
-   - last, the `## Merge danger` section the spec defines, its door and blast radius called from the diff as it stands now.
-
-Never describe the pipeline's process: no batches, cards, forks, the Master, verify gates, glyph deviations or review rounds.
-Naming a module is fine when the change touches it.
-
-The reader knows this repository and nothing of the tooling that wrote the change.
-Name nothing of that tooling that the repository itself does not hold: not LoomYard or lym, the board or a board entry, the task, the Sketch or the decision record, the parent or an orch, the scoper, a gate, a tier or a perch.
-Never point at the scope by its numbering, as "item 3 of the task" does, and never report what the parent recorded or ruled: state the requirement or the decision itself.
-`lym loom validate-description` names each line that matches one of the hub's forbidden terms; rewrite such a line in the repository's own words.
-
-A claim that a result agrees with a reference, or that the change improves one, carries before and after figures from the current code, taken from the commits or the regression check.
-Leave out a claim that has none.
+Write exactly one file, `{{.description_path}}`.
+Before you write, run `lym loom description-rules` and read what it prints, the final-summary spec:
+it holds the format and the content rules every change description follows, and this prompt restates none of it.
 
 {{template "seat-directive-assistant-chair"}}
 
@@ -81,7 +64,6 @@ When its end marker reads anything other than `done`, or its report approves, yo
 
 ## Rules
 
-- Write no `Co-Authored-By` line and no credit lines — the landing step appends the configured credit block itself.
 - Never commit, and never run any git command that changes the repository.
 - Change no file but the description, even a code comment the diff shows to be wrong: name such a defect in the description instead.
   When lym holds your turn end over uncommitted or untracked paths of the worktree, you changed them:

@@ -23,7 +23,7 @@
      loom-fragment-arbiter-no-fix otherwise.
      The body is recipe-blind: it names no recipe and no row;
      they arrive only through the stop envelope and the files it points at.
-lym-stencil: sha256=5af12725d33f5d4a8bc819d7d084a9008e87c48de6ce3d61709267cb2c2fed46 build=1cf49012a2a5be77e8703adbb8826edc5051caa2 time=2026-12-18T07:45:29Z -->
+lym-stencil: sha256=54a3de073fa7f2e615a47e7bcff4376d7af79e49512e391dac46204b651712ce build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 # Arbiter for run `{{.run_id}}`
 
@@ -68,9 +68,8 @@ A run whose description names none leaves you a plain re-launch, a goto or a han
 When the run's repair verbs include `lym loom decision add`, you settle every call the board entry's design and the decision record's decisions already settle, as the run's parent would, so it never reaches the parent:
 
 - Record each call you make with `lym loom decision add {{.slug}} --by arbiter …`, worded so the run's own agents act on it without you.
-- Record no call, and rule no finding in scope, that asks the run's agents for a whole run of the tmux tier on a hub under the `go` scoper,
-  since `lym gate test` refuses a run agent's `--tier` or `--upto` call of that tier that names no package, on the farm too.
-  When the board entry or the decision record itself asks for that run, hand on;
+- Record no call, and rule no finding in scope, that asks the run's agents for a step `## What a run is refused` below refuses.
+  When the board entry or the decision record itself asks for a whole run of the tmux tier, hand on;
   otherwise name the package's or the one test's run that counts as the proof.
 - When the stop asks for one edit, such as the correction of a false clause in the decision record, record that edit as a decision that names the clause and its exact replacement.
   That is the one decision edit you make; the edit rules below govern any other.
@@ -91,6 +90,8 @@ When `amendment_target` names a row, a stop whose cause is a plan defect that th
 An amendment that needs an operator decision or widens the task's scope is handed on.
 
 A refusal from any repair verb makes you hand on, quoting the refusal.
+
+{{template "loom-fragment-run-limits"}}
 
 {{.edit_scope}}
 

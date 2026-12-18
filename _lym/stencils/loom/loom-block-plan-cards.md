@@ -4,9 +4,10 @@
      so it declares two required markers: {{.specs_dir}} and {{.gate_tiers}}.
      It names no step of the stencil around it;
      each including stencil states its own rule for the lines this block leaves out.
-     Its test rules point at the `## Test economy` heading of loom-fragment-test-economy, which each including stencil includes,
-     since a block's own includes would resolve two levels deep.
-lym-stencil: sha256=841fadf8da854eab957faa4fb568adb9753c8665d5126537c709504877dda82e build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+     Its test rules point at the `## Test economy` heading of loom-fragment-test-economy, which each including stencil includes.
+     It includes loom-fragment-card-claims and loom-fragment-rename-mechanic, a second level of fragments,
+     so neither of those may include a fragment of its own.
+lym-stencil: sha256=d016d2f957f9032f3917ad9758d946f46aa611d39e1e85f676fb0b74a4fa6b91 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 A symbol `Rename` needs the hub's `language.rename_tools`; the plan gate refuses one when the list is empty.
 
@@ -49,29 +50,11 @@ A `**Custom:**` group may not be combined with a group of a different type.
 A card that introduces a new verb, flag, escape hatch or routing edge, or removes, downgrades or makes bypassable a guard, states in its `**Intent:**` what the change can now skip or let through and what bounds it.
 Plan-Review flags one left unbounded.
 
-A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes.
-It names a test that reaches the refusal only where `## Test economy` gives the refusal a test of its own.
-A propagated raw I/O error, which `refusal-spec.md` exempts as transient, needs no named input and no test.
-A branch that upstream validation already rules out is not prescribed: drop it, or, when it guards an invariant, write it as a fail-loud wiring guard in `refusal-spec.md`'s sense, which takes no reaching test.
-
 A card whose `**Intent:**` covers every instance of one kind across the repository lists every file holding one.
 Its Intent names the repository search that found them, so a reviewer can re-run it to prove the list complete.
 
-Each claim a card makes about the code is one you read in the code:
-who reads or writes a field or value, through every function on the call chain;
-whether a member is exported or otherwise visible from the package that uses it, and whether a test or seam can reach it from there;
-and which input reaches a branch once every check before it passes.
-No card's rule or claim contradicts another card's, or is made false by another card's change.
-No card breaks a decision of `00-overview.md`, or a rule of the PATTERN entries that govern the paths it touches.
-
-A card that deletes or empties a test file lists in its `**Intent:**` every test the file holds and where each one goes:
-a card that moves it, an existing test that already covers it, or dropped, with the reason.
-Read the file whole for that list, never only the rows the card moves.
-A card that narrows a test's setup states in its `**Intent:**` that every check of the test still holds with the narrower setup,
-having read each check, not only the one the card changes.
-
-When the decision record sets an aggregate goal, such as a net cut of test lines,
-the overview's `## Shared Decisions` states how the cards reach it: the cards that cut, each one's line budget, and the tests the cards keep.
+No card breaks a rule of the PATTERN entries that govern the paths it touches,
+and every card keeps the rules of `### What every card keeps` below.
 
 A field with no content is omitted entirely — never write a `none` sentinel on any field.
 
@@ -92,23 +75,9 @@ A card's `**Verify:**` is the optional escape hatch for what no gate expresses, 
 A `**Verify:**` line that tests is one `lym gate test --wait` call with a tier list and a scope form, never a raw test command or a target list.
 See `{{.specs_dir}}/loom/loom-plan-spec.md`'s verify model section for the gates and scope forms themselves — this file does not restate them.
 
-### `## Rename mechanic` — reproduce verbatim when any card is type `Rename`
+{{template "loom-fragment-card-claims"}}
 
-A `Rename` card's bullets are `` `old` -> `new` `` pairs.
-A genuinely new file with no predecessor belongs in a separate `Create` card, never folded into a `Rename` pair.
-
-```markdown
-## Rename mechanic
-
-1. For a file pair (both sides file self glyphs or paths), run `git mv <old> <new>` FIRST, before any other change to the moved file.
-2. Then make ONLY surgical edits (package declaration, imports, identifier
-   retargeting) — no unrelated rewrites.
-3. A genuinely new file with no predecessor belongs in a separate `Create` card, never folded
-   into the `Rename` pair.
-4. Never write the relocated file from scratch and delete the original — that loses
-   git history exactly as an unstructured create+delete pair would.
-5. For a symbol pair, run the hub's structure-aware rename tool the implementer prompt names (`language.rename_tools`), never a text or regex replace, then grep for zero remaining old-name references and confirm the symbol's doc comment opening names the new name.
-```
+{{template "loom-fragment-rename-mechanic"}}
 
 ### Minimal skeleton
 
