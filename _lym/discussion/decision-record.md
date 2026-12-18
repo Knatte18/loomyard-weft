@@ -31,6 +31,12 @@ Provenance: tenter-bump-v0-12-0/burler-code-r1.md
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): No test seam: the fix is stencil prose only
+
+Decision: Land the added bullet in contracts/stencils/burler/burler-review-format.md (67b0384b6) without a red-first test.
+
+Rationale: The change adds reviewer guidance prose to a stencil; the login-file rule itself is already enforced in internal/tenting emptyLoginFile, and a test asserting a stencil's static wording would pin text, not behaviour.
+
 ## Constraints
 
 ## Auto-mode assumptions
