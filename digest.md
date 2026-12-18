@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:16:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:16:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-lookups-in-process
+
+- 12-18 08:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F3 keeps the stamp-guarded process-wide parse cache, since one gitexec call reads one directory and only a keep across calls reaches across worktrees; the fixer names the one-tick bound where the worktree listing documents its read. F4 accepts the recorded baselines as the before figures; the fixer restates the Result section to say so and to give the excess over the 10,807 counted lookups its known cause, or name it as possible baseline drift. F1, F2, F5, F6 were fixed this round and go to round 2's re-review.
+- 12-18 07:35 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9098 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
+- 12-18 07:35 settle by ly:AUTONOMY: handed question #9098 on to ly:orch, because the answerer escalated: The entry's Measure section asks for the result in git calls and processes of the seven packages from `lym gate report`'s `package_costs`. It does not say how many gate calls the run may spend, which tier or flags to use, or whether a second call is allowed. The decision record has empty Scope, Decisions and Constraints sections, so it sets no limit either. The asker calls the first run "the allowed call", so a limit was granted somewhere outside these records. Whether that grant covers a second identical run is not stated, and I am in doubt. This falls under "You are in doubt".
+- 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:35 settle by ly:AUTONOMY: started an answerer for question #9098 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9078 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
+- 12-18 07:22 settle by ly:AUTONOMY: handed question #9078 on to ly:orch, because the answerer escalated: The entry's Measure section (decision-record.md lines 18-20) requires the result stated in git calls and processes of the seven packages from `package_costs`, but names no measurement method and grants no gate calls. The record has no plan, and its Scope, Decisions and Constraints sections are empty. Whether to spend seven tier-2 gate runs, and with which flags (`--host local`, `--no-carry`), or to state only the before figures, is a design choice the record leaves open, and I am in doubt.
+- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
+- 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## dobby-pass-wave-cpu
 
@@ -170,22 +187,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T40 stencil-repeats-settle (task)
-
-## git-lookups-in-process
-
-- 12-18 07:35 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9098 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
-- 12-18 07:35 settle by ly:AUTONOMY: handed question #9098 on to ly:orch, because the answerer escalated: The entry's Measure section asks for the result in git calls and processes of the seven packages from `lym gate report`'s `package_costs`. It does not say how many gate calls the run may spend, which tier or flags to use, or whether a second call is allowed. The decision record has empty Scope, Decisions and Constraints sections, so it sets no limit either. The asker calls the first run "the allowed call", so a limit was granted somewhere outside these records. Whether that grant covers a second identical run is not stated, and I am in doubt. This falls under "You are in doubt".
-- 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:35 settle by ly:AUTONOMY: started an answerer for question #9098 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9078 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
-- 12-18 07:22 settle by ly:AUTONOMY: handed question #9078 on to ly:orch, because the answerer escalated: The entry's Measure section (decision-record.md lines 18-20) requires the result stated in git calls and processes of the seven packages from `package_costs`, but names no measurement method and grants no gate calls. The record has no plan, and its Scope, Decisions and Constraints sections are empty. Whether to spend seven tier-2 gate runs, and with which flags (`--host local`, `--no-carry`), or to state only the before figures, is a design choice the record leaves open, and I am in doubt.
-- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
-- 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## tmuxkit-closure-cut
 
