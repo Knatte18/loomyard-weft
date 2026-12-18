@@ -709,7 +709,9 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "dobby-catchup-board-ahead"
+      ],
       "touches": [
         "internal/raddleparser",
         "internal/loomshed/raddlefile.go"
@@ -719,7 +721,7 @@
       "body": "## Seen\n\nThe raddle run of `tent-grants-by-c0d30c-decisions` (2026-12-18) needed its part to wait on the tenter hub's `ten:release-v0-14-0`.\n`raddle-propose` reported `depends-unknown`.\nIts parser resolves a `depends_on` only against the proposal's parts, this board's entries and `board_checked` entries,\nand `lym board get` returns no task for a `ten:` slug.\nListing the entry in `board_checked` passes the check, but Raddle-File then drops a `depends_on` on a `board_checked` entry that is not on the board, so the edge vanishes silently.\nThe run filed the part without the wait, and the orch added it with `lym board set-deps`.\nThat leaves a window where the part can start before the release exists.\n\n## Idea\n\nLet a proposal's `depends_on` take an entry of a hub `lym creel hubs` lists, named `\u003chub shortname\u003e:\u003cslug\u003e`, as `lym board set-deps` already does.\nCheck it against that hub's board, and have Raddle-File write it through unchanged.\n",
       "status": "draft",
       "created": "2026-12-18T19:41:13Z",
-      "revised": "2026-12-18T19:41:41Z",
+      "revised": "2026-12-18T19:41:47Z",
       "profile": "solid"
     },
     {
