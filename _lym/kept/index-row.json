@@ -1,0 +1,16 @@
+{
+  "slug": "farm-release-swap-back",
+  "handle": "T34",
+  "title": "The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0cd1c1383e9a50cc7225e53e5fdd1a1edfd9354e",
+  "landing_time": "2026-12-18T08:29:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
