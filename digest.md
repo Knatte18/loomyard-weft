@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## git-lookups-in-process
 
+- 12-18 07:22 settle by ly:AUTONOMY: handed question #9078 on to ly:orch, because the answerer escalated: The entry's Measure section (decision-record.md lines 18-20) requires the result stated in git calls and processes of the seven packages from `package_costs`, but names no measurement method and grants no gate calls. The record has no plan, and its Scope, Decisions and Constraints sections are empty. Whether to spend seven tier-2 gate runs, and with which flags (`--host local`, `--no-carry`), or to state only the before figures, is a design choice the record leaves open, and I am in doubt.
 - 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
