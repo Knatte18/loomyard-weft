@@ -1,6 +1,6 @@
 # Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew
 
-`weave-batch-skew-misclassed` · Task · bug, gate, loom, webster, shed · running · Code-Burler-Review
+`weave-batch-skew-misclassed` · Task · bug, gate, loom, webster, shed · running · Code-Burler-Fix
 
 Two webster fixes.
 
