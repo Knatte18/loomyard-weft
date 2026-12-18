@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:14:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:14:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 gitrepo-empty-ref-race
 
+- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: depends_on, because B1 wait on the open cleanup task, per the listing
 - 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 gitrepo-empty-ref-race: lone bug note made a draft darn light task by triage rule
 - 12-18 18:13 board-write by ly:orch: created B1 gitrepo-empty-ref-race (note), because A remote teardown of a landed run failed on a transient empty ref; a bug in lym goes on the board.
 
