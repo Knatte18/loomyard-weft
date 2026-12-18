@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-18T21:00:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## gate-speed
+
+- 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-18 16:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-18 16:04 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of gate-speed in one batched draft-offer item, because its entries stood unchanged for the quiet window
+
 ## tent-probe-private-home
 
 - 12-18 21:00 landing by ly:DOBBY: tent-probe-private-home: landed as 42084e2a764a
@@ -739,12 +746,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: depends_on, because B1 waits per the line plus open board-label tasks.
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
 - 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
-
-## gate-speed
-
-- 12-18 16:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-18 16:04 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of gate-speed in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## tent-grants-by-tool-query
 
