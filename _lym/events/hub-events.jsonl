@@ -9469,3 +9469,4 @@
 {"time":"2026-12-18T10:40:08.139768927Z","id":"ec9341c96d931997","machine":"neve","actor":"ly:DOBBY","slug":"drift-defer-parent-only","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T10:40:09.213076664Z","id":"fb255986cdc9a6a2","machine":"neve","actor":"ly:DOBBY","slug":"stencil-fragment-includes","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T10:40:09.559191195Z","id":"79e4ae290aeb2728","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-core-landing-wiring","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T10:40:09.884585146Z","id":"be8b1fab5bc22172","machine":"neve","actor":"ly:DOBBY","slug":"hubforge-pair-templates","kind":"run-start","what":"started the run's first pass","why":""}
