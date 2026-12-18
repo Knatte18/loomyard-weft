@@ -1,6 +1,6 @@
 # Measure the whole brokered commit step by step
 
-`gitshim-faster-c-followup-2ceaf8` · Task · research, git · halted · Darn-Write
+`gitshim-faster-c-followup-2ceaf8` · Task · research, git · draft
 
 Measure the whole brokered `git commit -m` of one changed file, split step by step, so the next cut targets the largest remaining step.
 
