@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:11:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:11:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 tent-session-bytes-overrun
+
+- 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
 
 ## B1 tent-local-tcp-blocks-vstest
 
