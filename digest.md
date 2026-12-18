@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:52:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:52:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-landing-wiring
 
+- 12-18 12:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 12:52 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer; D3 drops a subtest because landingshed's tests hold its rule, and these two assert wired-seam cases (a failed queue-entry removal over the real store, the culprit's hand-off to its fixer over a real bisect) no table row drives, with the queue family at 2,461 under D3's 2,600 bar. F1 and F3 are fixed by the round's fixer, the round has no BLOCKING finding and its gate is green, so no fixer work is left.
 - 12-18 12:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-18 12:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
