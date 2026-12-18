@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:24:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:24:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 run-watch-stale-escalation
-
-- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## finalize-gate-reruns-same-head
 
+- 12-18 11:24 settle by ly:AUTONOMY: relayed the answerer's answer to question #9237 to ly:finalize-gate-reruns-same-head:describe, because the answerer answered within the run's records
 - 12-18 11:23 settle by ly:AUTONOMY: started an answerer for question #9237 from ly:finalize-gate-reruns-same-head:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -22,6 +19,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: profile none → solid, project gate-speed → none, recipe none → darn, because Landing logic needs more review; operator wants it first in the root queue, not the fast lane
 - 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
 - 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
+
+## B1 run-watch-stale-escalation
+
+- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## step-loop-idle-s-followup-bb9e53
 
