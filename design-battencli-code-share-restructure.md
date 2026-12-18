@@ -1,6 +1,6 @@
 # Fold battencli verb runs that its census shows as its git bulk
 
-`battencli-code-share-restructure` · Task · enhancement, batten, testkit · draft
+`battencli-code-share-restructure` · Task · enhancement, batten, testkit
 
 Depends on: [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md), [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md), [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
 
