@@ -1618,7 +1618,8 @@
       "brief": "",
       "body": "ten:namespaces-probe-replaced-binary has landed on tenter's main.\nTag a tenter release past v0.10.0 from it; ten:orch mails loomyard the version, and tenter-bump-probe-fix then bumps go.mod to it.",
       "created": "2026-12-18T11:48:47Z",
-      "revised": "2026-12-18T11:48:47Z"
+      "revised": "2026-12-18T11:48:47Z",
+      "triage_skip": "triage agent 2026-12-18: user note, an operator step that never becomes a task"
     }
   ],
   "prime_owner": "neve",
