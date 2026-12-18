@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-18 12:30 UTC; every age below is as of then.
+Rendered 2026-12-18 12:31 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 3w · Owner `neve`
@@ -59,9 +59,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Bugs (1)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | `ten:T2` |  | 22h<br>1m | shuttle |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) |  | 22h<br>1m | shuttle |
 
 ## Features (1)
 
