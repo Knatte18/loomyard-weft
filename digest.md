@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:45:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:47:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 battencli-code-share-restructure
+
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
+- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -245,12 +252,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: depends_on, because Waits its note B1 named.
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B1 made a darn task by the bug rule of lym board entry-types.
 - 12-18 15:10 board-write by ly:orch: created B1 circling-continue-ignores-grant (note)
-
-## T12 battencli-code-share-restructure
-
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
-- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## intake-untrusted-flood
 
