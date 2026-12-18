@@ -1,6 +1,6 @@
 # Every tented start is refused: the write probe counts the private home as the host
 
-`tent-probe-private-home` · Task · bug, shuttle · running · Preflight
+`tent-probe-private-home` · Task · bug, shuttle · running · Record-Write
 
 With `shuttle.tenting` on, `lym` built from `ef2ddaa2b` and the approved, shipped agent policy, every tented start is refused: `the tenter policy lets a start write ~/.local/state/lym/git-shim ... the approved policy is older than the shipped agent policy`. Seen on `cs` (drift capture) and `sbone` (darn writer) on 2026-12-18; `lyt` has tenting on with the same policy, so it is expected there, not run.
 
