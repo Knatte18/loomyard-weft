@@ -219,3 +219,9 @@ Rationale: Both tasks are released ahead in the queue and their bodies name line
 - D5: after D, reads (`-run 'TestReadsFamily_'`) cost at most 1,100 and wiring (`-run 'TestWiring_'`) at most 900 git calls, stated in D's change description; `wiring.go` and `landingdeps.go` are shorter, with their ratchet entries lowered.
 - D8: no task adds a method to `internal/gitrepo` or a line to `cmd/lym/gitrepoboundary_test.go`'s pinned lists.
 - D9: Review: each tier1 or tier2 test left in `internal/loomcli` enters through a cobra verb, an exported function, a wiring deps constructor or a `loomCLI` wiring member, and none asserts a rule a core row of `internal/loomcore`, `internal/landingshed` or `internal/runpusher` decides.
+
+## Rulings
+
+<!-- lym:ruling parent-594047 -->
+- Ruled by parent on 2026-12-18, on finding F2: Accept D9's rule as the cause of the three Loosened-Check trailers of 4f384ace8; the removals stay and no measurement note is filed. Why: the checks pinned injected seams D9 retires, so no figure exists to measure.
+<!-- /lym:ruling parent-594047 -->
