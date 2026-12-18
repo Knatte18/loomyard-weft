@@ -99,7 +99,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | Plan-Write | neve | `A [1]` | 1d<br>1d | farm, cwd, docs |
-| T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | Record-Write | neve |  | 1d<br>1d | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
+| T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | Drift-Baseline | neve |  | 1d<br>1d | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
 
 ### Layer A (2)
 
@@ -241,7 +241,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T25<br>T26<br>T27<br>T29<br>T30<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>22m | gate, landing, dobby, farm |
+| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T25<br>T26<br>T27<br>T29<br>T30<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>23m | gate, landing, dobby, farm |
 
 ### Layer K (2)
 
@@ -266,7 +266,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | T13<br>T25<br>T26<br>T27<br>T29<br>T43<br>T52<br>T53<br>T55<br>T4<br>T8 |  |  | 40m<br>39m | dobby, arbiter |
+| T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | T13<br>T25<br>T26<br>T27<br>T29<br>T43<br>T52<br>T53<br>T55<br>T4<br>T8 |  |  | 40m<br>40m | dobby, arbiter |
 
 ### Operator steps (1)
 
