@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:00:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:01:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## planparser-exten-followup-8869ec
+
+- 12-18 17:01 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: depends_on
+- 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: touches
+- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: released, status draft → none, because Triage of E4: release of the darn task made from it.
+- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: chained after weave-batch-skew-misclassed, which already waits on the other two named waits; the run it follows is kept.
+- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: waits its listing names; the task shares the loom label with each.
+- 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
+- 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
 
 ## gates-skip-guards-and-new-tests
 
@@ -117,16 +128,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: depends_on, because Waits its note B1 named.
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B1 made a darn task by the bug rule of lym board entry-types.
 - 12-18 15:10 board-write by ly:orch: created B1 circling-continue-ignores-grant (note)
-
-## T14 planparser-exten-followup-8869ec
-
-- 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: depends_on
-- 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: touches
-- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: released, status draft → none, because Triage of E4: release of the darn task made from it.
-- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: chained after weave-batch-skew-misclassed, which already waits on the other two named waits; the run it follows is kept.
-- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: waits its listing names; the task shares the loom label with each.
-- 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
-- 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
 
 ## B3 budget-findings-halt-landing
 
