@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:13:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:13:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 halt-note-flattens-stop-report
+## halt-note-flattens-stop-report
 
+- 12-18 19:13 landing by ly:DOBBY: halt-note-flattens-stop-report: landed as e11482f81da5
 - 12-18 19:13 board-write by operator: removed T4 halt-note-flattens-stop-report
 - 12-18 19:04 settle by ly:orch: resume
 - 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
