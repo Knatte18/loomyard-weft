@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:06:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:06:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## burler-fix-no-review-on-resume
 
+- 12-18 20:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 20:06 settle by ly:RELAY: started an answerer for question #9619 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:03 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
