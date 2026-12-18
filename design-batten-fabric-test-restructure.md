@@ -1,6 +1,6 @@
 # Restructure the battencli and fabriccli tests after the hub templates
 
-`batten-fabric-test-restructure` · Task · enhancement, batten, fabric, testkit · running · Darn-Write
+`batten-fabric-test-restructure` · Task · enhancement, batten, fabric, testkit · running · Drift-Verify
 
 ## Seen
 
