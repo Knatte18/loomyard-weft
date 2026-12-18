@@ -1,6 +1,6 @@
 # Operator step for trial-step3-rerun-cs-sbone, asked in question #9595
 
-`step-trial-step3-rerun-99d8c0f5` · Note · user
+`step-trial-step3-rerun-99d8c0f5` · Note · user · done
 
 Agent `ly:trial-step3-rerun-cs-sbone:darn` of run `trial-step3-rerun-cs-sbone` asked, in its question #9595, for a step only the operator can take.
 
