@@ -1,6 +1,6 @@
 # Fork git guard reads quoted-heredoc data as a git command and fails the review round
 
-`fork-git-guard-heredoc-data` · Task · bug, process, burler · draft
+`fork-git-guard-heredoc-data` · Task · bug, process, burler
 
 Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md)
 
