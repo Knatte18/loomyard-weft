@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:17:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:17:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-skipped-tests-run-local
@@ -720,7 +720,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 09:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 09:03 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F9: the usage-limit stall exclusion is accepted as a gap (no re-send or end mends a limit before its reset; the run deadline still bounds it), with a follow-up note to resume such a stall at the reset. The ruling leaves no fixer work, but round 1's judge verdict is CONTINUE: the fixer's three commits for F2-F8, F10-F12 are unreviewed, and round 2's focus re-reviews them.
-- 12-17 08:17 run-start by ly:DOBBY: started the run's first pass
 
 ## tenting-shim-only
 
