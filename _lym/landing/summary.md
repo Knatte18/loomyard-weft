@@ -1,39 +1,35 @@
-# Record and report the local run of farm-skipped tests apart
+# Report the local rerun of farm-skipped tests apart from the farm record
 
-A passing farm run whose tests skipped for a program or host capability the farm lacks
-runs those tests again on the hub's machine, and folds their counts into the farm attempt's run record.
-`lym gate report` therefore showed a call's tests with that local run mixed in,
-and the extra tests and test binaries it cost could only be estimated from a call's logs.
+`lym gate report` folded the counts of the local rerun into the farm call's record.
+The rerun covers the tests a farm call skipped for a capability the farm host lacks.
+Its added cost, in tests and test binaries, could not be read from the report.
 
-## What changes
+The run record now holds that cost in a `skipped_rerun` field, with the tests and the test binaries the rerun started.
+`lym gate report` sums it per call in `skipped_rerun_tests` and `skipped_rerun_binaries`.
+The record's ordinary test counts still include the moved tests, so existing totals do not change.
 
-- `gateslot.RunRecord` gains `skipped_rerun`, a `SkippedRerun` holding:
-  - `tests`, the tests, subtests included, that passed or failed in the local run;
-  - `binaries`, the test binaries it started, one per package whose binary ran.
+## Design
 
-  It is set in `runSkippedHere` once the moved tests ran, whether they passed or failed.
-  It stays absent when no test moved, or when the moved tests could not run on this machine.
-  The record's own test counts still include the moved tests, as before.
-- `lym gate report` adds `skipped_rerun_tests` and `skipped_rerun_binaries` to each row of `calls`.
-  They sum the records that count toward the call's other figures,
-  so a first attempt that a tier's rerun replaces adds nothing to them either.
-- The package docs of `gatecli` (report and farm passages), the report's help text and `docs/gate-farm.md` name the new fields.
+- `counter` gains `Started() (tests, binaries int)`.
+  The `go-json` counter counts a test binary per package that started one, including a binary that never closed its package.
+  It counts a test per `run` event in those packages.
+  A package the test cache answered, one with no test files and one whose build failed add to neither figure.
+  The VSTest and JUnit counters return zeros.
+- `runSkippedHere` sets `SkippedRerun` on the tier's record once the rerun's output joins the result.
+  A run that moved no test, or whose moved tests could not run here, leaves it nil, and `omitempty` keeps the field out of the record.
+- The report adds `skipped_rerun_*` for a call from each record it counts toward the call.
+  A tier's rerun replaces its first attempt in the call, so the replaced attempt's `skipped_rerun` is not added.
+- `gateslot.RunRecord` gains the optional `skipped_rerun` field, so the persisted run record's JSON shape changes.
+  Older readers ignore it.
+- `docs/gate-farm.md`, the `gatecli` package doc and the report help describe the fields.
 
-## Design decisions
+## Check by hand
 
-- The new figures sit beside the folded counts rather than replacing them.
-  A call's `passed`, `skipped` and other counts keep their meaning: what the call judged, wherever each test ran.
-- The figures go on the call rows, not the per-slug rows, since a cost section cites a call by id.
-- `binaries` counts the packages whose test binary ran, the same set as the record's `launches`.
-  Only the `go-json` counter can select tests by name, so every such local run has that list.
-
-## Tests
-
-- `TestGateReport` gives `skipped_rerun` to a record of one call and to every record of the call whose tier was rerun.
-  It checks that the replaced first attempt adds nothing and that the rerun and its guard step add theirs.
-- `TestFallbacksOverAScriptedFarm`'s rows for moved tests check the last record's `skipped_rerun`:
-  one test and one binary when the moved test passes or fails here,
-  no test and one binary when it skips here too, and none when it gets no local slots.
+- `SkippedRerun` is set after `runSkippedHere` in `internal/gatecli/farmroute.go` returns early for a rerun that never ran.
+  A rerun whose test binary was killed, or whose moved tests skip again here, still gets it, counting the tests that sent a `run` event.
+  Check that this is the cost wanted for those two cases.
+- No farm call was run against the new fields.
+  The unit tests cover the counter and the report, and the fallback integration cases check the record's `SkippedRerun`.
 
 ## Merge danger
 
