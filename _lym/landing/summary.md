@@ -1,40 +1,33 @@
 # Stop counting writes into tenter's private home as host writes
 
-With the shipped agent policy approved and tenting on, every tented start was refused.
-The refusal said the policy lets a start write the git shim root under the per-user state directory.
-That directory lies in tenter's private home, a writable tmpfs.
-tenter makes it there to hold the read-only grant on the shim directory, and a write there never reaches the host.
-
-The write probe in `internal/tenting/writeprobe.go` printed the identity `-` for a write of an existing guarded path or of anything beneath it.
-`writableOf` counts a `-` line without comparing it with the host,
-so a directory of the private home counted as the host's directory at the same path.
+With `shuttle.tenting` on and the shipped agent policy approved, every tented start was refused:
+the start check reported `~/.local/state/lym/git-shim` as writable by a session.
+The write landed in tenter's private home, a writable tmpfs that holds the directories leading to bound grants,
+and nothing was written on the host.
+The write probe compared a file inside the tent with the host's only where a write made a new entry.
+A write of an existing guarded path, or of something beneath it, counted without that comparison.
 
 ## What changes
 
-- The probe prints the device and inode of every file it finds writable: the guarded path's target, and each file or directory the walk beneath finds.
-  The check counts a write only when that file is the same inside the start as on the host, as it already did for a new entry at a missing path.
-  A file whose identity either side cannot read still counts.
-- The walk beneath a directory runs even where the directory itself is writable.
-  A host directory bound beneath a private directory, such as the account directory's write grant under the state directory, still counts.
-- Each batch of the walk tests every entry, not just up to the first writable one, and reads the writable entries' identities with one `stat` run.
-  A batch with no writable entry starts no more processes than before.
-- The probe script no longer ends with a failing status when the last guarded path is an unwritable missing path or a regular file.
-- The refusal of a git write no longer claims the approved policy is older than the shipped one.
-  It says the approved policy differs from the shipped one, which grants no such write.
-  It keeps the copy-and-approve way forward and adds a report through `lym selfreport create` for the case where the approved policy already is the shipped one.
-
-## Design decisions
-
-- The comparison stays in Go, at the path the probe names, as for missing paths before.
-  A bind of one host directory at another existing path would be missed, as it was before; tenter binds each grant at its own path.
-- In a refused start the walk now covers every writable entry beneath a writable host directory, at the cost of one `rm` per writable directory entry.
-  A start that passes pays nothing more, since its guarded directories are unwritable and were walked in full before too.
+- The probe prints the device and inode of every file it finds writable,
+  and the check drops a write when both sides read an identity and the two differ.
+  A write whose identity either side cannot read still counts.
+- The walk beneath a guarded directory runs even when the directory itself is writable,
+  since a host directory can be bound beneath a private one.
+- The walk reports each writable entry instead of stopping at the first.
+  A batch that holds a writable entry now runs `stat` at least twice,
+  and each further writable directory in it costs one more process, to remove the file made there.
+- The walk skips the start's own account directory, which the policy grants for writing on purpose.
+  Nothing beneath that directory is judged by the walk.
+- The refusal of a writable git path no longer says the approved policy is older than the shipped one.
+  It says the two differ, and asks for `lym selfreport create` from a host shell where the approved one is already the shipped one.
 
 ## To check by hand
 
-The real-tenter test in `internal/tenting/agentpolicy_hub_linux_test.go` now probes the git shim root and wants it not counted.
-It runs only where the kernel enforces Landlock.
-Starting a tented session on a hub with tenting on, under the shipped policy, confirms the fix end to end.
+Run a tented start on `cs` and on `sbone` with a build of this change, and confirm that neither is refused.
+That is only the precondition for step 3 of the third sandbox trial,
+which `docs/research/trial-step3-rerun-cs-sbone.md` records as still owed.
+The step still has to show a tented drift capture, a tented `dotnet test` and a tented commit on `sbone`.
 
 ## Merge danger
 
