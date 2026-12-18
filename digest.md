@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T51 answerer-swallows-operator-step
+
+- 12-18 14:07 board-write by ly:orch: changed T51 answerer-swallows-operator-step: depends_on
+- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: released, status draft → none, because B1 task made by triage, no feature label or hold, deps set.
+- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: depends_on, because B1 waits per the triage line; each is an open task sharing orch or tender.
+- 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
+- 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
+- 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
 
 ## T36 trial-writer-task-profile
 
@@ -618,14 +627,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
-
-## T51 answerer-swallows-operator-step
-
-- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: released, status draft → none, because B1 task made by triage, no feature label or hold, deps set.
-- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: depends_on, because B1 waits per the triage line; each is an open task sharing orch or tender.
-- 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
-- 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
-- 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
 
 ## U2 approve-t21-nuget-policy
 
