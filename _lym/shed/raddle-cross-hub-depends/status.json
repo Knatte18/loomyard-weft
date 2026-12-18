@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T21:28:03Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-cross-hub-depends/_lym/landing/summary.md",
+      "at": "2026-12-18T21:33:18Z",
+      "started_at": "2026-12-18T21:28:05Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T21:32:05.335335649Z",
+          "end": "2026-12-18T21:32:05.352029532Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T21:32:05.42129487Z",
+          "end": "2026-12-18T21:33:07.595070194Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T21:33:07.652011251Z",
+          "end": "2026-12-18T21:33:17.10092532Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T21:33:17.144590758Z",
+          "end": "2026-12-18T21:33:17.314295058Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T21:33:17.368478729Z",
+          "end": "2026-12-18T21:33:17.368622628Z"
+        }
+      ]
     }
   ],
   "product": {
