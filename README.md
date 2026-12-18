@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 12d 4h left, until Dec 30 19:48 UTC; `B [2]` 9d 17h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 12d 3h left, until Dec 30 19:48 UTC; `B [2]` 9d 17h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -86,7 +86,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 1d<br>1d | farm, docs, heddle, pattern |
-| T29 | **Account cap on sessions holds every run right after a quota reset** | [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 1d<br>1h | dobby, claude |
+| T29 | **Account cap on sessions holds every run right after a quota reset** | [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1d<br>1h | dobby, claude |
 
 ### Layer A (1)
 
@@ -171,7 +171,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light | T10<br>T14 |  |  | 37m<br>36m | loom, burler |
+| T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light | T10<br>T14 |  |  | 38m<br>37m | loom, burler |
 | T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T3<br>T46 |  |  | 8h<br>1h | gate, farm |
 
 ### Layer E (3)
@@ -199,7 +199,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 5m<br>3m | burler, shed |
+| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 5m<br>4m | burler, shed |
 
 ### Layer I (1)
 
