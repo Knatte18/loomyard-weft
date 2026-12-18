@@ -1,12 +1,11 @@
 {
-  "current_producer": "Discussion-Bouncer",
+  "current_producer": "Discussion-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Bouncer",
-    "last": "Discussion-Bouncer → awaiting",
+    "now": "Discussion-Burler-Review",
+    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -186,6 +185,16 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/reviews/discussion/round-2-bouncer-ledger.md",
       "at": "2026-12-18T18:32:06Z",
       "started_at": "2026-12-18T18:32:06Z",
+      "by": "shed"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-12-18T18:33:02Z",
+      "started_at": "2026-12-18T18:33:02Z",
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Review",
       "by": "shed"
     }
   ],
