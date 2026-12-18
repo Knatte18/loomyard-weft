@@ -45,3 +45,7 @@ State the result in git calls and processes of the seven packages from `lym gate
 <!-- lym:ruling parent-ecc1c2 -->
 - Ruled by parent on 2026-12-18, on finding F3: bound the parse cache to one call: pass a per-call cache into ListConfig and readRepositoryConfig instead of the package-level configFileParses map, as the board entry asks
 <!-- /lym:ruling parent-ecc1c2 -->
+
+<!-- lym:ruling parent-4b4527 -->
+- Ruled by parent on 2026-12-18, on finding F4: keep the baselines as the before figures; the Result section says they are baselines other landings may have moved, which is why the cut exceeds the lookups the study counted
+<!-- /lym:ruling parent-4b4527 -->
