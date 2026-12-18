@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:44:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:02:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 deps-by-touched-paths
+
+- 12-18 14:02 board-write by ly:orch: created T12 deps-by-touched-paths (task)
 
 ## loomcli-core-records-await
 
@@ -709,14 +713,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:04 landing by ly:DOBBY: loomcli-test-restructure: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get loomcli-test-restructure shows it
 - 12-17 14:03 board-write by operator: changed S1 loomcli-test-restructure: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
-- 12-17 13:54 settle by ly:orch: decision add: D, E and F wait on run-machinery-core and autonomy-two-levels, because Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
-- 12-17 13:54 settle by ly:orch: decision add: Aim 2 answered by D8; engine reads stay out, because Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
-- 12-17 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 13:54 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-17 13:54 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-17 13:53 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 and F11 are answered by two arbiter decisions from the board entry and the record; the next round applies their edits and checks the fixes of F1 and F2
-- 12-17 13:53 settle by arbiter: decision add: Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11), because The entry asks for `depends_on` set so no two parallel tasks change the same files. `run-machinery-core` removes the accept-held branches and the beam-drained row, which `internal/loomcli/wiring.go` and `pawlwiring.go` read, both files of D. The rows that test them, and the level off that `autonomy-two-levels` removes, sit in `wiringfamily_autonomy_test.go` and `wiringfamily_pairhub_test.go`, which A edits for its copy helper and D cuts. So the overlap starts at A, not at D, and one edge on A covers D, E and F. The edge goes on this split because those two tasks are filed and released already, while the tasks of this split are not filed yet. The files of F use nothing of the settlement table, so F needs no edge of its own.
-- 12-17 13:53 settle by arbiter: decision add: D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10), because The entry asks the Discussion to settle which git reads move in process and which must stay git processes, so "none" is an answer it allows when the code shows it. The code does: `ResolveSHA`, `RefSHA`, `HeadRef`, `CurrentBranch`, `CurrentSHA`, `UpstreamSHA` and `Upstream` of `internal/gitrepo` already read through go-git, and `IsAncestor` and `CommitsNotIn` are history walks. PATTERN-gitrepo-client-boundary keeps a walk that grows with the history, and a ref, config or worktree listing, as a git process, so the listings beneath the verbs may not move either. The entry restructures `internal/loomcli`; the engines are other packages.
 
 ## intake-trusted-logins
 
@@ -769,7 +765,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
 
 ## F3 one-instruction-178ec6-decisions
 
@@ -802,14 +797,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 15:04 settle by ly:AUTONOMY: batched the held-turn notice #8998 of ly:lymnet-farm-layer:fixer, because an answerer works on its question #8997
 - 12-17 15:04 settle by ly:AUTONOMY: started an answerer for question #8997 from ly:lymnet-farm-layer:fixer, because the answerer-start row gives lym the start at the run's level
-- 12-17 13:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8976 to ly:lymnet-farm-layer:weaver, because the orch answered the forward of the question
-- 12-17 13:51 settle by ly:AUTONOMY: handed question #8976 on to ly:orch, because the answerer escalated: The Weaver waits for card 16 to be amended (its report cites the orch's ruling, creel #8974, and its message cites #8975), so that the card's package targets drop four extensionless data files and the card gate is rerun. The run's board entry and decision record say nothing about this gate failure or the amendment, and plan/16-farm-packages-move.md still lists the four files under Rename (farmserve/testdata/dpkg/neve-status# and the three farmkit probe recordings). Amending the plan is not something the records grant an answerer, and the ruling the Weaver rests on is the orch's, so this is the in-doubt case: the orch needs to make the amendment or say how the card gate is to pass. Time matters: the Weaver reports verify gate evaluation 2 failed at HEAD 9b5d950a1 and the session has a limited number of re-prompts left.
-- 12-17 13:51 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 13:50 settle by ly:AUTONOMY: started an answerer for question #8976 from ly:lymnet-farm-layer:weaver, because the answerer-start row gives lym the start at the run's level
-- 12-17 13:46 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8971 to ly:lymnet-farm-layer:weaver, because the orch answered the forward of the question
-- 12-17 13:46 settle by ly:AUTONOMY: handed question #8971 on to ly:orch, because the answerer escalated: The run's records (board entry, decision record with its added entries, plan) state nothing on installing a lym that holds 2c34bc1ec, amending card 16's data-file targets, waiving the 4 gate failures, or keeping or reverting 2c34bc1ec. Cases that apply: - It needs a view across runs: installing a lym holding an unlanded commit changes the lym installed outside this run. - It would widen the run's scope: 2c34bc1ec changes internal/planparser, which is neither among card 16's targets nor in the packages the decision record's Scope lists. Its commit message says it "can be reverted on its own". - Waiving a gate failure would grant what the records do not state. Checked: 2c34bc1ec is the head of the run's branch. It touches internal/planparser/targetdirs.go and cardpackages_test.go, and makes a card target that is an extensionless file count for its parent directory. Card 16's Rename list holds the data files with a "#" suffix (for example lymnet/farmserve/testdata/dpkg/neve-status# and the probes under lymnet/testkit/farmkit/probes/). I did not rerun the gate or check which lym is installed.
-- 12-17 13:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 13:46 settle by ly:AUTONOMY: started an answerer for question #8971 from ly:lymnet-farm-layer:weaver, because the answerer-start row gives lym the start at the run's level
 
 ## F2 finalize-webste-bac171-decisions
 
@@ -835,19 +822,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 14:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 14:22 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: the gap is accepted. The brokered commit's cause is fixed in this repository by starting tenter again when its binary was replaced, and the refusal now names the missing layer. A probe that does not depend on the binary's path lives in the tenter module and goes to a follow-up board note. The fixer already fixed F2 to F4, and the round holds no BLOCKING finding and a green gate.
-- 12-17 14:01 run-start by ly:DOBBY: started the run's first pass
-
-## dup-shortname-refusal-no-verb
-
-- 12-17 13:52 landing by ly:DOBBY: dup-shortname-refusal-no-verb: landed as e5fc0e183ff6
-- 12-17 13:52 board-write by operator: removed T22 dup-shortname-refusal-no-verb
-
-## T11 planparser-extensionless-targets
-
-- 12-17 13:47 board-write by ly:triage: changed T11 planparser-extensionless-targets: released, status draft → none, because B1 planparser-extensionless-targets: release of the task triage made, no feature label and no operator hold
-- 12-17 13:47 board-write by ly:triage: changed T11 planparser-extensionless-targets: depends_on, because B1 planparser-extensionless-targets: the waits its triage item names
-- 12-17 13:47 board-write by ly:triage: changed T11 planparser-extensionless-targets: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 planparser-extensionless-targets: a lone bug note becomes a darn task of profile light (board entry-types)
-- 12-17 13:46 board-write by ly:orch: created B1 planparser-extensionless-targets (note)
 
 ## Events with no entry
 
@@ -941,8 +915,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 14:24 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-followup-6eea60` (`tenting-approved-followup-6eea60`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-followup-6eea60`, because Made the lone enhancement note E5 a darn task of profile light and released it, waiting on the four open tasks the line names; the board's chain notices need no further edge, since the task already waits on both tasks they name.
 - 12-17 14:04 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 13:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 13:52 settle by ly:AUTONOMY: dropped ly:lymnet-farm-layer:weaver's reply #8980, because its forward has no entry in the relay record
-- 12-17 13:49 settle by ly:AUTONOMY: dropped ly:lymnet-farm-layer:weaver's reply #8975, because its forward has no entry in the relay record
-- 12-17 13:47 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-extensionless-targets` (`planparser-extensionless-targets`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-extensionless-targets`, because The lone bug note B1 became the darn task planparser-extensionless-targets (T11) with profile light, released behind the waits its triage item names, which also chain it after every task the board notices named.
 
