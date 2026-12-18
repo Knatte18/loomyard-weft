@@ -1,6 +1,6 @@
 # State the rules writers and reviewers share once
 
-`stencil-shared-review-rules` · Task · enhancement, stencil · running · PR-Review
+`stencil-shared-review-rules` · Task · enhancement, stencil · landing · Finalize
 
 ## Source
 
