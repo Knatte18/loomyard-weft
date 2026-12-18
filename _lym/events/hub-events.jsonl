@@ -9387,3 +9387,4 @@
 {"time":"2026-12-18T16:48:17.225724307Z","id":"fc2044c5d6e448e6","machine":"neve","actor":"ly:orch","handle":"T27","slug":"finalize-parent-lock-rehalt-loop","kind":"board-write","what":"changed T27 finalize-parent-lock-rehalt-loop: depends_on","why":""}
 {"time":"2026-12-18T16:48:22.531466707Z","id":"0a64d9a28bb91be8","machine":"neve","actor":"ly:orch","handle":"T28","slug":"burler-fix-no-review-on-resume","kind":"board-write","what":"changed T28 burler-fix-no-review-on-resume: depends_on","why":""}
 {"time":"2026-12-18T16:51:48.174427736Z","id":"18d8aeaf7a85806b","machine":"neve","actor":"ly:DOBBY","slug":"weave-batch-skew-misclassed","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T16:53:50.501690186Z","id":"a2e89f9db6c870ee","machine":"neve","actor":"operator","handle":"T51","slug":"answerer-swallows-operator-step","kind":"board-write","what":"removed T51 answerer-swallows-operator-step","why":""}
