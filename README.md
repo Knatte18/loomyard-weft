@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 12:42 UTC; every age below is as of then.
+Rendered 2026-12-18 12:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -149,7 +149,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | Code-Burler-Review | neve | `A [1]` | 22h<br>10m | shuttle |
+| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | Code-Burler-Review | neve | `A [1]` | 22h<br>11m | shuttle |
 
 ### Research (1)
 
@@ -171,7 +171,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | Code-Burler-Review | neve | `A [1]` | 21h<br>21h | stencil, arbiter |
+| T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | Code-Burler-Fix | neve | `A [1]` | 21h<br>21h | stencil, arbiter |
 
 ### Layer A (1)
 
