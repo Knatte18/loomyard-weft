@@ -2,7 +2,7 @@
 
 `round-check-unpadded-card-names` · Task · bug, burler, parsers · draft
 
-Depends on: [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md), [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md)
+Depends on: [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md)
 
 ## Seen
 
