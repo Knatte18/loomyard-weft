@@ -9633,3 +9633,4 @@
 {"time":"2026-12-18T11:18:59.194320348Z","id":"138e8de525db5b43","machine":"neve","actor":"ly:orch","handle":"T12","slug":"timed-calls-on-farm","kind":"board-write","what":"created T12 timed-calls-on-farm (task)","why":""}
 {"time":"2026-12-18T11:19:04.100379195Z","id":"dc30ec1a42032808","machine":"neve","actor":"ly:orch","handle":"T12","slug":"timed-calls-on-farm","kind":"board-write","what":"changed T12 timed-calls-on-farm: released, status draft → none","why":""}
 {"time":"2026-12-18T11:19:06.621573565Z","id":"91208dfa9a22c527","machine":"neve","actor":"ly:orch","handle":"T12","slug":"timed-calls-on-farm","kind":"board-write","what":"changed T12 timed-calls-on-farm: released","why":""}
+{"time":"2026-12-18T11:20:12.424204972Z","id":"ab1f7e8217445ad0","machine":"neve","actor":"ly:DOBBY","slug":"timed-calls-on-farm","kind":"run-start","what":"started the run's first pass","why":""}
