@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gate-place-ignores-host-load
 
+- 12-18 20:11 settle by arbiter: driver restep at failed of Finalize: arbiter resume
 - 12-18 20:11 settle by arbiter: driver spawn at failed of Finalize: arbiter spawned, to attempt-1
 - 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
 - 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
