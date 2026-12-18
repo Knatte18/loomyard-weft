@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 20:06 UTC; every age below is as of then.
+Rendered 2026-12-18 20:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -86,7 +86,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | Code-Bouncer | neve | `A [1]` | 1d<br>21m |  |
+| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | halted · Code-Bouncer | neve | `A [1]` | 1d<br>21m |  |
 
 ### Layer C (1)
 
@@ -104,7 +104,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Rerun tenter trial step 3 once the write probe is fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | T4<br>B1 |  | 8m<br>7m |  |
+| F2 |  | **Rerun tenter trial step 3 once the write probe is fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | T4<br>B1 |  | 8m<br>8m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (19)
 
