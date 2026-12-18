@@ -685,34 +685,6 @@
       "filed_by": "tent-grants-by-tool-query"
     },
     {
-      "id": 3062,
-      "handle": "T12",
-      "slug": "battencli-code-share-restructure",
-      "title": "Fold battencli verb runs that its census shows as its git bulk",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "batten",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/battencli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nAfter batten-fabric-test-restructure, `internal/battencli` still started 9,300 tier2 git processes, and its fixture git is already on shared templates: the bulk is the code under test. The census on that run named `TestWorktreeCreate_ForksFromTheBeam` (587 code), `TestBattenIntegration_RowsSeedChild` (553) and `TestBattenIntegration_RowsFourRowRun` (480) as the heaviest.\n\n## Idea\n\nFold repeated verb runs in those flows into fewer broad tests, or move the decisions they repeat to tier0 rows, and count again with `internal/testkit/costkit`s `-costkit.git-census` flags.",
-      "status": "done",
-      "created": "2026-12-18T16:29:06Z",
-      "revised": "2026-12-18T17:47:26Z",
-      "released": "2026-12-16T18:31:56Z",
-      "profile": "light",
-      "project": "gate-speed",
-      "filed_by": "batten-fabric-test-restructure"
-    },
-    {
       "id": 3063,
       "handle": "T27",
       "slug": "finalize-parent-lock-rehalt-loop",
