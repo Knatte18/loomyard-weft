@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 15:37 settle by tackler: driver restep at blocked of Finalize: tackler resume, to Finalize
 - 12-18 15:37 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-3
 - 12-18 15:37 settle by tackler: driver restep at blocked of Finalize: tackler resume, to Finalize
 - 12-18 15:37 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-2
