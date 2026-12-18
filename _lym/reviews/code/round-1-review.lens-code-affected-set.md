@@ -3,58 +3,54 @@ lens: code-affected-set
 outcome: reported
 ```
 
-Lens code-affected-set: finding everything outside the diff's lines that its changes force, and anything it leaves wrong.
+Lens: code-affected-set. For each change in the diff I traced everything that calls, reads, asserts or describes it, and checked whether the diff leaves any of it wrong.
 
-**Per change: what reads it, and whether it is covered**
+**Per change: the affected set, and whether it is covered**
 
-1. **Relay skips the answerer for raddle senders** (`answerer.go` `offerAnswerer`, `answererMaySettle`)
-   - Caller `mailbox.go:328` `forwardPost` sends an unanswered question to `dispatch`. Covered.
-   - `relayengine/doc.go` documents the route. Covered.
-   - `docs/overview.md:2750` and `:2764` cover it: the general "one answerer for each question" line now has its raddle exception in the same paragraph.
-   - The test sits in `answerer_test.go` inside the existing broad test. Covered.
-   - The answerer stencil's dropped raddle rule: nothing else pins it (checked `jobtexts_test.go`). Covered.
-   - Parent directive rendered into the raddle seat (`parent-directive-operator-ban.md:4`, through `seatengine/prompt.go:113` with `Interactive` false in parent mode): **not covered**, see F1.
-   - Raddle stencil asks (`raddle-template-agent.md:34`, `:141`): partly covered, see F1 and F2.
-
-2. **`agentname.RoleRaddle`**, now the value of `loomengine.raddleRole`
-   - `raddletable.go:150` `RolePrefix`. The numbered `raddle-N` form comes from `NumberRole` and is matched by `MatchesRole`. Covered.
-   - `agentconfig.RoleRaddle` is a separate config-role type with the same value, which the diff leaves alone. Fine.
-   - PATTERN-agent-addressing "Agent name" rule (parse and match only through `agentname`): followed.
-
-3. **`raddle-propose` posts no notice in parent mode; `raddle-approve` needs none there**
-   - The `notice_posted` output key has no reader outside the verb.
-   - `NoticeSession` doc (`loomshed/raddlestate.go:27`) is still accurate.
-   - The verb doc comments and help text for both verbs are updated.
-   - Parent-mode `mode_rules` in `raddletable.go` are updated. Interactive `mode_rules` (`raddletable.go:82`, "tells your parent that a proposal waits") are still true.
-   - `docs/overview.md:1530` is updated.
-   - The old parent-mode notice text "waits for your approval" appears nowhere in `internal/`, `contracts/` or the other docs; only a `docs/research` file matched, and that line is about pull requests, not raddle. Covered.
-   - Tests `raddleverbs_test.go:230`, `:311` are updated. Covered.
-
-4. **Orch role trigger and `role-raddle-split.md`**
-   - The `orchrole.go:42` embed is unchanged.
-   - `orch-role.md:44` trigger is updated.
-   - The forward instruction stencils (`autonomy-kind-question.md`, `autonomy-question-narrow.md`) agree with the file's last two lines.
-   - Agreement with the raddle stencil's asks: see F1 and F2.
-
-5. **Commit messages:** no `Pattern-Departure:` trailer. A `Root-Cause:` trailer is present on `e6006232` and names the defect, not a symptom. No declared PATTERN changes. PATTERN-run-relay: no second path to the orch is added; the parent-mode notice is removed. Covered.
+1. **`raddleProposeVerb` posts no notice in parent mode** (`internal/loomcli/raddleverbs.go`)
+   - Covered: the verb's doc comment, the `raddle-propose` help text and `docs/overview.md:1530` are updated.
+   - Covered: the `raddleModeRules` parent text in `internal/loomengine/raddletable.go` now says the ask is the one message.
+   - Covered: in `contracts/orchrole/role-raddle-split.md`, the parent-approval notice line is gone and the ask is the trigger. `orch-role.md` adds the raddle-sender trigger.
+   - Covered: a grep for "waits for your approval" and "waiting notice" finds no other reader outside docs/research. docs/research is a historical study and is not touched.
+   - Covered: the `"notice_posted": needsNotice` output now reads false in parent mode. No reader of the key in this verb's output was found; `battencli` has an unrelated key of the same name.
+   - Covered: test `TheNoteNamesTheApproverAndOnlyTheOperatorsApprovalPostsANotice` is updated. Test `AFailedNoticeIsPostedOnTheNextPass` uses the fixture's default mode, which is not parent, so it still holds.
+   - Covered: `loomshed.RaddleState.NoticeSession`'s doc ("the session whose waiting notice went out") stays true.
+2. **`raddleApproveVerb` skips the notice check in parent mode**
+   - Covered: the doc comment, the `raddle-approve` help text and the new test row `AParentModeProposeNeedsNoNotice` are updated.
+   - Covered: the refusal row with an empty mode still refuses.
+3. **`agentname.RoleRaddle` added; `loomengine.raddleRole` now takes its value from it**
+   - Covered: `raddletable.go:150` `RolePrefix` uses it.
+   - Not covered: `internal/testkit/envkit/envkit.go:412` still writes the role as the literal `RolePrefix: "raddle"`. That is a second copy of the spawned role's name, which PATTERN-agent-addressing (`pattern/PATTERN-agent-addressing.md:45`, "a spawned role is its module's constant") and PATTERN-code-conventions (one named constant per stale-able name) rule out. It is a test kit and the copy predates the diff, but the diff is what creates the canonical constant.
+   - Covered: `agentconfig.RoleRaddle` is a separate config-role type, so no conflict.
+   - Covered: `hubevents/importance.go` `decidingCallers` does not need the raddle agent, since it takes no deciding calls.
+4. **Relay `offerAnswerer` / `answererMaySettle` route a raddle sender to the orch**
+   - Covered: `mailbox.go:328` is the only caller, and with `false` it dispatches to the orch.
+   - Covered: the `doc.go` package doc and `docs/overview.md:2762-2765` are updated.
+   - Covered: `contracts/stencils/autonomy/autonomy-answerer.md` drops its raddle bullet.
+   - Covered: the orch is the forward's addressee. `autonomy-verdict-orch.md` with `autonomy-kind-question.md` gives it "Answer it yourself … reply to the id of the mail that named this file". That is consistent with `role-raddle-split.md`'s "replying to the id of the mail that named the file".
+   - Covered: `role-run-calls.md:104` ("answered as its instruction says") still holds, and `orch-role.md` routes raddle senders to `role-raddle-split.md`.
+   - Covered: `PATTERN-run-relay` ("starts the answerer, or mails the orch one `[relay]` line") still holds.
+   - Covered: `answerer_test.go` adds a raddle-sender question and asserts no new start and a `verdict: orch` forward.
+   - Covered: `mailbox.go:279`'s comment ("A question goes to an answerer instead, unless none starts.") and `answerer.go:58` stay true in substance.
+5. **`role-raddle-split.md` record-change ask names `lym loom decision add|replace &lt;slug&gt; --by parent`**
+   - Covered: `internal/loomcli/decisioncmd.go:37,54` shows that `--by parent` is a valid label. `replace` exists, per `decisionreplace_test.go`.
+6. **Declared PATTERN changes**
+   - None declared, and no `PATTERN.md` or `pattern/` edit is in the diff. Nothing to check.
+7. **Commit messages**
+   - The main commit carries `Root-Cause:` naming both defects the diff removes. The fix commits carry no trailers that need judging.
 
 **Findings**
 
-**F1 — MEDIUM — consistency**
-- **Where:** `internal/relayengine/answerer.go:209-211`, `contracts/orchrole/role-raddle-split.md:12`, `internal/relayengine/doc.go:40-41`, `docs/overview.md:2764-2765`
-- **Summary:** each of these says a raddle agent asks its parent only for approval or a record change ("one of two asks"). But in parent mode the raddle seat gets the operator-ban line, so it may put any question to its parent. Such a question now skips the answerer, and the orch's role file tells it to read the question as one of two asks it may not be.
-- **Evidence:** `contracts/stencils/parent/parent-directive-operator-ban.md:4` says "Put every question you would ask the operator to your parent this way". `internal/seatengine/prompt.go:113` renders `Directive(..., table.Interactive)`, and `raddletable.go:144` sets `Interactive` only in interactive mode.
+- **LOW · consistency** · `internal/testkit/envkit/envkit.go:412`: after the diff names the raddle agent's role `agentname.RoleRaddle`, the test kit's fake raddle table still writes the role as the literal `"raddle"` instead of using the constant.
+  - Evidence: `envkit.go:412` `RolePrefix: "raddle",`; `pattern/PATTERN-agent-addressing.md:45`; `internal/agentname/agentname.go:65-66`.
+  - Fix: use `agentname.RoleRaddle`.
 
-**F2 — LOW — consistency**
-- **Where:** `contracts/orchrole/role-raddle-split.md:16-17`
-- **Summary:** the second ask is described only as a decision the board entry states and the record lacks. The raddle stencil also asks the parent to put in a board decision that changes the record, and to replace a record bullet that is cut short or superseded.
-- **Evidence:** `raddle-template-agent.md:33-34` and `:140-141`.
-- **Also:** the file says "put the decision into the record" but names no verb for doing it. The question forward's rules don't name one either (`autonomy-kind-question.md`); `autonomy-kind-run-post.md` names `lym loom decision add`, but that stencil does not apply to a question.
+No throwaway repository was created.
 
-**Tool calls**
-1. grep for `notice_posted`, waiting-notice and raddle-approval wording across `internal/`, `contracts/`, `docs/`: readers of the changed output and texts beyond the manifest.
-2. grep for docs and stencils naming the answerer or raddle approval: other descriptions of the changed route.
-3. Read of `docs/overview.md` answerer lines, `:2005-2014`, and the `orch-role.md` relay lines: whether the remaining descriptions are left wrong.
-4. grep for raddle in `jobtexts_test.go`, `orchrole.go` and relay/orch tests: tests or embeds that pin the changed texts.
-
-I created no throwaway repository.
+Tool calls:
+1. Grep of `pattern/`, `PATTERN.md`, docs, contracts and Go for raddle, notice and answerer text: the manifest did not cover rule docs or other readers of the changed strings.
+2. Read `PATTERN-run-relay.md`, the raddle-proposal test at `config_test.go:304`, and answerer mentions in orchrole, autonomy stencils and docs: needed to check the relay rule and the stencils that describe the route.
+3. Read the end of the `raddleverbs_test` failed-notice test, the autonomy stencil list and the role-constant users: needed to check the default-mode assumption and the forward-instruction stencils.
+4. Read `autonomy-verdict-orch.md`, `autonomy-kind-question.md`, `autonomy-question-narrow.md` and `role-run-calls.md` on questions: needed to check that the orch's forward instruction matches `role-raddle-split.md`.
+5. Read `envkit.go:405-415`, PATTERN-agent-addressing's role rule, `hubevents/importance.go` and `role-run-calls.md:99-110`: needed to check the other uses of the role name.
+6. Grep of `decisioncmd.go` for `--by`: needed to confirm that the record verbs named in `role-raddle-split.md` exist.
