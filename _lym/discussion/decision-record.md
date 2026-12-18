@@ -213,3 +213,13 @@ Rationale: Both tasks are released ahead in the queue and their bodies name line
 ## PATTERN changes
 
 - `PATTERN-loom-core` — adds: Deciding a loom verb: a rule `loomcli` decides lives in `loomcore` as a function over facts the verb read, tested as tier0 rows; `loomcli` keeps reads and effects, tested by broad flow tests through exported verbs on shared hub templates, never by a test of a core row's rule.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-3b030a -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run loomcli-core-records-await: The landed PATTERN-loom-core wording stands in place of the declared text, because the declared text does not fit under the overview's headroom line (internal/pattern/headroom.go). The background states D11's points. The fixer keeps the line as it is, apart from the 4-byte cut F3's ruling names. The fixer makes a commit whose body ends with the trailer "Pattern-Departure: PATTERN-loom-core — the overview line is a shorter wording of the declared text (it drops 'on shared hub templates', which the background states, and says 'a core rule' for 'a core row's rule'), because the declared text takes PATTERN.md past the 15,564-byte headroom line". The change description states the same departure.
+<!-- /lym:ruling arbiter-r1-3b030a -->
+
+<!-- lym:ruling arbiter-r1-49570e -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run loomcli-core-records-await: Keep the rewrites of PATTERN-tent-git-writes, PATTERN-shuttle-provider-seam and PATTERN-strand-broker. Each background still holds the dropped detail. Revert the drop of "and dobby" in PATTERN-hub-events, both in PATTERN.md and in the opening line of pattern/PATTERN-hub-events.md, so each reads "from each verb's choke point and dobby;" as at the base. Make the 4 bytes of room the 10 restored bytes need past the 6 still free in the new PATTERN-loom-core line only, in PATTERN.md and in its background's opening line, by replacing "tested by broad flows through exported verbs" with "tested by broad flows via exported verbs". PATTERN.md must then measure at most 15,564 bytes. The commit message and the change description name the three kept rewrites as the room made for D11's line under the headroom line.
+<!-- /lym:ruling arbiter-r1-49570e -->
