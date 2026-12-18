@@ -1,0 +1,18 @@
+{
+  "slug": "autonomy-two-levels",
+  "handle": "T10",
+  "title": "Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "35994d3c9c9ba9d1cb45d89c8d6850a09ab2a00b",
+  "landing_time": "2026-12-18T09:40:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
