@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:34:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:36:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## battencli-code-share-restructure
@@ -1177,6 +1177,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:36 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:24 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 18:23 board-write by operator: changed T8 dobby-runs-in-process: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T16 round-check-unpadded-card-names: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; removed T4 beam-stop-strands-runs; removed T13 circling-continue-ignores-grant
 - 12-18 18:16 settle by ly:triage: the triage agent settled its line: tasks made: `beam-stop-strand-followup-637556` (`beam-stop-strand-followup-637556`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-stop-strand-followup-637556`, because Made E2 a draft darn task of profile light (touches internal/dobbyengine), set its four waits, and released it. Orch: dobby-catchup-board-ahead records no touches, so the shared-path check with it rests on the dobby label alone; please fill its touches.
