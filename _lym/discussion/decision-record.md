@@ -11,6 +11,12 @@ The tenter release tag is the operator's call; ten:orch mails the version once t
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): No test seam: the fix is the tenter v0.11.0 bump
+
+Decision: The fix is the tenter module bump from v0.10.0 to v0.11.0 in go.mod and go.sum alone. The red-first gate may pass on base: no loomyard code changes, and the red-first overlay cannot separate the new tenter's probe from the base. The flipped subtest AnUnlinkedOrReplacedBinaryStartsWithEveryLayer stays as the proof on the branch head.
+
+Rationale: The probe fix lives in tenter (ten:namespaces-probe-replaced-binary, released as v0.11.0); loomyard holds no defect of its own, so no loomyard test can fail on base.
+
 ## Constraints
 
 ## Auto-mode assumptions
