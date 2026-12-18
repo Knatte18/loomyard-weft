@@ -1,6 +1,6 @@
 # Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs
 
-`burler-fix-gate-no-comment-lint` · Task · bug, gate, burler, lint · starting · Seed-IDE
+`burler-fix-gate-no-comment-lint` · Task · bug, gate, burler, lint · starting · Open-IDE
 
 Imported from [issue #497](https://github.com/Knatte18/loomyard/issues/497).
 
