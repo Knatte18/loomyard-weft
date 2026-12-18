@@ -1,43 +1,50 @@
-# Give no probe-tick pass to a run whose child is driving
+# The dobby gives no probe pass to a run whose child is driving
 
-On every probe tick the dobby started a continue pass, `batten run <slug> --continue-pass`, for every running run at Run-Shed.
-Each pass is a chain of three processes: the pass, its `batten step --until-stop` and a detached loop child.
-With about ten runs in flight that came to some thirty short-lived processes a wave, all starting in the same second,
-though most of those passes found the child still at work and yielded.
+The dobby gave every run in flight a `lym batten run <slug> --continue-pass` on each probe tick, about every 30 seconds.
+Each pass starts `lym batten step ... --until-stop` and a `--loop-detached` child,
+so ten runs meant about 30 lym processes starting in the same second, each spending 1 to 3 seconds of CPU.
+For a run whose child is already at work, such a pass only finds the child still working.
 
 ## What changes
 
-- `dobbyengine.RunView` gains `ChildDriving`.
-  It is set when the run's child status reads running, the child's Go driver lock is held,
-  and no parent lock record names the child's run.
-  The listing (`battencli.DobbyRunsOf`) reads it for a run in the `running` FSM state only.
-  It uses the child record it already judges, one lock probe and one read of the parent lock records.
-- `planPass` gives no continue pass to such a run when the probe tick is its only trigger.
-  A child or batten status write, a dobby start, a pause lift, an exit that moved the run on, or an owed full pass still gives the pass it gave before.
-- A run whose child drives still marks the dobby busy, so the loop keeps waking at the probe interval.
-  The run notices, stall watch and other checks that ride on probe ticks keep their cadence.
-- In Run-Shed, the running arm's wait reason now says the dobby re-checks the child on each status write,
-  and on each probe while no driver holds it.
+A probe tick alone no longer gives a continue pass to a run whose child drives.
+The run's next pass waits for a status write (batten's or the child's), a start, a lift, an advance, or an owed full pass.
+The run still keeps the loop waking at the probe interval, so its notices and stall watch run on each probe tick as before.
+
+`RunView.ChildDriving` (`internal/dobbyengine/passes.go`) is true when all of these hold:
+
+- the run is running and the child's status reads running;
+- the child's Go driver lock is held;
+- no parent lock record names the run;
+- the run's batten-watched marker is as a pass would leave it.
+
+`planPass` returns no pass for such a run on a probe tick alone.
+A full pass owed, a lift, a producer other than Run-Shed, a child status write and a batten status write still give the pass they gave before.
+
+`dobbyRunViews` in `internal/battencli/dobbyreads.go` fills the field through `childDriving`.
+A parent lock record that names the run keeps its pass, since that pass watches the lock for idleness.
+A marker out of step keeps its pass too, since the pass rewrites it and the child's driver reads it at every stop.
+`battenWatchedInStep` in `internal/battencli/notices.go` judges the marker.
+It judges the parent orch from files alone, through the new `orchcli.ParentOrchHeld`,
+and reads as out of step when files cannot settle that destination.
+`orchroute.HoldsStrand` is the former `holdsOrchStrand`, exported for it.
+
+A read that fails leaves the child not driving, so the run keeps its probe passes, with one Warn per failure episode and slug.
 
 ## Design decisions
 
-- The skip covers only a running child under a live driver.
-  In every other case, the Run-Shed check does real work on a probe pass:
-  it respawns a running child whose driver died, revives a halted or awaiting child's dead driver,
-  acts on a decision written for an awaiting child, and finishes a done child once its driver ends.
-  None of those writes the child's status file first, so each still needs the probe pass.
-- A run whose child is named by a parent lock record keeps its probe passes.
-  Run-Shed's idle watch releases that lock only on a probe pass, once every agent of its owner has idled for the bound.
-- A parked run is left as it was, since its resume goes through its own pass.
-- No before-and-after figures of process starts or CPU per hour are given.
-  They need the dobby of a deployed build running about ten runs, which a branch cannot show.
+- The skip is conservative: any doubt about the child, its lock, the parent lock records or the marker keeps the pass.
+- The skip covers the running child under a held Go driver lock, the template default driver.
+  Children driven by an llm, and halted children whose spent state is unchanged, still get their probe passes.
 
-## Tests
+## To check by hand
 
-- `TestPlanPass` gains rows: a probe tick alone gives no pass to a run whose child drives,
-  a child write or a batten write still gives a continue pass, and an owed full pass stays full.
-- `TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn` reads `ChildDriving` as true for a running run under its child's driver lock.
-  It reads it as false for a parked run and for one a parent lock record names.
+- No before and after figure of lym process starts or CPU seconds per hour with ten runs in flight was measured.
+  The change is not shown to cut the load; measure it on a machine with runs in flight.
+- Only the running child under a held Go driver lock skips its probe pass;
+  the llm-driven running child and the spent halted child keep theirs.
+- The unit cases in `TestPlanPass` and the reading cases in `TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn` pin the planning and the reads.
+  No test runs a dobby over a driving child across several probe ticks and counts the passes it spawns.
 
 ## Merge danger
 
