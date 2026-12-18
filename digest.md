@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:49:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:53:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hubforge-pair-templates
+
+- 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:53 board-write by ly:orch: changed T37 hubforge-pair-templates: handle S1 → T37, kind note → task, recipe none → raddle, released
+- 12-18 07:52 landing by ly:DOBBY: hubforge-pair-templates: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hubforge-pair-templates shows it
+- 12-18 07:52 board-write by operator: changed S1 hubforge-pair-templates: handle T37 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-18 07:52 board-write by operator: changed T37 hubforge-pair-templates: discussed, record_body_sha256
+- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
+- 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
+- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## farm-slots-from-approval
 
@@ -196,20 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
-
-## hubforge-pair-templates
-
-- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:53 board-write by ly:orch: changed T37 hubforge-pair-templates: handle S1 → T37, kind note → task, recipe none → raddle, released
-- 12-18 07:52 landing by ly:DOBBY: hubforge-pair-templates: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hubforge-pair-templates shows it
-- 12-18 07:52 board-write by operator: changed S1 hubforge-pair-templates: handle T37 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-18 07:52 board-write by operator: changed T37 hubforge-pair-templates: discussed, record_body_sha256
-- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
-- 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
-- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## stencil-fragment-includes
 
