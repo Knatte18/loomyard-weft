@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T10:17:20.065859285+01:00",
+  "deadline": "2026-12-18T10:47:20.065859285+01:00",
+  "strand_guid": "99f5767506c7884716955bff9628f1c6",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/shed/autonomy-two-levels/drive-reports/drive-envelope-20261218-101719-e864.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/shed/autonomy-two-levels/drive-reports/drive-report-20261218-101719-e4f1.md",
+  "snapshot": {
+    "head": "e124c4cc1f9b9b46e6dab2a85b2ec541970bd3e8",
+    "branch": "autonomy-two-levels",
+    "dirty": {}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 2, at the hard cap, with the task's scope closed. The round holds no BLOCKING finding, the judge's verdict is CONVERGED and the brief reads live_red false. The two decision findings are the round-1 findings F2 and F6 carried forward. My round-1 rulings already settled them. They came back only because no added entry closes them, and lym loom decision add refuses that entry once the scope is closed. So I ruled both again here, and neither ruling leaves fixer work.\nF1: drift is registered HubWide in internal/configreg/configreg.go, as the review itself confirms, so no hub worktree holds a tracked drift.yaml layer to carry. D10's per-worktree drift bullet and the fabriclayout marker export reach no file. Building them would add work the code cannot use.\nF3: D3's user note is outside this part's Delivers, and no code writes one. A notice naming it would be false. The follow-up board note autonomy-two-lev-followup-a5f6b1, filed at round 1, carries the later amendment.\nAt the hard cap the closing verb is accept, which I ran.\nNote for the landing rows: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing. Its fixture (internal/battencli/noticestamp_integration_test.go lines 129 and 138) still writes and expects autonomy off, which D1 removes (stopclass.Levels is halts and full). I made no fix of my own. A commit after the accept would need a goto back onto a review row whose verdict has settled, and goto refuses that. The fixture needs off replaced by a valid level, and the expected stamp changed to match.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept autonomy-two-levels --why \"Arbiter rulings at the hard cap, round 2, cause decision: F1 accepted as a gap, as ruling arbiter-r1-6cca84 already reads (drift is registered HubWide in internal/configreg/configreg.go, so no hub worktree holds a tracked drift.yaml layer to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file). F3 accepted as a gap, as ruling arbiter-r1-a5f6b1 already reads (operatorStepLine names the hold and Slack post this build makes; D3's user note is outside this part's Delivers, follow-up board note autonomy-two-lev-followup-a5f6b1). Neither ruling leaves fixer work; the round holds no BLOCKING finding, its judge verdict is CONVERGED and its live gate is green. Note for landing: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/shed/autonomy-two-levels/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/shed/autonomy-two-levels/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step autonomy-two-levels --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the gap, as ruling arbiter-r1-6cca84 reads. Drift is registered hub-wide, so no hub worktree has a tracked drift.yaml layer to carry. D10's per-worktree drift carry and its fabriclayout marker are not built, and the diff stays as it is."
+    },
+    {
+      "finding": "F3",
+      "call": "Accept the gap, as ruling arbiter-r1-a5f6b1 reads. The reconcile notice names only the hold and the Slack post that this build makes. D3's user note is outside this part's Delivers, and the follow-up board note autonomy-two-lev-followup-a5f6b1 already carries the later amendment."
+    }
+  ]
+}
