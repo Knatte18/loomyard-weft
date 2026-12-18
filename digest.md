@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:11:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:11:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 tent-local-tcp-blocks-vstest
+
+- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
+- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## B2 tent-session-bytes-overrun
 
 - 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
-
-## B1 tent-local-tcp-blocks-vstest
-
-- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## creel-broker-smoke-load-flake
 
