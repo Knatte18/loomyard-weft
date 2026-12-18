@@ -129,11 +129,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | Darn-Write | neve | `A [1]` | 6h<br>3h | dobby |
 | T5 | **Ending a run held at a writer question hangs** | [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md) | darn · solid | landing · Finalize | neve | `A [1]` | 10h<br>6h | fabric, batten |
-| T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid | starting · Worktree-Create | neve |  | 5h<br>3h | gate, farm |
+| T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid | starting · Seed-Child | neve |  | 5h<br>3h | gate, farm |
 | T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 4h<br>1h | burler, shed, gate |
 | T14 | **CardPackages lists a path written then removed within one gated card set** | [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>29m | loom |
 | T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | landing · Finalize | neve | `A [1]` | 5h<br>1h | dobby, arbiter |
-| T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 10h<br>29m | gate, loom, webster, shed |
+| T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 10h<br>30m | gate, loom, webster, shed |
 | T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | landing · Finalize | neve | `A [1]` | 10h<br>3h | gate, burler, loom |
 
 ### Ready (3)
@@ -188,7 +188,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T46<br>T10<br>T16<br>T11<br>T18<br>T22 |  |  | 33m<br>29m | burler, shed |
+| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T46<br>T10<br>T16<br>T11<br>T18<br>T22 |  |  | 34m<br>29m | burler, shed |
 
 ### Bugs (1)
 
@@ -206,4 +206,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  | 1m<br>1m | board, selfreport, dobby |
+| F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  | 2m<br>2m | board, selfreport, dobby |
