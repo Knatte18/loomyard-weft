@@ -1,0 +1,276 @@
+diff --git a/internal/cleanupcli/cleanup_integration_test.go b/internal/cleanupcli/cleanup_integration_test.go
+index 0b8c00c5c..3f89f0b92 100644
+--- a/internal/cleanupcli/cleanup_integration_test.go
++++ b/internal/cleanupcli/cleanup_integration_test.go
+@@ -6,6 +6,7 @@ package cleanupcli
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
+ 	"os"
+ 	"path/filepath"
+@@ -59,7 +60,7 @@ func exists(path string) bool {
+ // sweepNoTemp is a temp sweep that finds nothing.
+ // The user's temp root is shared by every test binary on the machine,
+ // so a sweep of it would remove what other runs left and fail on what they left unremovable.
+-func sweepNoTemp(bool) (lymtemp.SweepReport, error) {
++func sweepNoTemp(context.Context, bool) (lymtemp.SweepReport, error) {
+ 	return lymtemp.SweepReport{}, nil
+ }
+ 
+diff --git a/internal/cleanupcli/doc.go b/internal/cleanupcli/doc.go
+index d98716fda..814967595 100644
+--- a/internal/cleanupcli/doc.go
++++ b/internal/cleanupcli/doc.go
+@@ -55,6 +55,9 @@
+ //   - temp: `lymtemp`'s sweep of the dead owners' run directories,
+ //     and of the session directories whose owner path is gone,
+ //     failing when the root fails its checks or the sweep reports a failure.
++//     On Linux a directory the user is denied removing is removed by `rm -rf` run by `unshare --map-auto --map-root-user`,
++//     as the root of a user namespace that maps the user's subordinate ids,
++//     so a tree a killed process left owned by a subordinate id is removed too.
+ //
+ // # The scratch segment
+ //
+diff --git a/internal/cleanupcli/segments.go b/internal/cleanupcli/segments.go
+index 27ac4e727..11c932762 100644
+--- a/internal/cleanupcli/segments.go
++++ b/internal/cleanupcli/segments.go
+@@ -67,18 +67,23 @@ func battenListed(report battencli.CleanupReport) map[string]any {
+ }
+ 
+ // tempSweep finds the temp directories dead lym processes left, and removes them when apply is true.
++// ctx bounds the processes the removal starts.
+ // The error means the temp root could not be opened; an entry that could not be swept is in the report.
+-type tempSweep func(apply bool) (lymtemp.SweepReport, error)
++type tempSweep func(ctx context.Context, apply bool) (lymtemp.SweepReport, error)
+ 
+ // sweepUserTemp sweeps the current user's temp root, which every lym process on the machine shares.
+ // It finds the temp directories dead lym processes left there, and removes them when apply is true.
++// On Linux a directory the user is denied removing is removed as the root of a user namespace.
++// That namespace maps the user's subordinate ids.
++// A process the user ran in such a namespace can leave a tree only a subordinate id may empty.
++// Elsewhere such a directory stays and the report holds the denial.
+ // The error means the temp root could not be opened; an entry that could not be swept is in the report.
+-func sweepUserTemp(apply bool) (lymtemp.SweepReport, error) {
++func sweepUserTemp(ctx context.Context, apply bool) (lymtemp.SweepReport, error) {
+ 	root, err := lymtemp.ProcessRoot()
+ 	if err != nil {
+ 		return lymtemp.SweepReport{}, err
+ 	}
+-	return root.Sweep(apply), nil
++	return root.SweepRemovingDenied(apply, subordinateTreeRemover(ctx)), nil
+ }
+ 
+ // primeSegments returns the cleanup segments of the hub prime at location and of the handoffs of every orch of the hub.
+@@ -170,7 +175,7 @@ func segmentsOver(ctx context.Context, location *lymcwd.Location, hubOrchs func(
+ 			return buildcache.Trim(ctx, cfg.Language(), time.Now(), apply)
+ 		}},
+ 		{name: "temp", run: func(apply bool) (any, error) {
+-			report, err := sweepTemp(apply)
++			report, err := sweepTemp(ctx, apply)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+diff --git a/internal/cleanupcli/subordinatetree_linux.go b/internal/cleanupcli/subordinatetree_linux.go
+new file mode 100644
+index 000000000..0851c266d
+--- /dev/null
++++ b/internal/cleanupcli/subordinatetree_linux.go
+@@ -0,0 +1,40 @@
++// subordinatetree_linux.go removes a temp tree owned by a subordinate id, as the root of a user namespace.
++
++package cleanupcli
++
++import (
++	"bytes"
++	"context"
++	"fmt"
++	"os/exec"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// unshareProgram is util-linux's program that runs a command in new namespaces.
++const unshareProgram = "unshare"
++
++// subordinateTreeRemover returns the remover for a temp directory the user is denied removing.
++// The remover removes the directory as the root of a user namespace that maps the user's subordinate ids.
++// ctx kills a removal when it ends first.
++func subordinateTreeRemover(ctx context.Context) func(string) error {
++	return func(path string) error {
++		return removeSubordinateTree(ctx, path)
++	}
++}
++
++// removeSubordinateTree removes the tree at path as the root of a user namespace that maps the user's subordinate ids.
++// A process the user ran in such a namespace can leave a directory owned by a subordinate id.
++// The user's own permissions can neither list nor empty that directory.
++// It fails when the host maps the user no subordinate ids or lacks unshare and newuidmap.
++// ctx kills the removal when it ends first.
++func removeSubordinateTree(ctx context.Context, path string) error {
++	cmd := exec.CommandContext(ctx, unshareProgram, "--map-auto", "--map-root-user", "rm", "-rf", "--", path)
++	logger.Info("cleanup temp: spawning unshare rm", "path", path)
++	out, err := cmd.CombinedOutput()
++	logger.Info("cleanup temp: unshare rm ended", "path", path, "error", err)
++	if err != nil {
++		return fmt.Errorf("remove %s as a user namespace's root: %w: %s", path, err, bytes.TrimSpace(out))
++	}
++	return nil
++}
+diff --git a/internal/cleanupcli/subordinatetree_linux_test.go b/internal/cleanupcli/subordinatetree_linux_test.go
+new file mode 100644
+index 000000000..ab06c06f6
+--- /dev/null
++++ b/internal/cleanupcli/subordinatetree_linux_test.go
+@@ -0,0 +1,59 @@
++// subordinatetree_linux_test.go checks that the temp sweep removes a dead run's tree owned by a subordinate id.
++
++package cleanupcli
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestSweepUserTempRemovesATreeTheUserCannot(t *testing.T) {
++	tiergate.Require(t, 1)
++	// Not parallel: it sets TMPDIR, so the user's temp root is a private one under the test's own directory.
++	t.Setenv("TMPDIR", t.TempDir())
++	root, err := lymtemp.ProcessRoot()
++	if err != nil {
++		t.Fatalf("lymtemp.ProcessRoot() = %v; want nil", err)
++	}
++	tree := filepath.Join(root.Path(), "rdead")
++	owned := filepath.Join(tree, "stores", "neve")
++	// Registered before the setup, so it also runs when the script fails after its chown.
++	// It runs first and leaves the temp directory removable when the removal under test fails.
++	t.Cleanup(func() {
++		_ = execkit.Command(unshareProgram, "--map-auto", "--map-root-user", "rm", "-rf", "--", tree).Run()
++	})
++	// As the namespace's root the script gives the store to mapped id 1, the user's first subordinate id, with mode 0700.
++	const script = `mkdir -p "$1" && touch "$1/left" && chown -R 1:1 "$1" && chmod 0700 "$1"`
++	out, err := execkit.Command(unshareProgram, "--map-auto", "--map-root-user", "sh", "-c", script, "sh", owned).CombinedOutput()
++	if err != nil {
++		t.Skipf("the host maps the user no subordinate id: %v: %s", err, out)
++	}
++	// The run directory holds no lock file, so it is dead once it is older than the creation grace.
++	stale := time.Now().Add(-time.Hour)
++	if err := os.Chtimes(tree, stale, stale); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.RemoveAll(tree); !errors.Is(err, fs.ErrPermission) {
++		t.Fatalf("os.RemoveAll(%s) = %v; want a permission error, the case the removal exists for", tree, err)
++	}
++
++	report, err := sweepUserTemp(t.Context(), true)
++	if err != nil {
++		t.Fatalf("sweepUserTemp() = %v; want nil", err)
++	}
++	if want := []string{tree}; !slices.Equal(report.Candidates, want) || len(report.Failures) != 0 {
++		t.Errorf("sweepUserTemp() = %+v; want candidates %v and no failures", report, want)
++	}
++	if _, err := os.Lstat(tree); !errors.Is(err, fs.ErrNotExist) {
++		t.Errorf("os.Lstat(%s) after the sweep = %v; want not exist", tree, err)
++	}
++}
+diff --git a/internal/cleanupcli/subordinatetree_other.go b/internal/cleanupcli/subordinatetree_other.go
+new file mode 100644
+index 000000000..3baa7cacf
+--- /dev/null
++++ b/internal/cleanupcli/subordinatetree_other.go
+@@ -0,0 +1,12 @@
++//go:build !linux
++
++// subordinatetree_other.go offers no remover for a denied temp directory, as only Linux maps subordinate ids.
++
++package cleanupcli
++
++import "context"
++
++// subordinateTreeRemover returns nil, so a temp directory the user is denied removing stays in the report as the denial.
++func subordinateTreeRemover(context.Context) func(string) error {
++	return nil
++}
+diff --git a/internal/lymtemp/doc.go b/internal/lymtemp/doc.go
+index e3e539ab0..11dcfdb8f 100644
+--- a/internal/lymtemp/doc.go
++++ b/internal/lymtemp/doc.go
+@@ -36,6 +36,9 @@
+ // The sweep gives every directory in its tree owner read, write and search permission.
+ // It does so before removing a dead run directory, because a killed test binary can leave one read-only.
+ // That pass is best-effort: a failure in it is ignored, and the removal's own result is what the sweep reports.
++// Root.SweepRemovingDenied hands a directory whose removal is still denied permission to its caller's remover.
++// A tree owned by a subordinate id the user mapped is one the user's own permissions cannot remove.
++// The package starts no process, so the caller runs whatever removes such a tree.
+ //
+ // A removal that fails because the directory is not empty is retried until the sweep's one shared budget runs out;
+ // one still failing then is reported as a failure.
+diff --git a/internal/lymtemp/root.go b/internal/lymtemp/root.go
+index a754e6d2d..ecbba666b 100644
+--- a/internal/lymtemp/root.go
++++ b/internal/lymtemp/root.go
+@@ -20,6 +20,8 @@ type Root struct {
+ 	remove   func(string) error
+ 	retryNow func() time.Time
+ 	sleep    func(time.Duration)
++	// removeDenied removes a dead directory whose removal was denied permission; nil leaves the denial as the failure.
++	removeDenied func(string) error
+ 	// runName draws a candidate run directory name, replaceable so a test forces a taken one.
+ 	runName func() string
+ }
+diff --git a/internal/lymtemp/sweep.go b/internal/lymtemp/sweep.go
+index 95623d41c..6d08687e7 100644
+--- a/internal/lymtemp/sweep.go
++++ b/internal/lymtemp/sweep.go
+@@ -100,12 +100,26 @@ func (r *Root) Sweep(apply bool) SweepReport {
+ 	return report
+ }
+ 
++// SweepRemovingDenied sweeps the root, finding and removing the same candidates as a plain sweep.
++// A dead directory whose removal is denied permission goes to removeDenied, which removes its tree some other way.
++// A process run in a user namespace can leave a tree owned by a subordinate id.
++// The user may neither list nor empty such a tree.
++// The directory counts as removed when removeDenied succeeds;
++// when it fails, the failure joins the denial in the report.
++// A nil removeDenied leaves the denial as the failure, as a plain sweep does.
++func (r *Root) SweepRemovingDenied(apply bool, removeDenied func(path string) error) SweepReport {
++	denying := *r
++	denying.removeDenied = removeDenied
++	return denying.Sweep(apply)
++}
++
+ // removeRunDirectory removes path through r.remove.
+ // It retries while a concurrent sweeper's lock probe keeps recreating the lock file mid-removal.
+ // deadline is the sweep's shared retry deadline.
+ // It stays zero until the first symptom sets it to r.retryNow() plus removeRetryBudget.
+ // A path that no longer exists counts as removed.
+-// Any failure that is not the symptom is returned after its one attempt.
++// A denied removal goes to r.removeDenied when the root has one.
++// Any other failure that is not the symptom is returned after its one attempt.
+ func removeRunDirectory(r *Root, path string, deadline *time.Time) error {
+ 	for {
+ 		err := r.remove(path)
+@@ -115,6 +129,12 @@ func removeRunDirectory(r *Root, path string, deadline *time.Time) error {
+ 		if _, statErr := os.Lstat(path); errors.Is(statErr, fs.ErrNotExist) {
+ 			return nil
+ 		}
++		if r.removeDenied != nil && errors.Is(err, fs.ErrPermission) {
++			if deniedErr := r.removeDenied(path); deniedErr != nil {
++				return errors.Join(err, deniedErr)
++			}
++			return nil
++		}
+ 		if !isRemovalSymptom(err, path) {
+ 			return err
+ 		}
