@@ -1,6 +1,6 @@
 # Flaky TestStartCapture unreadable-wait-record case in driftengine
 
-`flaky-startcapture-wait-record` · Task · bug, drift · running · Drift-Recheck
+`flaky-startcapture-wait-record` · Task · bug, drift · running · Describe
 
 Imported from [issue #507](https://github.com/Knatte18/loomyard/issues/507).
 
