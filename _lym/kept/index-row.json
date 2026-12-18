@@ -1,0 +1,16 @@
+{
+  "slug": "halt-note-flattens-stop-report",
+  "handle": "T10",
+  "title": "Halt note flattens the stop report and cuts the log tail mid-line",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "855eb8078f8ce64ac88bab9e4336e8696c3d5765",
+  "landing_time": "2026-12-18T20:53:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
