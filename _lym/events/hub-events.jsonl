@@ -9265,3 +9265,4 @@
 {"time":"2026-12-18T06:54:44.569416014Z","id":"e2cc499bf196135f","machine":"neve","actor":"ly:DOBBY","slug":"git-lookups-in-process","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T06:54:48.940923627Z","id":"255b7d2df1212abe","machine":"neve","actor":"ly:AUTONOMY","slug":"gitshim-faster-c-followup-2ceaf8","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-18T06:54:49.096714041Z","id":"0190debb036b4695","machine":"neve","actor":"ly:orch","slug":"gitshim-faster-c-followup-2ceaf8","kind":"settle","what":"cancel --remove","why":""}
+{"time":"2026-12-18T06:54:55.155801361Z","id":"243b27f27aa637df","machine":"neve","actor":"ly:orch","handle":"T2","slug":"gitshim-faster-c-followup-2ceaf8","kind":"board-write","what":"removed T2 gitshim-faster-c-followup-2ceaf8","why":""}
