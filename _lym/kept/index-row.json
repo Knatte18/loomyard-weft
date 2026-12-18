@@ -1,0 +1,17 @@
+{
+  "slug": "skills-only-load-sources",
+  "handle": "T19",
+  "title": "Content a skill and a stencil both need lives in one shared file, which each loads",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "78e9528462b8407f8323b008bda889fb9e8cb7d8",
+  "landing_time": "2026-12-18T19:23:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
