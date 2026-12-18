@@ -1,0 +1,724 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 893eefa73..88d53e3e3 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -576,7 +576,7 @@ and leaves the rest of the report as it was.
+ - [gatecli-task-gate-remeasure-2026-12-10](speed/gatecli-task-gate-remeasure-2026-12-10.md) — `internal/gatecli`'s tier1 in a task's gate after its farm-rig tests moved to landing, two calls at a quieter load against the 20 s target.
+   Outcome: open; nothing has yet acted on the study.
+ - [test-git-call-sources](test-git-call-sources.md) — how many of seven git-heavy test packages' git processes come from fixtures and how many from the code under test, the builders, code paths and tests behind each, and where to restructure.
+-  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on in all seven packages, by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`, with second clones still built per test; the restructure of `internal/battencli` and `internal/fabriccli` is open and left to `batten-fabric-test-restructure`.
++  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on in all seven packages, by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`, with second clones still built per test; `batten-fabric-test-restructure` made `internal/fabriccli`'s tests share hubs and dropped verb runs that only restored a shared hub, a tier2 fall from 5,041 git processes to 4,720, and moved two `internal/battencli` catch-up tests onto one shared one-repository template, a fall from 9,345 to 9,300, both after figures from a run on tree 9c7c8085e, not on the tree that lands; later commits restored the `remove` run in the hub-mutation scenario's push-and-unwire step, which the before run also counted, and moved the dobby readings test of a parked run's slot onto one copy of the one-pair template, and no run measured either, so `internal/fabriccli`'s fall on the tree that lands is somewhat below 321; the code-under-test share of `internal/battencli` and `internal/fabriccli` is not restructured and stays open.
+ - [kernel-count-spread-2026-12-18](speed/kernel-count-spread-2026-12-18.md) — how far each kernel count of the cost line moves over ten tier2 runs of `internal/reedengine` on one machine, beside CPU time.
+   Outcome: open; the kernel counts are recorded and reported, and no call is judged against them yet.
+ - [run-time-savings-study](run-time-savings-study.md) — where a week of landed darn runs and two weeks of arras runs still spend time they need not, read from reports, run records and code, with each place ranked by minutes saved per run.
+diff --git a/docs/research/test-git-call-sources.md b/docs/research/test-git-call-sources.md
+index 4f28cf532..e2c97dec5 100644
+--- a/docs/research/test-git-call-sources.md
++++ b/docs/research/test-git-call-sources.md
+@@ -13,7 +13,14 @@ outcome: >-
+   over templates that can now be one-repository hubs,
+   and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`,
+   with second clones still built per test;
+-  the restructure of `internal/battencli` and `internal/fabriccli` is open and left to `batten-fabric-test-restructure`.
++  `batten-fabric-test-restructure` made `internal/fabriccli`'s tests share hubs
++  and dropped verb runs that only restored a shared hub, a tier2 fall from 5,041 git processes to 4,720,
++  and moved two `internal/battencli` catch-up tests onto one shared one-repository template, a fall from 9,345 to 9,300,
++  both after figures from a run on tree 9c7c8085e, not on the tree that lands;
++  later commits restored the `remove` run in the hub-mutation scenario's push-and-unwire step, which the before run also counted,
++  and moved the dobby readings test of a parked run's slot onto one copy of the one-pair template,
++  and no run measured either, so `internal/fabriccli`'s fall on the tree that lands is somewhat below 321;
++  the code-under-test share of `internal/battencli` and `internal/fabriccli` is not restructured and stays open.
+ ```
+ 
+ The package cost baselines show git processes as the bulk of the heaviest test packages' cost.
+diff --git a/internal/battencli/catchup_integration_test.go b/internal/battencli/catchup_integration_test.go
+index 6e10333bb..73b51a903 100644
+--- a/internal/battencli/catchup_integration_test.go
++++ b/internal/battencli/catchup_integration_test.go
+@@ -213,9 +213,9 @@ func TestHubCatchUp(t *testing.T) {
+ 	}
+ 
+ 	t.Run("A_records_store_that_lost_its_fetch_refspecs_returns_its_layout_error_not_ErrOriginUnreachable", func(t *testing.T) {
++		h := copyRegistered(t, &oneRepositoryHub)
+ 		// The records store's config is shared by the Bolt checkout, whose pull would fail first on the lost refspecs.
+ 		t.Setenv("BOARD_SKIP_GIT", "1")
+-		h := hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
+ 		// With no push the pair's records worktree is never read for its layout, so the answer is read after the refspecs went.
+ 		hubforge.AddPairWith(t, h, "alpha", fabricengine.AddOptions{SkipPush: true})
+ 		gitkit.Git(t, h.PairRecordsSibling("alpha"), "config", "--unset-all", "remote.origin.fetch")
+@@ -241,7 +241,7 @@ func TestHubCatchUpReads(t *testing.T) {
+ 
+ 	t.Run("A_run_with_no_pair_here_over_a_records_store_that_lost_its_fetch_refspecs_returns_its_layout_error", func(t *testing.T) {
+ 		t.Parallel()
+-		h := hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
++		h := copyRegistered(t, &oneRepositoryHub)
+ 		gitkit.Git(t, h.PrimeRecords(), "config", "--unset-all", "remote.origin.fetch")
+ 		// Building the hub read the prime's layout, which the process caches by path,
+ 		// so the hub is read from a path the process has not read.
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index 7286028fe..450956916 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -204,6 +204,8 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 	type reading struct {
+ 		parked, dependencyPending, noSlot, childDriverLockHeld, childDriving bool
+ 	}
++	// working is the run whose pair the copied template already holds.
++	const working = hubforge.TemplatePairSlug
+ 	runs := []struct {
+ 		slug            string
+ 		parked          bool
+@@ -215,21 +217,23 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 	}{
+ 		{slug: "waiting", parked: true, childDriverHeld: true},
+ 		{slug: "ready", parked: true},
+-		{slug: "working", childDriverHeld: true},
++		{slug: working, childDriverHeld: true},
+ 		{slug: "landing", childDriverHeld: true, lockNamed: true},
+ 		{slug: "unsynced", childDriverHeld: true, staleMarker: true},
+ 	}
+-	h := copyHub(t, hubforge.Shape{Anchor: "."})
++	h := copyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{working}})
+ 	// The board holds the dependency as the entry's current depends_on, which the run's own records do not name.
+ 	writeHubBoard(t, h, `{"version":1,"entries":[`+
+ 		`{"id":0,"slug":"dep","title":"D","kind":"task","labels":["bug"],"status":"draft"},`+
+ 		`{"id":1,"slug":"waiting","title":"W","kind":"task","labels":["bug"],"status":"running · Ahead-Await","depends_on":["dep"]},`+
+ 		`{"id":2,"slug":"ready","title":"R","kind":"task","labels":["bug"],"status":"running · Ahead-Await"},`+
+-		`{"id":3,"slug":"working","title":"K","kind":"task","labels":["bug"],"status":"running · Webster"},`+
++		`{"id":3,"slug":"`+working+`","title":"K","kind":"task","labels":["bug"],"status":"running · Webster"},`+
+ 		`{"id":4,"slug":"landing","title":"L","kind":"task","labels":["bug"],"status":"running · Webster"},`+
+ 		`{"id":5,"slug":"unsynced","title":"U","kind":"task","labels":["bug"],"status":"running · Webster"}]}`)
+ 	for _, run := range runs {
+-		hubforge.AddPair(t, h, run.slug)
++		if run.slug != working {
++			hubforge.AddPair(t, h, run.slug)
++		}
+ 		pair, err := lymcwd.NamedWorktree(h.Path, run.slug)
+ 		if err != nil {
+ 			t.Fatalf("resolve the pair: %v", err)
+@@ -295,7 +299,7 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 	want := map[string]reading{
+ 		"waiting":  {parked: true, dependencyPending: true, noSlot: true, childDriverLockHeld: true},
+ 		"ready":    {parked: true},
+-		"working":  {childDriving: true},
++		working:    {childDriving: true},
+ 		"landing":  {},
+ 		"unsynced": {},
+ 	}
+diff --git a/internal/battencli/hubtemplates_integration_test.go b/internal/battencli/hubtemplates_integration_test.go
+index fe9d90cfb..08d625728 100644
+--- a/internal/battencli/hubtemplates_integration_test.go
++++ b/internal/battencli/hubtemplates_integration_test.go
+@@ -74,6 +74,12 @@ var gonePairHub = hubforge.Registration{
+ 	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"gone-pair"}},
+ }
+ 
++// oneRepositoryHub is the prime-anchored one-repository hub with no pair.
++var oneRepositoryHub = hubforge.Registration{
++	Key:  "battencli-one-repository",
++	Base: hubforge.Shape{Anchor: ".", OneRepository: true},
++}
++
+ // pairBranch returns the task branch of slug's pair in h, read from the pair's code worktree.
+ func pairBranch(t *testing.T, h *hubforge.Hub, slug string) string {
+ 	t.Helper()
+diff --git a/internal/fabriccli/anchor_integration_test.go b/internal/fabriccli/anchor_integration_test.go
+index c0a966406..9eec6d961 100644
+--- a/internal/fabriccli/anchor_integration_test.go
++++ b/internal/fabriccli/anchor_integration_test.go
+@@ -2,8 +2,9 @@
+ // It covers the print and the move of a pair and the refusal of a verb from the moved pair's records sibling.
+ // It covers a child forked before its parent's move, and the resume of a killed move.
+ // It also covers the integration of a prime's move on a second clone.
+-// A hub's prime warp tracks sub/ and is pushed before any second clone is made.
+-// That makes sub a directory git tracks in every checkout.
++// A prime-move hub's prime warp tracks sub/ and is pushed before any second clone is made.
++// A pair-move hub's pair warp tracks sub/, left unpushed.
++// Either way, sub is a directory git tracks in the checkout a move starts from.
+ // Package fabriccli_test, sharing the single TestMain in testmain_test.go.
+ 
+ package fabriccli_test
+@@ -41,6 +42,20 @@ func newAnchorCLIHub(t *testing.T) *hubforge.Hub {
+ 	return trackSubOnPrime(t, hubforge.CopyHub(t, hubforge.Shape{Anchor: "."}))
+ }
+ 
++// newAnchorPairHub copies the "." hub that holds the pair hubforge.TemplatePairSlug.
++// It makes sub/ a tracked directory of that pair's warp, left unpushed.
++func newAnchorPairHub(t *testing.T) *hubforge.Hub {
++	t.Helper()
++
++	traceSinkMu.RLock()
++	t.Cleanup(traceSinkMu.RUnlock)
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	// Registered after the copy, so the sink is reset before the hub's directories are removed.
++	t.Cleanup(func() { logger.SetDurableSinkDir("") })
++	gitkit.CommitFile(t, h.PairCodeWorktree(hubforge.TemplatePairSlug), "sub/.keep", "", "track sub")
++	return h
++}
++
+ // newAnchorCLIBeamHub builds the same hub as newAnchorCLIHub, with the local beam of beamHub made before sub/ is tracked.
+ func newAnchorCLIBeamHub(t *testing.T) *hubforge.Hub {
+ 	t.Helper()
+@@ -124,21 +139,22 @@ func requireAnchorWaitsForViewAction(t *testing.T, h *hubforge.Hub, owner, cwd,
+ }
+ 
+ // TestCommand_Anchor drives the anchor verb over hubs that run in parallel.
+-// On one, pairs move, a child forks across its parent's move and a killed move is resumed.
+-// On another, a second clone integrates the prime's move, which needs a hub of its own.
++// The pair moves, the child fork across its parent's move and the killed-move resume each run on a hub of their own.
++// On another hub, a second clone integrates the prime's move.
+ // On a third, the prime's move waits for hub view actions.
+ func TestCommand_Anchor(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	// The steps of this group share one hub: each adds pairs of its own and moves only those.
++	// Each step of this group copies a hub of its own that holds the one pair it moves.
+ 	t.Run("Pairs move and a child forks across its parent's move", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorCLIHub(t)
++		const slug = hubforge.TemplatePairSlug
+ 
+ 		t.Run("A killed move keeps a file written after the kill, and finishes once it is gone", func(t *testing.T) {
+-			hubforge.AddPair(t, h, "killed")
+-			weft := h.PairRecordsSibling("killed")
++			t.Parallel()
++			h := newAnchorPairHub(t)
++			weft := h.PairRecordsSibling(slug)
+ 			gitkit.CommitFile(t, weft, lymdirs.LymDirName+"/staged.md", "staged\n", "a record the kill leaves staged")
+ 			gitkit.CommitFile(t, weft, lymdirs.LymDirName+"/unstaged.md", "unstaged\n", "a record the kill leaves unstaged")
+ 			if err := os.MkdirAll(filepath.Join(weft, "sub"), 0o755); err != nil {
+@@ -159,10 +175,10 @@ func TestCommand_Anchor(t *testing.T) {
+ 				t.Fatalf("write the file after the kill: %v", err)
+ 			}
+ 
+-			code, output := runFabric(t, h.PrimeWorktree(), "anchor", "killed", "--set", "sub")
++			code, output := runFabric(t, h.PrimeWorktree(), "anchor", slug, "--set", "sub")
+ 
+ 			if code == 0 {
+-				t.Fatalf("Execute(anchor killed --set sub) over a file written after the kill = 0; want a refusal\noutput: %s", output)
++				t.Fatalf("Execute(anchor %s --set sub) over a file written after the kill = 0; want a refusal\noutput: %s", slug, output)
+ 			}
+ 			envelope.RequireErr(t, output, "("+lymdirs.LymDirName+"/after-kill.md)")
+ 			if got, err := os.ReadFile(afterKill); err != nil || string(got) != "after\n" {
+@@ -172,7 +188,7 @@ func TestCommand_Anchor(t *testing.T) {
+ 			if err := os.Remove(afterKill); err != nil {
+ 				t.Fatalf("remove the file written after the kill: %v", err)
+ 			}
+-			requireAnchorOK(t, h.PrimeWorktree(), "killed", "--set", "sub")
++			requireAnchorOK(t, h.PrimeWorktree(), slug, "--set", "sub")
+ 
+ 			if marker := gitkit.Git(t, weft, "show", "HEAD:"+lymcwd.AnchorFileName); marker != "sub" {
+ 				t.Errorf("committed marker after the resume = %q; want sub", marker)
+@@ -186,38 +202,39 @@ func TestCommand_Anchor(t *testing.T) {
+ 		})
+ 
+ 		t.Run("The verb prints the anchor and moves a pair to sub", func(t *testing.T) {
+-			hubforge.AddPair(t, h, "mover")
++			t.Parallel()
++			h := newAnchorPairHub(t)
+ 			primeName := h.Location.WorktreeName
+ 
+ 			printed := requireAnchorOK(t, h.PrimeWorktree())
+ 			if printed.Raw["slug"] != primeName || printed.Raw["anchor"] != "." {
+ 				t.Errorf("anchor printed = %v; want the acting prime's anchor .", printed.Raw)
+ 			}
+-			if named := requireAnchorOK(t, h.PrimeWorktree(), "mover"); named.Raw["anchor"] != "." {
+-				t.Errorf("anchor mover printed = %v; want .", named.Raw)
++			if named := requireAnchorOK(t, h.PrimeWorktree(), slug); named.Raw["anchor"] != "." {
++				t.Errorf("anchor %s printed = %v; want .", slug, named.Raw)
+ 			}
+ 
+-			moved := requireAnchorOK(t, h.PrimeWorktree(), "mover", "--set", "sub")
++			moved := requireAnchorOK(t, h.PrimeWorktree(), slug, "--set", "sub")
+ 
+ 			if moved.Raw["changed"] != true || moved.Raw["anchor"] != "sub" || moved.Raw["from"] != "." {
+ 				t.Errorf("anchor --set sub envelope = %v; want a change from . to sub", moved.Raw)
+ 			}
+-			weft := h.PairRecordsSibling("mover")
++			weft := h.PairRecordsSibling(slug)
+ 			if marker := gitkit.Git(t, weft, "show", "HEAD:"+lymcwd.AnchorFileName); marker != "sub" {
+ 				t.Errorf("committed marker = %q; want sub", marker)
+ 			}
+ 			for _, name := range []string{lymdirs.LymDirName, lymdirs.DotLymDirName} {
+-				if isLink, err := fslink.IsLink(filepath.Join(h.PairCodeWorktree("mover"), "sub", name)); err != nil || !isLink {
++				if isLink, err := fslink.IsLink(filepath.Join(h.PairCodeWorktree(slug), "sub", name)); err != nil || !isLink {
+ 					t.Errorf("%s at sub is no link (%v); want the pair wired there", name, err)
+ 				}
+-				if _, err := os.Lstat(filepath.Join(h.PairCodeWorktree("mover"), name)); !os.IsNotExist(err) {
++				if _, err := os.Lstat(filepath.Join(h.PairCodeWorktree(slug), name)); !os.IsNotExist(err) {
+ 					t.Errorf("%s at the old anchor: %v; want it gone", name, err)
+ 				}
+ 			}
+-			if again := requireAnchorOK(t, h.PrimeWorktree(), "mover"); again.Raw["anchor"] != "sub" {
+-				t.Errorf("anchor mover printed after the move = %v; want sub", again.Raw)
++			if again := requireAnchorOK(t, h.PrimeWorktree(), slug); again.Raw["anchor"] != "sub" {
++				t.Errorf("anchor %s printed after the move = %v; want sub", slug, again.Raw)
+ 			}
+-			if noop := requireAnchorOK(t, h.PrimeWorktree(), "mover", "--set", "sub"); noop.Raw["noop"] != true || noop.Raw["changed"] != false {
++			if noop := requireAnchorOK(t, h.PrimeWorktree(), slug, "--set", "sub"); noop.Raw["noop"] != true || noop.Raw["changed"] != false {
+ 				t.Errorf("anchor --set sub again = %v; want a no-op", noop.Raw)
+ 			}
+ 
+@@ -232,9 +249,10 @@ func TestCommand_Anchor(t *testing.T) {
+ 		})
+ 
+ 		t.Run("A child forked before its parent's move keeps its anchor, and merging it into the parent leaves the parent's", func(t *testing.T) {
+-			hubforge.AddPair(t, h, "parent")
+-			hubforge.AddPairWith(t, h, "child", fabricengine.AddOptions{Parent: "parent"})
+-			requireAnchorOK(t, h.PrimeWorktree(), "parent", "--set", "sub")
++			t.Parallel()
++			h := newAnchorPairHub(t)
++			hubforge.AddPairWith(t, h, "child", fabricengine.AddOptions{Parent: slug})
++			requireAnchorOK(t, h.PrimeWorktree(), slug, "--set", "sub")
+ 
+ 			child, err := lymcwd.NamedWorktree(h.Path, "child")
+ 			if err != nil || child.AnchorRel != "." {
+@@ -256,18 +274,18 @@ func TestCommand_Anchor(t *testing.T) {
+ 
+ 			gitkit.CommitFile(t, h.PairCodeWorktree("child"), "child-only.txt", "child\n", "child work")
+ 			childBranch := gitkit.CurrentBranch(t, h.PairCodeWorktree("child"))
+-			parentAnchor := filepath.Join(h.PairCodeWorktree("parent"), "sub")
++			parentAnchor := filepath.Join(h.PairCodeWorktree(slug), "sub")
+ 			if code, output := runFabric(t, parentAnchor, "merge", childBranch); code != 0 {
+ 				t.Fatalf("Execute(merge %s) in the parent = %d; want 0\noutput: %s", childBranch, code, output)
+ 			}
+ 
+-			if marker := gitkit.Git(t, h.PairRecordsSibling("parent"), "show", "HEAD:"+lymcwd.AnchorFileName); marker != "sub" {
++			if marker := gitkit.Git(t, h.PairRecordsSibling(slug), "show", "HEAD:"+lymcwd.AnchorFileName); marker != "sub" {
+ 				t.Errorf("committed marker of the parent after the merge = %q; want sub, the weft being no merge participant", marker)
+ 			}
+-			if parent, err := lymcwd.NamedWorktree(h.Path, "parent"); err != nil || parent.AnchorRel != "sub" {
++			if parent, err := lymcwd.NamedWorktree(h.Path, slug); err != nil || parent.AnchorRel != "sub" {
+ 				t.Errorf("anchor of the parent after the merge = (%v, %v); want sub", parent, err)
+ 			}
+-			if _, err := os.Stat(filepath.Join(h.PairCodeWorktree("parent"), "child-only.txt")); err != nil {
++			if _, err := os.Stat(filepath.Join(h.PairCodeWorktree(slug), "child-only.txt")); err != nil {
+ 				t.Errorf("the child's warp commit is not in the parent: %v", err)
+ 			}
+ 		})
+diff --git a/internal/fabriccli/hubmutation_integration_test.go b/internal/fabriccli/hubmutation_integration_test.go
+index 75b652f26..5e311fab2 100644
+--- a/internal/fabriccli/hubmutation_integration_test.go
++++ b/internal/fabriccli/hubmutation_integration_test.go
+@@ -1,5 +1,5 @@
+ // hubmutation_integration_test.go drives the fabric CLI's push, unwire, add and remove verbs as an ordered scenario.
+-// The scenario runs against one real hub.
++// The steps share one real hub, but for the push-and-unwire step, which copies a hub of its own.
+ // It covers the two-sided bypass push, "push" from a task pair and from the prime, "unwire" and its dry run,
+ // and an add refused before any mutation.
+ // It asserts each verb's envelope and exit-code contract.
+@@ -26,6 +26,7 @@ import (
+ )
+ 
+ // TestCommand_HubMutationScenario runs the mutating-verb checks over one hub.
++// The task pair's step alone copies a hub of its own.
+ // Steps run serially in this order, each one leaving state the next tolerates.
+ // The scenario calls t.Parallel as a whole; no step does, because they share the one hub.
+ func TestCommand_HubMutationScenario(t *testing.T) {
+@@ -87,16 +88,15 @@ func TestCommand_HubMutationScenario(t *testing.T) {
+ 			// With unpushed commits on both sides of a task pair, "lym fabric push" run from the pair's code worktree exits 0.
+ 			// Both bare upstreams sit at their local checkout's HEAD, and nothing is reported as skipped.
+ 			// Bare "lym fabric unwire" in the pair then exits 0 with "applied":false and no mutation.
+-			// "unwire --apply" then reports "applied":true.
+-			// The pair is removed again so the later steps see the hub they expect.
+-			const slug = "push-and-unwire-pair"
+-			if code, output := runFabric(t, h.PrimeWorktree(), "add", slug); code != 0 {
+-				t.Fatalf("Execute(add) = %d; want 0\noutput: %s", code, output)
+-			}
++			// "unwire --apply" then reports "applied":true, and removing the unwired pair exits 0.
++			// The step copies a hub of its own that already holds the pair, so the later steps never see it.
++			const slug = hubforge.TemplatePairSlug
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
+ 			pairWarp, pairWeft := h.PairCodeWorktree(slug), h.PairRecordsSibling(slug)
+ 			gitkit.CommitFile(t, pairWarp, "warp-push.txt", "warp\n", "warp push")
+ 			gitkit.CommitFile(t, pairWeft, filepath.Join(lymdirs.LymDirName, "weft-push.txt"), "weft\n", "weft push")
+ 
++			warpBranch := gitkit.CurrentBranch(t, pairWarp)
+ 			weftBranch := gitkit.CurrentBranch(t, pairWeft)
+ 			wantWeftSHA := gitkit.RevParse(t, pairWeft, "HEAD")
+ 			wantWarpSHA := gitkit.RevParse(t, pairWarp, "HEAD")
+@@ -112,8 +112,8 @@ func TestCommand_HubMutationScenario(t *testing.T) {
+ 			if got := gitkit.RevParse(t, h.RecordsBare, "refs/heads/"+weftBranch); got != wantWeftSHA {
+ 				t.Errorf("weft bare %s = %s; want %s (the weft side was not pushed)", weftBranch, got, wantWeftSHA)
+ 			}
+-			if got := gitkit.RevParse(t, h.CodeBare, "refs/heads/"+slug); got != wantWarpSHA {
+-				t.Errorf("warp bare %s = %s; want %s (the warp side was not pushed)", slug, got, wantWarpSHA)
++			if got := gitkit.RevParse(t, h.CodeBare, "refs/heads/"+warpBranch); got != wantWarpSHA {
++				t.Errorf("warp bare %s = %s; want %s (the warp side was not pushed)", warpBranch, got, wantWarpSHA)
+ 			}
+ 
+ 			code, output = runFabric(t, pairWarp, "unwire")
+@@ -137,8 +137,9 @@ func TestCommand_HubMutationScenario(t *testing.T) {
+ 				t.Errorf("unwire --apply envelope applied = false; want true\noutput: %s", output)
+ 			}
+ 
+-			if code, output := runFabric(t, h.PrimeWorktree(), "remove", slug); code != 0 {
+-				t.Fatalf("Execute(remove) = %d; want 0\noutput: %s", code, output)
++			code, output = runFabric(t, h.PrimeWorktree(), "remove", slug)
++			if code != 0 {
++				t.Fatalf("Execute(remove) of the unwired pair = %d; want 0\noutput: %s", code, output)
+ 			}
+ 		}},
+ 		{"AddLeftoverWarpIsBarePreflightError", func(t *testing.T) {
+diff --git a/internal/fabriccli/hubtemplates_integration_test.go b/internal/fabriccli/hubtemplates_integration_test.go
+index 29494b128..94f20c53f 100644
+--- a/internal/fabriccli/hubtemplates_integration_test.go
++++ b/internal/fabriccli/hubtemplates_integration_test.go
+@@ -1,4 +1,4 @@
+-// hubtemplates_integration_test.go declares the hub templates that several tests of this package copy.
++// hubtemplates_integration_test.go declares the hub templates that several tests or steps of this package copy.
+ // Each template is built once per test binary, so a test that copies one starts with its pair already made.
+ // Package fabriccli_test, sharing the single TestMain in testmain_test.go.
+ 
+@@ -8,6 +8,8 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ )
+ 
+@@ -22,3 +24,18 @@ var beamHub = hubforge.Registration{
+ 		hubforge.AddPairWith(tb, h, beamPairSlug, fabricengine.AddOptions{SkipPush: true, Beam: true})
+ 	},
+ }
++
++// landedPairSlug is the slug of the one pair that landedPairHub holds.
++const landedPairSlug = "landed"
++
++// landedPairHub is the prime-anchored hub with the pushed pair "landed" after its landing.
++// The pair's records sibling holds a commit origin lacks, and the prime holds the pair's landing commit unpushed.
++var landedPairHub = hubforge.Registration{
++	Key:  "fabriccli-landed-pair",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{landedPairSlug}},
++	Build: func(tb testing.TB, h *hubforge.Hub) {
++		gitkit.CommitFile(tb, h.PairRecordsSibling(landedPairSlug), "held.txt", "held\n", "held records of "+landedPairSlug)
++		landing := "land " + landedPairSlug + "\n\n" + fabriclayout.LandingTrailerKey + ": " + landedPairSlug
++		gitkit.CommitFile(tb, h.PrimeWorktree(), landedPairSlug+".txt", "landed\n", landing)
++	},
++}
+diff --git a/internal/fabriccli/mergescenario_integration_test.go b/internal/fabriccli/mergescenario_integration_test.go
+index b82259ac7..217748bd2 100644
+--- a/internal/fabriccli/mergescenario_integration_test.go
++++ b/internal/fabriccli/mergescenario_integration_test.go
+@@ -1,5 +1,6 @@
+ // mergescenario_integration_test.go drives the "lym fabric merge", "merge-in", "merge-stage" and "status" verbs.
+-// It runs them as an ordered scenario, end-to-end against one real hubforge hub, through clihelp.ExecuteIn.
++// It runs them as an ordered scenario, end-to-end through clihelp.ExecuteIn.
++// Every step shares one real hubforge hub but the target-pair step, which copies a hub of its own.
+ // It checks the JSON envelope at the CLI boundary: exit codes and the sorted "conflicts" array.
+ // It also checks the "unresolved" paths of a refused conclusion and the paths "merge-stage" echoes.
+ // It checks that "partial" stays false on a conflict envelope, and that a pinned typed error shows its fixed text.
+@@ -125,7 +126,7 @@ func requireContinueRefused(t *testing.T, h *hubforge.Hub, wantUnresolved ...str
+ 	}
+ }
+ 
+-// TestCommand_MergeScenario runs the merge-family checks over one hub.
++// TestCommand_MergeScenario runs the merge-family checks over one hub, but for the last step, which copies its own.
+ // Each step cuts its own branches and conflict files and leaves no merge parked, so steps do not disturb each other.
+ // The scenario calls t.Parallel as a whole; no step does, because they share the one hub.
+ func TestCommand_MergeScenario(t *testing.T) {
+@@ -270,8 +271,9 @@ func TestCommand_MergeScenario(t *testing.T) {
+ 			// A clean "merge <branch> --squash" run from a second pair's worktree commits.
+ 			// A conflicting "merge <branch>" there reports the fixed ErrMergeInRequired message and leaves the target unchanged.
+ 			// The source branches are seeded on the prime pair, and each merge runs with cwd on the target pair.
+-			const target = "merge-target"
+-			hubforge.AddPair(t, h, target)
++			// The step copies a hub of its own that already holds the target pair.
++			const target = hubforge.TemplatePairSlug
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{target}})
+ 
+ 			commitOnBranchCLI(t, h.PrimeWorktree(), "squash-feature", "warp-feature.txt", "warp feature\n", "warp: add feature")
+ 			commitOnBranchCLI(t, h.PrimeRecords(), "squash-feature-weft", "weft-feature.txt", "weft feature\n", "weft: add feature")
+diff --git a/internal/fabriccli/removelanding_integration_test.go b/internal/fabriccli/removelanding_integration_test.go
+index bd34f4723..38ed5ea77 100644
+--- a/internal/fabriccli/removelanding_integration_test.go
++++ b/internal/fabriccli/removelanding_integration_test.go
+@@ -28,20 +28,40 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// landedPair is a pair with a records commit origin lacks and a landing commit left unpushed on the prime.
++// landedPair holds the commits of a copy of landedPairHub:
++// held is the records commit origin lacks, and tip is the landing commit left unpushed on the prime.
+ type landedPair struct {
+-	slug string
+ 	held string
+ 	tip  string
+ }
+ 
+-// addLandedPair adds the pair slug and gives it the held records commit and the landing commit.
+-func addLandedPair(t *testing.T, h *hubforge.Hub, slug string) landedPair {
++// copyLandedPairHub copies landedPairHub and reads its pair's held records commit and landing commit.
++func copyLandedPairHub(t *testing.T) (*hubforge.Hub, landedPair) {
+ 	t.Helper()
+-	hubforge.AddPair(t, h, slug)
+-	held := gitkit.CommitFile(t, h.PairRecordsSibling(slug), "held.txt", "held\n", "held records of "+slug)
+-	tip := gitkit.CommitFile(t, h.PrimeWorktree(), slug+".txt", "landed\n", "land "+slug+"\n\n"+fabriclayout.LandingTrailerKey+": "+slug)
+-	return landedPair{slug: slug, held: held, tip: tip}
++	h := hubforge.CopyRegistered(t, &landedPairHub)
++	return h, landedPair{
++		held: gitkit.RevParse(t, h.PairRecordsSibling(landedPairSlug), "HEAD"),
++		tip:  gitkit.RevParse(t, h.PrimeWorktree(), "HEAD"),
++	}
++}
++
++// seedLandedEntry gives h's board the task entry of the landed pair with status, and returns the board.
++func seedLandedEntry(t *testing.T, h *hubforge.Hub, status string) *boardengine.Board {
++	t.Helper()
++	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	cfg.Path = h.BoardDir()
++	board := boardengine.New(cfg)
++	entry := map[string]any{"slug": landedPairSlug, "title": landedPairSlug, "kind": "task", "labels": []string{"bug"}}
++	if _, err := board.UpsertTask(entry); err != nil {
++		t.Fatalf("seed the board entry of %s: %v", landedPairSlug, err)
++	}
++	if err := board.SetStatus(landedPairSlug, &status); err != nil {
++		t.Fatalf("set the status of %s: %v", landedPairSlug, err)
++	}
++	return board
+ }
+ 
+ func writeRemoveLedger(t *testing.T, h *hubforge.Hub, key pushledger.Key, entry pushledger.Entry) {
+@@ -54,60 +74,48 @@ func writeRemoveLedger(t *testing.T, h *hubforge.Hub, key pushledger.Key, entry
+ 	}
+ }
+ 
+-// TestCommand_RemoveScenario drives `lym fabric remove` and the pair teardown over one hub.
+-// The settling of a gone pair's pending record runs first, because it needs no pair.
+-// It is serial: its last steps set FABRIC_SKIP_PUSH for the process.
+-func TestCommand_RemoveScenario(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
+-	if err != nil {
+-		t.Fatalf("load board config: %v", err)
++// requireRemoveRefused runs remove of the landed pair with every flag set and requires each to refuse.
++// It requires the pair standing, origin's refs unchanged and the pair's board entry not done.
++func requireRemoveRefused(t *testing.T, h *hubforge.Hub, board *boardengine.Board) {
++	t.Helper()
++	originRefs := func() string {
++		return gitkit.Git(t, h.RecordsBare, "for-each-ref") + gitkit.Git(t, h.CodeBare, "for-each-ref")
+ 	}
+-	cfg.Path = h.BoardDir()
+-	board := boardengine.New(cfg)
+-	seedEntry := func(slug, status string) {
+-		t.Helper()
+-		if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": slug, "kind": "task", "labels": []string{"bug"}}); err != nil {
+-			t.Fatalf("seed the board entry of %s: %v", slug, err)
+-		}
+-		if err := board.SetStatus(slug, &status); err != nil {
+-			t.Fatalf("set the status of %s: %v", slug, err)
++	before := originRefs()
++	for _, flags := range [][]string{nil, {"--force"}, {"--remote"}} {
++		code, out := runFabric(t, h.PrimeWorktree(), append(append([]string{"remove"}, flags...), landedPairSlug)...)
++		if code == 0 {
++			t.Fatalf("remove %v exit = 0; want a refusal: %s", flags, out)
+ 		}
++		envelope.RequireErr(t, out, "wait for the pusher to push the parent branch")
+ 	}
+-	recordsRoot, err := fabricengine.RecordsRepoRoot(h.Location)
+-	if err != nil {
+-		t.Fatalf("RecordsRepoRoot: %v", err)
++	if _, err := os.Stat(h.PairCodeWorktree(landedPairSlug)); err != nil {
++		t.Errorf("stat the pair = %v; want it standing", err)
+ 	}
+-	originRefs := func() string {
+-		return gitkit.Git(t, h.RecordsBare, "for-each-ref") + gitkit.Git(t, h.CodeBare, "for-each-ref")
++	if got := originRefs(); got != before {
++		t.Errorf("origin refs after the refusals = %q; want them unchanged from %q", got, before)
+ 	}
+-	requireRefused := func(t *testing.T, slug string) {
+-		t.Helper()
+-		before := originRefs()
+-		for _, flags := range [][]string{nil, {"--force"}, {"--remote"}} {
+-			code, out := runFabric(t, h.PrimeWorktree(), append(append([]string{"remove"}, flags...), slug)...)
+-			if code == 0 {
+-				t.Fatalf("remove %v exit = 0; want a refusal: %s", flags, out)
+-			}
+-			envelope.RequireErr(t, out, "wait for the pusher to push the parent branch")
+-		}
+-		if _, err := os.Stat(h.PairCodeWorktree(slug)); err != nil {
+-			t.Errorf("stat the pair = %v; want it standing", err)
+-		}
+-		if got := originRefs(); got != before {
+-			t.Errorf("origin refs after the refusals = %q; want them unchanged from %q", got, before)
+-		}
+-		task, found, err := board.GetTask(slug)
+-		if err != nil || !found || (task.Status != nil && *task.Status == boardengine.StatusDone) {
+-			t.Errorf("board entry of %s = %+v, found %v, %v; want it not done", slug, task, found, err)
+-		}
++	task, found, err := board.GetTask(landedPairSlug)
++	if err != nil || !found || (task.Status != nil && *task.Status == boardengine.StatusDone) {
++		t.Errorf("board entry of %s = %+v, found %v, %v; want it not done", landedPairSlug, task, found, err)
+ 	}
++}
++
++// TestCommand_RemoveScenario drives `lym fabric remove` and the pair teardown over copies of landedPairHub.
++// The settling of a gone pair's record and the owed landing's refusals share one copy;
++// every other step copies its own.
++// It is serial: its last steps set FABRIC_SKIP_PUSH for the process.
++func TestCommand_RemoveScenario(t *testing.T) {
++	tiergate.Require(t, 1)
++	boardkit.InstallReplay(t)
++	// The settling of a gone pair's record and the owed landing's refusals share one copy:
++	// the settling runs first and touches no pair.
++	owedHub, owed := copyLandedPairHub(t)
+ 
+ 	// Removing a slug of which only its pending record remains settles that record and nothing else.
+ 	t.Run("RemoveRemoteSettlesThePendingRecordOfAGonePair", func(t *testing.T) {
+ 		const slug = "gone-pending"
++		h := owedHub
+ 		record := filepath.Join(filepath.Dir(fabriclayout.TeardownLockPath(h.Path, slug)), slug+".pending.json")
+ 		raw, err := json.Marshal(fabriclayout.PendingTeardown{Slug: slug, Kind: "remove", Worktree: h.PrimeWorktree()})
+ 		if err != nil {
+@@ -143,66 +151,75 @@ func TestCommand_RemoveScenario(t *testing.T) {
+ 		}
+ 	})
+ 
+-	standing := addLandedPair(t, h, "standing-landing")
+-	seedEntry(standing.slug, "running · Finalize")
+-	writeRemoveLedger(t, h, pushledger.LandingKey, pushledger.Entry{Landings: []pushledger.Landing{{
+-		Run: standing.slug, Tip: standing.tip, RecordsCommit: standing.held, ParentBranch: "main", At: time.Unix(1, 0),
+-	}}})
+-	requireRefused(t, standing.slug)
++	t.Run("AnOwedLandingRefusesEveryRemoveAndSoDoesALostLedger", func(t *testing.T) {
++		h, landed := owedHub, owed
++		board := seedLandedEntry(t, h, "running · Finalize")
++		writeRemoveLedger(t, h, pushledger.LandingKey, pushledger.Entry{Landings: []pushledger.Landing{{
++			Run: landedPairSlug, Tip: landed.tip, RecordsCommit: landed.held, ParentBranch: "main", At: time.Unix(1, 0),
++		}}})
++		requireRemoveRefused(t, h, board)
+ 
+-	// A lost ledger leaves the landing commit on the parent, which still holds the pair.
+-	if err := os.RemoveAll(filepath.Dir(pushledger.EntryPath(h.Path, pushledger.LandingKey))); err != nil {
+-		t.Fatalf("delete the ledger: %v", err)
+-	}
+-	requireRefused(t, standing.slug)
++		// A lost ledger leaves the landing commit on the parent, which still holds the pair.
++		if err := os.RemoveAll(filepath.Dir(pushledger.EntryPath(h.Path, pushledger.LandingKey))); err != nil {
++			t.Fatalf("delete the ledger: %v", err)
++		}
++		requireRemoveRefused(t, h, board)
++	})
+ 
+ 	// A dropped landing holds nothing but the records commit, which no ref on origin may reach.
+ 	for _, flags := range [][]string{nil, {"--remote"}} {
+-		dropped := addLandedPair(t, h, "dropped-landing"+strings.Join(flags, ""))
+-		seedEntry(dropped.slug, "running · Finalize")
+-		pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(dropped.slug))
+-		if err != nil {
+-			t.Fatalf("ResolveWorktree: %v", err)
+-		}
+-		if err := fabricengine.KeepHeldRecords(pair, dropped.slug, dropped.held); err != nil {
+-			t.Fatalf("KeepHeldRecords: %v", err)
+-		}
+-		writeRemoveLedger(t, h, pushledger.LandingKey, pushledger.Entry{Dropped: map[string]string{dropped.slug: dropped.tip}})
+-		pairKey := pushledger.RecordsKey(h.PairRecordsSibling(dropped.slug))
+-		writeRemoveLedger(t, h, pairKey, pushledger.Entry{Worktree: pair.WorktreePath(), Slug: dropped.slug, HeldRecords: dropped.held})
++		t.Run("ADroppedLandingIsRemoved"+strings.Join(flags, ""), func(t *testing.T) {
++			h, dropped := copyLandedPairHub(t)
++			seedLandedEntry(t, h, "running · Finalize")
++			recordsRoot, err := fabricengine.RecordsRepoRoot(h.Location)
++			if err != nil {
++				t.Fatalf("RecordsRepoRoot: %v", err)
++			}
++			pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(landedPairSlug))
++			if err != nil {
++				t.Fatalf("ResolveWorktree: %v", err)
++			}
++			if err := fabricengine.KeepHeldRecords(pair, landedPairSlug, dropped.held); err != nil {
++				t.Fatalf("KeepHeldRecords: %v", err)
++			}
++			writeRemoveLedger(t, h, pushledger.LandingKey, pushledger.Entry{Dropped: map[string]string{landedPairSlug: dropped.tip}})
++			pairKey := pushledger.RecordsKey(h.PairRecordsSibling(landedPairSlug))
++			writeRemoveLedger(t, h, pairKey, pushledger.Entry{Worktree: pair.WorktreePath(), Slug: landedPairSlug, HeldRecords: dropped.held})
+ 
+-		code, out := runFabric(t, h.PrimeWorktree(), append(append([]string{"remove"}, flags...), dropped.slug)...)
++			code, out := runFabric(t, h.PrimeWorktree(), append(append([]string{"remove"}, flags...), landedPairSlug)...)
+ 
+-		if code != 0 {
+-			t.Fatalf("remove %v of a dropped landing exit = %d: %s", flags, code, out)
+-		}
+-		if reached := gitkit.Git(t, h.RecordsBare, "rev-list", "--all"); strings.Contains(reached, dropped.held) {
+-			t.Errorf("remove %v: a ref on origin reaches the held commit %s", flags, dropped.held)
+-		}
+-		if refs := gitkit.Git(t, recordsRoot, "for-each-ref", "refs/held-records/"+dropped.slug); strings.TrimSpace(refs) != "" {
+-			t.Errorf("remove %v: held-records ref = %q; want it gone", flags, refs)
+-		}
+-		if entry, found, err := pushledger.Read(h.Path, pairKey); err != nil || found {
+-			t.Errorf("remove %v: pair ledger entry = %+v, found %v, %v; want none", flags, entry, found, err)
+-		}
++			if code != 0 {
++				t.Fatalf("remove %v of a dropped landing exit = %d: %s", flags, code, out)
++			}
++			if reached := gitkit.Git(t, h.RecordsBare, "rev-list", "--all"); strings.Contains(reached, dropped.held) {
++				t.Errorf("remove %v: a ref on origin reaches the held commit %s", flags, dropped.held)
++			}
++			if refs := gitkit.Git(t, recordsRoot, "for-each-ref", "refs/held-records/"+landedPairSlug); strings.TrimSpace(refs) != "" {
++				t.Errorf("remove %v: held-records ref = %q; want it gone", flags, refs)
++			}
++			if entry, found, err := pushledger.Read(h.Path, pairKey); err != nil || found {
++				t.Errorf("remove %v: pair ledger entry = %+v, found %v, %v; want none", flags, entry, found, err)
++			}
++		})
+ 	}
+ 
+ 	// A landing made with pushes off writes no entry and marks the board done itself, so it holds no pair.
+-	td, err := pairteardown.New(h.Location)
+-	if err != nil {
+-		t.Fatalf("pairteardown.New: %v", err)
+-	}
+-	for _, tt := range []struct{ slug, skipAtRemoval string }{{"pushes-off-still-off", "1"}, {"pushes-off-back-on", ""}} {
+-		t.Setenv("FABRIC_SKIP_PUSH", "")
+-		landed := addLandedPair(t, h, tt.slug)
+-		seedEntry(landed.slug, boardengine.StatusDone)
+-		t.Setenv("FABRIC_SKIP_PUSH", tt.skipAtRemoval)
+-
+-		if _, err := td.RemovePair(pairteardown.Request{Slug: landed.slug, Force: true}); err != nil {
+-			t.Errorf("RemovePair(%s) = %v; want nil", landed.slug, err)
+-		}
+-		if _, err := os.Stat(h.PairCodeWorktree(landed.slug)); !os.IsNotExist(err) {
+-			t.Errorf("stat the pair of %s = %v; want it removed", landed.slug, err)
+-		}
++	for _, tt := range []struct{ name, skipAtRemoval string }{{"PushesOffStillOff", "1"}, {"PushesOffBackOn", ""}} {
++		t.Run("ALandingWithPushesOffIsTornDown"+tt.name, func(t *testing.T) {
++			h, _ := copyLandedPairHub(t)
++			seedLandedEntry(t, h, boardengine.StatusDone)
++			td, err := pairteardown.New(h.Location)
++			if err != nil {
++				t.Fatalf("pairteardown.New: %v", err)
++			}
++			t.Setenv("FABRIC_SKIP_PUSH", tt.skipAtRemoval)
++
++			if _, err := td.RemovePair(pairteardown.Request{Slug: landedPairSlug, Force: true}); err != nil {
++				t.Errorf("RemovePair(%s) = %v; want nil", landedPairSlug, err)
++			}
++			if _, err := os.Stat(h.PairCodeWorktree(landedPairSlug)); !os.IsNotExist(err) {
++				t.Errorf("stat the pair of %s = %v; want it removed", landedPairSlug, err)
++			}
++		})
+ 	}
+ }
+diff --git a/internal/fabriccli/requiredseams_integration_test.go b/internal/fabriccli/requiredseams_integration_test.go
+index 8d2d276eb..eeb1613d7 100644
+--- a/internal/fabriccli/requiredseams_integration_test.go
++++ b/internal/fabriccli/requiredseams_integration_test.go
+@@ -32,9 +32,8 @@ import (
+ func TestInstallRequiredSeams(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	const slug = "seams"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.AddPair(t, h, slug)
++	const slug = hubforge.TemplatePairSlug
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{slug}})
+ 	pair, err := lymcwd.NamedWorktree(h.Path, slug)
+ 	if err != nil {
+ 		t.Fatalf("NamedWorktree(%q): %v", slug, err)
