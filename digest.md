@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T53 landing-cpu-baseline-noise-stops
+
+- 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
+- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
+- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## T21 farm-release-swa-followup-73d2f5
 
@@ -306,13 +314,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: profile none → solid, recipe none → darn
 - 12-18 11:41 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: handle B2 → T9, kind note → task, status none → draft, because B2+B3 bundle (gatecli gate output) by the same-package rule, full auto
 - 12-18 11:41 board-write by ly:orch: changed B2 farm-skipped-tests-hide-failures: body, issues; merged B3 gate-tier-spelling-carried-pass into farm-skipped-tests-hide-failures, because B2 and B3 both change internal/gatecli gate output: one bundle by the same-package rule
-
-## T53 landing-cpu-baseline-noise-stops
-
-- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
-- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## finalize-gate-reruns-same-head
 
