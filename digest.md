@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:50:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:50:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 abandon-held-run-hangs
+
+- 12-18 06:50 board-write by ly:orch: created B1 abandon-held-run-hangs (note)
 
 ## neve-gate-parallelism-bench
 
