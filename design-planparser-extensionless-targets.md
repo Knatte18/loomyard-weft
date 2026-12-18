@@ -1,6 +1,6 @@
 # Count an extensionless card target for its parent directory
 
-`planparser-extensionless-targets` · Task · bug, loom · landing · Finalize
+`planparser-extensionless-targets` · Task · bug, loom · done
 
 ## Seen
 
