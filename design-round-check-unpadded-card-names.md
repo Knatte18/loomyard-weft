@@ -1,6 +1,6 @@
 # The round check misses cards an amendment names without zero padding
 
-`round-check-unpadded-card-names` · Task · bug, burler, parsers · starting · Open-Window
+`round-check-unpadded-card-names` · Task · bug, burler, parsers · starting · Seed-IDE
 
 ## Seen
 
