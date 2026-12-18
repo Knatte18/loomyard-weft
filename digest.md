@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:24:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:27:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-approved-followup-6eea60
+
+- 12-18 11:27 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:19 board-write by ly:orch: changed T22 tenting-approved-followup-6eea60: project none → closed-area
+- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: released, status draft → none, because Release the darn task made from tenting-approved-followup-6eea60: no feature label, no operator hold, waits set.
+- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: depends_on, because The waits the triage line names for tenting-approved-followup-6eea60: open tasks sharing the shuttle label.
+- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: handle E5 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone enhancement note E5 (tenting-approved-followup-6eea60) becomes a darn task of profile light by the entry-types rule; buildable in this repository by routing pane starts through the replacement retry.
+- 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
 
 ## T31 run-watch-stale-escalation
 
@@ -451,14 +460,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 - 12-17 15:20 board-write by ly:orch: created R1 trial-step3-rerun-cs-sbone (note)
 
-## T22 tenting-approved-followup-6eea60
-
-- 12-18 07:19 board-write by ly:orch: changed T22 tenting-approved-followup-6eea60: project none → closed-area
-- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: released, status draft → none, because Release the darn task made from tenting-approved-followup-6eea60: no feature label, no operator hold, waits set.
-- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: depends_on, because The waits the triage line names for tenting-approved-followup-6eea60: open tasks sharing the shuttle label.
-- 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: handle E5 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone enhancement note E5 (tenting-approved-followup-6eea60) becomes a darn task of profile light by the entry-types rule; buildable in this repository by routing pane starts through the replacement retry.
-- 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
-
 ## beam-to-root-driven
 
 - 12-18 07:18 landing by ly:DOBBY: beam-to-root-driven: landed as 3dc19770cc7d
@@ -820,5 +821,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 12:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 12:55 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T9 host-step-one-confinement
 - 12-17 11:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 11:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
