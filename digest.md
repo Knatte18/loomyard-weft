@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:53:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:53:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## flaky-startcapture-wait-record
 
+- 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
