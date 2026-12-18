@@ -204,6 +204,12 @@ Decision: The design lands as one change, as D1 and Scope In already say: the ly
 
 Rationale: D1 already ties the policy, the fixture and the bump into one change because internal/tenting/agentpolicy_test.go fails while lym's policy and tenter's fixture differ, and Scope In lists the bump with every other part. Splitting would add landing tasks the board entry does not ask for, and only the operator files a task. The narrower reading is the one change the record already describes.
 
+### Added after Discussion (arbiter, 2026-12-18): D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12)
+
+Decision: From the change that lands this design, D5 governs where a tented NuGet writes: NUGET_PACKAGES, NUGET_HTTP_CACHE_PATH, NUGET_PLUGINS_CACHE_PATH and DOTNET_CLI_HOME lie beneath the hub's agent cache, and the host's ~/.nuget/packages is a read-only fallback folder. This replaces only the note's point that NuGet's http-cache lands in the scratch home. The note's other NuGet points hold under D5 unchanged: ~/.nuget/packages stays a read grant, the host's ~/.nuget/NuGet/NuGet.Config is never granted and the tent reads its own NuGet.Config beneath DOTNET_CLI_HOME, and no write grant on the host cache and no NuGetAudit=false are added. This task does not change the note or its trial: the trial runs against v0.13.0 as the note says, and whether to time it against this design's release is the note's own matter, outside this task's scope. The Open-risks question line on note trial-step3-rerun-cs-sbone is answered by this entry: the next fixer removes that question line.
+
+Rationale: The note's Decided section is not a recorded operator decision: its body does not state that it records one, and the support log shows no operator turn. The board entry asks this Discussion to settle the tent grant design including the read-only cache kind, and D5 is that settlement for NuGet; it keeps every safety point of the note and moves only the http-cache from the private home to the per-hub agent cache, which D4 makes. The record's scope names no change to another board entry, so the narrower reading leaves the note's trial as written.
+
 ## Constraints
 
 - `PATTERN-tent-exits` holds unchanged: no new trusted route (D9); the check start's probes gain D6's npmrc probe.
