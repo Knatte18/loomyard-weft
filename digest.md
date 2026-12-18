@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:24:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:29:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-release-swa-followup-73d2f5
+
+- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## S1 tent-grants-by-c0d30c-decisions
 
@@ -79,15 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: released, status draft → none, because Release of the task made from B3.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: depends_on, because Waits of B3 burler-fix-gate-no-comment-lint, per the line.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because B3 alone: bug note, darn light by entry-types; loomshed/shedrecipe gate wiring differs from B1 and B2, so no bundle.
-
-## T21 farm-release-swa-followup-73d2f5
-
-- 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## T20 gate-place-ignores-host-load
 
