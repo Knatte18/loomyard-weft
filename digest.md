@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:29:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:29:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## run-machinery-core
 
+- 12-18 07:29 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
