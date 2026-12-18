@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "cdafce4af493f5f6ce97ee24fc1c6d883a5a2de7",
+  "added_decisions": [
+    {
+      "title": "No test seam: VCS stamping shows only where the module root is a git checkout",
+      "digest": "f971f0027782a2c93f41898481739c4e752002b0db243c28b6f0ada0bef12519"
+    }
+  ]
+}
