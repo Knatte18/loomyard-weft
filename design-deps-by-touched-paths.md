@@ -1,6 +1,6 @@
 # Chain tasks on the paths they change, not on a shared module label
 
-`deps-by-touched-paths` · Task · enhancement, board, stencil · starting · Worktree-Create
+`deps-by-touched-paths` · Task · enhancement, board, stencil · starting · Seed-Child
 
 ## Seen
 
