@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:45:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:45:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-v0-12-0
@@ -1276,6 +1276,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 19:45 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 19:45 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:44 board-write by operator: changed R1 trial-step3-rerun-cs-sbone: depends_on; changed T6 tent-policy-agent-cache: depends_on; removed T23 tenter-bump-v0-12-0
 - 12-18 19:44 settle by ly:AUTONOMY: started the intake agent ly:intake over #507, #506, #505, because the intake row gives the module the timed intake
