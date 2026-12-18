@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **lym shuttle run has no --skill, so a hand-started session loses every plugin**<br>• With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off | [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md) | darn · light | Drift-Recheck | neve | `A [1]` | 23h<br>23h | shuttle |
+| T8 | **lym shuttle run has no --skill, so a hand-started session loses every plugin**<br>• With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off | [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md) | darn · light | Describe | neve | `A [1]` | 23h<br>23h | shuttle |
 | T40 | **Settle the stencil texts that disagree and guard against new copies** | [`stencil-repeats-settle`](design-stencil-repeats-settle.md) | darn | landing · Finalize | neve | `A [1]` | 16h<br>16h | stencil, pattern |
 | T50 | **A bench never waits for a quiet machine** | [`bench-never-waits-for-quiet`](design-bench-never-waits-for-quiet.md) | darn · speed | landing · Finalize | neve | `B [2]` | 1h<br>1h | heddle |
 
@@ -87,7 +87,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T49 |  |  | 52m<br>49m | gate, farm |
+| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T49 |  |  | 52m<br>50m | gate, farm |
 
 ## Layer K (1)
 
