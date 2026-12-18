@@ -1,59 +1,53 @@
-# Fold repeated create runs in battencli's heaviest test flows
+# Fold repeated create runs in internal/battencli's heaviest flows
 
-`internal/battencli`'s heaviest tests spent most of their git on the code under test.
-Several of them made a pair only to assert something another run in the same flow had already made.
-This change folds those runs, so each of the three heaviest flows makes fewer pairs and asserts the same behaviour.
+`internal/battencli` was among the heaviest test packages by git processes, and most of them came from the code under test, not from fixtures.
+This change folds the repeated worktree-create runs in its three heaviest flows into fewer tests that assert the same things.
+No production code changes.
 
 ## What changes
 
-- **`TestWorktreeCreate_ForksFromTheBeam`** makes four pairs in place of six.
-  - One member, armed from the beam while the prime is dirty, shows that a member forks from its beam.
-    The same member's complete pair is then resumed while its beam holds, which removes the pair and refuses the member.
-    Before, two more members each made a pair for one of these assertions.
-  - The grouping-project task's fork parent is read through `beamForkParent`, with no pair made.
-    Every other create test in the package already makes a pair forked from the prime.
-- **The `SeedChild` group of `TestBattenIntegration_Rows`** makes two pairs in place of five.
-  `SeedChild_SeedsTheChildFromItsOwnEntryOverPrimesBattenRecords` runs Worktree-Create and Seed-Child once,
-  for a task with a run setting over a prime that has committed batten records.
-  That one run asserts what four steps asserted before:
-  - the seed agrees with the child's own bootstrap;
-  - none of prime's batten records leak into the pair;
-  - the real status read of the fresh pair reports its status absent;
-  - a valid run setting lands in the pair's untracked local layer.
+- `TestWorktreeCreate_ForksFromTheBeam` (`beamfork_integration_test.go`):
+  - The member that was created twice, once to check it forks from the beam and once more with the armed run, is now one subtest.
+  - The "member resumed over a complete pair while its beam holds" step reuses the pair that subtest made, instead of making a `crashed` pair of its own.
+    It fails loudly if that pair is missing, so the subtest order cannot silently drop the coverage.
+  - The grouping-project step no longer creates a pair.
+    It calls `beamForkParent` and checks that the fork parent is the prime and that origin is never probed.
+    Other create tests already make and assert a pair forked from the prime.
+  - The seeded board loses the `m` and `crashed` tasks.
+- `lifecycle_integration_test.go`:
+  - The Seed-Child steps for a child's seed, the real status read, the run-setting write and the prime's committed batten records are merged into one `SeedChild_SeedsTheChildFromItsOwnEntryOverPrimesBattenRecords` step.
+    It makes one pair where those checks made several.
+  - The closed-key refusal stays a separate step, `SeedChild_RunSettingTheLocalLayerClosesStandsItStuck`, since it needs its own board entry.
+  - The four-row run now runs once over a `darn` task instead of once per recipe a child may run.
+    No row after Seed-Child reads the recipe, so one run covers those rows for every recipe.
+- `recordleak_integration_test.go` is deleted.
+  Its two checks, that a pair does not inherit the prime's committed batten records and that the real status read of a fresh pair reports absent, now live in the merged Seed-Child step.
+  `commitPrimeBattenRecords` moved to `lifecycle_integration_test.go` with them.
+- `docs/research/test-git-call-sources.md` and its entry in `docs/research/README.md` record the outcome.
 
-  The closed-key run setting keeps its own step.
-  `recordleak_integration_test.go` is removed, and its helper moves into `lifecycle_integration_test.go`.
-- **The `FourRowRun` group** runs the whole row list once, for a darn task, in place of once each for tapestry and darn.
-  No row after Seed-Child reads the recipe, and the Seed-Child flow above covers a tapestry task.
-  `childDriverKind`'s and `childRecipeSupported`'s own unit tests cover the per-recipe choices.
-- `docs/research/test-git-call-sources.md` and its index entry record the fall below.
-  The study stays open for the rest of `internal/battencli`'s code-under-test share and for `internal/fabriccli`.
+## Figures
 
-## Measured git processes
+Git processes, before on tree 9c7c8085e and after from a test run of `./internal/battencli` with the `internal/testkit/costkit` git census flags.
+The first three rows count code-under-test processes; the last row counts every git process of the package.
 
-Before: the census on tree `9c7c8085e`.
-After: one census run of the package at its heaviest test level on this change's tree, run locally with `-parallel 1`.
-
-| test | code git before | code git after |
-|---|---|---|
+| Flow | Before | After |
+| --- | --- | --- |
 | `TestWorktreeCreate_ForksFromTheBeam` | 587 | 381 |
-| `TestBattenIntegration_Rows/SeedChild` | 553 | 242 |
-| `TestBattenIntegration_Rows/FourRowRun` | 480 | 245 |
+| `SeedChild` group of the rows test | 553 | 242 |
+| `FourRowRun` group of the rows test | 480 | 245 |
+| `internal/battencli`, all git processes | 9,300 | 8,476 |
 
-The three flows together fall by 752 code git processes.
-Across the package, git processes went from 9,300 to 8,476, every test passing.
-The package total also includes other changes made since tree `9c7c8085e`.
+The package fall also includes other changes made since tree 9c7c8085e, so the three flow figures are the direct measure of this change.
+No run was made on the merge base.
 
-## Design decisions
+## To check by hand
 
-- No production code changes.
-  The folds reuse the pairs a flow already makes, and change none of the behaviour the tests assert.
-- The grouping-project step now asserts the fork parent and no longer reads a made pair's origin record.
-  The first commit records this narrowing in a `Loosened-Check` trailer.
-- No before census was run on this change's base.
-  The earlier census on tree `9c7c8085e` gives the before figures.
+- That no assertion was lost in the merge of `recordleak_integration_test.go` into the Seed-Child step.
+  The old file's two checks and the three that were folded in should each appear as an assertion in the new step.
+- That the reused pair in "member resumed over a complete pair while its beam holds" is reliably made earlier in `TestWorktreeCreate_ForksFromTheBeam`.
+  The precondition check fails the test if it is not.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** battencli
