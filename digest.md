@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:17:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:17:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-prune-heavy-followup-e53fa5
+
+- 12-18 07:17 landing by ly:DOBBY: test-prune-heavy-followup-e53fa5: landed as a946ced903d7
+- 12-18 06:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9024 to ly:test-prune-heavy-followup-e53fa5:darn, because the orch answered the forward of the question
+- 12-18 06:40 settle by ly:AUTONOMY: handed question #9024 on to ly:orch, because the answerer escalated: The entry body and the decision record state no limit on measurement calls, so the asker's 4 allowed calls come from outside them. The record has no plan and no Added after Discussion entries. Its Goal line "State the aim and the result in git calls, processes and sleep seconds" asks for a result figure, but it grants no extra call. Allowing a fifth call would grant what the records do not state, and I am in doubt, so the orch decides.
+- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
+- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
+- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
+- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## costkit-kernel-counts
 
@@ -163,22 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
 - 12-17 11:34 board-write by ly:orch: changed T20 beam-to-root-driven: released, status draft → none
 - 12-17 11:33 board-write by ly:orch: created T20 beam-to-root-driven (task)
-
-## test-prune-heavy-followup-e53fa5
-
-- 12-18 06:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9024 to ly:test-prune-heavy-followup-e53fa5:darn, because the orch answered the forward of the question
-- 12-18 06:40 settle by ly:AUTONOMY: handed question #9024 on to ly:orch, because the answerer escalated: The entry body and the decision record state no limit on measurement calls, so the asker's 4 allowed calls come from outside them. The record has no plan and no Added after Discussion entries. Its Goal line "State the aim and the result in git calls, processes and sleep seconds" asks for a result figure, but it grants no extra call. Allowing a fifth call would grant what the records do not state, and I am in doubt, so the orch decides.
-- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
-- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
-- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
-- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## intake-trusted-logins
 
