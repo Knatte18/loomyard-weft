@@ -85,7 +85,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Tell hubs about the operator-step user note when it is built** | [`autonomy-two-lev-followup-a5f6b1`](design-autonomy-two-lev-followup-a5f6b1.md) | darn · light | Drift-Verify | neve | `B [2]` | 5h<br>10m | dobby, board |
+| T11 | **Tell hubs about the operator-step user note when it is built** | [`autonomy-two-lev-followup-a5f6b1`](design-autonomy-two-lev-followup-a5f6b1.md) | darn · light | Code-Bouncer | neve | `B [2]` | 5h<br>10m | dobby, board |
 | T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 1d<br>1d | farm, docs, heddle, pattern |
 | T29 | **Account cap on sessions holds every run right after a quota reset** | [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md) | darn · solid | Darn-Write | neve | `B [2]` | 1d<br>55m | dobby, claude |
 
