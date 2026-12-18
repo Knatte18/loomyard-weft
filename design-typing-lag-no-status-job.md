@@ -2,6 +2,8 @@
 
 `typing-lag-no-status-job` · Task · bug, reed, testkit · draft
 
+Depends on: [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md)
+
 ## Seen
 
 `TestTypingLag` (`docs/research/reed/typing-lag`) failed at every `-p` setting of the Neve tier2 bench
