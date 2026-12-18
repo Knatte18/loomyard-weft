@@ -1,6 +1,6 @@
 # Count an extensionless card target for its parent directory
 
-`planparser-extensionless-targets` · Task · bug, loom · starting · Seed-IDE
+`planparser-extensionless-targets` · Task · bug, loom · starting · Open-IDE
 
 ## Seen
 
