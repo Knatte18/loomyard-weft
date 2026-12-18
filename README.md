@@ -149,7 +149,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | Darn-Write | neve | `B [2]` | 22h<br>9m | shuttle |
+| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | Drift-Verify | neve | `B [2]` | 22h<br>9m | shuttle |
 
 ### Research (1)
 
