@@ -17,3 +17,9 @@ The arbiter of run farm-release-swap-back left this work outside the run when it
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-c7272e -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run farm-release-swa-followup-73d2f5: Option (a) - accept the repeated fetch of the running release while another hub holds the peer's deploy lock, bounded by that hub's deploy and check; keep keepFetched taking the lock without waiting, and add no doc change, since the keepFetched and keepRunning docs already state the behaviour.
+<!-- /lym:ruling arbiter-r1-c7272e -->
