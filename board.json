@@ -1530,9 +1530,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe study `docs/research/test-git-call-sources.md` found that in `internal/battencli` and `internal/fabriccli` the code under test, not fixture setup, spawns the larger share of their tier2 git processes: 57 and 60 percent.\nThe hub template restructure in `internal/testkit/hubforge` cuts only their fixture share.\n\n## Idea\n\nRestructure each package's tests after `internal/loomcli`'s pattern, once the template restructure has landed:\ngroup tests by the hub they need, fold repeated verb runs into a few broad tests, and count again with `internal/testkit/costkit`'s `-costkit.git-census` flags.\nPlan it in steps, one package at a time, as the `internal/fabricengine` restructure was.\n\nOperator decision 2026-12-18: the `-costkit.git-census` flags stay, so each restructure can repeat the count.\n",
-      "status": "draft",
       "created": "2026-12-18T06:57:20Z",
       "revised": "2026-12-18T06:57:43Z",
+      "released": "2026-12-18T07:10:08Z",
       "profile": "solid",
       "project": "gate-speed"
     },
