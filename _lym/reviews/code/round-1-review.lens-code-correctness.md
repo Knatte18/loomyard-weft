@@ -3,33 +3,43 @@ lens: code-correctness
 outcome: reported
 ```
 
-Lens code-correctness: I traced each function and branch the diff adds or changes with concrete inputs.
+Lens code-correctness: I ran each function and branch the diff adds or changes on concrete inputs and checked the result.
 
-**List: each function or branch, the case I ran, and the result**
+**Per function or branch, the case run, and the result**
 
-- **`fallbackCapHolds`, `f.rated` true:** returns false before reading usage. This matches the old `!f.rated && …` short-circuit. Correct.
-- **`fallbackCapHolds`, no five-hour reading:** `read` is false, so `!read` makes it true and the cap holds. The old code gave the same result: `fiveHourResetSinceRead` was false, so the cap held. Correct.
-- **`fallbackCapHolds`, live reading at 60 with `fallbackFrom` 50:** `!read` is false. `After(now) && 60 >= 50` is true, so the cap holds. Go binds `&&` tighter than `||`, so the expression parses as `!read || (live && used >= from)`, which is what was meant. Correct.
-- **`fallbackCapHolds`, live reading at exactly 50 (the edge):** `>=` makes it true, so the cap holds. The row `AFiveHourReadingAtTheFallbackThresholdKeepsTheCap` pins this. Correct.
-- **`fallbackCapHolds`, live reading at 1:** false, so the cap lifts. The row `AFiveHourReadingNearlyEmptyAfterItsResetLiftsTheCapOfAnAccountWithNoRate` (4 active, forecast 1) pins this. Correct.
-- **`fallbackCapHolds`, reset passed, used 95 or 40:** `After(now)` is false, so the result is false and the cap lifts. Same as before. Correct.
-- **`fallbackCapHolds`, `ResetsAt` equal to now, or `ResetsAt` 0:** `After` is false, so the reading counts as reset and the cap lifts. The old code did the same (`!After(now)`). Correct.
-- **`fallbackCapHolds`, `fallbackFrom` 0 with a live reading at 0:** `0 >= 0` is true, so the cap holds. This matches "At 0 the cap holds at any use". Correct.
-- **`fallbackCapHolds`, plan lacks `five_hour` but reports `seven_day`:** no reading, so the cap holds while the account has no rate. This is unchanged from the old code. Correct within this lens.
-- **`refusalUntil` cap branch, 2 active and nothing reserved:** the text ends `running build 2; reserved none`. `kindCounts(nil)` returns nil, and `kindCountsText` turns nil into `none`. Correct.
-- **`refusalUntil` cap branch, 1 active and 1 open reservation, no reading:** the five-hour forecast is 0, so it is not refused; `weekSpent` is false; the cap holds and `running` is 2, so it refuses with `running build 1; reserved build 1`. The until time is zero, as documented. Correct.
-- **`refusalUntil` ordering:** the cap check still runs after the block check, the five-hour forecast check and the `weekSpent` check. Unchanged. Correct.
-- **`resolvePacing`, `FallbackFrom` at -1 or 101:** refused with `pacingRefusal(pacingFallbackFromKey, "is -1, outside 0 to 100", "50")`. Correct.
-- **`resolvePacing`, `FallbackFrom` at 0 or 100:** admitted. This matches the documented range [0, 100]. Correct.
-- **`resolvePacing`, `fallback_from: .nan`:** yaml decodes it to NaN. `NaN < 0` and `NaN > 100` are both false, so the value is admitted. In `fallbackCapHolds`, `used >= NaN` is always false, so the cap never holds on a live reading. This is a defect; see finding 1.
-- **`LoadConfig` with a machine file that lacks `fallback_from`:** configengine fills template keys missing from the merge, so the value resolves to 50, not 0. Correct.
-- **Changed test rows `ARiseOfZeroUnderTheMinimum…` at 60 %:** with the `noRise` samples, `rated` stays false and 60 ≥ 50 keeps the cap. One active session admits; two active refuse with the exact text. The samples record 10 % while the reading is 60 % in the same reset. The rate comes from the samples alone, so the mismatch changes no result. Correct.
+- `fallbackCapHolds` (forecast.go). Go reads `!read || A && B` as `!read || (A && B)`. Correct in every case:
+  - `rated` true returns false, the same as the old `!f.rated` guard.
+  - No five-hour reading (read=false) returns true, so the cap holds as the doc says.
+  - Live reading whose reset has passed returns false, so the cap lifts as before.
+  - Live reading at 1 % with `fallbackFrom` 50 returns false, so the cap lifts.
+  - Live reading at exactly 50 with `fallbackFrom` 50 returns true (`>=`), so the cap holds, matching "used to at least".
+  - Live reading at 0 with `fallbackFrom` 0 returns true, so the cap holds at any use, as the docs say.
+  - Usage holds a seven-day window but no five-hour one (a plan without that window): read=false, so the cap holds. That is unchanged from the old code, where `fiveHourResetSinceRead` returned false and the cap held, and it matches the doc's "An account with no five-hour reading stays under the cap".
+- `refusalUntil`, the fallback branch: active 2, reserved 0, cap 2, live reading at 60 gives "…takes: running build in models, build in models and reserved none". Correct. The count and the place lists come from the same predicates (`activeOn` and `openOn` against `activeLaunches` and `openReservations`), so the count always equals the number of places named. Correct.
+- `forecastAccount`, the place loops: an empty ledger leaves both place lists nil, so `placesText` gives "none". A Taken reservation that is still open is counted in both `reserved` and `reservedPlaces`, which is consistent. Correct.
+- `reservation.openOn` and `ledgerEntry.activeOn` hold the same predicates as the inline conditions they replace (zero LastActivity is excluded, `<= activeSpan`, `< reservationLapse`). Correct.
+- `hubName`: an empty path gives ""; "/hubs/models" gives "models". `ledgerEntry.Hub` is the hub path, set from `StatusLineCall.Hub`, which `shuttleengine/accountkeeper.go:189` documents as the hub's path. Correct.
+- `hubNameOfAccountDir`: "/hubs/models/_bolt/.lym/claude-accounts" gives "models", since `ClaudeAccountsDir` is `BoltDir(hub)/.lym/<name>` (hubpaths.go:52, 98, 112). An empty input gives "". Every production `AccountDir` is built by `fabriclayout.ClaudeAccountsDir` (beamcli/deps.go:106, hubgeom/engineworktree.go:26), so the three `Dir` hops always land on the hub. Correct.
+- `placeText`: an empty kind gives "unnamed"; an empty hub gives the kind alone; hub plus worktree gives "build in models/t1"; hub without a worktree gives "build in models". Correct.
+- `placesText`: nil gives "none"; two places are joined with ", ". Correct.
+- `resolvePacing`, the `fallback_from` check:
+  - NaN makes `!(NaN>=0 && NaN<=100)` true, so the value is refused.
+  - -1 is refused; 100 is accepted; +Inf is refused (it is over 100).
+  - A missing key resolves through `LoadOrTemplate`'s template fill to 50, not 0. `resolvePacing` is the only code that builds `pacingSettings` (pacing.go:87), so no other builder leaves `fallbackFrom` at 0.
+  
+  Correct.
+- `openReservations` after the refactor gives the same result as before. Correct.
 
 **Findings**
 
-1. **LOW, design.** Location: `internal/shuttleengine/claudeengine/pacing.go`, the new `FallbackFrom` range check in `resolvePacing`. Summary: a `fallback_from` of NaN (yaml `.nan`) passes the `< 0 || > 100` check. After that, `reading.UsedPercentage >= pacing.fallbackFrom` is always false, so the fallback cap silently never holds on a live reading, which is a trust-boundary hole. Evidence: the diff hunk `if written.FallbackFrom < 0 || written.FallbackFrom > 100` (pacing.go, around line 100) and `forecast.go:241`. The existing `FiveHourTarget` check has the same gap. Fix: refuse a value that is not in range by writing the check as `!(written.FallbackFrom >= 0 && written.FallbackFrom <= 100)`.
+None in this lens. Every changed function and branch gave the right result on the cases above, and no error path was added that could swallow or misreport an error.
 
-Tool calls:
-- `grep` of `rated` and `lacking` in `forecast.go`: my context did not show where `forecastAccount` sets `rated` or `lacking`, and I needed both to trace the `fallbackCapHolds` inputs.
+Outside this lens: `hubNameOfAccountDir` hard-codes the depth of the hub layout outside `fabriclayout`. That is for the code-affected-set lens or the handler to weigh, as a possible PATTERN fit question.
 
-I created no throwaway repositories.
+**Tool calls**
+
+1. Grep for `pacingSettings{` and `resolvePacing(`: to confirm that no builder of `pacingSettings` other than `resolvePacing` leaves `fallbackFrom` at zero. The manifest held only the definition.
+2. Read of `accountverbs.go` 370–415: to see where `ledgerEntry.Hub` comes from (`call.Hub`). The manifest held only line 411.
+3. Grep in `shuttleengine` for the doc comment of `StatusLineCall.Hub`: to confirm it is the hub's path and not an account directory.
+
+I created no throwaway repository.

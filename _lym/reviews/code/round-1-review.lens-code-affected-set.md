@@ -3,46 +3,55 @@ lens: code-affected-set
 outcome: reported
 ```
 
-I was asked to review the diff's affected set: everything outside the touched lines that calls, reads, asserts or describes what the diff changes.
+Lens code-affected-set: what the diff forces outside the lines it changes.
 
-**Per change, the set found and whether the diff covers it**
+**Per change, the set found and whether it is covered**
 
-1. New key `claude.pacing.fallback_from` (`PacingConfig.FallbackFrom`, `pacingSettings.fallbackFrom`, `pacingFallbackFromKey`).
-   - Template default in `template.yaml`: covered.
-   - `resolvePacing` range check: covered. Its refusal goes through `pacingRefusal` and `keyName`, so the key is named through the helper (PATTERN-config-key-names): covered.
-   - Doc comment of `resolvePacing`: covered.
-   - `config_test.go` expected `PacingConfig`: covered.
-   - No other place builds a `PacingConfig{...}` literal. `pickorder.go` returns only an empty `pacingSettings{}` on errors: nothing else to update.
-   - `ConfigSpec` gives the whole `pacingKey` block `CategoryMachine` (`config.go:93`), so the new unit is a machine key with no new entry: covered.
-   - An existing machine file that lacks the key gets the template's 50, because `configengine.load` fills missing template keys in memory (`configengine/config.go:195`): no gap.
-   - The key lists in `docs/overview.md` and `docs/reference/claude-accounts.md`: covered.
-   - PATTERN-config-layers reinterpretation: not triggered. `pacing` is a machine key, and `ConfigSpec` says the machine layer is never reconciled (`config.go:83`).
-2. The rule for when the cap holds (`fiveHourResetSinceRead` replaced by `fallbackCapHolds`).
-   - The only caller is `refusalUntil` (`forecast.go:340`), updated. No other reference to the old name remains (repo-wide grep).
-   - Comments that describe the rule: `accountreserve.go`, `doc.go`, `pacing.go`, `template.yaml`, `forecast.go`'s `refusal` doc, the `forecast_test.go` doc, `docs/reference/claude-accounts.md`. All are updated and consistent. A grep for "reset since" / "fallback cap" across `shuttleengine`, `battencli`, `beamcli` and `dobbyengine` finds no stale wording.
-   - Tests that set `fallback_cap: 1` in `accountreserve_test.go:180,200,238`: they still pass only if their fixture's five-hour reading is at least 50 % or absent. Whether they pass is the gate's call, not a finding here.
-3. The refusal text now carries `: running …; reserved …`.
-   - Readers: `pickCandidate.reason` (`pickorder.go:247`) leads to `overview.NextReason` (`accountverbs.go:332`), then `battencli.AccountLines` (`overviewaccounts.go:47`), then `beamcli/status.go:149`. `lym beam status` therefore shows the text whole, with no truncation.
-   - No test, fixture or doc outside `forecast_test.go` asserts the old text (repo-wide grep).
-   - No parser splits a reason or refusal on `"; "` (grep).
-   - `kindCounts` and `kindCountsText` were already there and are already used by `accountverbs.go:232` and `accountadmit.go:105`; the diff only reuses them.
-4. Rule documents and commit.
-   - No `pattern/`, `PATTERN.md`, stencil or spec mentions the fallback cap, so nothing there is stale.
-   - The directive declares no PATTERN changes.
-   - The range has no `Pattern-Departure:` trailer. It has a `Root-Cause:` trailer on `refusalUntil`, which the diff changes.
+1. **New key `claude.pacing.fallback_from`** (`PacingConfig.FallbackFrom`, `pacingSettings.fallbackFrom`, `pacingFallbackFromKey`, the `resolvePacing` check).
+   - Template default (`template.yaml:29`): covered.
+   - Machine category: covered. The whole `pacing` block is `CategoryMachine` (`config.go:88`), so the new key needs no entry of its own.
+   - `resolvePacing` doc comment (`pacing.go:83`): covered.
+   - Refusal text: covered. It names the key through `pacingRefusal`, which satisfies PATTERN-config-key-names.
+   - `TestLoadConfig`: covered, both the resolved-struct literal (`config_test.go:83`) and the NaN row (`config_test.go:258`).
+   - Docs: covered. The key lists in `docs/overview.md:614` and `docs/reference/claude-accounts.md:263` are updated, and the rule is described at `claude-accounts.md:181-185`.
+   - Loader: covered. A config file without the key takes the template default through `LoadOrTemplate` (PATTERN-config-layers background, around line 137), so an existing config gets 50, not 0.
+   - Reinterpretation: none needed. The key is machine-only, and machine files are never reconciled.
+   - No stencil or spec mentions `fallback_cap` or `fallback_from`: the search of `_bolt/_lym/stencils` and `_bolt/_lym/specs` returned nothing.
+2. **The rule for when the fallback cap holds** (`fiveHourResetSinceRead` replaced by `fallbackCapHolds`).
+   - These all agree with the new rule: the comments in `accountreserve.go:24-25`, `doc.go:184-189`, `forecast.go:252-257` and `forecast.go:326-329`, `PacingConfig.FallbackCap`, the `template.yaml:28` comment, `claude-accounts.md:181-185` and the `TestAccountForecast_Refusal` doc comment.
+   - No comment or doc outside the diff still gives the old rule that the cap lifts only after a reset. The search for "reset since it was taken" finds only updated lines.
+   - Callers: `fallbackCapHolds` has one caller, `refusalUntil`. No other code called `fiveHourResetSinceRead`.
+   - `accountreserve_test.go` subtests using `fallback_cap: 1` (lines 180, 200, 238) seed no five-hour reading, so the cap still holds for them, as their assertions expect: covered.
+3. **Refusal message of the cap** (now ends `: running … and reserved …`).
+   - `forecast_test.go:220,224` asserts the new form: covered.
+   - `accountreserve_test.go:192` matches the substring `"1 sessions run or are reserved"`, which still matches: covered.
+   - `pickorder.go:247` and `accountverbs.go:332` pass the text into NextReason, and `battencli/overviewaccounts.go:47` prints it whole with no truncation: covered.
+   - `claude-accounts.md:187-188`, `doc.go:188-189` and `template.yaml:28` describe kind plus hub plus worktree: covered.
+   - **`_lym/landing/summary.md` is not covered** (finding F1).
+4. **New `ledgerEntry.activeOn` and `reservation.openOn`**: `activeLaunches` and `openReservations` now use them, so the forecast's counts and its place lists agree. Covered.
+5. **`hubNameOfAccountDir` assumes the account directory sits three levels under the hub.**
+   - `fabriclayout.ClaudeAccountsDir` defines that layout, and `forecast_test.go:238` pins the result through it: the expected `models/t1` would break if the layout changed.
+   - The depth itself is a second copy of the layout outside `fabriclayout` (finding F2).
+6. **Commit messages**: no `Pattern-Departure:` or `Loosened-Check:` trailer is needed or present. The test edits change usage from 10 to 60 percent, which adapts the rows to the new threshold and loosens no check. `e056e557` carries a `Root-Cause:` trailer. No PATTERN change is declared.
 
 **Findings**
 
-- **LOW**, class `consistency`, at `internal/shuttleengine/claudeengine/forecast.go:341`.
-  The new refusal separates its own parts with `; ` ("running build 2; reserved none"). `pickCandidate.reason` (`pickorder.go:249`) then appends `"; total %s: %s"` to that refusal. The `next auto` line in `lym beam status` thus reads `…: running build 2; reserved none; total …`: one separator now splits both the counts and the reason's score, so the reserved count runs into the score part.
-  Evidence: `forecast.go:341`, `pickorder.go:247-249`, `overviewaccounts.go:47`.
-  Fix: separate the running and reserved counts with a mark other than `; `, such as `, ` around a parenthesised group or ` and `, and update the expected strings in `forecast_test.go:219,223` and the doc example in `docs/reference/claude-accounts.md:187`.
+F1
+- Severity: MEDIUM. Class: consistency.
+- Location: `_lym/landing/summary.md`, the refusal bullet under "What changes" and the third bullet under "Design decisions".
+- Summary: the change description says the refusal names sessions by kind with counts, citing ``running build 2; reserved Darn-Write 1``, and that it "names the counted sessions by kind and not by worktree". Fix commit `7818d719` changed the refusal to name kind, hub and worktree, as in `running build in models and reserved build in models/t1`, so both claims are now false.
+- Evidence: `forecast.go:362-364` and `forecast_test.go:224` against the summary's lines quoted above.
+- Fix: rewrite both passages to the kind-plus-hub-plus-worktree form, with an example matching the test.
 
-No throwaway repository was created.
+F2
+- Severity: LOW. Class: design.
+- Location: `internal/shuttleengine/claudeengine/forecast.go:401-409`, `hubNameOfAccountDir`.
+- Summary: the function inverts `fabriclayout.ClaudeAccountsDir` with three hard-coded `filepath.Dir` steps, so `claudeengine` holds its own copy of the hub layout. PATTERN-code-conventions ("a name or path that can go stale is one named constant") and PATTERN-single-repo-hub ("only fabric reads the layout") point the other way. A test pins the result, so drift would fail loudly rather than silently.
+- Evidence: `forecast.go:408`, `fabriclayout/hubpaths.go:98-114`, `pattern/PATTERN-single-repo-hub.md:3`.
+- Fix: add the inverse helper to `fabriclayout` beside `ClaudeAccountsDir`, or record the hub path as well as the account directory on the reservation, and use that.
+
+No throwaway repository created.
 
 Tool calls:
-1. A grep for the refusal text, the `PacingConfig` and `pacingSettings` literals, and fallback-cap mentions in the stencils, specs and `pattern/`: to see who asserts the message and who builds the config, which my context did not show.
-2. `pacing.go:1-30` and `pacingRefusal`, plus a grep of `docs` for the overview and rule wording: to confirm the key constants go through the key-name helper and to look for stale doc text.
-3. A grep of the Go comments in `shuttleengine`, `battencli`, `beamcli` and `dobbyengine` for the cap rule, plus `accountverbs.go:225-240`: to find stale comments outside the diff.
-4. A grep for where `NextReason` and the "ranks first" reason are built: to trace how the refusal reaches `lym beam status`.
-5. A grep for parsers that split on `"; "`: to check whether the new separator breaks any reader.
+1. A grep across the repo for the refusal text, the old reset wording and `fallback_from`, plus the `accountverbs_test.go` assertion near line 491 and the stencils and specs, to find readers of the changed text and key outside the manifest.
+2. A grep of `config.go` for how the pacing keys are categorized, plus other code that walks up three directory levels and the layout rules in pattern files, to check the machine-category wiring and the layout rule.

@@ -3,48 +3,37 @@ lens: code-scope
 outcome: reported
 ```
 
-Task: the code-scope lens, which traces each change in the diff to a goal point of the board entry and each goal point back to the diff.
+Lens task: map the diff's changes to the goal points of the board entry and report any scope gaps.
 
-**Goal points.** The decision record has no `Added after Discussion` entries and no Decisions.
-- G1: when the windows are near empty, admit sessions on the room left, and do not hold them only because no rate is measured.
-- G2: leave idle orchs waiting for input out of the count, or count them at their real cost.
-- G3: name the counted sessions in `lym beam status`, beside the count.
+**Decisions** (the record has only its `## Goal`, the imported issue #481, with no `Added after Discussion` entries and no rulings):
+- **G1**: with the windows near empty, admit sessions on the room left, and an unmeasured rate is no reason to hold them.
+- **G2**: leave idle orchs waiting for input out of the count, or count them at their real cost.
+- **G3**: name the sessions counted in `lym beam status`, beside the count.
 
-**Changes, each mapped to its goal point:**
-- **C1. The fallback cap lifts below a five-hour threshold. Traces to G1.**
-  - `fallbackCapHolds` replaces `fiveHourResetSinceRead` (forecast.go:230-242) and is called from `refusalUntil`.
-  - New key `claude.pacing.fallback_from`: `pacingFallbackFromKey`, `PacingConfig.FallbackFrom`, `pacingSettings.fallbackFrom`, and its check in `resolvePacing` (pacing.go:25, 50-60, 76, 86, 100-102).
-  - The template default `fallback_from: 50` (template.yaml:29).
-- **C2. The refusal names the counted sessions by kind, running and reserved apart. Traces to G3.** This is forecast.go:340-342. It reuses the existing `kindCounts` and `kindCountsText`.
-- **C3. Text forced by C1 and C2.** The doc comments in accountreserve.go:24-25, doc.go:184-188, forecast.go:301-307 and pacing.go:156-163, the template's `fallback_cap` comment, and docs/reference/claude-accounts.md:181-187, 262-263. The docs/overview.md:614-615 key list is forced by the new key.
-- **C4. Tests forced by C1 and C2.**
-  - The config_test.go:83 fixture gains `FallbackFrom: 50`.
-  - forecast_test.go: the 10→60 % rows keep the old cap behaviour above the threshold, and the refusal row now asserts the named counts.
-  - forecast_test.go adds new rows: an account with no reading plus a reservation, a 1 % reading lifting the cap, and exactly 50 % keeping it.
-- Every change traces to a goal point or is forced by one. Unrequested scope: none.
+**Per change:**
+- **C1: the fallback cap holds only at or above `claude.pacing.fallback_from`.** Covers `forecast.go` `fallbackCapHolds` and its `refusalUntil` condition, plus `pacing.go` (the key constant, `FallbackFrom`, `fallbackFrom`, the `resolvePacing` range check) and the `template.yaml` `fallback_from: 50` default. Traces to G1.
+- **C2: the cap refusal names the counted sessions by kind, hub and worktree, running and reserved apart.** Covers `forecast.go`'s `activePlaces`/`reservedPlaces`, `hubName`, `hubNameOfAccountDir`, `placeText`, `placesText` and the extended refusal format. Traces to G3: the text reaches the `next auto:` line through `accountverbs.go:332` NextReason and `battencli/overviewaccounts.go:47`, which does not truncate it.
+- **C3: the `reservation.openOn` and `ledgerEntry.activeOn` predicates** (`forecast.go`, `sessionledger.go`). Forced by C2, which needs the same selection as `activeLaunches` and `openReservations` to list places.
+- **C4: comments and docs.** Covers `accountreserve.go`, `doc.go`, the `pacing.go` field docs, the `fallback_cap` template comment, `docs/overview.md` and `docs/reference/claude-accounts.md`. Forced by C1 and C2, whose rule they describe.
+- **C5: tests.** Covers the NaN row in `config_test.go`, the expected `FallbackFrom: 50`, and the `forecast_test.go` rows (60 % usage, threshold edge, 1 % after reset, named-session refusals, Hub fields on fixtures). Forced by C1 and C2.
 
-**Goal points, each mapped to the changes that build it:**
-- G1: built by C1, with C3 and C4.
-- G2: no change builds it. The change description says existing code already satisfies it, and the code I read bears that out.
-  - `activeLaunches` counts a launch only while `now.Sub(entry.LastActivity) <= activeSpan`, which is 10 minutes (sessionledger.go:24, 185).
-  - `LastActivity` is the modification time of the activity stamp, which only PostToolUse, PreCompact and PostCompact hooks touch. Without a stamp it is the transcript's modification time (sessionledger.go:221-243, settings.go:517-521, 589-591).
-  - So an orch idle at `awaiting-input` drops out of the count within 10 minutes of its last tool call. That matches the issue's report that stopping an idle orch did not lower the count.
-  - Not a defect. No test pins the idle drop-out, but that is outside this lens.
-- G3: built in part by C2. See finding 1.
-  - The refusal reaches `lym beam status` untruncated: `nextAutoPick`'s reason goes to `overview.NextReason` (accountverbs.go:328-332), and `AccountLines` appends it whole (battencli/overviewaccounts.go:46-47), which `beamcli/status.go:149` renders.
+No change lacks a trace.
 
-**Findings**
+**Per decision:**
+- **G1**: built by C1 (with C4 and C5).
+- **G2**: no change builds it.
+- **G3**: built by C2 (with C3, C4 and C5).
 
-1. **MEDIUM · scope · internal/shuttleengine/claudeengine/forecast.go:340-342.** G3 is only partly built: the refusal names the counted sessions by kind and count, such as `running build 2; reserved none`, but not which sessions they are.
-   - The issue states the purpose as "Nothing names the sessions counted, so the operator cannot see what to close."
-   - A count such as `orch 3` spread across hubs still does not tell the operator which session to close.
-   - The records hold what would identify them: `ledgerEntry` has a `Hub` field (sessionledger.go:57-60), and `reservation` has `Hub` and `Worktree` (forecast.go:46-49).
-   - The change description justifies kind-only naming by how the forecast keys launches. That justification does not meet the ask.
-   - Evidence: _lym/discussion/decision-record.md:26-29, 35; forecast.go:340-342; sessionledger.go:55-69.
-   - Fix: name each counted session by hub, plus worktree for a reservation, beside its kind. Alternatively, the parent rules that kind counts satisfy G3.
+**Findings:**
+
+1. **MEDIUM, scope.** Location: goal point G2, `internal/shuttleengine/claudeengine/sessionledger.go:355` (`activeOn`). No hunk builds G2, the idle-orch ask, and the record holds no `Added after Discussion` entry or ruling that drops it.
+   - The change description (`_lym/landing/summary.md`, "Design decisions") says the ask needs no change, because a launch counts only while its last activity lies within `activeSpan`, 10 minutes (`sessionledger.go:24`).
+   - That mechanism exists: `launchActivity` (`sessionledger.go:226`) reads the activity stamp, touched only by the run hooks PostToolUse, PreCompact and PostCompact (`settings.go:589-591`), or else the transcript's modification time. An orch idle at `awaiting-input` stops counting after 10 minutes.
+   - However, the issue reports that stopping one idle orch did not lower the count, and the diff adds no test that pins an idle launch leaving the count. The claim is the writer's own, and no recorded decision settles it.
+   - Fix: defer to the run's parent to rule that the existing `activeSpan` exclusion satisfies G2, or to record its drop. Leave the code as it stands.
 
 Tool calls:
-1. grep for `NextReason` and for tests of the idle drop-out, because the manifest lacked where the refusal reaches the overview.
-2. accountverbs.go:310-335, to confirm the refusal reaches `NextReason` untruncated.
+1. `grep launchActivity` in claudeengine: to learn how `LastActivity` is derived, which the manifest lacked and which decides whether idle orchs already drop out of the count.
+2. `grep` for the activity-stamp writers across `internal`: to learn which hooks touch the stamp, so it is clear whether an idle session refreshes its activity.
 
 I created no throwaway repositories.
