@@ -47,5 +47,6 @@
       "title": "An offer carries the toolchain library packages too (F29, choice b)",
       "digest": "3c2102b25cbf65b5b58099684d5d6710dba08feeb8a8bc00002df83f8500f456"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
