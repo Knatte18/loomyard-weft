@@ -24,7 +24,7 @@
 - `lymnet/farmserve#UnitStarts.OwnUserServer`
 - `lymnet/farmserve#UnitStarts.PeerService`
 - `lymnet/farmserve#StartOutcome`
-- `plan:lymnet/peerengine#RecordPeerServiceStarted`
+- `lymnet/peerengine#RecordPeerServiceStarted`
 - `lymnet/testkit/farmkit#NewSystemd`
 - `lymnet/testkit/farmkit#Systemd.SetState`
 

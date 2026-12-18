@@ -1,16 +1,16 @@
 # Card 9 — start-engine
 
 **Create:**
-- `plan:lymnet/peerengine#StartRequest` -> `type StartRequest struct`
-- `plan:lymnet/peerengine#StartResult` -> `type StartResult struct`
-- `plan:lymnet/peerengine#RootStep` -> `type RootStep struct`
-- `plan:lymnet/peerengine#Start` -> `func Start(dirs Dirs, request StartRequest) (StartResult, error)`
-- `plan:lymnet/peerengine#LackingRootSteps` -> `func LackingRootSteps(dirs Dirs, record Record, wsl bool) ([]RootStep, error)`
-- `plan:lymnet/peerengine#RecordPeerServiceStarted` -> `func RecordPeerServiceStarted(dirs Dirs) error`
-- `plan:lymnet/peerengine#wslSSHPort` -> `const wslSSHPort = "2222"`
-- `plan:lymnet/peerengine#defaultSSHPort` -> `const defaultSSHPort = "22"`
-- `plan:lymnet/peerengine#MissingPackages` -> `func MissingPackages(dpkgStatus string, named []string) ([]string, error)`
-- `plan:lymnet/peerengine_test#TestStartRecordsTheModeAndPortAndNamesTheLackingRootSteps` -> `func TestStartRecordsTheModeAndPortAndNamesTheLackingRootSteps(t *testing.T)`
+- `lymnet/peerengine#StartRequest`
+- `lymnet/peerengine#StartResult`
+- `lymnet/peerengine#RootStep`
+- `lymnet/peerengine#Start`
+- `lymnet/peerengine#LackingRootSteps`
+- `lymnet/peerengine#RecordPeerServiceStarted`
+- `lymnet/peerengine#wslSSHPort`
+- `lymnet/peerengine#defaultSSHPort`
+- `lymnet/peerengine#MissingPackages`
+- `lymnet/peerengine_test#TestStartRecordsTheModeAndPortAndNamesTheLackingRootSteps`
 
 **Edit:**
 - `lymnet/peerengine#Record`

@@ -27,9 +27,9 @@
 - `internal/peercli#setupWayForward`
 
 **Uses:**
-- `plan:lymnet/peerengine#Start`
-- `plan:lymnet/peerengine#LackingRootSteps`
-- `plan:lymnet/peerengine#RecordPeerServiceStarted`
+- `lymnet/peerengine#Start`
+- `lymnet/peerengine#LackingRootSteps`
+- `lymnet/peerengine#RecordPeerServiceStarted`
 - `lymnet/peerengine#HasFarmUser`
 - `lymnet/farmserve#UserUnits`
 - `lymnet/farmserve#PeerServiceUnit`

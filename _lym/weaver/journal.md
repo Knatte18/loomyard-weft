@@ -105,3 +105,20 @@ Reads:
 - `lymnet/farmserve/unitstarts.go`: UnitStarts, StartOutcome, startOwnUserServer, startPeerService, ownUserServes, probeOwnUser
 - `lymnet/testkit/farmkit/systemd.go`: the recorded systemd stand-in: NewSystemd, SetState, RefuseLinger, NoBus, Run, Calls
 - `internal/machinecli/farmserver.go` lines 38-140: startOwnUserServer of machine start and the spawnOwnUserServer it still calls
+
+## Batch 09-start-engine, attempt 2
+
+Card 9 is committed; the card gate passed on tier0 and tier1.
+LackingRootSteps takes distro (empty outside WSL) in place of the wsl bool, since the Windows step's command needs the distribution name.
+RootStep names are the constants PeerSetupStepName and WindowsSetupStepName; the Windows command reads "run as administrator: <path>".
+The peer script is lacking only in recorded farm-user mode, so a farm-user machine with a recorded own-user mode still has the script written but not named.
+storeSetupDestination records SSHPort only when none is held, so a later offer with another port no longer moves it; peercli's offer note on a moved port never fires until the next cards rework it.
+MissingPackages now lives in lymnet/peerengine/packages.go; the error reads "read the dpkg status: ..." without the farmserve prefix.
+Start is in lymnet/peerengine/start.go, its test in start_test.go; no production caller of Start, RecordPeerServiceStarted or LackingRootSteps yet.
+
+signature change: lymnet/peerengine#LackingRootSteps: func LackingRootSteps(dirs Dirs, record Record, wsl bool) ([]RootStep, error) -> func LackingRootSteps(dirs Dirs, record Record, distro string) ([]RootStep, error) (the Windows step's command is the distribution's \\wsl.localhost path, which needs the distro name; an empty distro means no WSL)
+
+Reads:
+- `lymnet/peerengine/start.go`: StartRequest, StartResult, RootStep, Start, LackingRootSteps, RecordPeerServiceStarted
+- `lymnet/peerengine/setup.go` lines 128-175: Record.SetupPort, normalizePort, destinationPort and storeSetupDestination
+- `lymnet/peerengine/start_test.go`: the start test's StartRows and LackingRows tables over machineDirs

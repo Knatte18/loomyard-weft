@@ -1,7 +1,7 @@
 {
   "runGuid": "dddd52d8e91af45f1f7dfbbcea3bd35d",
   "planRecordsCommit": "aef9ebe302188b5c633eef768c729715b9d1e501",
-  "planFingerprint": "7d6c0837a8601c6dda79755ae51164b68025d0bb57acfab4b97d05a273e4671d",
+  "planFingerprint": "f60e1a9d05fb1665b2afba8e9f73c7b89bfae03802612ca5c725a577b37f2c60",
   "planFileHashes": {
     "00-overview.md": "53bb0d119d8ec7b4f8bd08010f7c0b1a71d021f788bdda5e071386cc934952db",
     "01-parked-ports-by-boot.md": "15c6a3771cc7cfb8a7a1b68ac6a781a12234824507b665e8ed12a0c1ddb684e8",
@@ -12,10 +12,10 @@
     "06-forward-policy-recheck.md": "e2bd48f7f24fabe682fd68794af28eb4a932ee96a0c192d9f30f381c6d61a43c",
     "07-peer-service-mode.md": "4a4a7924f153ac93d3af1ec03bc58150cf55a26be83dfae0f3b1bd34768548b1",
     "08-farm-process-units.md": "3b6537b1fdbc3376cb34c607c3dd1aa557fc2a91e21062957368c8d59a861281",
-    "09-start-engine.md": "5d4e0670894cb1e76455a0766799c0dd502232dee29d8bcd41f6bb7a29f9dd15",
-    "10-peer-start-verb.md": "b7d93578d14ba6540f45372ec1ac20aafa4a0b5e699e1baaa49fd6152f754e0f",
+    "09-start-engine.md": "2be912df7cfdae99694fbeafbfd697cead055dbc6312938f1cea217476139aa1",
+    "10-peer-start-verb.md": "c5285d29c4a30e9e50103375190fd8bb018688cf92c264f16dac9836ddadd009",
     "11-offer-destination.md": "ce05fe447955b8bf5ce084d187391a00758da02e998d853c45aa23588f02c68c",
-    "12-machine-start-units.md": "34b9a9eddbed5e79374f9c2590ae80992ba4eff4c909798bd7f289c03e5c6bf5",
+    "12-machine-start-units.md": "61dcac0963f99852fbab7a958fe0e94ced7886f5733ff21616d25a0dba686dc2",
     "13-hub-drops-windows-script.md": "f8719d4c5a9bc0977e7f310175efe7310640c306573d720b56e706ae4e6fcad1",
     "14-way-forwards-name-peer-start.md": "2c36a1d6f94dd330d8161ff178e20a134884f642d8e67e2308c8c252bf21121c",
     "15-farm-docs.md": "770b4d2f3d03aa1078faf7b9f229278590c75cca7df921b08be237dd3e0387f5"
@@ -770,14 +770,36 @@
         "09-start-engine"
       ],
       "cardHashes": {
-        "09-start-engine": "5d4e0670894cb1e76455a0766799c0dd502232dee29d8bcd41f6bb7a29f9dd15"
+        "09-start-engine": "2be912df7cfdae99694fbeafbfd697cead055dbc6312938f1cea217476139aa1"
       },
       "startSha": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
       "kind": "strand",
       "spawnedAt": "2026-12-18T13:23:52Z",
       "begunAt": "2026-12-18T13:23:52Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-18T13:29:56Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-start-engine",
+        "status": "done",
+        "head_sha": "d576c98d61ccff180fd525df8c8a7374c5e27716",
+        "deviations": [
+          "lymnet/peerengine/setup.go",
+          "lymnet/peerengine/start.go",
+          "lymnet/peerengine/start_test.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "lymnet/peerengine#LackingRootSteps",
+            "declared": "func LackingRootSteps(dirs Dirs, record Record, wsl bool) ([]RootStep, error)",
+            "built": "func LackingRootSteps(dirs Dirs, record Record, distro string) ([]RootStep, error)",
+            "reason": "the Windows step's command is the distribution's \\\\wsl.localhost path, which needs the distro name; an empty distro means no WSL"
+          }
+        ]
+      },
+      "cardShas": [
+        "d576c98d61ccff180fd525df8c8a7374c5e27716"
+      ]
     }
   },
   "attempts": [
@@ -857,10 +879,19 @@
       "number": 1,
       "rung": 0,
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/09-start-engine-a1.yaml",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-18T13:23:52Z"
+    },
+    {
+      "batch": 9,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/09-start-engine-a2.yaml",
+      "strandGuid": "169eea61a0410c16b892d286f3f93676",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T13:23:58Z"
     }
   ],
   "batchEnds": {
@@ -870,7 +901,7 @@
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
     "7": "57a5dd11caa8ee9005b0feccb40f2851c5c305d4",
     "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
-    "9": "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
+    "9": "d576c98d61ccff180fd525df8c8a7374c5e27716"
   },
-  "lastEnd": "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
+  "lastEnd": "d576c98d61ccff180fd525df8c8a7374c5e27716"
 }
