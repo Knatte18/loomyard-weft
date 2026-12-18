@@ -120,9 +120,9 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 ### Features (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md) |  | 0m<br>0m |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md) | T12 |  | 0m<br>0m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (26)
 
