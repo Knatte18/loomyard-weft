@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:10:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:10:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T49 farm-skipped-tes-followup-03762e
-
-- 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
-- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
-- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## tenting-dotnet-nuget-denied
 
+- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:10 settle by ly:AUTONOMY: handed question #9062 on to ly:orch, because the answerer escalated: The question asks the operator to run `lym tenter approve` on a policy copy; no answerer can approve it or reach the operator, so I am handing it to the orch to relay. The entry's Caps section allows this request: a grant tried for the proof lives only in a policy copy in the run's own worktree, is removed after, and "When that copy needs `lym tenter approve`, the run asks the operator for it". The records do not say whether the grant the copy adds, `msbuild-node-pipes` (path /tmp, access [socket]), is acceptable to try. The entry says only that the run must change no shipped policy, tenter module or `cs` config. The decision record has no Added after Discussion entries, and the run has no plan. I could not check the policy copy, so the orch should confirm it differs from cs's policy by that one grant before the operator approves it. Without the approval, the same Caps section has the run report the cause from the refusal records alone.
 - 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:09 settle by ly:AUTONOMY: started an answerer for question #9062 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
@@ -25,6 +20,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 - 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
+
+## T49 farm-skipped-tes-followup-03762e
+
+- 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
+- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
+- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## T2 batten-fabric-test-restructure
 
