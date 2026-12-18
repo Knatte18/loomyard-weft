@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T09:07:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T09:18:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-two-levels
 
+- 12-18 09:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, round 2, cause decision: F1 accepted as a gap, as ruling arbiter-r1-6cca84 already reads (drift is registered HubWide in internal/configreg/configreg.go, so no hub worktree holds a tracked drift.yaml layer to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file). F3 accepted as a gap, as ruling arbiter-r1-a5f6b1 already reads (operatorStepLine names the hold and Slack post this build makes; D3's user note is outside this part's Delivers, follow-up board note autonomy-two-lev-followup-a5f6b1). Neither ruling leaves fixer work; the round holds no BLOCKING finding, its judge verdict is CONVERGED and its live gate is green. Note for landing: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes.
 - 12-18 09:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
@@ -68,9 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
 - 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
 - 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
-- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
-- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## T20 gate-place-ignores-host-load
 
@@ -442,8 +440,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
 - 12-17 09:56 board-write by ly:orch: changed U1 septim-unattended-setup: project none → unattended-nights
-- 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
-- 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
@@ -636,8 +632,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-17 10:15 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:09 board-write by ly:orch: changed P2 gate-speed: lane, order
-- 12-17 09:09 board-write by ly:orch: created P2 gate-speed (project)
 
 ## step-loops-sigterm-unrecorded
 
@@ -685,11 +679,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:24 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:19 board-write by ly:orch: changed T33 test-prune-heavy-packages: depends_on
 - 12-17 09:19 board-write by ly:orch: changed T33 test-prune-heavy-packages: body
-- 12-17 09:11 board-write by ly:orch: changed T33 test-prune-heavy-packages: depends_on
-- 12-17 09:09 board-write by ly:orch: changed T33 test-prune-heavy-packages: project none → gate-speed
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: released, status draft → none, because triage: release the task made from note test-prune-heavy-packages; no feature label, no operator hold
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: depends_on, because triage: the waits of note test-prune-heavy-packages named on the triage line, per the release rule
-- 12-17 09:08 board-write by ly:triage: changed T33 test-prune-heavy-packages: handle E5 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage: lone enhancement note test-prune-heavy-packages becomes a darn task, profile solid since it changes tests across several packages (entry-types)
 
 ## T31 step-loop-idle-s-followup-bb9e53
 
@@ -723,16 +712,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 09:50 landing by ly:DOBBY: test-rule-one-place: landed as a53d6ba5f9f2
 - 12-17 09:18 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:11 board-write by ly:orch: changed T32 test-rule-one-place: depends_on
-- 12-17 09:09 board-write by ly:orch: changed T32 test-rule-one-place: project none → gate-speed
 
 ## step-loop-idle-stalled-unbounded
 
 - 12-17 09:23 landing by ly:DOBBY: step-loop-idle-stalled-unbounded: landed as af59246311bc
-- 12-17 09:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 09:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-17 09:13 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (carries F9): accept the gap, as round 1's ruling did; a usage-limit stall stays out of the API-error stall bound, the run deadline still bounds it, and the follow-up board note step-loop-idle-s-followup-bb9e53 already holds the reset-resume work. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and live_red false; the one open MEDIUM, F1, has the fixer's red-checked fix in 453e93a27, so the segment is accepted.
 
 ## tenting-shim-only
 
@@ -745,9 +728,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:18 settle by ly:orch: cancel --remove
 - 12-17 09:18 board-write by operator: changed T20 gate-package-weight-study: status running · Darn-Write → draft
 - 12-17 09:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:16 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:11 board-write by ly:orch: changed T20 gate-package-weight-study: released
-- 12-17 09:09 board-write by ly:orch: changed T20 gate-package-weight-study: project none → gate-speed
 
 ## Events with no entry
 
@@ -819,8 +799,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:22 board-write by operator: changed T6 step-loops-sigterm-unrecorded: depends_on; changed T23 tented-stuck-writer-no-revive: depends_on; changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; removed T9 tenting-shim-only; removed T5 step-loop-idle-stalled-unbounded
 - 12-17 09:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 09:16 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-unattended-setup`; notes waiting: none; notes gone: none; tasks released: none, because septim-unattended-setup is a user note, which never becomes a task, so I set a triage_skip on it; the triage line lists it as waiting on eight entries, but its depends_on is empty.
-- 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T33 test-prune-heavy-packages: released
-- 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T32 test-rule-one-place: released
-- 12-17 09:09 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-packages` (`test-prune-heavy-packages`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-prune-heavy-packages`, because Made the lone enhancement note E5 a darn task of profile solid, since it changes tests across several packages, set its waits to the five entries the triage line named, and released it.
 
