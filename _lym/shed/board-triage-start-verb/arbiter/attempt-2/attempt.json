@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T12:56:50.46088114+01:00",
+  "deadline": "2026-12-18T13:26:50.46088114+01:00",
+  "strand_guid": "658105141568fbf9c5f83aaa27a3ce9e",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/_lym/shed/board-triage-start-verb/drive-reports/drive-envelope-20261218-125650-b58c.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/_lym/shed/board-triage-start-verb/drive-reports/drive-report-20261218-125650-bc78.md",
+  "snapshot": {
+    "head": "ce17882a7ef71cde37867cd557ed98d99775d5fe",
+    "branch": "board-triage-start-verb",
+    "dirty": {}
+  }
+}

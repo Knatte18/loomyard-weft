@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Cause decision at round 2, at the hard cap, with the task's scope closed. The one decision finding, F1 (it carries round 1's F6, unlisted-non-prime-non-beam-refusal), is LOW and waits only for an added entry. Since the scope is closed, lym loom decision add refuses such an entry, so I rule it instead. My ruling: triageWorktree keeps its refusal of a worktree that is neither the prime nor a beam, as ruling arbiter-r1-493d46 already said. D8 has the dobby conclude the triage agent from its record, and only the prime's or a beam's dobby runs. The code bears this out: internal/boardcli/triagestart.go triageWorktree refuses when fabricengine.ReadOriginFor finds no beam origin. The ruling leaves the fixer nothing to do. The round's review is APPROVED with no open BLOCKING finding, the escalation reads live_red false, and the judge's verdict is CONVERGED. At the hard cap, accept is the round's one option.
+verbs:
+  - |-
+    lym loom circling accept board-triage-start-verb --why "Arbiter ruling F1 (carries F6, unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam, as ruling arbiter-r1-493d46 did; D8 has the dobby conclude the agent from the triage record and only the prime's or a beam's dobby does, which the code bears out. It leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and a green live gate, and the judge's verdict is CONVERGED, so accept."
+rulings:
+  - finding: F1
+    call: |-
+      Keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam, as ruling arbiter-r1-493d46 said. D8 has the dobby conclude the agent from the triage record, and only the prime's or a beam's dobby does, so an agent started anywhere else would leave a record that nobody concludes.
