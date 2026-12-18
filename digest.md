@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:10:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:11:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 circling-continue-ignores-grant
+
+- 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B1 made a darn task by the bug rule of lym board entry-types.
+- 12-18 15:10 board-write by ly:orch: created B1 circling-continue-ignores-grant (note)
 
 ## B2 round-check-unpadded-card-names
 
 - 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
-
-## B1 circling-continue-ignores-grant
-
-- 12-18 15:10 board-write by ly:orch: created B1 circling-continue-ignores-grant (note)
 
 ## peer-service-pairing
 
