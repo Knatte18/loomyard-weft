@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## creel-machine-ma-followup-2b2ddd
 
+- 12-18 21:27 settle by ly:RELAY: relayed ly:orch's answer to question #9662 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
 - 12-18 21:27 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:22 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:22 board-write by ly:orch: changed T8 creel-machine-ma-followup-2b2ddd: handle S1 → T8, kind note → task, recipe none → raddle, released, because Motif run landed its Sketch; promote it to its raddle task, which waits on nothing
