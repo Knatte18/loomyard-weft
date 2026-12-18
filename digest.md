@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:05:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:12:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-shared-code-rules
+
+- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
 
 ## board-triage-start-verb
 
@@ -665,11 +671,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
 
-## T43 stencil-shared-code-rules
-
-- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
-
 ## T19 skills-only-load-sources
 
 - 12-17 15:22 board-write by ly:orch: changed T19 skills-only-load-sources: body
@@ -766,7 +767,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 13:01 landing by ly:DOBBY: row-output-paths-from-lym: landed as 28a7f514a37a
 - 12-17 13:01 board-write by operator: removed T35 row-output-paths-from-lym
-- 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
 
 ## host-step-one-confinement
 
@@ -779,11 +779,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 12:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 12:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 12:20 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the record asks for one start per step and for no process outliving its git, and a per-shell secret on every request and answer line meets both. F3 ruled: accept the missing passing after figure, with no further measurement.
-
-## lym-dir-outside-anchor
-
-- 12-17 12:07 landing by ly:DOBBY: lym-dir-outside-anchor: landed as a834dea6987a
-- 12-17 12:07 board-write by operator: removed T11 lym-dir-outside-anchor
 
 ## Events with no entry
 
