@@ -1,0 +1,10 @@
+_lym/plan/01-tailnet-status.md
+_lym/plan/02-offer-public-data.md
+_lym/plan/04-pending-store.md
+_lym/plan/05-approve-from-pending.md
+_lym/plan/06-package-lines-name-peer-start.md
+_lym/plan/07-hub-facts-reader.md
+_lym/plan/08-offer-exchange.md
+_lym/plan/09-peer-service-discovers.md
+_lym/plan/10-release-link.md
+_lym/plan/11-approve-by-pairing-code.md
