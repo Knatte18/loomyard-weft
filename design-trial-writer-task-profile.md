@@ -1,6 +1,6 @@
 # Let a run session set the profile of a task it files on a sandbox hub
 
-`trial-writer-task-profile` · Task · enhancement, board · running · Drift-Recheck
+`trial-writer-task-profile` · Task · enhancement, board · running · Describe
 
 ## Seen
 
