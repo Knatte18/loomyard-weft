@@ -1,6 +1,6 @@
 # Gate placement ignores host load and a farm stuck in trim
 
-`gate-place-ignores-host-load` · Task · bug, gate, farm · running · Drift-Expect
+`gate-place-ignores-host-load` · Task · bug, gate, farm · running · Darn-Write
 
 ## Seen
 
