@@ -1,7 +1,24 @@
-# Process-free liveness reading of an llm driver strand between steps
+# Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive
 
-`dobby-pass-wave-followup-0ae4d0` · Note · enhancement, dobby, batten
+`dobby-pass-wave-followup-0ae4d0` · Task · enhancement, dobby, batten · draft
 
-The dobby skips probe passes for an llm-driven running child only while a step holds the child's run lock. Between steps, a live llm driver still gets a three-process pass on every probe interval, because the only way to read strand liveness today goes through the multiplexer. Skipping those passes needs a record that the dobby can read without a process and that tells a live llm driver strand from a dead one, such as a heartbeat the driver writes. The arbiter's ruling on F2 in run dobby-pass-wave-followup-5af1cb accepted this gap and left the work out of the run.
+Both parts need one thing: a record of an llm driver's strand state that battenshed reads from a file, without a process, telling a live driver strand from a dead one, such as a heartbeat the driver writes.
+The strand reading today is the DriverStrand seam wired in battencli, through the multiplexer.
 
-The arbiter of run dobby-pass-wave-followup-5af1cb left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the narrowing. Only a child whose run lock is held inside an llm driver's step reads as driving, and between steps a live llm driver keeps its probe passes, as the change description already says. No fixer work is left.
+## Skip idle probe passes
+
+The dobby skips probe passes for an llm-driven running child only while a step holds the child's run lock.
+Between steps, a live llm driver still gets a three-process pass on every probe interval,
+because the only way to read strand liveness today goes through the multiplexer.
+With the record, the dobby skips those passes too.
+
+The arbiter of run dobby-pass-wave-followup-5af1cb left this outside the run when it ruled finding F2 of round 1 at Code-Bouncer.
+
+## Late strand after a `none` revived marker
+
+HaltQuiet treats a `none` revived marker as a spent revive.
+When a driver strand appears later in the same halt and then dies,
+its once-per-episode revive waits for a status write or a due binary re-step, which never comes for a hand-back halt.
+The fix: HaltQuiet treats `none` as spent only while the child's recorded driver-strand state still shows no strand, read from the record above.
+
+The arbiter of run dobby-pass-wave-followup-5af1cb left this outside the run when it ruled finding F4 of round 1 at Code-Bouncer.
