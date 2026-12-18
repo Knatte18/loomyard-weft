@@ -2,6 +2,8 @@
 
 `circling-continue-ignores-grant` · Task · bug, loom, burler · draft
 
+Depends on: [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md), [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md)
+
 ## Seen
 
 Run peer-service-pairing, 2026-12-18, Plan-Bouncer round 4 at hard cap 4 (cause budget).
