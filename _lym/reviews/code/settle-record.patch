@@ -1,0 +1,503 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 82ed0d6ba..4e85e5f4e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1779,7 +1779,8 @@ User-facing modules each get one `lym <module>` namespace:
+   so a halted or later run, a part writer, a Plan-Burler-Fix fixer and Webster cannot reach it,
+   and it overwrites only the plan directory.
+   `validate-description` runs the same checks the `Describe` row's `description` gate runs, standalone.
+-  It checks `_lym/landing/summary.md`, with the same exit-code and findings-envelope contract.
++  It checks `_lym/landing/summary.md`, with the same exit-code and findings-envelope contract,
++  from any directory of the worktree or its records sibling.
+   `lint-comments [--base <commit>]` runs `internal/commentlint` over the worktree:
+   it reports the fixed-column-wrapped breaks and the over-long lines in `//` comment blocks that the working tree creates,
+   uncommitted edits and untracked files included.
+@@ -1817,6 +1818,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A `blocked` or `failed` halt writes a Go halt note and starts no reflection;
+   no row of the run runs one either,
+   and a dobby reflects over the note once the run's `Land` hands it on.
++  The note quotes a producer's own report, such as an agent's stop report, with its line breaks kept,
++  in a fence longer than any fence inside it.
+   A review segment settles a spent bounce budget by the soft-cap rule.
+   The rule reads the judge's per-finding `mechanical` or `design-wrong` fix tags.
+   It escalates to the run's parent, also `awaiting`, for a circling design-wrong finding, a stalemate or at the hard cap.
+diff --git a/internal/haltnote/doc.go b/internal/haltnote/doc.go
+index 697917e9f..652973699 100644
+--- a/internal/haltnote/doc.go
++++ b/internal/haltnote/doc.go
+@@ -1,6 +1,6 @@
+ // Package haltnote is the sole renderer and parser of the halt note loom writes into its friction directory.
+ // Loom writes the note when a run halts `blocked` or `failed`.
+-// Render produces the note's bytes.
++// Render produces the note's bytes, the reason with its line breaks kept in a fence longer than any inside it.
+ // Parse reads them back tolerantly for a later reader.
+ // IsNoteName tells a halt note from any other file in the directory.
+ // It imports the standard library only.
+diff --git a/internal/haltnote/haltnote.go b/internal/haltnote/haltnote.go
+index 5a2dacd3d..560b47686 100644
+--- a/internal/haltnote/haltnote.go
++++ b/internal/haltnote/haltnote.go
+@@ -4,7 +4,6 @@
+ package haltnote
+ 
+ import (
+-	"bytes"
+ 	"errors"
+ 	"strconv"
+ 	"strings"
+@@ -14,8 +13,10 @@ import (
+ const NoteID = "loom-halt"
+ 
+ const (
+-	titlePrefix   = "loom halted "
+-	fence         = "```"
++	titlePrefix = "loom halted "
++	// minFence is the shortest fence around the reason; a reason that holds a backtick run as long gets a longer one.
++	minFence      = "```"
++	fenceRune     = '`'
+ 	historyHeader = "history:"
+ 	noHistoryLine = "no history entries"
+ 	// routedPrefix opens a history row's last field when the row's step routed the run on.
+@@ -26,12 +27,11 @@ const (
+ 	repeatsPrefix = "repeats "
+ 	lastAtInfix   = ", last at "
+ 	// parentHeader opens a section that older binaries wrote; Parse skips every line under it.
+-	parentHeader    = "parent fabric status:"
+-	rowSeparator    = " / "
+-	noteFileName    = NoteID + ".md"
+-	numberedPrefix  = NoteID + "-"
+-	noteFileSuffix  = ".md"
+-	fenceThenFields = "\n" + fence + "\n\nproducer: "
++	parentHeader   = "parent fabric status:"
++	rowSeparator   = " / "
++	noteFileName   = NoteID + ".md"
++	numberedPrefix = NoteID + "-"
++	noteFileSuffix = ".md"
+ )
+ 
+ // Note is one halt note. Every field is a string or an int.
+@@ -62,11 +62,14 @@ type Row struct {
+ }
+ 
+ // Render returns the halt note file for n: a title, the reason in a fence, then the producer, state and history lines.
++// The reason keeps its line breaks.
++// Its fence is longer than every backtick run in it, so a markdown report with fences of its own stays whole.
+ // A history row that folds repeated steps carries `repeats <N>, last at <time>`,
+ // so a note written at a repeat halt shows the repeat and its time.
+ // A history row whose step handed the run on ends with `routed to <producer>`.
+ func Render(n Note) []byte {
+ 	var b strings.Builder
++	fence := fenceFor(n.Reason)
+ 	b.WriteString(titlePrefix + n.State + " at " + n.Producer + "\n\n")
+ 	b.WriteString(fence + "\n" + n.Reason + "\n" + fence + "\n\n")
+ 	b.WriteString("producer: " + n.Producer + "\n")
+@@ -93,23 +96,61 @@ func Render(n Note) []byte {
+ 	return []byte(b.String())
+ }
+ 
++// fenceFor returns the fence Render puts around reason:
++// three backticks, or one more than the longest backtick run in reason, so no line of reason closes it.
++func fenceFor(reason string) string {
++	longest, run := 0, 0
++	for _, r := range reason {
++		if r != fenceRune {
++			run = 0
++			continue
++		}
++		run++
++		longest = max(longest, run)
++	}
++	return strings.Repeat(string(fenceRune), max(len(minFence), longest+1))
++}
++
++// isFenceLine reports whether line is a fence: three or more backticks and nothing else.
++func isFenceLine(line string) bool {
++	return len(line) >= len(minFence) && strings.Trim(line, string(fenceRune)) == ""
++}
++
++// cutReason splits text at its fenced reason.
++// The opening fence is the first fence line; the reason runs to the next line equal to it.
++// It returns the reason, the text after the closing fence, and false when text holds no closed fence.
++func cutReason(text string) (reason, rest string, ok bool) {
++	for offset := 0; offset < len(text); {
++		line, _, _ := strings.Cut(text[offset:], "\n")
++		offset += len(line) + 1
++		if !isFenceLine(line) {
++			continue
++		}
++		closing := "\n" + line + "\n"
++		body := "\n" + text[min(offset, len(text)):]
++		end := strings.Index(body, closing)
++		if end < 0 {
++			return "", "", false
++		}
++		return body[min(1, end):end], body[end+len(closing):], true
++	}
++	return "", "", false
++}
++
+ // Parse reads a halt note back, skipping every line it does not know.
++// The reason keeps its line breaks.
+ // It errors only when the `producer:` or `state:` line is missing.
+ func Parse(data []byte) (Note, error) {
+ 	var n Note
+ 	var sawProducer, sawState bool
+ 
+-	rest := data
+-	if i := bytes.Index(data, []byte(fenceThenFields)); i >= 0 {
+-		head := string(data[:i])
+-		if open := strings.Index(head, fence+"\n"); open >= 0 {
+-			n.Reason = head[open+len(fence)+1:]
+-		}
+-		rest = data[i+len("\n"+fence+"\n\n"):]
++	rest := string(data)
++	if reason, after, ok := cutReason(rest); ok {
++		n.Reason, rest = reason, after
+ 	}
+ 
+ 	section := ""
+-	for _, line := range strings.Split(string(rest), "\n") {
++	for _, line := range strings.Split(rest, "\n") {
+ 		switch {
+ 		case line == historyHeader:
+ 			section = historyHeader
+diff --git a/internal/haltnote/haltnote_test.go b/internal/haltnote/haltnote_test.go
+index 9613c2c1f..dbebf3d59 100644
+--- a/internal/haltnote/haltnote_test.go
++++ b/internal/haltnote/haltnote_test.go
+@@ -74,6 +74,18 @@ func TestRenderParse(t *testing.T) {
+ 			wantContain: "history:\n- Code-Bouncer / stuck / 2026-01-02T03:04:05Z / repeats 2, last at 2026-01-02T03:15:00Z" +
+ 				" / routed to Code-Burler-Review\n",
+ 		},
++		{
++			name: "an agent's markdown report keeps its line breaks and its own fence inside a longer fence",
++			note: Note{
++				Producer:  "Darn-Write",
++				State:     "blocked",
++				Reason:    "## Stop report\n\n```yaml\nkind: stop\n```\n\nproducer: a line of the report",
++				Anomaly:   "escalation-to-human",
++				TraceFile: "t",
++			},
++			wantContain: "\n\n````\n## Stop report\n\n```yaml\nkind: stop\n```\n\nproducer: a line of the report\n````\n\n" +
++				"producer: Darn-Write\n",
++		},
+ 	}
+ 	for _, tc := range tests {
+ 		t.Run(tc.name, func(t *testing.T) {
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index b57258980..f57ce0d83 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -215,11 +215,7 @@ func (c *loomCLI) arm(cwd string, verb string, args []string) (shedverbs.Spec, e
+ // armServing is arm with the loom-only recipe refusals on or off.
+ // A caller that arms the engine stack for a run of any recipe passes servesLoomOnly false.
+ func (c *loomCLI) armServing(cwd string, verb string, args []string, servesLoomOnly bool) (shedverbs.Spec, error) {
+-	resolve := lymcwd.Resolve
+-	if verbActsOnWorktreeFiles(verb) {
+-		resolve = lymcwd.ResolveWithin
+-	}
+-	location, err := resolve(cwd)
++	location, err := cwdResolver(verb)(cwd)
+ 	if err != nil {
+ 		// lymcwd's resolve errors are already self-describing, the "not a git repository" sentinel among them;
+ 		// pass them through bare rather than doubling that same text on top of them.
+@@ -244,6 +240,27 @@ func verbActsOnWorktreeFiles(name string) bool {
+ 	return name == "lint-comments"
+ }
+ 
++// verbReadsOnlyRunRecords reports whether the named loom subcommand reads only the run's records and takes no path.
++// Its answer is the same from every directory of the worktree or its records sibling, so it runs from any of them.
++func verbReadsOnlyRunRecords(name string) bool {
++	return name == shuttleengine.OutputPathsVerb || name == validateDescriptionVerb
++}
++
++// cwdResolver returns the resolver that turns the cwd of the named loom subcommand into its worktree's location.
++// A verb that acts on the code checkout's files resolves from the anchored directory, below it or the records sibling.
++// A verb that reads only the run's records resolves from any directory of the worktree or its records sibling.
++// Every other verb resolves from the anchored directory alone.
++func cwdResolver(verb string) func(cwd string) (*lymcwd.Location, error) {
++	switch {
++	case verbActsOnWorktreeFiles(verb):
++		return lymcwd.ResolveWithin
++	case verbReadsOnlyRunRecords(verb):
++		return lymcwd.ResolveInside
++	default:
++		return lymcwd.Resolve
++	}
++}
++
+ // armAt resolves and records the addressed run-id.
+ // It refuses a generic verb that addresses a run-id with no seed.
+ // It wires the receiver's engine stack:
+@@ -644,7 +661,7 @@ func (c *loomCLI) loomPostRun(ctx context.Context, result shedengine.Result, run
+ 		frictionStatus = c.reflectHalt(haltNote{
+ 			Producer:  result.HaltedProducer,
+ 			State:     shedengine.StateBlocked,
+-			Reason:    result.Reason,
++			Reason:    blockedReason(result.HaltReport, result.Reason),
+ 			History:   result.History,
+ 			TraceFile: logger.TraceFile(),
+ 		})
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index de07e6510..73b38e732 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -301,14 +301,7 @@ func (c *loomCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) err
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+ 	if err == nil {
+ 		// A cwd the verb's resolver refuses is left to the verb's own resolve.
+-		resolve := lymcwd.Resolve
+-		switch {
+-		case cmd.Name() == shuttleengine.OutputPathsVerb:
+-			resolve = lymcwd.ResolveInside
+-		case verbActsOnWorktreeFiles(cmd.Name()):
+-			resolve = lymcwd.ResolveWithin
+-		}
+-		if location, resolveErr := resolve(cwd); resolveErr == nil {
++		if location, resolveErr := cwdResolver(cmd.Name())(cwd); resolveErr == nil {
+ 			hubgeom.ReconcileBeforeLoad(location)
+ 		}
+ 	}
+@@ -384,7 +377,7 @@ func inReviewGroup(cmd *cobra.Command) bool {
+ // That includes `step`, which drives a producer through `shedengine.Shed.Step`.
+ func verbUsesLightweightWiring(name string) bool {
+ 	switch name {
+-	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", "validate-description", "lint-comments", "lint-pattern", "lint-tiers", "strip-notebooks", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
++	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", validateDescriptionVerb, "lint-comments", "lint-pattern", "lint-tiers", "strip-notebooks", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
+ 		return true
+ 	default:
+ 		return false
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 70b71f1a3..e078b6cb6 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -9,6 +9,7 @@
+ // No run reflects its friction notes: a run ends at its Finalize row, and no row spawns a reflection agent.
+ // A `blocked` or `failed` halt and an interrupted stop write their Go halt note and spawn no reflection,
+ // so no stop holds the driver lock for a friction session and `lym loom resume` never waits on one.
++// A blocked halt's note quotes the producer's own report with its line breaks kept, such as an agent's stop report.
+ // An interrupted stop's note carries the `interrupted-stop` anomaly kind, never `producer-hard-failure`.
+ // A lym end of the run's processes, as a cancel, a teardown or a hand-over, stops a loop on purpose.
+ // The note of such a stop carries `deliberate-stop` instead.
+@@ -210,6 +211,8 @@
+ //
+ // `lint-comments` runs from the anchored directory, any directory below it, or anywhere in the records sibling.
+ // From each it acts on the same worktree's code checkout.
++// `validate-description` runs from any directory of the worktree or its records sibling, above a subdirectory anchor too.
++// From each it checks the same change description.
+ //
+ // # Output paths
+ //
+diff --git a/internal/loomcli/halt.go b/internal/loomcli/halt.go
+index 39f5bec40..1a9a20058 100644
+--- a/internal/loomcli/halt.go
++++ b/internal/loomcli/halt.go
+@@ -88,6 +88,15 @@ func writeHaltNote(frictionDir string, n haltNote) error {
+ 	return nil
+ }
+ 
++// blockedReason returns the reason a blocked halt's note quotes:
++// the producer's report with its line breaks kept when it gave one, and the one-line reason otherwise.
++func blockedReason(report, reason string) string {
++	if report != "" {
++		return report
++	}
++	return reason
++}
++
+ // reflectHalt writes n as a halt note and returns the envelope's "friction" status, always skipped.
+ // It spawns no reflection, so no stop holds the driver lock for a friction session.
+ // A note write failure only logs.
+@@ -164,7 +173,7 @@ func (c *loomCLI) loomAfterStep(ctx context.Context, res shedengine.StepResult,
+ 		return c.reflectHalt(haltNote{
+ 			Producer:  res.Producer,
+ 			State:     shedengine.StateBlocked,
+-			Reason:    res.Reason,
++			Reason:    blockedReason(res.HaltReport, res.Reason),
+ 			History:   res.History,
+ 			TraceFile: logger.TraceFile(),
+ 		})
+diff --git a/internal/loomcli/halt_test.go b/internal/loomcli/halt_test.go
+index cbb97c57f..fe742093c 100644
+--- a/internal/loomcli/halt_test.go
++++ b/internal/loomcli/halt_test.go
+@@ -287,18 +287,23 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 		tests := []struct {
+ 			name   string
+ 			reason string
++			// report is the result's HaltReport; empty leaves it unset.
++			report string
+ 			// wantAnomaly is the anomaly kind the note carries; empty skips the check.
+ 			wantAnomaly loomengine.AnomalyKind
++			// wantFenced is the fenced reason block the note carries; empty skips the check.
++			wantFenced string
+ 		}{
+-			{"BudgetExhausted", shedengine.ReasonBounceBudgetExhausted + ": Plan-Write", ""},
+-			{"Escalation", "stuck", loomengine.AnomalyEscalation},
++			{"BudgetExhausted", shedengine.ReasonBounceBudgetExhausted + ": Plan-Write", "", "", ""},
++			{"Escalation", "stuck", "", loomengine.AnomalyEscalation, "```\nstuck\n```\n"},
++			{"EscalationQuotesTheReportWithItsLineBreaks", "## Stop - a list", "## Stop\n\n- a list", loomengine.AnomalyEscalation, "```\n## Stop\n\n- a list\n```\n"},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 
+ 				f := newHaltFixture(t)
+-				res := shedengine.Result{Outcome: shedengine.RunBlocked, HaltedProducer: loomshed.NameWeave, Reason: tt.reason, History: make([]shedengine.HistoryEntry, 2)}
++				res := shedengine.Result{Outcome: shedengine.RunBlocked, HaltedProducer: loomshed.NameWeave, Reason: tt.reason, HaltReport: tt.report, History: make([]shedengine.HistoryEntry, 2)}
+ 
+ 				if got := f.c.loomPostRun(context.Background(), res, nil)["friction"]; got != frictionengine.StatusSkipped {
+ 					t.Fatalf("friction = %v; want %q", got, frictionengine.StatusSkipped)
+@@ -307,6 +312,9 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 				if tt.wantAnomaly != "" && !strings.Contains(note, "anomaly: "+string(tt.wantAnomaly)) {
+ 					t.Errorf("loom-halt.md = %q; want it to carry the %s anomaly", note, tt.wantAnomaly)
+ 				}
++				if tt.wantFenced != "" && !strings.Contains(note, tt.wantFenced) {
++					t.Errorf("loom-halt.md = %q; want its reason block %q", note, tt.wantFenced)
++				}
+ 			})
+ 		}
+ 	})
+diff --git a/internal/loomcli/validate.go b/internal/loomcli/validate.go
+index e196d5a58..eead6cb97 100644
+--- a/internal/loomcli/validate.go
++++ b/internal/loomcli/validate.go
+@@ -97,11 +97,14 @@ Example:
+ 	}
+ }
+ 
++// validateDescriptionVerb is the name of the `validate-description` loom subcommand.
++const validateDescriptionVerb = "validate-description"
++
+ // validateDescriptionCmd builds the `validate-description` subcommand: the standalone form of the
+ // check the Describe row's own gate runs, callable by the Describe agent before handoff.
+ func (c *loomCLI) validateDescriptionCmd() *cobra.Command {
+ 	return &cobra.Command{
+-		Use:         "validate-description",
++		Use:         validateDescriptionVerb,
+ 		Short:       "run the check the Describe row's own gate runs standalone against the current change description",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `validate-description runs summaryparser.ValidateDescription against the
+diff --git a/internal/loomcli/wiringfamily_pairhub_test.go b/internal/loomcli/wiringfamily_pairhub_test.go
+index aa174ca43..cb0f0bf38 100644
+--- a/internal/loomcli/wiringfamily_pairhub_test.go
++++ b/internal/loomcli/wiringfamily_pairhub_test.go
+@@ -333,10 +333,26 @@ func wiringWebsterParentBranch(t *testing.T) {
+ 
+ // wiringArmWorktreeFileVerbs arms lint-comments with the cwd at the template pair's records sibling over hub.
+ // The verb acts on the code checkout beside it and names the checkout as its worktree.
++// It also arms validate-description from a folder below the checkout's root.
++// From there the verb checks the same change description it checks from the root.
+ func wiringArmWorktreeFileVerbs(t *testing.T, hub *hubforge.Hub) {
+ 	root := hub.PairCodeWorktree(hubforge.TemplatePairSlug)
+ 	sibling := hub.PairRecordsSibling(hubforge.TemplatePairSlug)
+ 
++	subfolder := filepath.Join(root, "nested", "deeper")
++	if err := os.MkdirAll(subfolder, 0o755); err != nil {
++		t.Fatalf("MkdirAll(%s) = %v; want nil", subfolder, err)
++	}
++	t.Cleanup(func() { _ = os.RemoveAll(filepath.Join(root, "nested")) })
++	fromSubfolder := newLoomCLI()
++	if _, err := fromSubfolder.arm(subfolder, validateDescriptionVerb, nil); err != nil {
++		t.Fatalf("arm(%s, %s) = %v; want nil", subfolder, validateDescriptionVerb, err)
++	}
++	wantDescription := filepath.Join(root, "_lym", "landing", "summary.md")
++	if fromSubfolder.env.DescriptionPath != wantDescription {
++		t.Errorf("DescriptionPath = %q; want %q", fromSubfolder.env.DescriptionPath, wantDescription)
++	}
++
+ 	c := newLoomCLI()
+ 	if _, err := c.arm(sibling, "lint-comments", nil); err != nil {
+ 		t.Fatalf("arm(%s, lint-comments) = %v; want nil", sibling, err)
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index b49ce4acb..a9bc930c1 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -69,6 +69,8 @@
+ //
+ // A Stuck verdict whose OutputPointer.Halt is set blocks the run at its own row with the producer's Reason.
+ // It ignores OnStuck, is budget-exempt, and can only stop a run, never advance or route it.
++// The status file and the result's Reason hold that reason on one line,
++// and the result's HaltReport keeps its line breaks for a reader that quotes an agent's report whole.
+ // Its OutputPointer.HaltKind is persisted as the blocked status's halt_kind, and every other write clears it,
+ // so a driver that reads the status tells the halt's cause by the producer's named kind, never by the reason text.
+ // A set OutputPointer.ClearPauseAfter clears, in the same write, a pause_after naming the row, with its label.
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index 488b15472..a74cea845 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -125,6 +125,10 @@ type StepResult struct {
+ 	// On a paused step it is the same text the status file records as pause_reason.
+ 	// On a Stuck routed by OnStuck that leaves the run running, it is the producer's reason, empty when it named none.
+ 	Reason string
++	// HaltReport is the producer's own reason, trimmed, with its line breaks kept.
++	// It is set only alongside a blocked halt at a Stuck verdict's own row whose producer gave a reason;
++	// Reason and the status file hold the same text on one line.
++	HaltReport string
+ 	// ParentNotice is the producer's one-line notice for the run's parent, populated only alongside StateAwaiting.
+ 	ParentNotice string
+ 	// History is the full persisted history as it stands when this step returns, not only the
+@@ -429,7 +433,7 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 			if err := s.persistHalt(st.CurrentProducer, reason, nextHistory, kind, clearPauseAfter); err != nil {
+ 				return StepResult{}, err
+ 			}
+-			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, History: nextHistory}, nil
++			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, HaltReport: strings.TrimSpace(output.Reason), History: nextHistory}, nil
+ 		// An exempt Stuck skips the budget comparison below.
+ 		// Comparing would block the first exempt one, since the count already reads N after N counted Stucks.
+ 		// The count argument is st.History, the slice read at step 1, never nextHistory.
+@@ -581,6 +585,7 @@ func (s *Shed) Run(ctx context.Context) (Result, error) {
+ 			Outcome:        RunOutcome(res.State),
+ 			HaltedProducer: res.Next,
+ 			Reason:         res.Reason,
++			HaltReport:     res.HaltReport,
+ 			History:        res.History,
+ 		}, nil
+ 	}
+diff --git a/internal/shedengine/shed.go b/internal/shedengine/shed.go
+index 2809579f1..a90a17c4e 100644
+--- a/internal/shedengine/shed.go
++++ b/internal/shedengine/shed.go
+@@ -112,6 +112,10 @@ type Result struct {
+ 	HaltedProducer string
+ 	// Reason is set only alongside RunBlocked and RunAwaiting.
+ 	Reason string
++	// HaltReport is the producer's own reason with its line breaks kept.
++	// It is set only alongside a RunBlocked whose halting producer gave one;
++	// Reason holds the same text on one line.
++	HaltReport string
+ 	// History is the full persisted history as it stands when Run returns.
+ 	// It includes the entries that earlier invocations appended, not only this invocation's.
+ 	History []HistoryEntry
+diff --git a/internal/shedengine/step_test.go b/internal/shedengine/step_test.go
+index 8fc9e7758..5cc77171c 100644
+--- a/internal/shedengine/step_test.go
++++ b/internal/shedengine/step_test.go
+@@ -563,11 +563,13 @@ func TestStep_StuckReasonPersistence(t *testing.T) {
+ 		name   string
+ 		reason string
+ 		want   string
++		// wantReport is the HaltReport the result carries: the reason trimmed, line breaks kept.
++		wantReport string
+ 	}{
+-		{"supplied", "x", "x"},
+-		{"empty", "", ReasonNoOnStuckTarget},
+-		{"whitespace only", " \t\r\n ", ReasonNoOnStuckTarget},
+-		{"multi-line", "line one\r\n\nline two", "line one line two"},
++		{"supplied", "x", "x", "x"},
++		{"empty", "", ReasonNoOnStuckTarget, ""},
++		{"whitespace only", " \t\r\n ", ReasonNoOnStuckTarget, ""},
++		{"multi-line", " line one\r\n\nline two\n", "line one line two", "line one\r\n\nline two"},
+ 	}
+ 	for _, tc := range cases {
+ 		t.Run(tc.name, func(t *testing.T) {
+@@ -586,6 +588,9 @@ func TestStep_StuckReasonPersistence(t *testing.T) {
+ 			if res.State != StateBlocked || res.Reason != tc.want {
+ 				t.Errorf("State, Reason = %q, %q; want %q, %q", res.State, res.Reason, StateBlocked, tc.want)
+ 			}
++			if res.HaltReport != tc.wantReport {
++				t.Errorf("HaltReport = %q; want %q", res.HaltReport, tc.wantReport)
++			}
+ 			got := readStatus(t, statusPath, statusLockPath)
+ 			if got.State != StateBlocked || got.Error != tc.want || got.Activity.Wait != tc.want {
+ 				t.Errorf("persisted state/error/wait = %q/%q/%q; want %q/%q/%q", got.State, got.Error, got.Activity.Wait, StateBlocked, tc.want, tc.want)
