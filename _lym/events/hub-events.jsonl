@@ -9057,3 +9057,4 @@
 {"time":"2026-12-18T14:07:10.212535648Z","id":"e35489caa1dcb8a7","machine":"neve","actor":"ly:orch","handle":"T36","slug":"trial-writer-task-profile","kind":"board-write","what":"changed T36 trial-writer-task-profile: depends_on","why":""}
 {"time":"2026-12-18T14:07:12.713058575Z","id":"716f3369ed1c6066","machine":"neve","actor":"ly:orch","handle":"T51","slug":"answerer-swallows-operator-step","kind":"board-write","what":"changed T51 answerer-swallows-operator-step: depends_on","why":""}
 {"time":"2026-12-18T14:07:15.389234659Z","id":"332050eb9dcda3d9","machine":"neve","actor":"ly:orch","handle":"T11","slug":"planparser-extensionless-targets","kind":"board-write","what":"changed T11 planparser-extensionless-targets: depends_on","why":""}
+{"time":"2026-12-18T14:07:15.946036818Z","id":"a42244e6d4919a79","machine":"neve","actor":"ly:DOBBY","slug":"planparser-extensionless-targets","kind":"run-start","what":"started the run's first pass","why":""}
