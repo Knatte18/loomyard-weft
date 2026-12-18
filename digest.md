@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:00:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:00:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-probe-private-home
+
+- 12-18 21:00 landing by ly:DOBBY: tent-probe-private-home: landed as 42084e2a764a
+- 12-18 20:28 board-write by ly:orch: changed T16 tent-probe-private-home: released, status draft → none, because Draft offer: release closed-area with T16 tent-probe-private-home; no operator hold, farm wait or disabled tool in the bodies
+- 12-18 20:07 board-write by ly:triage: changed T16 tent-probe-private-home: handle B1 → T16, kind note → task, labels, priority, profile none → solid, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a darn task, solid since the fix spans every guarded directory and the refusal text (entry-types rule).
 
 ## dobby-catchup-board-ahead
 
@@ -224,11 +230,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
 - 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
 - 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
-
-## T16 tent-probe-private-home
-
-- 12-18 20:28 board-write by ly:orch: changed T16 tent-probe-private-home: released, status draft → none, because Draft offer: release closed-area with T16 tent-probe-private-home; no operator hold, farm wait or disabled tool in the bodies
-- 12-18 20:07 board-write by ly:triage: changed T16 tent-probe-private-home: handle B1 → T16, kind note → task, labels, priority, profile none → solid, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a darn task, solid since the fix spans every guarded directory and the refusal text (entry-types rule).
 
 ## T6 tent-policy-agent-cache
 
