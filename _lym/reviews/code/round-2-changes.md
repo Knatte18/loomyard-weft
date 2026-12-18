@@ -1,0 +1,9 @@
+cmd/lym/tierpurity_test.go
+internal/shuttleengines/shuttleengines_test.go
+internal/testkit/testmain/gitentry.go
+internal/testkit/testmain/gitentry_test.go
+internal/testkit/testmain/pushers.go
+internal/testkit/tmuxkit/serverenviron_test.go
+internal/testkit/tmuxkit/tmuxkit.go
+pattern/PATTERN-leaf-packages.md
+pattern/PATTERN-test-isolation.md
