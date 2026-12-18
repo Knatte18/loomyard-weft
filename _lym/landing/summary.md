@@ -1,20 +1,20 @@
-# Name the operator-step user note in the two-levels notice
+# Name the operator-step user note in the autonomy notice
 
-The notice the `beam-autonomy-two-levels` reinterpretation flags for a hub tells the operator what the move to the levels `halts` and `full` changes.
-Its line on a step only the operator can take named two effects: the run is held, and the step reaches the operator on Slack.
-At both levels the run relay now also files one user note on the board for such a halt, naming the step and the commands that close the note, lift the hold and resume the run.
-The line in `internal/dobbyengine/autonomyfold.go` now names that note too, so the notice matches what a hub gets.
+The notice built from `operatorStepLine` in `internal/dobbyengine/autonomyfold.go` describes what both autonomy levels do with a step only the operator can take.
+It named the hold and the Slack post, but not the user note the run relay now files on such a halt.
+The line now says that, at both levels, the run relay files one user note naming the step and the commands that close the note, lift the hold and resume the run.
 
-## Design decisions
+The change is one string constant; no logic changes.
+The wording of the hold and the Slack post is kept, joined to the new clause with a semicolon.
 
-- Only the notice's wording changes.
-  The reinterpretation keeps its ID, and its rewrite of the hub's files is untouched,
-  so a hub that already applied it is not told again; one that reconciles after this change reads the new line.
-- No test pins the notice's wording, and none is added: the line is text a person reads.
+## To check by hand
+
+- Read the new `operatorStepLine` against the user note the run relay files on an `operator-step` halt, and confirm the clause names what that note carries.
+  The diff does not touch the relay, so the match was not checked by running it.
+- No test was run for this change.
+  Check whether a test pins the old notice text and needs the new wording.
 
 ## Merge danger
 
-**Door:** one-way
-**Blast radius:** reconcile
-
-A hub that reconciles while this is in place shows the new line, and a revert does not unsend that notice.
+**Door:** two-way
+**Blast radius:** dobbyengine
