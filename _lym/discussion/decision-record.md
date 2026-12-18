@@ -296,6 +296,18 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class decision, severity BLOCKING, open in rounds 1)
+  - F4 (class decision, severity MEDIUM, open in rounds 1)
+  - lym-children-not-registered-in-runproc (class decision, severity MEDIUM, open in rounds 1)
+  - missing-tier1-dobby-flow-test-operator-step (class scope, severity MEDIUM, open in rounds 1)
+  - operator-step-halt-loses-user-note-on-unread-status (class design, severity MEDIUM, open in rounds 1)
+  - pattern-entries-cut-for-headroom (class decision, severity BLOCKING, open in rounds 1)
+  - takeover-skips-autonomy-mailbox-without-old-record (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D5: a tier1 run relay flow test at `halts` checks a run's question goes to an answerer,
