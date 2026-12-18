@@ -1,0 +1,16 @@
+{
+  "slug": "batten-fabric-test-restructure",
+  "handle": "T2",
+  "title": "Restructure the battencli and fabriccli tests after the hub templates",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6c43198413d1e4c8d77aaadbe2e5cbe3b9ff568e",
+  "landing_time": "2026-12-18T17:17:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
