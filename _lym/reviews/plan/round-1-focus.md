@@ -1,0 +1,17 @@
+---
+round: 1
+focus:
+  - "Fidelity: find which card carries each Constraint in the decision record (PATTERN-config-layers move-table entry for gate.farm.slots, PATTERN-lym-release on the peer service's channel). Settle whether any card carries them, and whether any card adds scope the record does not license."
+  - "Fidelity: D10 details. Settle which card carries the discovery port's tailnet-only listen and firewall scope with the ten-minute retry, the own-user unit's RestartPreventExitStatus statuses, the 'enable without start' case beside a running own-user server, and the lingering-refused root step."
+  - "Fidelity: D11 details. Settle which card carries the WSL-without-farm-user run (records port 2222 and no mode, starts nothing, names the Windows script) and the later run that records farm-user mode and keeps that port. Settle which card carries the refusal inside a tent and the run under a strand."
+  - "Test economy and tiers: the acceptance criteria put 'lym peer start' units, tent refusal and WSL cases at tier1, while Shared Decisions 'test tiers' and 'tier0 budget' put them at tier0 over the recorded systemd boundary. Read cards 8, 9 and 10 to settle which tier each planned test uses, whether each test is admitted by the test-economy rule, and whether the budget figures cover every new tier0 test."
+  - "Card claims against the code: read each claim about peerengine record.go and setup.go, peercli verbs.go (setupNote, refuseGrant), gatecli farmssh.go and farmmachine.go, and machinecli farmserver.go and start.go in the code. Check who reads or writes Record.Setup, RevokedPeer.Setup and setup-applied across the call chain, and whether cards 1, 4, 9 and 13 leave a reader or writer behind."
+  - "Deleted or narrowed tests: cards 1, 4, 9 and 13 stop writing or reading the old setup-applied file, the hub-side Windows script and the hub-rendered cmd. Read each test file they narrow whole and settle whether every test there is listed with its destination."
+  - "Card order and After: card 9 (start-engine) and card 10 use what cards 4, 7 and 8 create, and card 12 uses card 10. Check each card's After field and Uses against the later cards, and check that card 3's keys mode exists before card 4's script checks it."
+  - "Reachability and attack surface: for the keys mode, the wrapper's login-user check, the 'policy peer with no public key' refusal, the parked-ports refusal and the forward recheck, settle which named input reaches each branch once the upstream checks pass. Settle whether each new verb or mode (peer start, farm keys, peer-service) states what it can skip and what bounds it."
+  - "Granularity and glyphs: check Edit cards for source-path-only targets while Intent names symbols, for missing re-sign arrows where parameters or results change (KeyLines, SyncPolicy, HasFarmUser, Approve, pinHubs and others), and for Extends on refs the card rewrites."
+  - "Verify lines and ImpactSummary: check that no Verify line names a raw test command, and that each Edit, Extends and Delete card carries a ImpactSummary stating a real conclusion."
+  - "Cards against the overview: check that each card agrees with the Shared Decisions (root-step records, boot id seam, packages, where the units live, discovery port 42099). Settle whether any card contradicts another on the Dirs fields, the revision constants or the RootSteps.Packages value."
+---
+
+Seed focus for round 1. Entries name where to look and the question to settle. None of them pre-states a verdict.
