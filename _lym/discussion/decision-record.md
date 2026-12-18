@@ -225,3 +225,7 @@ Rationale: Both tasks are released ahead in the queue and their bodies name line
 <!-- lym:ruling parent-594047 -->
 - Ruled by parent on 2026-12-18, on finding F2: Accept D9's rule as the cause of the three Loosened-Check trailers of 4f384ace8; the removals stay and no measurement note is filed. Why: the checks pinned injected seams D9 retires, so no figure exists to measure.
 <!-- /lym:ruling parent-594047 -->
+
+<!-- lym:ruling arbiter-r1-4fcee2 -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 1 at Code-Bouncer of run loomcli-core-landing-wiring: Keep both AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer. D3's drop covers only subtests whose rule landingshed's tests hold, and no table row drives these two wired-seam cases. The queue family stays under D3's 2,600 bar, at 2,461, and the change description's two design-decision bullets stand.
+<!-- /lym:ruling arbiter-r1-4fcee2 -->
