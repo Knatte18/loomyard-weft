@@ -1,0 +1,8 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "758296f4e2edd31db46f9bb38fb14efb91e3b267937b9e1d93b8f4b96381b9bb"
+}
