@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:25:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:27:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tmuxkit-closure-cut
+
+- 12-18 07:27 settle by ly:AUTONOMY: started an answerer for question #9088 from ly:tmuxkit-closure-cut:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
+- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
 
 ## git-lookups-in-process
 
@@ -166,13 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
 - 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
 - 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
-
-## tmuxkit-closure-cut
-
-- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
 
 ## loomcli-test-restructure
 
@@ -600,10 +601,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T13 stall-watch-open-concerns
 
 - 12-17 09:57 board-write by ly:orch: changed T13 stall-watch-open-concerns: project none → unattended-nights
-- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: released, status draft → none, because triage of B3: release the darn task made from it; it carries no feature label or operator hold
-- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: depends_on, because triage of B3: the waits its note item names, the autonomy rework and the entry type rule set
-- 12-17 07:26 board-write by ly:triage: changed T13 stall-watch-open-concerns: handle B3 → T13, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note B3: a group of one bug note becomes a darn task with profile light; labels name the modules its concerns touch
-- 12-17 07:26 board-write by ly:orch: created B3 stall-watch-open-concerns (note)
 
 ## T26 autonomy-board-module
 
@@ -848,6 +845,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:34 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-policy-refused` (`tenting-approved-policy-refused`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-policy-refused`, because B1 was the only listed note; it became its own light darn task by the one-group rule and was released with no dependencies, as it named none and no board write asked for a chain.
 - 12-17 07:33 board-write by operator: changed T8 gitshim-faster-commit: depends_on; changed T9 tenting-shim-only: depends_on; changed T2 tenter-check-slow-loose-objects: depends_on; changed T5 step-loop-idle-stalled-unbounded: depends_on; changed F1 area-trial-sand-a8d11e-decisions: depends_on; removed T3 area-trial-sandboxes-round-3
 - 12-17 07:30 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T19 skills-only-load-sources: depends_on; changed E3 drift-defer-parent-only: depends_on; removed T10 sandbox-verb-broker
-- 12-17 07:27 settle by ly:triage: the triage agent settled its line: tasks made: `stall-watch-open-concerns` (`stall-watch-open-concerns`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stall-watch-open-concerns`, because Made the one listed bug note a darn task with profile light and released it, waiting on autonomy-full-module and entry-type-rule-set. Left the chain notice against one-instruction-per-job unchained, since that task is a read-only study that only commits a report.
-- 12-17 07:25 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
