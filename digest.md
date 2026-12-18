@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:54:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:57:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## board-triage-start-verb
 
+- 12-18 11:57 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries F6, unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam, as ruling arbiter-r1-493d46 did; D8 has the dobby conclude the agent from the triage record and only the prime's or a beam's dobby does, which the code bears out. It leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and a green live gate, and the judge's verdict is CONVERGED, so accept.
 - 12-18 11:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 11:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -860,5 +861,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:17 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-boot-restar-followup-f717e5`; notes waiting: none; notes gone: none; tasks released: none, because I set triage_skip on the one listed note, farm-boot-restar-followup-f717e5 (E2), and made no task: its check needs a reboot of a Windows farm machine with no one logged on, which no run agent here can do. It is a step for the operator once farm-boot-restart lands, so the orch may want to file it as a `user` note then.
 - 12-17 12:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 12:55 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T9 host-step-one-confinement
-- 12-17 11:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
