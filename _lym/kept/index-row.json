@@ -1,0 +1,16 @@
+{
+  "slug": "tent-grants-by-tool-query",
+  "handle": "T12",
+  "title": "Research: tent grants from fixed system reads plus caches the tools name",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4a28de31d4db0fc93e980bfef985581e7f69b7a1",
+  "landing_time": "2026-12-18T16:25:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
