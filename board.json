@@ -1229,9 +1229,9 @@
       "isolated": false,
       "brief": "A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand",
       "body": "## Seen\n\nOn 2026-12-18 a burst of board writes, `lym board set-deps` over many tasks while the dobby and triage also wrote, held the board lock while a write's push was due.\nThe push was deferred, and the board stayed ahead of origin.\nTwice that afternoon the next step then refused:\nthe dobby's start of a task (`batten run: the catch-up failed`) and later the dobby's whole catch-up from origin,\nboth with \"a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`\".\nThe dobby scheduled nothing until the orch ran `lym board sync` by hand.\n\n## Idea\n\nA deferred push is the board's own pending work, not a conflict.\nThe catch-up, and the write that held the lock once it releases it, push the pending board commit themselves,\nthe way `lym board sync` does, and refuse only when that push fails.\n",
-      "status": "draft",
       "created": "2026-12-18T14:43:33Z",
       "revised": "2026-12-18T14:44:04Z",
+      "released": "2026-12-18T14:44:11Z",
       "profile": "light"
     }
   ],
