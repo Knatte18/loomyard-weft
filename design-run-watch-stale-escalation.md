@@ -2,8 +2,6 @@
 
 `run-watch-stale-escalation` · Task · bug, dobby, arbiter
 
-Depends on: [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md)
-
 On 2026-12-18 the code review of `finalize-gate-reruns-same-head` escalated with cause `decision` at 11:23:02.
 The run's arbiter accepted the round at 11:23:05 and the run went on to Describe.
 The orch still got a `[run watch]` line, mail #9234, saying the run was halted and awaiting the parent at Code-Bouncer, and no line saying the arbiter had settled it.
