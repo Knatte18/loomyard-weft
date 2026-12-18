@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:04:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:04:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## battencli-code-share-restructure
 
+- 12-18 18:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 18:04 settle by ly:RELAY: started an answerer for question #9502 from ly:battencli-code-share-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
 - 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
