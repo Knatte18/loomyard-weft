@@ -1,0 +1,12 @@
+titles:
+    - creel's machine mail stays on its Slack relay in this task (F14)
+    - 'F15: later root steps on a farm machine'
+    - Shorten PATTERN-gitrepo-client-boundary
+    - Shorten PATTERN-owner-machine
+    - Shorten PATTERN-agent-addressing
+    - Shorten PATTERN-tent-exits
+    - The peer service's policy test lives in farmserve_test
+    - InWSL also reads the kernel release
+    - peer join reads lacking root steps through peercli's helper
+    - The lacking-package lines' command lives in farmInstallCommand
+    - An offer carries the toolchain library packages too (F29, choice b)
