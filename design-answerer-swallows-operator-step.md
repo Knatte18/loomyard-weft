@@ -2,7 +2,7 @@
 
 `answerer-swallows-operator-step` · Task · bug, orch, tender
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md)
+Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md)
 
 ## Seen
 

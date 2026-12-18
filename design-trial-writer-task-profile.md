@@ -2,7 +2,7 @@
 
 `trial-writer-task-profile` · Task · enhancement, board
 
-Depends on: [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md)
+Depends on: [`autonomy-board-module`](design-autonomy-board-module.md), [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md)
 
 ## Seen
 

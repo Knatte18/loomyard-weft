@@ -259,7 +259,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "run-relay-split",
         "autonomy-board-module",
         "arras-hint-lacks-motif-reason"
       ],
@@ -299,39 +298,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 2961,
-      "handle": "T25",
-      "slug": "run-relay-split",
-      "title": "The run relay as its own core package, with the user note for an operator-only step",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "orch",
-        "creel",
-        "board",
-        "stencil",
-        "heddle",
-        "cwd",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-machinery-core's halt classing and whole way forward, and board-triage-start-verb's lym board release-offers and offers kept by revised. Code facts: every file of internal/autonomyengine but release.go belongs to the relay and moves by git mv; orchroute/runpost.go, creelcli/daemon.go, orchcli/notify.go, beamcli/dobbyautonomy.go and shuttleparity/producers_test.go name its symbols; agentname.FormatScopedProgram takes RELAY with no new code; a scoped RELAY name reads as a run agent's to boardengine.IsRunAgentSession today, so the note's admission goes in internal/boardengine/taskguard.go and covers every board write verb.\nDelivers: D5 whole: internal/relayengine at every level signed RELAY, routing, fallback and tended mark, the takeover of the old record and of the AUTONOMY mailbox, and the removal of the old autonomy/tick.json. D3's relay steps: the hold's reason naming the step, one user note per halt, the board's admission of the relay's name for a user note only, and the note-closing command in the knock-off, which run-machinery-core left out. D6's frame: internal/autonomyengine rebuilt as the module the dobby runs only at full, read each tick, acting through lym children under the unscoped AUTONOMY name, with its own creel client, its cache and its pinned import set; in this part it carries one step, the release offers. D7's once-a-tick call for the release offers with the minute's bound and the read of each draft before its mail. The takeover hands Offered and Pending to the module's cache, and converts an entry a build older than board-triage-start-verb left. Lines for triage, intake and tidy still go to the orch through the relay until autonomy-board-module. D11's role text on the run relay's mail beside the module's, and the glossary lines for the run relay and the answerer.\nExports: relayengine's hand-over of a line, its tick and its tick record, called by internal/beamcli, internal/orchroute and internal/creelcli in this part; the rebuilt module's per-tick call, made by the dobby's wiring in internal/beamcli in this part; lymdirs' relay directory name, read by internal/relayengine in this part.\n\nThe part changes these packages:\n\n- internal/relayengine (about 560 changed lines)\n- internal/autonomyengine (about 300 changed lines)\n- internal/beamcli (about 170 changed lines)\n- internal/orchroute (about 35 changed lines)\n- internal/creelcli (about 30 changed lines)\n- internal/orchcli (about 15 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- internal/boardengine (about 120 changed lines)\n- internal/shuttleparity (about 5 changed lines)\n- internal/dobbyengine (about 130 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils (about 35 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- pattern (about 60 changed lines)\n- docs (about 40 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:57:02Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "c9c11a1b3b5d008e47509313f296b5b7b9ee702176d30925aed257cc194f93ae"
-    },
-    {
       "id": 2962,
       "handle": "T26",
       "slug": "autonomy-board-module",
@@ -349,9 +315,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "run-relay-split"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-relay-split's module frame, which runs only at full and carries the release offers, the run relay that takes every line the module does not, and board-triage-start-verb's lym board triage start and its record. Code facts: the triage and sweep lines are in internal/dobbyengine/triage.go, the intake step and its memory in intake.go, and the tidy conclusion in tidy.go (settleTidy, tidyRemovesNotes); the intake verb is internal/boardcli/intakestart.go; the board has no admission by program name but the one run-relay-split adds for the relay.\nDelivers: D6's rest: stopclass.Decide per item and its three verdicts, stopclass.OperatorReach, the instructions that put an item to the operator by user note and keyless knock-off, dropped and failed verbs, and the board's admission of the module's name for its own steps only. D7's rest: the in-process hand-over of triage and sweep lines, a triage agent's conclusion, a tidy report and an intake conclusion, with its outcomes and the triage memory; the split of a line by each note's verdict; the Decision title check; sweep lines only while the module runs; and the intake timer in place of the dobby's timed step. D8's rest: the module runs lym board triage start in place of the dobby's own step and takes the hand-on while it runs, the intake verb's left-out issues and the issue memory moved to the module's cache, and the tidy report's removal list with the re-check before each removal. D11's Knock-offs rule in orch-role.md. D12 whole, with the lines earlier parts already corrected checked against it. The docs on the split's work as a whole: the autonomy prose of docs/overview.md.\nExports: The module's hand-over of a line and its outcome, called by the dobby's tick through internal/beamcli in this part; stopclass.OperatorReach, called by internal/autonomyengine and by the run relay's operator instruction in this part; the leave-out list of lym board intake start, passed by internal/autonomyengine in this part.\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 800 changed lines)\n- internal/dobbyengine (about 560 changed lines)\n- internal/beamcli (about 140 changed lines)\n- internal/boardcli (about 150 changed lines)\n- internal/boardengine (about 80 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils (about 30 changed lines)\n- internal/heddleengine (about 15 changed lines)\n- pattern (about 10 changed lines)\n- docs (about 40 changed lines)\n",
@@ -379,7 +343,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module"
       ],
       "isolated": false,
@@ -407,7 +370,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch"
       ],
@@ -433,7 +395,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-relay-split",
         "autonomy-board-module"
       ],
       "isolated": false,
@@ -504,7 +465,6 @@
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
       "order": [
-        "run-relay-split",
         "autonomy-board-module",
         "stall-watch-open-concerns",
         "account-cap-after-quota-reset",
@@ -913,7 +873,6 @@
       "recipe": "darn",
       "depends_on": [
         "trial-writer-task-profile",
-        "run-relay-split",
         "autonomy-board-module",
         "arras-hint-lacks-motif-reason"
       ],
@@ -940,7 +899,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module",
         "stencil-shared-run-calls"
       ],
@@ -1041,7 +999,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
@@ -1103,7 +1060,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
@@ -1163,7 +1119,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
@@ -1191,7 +1146,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
@@ -1275,7 +1229,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
