@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "761a5ccca64bb3d1e55b9a3f890f852361d098a8",
+  "added_decisions": [
+    {
+      "title": "The bump waits for tenter to give a nested start a writable temp dir",
+      "digest": "6d70dfdd469c31e628aaf0d857f597ab6d98d847923fe23ace0fbaa44c089794"
+    },
+    {
+      "title": "Bump to v0.13.0 instead of v0.12.0",
+      "digest": "6291a957c9846df1fc099efc276f2ede8f81d89f8eff1f6ad72e11172cbc57bc"
+    }
+  ]
+}
