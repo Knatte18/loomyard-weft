@@ -456,7 +456,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe raddle filing line in `internal/loomshed/raddlefile.go` always says \"every filed task is released, bar one under a park\",\nwhether or not any filed task stands under a park.\nFor autonomy-full-module (2026-12-17) none of the five filed tasks was parked, and the orch relayed the clause to the operator as a fact once before.\n\n## Idea\n\nName the parked tasks in the line, and leave the clause out when none is parked.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-17T07:57:27Z",
       "revised": "2026-12-17T07:57:56Z",
       "released": "2026-12-17T07:58:05Z",
