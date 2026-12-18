@@ -660,29 +660,6 @@
       "profile": "solid"
     },
     {
-      "id": 2969,
-      "handle": "T2",
-      "slug": "gitshim-faster-c-followup-2ceaf8",
-      "title": "Measure the whole brokered commit step by step",
-      "kind": "task",
-      "labels": [
-        "research",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Measure the whole brokered `git commit -m` of one changed file, split step by step, so the next cut targets the largest remaining step.\n\n## Background\n\nThe board entry for making a commit through the git shim fast asked to measure where the time goes step by step, with the hooks apart from the broker.\nThe change that started tenter once in place of three times measured only the host side (393.7 ms before, 140.2 ms after, on Neve).\nThe arbiter of that run left the whole-commit measurement outside it.\n\n## What to measure\n\nAt the current tip, under one setup, time each of these for one brokered `git commit -m` of one changed file:\n\n- the shim's steps inside the tent, its rev-parse and git config lookups;\n- the repository's commit hooks;\n- the socket round trip;\n- the broker's placement reads: tmux pane listing, git worktree list, identity records and config reads;\n- the host part, the tenter start included.\n\n## Caps and who runs it\n\n- The writer runs every timing from its own pane, inside its tent, in the task's own worktree.\n- One input: a commit of one changed text file in the task's worktree, on the machine the run is on.\n- 10 repeats of the whole commit, plus 3 warm-up commits that are not counted.\n- No model calls are part of the measurement.\n- The writer keeps scratch files under the worktree's `.scratch/`, and keeps every other rule and shell guard.\n\n## Report\n\nA report under `docs/research/` with a table of each step's median and spread over the 10 repeats, the largest step named, and one proposal for cutting it.\nThe run changes no code.\n",
-      "status": "draft",
-      "created": "2026-12-17T08:09:11Z",
-      "revised": "2026-12-17T08:10:00Z",
-      "released": "2026-12-17T08:10:03Z",
-      "profile": "research",
-      "project": "closed-area"
-    },
-    {
       "id": 2970,
       "handle": "T18",
       "slug": "arras-hint-lacks-motif-reason",
