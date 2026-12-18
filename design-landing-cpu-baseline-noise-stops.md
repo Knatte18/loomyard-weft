@@ -2,7 +2,7 @@
 
 `landing-cpu-baseline-noise-stops` · Task · bug, gate, landing, dobby, farm
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md)
+Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md)
 
 Imported from [issue #492](https://github.com/Knatte18/loomyard/issues/492), with [issue #493](https://github.com/Knatte18/loomyard/issues/493) folded in.
 
