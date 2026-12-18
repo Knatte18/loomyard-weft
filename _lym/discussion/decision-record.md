@@ -26,6 +26,16 @@ Only a cancel or a hand-over to another machine leaves a run halted for its pare
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class consistency, severity BLOCKING, open in rounds 1)
+  - F5 (class decision, severity LOW, open in rounds 1)
+  - no-test-pins-beamdown-suspend (class design, severity MEDIUM, open in rounds 1)
+  - resume-stop-shares-restep-cap (class design, severity MEDIUM, open in rounds 1)
+  - status-spec-missing-resume-stop-key (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
