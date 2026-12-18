@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:34:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:34:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## guards-refused-scoper-none
+
+- 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-start-root-steps
 
@@ -487,7 +491,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 07:18 landing by ly:DOBBY: beam-to-root-driven: landed as 3dc19770cc7d
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 11:34 board-write by ly:orch: changed T20 beam-to-root-driven: released, status draft → none
 
 ## test-prune-heavy-followup-e53fa5
 
