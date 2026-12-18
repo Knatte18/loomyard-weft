@@ -1,0 +1,40 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on two decision-class findings, F2 and F4, neither BLOCKING. The task's scope is closed, so I ruled both as accepted gaps that keep the task within the board entry's goal, and neither ruling leaves fixer work.\nF2: the Goal's per-hour figure for process starts and CPU needs a deployed build whose dobby drives about ten runs. No branch checkout and no run agent can produce it, and the code's correctness does not depend on it. The change description already says outright that no figure is given. The measurement is filed as a follow-up.\nF4: the skip covers a running child under a held Go driver lock. go is the template default driver_kind in internal/sheddriver/template.yaml. The change description explains why the other states keep their probe passes, and extending the skip needs new readings that the listing does not have today. The llm-driven running child and the halted child whose revival is spent are filed as a follow-up.\nThe round-1 fixer already fixed F1, F3, F5 and F6 in a629840c8, 1c4372410 and 8489aa7bd, and no BLOCKING finding is open. The judge's CONTINUE verdict stands on gating F1, and round-2-focus.md sets up a re-review of those fixes. So I closed the segment with a plain continue, flagging no finding in scope, instead of an accept that would skip that re-review.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue dobby-pass-wave-cpu --why \"Arbiter rulings: F2 accepted as a gap, since the per-hour process and CPU figure needs a deployed dobby with about ten runs, and it is filed as a follow-up to measure after deploy. F4 accepted as a gap: the skip covers the go-driven running child, go being the template default driver, and the llm-driven and spent-halted cases are filed as a follow-up. Neither ruling leaves fixer work. The segment continues without in-scope findings because the judge's CONTINUE verdict stands on gating F1, whose round-1 fix (with the F3, F5 and F6 fixes) still needs the round-2 re-review its focus file sets up.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-cpu/_lym/shed/dobby-pass-wave-cpu/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-cpu/_lym/shed/dobby-pass-wave-cpu/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dobby-pass-wave-cpu --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap. The before-and-after per-hour figure for process starts and CPU cannot come from a branch, so it is measured after deploy, and the run neither waits for it nor delivers it.",
+      "follow_up": {
+        "title": "Measure dobby pass process starts and CPU per hour after deploy",
+        "body": "Once the change that gives no probe-tick pass to a run whose child is driving is deployed, measure the lym process starts and CPU seconds per hour on a hub whose dobby drives about ten runs. Compare the figures with the pre-change waves seen on Neve on 2026-12-18, which were about 30 processes and about a minute of CPU every 30 seconds. The change's run could not give the figure because it needs a deployed build under real load, so the ruling on F2 accepted the gap.",
+        "labels": [
+          "dobby",
+          "batten"
+        ]
+      }
+    },
+    {
+      "finding": "F4",
+      "call": "Accept the narrowing. The skip covers the running child under a held Go driver lock, the template default driver. The other unchanged states keep their probe passes in this run.",
+      "follow_up": {
+        "title": "Skip probe passes for llm-driven running and spent-halted children",
+        "body": "The dobby skips a probe-tick pass only for a running child under a held Go driver lock. Two other unchanged states still start a three-process pass every probe interval. The first is a running child under an llm driver, which holds no Go driver lock. The second is a halted child whose revival this episode is already spent and whose binary re-step is not due. Skipping these needs two process-free readings in the dobby's run listing, one for a live llm driver and one for a spent revival with no due re-step. Neither reading exists today. The ruling on F4 accepted the narrowing and left this work out of the run.",
+        "labels": [
+          "dobby",
+          "batten"
+        ]
+      }
+    }
+  ]
+}
