@@ -1,0 +1,16 @@
+{
+  "slug": "battencli-code-share-restructure",
+  "handle": "T12",
+  "title": "Fold battencli verb runs that its census shows as its git bulk",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0b4ff936bbfe80568e5c7528f18cf3330516a15d",
+  "landing_time": "2026-12-18T18:33:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
