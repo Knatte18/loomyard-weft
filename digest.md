@@ -1,24 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:58:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:05:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 stencil-shared-c-followup-992085
+## T12 tenter-bump-probe-fix
 
-- 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
-- 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
-
-## stencil-shared-code-rules
-
-- 12-18 12:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
-- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
-
-## tenter-bump-probe-fix
-
+- 12-18 13:05 board-write by operator: removed T12 tenter-bump-probe-fix
 - 12-18 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 12:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the removal of the replaced-binary restart. Commit 1886d6e76 added StartThroughReplacement as a stopgap until tenter's probe was fixed. Under v0.11.0 it is dead code whose doc comments are now false, and it would hide the replaced-binary half of the proof subtest. F2-F4 are fixed, no BLOCKING finding is open and the live gate is not red, so the ruling leaves no fixer work.
@@ -38,6 +25,20 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
 - 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
+
+## E2 stencil-shared-c-followup-992085
+
+- 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
+- 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
+
+## stencil-shared-code-rules
+
+- 12-18 12:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
+- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
 
 ## loomcli-core-landing-wiring
 
@@ -829,18 +830,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## drift-config-stale-reinterpret
 
 - 12-17 13:24 landing by ly:DOBBY: drift-config-stale-reinterpret: landed as 42fdabfadb85
-- 12-17 13:02 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 13:00 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 farm-boot-restar-followup-f717e5
 
 - 12-17 13:17 board-write by ly:triage: changed E2 farm-boot-restar-followup-f717e5: triage_skip, because note farm-boot-restar-followup-f717e5 left out of triage: its work waits on another machine and the operator (triage rules, Making a task, triage_skip)
 - 12-17 13:17 board-write by operator: created E2 farm-boot-restar-followup-f717e5 (note)
-
-## row-output-paths-from-lym
-
-- 12-17 13:01 landing by ly:DOBBY: row-output-paths-from-lym: landed as 28a7f514a37a
-- 12-17 13:01 board-write by operator: removed T35 row-output-paths-from-lym
 
 ## Events with no entry
 
