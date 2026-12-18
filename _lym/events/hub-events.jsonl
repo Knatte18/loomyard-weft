@@ -9229,3 +9229,4 @@
 {"time":"2026-12-18T15:39:43.500992553Z","id":"ab07a24fe94f4d7e","machine":"neve","actor":"ly:orch","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-18T15:39:43.698618639Z","id":"cfa54f686abb9868","machine":"neve","actor":"go-rule","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"driver opened at paused of Finalize: a stop an earlier driver left unrecorded","why":""}
 {"time":"2026-12-18T15:39:48.70647109Z","id":"ebc07e45bfbdea21","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-18T15:39:49.031871123Z","id":"a8a3cad3d4d73a51","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 6 batched events to the orch: 42dbc229966f141e, 66616779048e010b, 67cd717d3ce0dacd, 53f8f39dfbbb1561, 6b22a5de0d3c2b60, cf332ab5e8058af5","why":""}
