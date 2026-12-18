@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:30:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:30:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-place-ignores-host-load
+
+- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
+- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## T32 farm-vcs-stamp-cost-split
 
@@ -15,12 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
-
-## T20 gate-place-ignores-host-load
-
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
-- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## tmuxkit-closure-cut
 
