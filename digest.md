@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gates-skip-guards-and-new-tests
 
+- 12-18 17:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 17:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:59 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep the darn-guards marker and leave the template's default gates without darn-guards (option b would turn the guard pass on for every new hub, wider than the entry's goal); the fixer takes option (a), stating in pattern/PATTERN-test-only-code.md after the marker line that every hub of this repository declares gate.gates.darn-guards, since a marker naming an undeclared key refuses the gate. Continue also re-reviews the round-1 fix of the gating F1.
 - 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9426 to ly:gates-skip-guards-and-new-tests:darn, because the orch answered the forward of the question
