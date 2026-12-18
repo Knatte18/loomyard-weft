@@ -1,0 +1,700 @@
+diff --git a/contracts/orchrole/role-intake.md b/contracts/orchrole/role-intake.md
+index 809925b29..b0f3be2c9 100644
+--- a/contracts/orchrole/role-intake.md
++++ b/contracts/orchrole/role-intake.md
+@@ -16,18 +16,24 @@ To start one:
+ - Run `lym board intake start`.
+   It starts the agent over every open issue no entry records, and prints `"issues":[]` with nothing started when there is none.
+   The issues it prints under `"waiting"` wait for the operator's vetting, as below.
++- `"flood":true` means more issues wait for that vetting than one intake takes:
++  it started no agent, trusted issues included, and `"waiting"` holds only the first of them.
++  Tell the operator its `"waiting_summary"` and that intake takes no issue in until enough of them are vetted or closed.
+ - A refusal naming a running intake agent means one is at work already: tell the operator, and start no other.
+ - A refusal naming another machine means the prime is owned there: tell the operator the orch it names, which runs the start.
+ - Any other error envelope is handled as a lym bug under Where a finding goes in `role-findings.md`.
+ 
+ The intake report reaches you as the dobby's `[dobby intake]` line through the run relay,
+ or at `full` as the autonomy module's `[autonomy]` mail:
+-once the agent is concluded, and, from the module's intake timer, when a listing finds only issues that wait for the operator's vetting.
++once the agent is concluded, and, from the module's intake timer,
++when a listing finds only issues that wait for the operator's vetting, or a flood of them.
+ 
+ - An issue named as waiting for the operator's vetting holds text from an account
+   that is neither the hub's own nor one `board.intake_trusted_logins` lists.
+   It stays open on GitHub and off the board until the operator vets it, which is the `vet-issue` row's step in `lym beam autonomy`.
+   Tell the operator its number and that it waits, and never vet it yourself.
++  When the report gives a count with the first numbers, tell the operator the count and the numbers it names,
++  and that the rest stand open on GitHub among the issues an account the hub does not trust wrote to.
+   Ask the operator to give, with the vetting, the number of comments the issue held when they read it;
+   never count them yourself, since a comment added after the reading would then pass as vetted.
+   Once the operator says it is vetted,
+diff --git a/contracts/stencils/autonomy/autonomy-kind-intake.md b/contracts/stencils/autonomy/autonomy-kind-intake.md
+index 3870f7983..8609e5846 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-intake.md
++++ b/contracts/stencils/autonomy/autonomy-kind-intake.md
+@@ -1,6 +1,7 @@
+ A `[dobby intake]` line, or the autonomy module's intake line: the repository issues the intake agent took onto the board as notes,
+ or the issues the module's intake timer found waiting with no agent started.
+ It names what was taken and settles nothing by itself.
++A flood of waiting issues is named once, by count and first numbers, and keeps the timer from starting any agent until it is gone.
+ An issue it names as waiting for the operator's vetting is on GitHub alone:
+ vetting it is the `vet-issue` row's step, and `role-intake.md` is the role text that gives the orch its part.
+ Tell the operator its number, and import it with `lym board intake import` only once the operator says it is vetted,
+diff --git a/contracts/stencils/beam/beam-template-intake.md b/contracts/stencils/beam/beam-template-intake.md
+index 2137b5f6a..83886fe2a 100644
+--- a/contracts/stencils/beam/beam-template-intake.md
++++ b/contracts/stencils/beam/beam-template-intake.md
+@@ -2,7 +2,8 @@
+      to take the hub repository's open issues onto the board.
+      It is filled via internal/stencil.Fill (internal/intakeagent's Prompt) and typed into the agent's session as its entire instruction set.
+      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
+-     {{.issues}} is the bulleted list of the numbers of the issues the agent works, {{.report_path}} the one file the agent writes,
++     {{.issues}} is the bulleted list of the numbers of the trusted issues the agent works,
++     with one bullet naming those that wait for the operator's vetting by count and first numbers, {{.report_path}} the one file the agent writes,
+      {{.parent_directive}} the parent directive rendered by internal/parentdirective, naming the nearest live orch when there is one,
+      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective. -->
+ 
+@@ -57,9 +58,10 @@ The board lets you write only the four outcomes below, and only for these issues
+    that issue gets its `failed` line at once, with the refusal and the `close` payload.
+    This holds for a close as noise or as already fixed, and for an import whose error is that refusal.
+ 6. Write the report to `{{.report_path}}`, then end your turn.
+-   It holds one line per issue: the number, then the new slug, the note folded into, `closed` or `failed`,
++   It holds one line per issue you took to an outcome or failed: the number,
++   then the new slug, the note folded into, `closed` or `failed`,
+    then the labels, close reason or error, then the slug of each note split from a comment.
+-   The line of an issue that waits for the operator's vetting is the number and `waiting`.
++   An issue that waits for the operator's vetting gets no line.
+    Its last line is `done`.
+ 
+ ## What you never do
+diff --git a/docs/overview.md b/docs/overview.md
+index 42930c6dc..208820cf5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -562,12 +562,16 @@ User-facing modules each get one `lym <module>` namespace:
+   Intake trusts the account of the hub's token and each login `board.intake_trusted_logins` lists, none in the template.
+   Only the operator sets that key: `lym config` refuses it from every agent session, the orch's included.
+   An issue any other account wrote to stays open on GitHub and off the board:
+-  the agent sees only its number and reports it, and the `[dobby intake]` line names it as waiting for the operator's vetting.
++  the agent sees only its number, and the `[dobby intake]` line names it as waiting for the operator's vetting.
+   Once the operator has vetted it, the operator or the orch imports it as an ordinary note,
+   with `"vetted_comments"` set to the number of comments the operator read.
+   The import is refused when the issue now holds another number, so a comment added after the vetting is read first.
+   While the prime's `beam.autonomy` is full, the prime's dobby lists the open issues every `beam.intake_interval_min`
+   and starts the agent when one was written wholly by trusted accounts; at every level it concludes the agent.
++  Where a line to the orch names issues as waiting for vetting, it gives their count and first numbers once there are more than a few;
++  a flood's listing prints only the first of them.
++  A listing with more untrusted open issues than one intake takes, those already named included, is a flood:
++  it starts no agent, trusted issues included, and the orch hears of the flood once.
+   A note whose `recur` names a period, `daily`, `weekly` or `monthly`, is a recurring note.
+   At every level the prime's dobby has the board file one released task from it for each UTC period,
+   a week being an ISO week, and the task's slug is the note's with the period's key appended, such as `upkeep-2026w51`.
+@@ -1139,7 +1143,7 @@ User-facing modules each get one `lym <module>` namespace:
+   alive or not, the runs it drives with their state, stage, time in stage and last pass, under a run at the implementer row its batches, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then the same accounts block the window draws, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+   Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted and a stop told only once the run's arbiter no longer holds it and a stop of batten's own only once its live batten driver lets go of the run, unless a pause or a cancel covers it, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
+   The prime's dobby also concludes the intake agent with a `[dobby intake]` line.
+-  Where the settlement table's intake row gives the autonomy module the step, the module's timer starts the agent, and mails the orch once each issue waiting for the operator's vetting that a listing finds with no agent started.
++  Where the settlement table's intake row gives the autonomy module the step, the module's timer starts the agent, and mails the orch once each issue waiting for the operator's vetting that a listing finds with no agent started, and once a flood of such issues, which starts no agent until it is gone.
+   The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   The prime's dobby also squashes the board branch's history once a day, behind the default-off `fabric.bolt_squash`, where this machine does not read the root as owned elsewhere and no hub pause stands, and records each changed outcome as a hub event.
+   The prime's dobby also expires the records store's archive tags on origin once a day past the default-off `fabric.origin_archive_tag_retention_days`, under the same owner and pause gates, and records each changed outcome as a hub event.
+@@ -2710,7 +2714,7 @@ once each `beam.intake_interval_min` and where the `intake` row reads `module`,
+ It passes the verb the issues an earlier agent reported failed, left out while open,
+ and the waiting issues already named, left out while they read untrusted.
+ Its never-tracked cache keeps both lists, each issue dropped once the verb's left-out list shows it closed or trusted.
+-A listing that started no agent owes triage its line, and the module mails the orch each new waiting issue once.
++A listing that started no agent owes triage its line, and the module mails the orch each new waiting issue once, and once a flood of such issues, which starts no agent until it is gone.
+ The dobby hands it each intake conclusion with its failed and waiting issues, which it mails the orch and remembers.
+ At `full`, each dobby's autonomy module offers the orch every draft task under its worktree that stands under no park,
+ bar one the raddle store lists as filed and a draft task labelled `feature` while the `feature-note` row reads `operator`,
+diff --git a/internal/autonomyengine/doc.go b/internal/autonomyengine/doc.go
+index d9f8a0e32..67bd8e5ed 100644
+--- a/internal/autonomyengine/doc.go
++++ b/internal/autonomyengine/doc.go
+@@ -63,6 +63,9 @@
+ // and each issue already named as waiting for vetting while it reads untrusted.
+ // The cache drops a failed issue once the verb's left-out list lacks it, and a named one once that list shows it trusted.
+ // A listing that started no agent owes triage its line, and the orch is mailed the waiting issues it printed, once.
++// A listing that printed a flood of waiting issues started no agent.
++// It mails the orch one line naming their count and first numbers.
++// No later listing mails another until one finds no flood.
+ //
+ // Paths holds the module's directory, a never-tracked cache a fresh machine starts without.
+ // It holds the cache of offers, intake memory and tidy removals, and the forwards directory.
+diff --git a/internal/autonomyengine/handover_test.go b/internal/autonomyengine/handover_test.go
+index 234cd8afb..58ad83f5a 100644
+--- a/internal/autonomyengine/handover_test.go
++++ b/internal/autonomyengine/handover_test.go
+@@ -6,6 +6,7 @@ package autonomyengine_test
+ import (
+ 	"context"
+ 	"encoding/json"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -35,6 +36,8 @@ type pathVerbs struct {
+ 	openIssues map[int]bool
+ 	// startFails makes a listing that holds trusted issues print a refusal, as when the agent fails to start.
+ 	startFails bool
++	// flood makes the listing print a flood of waiting issues, starting no agent.
++	flood bool
+ 	// calls holds every child's args, and payloads each start's payload by verb.
+ 	calls    [][]string
+ 	payloads map[string][]string
+@@ -111,13 +114,23 @@ func (v *pathVerbs) intakeListing(payload string) map[string]any {
+ 			issues = append(issues, number)
+ 		}
+ 	}
++	if v.flood {
++		return map[string]any{
++			"ok": true, "issues": []int{}, "flood": true, "waiting": []int{30, 31, 32, 33, 34},
++			"waiting_summary": "21 issues, the first #30, #31, #32, #33, #34", "left_out": leftOut,
++		}
++	}
++	summary := ""
++	if len(waiting) > 0 {
++		summary = fmt.Sprintf("#%d", waiting[0])
++	}
+ 	if len(issues) > 0 && v.startFails {
+-		return map[string]any{"ok": false, "error": "no window", "waiting": waiting, "left_out": leftOut}
++		return map[string]any{"ok": false, "error": "no window", "waiting": waiting, "waiting_summary": summary, "left_out": leftOut}
+ 	}
+ 	if len(issues) > 0 {
+ 		v.t.Fatalf("the intake listing for %s holds trusted issues %v; this fake starts no agent", payload, issues)
+ 	}
+-	return map[string]any{"ok": true, "issues": issues, "waiting": waiting, "left_out": leftOut}
++	return map[string]any{"ok": true, "issues": issues, "waiting": waiting, "waiting_summary": summary, "left_out": leftOut}
+ }
+ 
+ // forwardOf reads the forward file a module mail names, and returns its header line and the whole file.
+@@ -263,9 +276,26 @@ func TestModule_CarriesTheBoardPathAtFull(t *testing.T) {
+ 	if got, err := module.Tick(ctx, autonomyengine.TickInput{Now: start.Add(5 * interval), IntakeInterval: interval}); err == nil || got.OwesTriageLine {
+ 		t.Errorf("Tick(%s) over a start that fails = %+v, %v; want no owed line and the start's error", start.Add(5*interval), got, err)
+ 	}
++	// A flood is named once while it lasts; a listing that finds none ends it, so the next flood is named again.
++	delete(verbs.openIssues, 4)
++	verbs.startFails, verbs.flood = false, true
++	tick(start.Add(6*interval), true)
++	tick(start.Add(7*interval), true)
++	verbs.flood = false
++	tick(start.Add(8*interval), true)
++	verbs.flood = true
++	tick(start.Add(9*interval), true)
++	// A start refused after its listing ends the flood too.
++	verbs.flood, verbs.startFails, verbs.openIssues[4] = false, true, false
++	if _, err := module.Tick(ctx, autonomyengine.TickInput{Now: start.Add(10 * interval), IntakeInterval: interval}); err == nil {
++		t.Errorf("Tick(%s) over a start that fails = nil error; want the start's error", start.Add(10*interval))
++	}
++	verbs.flood = true
++	tick(start.Add(11*interval), true)
+ 	wantIntake := []string{
+ 		`{"leave_out":[4]}`, `{"leave_out":[4],"named_waiting":[7]}`, `{"leave_out":[4],"named_waiting":[7]}`, `{"named_waiting":[7]}`,
+-		`{"named_waiting":[7]}`, `{}`,
++		`{"named_waiting":[7]}`, `{}`, `{"named_waiting":[7]}`, `{"named_waiting":[7]}`, `{"named_waiting":[7]}`, `{"named_waiting":[7]}`,
++		`{"named_waiting":[7]}`, `{"named_waiting":[7]}`,
+ 	}
+ 	if !slices.Equal(verbs.payloads["intake"], wantIntake) {
+ 		t.Errorf("the intake starts' payloads = %v; want %v", verbs.payloads["intake"], wantIntake)
+@@ -319,6 +349,9 @@ func TestModule_CarriesTheBoardPathAtFull(t *testing.T) {
+ 		{orchStrand, "kind: intake; verdict: orch", "#7"},
+ 		{orchStrand, "kind: draft-offer; verdict: orch", "draft task waiter can be released"},
+ 		{orchStrand, "kind: intake; verdict: orch", "#7"},
++		{orchStrand, "kind: intake; verdict: orch", "a flood of issues waits for the operator's vetting, left open on GitHub and off the board: 21 issues, the first #30"},
++		{orchStrand, "kind: intake; verdict: orch", "a flood of issues waits for the operator's vetting, left open on GitHub and off the board: 21 issues, the first #30"},
++		{orchStrand, "kind: intake; verdict: orch", "a flood of issues waits for the operator's vetting, left open on GitHub and off the board: 21 issues, the first #30"},
+ 		{orchStrand, "kind: tidy; verdict: orch", "the module removed: none; it skipped: none"},
+ 		{orchStrand, "kind: tidy; verdict: orch", "the module removed: `done-note` (commit abc123); it skipped: " +
+ 			"`edited` (it was revised after the board-tidy agent read it), " +
+@@ -351,7 +384,7 @@ func TestModule_CarriesTheBoardPathAtFull(t *testing.T) {
+ 	if got := module.Hand(ctx, triageLine(full, "fresh-c")); got.Kind != autonomyengine.OutcomeNotSent {
+ 		t.Errorf("Hand(triage) at halts = %+v; want not sent", got)
+ 	}
+-	tick(start.Add(6*interval), false)
++	tick(start.Add(12*interval), false)
+ 	if len(verbs.calls) != calls || len(mailed) != mails {
+ 		t.Errorf("at halts the module ran %v and mailed %v; want nothing", verbs.calls[calls:], mailed[mails:])
+ 	}
+diff --git a/internal/autonomyengine/intake.go b/internal/autonomyengine/intake.go
+index edb951809..96b3ee681 100644
+--- a/internal/autonomyengine/intake.go
++++ b/internal/autonomyengine/intake.go
+@@ -26,6 +26,8 @@ type intakeMemory struct {
+ 	// Waiting holds the issues already named to the orch as waiting for vetting.
+ 	// The verb leaves them out while they read untrusted.
+ 	Waiting []int `json:"waiting,omitempty"`
++	// Flood marks a flood of waiting issues already named to the orch, so it is named once until a listing finds none.
++	Flood bool `json:"flood,omitempty"`
+ }
+ 
+ // intakeStart is the output of `lym board intake start`.
+@@ -36,6 +38,11 @@ type intakeStart struct {
+ 	// Issues are the trusted issues the agent takes, and Waiting the untrusted ones not yet named.
+ 	Issues  []int `json:"issues"`
+ 	Waiting []int `json:"waiting"`
++	// WaitingSummary names the waiting issues by count and first numbers.
++	WaitingSummary string `json:"waiting_summary"`
++	// Flood marks a listing with too many untrusted open issues to start an agent.
++	// Waiting then holds only the first of all of them, those already named included.
++	Flood bool `json:"flood"`
+ 	// LeftOut holds each left-out issue a fresh listing still shows open, marked untrusted where it reads so.
+ 	LeftOut []leftOutIssue `json:"left_out"`
+ }
+@@ -56,6 +63,8 @@ type leftOutIssue struct {
+ // With no agent started, the orch is mailed the waiting issues the verb printed, each named once.
+ // A start that failed after the listing mails the waiting issues the same.
+ // They are then named while the start keeps failing.
++// A listing that prints a flood of waiting issues mails the orch one line naming their count and first numbers,
++// and no later one does until a listing finds no flood.
+ func (m *Module) runIntake(ctx context.Context, now time.Time, interval time.Duration, reading stopclass.Reading) (bool, error) {
+ 	if interval <= 0 || stopclass.Decide(stopclass.ActionIntake, reading) != stopclass.VerdictModule {
+ 		return false, nil
+@@ -83,41 +92,60 @@ func (m *Module) runIntake(ctx context.Context, now time.Time, interval time.Dur
+ 	}
+ 	if !listing.OK {
+ 		failure := fmt.Errorf("start the intake agent: %s", listing.Error)
++		// Only a refusal after a listing prints a left-out list, and that listing found no flood.
++		if listing.LeftOut != nil {
++			if err := m.updateCache(func(c *cache) { c.Intake.Flood = false }); err != nil {
++				return false, errors.Join(failure, err)
++			}
++		}
+ 		if len(listing.Waiting) == 0 {
+ 			return false, failure
+ 		}
+-		return false, errors.Join(failure, m.mailWaiting(listing.Waiting, reading))
++		return false, errors.Join(failure, m.mailWaiting(listing, reading))
+ 	}
+ 	err = m.updateCache(func(c *cache) {
+ 		c.Intake.Failed = slices.DeleteFunc(c.Intake.Failed, func(number int) bool { return !listing.leftOut(number, false) })
+ 		c.Intake.Waiting = slices.DeleteFunc(c.Intake.Waiting, func(number int) bool { return !listing.leftOut(number, true) })
++		c.Intake.Flood = c.Intake.Flood && listing.Flood
+ 	})
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	if listing.Strand != "" {
++	switch {
++	case listing.Strand != "":
+ 		m.record("", fmt.Sprintf("started the intake agent %s over %s", listing.Strand, issueList(listing.Issues)),
+ 			"the intake row gives the module the timed intake")
+ 		return false, nil
+-	}
+-	if len(listing.Waiting) == 0 {
++	case listing.Flood && memory.Flood:
++		return true, nil
++	case listing.Flood:
++		return true, m.mailIntakeLine(floodLine(listing.WaitingSummary), reading, func(c *cache) { c.Intake.Flood = true })
++	case len(listing.Waiting) == 0:
+ 		return true, nil
+ 	}
+-	return true, m.mailWaiting(listing.Waiting, reading)
++	return true, m.mailWaiting(listing, reading)
+ }
+ 
+-// mailWaiting mails the orch the issues numbers as waiting for vetting, the operator's channel named at reading.
++// mailWaiting mails the orch the waiting issues of listing, the operator's channel named at reading.
+ // Once mailed, the memory takes them as named.
+-func (m *Module) mailWaiting(numbers []int, reading stopclass.Reading) error {
++func (m *Module) mailWaiting(listing intakeStart, reading stopclass.Reading) error {
++	return m.mailIntakeLine(waitingLine(listing.WaitingSummary), reading, func(c *cache) {
++		c.Intake.Waiting = appendNew(c.Intake.Waiting, listing.Waiting...)
++	})
++}
++
++// mailIntakeLine mails the orch one line of the intake timer, the operator's channel named at reading.
++// Once mailed, remember writes what the line named into the memory.
++func (m *Module) mailIntakeLine(line string, reading stopclass.Reading, remember func(c *cache)) error {
+ 	orch, recorded := m.deps.Orch()
+ 	if !recorded {
+ 		return fmt.Errorf("mail the orch the issues waiting for vetting: %w", errNoOrch)
+ 	}
+-	it := item{kind: intakeKind, line: waitingLine(numbers), reach: stopclass.OperatorReach(reading)}
++	it := item{kind: intakeKind, line: line, reach: stopclass.OperatorReach(reading)}
+ 	if err := m.mail(it, orch, stopclass.VerdictOrch); err != nil {
+ 		return err
+ 	}
+-	return m.updateCache(func(c *cache) { c.Intake.Waiting = appendNew(c.Intake.Waiting, numbers...) })
++	return m.updateCache(remember)
+ }
+ 
+ // leftOut reports whether the verb's left-out list holds the issue number, read untrusted where untrusted is set.
+@@ -145,10 +173,16 @@ func (m *Module) handIntakeConclusion(line Line, reading stopclass.Reading) Outc
+ 	return outcome
+ }
+ 
+-// waitingLine names the issues numbers as waiting for the operator's vetting.
+-func waitingLine(numbers []int) string {
+-	return "the intake timer started no agent; waiting for the operator's vetting, left open on GitHub and off the board: " +
+-		issueList(numbers)
++// waitingLine names the issues summary describes as waiting for the operator's vetting.
++func waitingLine(summary string) string {
++	return "the intake timer started no agent; waiting for the operator's vetting, left open on GitHub and off the board: " + summary
++}
++
++// floodLine names the flood of issues summary describes, which keeps the intake timer from starting any agent.
++func floodLine(summary string) string {
++	return "the intake timer starts no agent, trusted issues included, while a flood of issues waits for the operator's vetting, " +
++		"left open on GitHub and off the board: " + summary +
++		"; it names the flood this once, and takes issues in again once the operator has vetted or closed enough of them"
+ }
+ 
+ // issueList renders numbers as GitHub issue references, such as "#7, #9".
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index e177bcd55..399b559b7 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -130,6 +130,9 @@
+ // It starts only on the prime's owner machine and never beside a live intake strand.
+ // Its payload may list issues to leave out while open, and issues already named as waiting, left out while untrusted.
+ // It prints each left-out issue the listing shows open, marked untrusted where it reads so.
++// With more untrusted open issues than `intakeagent.FloodThreshold` it starts no agent, trusted issues included.
++// Left-out issues count toward that threshold.
++// It then prints `flood` with the first of those issues and their count alone.
+ // A session of the intake agent's role gets a board that reads the intake record as `boardengine.Config.IntakeListing`.
+ // `triage start` starts the triage agent through `internal/triageagent` over the notes of one triage line.
+ // It runs in the prime or a beam, whose dobby concludes the agent from the triage record the verb writes.
+diff --git a/internal/boardcli/intake.go b/internal/boardcli/intake.go
+index d38d604c4..a7ab37daa 100644
+--- a/internal/boardcli/intake.go
++++ b/internal/boardcli/intake.go
+@@ -15,12 +15,14 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"regexp"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubissues"
++	"github.com/Knatte18/loomyard/internal/intakeagent"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -208,10 +210,12 @@ An issue written to by an account that is neither the hub's own GitHub account n
+ and reported as waiting for the operator's vetting.
+ Refused while the record names a live strand, and on any machine but the one that owns the prime.
+ 
+-Prints {"strand":...,"report":...,"issues":[...],"waiting":[...],"left_out":[...]},
+-"waiting" naming the issues that wait for vetting and "left_out" each left-out issue the listing shows open,
+-as {"number","untrusted"}.
+-With no issue to take in it prints {"issues":[],"waiting":[...],"left_out":[...]} and starts nothing.
++Prints {"strand":...,"report":...,"issues":[...],"waiting":[...],"waiting_summary":...,"left_out":[...]},
++"waiting" naming the issues that wait for vetting, "waiting_summary" them by count and first numbers,
++and "left_out" each left-out issue the listing shows open, as {"number","untrusted"}.
++With no issue to take in it prints {"issues":[],"waiting":[...],"waiting_summary":...,"left_out":[...]} and starts nothing.
++With more than ` + strconv.Itoa(intakeagent.FloodThreshold) + ` untrusted open issues, left-out ones included, it starts nothing,
++trusted issues included, and prints "flood":true with only the first ` + strconv.Itoa(intakeagent.WaitingNamedFirst) + ` of them under "waiting".
+ 
+ Examples:
+   lym board intake start
+diff --git a/internal/boardcli/intake_test.go b/internal/boardcli/intake_test.go
+index 0bfc23520..a2c1795a1 100644
+--- a/internal/boardcli/intake_test.go
++++ b/internal/boardcli/intake_test.go
+@@ -41,6 +41,8 @@ type fakeIssue struct {
+ 	stateReason string
+ 	pullRequest bool
+ 	labels      []string
++	// author is the login of the account that opened the issue; empty is fakeLogin.
++	author string
+ 	// body is the issue body; nil serves "Body <number>.".
+ 	body *string
+ 	// thread holds the issue's comments, oldest first; each is dated 2026-01-02 plus its index in days.
+@@ -89,6 +91,10 @@ func (f *fakeInbox) issueJSON(issue fakeIssue) map[string]any {
+ 	if issue.body != nil {
+ 		body = *issue.body
+ 	}
++	author := fakeLogin
++	if issue.author != "" {
++		author = issue.author
++	}
+ 	view := map[string]any{
+ 		"number":       issue.number,
+ 		"title":        fmt.Sprintf("Issue %d", issue.number),
+@@ -99,7 +105,7 @@ func (f *fakeInbox) issueJSON(issue fakeIssue) map[string]any {
+ 		"labels":       labels,
+ 		"comments":     len(issue.thread),
+ 		"created_at":   "2026-01-02T03:04:05Z",
+-		"user":         map[string]string{"login": fakeLogin},
++		"user":         map[string]string{"login": author},
+ 	}
+ 	if issue.pullRequest {
+ 		view["pull_request"] = map[string]any{"url": "https://example.test/pr"}
+@@ -693,6 +699,47 @@ func TestIntakeOutsiderIssue_StaysOffTheBoardUntilVetted(t *testing.T) {
+ 	}
+ }
+ 
++// TestIntakeStart_FloodOfWaitingIssuesStartsNoAgent pins the cap on issues waiting for the operator's vetting.
++// More of them than one intake takes start no agent, trusted issues included.
++// They are printed by their first numbers and count, read with no request for their comments.
++// Issues the payload leaves out count toward the cap while they read untrusted.
++func TestIntakeStart_FloodOfWaitingIssuesStartsNoAgent(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	var issues []fakeIssue
++	for number := 1; number <= 21; number++ {
++		issues = append(issues, fakeIssue{number: number, state: "open", author: "stranger", thread: []string{"Me too."}})
++	}
++	issues = append(issues, fakeIssue{number: 22, state: "open"})
++	inbox := newFakeInbox(t, issues...)
++	b, _ := newIntakeBoard(t)
++	places := intakeGeometry{prime: &lymcwd.Location{HubPath: t.TempDir()}}
++
++	code, envelope := runHandler(t, func(out *bytes.Buffer) int { return intakeStart(out, b, inbox.repo, places, intakeLeaveOut{}) })
++	if code != 0 || envelope["flood"] != true || envelope["strand"] != nil || fmt.Sprint(envelope["issues"]) != "[]" ||
++		fmt.Sprint(envelope["waiting"]) != "[1 2 3 4 5]" || envelope["waiting_summary"] != "21 issues, the first #1, #2, #3, #4, #5" {
++		t.Errorf("start over 21 waiting issues: exit %d, %v; want a flood with no agent and only the first five named", code, envelope)
++	}
++	if len(inbox.perIssueGets) != 0 {
++		t.Errorf("per-issue requests = %v; want none, since an issue an outsider opened is untrusted whatever its comments say", inbox.perIssueGets)
++	}
++
++	// An issue already named still counts, so 21 untrusted open issues stay a flood.
++	leave := intakeLeaveOut{LeaveOut: []int{22}, NamedWaiting: []int{21}}
++	code, envelope = runHandler(t, func(out *bytes.Buffer) int { return intakeStart(out, b, inbox.repo, places, leave) })
++	if code != 0 || envelope["flood"] != true || envelope["waiting_summary"] != "21 issues, the first #1, #2, #3, #4, #5" {
++		t.Errorf("start over 21 untrusted issues, one named: exit %d, %v; want a flood", code, envelope)
++	}
++
++	// With one closed, twenty are untrusted and open: no flood, and each one not yet named is waiting.
++	inbox.issues[0].state = "closed"
++	code, envelope = runHandler(t, func(out *bytes.Buffer) int { return intakeStart(out, b, inbox.repo, places, leave) })
++	waiting, _ := envelope["waiting"].([]any)
++	if code != 0 || envelope["flood"] != nil || len(waiting) != 19 || envelope["waiting_summary"] != "19 issues, the first #2, #3, #4, #5, #6" {
++		t.Errorf("start over 20 untrusted issues, one named: exit %d, %v; want no flood and 19 waiting", code, envelope)
++	}
++}
++
+ // TestIntakeImport_UnclosedIssueReportsShortResultAndClosePayload covers an import that leaves its issue open.
+ // The board is written, and the close fails or is skipped for a tented caller.
+ // Either error carries the short result and the close payload to run.
+diff --git a/internal/boardcli/intakestart.go b/internal/boardcli/intakestart.go
+index 61a1e3ac6..1cf169709 100644
+--- a/internal/boardcli/intakestart.go
++++ b/internal/boardcli/intakestart.go
+@@ -154,7 +154,11 @@ func readIntakeLeaveOut(args []string) (intakeLeaveOut, error) {
+ // intakeStart starts the intake agent over every open issue of repo that no entry of b records.
+ // It leaves out each issue of leave.LeaveOut, and each of leave.NamedWaiting while it reads untrusted.
+ // It names each left-out issue the listing shows open, marked untrusted where it reads so.
+-// It names the issues that wait for the operator's vetting apart, and starts no agent over such issues alone.
++// It names the issues that wait for the operator's vetting apart, with their summary.
++// It starts no agent over such issues alone.
++// With more untrusted open issues than the flood threshold it starts no agent, trusted issues included.
++// Left-out issues count toward that threshold.
++// It then prints the flood with the first of those issues and their count, so a flood costs no agent run.
+ // It refuses on any machine but the prime's owner, and while the intake record names a live strand.
+ // A refusal after the listing prints the waiting and left-out issues beside its error.
+ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, places intakeGeometry, leave intakeLeaveOut) int {
+@@ -170,12 +174,16 @@ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, plac
+ 		return outputError(out, err.Error())
+ 	}
+ 	var issues []intakeagent.ListedIssue
++	var untrustedOpen []int
+ 	trusted, waiting, leftOut := []int{}, []int{}, []leftOutIssue{}
+ 	for _, read := range reads {
+ 		number := read.Issue.Number
+ 		if _, done := recorded[number]; done {
+ 			continue
+ 		}
++		if read.Untrusted {
++			untrustedOpen = append(untrustedOpen, number)
++		}
+ 		if slices.Contains(leave.LeaveOut, number) || (read.Untrusted && slices.Contains(leave.NamedWaiting, number)) {
+ 			leftOut = append(leftOut, leftOutIssue{Number: number, Untrusted: read.Untrusted})
+ 			continue
+@@ -187,12 +195,19 @@ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, plac
+ 			trusted = append(trusted, number)
+ 		}
+ 	}
++	if len(untrustedOpen) > intakeagent.FloodThreshold {
++		return output.Ok(out, map[string]any{
++			"issues": []int{}, "flood": true, "waiting": untrustedOpen[:intakeagent.WaitingNamedFirst],
++			"waiting_summary": intakeagent.WaitingSummary(untrustedOpen), "left_out": leftOut,
++		})
++	}
++	summary := intakeagent.WaitingSummary(waiting)
+ 	if len(trusted) == 0 {
+-		return output.Ok(out, map[string]any{"issues": trusted, "waiting": waiting, "left_out": leftOut})
++		return output.Ok(out, map[string]any{"issues": trusted, "waiting": waiting, "waiting_summary": summary, "left_out": leftOut})
+ 	}
+ 
+ 	startRefused := func(message string) int {
+-		return output.ErrFields(out, message, map[string]any{"waiting": waiting, "left_out": leftOut})
++		return output.ErrFields(out, message, map[string]any{"waiting": waiting, "waiting_summary": summary, "left_out": leftOut})
+ 	}
+ 	model, err := resolveModel(fabricengine.ConfigDirs(places.prime), intakeagent.ModelSpec)
+ 	if err != nil {
+@@ -224,7 +239,8 @@ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, plac
+ 		return startRefused(err.Error())
+ 	}
+ 	return output.Ok(out, map[string]any{
+-		"strand": record.AgentName, "report": record.ReportPath, "issues": trusted, "waiting": waiting, "left_out": leftOut,
++		"strand": record.AgentName, "report": record.ReportPath, "issues": trusted, "waiting": waiting, "waiting_summary": summary,
++		"left_out": leftOut,
+ 	})
+ }
+ 
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 78e377a90..b3e57c568 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -849,7 +849,7 @@
+ //   - At every level it concludes the intake agent its record names once the report ends with `done`,
+ //     its strand has ended or its deadline has passed, whoever started it.
+ //     It sends one `[dobby intake]` line naming the notes filed, the entries folded into,
+-//     the issues closed, the issues that wait for the operator's vetting and each failed line.
++//     the issues closed, the issues that wait for the operator's vetting by count and first numbers, and each failed line.
+ //     It then clears the record, stops the strand and retries a line not sent on the next tick.
+ //     While the autonomy module runs, the module is handed the line with the failed and waiting issues, and remembers them;
+ //     otherwise the line goes to the nearest live orch through Intake.Post.
+diff --git a/internal/dobbyengine/intake.go b/internal/dobbyengine/intake.go
+index 5e21894df..9289779a3 100644
+--- a/internal/dobbyengine/intake.go
++++ b/internal/dobbyengine/intake.go
+@@ -255,9 +255,9 @@ func intakeLine(record intakeagent.Record, done bool, outcomes intakeOutcomes, w
+ 	return line
+ }
+ 
+-// waitingClause names the issues numbered numbers as waiting for the operator's vetting.
++// waitingClause names the issues numbered numbers as waiting for the operator's vetting, by count and first numbers.
+ func waitingClause(numbers []int) string {
+-	return "waiting for the operator's vetting, left open on GitHub and off the board: " + listOrNone(issueRefs(numbers))
++	return "waiting for the operator's vetting, left open on GitHub and off the board: " + intakeagent.WaitingSummary(numbers)
+ }
+ 
+ // issueRefs renders each of numbers as a GitHub issue reference, such as "#7".
+diff --git a/internal/hubissues/doc.go b/internal/hubissues/doc.go
+index 241b1d654..84e04c282 100644
+--- a/internal/hubissues/doc.go
++++ b/internal/hubissues/doc.go
+@@ -13,6 +13,7 @@
+ // An author GitHub does not name is never trusted.
+ // Intake keeps an untrusted issue open and off the board until the operator vets it.
+ // The verdict always comes from the read that fetched the text.
++// ReadOpenIssues fetches no comments of an issue an untrusted account opened, since it reads untrusted whatever they say.
+ //
+ // The package never files an issue: filing LoomYard bugs belongs to selfreportengine, and intake never goes through it.
+ // Each request carries its own deadline, so a call that spans pages gives each page a fresh one.
+diff --git a/internal/hubissues/hubissues.go b/internal/hubissues/hubissues.go
+index cdf21ae2a..eeec387aa 100644
+--- a/internal/hubissues/hubissues.go
++++ b/internal/hubissues/hubissues.go
+@@ -195,7 +195,9 @@ func (r *Repo) ReadIssue(number int) (IssueRead, error) {
+ 
+ // ReadOpenIssues reads every open issue with its comments fresh, pull requests excluded.
+ // It judges each issue against the token's login and the trusted ones.
+-// Comments are fetched only for an issue GitHub counts comments on.
++// Comments are fetched only for an issue GitHub counts comments on and whose author is trusted:
++// an issue an untrusted account opened reads untrusted whatever its comments say,
++// so a flood of outside issues costs no request beyond the listing's pages.
+ func (r *Repo) ReadOpenIssues() ([]IssueRead, error) {
+ 	login, err := r.TokenLogin()
+ 	if err != nil {
+@@ -208,7 +210,7 @@ func (r *Repo) ReadOpenIssues() ([]IssueRead, error) {
+ 	reads := make([]IssueRead, 0, len(issues))
+ 	for _, issue := range issues {
+ 		var comments []IssueComment
+-		if issue.Comments > 0 {
++		if issue.Comments > 0 && r.trusts(login, issue.Author) {
+ 			if comments, err = r.ListIssueComments(issue.Number); err != nil {
+ 				return nil, fmt.Errorf("issue #%d: %w", issue.Number, err)
+ 			}
+diff --git a/internal/intakeagent/agent.go b/internal/intakeagent/agent.go
+index 2beb32490..8e571ab39 100644
+--- a/internal/intakeagent/agent.go
++++ b/internal/intakeagent/agent.go
+@@ -150,9 +150,17 @@ func Prompt(stencilsDir, engine string, in PromptInput) (string, error) {
+ 		return "", fmt.Errorf("intakeagent: read stencil %q: %w", stencilName, err)
+ 	}
+ 	var issues strings.Builder
++	var waiting []int
+ 	for _, issue := range in.Issues {
++		if issue.Untrusted {
++			waiting = append(waiting, issue.Number)
++			continue
++		}
+ 		fmt.Fprintf(&issues, "- #%d\n", issue.Number)
+ 	}
++	if len(waiting) > 0 {
++		fmt.Fprintf(&issues, "- waiting for the operator's vetting: %s\n", WaitingSummary(waiting))
++	}
+ 	filled, err := stencil.Fill(template, map[string]string{
+ 		"issues":                   strings.TrimSuffix(issues.String(), "\n"),
+ 		"report_path":              in.ReportPath,
+diff --git a/internal/intakeagent/agent_test.go b/internal/intakeagent/agent_test.go
+index 2d69d1306..1e32f2e18 100644
+--- a/internal/intakeagent/agent_test.go
++++ b/internal/intakeagent/agent_test.go
+@@ -105,7 +105,7 @@ func TestStart_LaunchesTheAgentAndRecordsIt(t *testing.T) {
+ 		t.Errorf("spec = role %q, config role %q, timeout %s, outputs %v; want the intake role, its timeout and the report",
+ 			spec.Role, spec.ConfigRole, spec.Timeout, spec.OutputFiles)
+ 	}
+-	for _, fragment := range []string{"- #12\n- #14", wantReport, "ly:orch"} {
++	for _, fragment := range []string{"- #12\n- waiting for the operator's vetting: #14", wantReport, "ly:orch"} {
+ 		if !strings.Contains(kit.engine.LastPrompt, fragment) {
+ 			t.Errorf("prompt lacks %q", fragment)
+ 		}
+diff --git a/internal/intakeagent/doc.go b/internal/intakeagent/doc.go
+index 773415d22..c2ea408ea 100644
+--- a/internal/intakeagent/doc.go
++++ b/internal/intakeagent/doc.go
+@@ -5,7 +5,7 @@
+ // and a time limit that Deadline moves later by the strand's waits at usage limits.
+ // The agent takes each issue to one of four outcomes:
+ // a new note, a fold into a note, a close as noise or a close as already fixed.
+-// It leaves an issue an outsider wrote to open and off the board, and reports it as waiting for the operator's vetting.
++// It leaves an issue an outsider wrote to open and off the board, to wait for the operator's vetting.
+ // It ends its report with the line `done` and sends no message.
+ // Conclude ends the agent: it stops the strand, reads the report and clears the record.
+ // ReadReport reads a report without ending the agent, so a caller can act on it before the record clears.
+@@ -18,4 +18,7 @@
+ //
+ // The caller tells every path, the record's and the report directory's, and builds the Shuttle the agent runs through.
+ // IsStrand and BoardListing wire the record into the board that judges the strand's writes.
++//
++// FloodThreshold caps the issues waiting for vetting that one start takes.
++// WaitingSummary names such issues, by count and first numbers once there are more than a few.
+ package intakeagent
+diff --git a/internal/intakeagent/waiting.go b/internal/intakeagent/waiting.go
+new file mode 100644
+index 000000000..70338b5ce
+--- /dev/null
++++ b/internal/intakeagent/waiting.go
+@@ -0,0 +1,34 @@
++// waiting.go holds how intake names the issues that wait for the operator's vetting:
++// the flood threshold above which no agent starts, and the summary that names such issues by count and first numbers.
++
++package intakeagent
++
++import (
++	"fmt"
++	"strconv"
++	"strings"
++)
++
++const (
++	// FloodThreshold is the most issues waiting for the operator's vetting that one intake start takes.
++	// A listing with more of them starts no agent, so a flood of outside issues costs one notice and no agent run.
++	FloodThreshold = 20
++	// WaitingNamedFirst is how many waiting issue numbers a summary names before it gives the rest as a count.
++	WaitingNamedFirst = 5
++)
++
++// WaitingSummary names the issues numbered numbers, in their order, as GitHub issue references.
++// Up to WaitingNamedFirst of them it names each, as "#3, #7";
++// with more it gives their count and the first of them, as "21 issues, the first #1, #2, #3, #4, #5".
++func WaitingSummary(numbers []int) string {
++	shown := numbers[:min(len(numbers), WaitingNamedFirst)]
++	refs := make([]string, len(shown))
++	for i, number := range shown {
++		refs[i] = "#" + strconv.Itoa(number)
++	}
++	named := strings.Join(refs, ", ")
++	if len(numbers) <= WaitingNamedFirst {
++		return named
++	}
++	return fmt.Sprintf("%d issues, the first %s", len(numbers), named)
++}
