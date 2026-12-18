@@ -1,0 +1,17 @@
+{
+  "slug": "farm-skipped-tests-run-local",
+  "handle": "T9",
+  "title": "Run locally the tests a farm finalize call skipped",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "737bc5a44421f3fb11599a96dcda4d89d9e1c020",
+  "landing_time": "2026-12-18T08:15:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
