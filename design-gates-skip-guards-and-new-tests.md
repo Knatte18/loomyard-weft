@@ -1,6 +1,6 @@
 # Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round
 
-`gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom · draft
+`gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom
 
 Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`test-prune-heavy-followup-e53fa5`](design-test-prune-heavy-followup-e53fa5.md), [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`loomcli-test-restructure`](design-loomcli-test-restructure.md), [`farm-skipped-tests-run-local`](design-farm-skipped-tests-run-local.md), [`neve-gate-parallelism-bench`](design-neve-gate-parallelism-bench.md), [`tmuxkit-closure-cut`](design-tmuxkit-closure-cut.md), [`hubforge-pair-templates`](design-hubforge-pair-templates.md), [`git-lookups-in-process`](design-git-lookups-in-process.md), [`costkit-kernel-counts`](design-costkit-kernel-counts.md), [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md)
 
