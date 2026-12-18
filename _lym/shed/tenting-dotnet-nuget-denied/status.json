@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,58 @@
       "output": "",
       "at": "2026-12-18T06:43:03Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tenting-dotnet-nuget-denied/_lym/landing/summary.md",
+      "at": "2026-12-18T07:50:10Z",
+      "started_at": "2026-12-18T06:43:05Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T07:48:09.317877697Z",
+          "end": "2026-12-18T07:48:09.377229534Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "rework",
+          "start": "2026-12-18T07:48:10.160718433Z",
+          "end": "2026-12-18T07:48:24.239956932Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T07:48:24.435061433Z",
+          "end": "2026-12-18T07:48:24.490891531Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T07:48:24.874594133Z",
+          "end": "2026-12-18T07:50:08.140680053Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T07:50:08.331577414Z",
+          "end": "2026-12-18T07:50:08.34327138Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T07:50:08.474844656Z",
+          "end": "2026-12-18T07:50:08.772077764Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T07:50:08.960626862Z",
+          "end": "2026-12-18T07:50:08.961019146Z"
+        }
+      ]
     }
   ],
   "product": {
