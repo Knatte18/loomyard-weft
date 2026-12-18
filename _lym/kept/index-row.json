@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-pass-wave-followup-5af1cb",
+  "handle": "T52",
+  "title": "Skip probe passes for llm-driven running and spent-halted children",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a39616c1cecb417110d2522af6bcb45c188310b1",
+  "landing_time": "2026-12-18T20:56:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
