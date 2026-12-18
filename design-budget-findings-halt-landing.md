@@ -1,6 +1,6 @@
 # Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch
 
-`budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm, shed · running · Drift-Baseline
+`budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm, shed · running · Drift-Await
 
 Depends on: [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
 
