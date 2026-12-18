@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:19:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:19:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T20 gate-place-ignores-host-load
-
-- 12-18 08:19 board-write by ly:orch: changed T20 gate-place-ignores-host-load: released
-- 12-18 07:31 board-write by ly:orch: changed T20 gate-place-ignores-host-load: body
-- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
-- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## farm-release-swap-back
 
+- 12-18 08:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 08:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F4): option (a), keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md, as ruling arbiter-r1-73d2f5 already reads; its premises hold (update.go report calls keepServed when the farm runs the caller's held serial; farmserve offerRelease offers only a release above the caller's held serial). The follow-up is already filed as board note farm-release-swa-followup-73d2f5. No fixer work, no open BLOCKING finding, live gate not red, round at the hard cap.
 - 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -28,6 +20,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
 - 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
 - 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
+
+## T20 gate-place-ignores-host-load
+
+- 12-18 08:19 board-write by ly:orch: changed T20 gate-place-ignores-host-load: released
+- 12-18 07:31 board-write by ly:orch: changed T20 gate-place-ignores-host-load: body
+- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
+- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## farm-skipped-tests-run-local
 
