@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "15f872a106fbf7f33f88d3b95bbd2fed",
+    "sessionId": "e8d503cd-9b7f-439a-8880-6cde0e6a37c0",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T08:17:49Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/.lym/shuttle/ba8ba8613c4953c730a011afaaec8276",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/.lym/shuttle/ba8ba8613c4953c730a011afaaec8276/events.jsonl",
+    "eventsOffset": 2180,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T08:26:15Z",
+    "verdict": "handed-back"
+  },
+  {
+    "strandGuid": "fb81a484384d819721d5f8821f31d4a3",
+    "sessionId": "d1fed91e-77cb-4a77-b6c1-aa78a10fd993",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T08:46:02Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/.lym/shuttle/ddb80105e5022c2ae4c39fcd72d9d789",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/.lym/shuttle/ddb80105e5022c2ae4c39fcd72d9d789/events.jsonl",
+    "eventsOffset": 2180,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-two-levels/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-18T08:48:25Z",
+    "verdict": "passed"
+  }
+]

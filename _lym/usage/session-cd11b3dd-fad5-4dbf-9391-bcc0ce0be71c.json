@@ -1,0 +1,84 @@
+{
+  "session_id": "cd11b3dd-fad5-4dbf-9391-bcc0ce0be71c",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 550,
+  "cache_write_tokens": 2081859,
+  "cache_read_tokens": 72370496,
+  "output_tokens": 401195,
+  "cost_usd": 28.61680070000001,
+  "started": "2026-12-18T07:48:12Z",
+  "ended": "2026-12-18T08:48:43Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 292,
+      "cache_write_tokens": 1176152,
+      "cache_read_tokens": 57515790,
+      "output_tokens": 198404,
+      "cost_usd": 21.35316600000001
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 258,
+      "cache_write_tokens": 905707,
+      "cache_read_tokens": 14854706,
+      "output_tokens": 202791,
+      "cost_usd": 7.263634700000001
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a05e921656af27b32.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 60,
+      "cache_write_tokens": 274963,
+      "cache_read_tokens": 4433721,
+      "output_tokens": 62669,
+      "cost_usd": 2.2009617
+    },
+    {
+      "id": "agent-a236ed2967c79e5b2.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 46,
+      "cache_write_tokens": 162970,
+      "cache_read_tokens": 2200053,
+      "output_tokens": 53720,
+      "cost_usd": 1.3847276000000002
+    },
+    {
+      "id": "agent-a3351dcaec6b00548.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 54,
+      "cache_write_tokens": 181607,
+      "cache_read_tokens": 3158258,
+      "output_tokens": 34715,
+      "cost_usd": 1.4329271000000001
+    },
+    {
+      "id": "agent-ac3b79b9ef8a5e676.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 24,
+      "cache_write_tokens": 119917,
+      "cache_read_tokens": 724916,
+      "output_tokens": 16546,
+      "cost_usd": 0.6102837
+    },
+    {
+      "id": "agent-ae057870587169750.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 74,
+      "cache_write_tokens": 166250,
+      "cache_read_tokens": 4337758,
+      "output_tokens": 35141,
+      "cost_usd": 1.6347345999999996
+    }
+  ]
+}
