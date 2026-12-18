@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:14:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:15:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-records-await
@@ -843,6 +843,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 13:15 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T6 gate-package-rat-followup-6a6f0c; removed T28 loomcli-core-landing-wiring
 - 12-18 13:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:58 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `stencil-shared-c-followup-992085`; notes waiting: none; notes gone: none; tasks released: none, because The one note asks the operator to decide whether Weaver may report OK over unrelated gate failures, so no run can build it yet; I set a triage_skip on it.
