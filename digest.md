@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:44:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:44:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T24 creel-broker-smoke-load-flake
+
+- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
+- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## T25 typing-lag-no-status-job
 
@@ -235,13 +243,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
 - 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
-
-## T24 creel-broker-smoke-load-flake
-
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
-- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## scoper-none-silent-nested-module
 
