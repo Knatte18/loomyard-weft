@@ -630,12 +630,14 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "trial-step3-rer-1b9c97-decisions"
+      ],
       "isolated": false,
       "brief": "cs is red at the tented tests; sbone and lyt are green with tenting left on",
       "body": "Report: `docs/research/trial-step3-rer-1b9c97-decisions.md`.\n\nFindings that ask for a decision:\n\n- No .NET test runs inside a tent: the shipped policy denies the loopback bind vstest needs (filed as `tent-local-tcp-blocks-vstest`).\n- A tented session overruns the `session_bytes` budget, as the `cs` orch reported (filed as `tent-session-bytes-overrun`).\n- Step 3 is still owed on `cs`, whose tenting is off and whose cancelled run keeps its pair: whether to rerun it once the tent lets the test host bind.\n- `sbone` and `lyt` are left with tenting on: whether they stay so.",
       "created": "2026-12-18T21:16:55Z",
-      "revised": "2026-12-18T21:16:55Z",
+      "revised": "2026-12-18T21:16:56Z",
       "filed_by": "trial-step3-rer-1b9c97-decisions"
     }
   ],
