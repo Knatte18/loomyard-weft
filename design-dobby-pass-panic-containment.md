@@ -1,6 +1,6 @@
 # Contain a panic in a goroutine an in-process pass starts
 
-`dobby-pass-panic-containment` · Task · bug, dobby, batten · draft
+`dobby-pass-panic-containment` · Task · bug, dobby, batten
 
 Depends on: [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md), [`dobby-runs-in-process`](design-dobby-runs-in-process.md), [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md), [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md), [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md)
 
