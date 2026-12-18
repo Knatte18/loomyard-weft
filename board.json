@@ -834,26 +834,6 @@
       "revised": "2026-12-18T18:46:09Z",
       "released": "2026-12-18T18:46:17Z",
       "profile": "solid"
-    },
-    {
-      "id": 3070,
-      "handle": "B2",
-      "slug": "restore-recipe-missing-path",
-      "title": "Base/head build recipe built on git restore fails whole when a path is missing at the revision",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "stencil"
-      ],
-      "issues": [
-        504
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #504](https://github.com/Knatte18/loomyard/issues/504).\n\n## What happened\n\nAn agent at Darn-Write built a base and a head side of a change for comparison with a recipe built on `git restore --source=\u003crev\u003e -- \u003cpaths\u003e`.\nThe recipe fails as a whole when one listed path is missing at that revision, for example a moved file.\nThe agent's note:\n\n\u003e The base/head build recipe (`git restore --source=\u003crev\u003e -- \u003cpaths\u003e`) fails as a whole when one path is missing at that revision, as a moved file is.\n\u003e My first restart and head builds were therefore base code; I caught it and rebuilt each side with the paths it has.\n\n## Why it is abnormal\n\nThe failure left the first builds as base code under a head label, so the comparison was silently wrong until the agent noticed.\nThe note does not say whether the recipe comes from lym guidance or from the agent; if lym supplies it, it should handle paths absent at a revision, or say how to list the paths each side has.\n\n## What to do\n\nCheck whether a lym stencil or skill hands agents this recipe.\nWhen it does, make it skip or report paths missing at the revision, and make a failed restore stop the build instead of leaving the old tree.\n\ncopies-follow-graph/Darn-Write.md\n",
-      "created": "2026-12-18T18:45:01Z",
-      "revised": "2026-12-18T18:45:01Z"
     }
   ],
   "prime_owner": "neve",
