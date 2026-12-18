@@ -1,0 +1,33 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "e329eaf4c76d53d62c84460ddfa63c87b8b6d019749305207cdfa159f14e6b06",
+  "added_decisions": [
+    {
+      "title": "creel's machine mail stays on its Slack relay in this task (F14)",
+      "digest": "42e3276cefd98b194ed7ca455cca4261bd22dd41adec89890ca29ab934c7ad93"
+    },
+    {
+      "title": "F15: later root steps on a farm machine",
+      "digest": "c5dc193f1aa0940705490e9521fbf598c2359201ce260fd875bf298102d269f6"
+    },
+    {
+      "title": "Shorten PATTERN-gitrepo-client-boundary",
+      "digest": "f1ebdf628d500f0d50fd75c0be6cb356b3f262394a35a289b91d476e039c885d"
+    },
+    {
+      "title": "Shorten PATTERN-owner-machine",
+      "digest": "196006018df57dc28cffc222bc382246e2a501fc83a386fc5b09bef53bc7c417"
+    },
+    {
+      "title": "Shorten PATTERN-agent-addressing",
+      "digest": "59f1e1d04f91842e18c6b89a07217021fc798907870718109edf7664356ee9c2"
+    },
+    {
+      "title": "Shorten PATTERN-tent-exits",
+      "digest": "cb37b35deef7e6b8a0034245c5d9644b60f9e5a1caba53d84a544fbf40c1ff25"
+    }
+  ]
+}
