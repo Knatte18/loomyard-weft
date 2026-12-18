@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:41:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:43:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-slots-from-approval
+
+- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
