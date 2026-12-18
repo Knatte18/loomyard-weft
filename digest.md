@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:41:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:41:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-v0-12-0
 
+- 12-18 17:41 settle by ly:orch: hold: Waits for a tenter tag that gives nested starts a writable exec temp dir (asked ten:orch)., because Option A would break gating from tented sessions; option B widens what a session can plant.
 - 12-18 17:41 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:41 settle by ly:RELAY: relayed ly:orch's answer to question #9479 to ly:tenter-bump-v0-12-0:darn, because the orch answered the forward of the question
 - 12-18 17:41 settle by ly:orch: decision add: The bump waits for tenter to give a nested start a writable temp dir, because Option A breaks lym gate test and card-verify from every tented session, which is how runs gate; option B leaves a host dir that persists between starts and that a session can plant in for later builds.
