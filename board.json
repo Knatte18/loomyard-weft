@@ -274,29 +274,6 @@
       "profile": "solid"
     },
     {
-      "id": 2947,
-      "handle": "T21",
-      "slug": "tenting-dotnet-nuget-denied",
-      "title": "Find why dotnet restore and build fail inside a tent on the C# hub",
-      "kind": "task",
-      "labels": [
-        "research",
-        "dotnet"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Research: name what the tent refuses a dotnet build on cs and the smallest grant that cures it, with no policy change.",
-      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`.\nOn the C# sandbox hub `cs`, a tented drift capture failed with `The build failed` and no compiler error,\nand the run gate build of the same solution failed with 0 errors after 10 minutes.\nThe hub orch read the cause as the shipped agent policy granting no `~/.nuget`; that is not proven.\n\n## What to find\n\nEstablish why `dotnet restore` and `dotnet build` fail inside a tent on `cs` while they pass outside it.\nName the path, syscall or network reach the tent refuses, from the tent's own refusal records and the build's diagnostic output,\nand show that granting it, and only it, lets restore and build pass.\n\n## Caps\n\n- One solution, the one the failed capture built on `cs`.\n- At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each.\n- The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane.\n- No change to the shipped agent policy, to the tenter module or to `cs`'s config.\n  A grant tried for the proof lives only in a policy copy inside the run's own worktree and is removed after.\n  When that copy needs `lym tenter approve`, the run asks the operator for it,\n  and without the approval it reports the cause named from the refusal records alone.\n\n## Report\n\nThe report lands under `docs/research/` as the run's commit.\nIt names the cause and proposes the smallest grant, or other fix, that cures it.\nThe operator decides whether that grant goes into the shipped policy; that change is a task of its own.\n",
-      "status": "done",
-      "created": "2026-12-17T07:05:43Z",
-      "revised": "2026-12-17T14:16:03Z",
-      "released": "2026-12-17T14:16:06Z",
-      "profile": "research",
-      "filed_by": "area-trial-sandboxes-round-3"
-    },
-    {
       "id": 2950,
       "handle": "T14",
       "slug": "drift-defer-parent-only",
@@ -957,9 +934,7 @@
         "research"
       ],
       "issues": [],
-      "depends_on": [
-        "tenting-dotnet-nuget-denied"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,\nand `shuttle.tenting` is off there for that reason; it is on in `lyt` only.\nThe findings behind step 3 are built, but for the tented `dotnet` build on `cs`, which `tenting-dotnet-nuget-denied` studies.\n\n## Idea\n\nOnce that study lands and any grant it proposes is decided, turn `shuttle.tenting` on in `cs` and `sbone` again\nand rerun step 3 of the trial on both, one run each and at most one repeat.\nIf it passes, tenting stays on there; if not, it is turned off again and each new failure is its own note.\n",
@@ -1470,9 +1445,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "tenting-dotnet-nuget-denied"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\ntenter confines by a Landlock path allowlist, so every tool that writes somewhere unexpected becomes its own case.\nOn the C# hub, MSBuild's worker nodes bind their named pipe at `/tmp/MSBuild\u003cpid\u003e` whatever `TMPDIR` says, and all of them died in the tent;\n`~/.nuget`, `~/.dotnet` and `~/.local/share/NuGet` are further paths dotnet writes.\nA container would make most such cases vanish, since it owns its `/tmp` and its home,\nbut it leaves the git broker, the network policy, the login handling and tmux as hard as they are now,\nand adds an image to keep current on every machine, Septim's WSL included.\n\n## Idea\n\nGive each tent a private mount namespace inside tenter:\nits own `/tmp` and its own scratch home for tool caches, bind-mounting only the folders its role needs.\nPath cases like MSBuild's pipes and NuGet's caches then work without a grant each,\nwhile tenter keeps the broker, the network proxy and the login handling it has.\nWeigh it once the C# tent trial has landed and its proof build shows what a single `/tmp` grant fixes.\n",
@@ -1651,9 +1624,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "tenting-dotnet-nuget-denied"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Report: `docs/research/tenting-dotnet-nuget-denied.md`.\n\nA tented `dotnet build` on `cs` fails for two causes, one behind the other:\nMSBuild's worker nodes bind their pipe at `/tmp/MSBuild\u003cpid\u003e` (whatever `TMPDIR` says), which the shipped agent policy does not grant,\nso every node dies and the build ends after 10 minutes with 0 errors;\nbehind that, NuGet cannot read `~/.nuget/NuGet/NuGet.Config`.\nA `/tmp` `[socket]` grant plus `[read]` on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages` let restore and build pass.\n\nFindings that ask for a decision:\n\n- **How to cure the worker-node pipe.** A `socket` grant on `/tmp` cures it, but it reaches `/tmp/tmux-1000`,\n  so a tented program could replace a tmux server's socket; the report advises against shipping it.\n  The choices: a private `/tmp` per start in tenter, `-m:1` in .NET hubs' build and tier commands (not tried),\n  or the grant despite the risk.\n- **Whether the shipped agent policy grants read on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.**\n  They hold while every package is already in the host cache; a `NuGet.Config` with feed credentials would hand them to the tent.\n- **What to do about the NU1900 audit warnings** (no write on `~/.local/share/NuGet/http-cache`):\n  leave them, grant the write, or set `NuGetAudit=false` in .NET hubs.\n- **Whether to prove the tented drift capture and `dotnet test`** once a fix lands; neither was run tented.\n",

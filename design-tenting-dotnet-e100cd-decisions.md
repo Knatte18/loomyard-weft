@@ -2,8 +2,6 @@
 
 `tenting-dotnet-e100cd-decisions` · Note · feature
 
-Depends on: [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md)
-
 Report: `docs/research/tenting-dotnet-nuget-denied.md`.
 
 A tented `dotnet build` on `cs` fails for two causes, one behind the other:

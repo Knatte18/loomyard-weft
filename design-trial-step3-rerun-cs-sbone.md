@@ -2,8 +2,6 @@
 
 `trial-step3-rerun-cs-sbone` · Note · research
 
-Depends on: [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md)
-
 ## Seen
 
 `docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,
