@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:34:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:34:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 gate-place-ignores-host-load
@@ -412,7 +412,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 14:22 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: the gap is accepted. The brokered commit's cause is fixed in this repository by starting tenter again when its binary was replaced, and the refusal now names the missing layer. A probe that does not depend on the binary's path lives in the tenter module and goes to a follow-up board note. The fixer already fixed F2 to F4, and the round holds no BLOCKING finding and a green gate.
 - 12-17 14:01 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
 
 ## dup-shortname-refusal-no-verb
 
