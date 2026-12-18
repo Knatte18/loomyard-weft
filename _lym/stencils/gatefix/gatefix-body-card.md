@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.card_ids}}, {{.gate_call}}, {{.earlier_commits}}),
      and stencil.FillOptional requires each to be non-empty; the fix-rules fragment it includes adds {{.worktree_root}}.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=40ac92d460c3303069a137d96d3d5446c5f51b50f4d2e4cc6ab843292589b672 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
+lym-stencil: sha256=607af5e504d3924a7226873dc787c23c81e504f21e9a496eaca125b76a04a93d build=10a80ec9a514253254384bea069ef9e224b71a1b time=2026-12-18T17:40:13Z -->
 
 ## The failure
 
@@ -24,7 +24,14 @@ Read such a commit with `git show <commit>` before you change the code it touche
 
 {{template "gatefix-fragment-fix-rules"}}
 - Read the card file or files under `_lym/plan/` that the ids name, and the worktree's uncommitted diff, before you change anything: the card says what the change is for, and the diff says what the fork has done so far.
-- Commit nothing: the fork commits the card, and your uncommitted change stays in the worktree for it to read.
+- Commit only each edit you make to a file outside the fork's uncommitted diff, the files `git status` listed before your first edit.
+  Stage those files by path with `git add <path>...`, never with `-A`, `-u` or a directory:
+  those take the fork's card work into your commit.
+  The fork's card commit then holds only the card's work,
+  and an edit you leave uncommitted outside that diff fails the card gate call.
+{{template "gatefix-fragment-commit-subject"}}
+- Leave uncommitted each edit you make to a file the fork's uncommitted diff already touches:
+  it is the card's work, which the fork reads and commits.
 - Re-run only each check that failed, as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
   The report heads each failed run with its label, such as `tier0`, `vet tier1`, `build` or `lint comments`, and the label decides the re-run:
   - A failed C# test of a `tier<N>` run: `lym gate test --tier <N> <its test project> -- --filter 'FullyQualifiedName~<its name without arguments>'`.
