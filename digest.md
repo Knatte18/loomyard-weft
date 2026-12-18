@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:22:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:22:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## creel-machine-ma-followup-2b2ddd
+## T8 creel-machine-ma-followup-2b2ddd
 
+- 12-18 21:22 board-write by ly:orch: changed T8 creel-machine-ma-followup-2b2ddd: handle S1 → T8, kind note → task, recipe none → raddle, released, because Motif run landed its Sketch; promote it to its raddle task, which waits on nothing
 - 12-18 21:22 landing by ly:DOBBY: creel-machine-ma-followup-2b2ddd: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get creel-machine-ma-followup-2b2ddd shows it
 - 12-18 21:22 board-write by operator: changed S1 creel-machine-ma-followup-2b2ddd: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
