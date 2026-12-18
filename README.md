@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 15:16 UTC; every age below is as of then.
+Rendered 2026-12-18 15:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,13 +49,13 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light | Describe | neve | `B [2]` | 4h<br>4h | batten, workspaces, board, fabric, docs |
+| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light | PR-Review | neve | `B [2]` | 4h<br>4h | batten, workspaces, board, fabric, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T34 |  |  | 8h<br>22m | batten, fabric, testkit |
+| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T34 |  |  | 8h<br>26m | batten, fabric, testkit |
 
 ### Layer D (1)
 
@@ -85,7 +85,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Tell hubs about the operator-step user note when it is built** | [`autonomy-two-lev-followup-a5f6b1`](design-autonomy-two-lev-followup-a5f6b1.md) | darn · light | landing · Finalize | neve | `A [1]` | 6h<br>24m | dobby, board |
+| T11 | **Tell hubs about the operator-step user note when it is built** | [`autonomy-two-lev-followup-a5f6b1`](design-autonomy-two-lev-followup-a5f6b1.md) | darn · light | landing · Finalize | neve | `A [1]` | 6h<br>28m | dobby, board |
 | T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 1d<br>1d | farm, docs, heddle, pattern |
 | T29 | **Account cap on sessions holds every run right after a quota reset** | [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>1h | dobby, claude |
 
@@ -93,7 +93,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | T17 |  |  | 1d<br>23h | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | T17 |  |  | 1d<br>1d | farm, deploy |
 
 ### Layer E (1)
 
@@ -105,7 +105,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: keep the farm up overnight with no one watching**<br>• On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB | [`septim-unattended-setup`](design-septim-unattended-setup.md) |  | 1d<br>14m | farm |
+| U1 |  | **On Septim: keep the farm up overnight with no one watching**<br>• On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB | [`septim-unattended-setup`](design-septim-unattended-setup.md) |  | 1d<br>18m | farm |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (2)
 
@@ -117,13 +117,13 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | F2 |  | 23h<br>6h |  |
+| R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | F2 |  | 23h<br>7h |  |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 7h<br>2h |  |
+| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 8h<br>2h |  |
 
 ## [P0 Root: entries under no project](project-root.md) (27)
 
@@ -166,20 +166,20 @@ Owner `neve`
 | T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | T1<br>T23 |  |  | 1d<br>1h | farm, cleanup |
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | T4 |  |  | 4h<br>4h | dobby, batten |
 | T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T45 |  |  | 2h<br>1h | burler, shed, gate |
-| T14 | **CardPackages lists a path written then removed within one gated card set** | [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md) | darn · light | T45 |  |  | 51m<br>50m | loom |
+| T14 | **CardPackages lists a path written then removed within one gated card set** | [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md) | darn · light | T45 |  |  | 54m<br>54m | loom |
 
 ### Layer D (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light | T10<br>T14 |  |  | 6m<br>5m | loom, burler |
+| T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light | T10<br>T14 |  |  | 10m<br>8m | loom, burler |
 | T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T3<br>T46 |  |  | 7h<br>1h | gate, farm |
 
 ### Layer E (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **The round check misses cards an amendment names without zero padding**<br>• namedByAmendment matches a padded file stem or bare slug, so 6-… and 9-… names in amending entries do not match cards 1 to 9 | [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md) | darn · light | T13 |  |  | 6m<br>4m | burler, parsers |
+| T16 | **The round check misses cards an amendment names without zero padding**<br>• namedByAmendment matches a padded file stem or bare slug, so 6-… and 9-… names in amending entries do not match cards 1 to 9 | [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md) | darn · light | T13 |  |  | 9m<br>8m | burler, parsers |
 | T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | T52 |  |  | 3h<br>1h | dobby, arbiter |
 | T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T20<br>T10 |  |  | 4h<br>1h | gate, landing, dobby, farm |
 
@@ -188,7 +188,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid | T53 |  |  | 3h<br>1h | gate, farm |
-| T15 | **The dobby stops scheduling when a deferred board push leaves the board ahead of origin**<br>• A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand | [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md) | darn · light | T36<br>T27<br>T29<br>T33<br>T52<br>T53<br>T55<br>T4<br>T8<br>T34<br>T31<br>T12 |  |  | 32m<br>32m | dobby, board |
+| T15 | **The dobby stops scheduling when a deferred board push leaves the board ahead of origin**<br>• A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand | [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md) | darn · light | T36<br>T27<br>T29<br>T33<br>T52<br>T53<br>T55<br>T4<br>T8<br>T34<br>T31<br>T12 |  |  | 36m<br>36m | dobby, board |
 
 ### Enhancements (1)
 
