@@ -806,23 +806,33 @@
     },
     {
       "id": 3069,
-      "handle": "B1",
+      "handle": "T4",
       "slug": "halt-note-flattens-stop-report",
-      "title": "loom-halt note flattens an agent's multi-line stop report into one line",
-      "kind": "note",
+      "title": "Keep a halt note's stop report intact and let loom validate-description run from any worktree folder",
+      "kind": "task",
       "labels": [
         "bug",
-        "friction"
+        "friction",
+        "loom",
+        "cwd"
       ],
       "issues": [
-        503
+        503,
+        502
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/loomcli",
+        "internal/haltnote"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #503](https://github.com/Knatte18/loomyard/issues/503).\n\n## What happened\n\nA run halted `blocked` at Darn-Write with anomaly `escalation-to-human`.\nThe agent had stopped on a limit its task set and handed back a long multi-section markdown stop report.\nThe `loom-halt.md` note quotes that report as one single line inside the fenced reason block:\nnewlines are gone, so headings, tables and lists run together.\n\nExcerpt of the reason block:\n\n```\n# Stop report: the hydraulic graph moves bit annulus pressure by 609 Pa The case runs stopped at a pressure difference over 100 Pa, the limit set for them. ... ## Stop condition The limit: stop and report when a difference in a pressure exceeds 100 Pa, ... - **Pressure limit holds for the hydraulic graph change.** ... ## Method ```yaml runs: frosk-timing ...\n```\n\nThe embedded yaml fence also sits inside the note's own fence, so the note's fence structure is unreliable.\n\n## Why it is abnormal\n\nThe report is the only record of the stop's evidence, and the flattened form is hard to read for the operator and for any later reader of the note.\nThe reason of other halts (a gate failure, a decision halt) is already a single line, so the flattening seems built for those.\n\n## What to do\n\nWhen a halt reason comes from an agent's own report, write it to the note with its line breaks kept.\nUse a fence longer than any fence inside the report, or put the report in a separate file the note links to.\n\nverify-copies-follow-graph/loom-halt.md\n",
+      "body": "Two fixes in `internal/loomcli`, with the halt note's package beside it.\n\n## Halt note keeps an agent's stop report intact\n\nImported from [issue #503](https://github.com/Knatte18/loomyard/issues/503).\n\nA run halted `blocked` with anomaly `escalation-to-human` after the agent handed back a long multi-section markdown stop report.\nThe `loom-halt.md` note quotes that report as one single line inside the fenced reason block:\nnewlines are gone, so headings, tables and lists run together.\nThe yaml fence inside the report also sits inside the note's own fence, so the note's fence structure is unreliable.\nThe reasons of other halts (a gate failure, a decision halt) are already one line.\n\nWhen a halt reason comes from an agent's own report, write it to the note with its line breaks kept.\nUse a fence longer than any fence inside the report, or put the report in a separate file the note links to.\nFind where the reason loses its newlines (`internal/loomcli/halt.go`, `internal/haltnote/haltnote.go`) and fix it there;\nthe note's reader must still parse a reason with line breaks.\n\n## `lym loom validate-description` runs from any folder of the worktree\n\nImported from [issue #502](https://github.com/Knatte18/loomyard/issues/502).\n\nAn agent changed into a subfolder of its worktree and the shell stayed there.\n`lym loom validate-description` then refused to run, and ran only through `env -C \u003canchor\u003e`,\nthe anchor being the folder the task's solution lives in.\nOther lym verbs resolve the task from the worktree, so this verb is the odd one out.\n\nMake `lym loom validate-description` find the anchor from any folder inside the worktree.\nWhen it must keep refusing, make the refusal name the folder it expects and the `env -C` way forward.\n",
+      "status": "draft",
       "created": "2026-12-18T18:44:40Z",
-      "revised": "2026-12-18T18:44:40Z"
+      "revised": "2026-12-18T18:46:09Z",
+      "profile": "solid"
     },
     {
       "id": 3070,
@@ -843,27 +853,6 @@
       "body": "Imported from [issue #504](https://github.com/Knatte18/loomyard/issues/504).\n\n## What happened\n\nAn agent at Darn-Write built a base and a head side of a change for comparison with a recipe built on `git restore --source=\u003crev\u003e -- \u003cpaths\u003e`.\nThe recipe fails as a whole when one listed path is missing at that revision, for example a moved file.\nThe agent's note:\n\n\u003e The base/head build recipe (`git restore --source=\u003crev\u003e -- \u003cpaths\u003e`) fails as a whole when one path is missing at that revision, as a moved file is.\n\u003e My first restart and head builds were therefore base code; I caught it and rebuilt each side with the paths it has.\n\n## Why it is abnormal\n\nThe failure left the first builds as base code under a head label, so the comparison was silently wrong until the agent noticed.\nThe note does not say whether the recipe comes from lym guidance or from the agent; if lym supplies it, it should handle paths absent at a revision, or say how to list the paths each side has.\n\n## What to do\n\nCheck whether a lym stencil or skill hands agents this recipe.\nWhen it does, make it skip or report paths missing at the revision, and make a failed restore stop the build instead of leaving the old tree.\n\ncopies-follow-graph/Darn-Write.md\n",
       "created": "2026-12-18T18:45:01Z",
       "revised": "2026-12-18T18:45:01Z"
-    },
-    {
-      "id": 3071,
-      "handle": "B3",
-      "slug": "validate-description-subdir",
-      "title": "loom validate-description refuses from a subfolder of the worktree",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "loom",
-        "cwd"
-      ],
-      "issues": [
-        502
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #502](https://github.com/Knatte18/loomyard/issues/502).\n\n## What happened\n\nAn agent changed into a subfolder of its worktree early in the session.\nThe shell stayed there for the rest of the session.\n`lym loom validate-description` later refused to run from that folder.\nIt ran only when called through `env -C \u003canchor\u003e`, with the anchor being the folder the task's solution lives in.\n\nThe agent's note:\n\n\u003e One early `cd` into a subfolder of the working directory stuck for the rest of the session,\n\u003e and `lym loom validate-description` later refused to run until called through `env -C` at the anchor.\n\n## Why it is abnormal\n\nOther lym verbs resolve the task from the worktree, so a verb that needs the exact anchor as its working directory is the odd one out.\nAn agent that did not stray from the anchor would never see the refusal, and one that did gets no hint of the cause.\n\n## What to do\n\nMake `lym loom validate-description` find the anchor from any folder inside the worktree.\nWhen it must keep refusing, make the refusal name the folder it expects and the `env -C` way forward.\n\ntrip-in-faster-than-openlab/Darn-Write.md\n",
-      "created": "2026-12-18T18:45:11Z",
-      "revised": "2026-12-18T18:45:11Z"
     }
   ],
   "prime_owner": "neve",
