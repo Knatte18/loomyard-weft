@@ -1,0 +1,16 @@
+status: OK
+head_sha: c3d09b744337b5c0b77de64f548637a7f79f760a
+journal: |
+  farmstart.SSHD now has Binds (container directory to host directory), which only the held-forward test sets.
+  The entry's forward word now runs holdForward in lymnet/farmserve/entry.go, rereading the policy each minute
+  (-test-policy-recheck beside -test-root shortens it). entry.go is listed in unboundedWaitFiles.
+  On the farm machine the sshd tests skip and the gate reruns them locally, so a SKIP line in a farm log is not a gap.
+reads:
+  - path: "lymnet/farmserve/entry.go"
+    lines: "24-128"
+    holds: "RunEntry, holdForward and hubPorts"
+  - path: "lymnet/farmserve/sshd_integration_linux_test.go"
+    holds: "loginMachine, loginOffer, the login test and the held-forward test"
+  - path: "lymnet/testkit/farmstart/sshd_linux.go"
+    lines: "38-100"
+    holds: "the SSHD options, StartSSHD, Dial and ProxyCommand"

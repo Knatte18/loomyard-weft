@@ -60,3 +60,15 @@ The Windows script is tested only as text, farmWatchMode repeats farmwire.WatchM
 Reads:
 - `lymnet/peerengine/peerengine_test.go` lines 37-140: test helpers machineDirs, setBoot, writePeerSetupRecord, offerToken, approveFarmPeer, offeredKey, decodeLogonCommand
 - `lymnet/peerengine/peerengine_test.go` lines 300-360: the KeyLines test and the start of TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot
+
+## Batch 05-held-forward-under-sshd, attempt 1
+
+farmstart.SSHD now has Binds (container directory to host directory), which only the held-forward test sets.
+The entry's forward word now runs holdForward in lymnet/farmserve/entry.go, rereading the policy each minute
+(-test-policy-recheck beside -test-root shortens it). entry.go is listed in unboundedWaitFiles.
+On the farm machine the sshd tests skip and the gate reruns them locally, so a SKIP line in a farm log is not a gap.
+
+Reads:
+- `lymnet/farmserve/entry.go` lines 24-128: RunEntry, holdForward and hubPorts
+- `lymnet/farmserve/sshd_integration_linux_test.go`: loginMachine, loginOffer, the login test and the held-forward test
+- `lymnet/testkit/farmstart/sshd_linux.go` lines 38-100: the SSHD options, StartSSHD, Dial and ProxyCommand

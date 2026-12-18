@@ -1,7 +1,7 @@
 # Card 5 — held-forward-under-sshd
 
 **Create:**
-- `plan:lymnet/farmserve_test#TestARevokedKeysHeldForwardKeepsItsPortsParked` -> `func TestARevokedKeysHeldForwardKeepsItsPortsParked(t *testing.T)`
+- `lymnet/farmserve_test#TestARevokedKeysHeldForwardKeepsItsPortsParked`
 
 **Edit:**
 - `lymnet/testkit/farmstart#SSHD`

@@ -1,8 +1,8 @@
 # Card 6 — forward-policy-recheck
 
 **Create:**
-- `plan:lymnet/farmserve#forwardRecheck` -> `const forwardRecheck = time.Minute`
-- `plan:lymnet/farmserve#holdForward` -> `func holdForward(opts Options, peer string, held []int, in io.Reader) error`
+- `lymnet/farmserve#forwardRecheck`
+- `lymnet/farmserve#holdForward`
 
 **Edit:**
 - `lymnet/farmserve#RunEntry`
