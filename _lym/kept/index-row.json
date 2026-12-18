@@ -1,0 +1,16 @@
+{
+  "slug": "step-loop-idle-s-followup-bb9e53",
+  "handle": "T31",
+  "title": "Resume a StopFailure usage-limit stall at the limit's reset",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c2bd8d6d922db83a4e2df82cfafb72788749f4ff",
+  "landing_time": "2026-12-18T11:19:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
