@@ -250,7 +250,11 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-18T19:52:51Z",
       "started_at": "2026-12-18T19:52:51Z",
-      "by": "shed"
+      "by": "shed",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 2,
+      "halt": "Code-Bouncer/20261218T195252.668585615Z-4"
     }
   ],
   "product": {

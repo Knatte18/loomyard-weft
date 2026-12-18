@@ -1,0 +1,12 @@
+{
+  "verdict": "hand-on",
+  "reason": "the run's parent settled the stop itself while the arbiter judged it",
+  "question": "You settled this stop yourself while the arbiter judged it, so its attempt ended unjudged; resume the run on your recorded decision.",
+  "goto": "",
+  "verbs": null,
+  "cause": "overridden",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/shed/dobby-runs-in-process/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/shed/dobby-runs-in-process/arbiter/attempt-3/verdict.yaml",
+  "relaunch": ""
+}
