@@ -1,0 +1,16 @@
+{
+  "slug": "autonomy-two-lev-followup-a5f6b1",
+  "handle": "T11",
+  "title": "Tell hubs about the operator-step user note when it is built",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3ad52b39449d71c4e81f32d73ff2223370071fca",
+  "landing_time": "2026-12-18T15:20:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
