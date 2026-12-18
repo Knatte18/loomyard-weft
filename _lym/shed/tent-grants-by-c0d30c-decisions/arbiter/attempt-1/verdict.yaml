@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1 (below the hard cap, no refusal named, scope open in Discussion).
+  The record and board entry settle both decision findings, so each answer is recorded as an arbiter decision.
+  F11 (Q13): D1 and Scope In already describe one change that bumps go.mod to the first tenter release after v0.13.0 that holds the fixture changes and D11's size, and takes the fixture into lym's copy in the same change. Splitting would add landing tasks the entry does not ask for. The version cannot be named yet because tenter has not cut it, so the implementing change's plan names it once it exists. Asking the tenter hub for that work stays the orch's step, as the record's Open risks says; it is not work for this run, which lands no code.
+  F12 (Q12): the note's Decided section is not a recorded operator decision (its body does not say it records one, and no operator turn is in the support log). Once this design lands, D5 governs. It replaces only the note's http-cache placement and keeps every other NuGet safety point in the note. This task leaves the note and its v0.13.0 trial unchanged.
+  Continue rather than accept: the judge's verdict is CONTINUE with BLOCKING design entries F1 and F2 still open in the ledger. The fixer's F1–F10 and F13–F21 fixes have not been reviewed yet. Also, the two Open-risks question lines that the new decisions answer have to be removed by the next fixer.
+verbs:
+  - |-
+    lym loom decision add tent-grants-by-c0d30c-decisions --by arbiter --title "One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13)" --decision … --rationale …
+  - |-
+    lym loom decision add tent-grants-by-c0d30c-decisions --by arbiter --title "D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12)" --decision … --rationale …
+  - |-
+    lym loom circling continue tent-grants-by-c0d30c-decisions

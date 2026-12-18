@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 5,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T19:13:04.091524721+01:00",
+  "deadline": "2026-12-18T19:43:04.091524721+01:00",
+  "strand_guid": "d30bc604385f4320d52b4641b0df4dc6",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/shed/tent-grants-by-c0d30c-decisions/drive-reports/drive-envelope-20261218-191303-7988.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/shed/tent-grants-by-c0d30c-decisions/drive-reports/drive-report-20261218-191303-ef2d.md",
+  "snapshot": {
+    "head": "43271f832aacc9ca45a1728b368686c249b9b90a",
+    "branch": "tent-grants-by-c0d30c-decisions",
+    "dirty": {}
+  }
+}
