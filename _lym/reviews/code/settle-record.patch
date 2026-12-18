@@ -1,0 +1,499 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 7a3b3bd37..804c06758 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -612,6 +612,8 @@ So does a reason saying the setting `dev.tty.legacy_tiocsti` is on,
+ or that the host's git is below a version a test needs or cannot create a reftable repository.
+ It counts too when its reason says npm's local cache lacks what a test installs, or that cargo-nextest is not installed.
+ The call's output names every test it moved, and the tier fails when one of them fails or cannot run there.
++The tier's run record counts the moved tests in its test counts, and holds the tests and test binaries that run started in `skipped_rerun`;
++`lym gate report` gives their totals per call in `skipped_rerun_tests` and `skipped_rerun_binaries`.
+ A tier whose counter cannot select tests by name, or whose command takes no targets or no `{args}`, runs again whole instead.
+ Only the `go-json` counter selects tests, with `-run`.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index 5be38e6e7..d98c7c79d 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -65,6 +65,9 @@ type counter interface {
+ 	// Launches returns, per package whose test binary ran, its launch and elapsed seconds.
+ 	// They are in the order the packages started; the result is nil for a counter that does not read packages.
+ 	Launches() []gateslot.PackageLaunch
++	// Started returns the number of test binaries started and of tests that started in them.
++	// A binary that never closed its package counts. Both are zero for a counter that does not read packages.
++	Started() (tests, binaries int)
+ 	// PackageTimes returns, per package the events named, its measured time summed over every command the counter read.
+ 	// It is nil for a counter that does not read packages.
+ 	PackageTimes() map[string]packageTime
+@@ -292,6 +295,8 @@ type packageTiming struct {
+ 	closed         bool
+ 	// noBinary is set when the package's output reports a cached result or no test files, so no test binary ran.
+ 	noBinary bool
++	// buildFailed is set when the package's closing fail event names a failed build, so no test binary ran.
++	buildFailed bool
+ }
+ 
+ // goTestEvent is the part of a `go test -json` event the counter reads.
+@@ -343,6 +348,22 @@ func (c *goJSONCounter) Launches() []gateslot.PackageLaunch {
+ 	return launches
+ }
+ 
++// Started returns the number of test binaries started and of tests that sent a run event in them.
++// A binary that never closed its package counts.
++// A package the test cache answered, one with no test files and one whose build failed add to neither.
++func (c *goJSONCounter) Started() (tests, binaries int) {
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	for name, timing := range c.packages {
++		if timing.noBinary || timing.buildFailed {
++			continue
++		}
++		binaries++
++		tests += c.testsRun[name]
++	}
++	return tests, binaries
++}
++
+ // PackageTimes returns a copy of the measured time of each package any event named.
+ func (c *goJSONCounter) PackageTimes() map[string]packageTime {
+ 	c.lines.mu.Lock()
+@@ -605,6 +626,7 @@ func (c *goJSONCounter) observePackage(event goTestEvent) {
+ 		}
+ 	case "pass", "fail":
+ 		timing.elapsedSeconds, timing.closed = event.Elapsed, true
++		timing.buildFailed = event.FailedBuild != ""
+ 	}
+ }
+ 
+@@ -720,6 +742,9 @@ func (c *vstestCounter) TestsRun() map[string]int { return nil }
+ // Launches returns nil: a VSTest run reports no per-package launch timing.
+ func (c *vstestCounter) Launches() []gateslot.PackageLaunch { return nil }
+ 
++// Started returns zeros: a VSTest run reports no start of a package's tests.
++func (c *vstestCounter) Started() (tests, binaries int) { return 0, 0 }
++
+ // PackageTimes returns nil: a VSTest run reports no per-package time.
+ func (c *vstestCounter) PackageTimes() map[string]packageTime { return nil }
+ 
+diff --git a/internal/gatecli/counters_test.go b/internal/gatecli/counters_test.go
+index ef83a9176..6b5b2f864 100644
+--- a/internal/gatecli/counters_test.go
++++ b/internal/gatecli/counters_test.go
+@@ -160,6 +160,8 @@ func TestCounters(t *testing.T) {
+ 		wantLaunches []gateslot.PackageLaunch
+ 		// wantTestsRun is the per-package count of tests that ran.
+ 		wantTestsRun map[string]int
++		// wantStartedTests and wantStartedBinaries are the tests and test binaries the counter reports as started.
++		wantStartedTests, wantStartedBinaries int
+ 		// wantFailures is the failed leaf tests and unexplained failed packages the counter reports.
+ 		wantFailures []runFailure
+ 		// wantUnparsed is the first lines that were no JSON event.
+@@ -176,20 +178,23 @@ func TestCounters(t *testing.T) {
+ 				goPackageEvent("example.com/p", "start", "", 0, 0), goPackageEvent("example.com/p", "output", "ok  \texample.com/p\t1.5s\n", 0.25, 0), goPackageEvent("example.com/p", "pass", "", 1.5, 1.5),
+ 				goPackageEvent("example.com/q", "start", "", 1, 0), goPackageEvent("example.com/q", "output", "FAIL\texample.com/q\t0.5s\n", 1.75, 0), goPackageEvent("example.com/q", "fail", "", 2, 0.5),
+ 			}, "\n") + "\n"},
+-			wantOut:      "ok  \texample.com/p\t1.5s\nFAIL\texample.com/q\t0.5s\n",
+-			wantLaunches: []gateslot.PackageLaunch{{Package: "example.com/p", LaunchSeconds: 0.25, ElapsedSeconds: 1.5}, {Package: "example.com/q", LaunchSeconds: 0.75, ElapsedSeconds: 0.5}},
+-			wantTestsRun: map[string]int{"example.com/p": 0, "example.com/q": 0},
+-			wantFailures: []runFailure{{pkg: "example.com/q"}},
++			wantOut:             "ok  \texample.com/p\t1.5s\nFAIL\texample.com/q\t0.5s\n",
++			wantStartedBinaries: 2,
++			wantLaunches:        []gateslot.PackageLaunch{{Package: "example.com/p", LaunchSeconds: 0.25, ElapsedSeconds: 1.5}, {Package: "example.com/q", LaunchSeconds: 0.75, ElapsedSeconds: 0.5}},
++			wantTestsRun:        map[string]int{"example.com/p": 0, "example.com/q": 0},
++			wantFailures:        []runFailure{{pkg: "example.com/q"}},
+ 		},
+ 		{
+ 			name: "a cached package and a package with no test files have no launch entry",
+ 			kind: "go-json",
+ 			writes: []string{strings.Join([]string{
+-				goPackageEvent("example.com/c", "start", "", 0, 0), goPackageEvent("example.com/c", "output", "ok  \texample.com/c\t(cached)\n", 0.01, 0), goPackageEvent("example.com/c", "pass", "", 0.02, 0),
++				goPackageEvent("example.com/c", "start", "", 0, 0), `{"Action":"run","Package":"example.com/c","Test":"TestA"}`, `{"Action":"pass","Package":"example.com/c","Test":"TestA"}`,
++				goPackageEvent("example.com/c", "output", "ok  \texample.com/c\t(cached)\n", 0.01, 0), goPackageEvent("example.com/c", "pass", "", 0.02, 0),
+ 				goPackageEvent("example.com/n", "start", "", 0, 0), goPackageEvent("example.com/n", "output", "?   \texample.com/n\t[no test files]\n", 0.01, 0), goPackageEvent("example.com/n", "skip", "", 0.02, 0),
+ 			}, "\n") + "\n"},
+ 			wantOut:      "ok  \texample.com/c\t(cached)\n?   \texample.com/n\t[no test files]\n",
+-			wantTestsRun: map[string]int{"example.com/c": 0, "example.com/n": 0},
++			wantCounts:   tierCounts{discovered: 1, passed: 1},
++			wantTestsRun: map[string]int{"example.com/c": 1, "example.com/n": 0},
+ 		},
+ 		{
+ 			name: "a passing and a failing test",
+@@ -301,10 +306,12 @@ func TestCounters(t *testing.T) {
+ 			name: "tests that started and never passed, failed or skipped are unfinished, as a killed test binary leaves them",
+ 			kind: "go-json",
+ 			writes: []string{strings.Join([]string{
++				goEvent("start", "", ""),
+ 				goEvent("run", "TestA", ""), goEvent("pass", "TestA", ""),
+ 				goEvent("run", "TestB", ""), goEvent("run", "TestB/sub", ""),
+ 				goEvent("run", "TestC", ""), goEvent("fail", "TestC", ""),
+ 			}, "\n") + "\n"},
++			wantStartedTests: 4, wantStartedBinaries: 1,
+ 			wantCounts:     tierCounts{discovered: 4, passed: 1, failed: 1},
+ 			wantTestsRun:   map[string]int{"example.com/p": 4},
+ 			wantFailures:   []runFailure{{pkg: "example.com/p", test: "TestC"}},
+@@ -353,9 +360,10 @@ func TestCounters(t *testing.T) {
+ 			writes: []string{strings.Join(slices.Concat(
+ 				[]string{goEvent("start", "", "")}, outputEvents("", long), []string{goEvent("fail", "", "")},
+ 			), "\n") + "\n"},
+-			wantOut:      strings.Join(long, "\n") + "\n",
+-			wantTestsRun: map[string]int{"example.com/p": 0},
+-			wantFailures: []runFailure{{pkg: "example.com/p", lines: long[:failureKeptLines], dropped: 2}},
++			wantOut:             strings.Join(long, "\n") + "\n",
++			wantStartedBinaries: 1,
++			wantTestsRun:        map[string]int{"example.com/p": 0},
++			wantFailures:        []runFailure{{pkg: "example.com/p", lines: long[:failureKeptLines], dropped: 2}},
+ 		},
+ 		{
+ 			name: "a package whose build failed is a failure with its build output",
+@@ -376,9 +384,10 @@ func TestCounters(t *testing.T) {
+ 				goEvent("start", "", ""), goEvent("output", "", "panic: init failed\n"), goEvent("output", "", "goroutine 1 [running]:\n"),
+ 				goEvent("output", "", "FAIL\texample.com/p\t0.01s\n"), goEvent("fail", "", ""),
+ 			}, "\n") + "\n"},
+-			wantOut:      "panic: init failed\ngoroutine 1 [running]:\nFAIL\texample.com/p\t0.01s\n",
+-			wantTestsRun: map[string]int{"example.com/p": 0},
+-			wantFailures: []runFailure{{pkg: "example.com/p", lines: []string{"panic: init failed", "goroutine 1 [running]:"}}},
++			wantOut:             "panic: init failed\ngoroutine 1 [running]:\nFAIL\texample.com/p\t0.01s\n",
++			wantStartedBinaries: 1,
++			wantTestsRun:        map[string]int{"example.com/p": 0},
++			wantFailures:        []runFailure{{pkg: "example.com/p", lines: []string{"panic: init failed", "goroutine 1 [running]:"}}},
+ 		},
+ 		{
+ 			name: "a package whose test binary go test reports ended by SIGKILL is a failure marked killed",
+@@ -387,9 +396,10 @@ func TestCounters(t *testing.T) {
+ 				goEvent("start", "", ""), goEvent("output", "", "signal: killed\n"),
+ 				goEvent("output", "", "FAIL\texample.com/p\t0.01s\n"), goEvent("fail", "", ""),
+ 			}, "\n") + "\n"},
+-			wantOut:      "signal: killed\nFAIL\texample.com/p\t0.01s\n",
+-			wantTestsRun: map[string]int{"example.com/p": 0},
+-			wantFailures: []runFailure{{pkg: "example.com/p", lines: []string{"signal: killed"}, killed: true}},
++			wantOut:             "signal: killed\nFAIL\texample.com/p\t0.01s\n",
++			wantStartedBinaries: 1,
++			wantTestsRun:        map[string]int{"example.com/p": 0},
++			wantFailures:        []runFailure{{pkg: "example.com/p", lines: []string{"signal: killed"}, killed: true}},
+ 		},
+ 		{
+ 			name: "a failed test whose name prefixes another failed test's name without a slash is still named",
+@@ -437,9 +447,10 @@ func TestCounters(t *testing.T) {
+ 			writes: []string{strings.Join([]string{
+ 				goEvent("start", "", ""), goEvent("output", "", "ok  \texample.com/p\t0.01s [no tests to run]\n"), goEvent("pass", "", ""),
+ 			}, "\n") + "\n"},
+-			wantOut:      "ok  \texample.com/p\t0.01s [no tests to run]\n",
+-			wantCounts:   tierCounts{},
+-			wantTestsRun: map[string]int{"example.com/p": 0},
++			wantOut:             "ok  \texample.com/p\t0.01s [no tests to run]\n",
++			wantCounts:          tierCounts{},
++			wantStartedBinaries: 1,
++			wantTestsRun:        map[string]int{"example.com/p": 0},
+ 		},
+ 		{
+ 			name:       "two VSTest summary lines are summed and passed through",
+@@ -541,6 +552,9 @@ func TestCounters(t *testing.T) {
+ 			if got := c.TestsRun(); !maps.Equal(got, tt.wantTestsRun) {
+ 				t.Errorf("TestsRun() = %v; want %v", got, tt.wantTestsRun)
+ 			}
++			if tests, binaries := c.Started(); tests != tt.wantStartedTests || binaries != tt.wantStartedBinaries {
++				t.Errorf("Started() = %d, %d; want %d, %d", tests, binaries, tt.wantStartedTests, tt.wantStartedBinaries)
++			}
+ 			if diff := cmp.Diff(tt.wantFailures, c.Failures(), cmp.AllowUnexported(runFailure{})); diff != "" {
+ 				t.Errorf("Failures() mismatch (-want +got):\n%s", diff)
+ 			}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 0282970d7..349aaef32 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -877,6 +877,9 @@
+ // Inside a hub the run records live in the hub's gate run directory, so a landed task's counts outlive its worktree.
+ // A record that is abandoned, has no verdict or is the build step's adds nothing to a call's counts.
+ // A tier's rerun replaces its first attempt in its call's counts.
++// A call's `skipped_rerun_tests` and `skipped_rerun_binaries` sum its records' `skipped_rerun`:
++// the tests and test binaries its local runs of the tests a farm run skipped started.
++// Its test counts include those tests.
+ // `droppable_exemptions` lists each package whose exemption a kept record noticed can go, with its newest such time.
+ // `package_costs` gives, per package and tier, its cost baseline inside a hub, its stated rises,
+ // and its newest cost a kept record measured, with that run's host and start.
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 4a9e0bba6..245189ffa 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -348,6 +348,8 @@
+ // A passing one in which tests skipped for a program or host capability the farm lacks stands for its other tests.
+ // The skipped tests alone then run on local slots, narrowed to their packages and selected by name.
+ // A line names every test so moved, and the tier fails when one of them fails or cannot run on this machine.
++// The tier's record counts the moved tests in its test counts,
++// and its `skipped_rerun` holds the tests and test binaries that local run started, so their cost reads apart.
+ // A tier whose counter kind cannot select tests is rerun whole instead.
+ // So is one whose command takes no targets or no `{args}`.
+ // The pass of an upkeep call with no `--host` that holds such skips stands on the farm, the skips named.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index f5d76f201..d46cb7674 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -769,6 +769,7 @@ func skippedTestsRun(run tierRun, root string, skips []toolSkip) (tierRun, bool)
+ // A line naming every moved test opens the run, and the run's log joins result's.
+ // A failure of the moved tests, or of the build they need, fails result.
+ // Tests that skip here too stay result's tool skips, as this machine's.
++// result's record counts the moved tests in its own counts, and the tests and test binaries this run started apart too.
+ // When the moved tests cannot run here, result fails too, and keeps the farm's skips.
+ func (e *execution) runSkippedHere(run, skipped tierRun, result tierResult) tierResult {
+ 	label := runLabel(run)
+@@ -796,6 +797,7 @@ func (e *execution) runSkippedHere(run, skipped tierRun, result tierResult) tier
+ 		return result
+ 	}
+ 	result.log = append(result.log, again.log...)
++	result.record.SkippedRerun = &gateslot.SkippedRerun{Tests: again.startedTests, Binaries: again.startedBinaries}
+ 	// A moved top-level test also reruns subtests the farm already counted.
+ 	// So only the farm's skips move between the counts.
+ 	ran := max(len(result.toolSkips)-again.record.Skipped, 0)
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 3fe2ff78f..88b61286f 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -168,6 +168,8 @@ type fallbackCase struct {
+ 	wantFailed int
+ 	// wantToolSkipped says the run ends with a test skipped for what its host lacks, so its pass is not carried.
+ 	wantToolSkipped bool
++	// wantSkippedRerun is what the last record says the local run of the farm-skipped tests started, nil for no such run.
++	wantSkippedRerun *gateslot.SkippedRerun
+ }
+ 
+ // invocationArgs is the targets and the {args} words of a run of one invocation.
+@@ -194,9 +196,12 @@ func fallbackCases() []fallbackCase {
+ 	quickHere := func(*testing.T, *farmRig) string { return "echo '" + strings.Join(passedIn("0.5"), "'; echo '") + "'" }
+ 	// TestNeedsUV skips on the farm for want of uv, and passes here.
+ 	// The farm's events are no shell text, so its skip reason's escaped newline stays as JSON writes it.
++	// The local run's start event and the run event after it carry the times go test prints,
++	// so the counter reads a test binary launch out of them.
++	startedHere := `{"Action":"start","Package":"` + farmFixturePackage + `","Time":"2026-01-01T00:00:00Z"}`
+ 	needsUV := func(action string) []string {
+ 		return []string{
+-			`{"Action":"run","Package":"` + farmFixturePackage + `","Test":"TestNeedsUV"}`,
++			`{"Action":"run","Package":"` + farmFixturePackage + `","Test":"TestNeedsUV","Time":"2026-01-01T00:00:01Z"}`,
+ 			`{"Action":"` + action + `","Package":"` + farmFixturePackage + `","Test":"TestNeedsUV"}`,
+ 		}
+ 	}
+@@ -204,15 +209,15 @@ func fallbackCases() []fallbackCase {
+ 	skipsUV := slices.Insert(needsUV("skip"), 1, uvMissing)
+ 	skipsUVOnTheFarm := &endedLease{output: strings.Join(slices.Concat(passedIn("0.5")[:3], skipsUV, passedIn("0.5")[3:]), "\n") + "\n"}
+ 	passesUVHere := func(*testing.T, *farmRig) string {
+-		return "echo '" + strings.Join(slices.Concat(passedIn("0.5")[:1], needsUV("pass"), passedIn("0.5")[3:]), "'; echo '") + "'"
++		return "echo '" + strings.Join(slices.Concat([]string{startedHere}, needsUV("pass"), passedIn("0.5")[3:]), "'; echo '") + "'"
+ 	}
+ 	failsUVHere := func(*testing.T, *farmRig) string {
+ 		failed := `{"Action":"fail","Package":"` + farmFixturePackage + `","Elapsed":0.5}`
+-		return "echo '" + strings.Join(slices.Concat(passedIn("0.5")[:1], needsUV("fail"), []string{failed}), "'; echo '") + "'; exit 1"
++		return "echo '" + strings.Join(slices.Concat([]string{startedHere}, needsUV("fail"), []string{failed}), "'; echo '") + "'; exit 1"
+ 	}
+ 	// printf leaves the escaped newline of the skip reason as it is, where echo may expand it.
+ 	skipsUVHere := func(*testing.T, *farmRig) string {
+-		return `printf '%s\n' '` + strings.Join(slices.Concat(passedIn("0.5")[:1], skipsUV, passedIn("0.5")[3:]), "' '") + "'"
++		return `printf '%s\n' '` + strings.Join(slices.Concat([]string{startedHere}, skipsUV, passedIn("0.5")[3:]), "' '") + "'"
+ 	}
+ 	return []fallbackCase{
+ 		{
+@@ -292,17 +297,20 @@ func fallbackCases() []fallbackCase {
+ 			name: "a passing farm run with a test skipped for a missing program runs only that test here", takesArgs: true,
+ 			farm: skipsUVOnTheFarm, piece: passesUVHere, wantPlacements: []wantPlacement{farmed},
+ 			wantLine: "running only those tests on this machine: " + farmFixturePackage + " TestNeedsUV", wantLocal: 1, wantRecords: []string{"passed"},
+-			wantLocalRun: &invocationArgs{targets: []string{"./pkg"}, args: []string{"-run", "^(TestNeedsUV)$"}},
++			wantLocalRun:     &invocationArgs{targets: []string{"./pkg"}, args: []string{"-run", "^(TestNeedsUV)$"}},
++			wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1},
+ 		},
+ 		{
+ 			name: "a test moved here that fails here fails the run", takesArgs: true,
+ 			farm: skipsUVOnTheFarm, piece: failsUVHere, wantPlacements: []wantPlacement{farmed},
+ 			wantLine: "running only those tests on this machine", wantLocal: 1, wantRecords: []string{"failed"}, wantFailed: 1,
++			wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1},
+ 		},
+ 		{
+ 			name: "a test moved here that skips here too keeps the pass from being carried", takesArgs: true,
+ 			farm: skipsUVOnTheFarm, piece: skipsUVHere, wantPlacements: []wantPlacement{farmed},
+ 			wantLine: "on this machine, so its pass is not carried", wantLocal: 1, wantRecords: []string{"passed"}, wantToolSkipped: true,
++			wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1},
+ 		},
+ 		{
+ 			name: "a test moved here that gets no local slots fails the run", takesArgs: true, noLocalSlots: true,
+@@ -560,6 +568,9 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		if record.Outcome != tt.wantRecords[i] || record.Failed != wantFailed {
+ 			t.Errorf("record %d = %+v; want outcome %s with %d failed tests", i, record, tt.wantRecords[i], wantFailed)
+ 		}
++		if i == len(records)-1 && !reflect.DeepEqual(record.SkippedRerun, tt.wantSkippedRerun) {
++			t.Errorf("record %d SkippedRerun = %+v; want %+v", i, record.SkippedRerun, tt.wantSkippedRerun)
++		}
+ 		want, got := tt.wantPlacements[i], record.Placement
+ 		if got == nil || got.Machine != want.machine || !(got.Cause == want.cause || want.cause != "" && strings.Contains(got.Cause, want.cause)) {
+ 			t.Errorf("record %d placement = %+v; want machine %s and cause %q", i, got, want.machine, want.cause)
+diff --git a/internal/gatecli/junitcounter.go b/internal/gatecli/junitcounter.go
+index 3f29522ed..dca23c69d 100644
+--- a/internal/gatecli/junitcounter.go
++++ b/internal/gatecli/junitcounter.go
+@@ -144,6 +144,9 @@ func (c *junitCounter) TestsRun() map[string]int { return nil }
+ // Launches returns nil: a JUnit run reports no per-package launch timing.
+ func (c *junitCounter) Launches() []gateslot.PackageLaunch { return nil }
+ 
++// Started returns zeros: a JUnit run reports no start of a package's tests.
++func (c *junitCounter) Started() (tests, binaries int) { return 0, 0 }
++
+ // PackageTimes returns nil: a JUnit run reports no per-package time.
+ func (c *junitCounter) PackageTimes() map[string]packageTime { return nil }
+ 
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index c91ca7b41..9341670f2 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -51,7 +51,7 @@ partly_carried counts the tiers that ran only what no earlier pass covered, outs
+ The build step's records count apart, in build_runs and build_seconds, and add nothing to tier_runs or wall_seconds.
+ A record written after its call was cancelled counts only in abandoned_runs, abandoned_wait_seconds and abandoned_wall_seconds.
+ A record from before --gate has no key and groups under its tier list and scope form, such as "tiers 0,1 all".
+-After the rows, calls gives each gate call's slug, gate key, start and test counts by call_id, oldest first.
++After the rows, calls gives each gate call's slug, gate key, start, test counts and skipped_rerun_tests and _binaries by call_id, oldest first.
+ droppable_exemptions lists each gate.package_budget_exempt package that a whole-tree finalize call measured within gate.package_budget_sec, with the newest such time.
+ package_costs gives each Go test package's baseline per tier inside a hub (raised_by: its rise), stated rises and newest cost.
+ Inside a hub, fixers lists one row per slug of the rows and run row, such as Darn-Write, whose gate fixers that slug's runs kept.
+@@ -243,6 +243,7 @@ func recordLabel(record gateslot.RunRecord) string {
+ // It is sorted by the call's earliest record start and then by id.
+ // A tier run counts toward it where it counts toward a row's tier runs, carried or partly carried tiers.
+ // A rerun that counts so replaces its first attempt in the call, while the row counts both.
++// A call also counts apart the tests and test binaries of its local runs of the tests a farm run skipped.
+ // droppable_exemptions lists each package whose exemption a kept record noticed can go.
+ // It is sorted by package, with each one's newest such measurement.
+ // package_costs joins baselines with the newest cost each package's runs of a tier measured in a kept record.
+@@ -334,6 +335,10 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 				call.passed += record.Passed
+ 				call.failed += record.Failed
+ 				call.skipped += record.Skipped
++				if moved := record.SkippedRerun; moved != nil {
++					call.skippedRerunTests += moved.Tests
++					call.skippedRerunBinaries += moved.Binaries
++				}
+ 			}
+ 		}
+ 	}
+@@ -377,6 +382,7 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 		callRows[i] = map[string]any{
+ 			"call_id": id, "slug": call.slug, "gate_key": call.label, "start": call.start.Format(time.RFC3339),
+ 			"discovered": call.discovered, "passed": call.passed, "failed": call.failed, "skipped": call.skipped,
++			"skipped_rerun_tests": call.skippedRerunTests, "skipped_rerun_binaries": call.skippedRerunBinaries,
+ 		}
+ 	}
+ 	exemptions := make([]map[string]any, 0, len(droppable))
+@@ -470,10 +476,13 @@ func callRunOf(record gateslot.RunRecord) callRun {
+ // callCounts is the running test counts of one gate call's tier runs.
+ // A gate call runs under one slug and one gate key, which label holds as a row's gate key does.
+ // start is the earliest start among the call's tier run records, a replaced first attempt's included.
++// skippedRerunTests and skippedRerunBinaries are what the call's local runs of the tests a farm run skipped started.
++// The test counts include those tests.
+ type callCounts struct {
+-	slug, label                         string
+-	start                               time.Time
+-	discovered, passed, failed, skipped int
++	slug, label                             string
++	start                                   time.Time
++	discovered, passed, failed, skipped     int
++	skippedRerunTests, skippedRerunBinaries int
+ }
+ 
+ // droppableExemption is the newest measurement of an exempt package that ran within the default budget.
+diff --git a/internal/gatecli/report_test.go b/internal/gatecli/report_test.go
+index 49cd3ec57..5df730d2c 100644
+--- a/internal/gatecli/report_test.go
++++ b/internal/gatecli/report_test.go
+@@ -41,7 +41,7 @@ func TestGateReport(t *testing.T) {
+ 	records := []gateslot.RunRecord{
+ 		{Slug: "s1", GateKey: "webster-fix", TierList: []int{0}, ScopeForm: "computed", WaitStart: at, Start: at.Add(2 * time.Second), WallSec: 10,
+ 			Launches: []gateslot.PackageLaunch{{Package: "a", LaunchSeconds: 0.5, ElapsedSeconds: 2}, {Package: "b", LaunchSeconds: 0.5, ElapsedSeconds: 2}},
+-			CallID:   "c1", Discovered: 12, Passed: 10, Failed: 1, Skipped: 1},
++			CallID:   "c1", Discovered: 12, Passed: 10, Failed: 1, Skipped: 1, SkippedRerun: &gateslot.SkippedRerun{Tests: 4, Binaries: 2}},
+ 		{Slug: "s1", GateKey: "webster-fix", TierList: []int{0}, ScopeForm: "computed", WaitStart: at, Start: at, Carried: true},
+ 		// A call's start is its earliest record's, and its counts add up over its tier runs.
+ 		{Slug: "s1", GateKey: "webster-fix", TierList: []int{0}, ScopeForm: "computed", WaitStart: at, Start: at, WallSec: 1, ReusedFrom: []string{"/runs/pass.log"},
+@@ -74,9 +74,13 @@ func TestGateReport(t *testing.T) {
+ 			Launches: []gateslot.PackageLaunch{{Package: "a", LaunchSeconds: 1, ElapsedSeconds: 1}}, CallID: "c5", Discovered: 4, Passed: 4},
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 4, Host: "septim", ExitCode: 1, Outcome: gateslot.OutcomeNoVerdict, ToolchainCrash: true},
+ 		// A tier's rerun replaces its first attempt in the call, and the guard step of the same tier still counts.
+-		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "all", Start: at.Add(-time.Minute), ExitCode: 139, RunnerCrash: "SIGSEGV", CallID: "c6", Discovered: 9, Passed: 7, Failed: 2},
+-		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "all", Start: at, Rerun: true, CallID: "c6", Discovered: 9, Passed: 9},
+-		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "guard", GuardStep: true, Start: at, CallID: "c6", Discovered: 2, Passed: 2},
++		// So does the local run of its farm-skipped tests: only the rerun's and the guard step's add to the call.
++		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "all", Start: at.Add(-time.Minute), ExitCode: 139, RunnerCrash: "SIGSEGV", CallID: "c6", Discovered: 9, Passed: 7, Failed: 2,
++			SkippedRerun: &gateslot.SkippedRerun{Tests: 5, Binaries: 3}},
++		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "all", Start: at, Rerun: true, CallID: "c6", Discovered: 9, Passed: 9,
++			SkippedRerun: &gateslot.SkippedRerun{Tests: 2, Binaries: 1}},
++		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "guard", GuardStep: true, Start: at, CallID: "c6", Discovered: 2, Passed: 2,
++			SkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1}},
+ 	}
+ 	ptr := func(value float64) *float64 { return &value }
+ 	type row struct {
+@@ -130,11 +134,16 @@ func TestGateReport(t *testing.T) {
+ 		Passed     int    `json:"passed"`
+ 		Failed     int    `json:"failed"`
+ 		Skipped    int    `json:"skipped"`
++		// SkippedRerunTests and SkippedRerunBinaries are what the call's local runs of farm-skipped tests started.
++		SkippedRerunTests    int `json:"skipped_rerun_tests"`
++		SkippedRerunBinaries int `json:"skipped_rerun_binaries"`
+ 	}
+ 	olderFinalize := call{CallID: "c0", Slug: "s2", GateKey: "finalize", Start: "2026-10-17T12:00:00Z", Discovered: 7, Passed: 6, Skipped: 1}
+-	fix := call{CallID: "c1", Slug: "s1", GateKey: "webster-fix", Start: "2026-10-20T12:00:00Z", Discovered: 15, Passed: 13, Failed: 1, Skipped: 1}
++	fix := call{CallID: "c1", Slug: "s1", GateKey: "webster-fix", Start: "2026-10-20T12:00:00Z", Discovered: 15, Passed: 13, Failed: 1, Skipped: 1,
++		SkippedRerunTests: 4, SkippedRerunBinaries: 2}
+ 	newerFinalize := call{CallID: "c4", Slug: "s2", GateKey: "finalize", Start: "2026-10-20T12:00:00Z", Discovered: 5, Passed: 5}
+-	rerunCard := call{CallID: "c6", Slug: "s4", GateKey: "card", Start: "2026-10-20T11:59:00Z", Discovered: 11, Passed: 11}
++	rerunCard := call{CallID: "c6", Slug: "s4", GateKey: "card", Start: "2026-10-20T11:59:00Z", Discovered: 11, Passed: 11,
++		SkippedRerunTests: 3, SkippedRerunBinaries: 2}
+ 
+ 	// The fixer tallies and findings reach the envelope as they are.
+ 	fixers := fixerSection{
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 50d72dcdd..a3684f65b 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -31,6 +31,9 @@ import (
+ type tierResult struct {
+ 	// record is what the tier run knows, its per-package launch list included; the caller adds the rest before writing it.
+ 	record gateslot.RunRecord
++	// startedTests and startedBinaries count the tests and the test binaries the run's commands started.
++	// Both are zero for a counter that does not read packages, and on the merged result of a run of copies.
++	startedTests, startedBinaries int
+ 	// log is the run's whole output as the counter passed it on, with the timeout line when the tier timed out.
+ 	log []byte
+ 	// refusal is set instead of an outcome when the tier cannot run at all: prebuild, render or shell start failed.
+@@ -508,7 +511,9 @@ func finishTierRun(run tierRun, request testRequest, counter counter, end tierEn
+ 		record.GuardKills = append(record.GuardKills, kill.Killed)
+ 	}
+ 	_, lost := gateslot.FindPrebuiltLostNotice(logBuffer.String())
++	startedTests, startedBinaries := counter.Started()
+ 	return tierResult{
++		startedTests: startedTests, startedBinaries: startedBinaries,
+ 		record: record, log: logBuffer.Bytes(), trimpathNote: end.trimpathNote, prebuiltLost: lost,
+ 		processCapped: stops.ProcessCap != "", memoryStopped: len(stops.MemoryLines()) > 0,
+ 		slicePressure: stops.SlicePressureOnly() && record.Failed == 0 && !failedBeyondKills(failures),
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 9208ccfd4..e03658601 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -158,6 +158,10 @@ type RunRecord struct {
+ 	// BudgetRerun lists the launches of the run's budget re-run of the touched packages over their budget.
+ 	// The re-run writes no record of its own, and its launches are never in Launches.
+ 	BudgetRerun []PackageLaunch `json:"budget_rerun,omitempty"`
++	// SkippedRerun is what the local run of the tests a passing farm attempt skipped for what the farm lacks started.
++	// That run writes no record of its own, and the record's test counts include its tests.
++	// It is nil on a record of a run that moved no test to this machine, or whose moved tests could not run here.
++	SkippedRerun *SkippedRerun `json:"skipped_rerun,omitempty"`
+ 	// PackageCosts lists, sorted by package, what each package whose test binary printed its cost line cost in the run.
+ 	PackageCosts []PackageCost `json:"package_costs,omitempty"`
+ 	// CostFindings lists the packages the run fails for rising past their cost baseline, sorted by package.
+@@ -226,6 +230,15 @@ type PackageLaunch struct {
+ 	ElapsedSeconds float64 `json:"elapsed_seconds"`
+ }
+ 
++// SkippedRerun is the cost of a local run of tests a farm attempt skipped, kept apart from its run's test counts.
++type SkippedRerun struct {
++	// Tests counts the tests, subtests included, that started in the run, however each ended.
++	Tests int `json:"tests"`
++	// Binaries counts the test binaries the run started, one per package.
++	// A package the test cache answered counts in neither figure.
++	Binaries int `json:"binaries"`
++}
++
+ // RunLogDir returns the directory under gateDir that keeps the run records and logs.
+ func RunLogDir(gateDir string) string {
+ 	return filepath.Join(gateDir, runLogDirName)
