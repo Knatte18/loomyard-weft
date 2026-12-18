@@ -909,6 +909,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 14:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:58 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed P3 unattended-nights: order; changed T51 answerer-swallows-operator-step: depends_on; changed T11 autonomy-two-lev-followup-a5f6b1: depends_on; changed T10 burler-fix-rerun-no-review: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T13 stall-watch-open-concerns; removed T54 burler-fork-audit-bare-repo-push
 - 12-18 14:58 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T18 arras-hint-lacks-motif-reason
