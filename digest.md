@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:54:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:54:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 approve-sandbox-agent-policy
 
+- 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: body, because Correct the commands: lym tenter approve reads TENTER_CONFIG_DIR, not the working directory
 - 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status done → none, because Reopened: the commands lacked TENTER_CONFIG_DIR, so the approvals did not reach the hubs' _tenter
 - 12-18 19:51 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator said the approvals are done (2026-12-18)
 - 12-18 19:50 board-write by ly:triage: changed U2 approve-sandbox-agent-policy: triage_skip, because U2 is a user-type note; entry-types makes no task of it and it needs the operator to act from a host shell.
