@@ -1,0 +1,17 @@
+{
+  "slug": "bouncer-gate-misses-guards",
+  "handle": "T11",
+  "title": "Failures present before code review surface only when the fixer's gate runs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3485b5b8e5d5e77e34e2096d0f82b4fd66e611e9",
+  "landing_time": "2026-12-18T20:42:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
