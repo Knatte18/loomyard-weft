@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The step failed at the producer row Code-Burler-Fix with \"round 1 has no accepted review\" (envelope drive-envelope-20261218-132330-cbc7.json, error field; trace 359950c6801f7f4c, stderr log line 1). The error's own way forward is to run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree. A plain resume would re-run Code-Burler-Fix and hit the same refusal, since round 1 still has no accepted review. The only goto I may name is Code-Burler-Fix, which does not clear the cause, and the named fix moves to Code-Burler-Review, which is outside my allowed goto set. So neither resume nor a goto I may name settles the stop. The cause is named, but the repair point is a row I cannot direct, so the run's parent takes the choice.",
+  "question": "Recommended first: run \"lym loom goto --to Code-Burler-Review\" in the task worktree, then \"lym loom resume\", so the review row produces the accepted review round 1 is missing before Code-Burler-Fix runs again. Alternative: if Code-Burler-Review has already been accepted and the refusal is stale, run \"lym loom resume\" alone to re-launch Code-Burler-Fix. Also possible: hold the task and inspect why round 1 has no accepted review before moving on. One answer from you settles this stop.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
