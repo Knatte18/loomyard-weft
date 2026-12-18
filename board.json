@@ -109,34 +109,6 @@
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
-      "id": 2925,
-      "handle": "T1",
-      "slug": "creel-machine-mail-peer-links",
-      "title": "Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "creel",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/creelengine",
-        "lymnet/peerservice"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nCreel mail between machines goes through a Slack relay.\nThe `lymnet` network module, planned by the Sketch `farm-own-boundary`, is to hold the direct peer links between machines,\nand creel is one of its intended consumers.\nThe Sketch kept creel machine mail on the Slack relay to bound its scope.\n\n## Idea\n\nSend creel mail to another machine over a `lymnet` peer link when one reaches that machine,\nand over the Slack relay when none does.\nThe Slack relay stays as the route that reaches every machine,\nsuch as one outside the tailnet or one whose peer link is down.\n\nOperator decision (2026-12-17): the Slack relay is never retired for creel machine mail; it stays the fallback.\n",
-      "status": "done",
-      "created": "2026-12-16T19:17:26Z",
-      "revised": "2026-12-18T19:17:24Z",
-      "released": "2026-12-16T20:13:08Z",
-      "profile": "solid",
-      "project": "peer-machines"
-    },
-    {
       "id": 2976,
       "handle": "P2",
       "slug": "gate-speed",
@@ -305,35 +277,6 @@
       "profile": "light"
     },
     {
-      "id": 3054,
-      "handle": "T11",
-      "slug": "bouncer-gate-misses-guards",
-      "title": "Failures present before code review surface only when the fixer's gate runs",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "burler"
-      ],
-      "issues": [
-        498
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/gatecli",
-        "internal/gateslot/tiers.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #498](https://github.com/Knatte18/loomyard/issues/498).\n\nWhat happened: two runs reached Code-Burler-Fix with failures the earlier code-review rows never showed. One note says a reachability guard in `cmd/lym` failed because `sandboxhub.Permits` had lost its only production caller. The other says tests in `internal/burlerengine` failed because `template_test.go` lacked include entries for two fragments added to burler stencils. Both notes say the review did not raise it, and the second says it surfaced only when a finding's fix pulled the package into the gate.\n\nWhy abnormal: Code-Bouncer ran before the review and the fix, yet the failures stayed hidden until the fixer's gate, so the fixer had to repair outside its findings.\n\nWhat to do: check which packages the Code-Bouncer gate covers for a change (guards in `cmd/lym` and packages whose test data depend on changed stencils), and whether a stencil or caller change should select those tests.\n\nProvenance: drift-defer-parent-only/burler-code-r1.md, stencil-shared-code-rules/burler-code-r1.md",
-      "status": "done",
-      "created": "2026-12-18T15:42:43Z",
-      "revised": "2026-12-18T19:17:37Z",
-      "released": "2026-12-16T18:31:55Z",
-      "profile": "light"
-    },
-    {
       "id": 3056,
       "handle": "T22",
       "slug": "burler-fix-gate-no-comment-lint",
@@ -350,8 +293,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gate-place-ignores-host-load",
-        "bouncer-gate-misses-guards"
+        "gate-place-ignores-host-load"
       ],
       "touches": [
         "internal/gatecli/failurereport.go",
@@ -379,9 +321,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "creel-machine-mail-peer-links"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/creelcli"
       ],
@@ -415,7 +355,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "bouncer-gate-misses-guards",
         "burler-fix-gate-no-comment-lint"
       ],
       "touches": [
@@ -455,33 +394,6 @@
       "body": "## Seen\n\nOn 2026-12-18 the hub landed 55 tasks on `main`, and a large share were lym fixing friction from its own runs.\nEach run reflection becomes a GitHub issue, then a note, then a task.\nWhen the same stop comes back, it reads as a new thing:\nnothing on the board says that a stop has happened five times or which runs it stopped.\nWith triage at `immediate`, triage sees one note at a time, so it rarely bundles.\nIt makes one more task and chains it behind the others.\nAn example on that day: six burler tasks in `internal/shedadapters` stood in one chain\n(burler-fix-rerun-no-review, burler-fix-no-review-on-resume, burler-fix-no-accepted-review,\nburler-fix-gate-no-comment-lint, bouncer-gate-misses-guards, round-check-unpadded-card-names).\n\n## Idea\n\n- One entry per friction.\n  When a new reflection or issue names the same stop as an open entry, it is folded into that entry instead of becoming its own.\n  lym code decides \"the same stop\" from the row, the cause and the packages, never an LLM.\n- The entry counts the times it was seen and lists the runs it stopped.\n  `lym board list --text` shows the count, so the friction that stops the most runs reads first.\n- Triage folds a new note into a released task that has not started and touches the same packages,\n  instead of making a task of its own, keeping `beam.triage_cadence` at `immediate`.\n\n## Open\n\nThe operator is weighing the design (2026-12-18); nothing is built until they decide.\n",
       "created": "2026-12-18T17:15:46Z",
       "revised": "2026-12-18T17:15:46Z"
-    },
-    {
-      "id": 3067,
-      "handle": "T5",
-      "slug": "gitrepo-empty-ref-race",
-      "title": "Teardown archive fails when gitrepo reads a ref file mid-write",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "git",
-        "cleanup"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/gitrepo/historyreads.go",
-        "internal/gitrepo"
-      ],
-      "isolated": false,
-      "brief": "gitrepo branch listing fails on a ref file that is empty for a moment, which halts a remote teardown",
-      "body": "## Seen\n\nOn 2026-12-18 the remote teardown of farm-skipped-tests-hide-failures, after its landing b4513d4a4, failed at the archive of its records:\n`list the branches of \".../loomyard-weft\": gitrepo: list branches: ref file is empty`.\nA check moments later found no empty ref file under the weft repository's `.git/refs`,\nso the file was empty only while some other git process wrote it.\nPushing the archive tag by hand and running `lym fabric remove --remote` again finished the teardown.\n\n## Idea\n\ngitrepo's branch listing treats an empty loose ref file as a transient write in progress:\nit retries the read briefly, or lists through `git for-each-ref`, rather than failing the whole teardown.\n",
-      "status": "done",
-      "created": "2026-12-18T18:13:52Z",
-      "revised": "2026-12-18T18:14:26Z",
-      "released": "2026-12-18T18:14:31Z",
-      "profile": "light"
     },
     {
       "id": 3068,
@@ -771,9 +683,7 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [
-        "creel-machine-mail-peer-links"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/creel"
       ],
