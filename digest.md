@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-runs-in-process
 
+- 12-18 19:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 19:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 19:12 settle by arbiter: circling continue: Code-Bouncer round 1, because budget escalation at round 1, below the hard cap: BLOCKING F1 (inprocess-pass-rewrites-process-pause-gate-slug) is open and not deferred, the accept is closed and the continue is open, so the segment takes one more round for the reviewer to judge the fixer's fixed-differently answer to F1. Decision findings F4 and F6 are not ruled here: --in-scope and rulings do not apply at a budget cause.
 - 12-18 18:42 settle by ly:orch: decision add: Before figures now, after figures in note E3, because Board policy: an entry measuring a lym verb its own change alters plans only its before figures in its run; E3 already holds the after-deploy dobby measurement, so one note carries it.
