@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:43:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:44:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 dobby-runs-in-process
+
+- 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because All three change how the dobby holds its runs
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
+- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## run-watch-stale-escalation
 
@@ -823,13 +831,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
 - 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
 - 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
-
-## T8 dobby-runs-in-process
-
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because All three change how the dobby holds its runs
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
-- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## tmuxkit-closure-cut
 
