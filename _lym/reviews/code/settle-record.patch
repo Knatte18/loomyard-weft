@@ -1,0 +1,1049 @@
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index d947e9b9a..a6e9519e7 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -337,7 +337,7 @@ func (e *execution) notePlacement(run tierRun, placement gateslot.PlacementRecor
+ 	if choice := placement.Choice; choice != nil {
+ 		fields = append(fields, "pick", choice.Machine, "pinned", choice.Pinned, "farm_first", choice.FarmFirst,
+ 			"local_finish_s", choice.LocalFinishSec, "farm_finish_s", choice.FarmFinishSec,
+-			"local_run_s", choice.LocalRunSec, "farm_run_s", choice.FarmRunSec,
++			"local_run_s", choice.LocalRunSec, "local_overrun", choice.LocalOverrun, "farm_run_s", choice.FarmRunSec,
+ 			"local_wait_s", choice.LocalWaitSec, "farm_wait_s", choice.FarmWaitSec,
+ 			"local_slots", choice.LocalSlots, "local_holders", len(choice.LocalHolders), "local_waiters", len(choice.LocalWaiters),
+ 			"farm_host", choice.FarmHost, "waiting", choice.Waiting, "priority", choice.Priority, "local_unread", choice.LocalUnread)
+diff --git a/internal/gateslot/chooser.go b/internal/gateslot/chooser.go
+index c7800d4b8..e3b5d9dfd 100644
+--- a/internal/gateslot/chooser.go
++++ b/internal/gateslot/chooser.go
+@@ -33,6 +33,10 @@ const (
+ 	// An older run may predate a change to its host's setup, such as the farm's slots or parallel.
+ 	// A figure from such runs that makes a host look slower lasts while no run goes there to refresh it.
+ 	historyMaxAge = 24 * time.Hour
++	// overrunRuns is how many of this machine's latest weighed runs its overrun is the median of.
++	overrunRuns = 5
++	// overrunMaxAge is how long before the weighing a run may have started and still tell the load this machine carries.
++	overrunMaxAge = time.Hour
+ )
+ 
+ // Placement is what ChooseMachine weighs for one tier run.
+@@ -112,8 +116,10 @@ type Choice struct {
+ 	FarmHost    string
+ 	LocalFinish time.Duration
+ 	FarmFinish  time.Duration
+-	// LocalRunTime is the run's expected run time on this machine.
++	// LocalRunTime is the run's expected run time on this machine, scaled by LocalOverrun.
+ 	LocalRunTime time.Duration
++	// LocalOverrun is the factor this machine's run times were scaled by for its load, 0 when none scaled them.
++	LocalOverrun float64
+ 	// FarmRunTime is the run's expected run time on the farm, which its lease request sends.
+ 	FarmRunTime time.Duration
+ 	// LocalWait and FarmWait are the run's expected waits for slots on this machine and on the farm.
+@@ -158,6 +164,9 @@ type ChoiceRecord struct {
+ 	FarmRunSec     float64 `json:"farm_run_seconds"`
+ 	LocalWaitSec   float64 `json:"local_wait_seconds"`
+ 	FarmWaitSec    float64 `json:"farm_wait_seconds"`
++	// LocalOverrun is the factor the local run time and wait were scaled by for this machine's load, 0 when none.
++	// A later weighing divides LocalRunSec by it to compare a run's wall time with its unscaled expected run time.
++	LocalOverrun float64 `json:"local_overrun,omitempty"`
+ 	// LocalSlots is this machine's slot count, and LocalHolders and LocalWaiters are its pool's holders and queue tickets.
+ 	LocalSlots   int          `json:"local_slots"`
+ 	LocalHolders []QueueEntry `json:"local_holders,omitempty"`
+@@ -196,7 +205,7 @@ func (p Placement) Record(choice Choice) ChoiceRecord {
+ 		Machine: choice.Machine.String(), Pinned: p.Pinned != MachineNone, FarmFirst: choice.FarmFirst,
+ 		LocalFinishSec: choice.LocalFinish.Seconds(), FarmFinishSec: choice.FarmFinish.Seconds(),
+ 		LocalRunSec: choice.LocalRunTime.Seconds(), FarmRunSec: choice.FarmRunTime.Seconds(),
+-		LocalWaitSec: choice.LocalWait.Seconds(), FarmWaitSec: choice.FarmWait.Seconds(),
++		LocalWaitSec: choice.LocalWait.Seconds(), FarmWaitSec: choice.FarmWait.Seconds(), LocalOverrun: choice.LocalOverrun,
+ 		LocalSlots: p.Local.Slots, Priority: int(p.Priority),
+ 	}
+ 	if p.Waiting != MachineNone {
+@@ -241,6 +250,11 @@ func (p Placement) Record(choice Choice) ChoiceRecord {
+ // After it comes the other host's median of those runs.
+ // With no run on either host the two are taken as equal.
+ // A host with no run of its own or of this machine takes the first run time another candidate has.
++// This machine's run times are then scaled by its overrun, which stands for the load it carries now.
++// They are the run's own run time and those its queue simulates.
++// The overrun is the median ratio of wall time to unscaled expected run time of its latest 5 runs to a verdict.
++// Only runs started within an hour before Placement.Now whose weighing expected a local run time count.
++// An overrun of 1 or less scales nothing.
+ //
+ // The expected wait simulates the machine's queue.
+ // A holder or waiter whose tier ran on neither host within that day takes its run time from every retained run.
+@@ -257,8 +271,9 @@ func ChooseMachine(p Placement) Choice {
+ 	}
+ 	history := RecentRunHistory(p.Records, p.Host, p.Now)
+ 	other := p.Farms[0].Host
++	overrun := p.localOverrun()
+ 	localRun := history.Expected(p.Host, other, p.Tier, p.GateKey)
+-	localWait := p.localWait(history, other)
++	localWait := p.localWait(history, other, overrun)
+ 	runs := make([]time.Duration, len(p.Farms))
+ 	waits := make([]time.Duration, len(p.Farms))
+ 	finishes := make([]farmcore.Finish, len(p.Farms))
+@@ -269,7 +284,7 @@ func ChooseMachine(p Placement) Choice {
+ 	// A host with no run of the tier, and none of this machine's to stand in, takes the first run time another candidate has.
+ 	// Left at zero it would weigh as a host that runs in no time and take the run from every peer listed before it.
+ 	fallback := cmp.Or(localRun, cmp.Or(runs...))
+-	localRun = fallback
++	localRun = scaleRunTime(fallback, overrun)
+ 	for i := range runs {
+ 		runs[i] = cmp.Or(runs[i], fallback)
+ 	}
+@@ -285,7 +300,7 @@ func ChooseMachine(p Placement) Choice {
+ 	choice := Choice{
+ 		Machine: MachineFarm, Peer: pick.Peer, FarmHost: p.Farms[chosen].Host,
+ 		LocalFinish: localWait + localRun, FarmFinish: finishes[chosen].Finish,
+-		LocalRunTime: localRun, FarmRunTime: runs[chosen], LocalWait: localWait, FarmWait: waits[chosen],
++		LocalRunTime: localRun, LocalOverrun: overrun, FarmRunTime: runs[chosen], LocalWait: localWait, FarmWait: waits[chosen],
+ 		FarmFirst: pick.FarmFirst,
+ 	}
+ 	if pick.Here || p.Pinned == MachineLocal && !p.LocalBarred {
+@@ -316,14 +331,15 @@ func (p Placement) farmHasFreeSlots(report farmwire.QueueReport) bool {
+ 
+ // localWait returns how long the run is expected to wait for this machine's slots, given the runs of the last day.
+ // other is the farm host whose runs stand in for a tier this machine has not run.
+-func (p Placement) localWait(recent RunHistory, other string) time.Duration {
++// Each run time the queue takes is scaled by overrun, this machine's overrun.
++func (p Placement) localWait(recent RunHistory, other string, overrun float64) time.Duration {
+ 	retained := newRunHistory(p.Records, p.Host, time.Time{})
+ 	runTime := func(tier, gateKey string) time.Duration {
+ 		if figure := recent.Expected(p.Host, other, tier, gateKey); figure > 0 {
+-			return figure
++			return scaleRunTime(figure, overrun)
+ 		}
+ 		// The slots are still taken, and a run time of 0 would read them as free now.
+-		return retained.Expected(p.Host, other, tier, gateKey)
++		return scaleRunTime(retained.Expected(p.Host, other, tier, gateKey), overrun)
+ 	}
+ 	queue := newSlotQueue(p.Local.Slots)
+ 	for _, holder := range p.Local.Holders {
+@@ -346,6 +362,44 @@ func (p Placement) localWait(recent RunHistory, other string) time.Duration {
+ 	return queue.startOf(p.Slots)
+ }
+ 
++// localOverrun returns this machine's overrun, the factor its expected run times are scaled by for its present load.
++// It is the median of how many times its unscaled expected run time each of this machine's latest 5 weighed runs took.
++// Only runs to a verdict started within an hour before Placement.Now whose weighing expected a local run time count.
++// Recent runs that took their expected time or less, or none at all, give 0, which scales nothing.
++func (p Placement) localOverrun() float64 {
++	since := p.Now.Add(-overrunMaxAge)
++	var ratios []float64
++	for i := len(p.Records) - 1; i >= 0 && len(ratios) < overrunRuns; i-- {
++		record := p.Records[i]
++		if record.Start.Before(since) || record.HostOr(p.Host) != p.Host || !countsTowardRunTime(record) {
++			continue
++		}
++		if record.Placement == nil || record.Placement.Choice == nil || record.Placement.Choice.LocalRunSec <= 0 {
++			continue
++		}
++		choice := record.Placement.Choice
++		// The weighed run time carries its own weighing's overrun.
++		// A ratio to it would sink to 1 under a steady load, so the ratio is to the unscaled run time.
++		unscaled := choice.LocalRunSec / cmp.Or(choice.LocalOverrun, 1)
++		ratios = append(ratios, record.WallSec/unscaled)
++	}
++	if len(ratios) == 0 {
++		return 0
++	}
++	if overrun := median(ratios); overrun > 1 {
++		return overrun
++	}
++	return 0
++}
++
++// scaleRunTime returns runTime scaled by overrun, or runTime itself for an overrun of 0.
++func scaleRunTime(runTime time.Duration, overrun float64) time.Duration {
++	if overrun == 0 {
++		return runTime
++	}
++	return time.Duration(float64(runTime) * overrun)
++}
++
+ // NoSlotWait is the expected wait on a farm whose report offers no slot, longer than any queue's.
+ const NoSlotWait = 365 * 24 * time.Hour
+ 
+@@ -397,7 +451,7 @@ func newRunHistory(records []RunRecord, caller string, since time.Time) RunHisto
+ 		if record.Start.Before(since) {
+ 			continue
+ 		}
+-		if record.Build || record.Carried || record.Abandoned || record.Outcome == OutcomeNoVerdict || record.Command == "" {
++		if !countsTowardRunTime(record) {
+ 			continue
+ 		}
+ 		host := record.HostOr(caller)
+@@ -406,6 +460,12 @@ func newRunHistory(records []RunRecord, caller string, since time.Time) RunHisto
+ 	return history
+ }
+ 
++// countsTowardRunTime reports whether record is of a tier run that ran a command to a verdict, unabandoned.
++// A build step and a carried tier count as none.
++func countsTowardRunTime(record RunRecord) bool {
++	return !record.Build && !record.Carried && !record.Abandoned && record.Outcome != OutcomeNoVerdict && record.Command != ""
++}
++
+ // Expected returns the expected run time of tier, a key such as tier0, under gateKey on host:
+ // the median wall time of host's latest 20 runs of the tier and gate key.
+ // A host's runs of the key count when it has at least 3 of them, host's before other's.
+@@ -440,15 +500,19 @@ func (h RunHistory) latest(host, tier, gateKey string, byKey bool) []float64 {
+ 	return walls
+ }
+ 
+-// medianWall returns the median of walls, a non-empty list of seconds, the mean of the middle two for an even count.
++// medianWall returns the median of walls, a non-empty list of seconds.
+ func medianWall(walls []float64) time.Duration {
+-	sorted := slices.Sorted(slices.Values(walls))
++	return time.Duration(median(walls) * float64(time.Second))
++}
++
++// median returns the median of values, a non-empty list, the mean of the middle two for an even count.
++func median(values []float64) float64 {
++	sorted := slices.Sorted(slices.Values(values))
+ 	middle := len(sorted) / 2
+-	median := sorted[middle]
+ 	if len(sorted)%2 == 0 {
+-		median = (sorted[middle-1] + sorted[middle]) / 2
++		return (sorted[middle-1] + sorted[middle]) / 2
+ 	}
+-	return time.Duration(median * float64(time.Second))
++	return sorted[middle]
+ }
+ 
+ // slotQueue simulates when each slot of one machine frees, as offsets from now.
+diff --git a/internal/gateslot/chooser_test.go b/internal/gateslot/chooser_test.go
+index 8728586bd..4c0cccdcf 100644
+--- a/internal/gateslot/chooser_test.go
++++ b/internal/gateslot/chooser_test.go
+@@ -39,6 +39,16 @@ func TestChooseMachine(t *testing.T) {
+ 	}
+ 	// local holds a record's host as the caller's records name it: none.
+ 	const local = ""
++	// weighed returns the record of a run of tier0 under key finalize on host, started at start before now, of wall seconds.
++	// Its weighing expected a local run time of expected seconds, scaled by an overrun of overrun.
++	weighed := func(host string, start time.Duration, expected, overrun, wall float64) RunRecord {
++		return RunRecord{
++			Tier: 0, GateKey: "finalize", Host: host, Command: "go test", Outcome: "passed", WallSec: wall, Start: ago(start),
++			Placement: &PlacementRecord{Machine: "local", Choice: &ChoiceRecord{LocalRunSec: expected, LocalOverrun: overrun}},
++		}
++	}
++	// busyLocal is this machine's one slot, held by a run of the tier and gate key that started 50 seconds ago.
++	busyLocal := LocalQueue{Slots: 1, Holders: []Holder{{Slot: 1, Tier: "tier0", GateKey: "card", Started: ago(50 * time.Second)}}}
+ 	idleFarm := func(slots int) *farmwire.QueueReport { return &farmwire.QueueReport{Slots: slots} }
+ 	const second = time.Second
+ 
+@@ -62,6 +72,8 @@ func TestChooseMachine(t *testing.T) {
+ 		wantLocal, wantFarm                    time.Duration
+ 		wantLocalRT, wantLocalWait, wantFarmRT time.Duration
+ 		wantFarmWait                           time.Duration
++		// wantOverrun is the factor this machine's run times are scaled by, 0 for none.
++		wantOverrun float64
+ 	}{
+ 		{
+ 			name:    "FreeSlowMachineBeatsBusyFastOne",
+@@ -111,6 +123,29 @@ func TestChooseMachine(t *testing.T) {
+ 			want: MachineFarm, wantLocal: 50 * second, wantFarm: 30 * second,
+ 			wantLocalRT: 30 * second, wantLocalWait: 20 * second, wantFarmRT: 30 * second,
+ 		},
++		{
++			// The recent runs took 2, 3 and 4 times their unscaled expected run time; the second's weighing had scaled it by 2.
++			name: "RecentLocalOverrunsScaleThisMachinesRunTimes",
++			records: slices.Concat(
++				runs(local, "card", 3, 100), runs(farm, "card", 3, 200),
++				[]RunRecord{weighed(local, 30*time.Minute, 100, 0, 200), weighed(local, 20*time.Minute, 200, 2, 300)},
++				[]RunRecord{weighed(local, 10*time.Minute, 100, 0, 400)},
++			),
++			local: busyLocal, farm: idleFarm(1),
++			want: MachineFarm, wantLocal: 550 * second, wantFarm: 200 * second,
++			wantLocalRT: 300 * second, wantLocalWait: 250 * second, wantFarmRT: 200 * second, wantOverrun: 3,
++		},
++		{
++			name: "OverrunsOfAnotherHostOrOverAnHourOldOrUnderTheEstimateScaleNothing",
++			records: slices.Concat(
++				runs(local, "card", 3, 100), runs(farm, "card", 3, 200),
++				[]RunRecord{weighed(local, 2*time.Hour, 100, 0, 400), weighed(farm, 10*time.Minute, 100, 0, 400)},
++				[]RunRecord{weighed(local, 5*time.Minute, 100, 0, 50)},
++			),
++			local: busyLocal, farm: idleFarm(1),
++			want: MachineLocal, wantLocal: 150 * second, wantFarm: 200 * second,
++			wantLocalRT: 100 * second, wantLocalWait: 50 * second, wantFarmRT: 200 * second,
++		},
+ 		{
+ 			name:  "NoRunAnywhereTakesTheTwoAsEqual",
+ 			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
+@@ -382,7 +417,7 @@ func TestChooseMachine(t *testing.T) {
+ 			want := Choice{
+ 				Machine: tt.want, LocalFinish: tt.wantLocal, FarmFinish: tt.wantFarm,
+ 				LocalRunTime: tt.wantLocalRT, FarmRunTime: tt.wantFarmRT, LocalWait: tt.wantLocalWait, FarmWait: tt.wantFarmWait,
+-				FarmFirst: tt.wantFarmFirst,
++				FarmFirst: tt.wantFarmFirst, LocalOverrun: tt.wantOverrun,
+ 			}
+ 			switch {
+ 			case tt.wantSecond:
+@@ -424,8 +459,12 @@ func TestPlacementRecord_KeepsTheInputsThatDecideThePick(t *testing.T) {
+ 				}},
+ 			}
+ 
+-			record := placement.Record(Choice{Machine: MachineLocal, FarmFirst: tt.farmFirst})
++			record := placement.Record(Choice{Machine: MachineLocal, FarmFirst: tt.farmFirst, LocalOverrun: 2.5})
+ 
++			// A later weighing reads the overrun back to unscale the local run time this weighing expected.
++			if record.LocalOverrun != 2.5 {
++				t.Errorf("Record() local overrun = %v; want 2.5", record.LocalOverrun)
++			}
+ 			if record.FarmFirst != tt.farmFirst {
+ 				t.Errorf("Record() farm first = %v; want %v", record.FarmFirst, tt.farmFirst)
+ 			}
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 8943d9227..71d65bf51 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -92,6 +92,10 @@
+ // so the weighed run's own figure from before a change to a host's setup keeps it off that host for at most a day.
+ // It falls back to the other host's runs of the tier and gate key.
+ // After those come the runs of every key of the tier, the host's before the other host's.
++// This machine's run times, in its expected run time and its wait alike, are scaled by its overrun for its load.
++// That is the median of how many times their unscaled expected run time its latest weighed runs of the last hour took;
++// an overrun of 1 or less scales nothing.
++// So a loaded machine whose history comes from quieter hours stops winning runs it would finish late.
+ // RecentRunHistory and RunHistory.Expected give that run time to any reader, such as a view of the runs in flight.
+ // The wait simulates the machine's queue.
+ // Locally it counts the holders and the queue tickets of the run's priority or above.
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index bbb97311d..67afe0825 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -298,10 +298,17 @@
+ // A farm with no RAM root refuses instead of granting.
+ // Every language's caches, the prebuilt binaries, the hubs' tree stores and kept builds, and the log share one bound.
+ // The bound is DefaultCacheBoundMB by default.
+-// A grant that finds them over it holds every new grant until no run holds slots.
++// A grant that finds them past 80 % of it starts a live trim beside the runs.
++// At most one starts per change of the runs that hold slots.
++// A live trim removes the least recently used of the items a running run survives losing.
++// They are the log, and the Go build cache files and prebuilt binaries no run used since an hour before the oldest grant.
++// A build that misses a build cache file builds it again, and Go marks a use of such a file only once it is an hour old.
++// The live trim stops at three quarters of the bound, or once no such item is left.
++// A grant that finds them over the bound holds every new grant.
++// The hold lasts until a live trim brings them under the bound, or until no run holds slots.
+ // So does a grant that finds the root's free space under its floor.
+ // The queue report names the hold meanwhile.
+-// A trim then removes their least recently used items until they hold three quarters of the bound.
++// Once no run holds slots, a trim removes their least recently used items until they hold three quarters of the bound.
+ // It never removes a binary a live process runs, nor a prebuilt binary a run holds.
+ // No other item takes a held binary's place, so the caches may then stay over that target.
+ // A file's last use is its modification time, which Go's build cache and the prebuilt binaries set on a use.
+diff --git a/lymnet/farmserve/golang.go b/lymnet/farmserve/golang.go
+index 991a247c5..a700fdf01 100644
+--- a/lymnet/farmserve/golang.go
++++ b/lymnet/farmserve/golang.go
+@@ -38,9 +38,13 @@ func (goEnvToolchain) crashReportPattern() string {
+ 	return ""
+ }
+ 
+-// cacheItems implements serverToolchain: each file of the build cache.
++// cacheItems implements serverToolchain: each file of the build cache, a build file.
+ func (goEnvToolchain) cacheItems(root string) ([]cacheItem, error) {
+-	return fileItems(filepath.Join(root, netdirs.FarmGoCacheDirName))
++	items, err := fileItems(filepath.Join(root, netdirs.FarmGoCacheDirName))
++	for i := range items {
++		items[i].kind = itemBuildFile
++	}
++	return items, err
+ }
+ 
+ // goSumDependencies is the dependency kind of Go modules, kept in a module cache among a peer's caches.
+diff --git a/lymnet/farmserve/ramroot.go b/lymnet/farmserve/ramroot.go
+index 15412731d..f1fa800a7 100644
+--- a/lymnet/farmserve/ramroot.go
++++ b/lymnet/farmserve/ramroot.go
+@@ -11,6 +11,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"sync"
++	"time"
+ 
+ 	"github.com/Knatte18/lymnet/farmjob"
+ 	"github.com/Knatte18/lymnet/internal/links"
+@@ -106,10 +107,12 @@ type noRoot struct {
+ 	dir string
+ }
+ 
+-func (n noRoot) pressure() (string, error) { return "", n.err() }
++func (n noRoot) pressure() (rootPressure, error) { return rootPressure{}, n.err() }
+ 
+ func (n noRoot) trim() {}
+ 
++func (n noRoot) trimLive(time.Time) {}
++
+ func (n noRoot) freeMB() (int64, error) { return 0, n.err() }
+ 
+ // err says the server has no RAM root.
+diff --git a/lymnet/farmserve/scheduler.go b/lymnet/farmserve/scheduler.go
+index 036c05598..2792da570 100644
+--- a/lymnet/farmserve/scheduler.go
++++ b/lymnet/farmserve/scheduler.go
+@@ -1,5 +1,5 @@
+ // scheduler.go holds the farm's lease queue: which runs hold its slots, which wait for them, and in what order.
+-// It also holds new grants back while the RAM root's caches wait for a trim.
++// It also starts live trims of the RAM root's caches, and holds new grants back while the caches wait for a trim.
+ 
+ package farmserve
+ 
+@@ -38,25 +38,41 @@ type lease struct {
+ 	answer func(farmwire.LeaseAnswer)
+ }
+ 
++// rootPressure is how the RAM root's caches weigh on a grant.
++type rootPressure struct {
++	// hold is why the grant must wait for a trim, "" when it need not.
++	hold string
++	// pastMark says the caches have passed their low mark, so a live trim is due.
++	pastMark bool
++}
++
+ // rootGauge is the RAM root as the scheduler weighs it before a grant.
+ type rootGauge interface {
+-	// pressure returns why the root's caches must be trimmed before a grant, "" when they need not be.
++	// pressure returns how the root's caches weigh on a grant.
+ 	// An error says the farm has no usable RAM root.
+-	pressure() (string, error)
++	pressure() (rootPressure, error)
+ 	// trim removes the caches' least recently used items, down to the trim's target.
+ 	trim()
++	// trimLive removes, down to the trim's target, the least recently used items a running run survives losing.
++	// It removes only those no run used since since, the grant of the oldest run that holds slots.
++	trimLive(since time.Time)
+ 	// freeMB returns the root's free space in MB.
+ 	freeMB() (int64, error)
+ }
+ 
+ // scheduler hands out the farm's slots to the runs of every caller, a higher priority first and then by arrival.
+ // Before a grant it weighs the RAM root.
+-// Caches over their bound, or free space under its floor, hold every new grant until no run holds slots;
++// Caches past their low mark start a live trim beside the runs, at most one per change of the runs that hold slots.
++// Caches over their bound, or free space under its floor, hold every new grant;
++// a live trim that brings the caches back under their bound lifts the hold.
++// Otherwise the hold lasts until no run holds slots;
+ // a trim then runs, and only free space still under its floor refuses the request, as busy.
+ // It is safe for concurrent use.
+ type scheduler struct {
+ 	root rootGauge
+ 	now  func() time.Time
++	// background runs a live trim apart from the goroutine whose call started it.
++	background func(trim func())
+ 	// ownUser says the farm serves as the operator's own user, which its refusals' way forward follows.
+ 	ownUser bool
+ 
+@@ -71,6 +87,9 @@ type scheduler struct {
+ 	// trimming is set while a trim runs.
+ 	// trimmed is set once a trim ran, until the next weighing of the queue's head.
+ 	trimming, trimmed bool
++	// liveTrimming is set while a live trim runs, which holds no grant.
++	// liveTrimSpent is set once a live trim starts, until a run is granted slots or releases them.
++	liveTrimming, liveTrimSpent bool
+ 	// watchers are signalled when the holders, the queue or the hold change.
+ 	watchers map[chan struct{}]bool
+ 	// idle is made once the scheduler drains, and closed once no run holds slots after that; nil while it does not drain.
+@@ -90,7 +109,10 @@ const drainRefusal = "the farm server is draining: it ends once its active runs
+ // newScheduler returns a scheduler of slots slots, which weighs root before a grant.
+ // now tells the time a report names.
+ func newScheduler(slots int, root rootGauge, now func() time.Time) *scheduler {
+-	return &scheduler{slots: slots, root: root, now: now, watchers: map[chan struct{}]bool{}}
++	return &scheduler{
++		slots: slots, root: root, now: now, watchers: map[chan struct{}]bool{},
++		background: func(trim func()) { go trim() },
++	}
+ }
+ 
+ // request queues caller's request and grants it once it is first in the queue and enough slots are free.
+@@ -174,32 +196,61 @@ func (s *scheduler) cancel(caller string, runID uint32) {
+ func (s *scheduler) release(caller string, runID uint32) {
+ 	key := leaseKey{caller, runID}
+ 	s.mu.Lock()
++	held := len(s.holders)
+ 	s.holders = slices.DeleteFunc(s.holders, func(held lease) bool { return held.key == key })
++	if len(s.holders) != held {
++		s.liveTrimSpent = false
++	}
+ 	s.mu.Unlock()
+ 	s.grant()
+ }
+ 
+ // grant answers the requests at the head of the queue for as long as the head's slots are free.
++// A live trim the weighing starts runs in the background.
+ // A head held for a trim stays queued; once no run holds slots, the trim runs on the calling goroutine,
+ // and the queue is weighed again.
+ func (s *scheduler) grant() {
+ 	for {
+-		trim, again := s.grantHeads(s.measure())
+-		if trim {
++		pass := s.grantHeads(s.measure())
++		if pass.liveTrim {
++			s.background(func() { s.runLiveTrim(pass.liveSince) })
++		}
++		if pass.trim {
+ 			s.root.trim()
+ 			s.mu.Lock()
+ 			s.trimming, s.trimmed = false, true
+ 			s.mu.Unlock()
+ 		}
+-		if !trim && !again {
++		if !pass.trim && !pass.again {
+ 			return
+ 		}
+ 	}
+ }
+ 
++// runLiveTrim trims, live, what no run used since since, then weighs the queue again:
++// a live trim that brought the caches back under their bound lifts the hold before the runs end.
++func (s *scheduler) runLiveTrim(since time.Time) {
++	s.root.trimLive(since)
++	s.mu.Lock()
++	s.liveTrimming = false
++	s.mu.Unlock()
++	s.grant()
++}
++
++// grantPass is what one pass of grantHeads leaves its caller to do.
++type grantPass struct {
++	// trim says the caller is to run a trim, which the pass has marked as running.
++	trim bool
++	// liveTrim says the caller is to start a live trim of what no run used since liveSince, marked as running.
++	liveTrim  bool
++	liveSince time.Time
++	// again says the queue's head needed a measurement the pass was not given, so the caller measures again.
++	again bool
++}
++
+ // measurement is the RAM root's pressure as measure read it.
+ type measurement struct {
+-	pressure string
++	pressure rootPressure
+ 	err      error
+ 	// taken is whether the pressure was read; pressure and err are set only then.
+ 	taken bool
+@@ -270,11 +321,11 @@ func (s *scheduler) peerSlotsLocked(name string) int {
+ // A request whose peer is at its cap waits without holding back the requests of other peers;
+ // any other request whose slots are not free holds back every request behind it.
+ // measured is the root's pressure, read before the pass.
+-// It reports true when the caller is to run a trim, which it has marked as running.
+-// It also reports true for again when the queue's head needed a measurement that measured did not take.
+-// The caller then measures again.
++// It returns what the caller is to do next: run a trim, start a live trim or measure again.
++// Caches past their low mark start a live trim, unless one runs or a trim starts.
++// None starts again until a run is granted slots or releases them after the last one started.
+ // A pending update answers nothing: it holds the queue, and is told once no run holds slots.
+-func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
++func (s *scheduler) grantHeads(measured measurement) (pass grantPass) {
+ 	var answers []func()
+ 	s.mu.Lock()
+ 	if s.update != "" && s.idle == nil {
+@@ -285,7 +336,7 @@ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 		}
+ 		s.signalWatchersLocked()
+ 		s.mu.Unlock()
+-		return false, false
++		return grantPass{}
+ 	}
+ 	free := s.slots
+ 	for _, held := range s.holders {
+@@ -302,7 +353,7 @@ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 		if !weighed {
+ 			// A weighing that a drain or a running trim answers needs no pressure.
+ 			if !measured.taken && s.idle == nil && !s.trimming {
+-				again = true
++				pass.again = true
+ 				break
+ 			}
+ 			verdict, weighed = s.weigh(measured), true
+@@ -318,14 +369,16 @@ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 			free -= head.slots
+ 			head.since, head.numbers = s.now(), s.freeNumbersLocked(head.slots)
+ 			s.holders = append(s.holders, head)
++			s.liveTrimSpent = false
+ 		}
+ 		answers = append(answers, func() { head.answer(answer) })
+ 	}
+ 	switch {
+ 	case verdict.hold != "":
+ 		s.hold = verdict.hold
+-		trim = len(s.holders) == 0 && !s.trimming
+-		s.trimming = s.trimming || trim
++		// A trim may remove what a live trim walks, so it waits for the live trim to end.
++		pass.trim = len(s.holders) == 0 && !s.trimming && !s.liveTrimming
++		s.trimming = s.trimming || pass.trim
+ 	case (weighed || len(s.queue) == 0) && !s.trimming:
+ 		s.hold = ""
+ 		// A trim's mark lasts only for the queue the trim ran for.
+@@ -333,6 +386,15 @@ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 			s.trimmed = false
+ 		}
+ 	}
++	if measured.taken && measured.err == nil && measured.pressure.pastMark && !s.liveTrimming && !s.liveTrimSpent && !s.trimming {
++		pass.liveTrim, s.liveTrimming, s.liveTrimSpent = true, true, true
++		pass.liveSince = s.now()
++		for _, held := range s.holders {
++			if held.since.Before(pass.liveSince) {
++				pass.liveSince = held.since
++			}
++		}
++	}
+ 	if s.idle != nil && !s.idleClosed && len(s.holders) == 0 {
+ 		close(s.idle)
+ 		s.idleClosed = true
+@@ -342,7 +404,7 @@ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 	for _, answer := range answers {
+ 		answer()
+ 	}
+-	return trim, again
++	return pass
+ }
+ 
+ // signalWatchersLocked signals every watcher that the holders, the queue or the hold may have changed.
+@@ -391,7 +453,7 @@ type admission struct {
+ // weigh returns how the head of the queue is answered now, by the root's pressure as measured gives it.
+ // The caller holds mu.
+ // A drain refuses it, and so does a RAM root that cannot be read.
+-// Caches over their bound, or free space under its floor, hold it for a trim.
++// Caches over their bound, or free space under its floor, hold it for a live trim or a trim.
+ // Right after a trim, only free space still under its floor refuses it, as busy.
+ func (s *scheduler) weigh(measured measurement) admission {
+ 	if s.idle != nil {
+@@ -405,10 +467,11 @@ func (s *scheduler) weigh(measured measurement) admission {
+ 	switch {
+ 	case measured.err != nil:
+ 		return admission{refusal: noRootRefusal(measured.err, s.ownUser)}
+-	case measured.pressure == "":
++	case measured.pressure.hold == "":
+ 		return admission{}
+ 	case !trimmed:
+-		return admission{hold: "trim: " + measured.pressure + "; new runs wait for the active runs to end"}
++		return admission{hold: "trim: " + measured.pressure.hold +
++			"; new runs wait for a trim to lift it, a live one beside the runs or a full one once the active runs end"}
+ 	}
+ 	free, err := s.root.freeMB()
+ 	if err != nil {
+diff --git a/lymnet/farmserve/scheduler_test.go b/lymnet/farmserve/scheduler_test.go
+index c6389c889..fb3015b12 100644
+--- a/lymnet/farmserve/scheduler_test.go
++++ b/lymnet/farmserve/scheduler_test.go
+@@ -19,34 +19,55 @@ import (
+ type fakeRoot struct {
+ 	free    int64
+ 	freeErr error
+-	// over says the caches are over their bound, until a trim.
++	// over says the caches are over their bound, until a trim or a live trim that brings them under it.
+ 	over bool
++	// pastMark says the caches are past their low mark, until a trim or a live trim.
++	pastMark bool
++	// liveTrimUnderBound says a live trim brings the caches under their bound; without it they stay over it.
++	liveTrimUnderBound bool
+ 	// trims counts the trims.
+ 	trims int
++	// liveTrims holds the moment each live trim kept what runs used since.
++	liveTrims []time.Time
+ 	// onTrim, when set, is called inside each trim, after the caches are no longer over their bound.
+ 	onTrim func()
+ }
+ 
+-func (f *fakeRoot) pressure() (string, error) {
++func (f *fakeRoot) pressure() (rootPressure, error) {
+ 	switch {
+ 	case f.freeErr != nil:
+-		return "", f.freeErr
++		return rootPressure{}, f.freeErr
+ 	case f.free < minFreeMB:
+-		return "the free space is under its floor", nil
++		return rootPressure{hold: "the free space is under its floor"}, nil
+ 	case f.over:
+-		return "the caches are over their bound", nil
++		return rootPressure{hold: "the caches are over their bound", pastMark: true}, nil
+ 	}
+-	return "", nil
++	return rootPressure{pastMark: f.pastMark}, nil
+ }
+ 
+ func (f *fakeRoot) trim() {
+ 	f.trims++
+-	f.over = false
++	f.over, f.pastMark = false, false
+ 	if f.onTrim != nil {
+ 		f.onTrim()
+ 	}
+ }
+ 
++func (f *fakeRoot) trimLive(since time.Time) {
++	f.liveTrims = append(f.liveTrims, since)
++	f.pastMark = false
++	if f.liveTrimUnderBound {
++		f.over = false
++	}
++}
++
++// inlineLiveTrims makes s run each live trim on the goroutine that starts it.
++// A test then reads the live trim's effects once the call that started it returns.
++func inlineLiveTrims(s *scheduler) *scheduler {
++	s.background = func(trim func()) { trim() }
++	return s
++}
++
+ func (f *fakeRoot) freeMB() (int64, error) { return f.free, f.freeErr }
+ 
+ // answerLog records the answers of a scheduler in the order they came.
+@@ -81,7 +102,7 @@ func TestScheduler(t *testing.T) {
+ 	started := time.Unix(100, 0)
+ 	clock := func() time.Time { return started }
+ 	schedulerOf := func(slots int, free int64, freeErr error) *scheduler {
+-		return newScheduler(slots, &fakeRoot{free: free, freeErr: freeErr}, clock)
++		return inlineLiveTrims(newScheduler(slots, &fakeRoot{free: free, freeErr: freeErr}, clock))
+ 	}
+ 	checkGrants := func(t *testing.T, log *answerLog, want ...uint32) {
+ 		t.Helper()
+@@ -208,7 +229,7 @@ func TestScheduler(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			root := &fakeRoot{free: tt.free, freeErr: tt.freeErr}
+-			s, log := newScheduler(2, root, clock), &answerLog{}
++			s, log := inlineLiveTrims(newScheduler(2, root, clock)), &answerLog{}
+ 
+ 			log.ask(s, 1, 1, 0)
+ 
+@@ -229,10 +250,10 @@ func TestScheduler(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("AGrantOverTheBoundWaitsForTheHoldersAndATrim", func(t *testing.T) {
++	t.Run("AGrantOverTheBoundThatALiveTrimCannotLiftWaitsForTheHoldersAndATrim", func(t *testing.T) {
+ 		t.Parallel()
+ 		root := &fakeRoot{free: 8000}
+-		s, log := newScheduler(2, root, clock), &answerLog{}
++		s, log := inlineLiveTrims(newScheduler(2, root, clock)), &answerLog{}
+ 		log.ask(s, 1, 1, 0)
+ 		root.over = true
+ 
+@@ -242,6 +263,9 @@ func TestScheduler(t *testing.T) {
+ 		if hold := s.report("").Hold; !strings.HasPrefix(hold, "trim: the caches are over their bound") || root.trims != 0 {
+ 			t.Errorf("hold = %q after %d trims; want a trim hold and no trim while run 1 holds its slot", hold, root.trims)
+ 		}
++		if len(root.liveTrims) != 1 {
++			t.Errorf("live trims = %v; want one, started by the held request and not repeated by its own weighing", root.liveTrims)
++		}
+ 
+ 		s.release("hub", 1)
+ 
+@@ -251,10 +275,41 @@ func TestScheduler(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ALiveTrimThatBringsTheCachesUnderTheirBoundGrantsBeforeTheRunsEnd", func(t *testing.T) {
++		t.Parallel()
++		root := &fakeRoot{free: 8000, liveTrimUnderBound: true}
++		s, log := inlineLiveTrims(newScheduler(2, root, clock)), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		root.over = true
++
++		log.ask(s, 2, 1, 0)
++
++		checkGrants(t, log, 1, 2)
++		if hold := s.report("").Hold; hold != "" || root.trims != 0 || len(root.liveTrims) != 1 {
++			t.Errorf("hold = %q after %d trims and live trims %v; want no hold, no trim and one live trim", hold, root.trims, root.liveTrims)
++		}
++	})
++
++	t.Run("CachesPastTheirLowMarkAreTrimmedLiveWhileRunsKeepStarting", func(t *testing.T) {
++		t.Parallel()
++		root := &fakeRoot{free: 8000}
++		s, log := inlineLiveTrims(newScheduler(2, root, func() time.Time { return started.Add(time.Minute) })), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		root.pastMark = true
++
++		log.ask(s, 2, 1, 0)
++
++		checkGrants(t, log, 1, 2)
++		// Both runs were granted a minute after started, so the live trim keeps what was used since then.
++		if want := []time.Time{started.Add(time.Minute)}; !slices.Equal(root.liveTrims, want) || root.trims != 0 {
++			t.Errorf("live trims = %v after %d trims; want %v and no trim", root.liveTrims, root.trims, want)
++		}
++	})
++
+ 	t.Run("ARequestDuringATrimIsHeldAndStartsNoSecondTrim", func(t *testing.T) {
+ 		t.Parallel()
+ 		root := &fakeRoot{free: 8000}
+-		s, log := newScheduler(2, root, clock), &answerLog{}
++		s, log := inlineLiveTrims(newScheduler(2, root, clock)), &answerLog{}
+ 		log.ask(s, 1, 1, 0)
+ 		root.over = true
+ 		log.ask(s, 2, 1, 0)
+@@ -279,7 +334,7 @@ func TestScheduler(t *testing.T) {
+ 	t.Run("ATrimsMarkLastsOnlyForTheQueueItRanFor", func(t *testing.T) {
+ 		t.Parallel()
+ 		root := &fakeRoot{free: 8000}
+-		s, log := newScheduler(2, root, clock), &answerLog{}
++		s, log := inlineLiveTrims(newScheduler(2, root, clock)), &answerLog{}
+ 		log.ask(s, 1, 1, 0)
+ 		root.over = true
+ 		log.ask(s, 2, 1, 0)
+diff --git a/lymnet/farmserve/trim.go b/lymnet/farmserve/trim.go
+index 8767a47c0..167ec2dc4 100644
+--- a/lymnet/farmserve/trim.go
++++ b/lymnet/farmserve/trim.go
+@@ -1,4 +1,5 @@
+ // trim.go bounds the caches of the RAM root: what they hold, and the trim that removes their least recently used items.
++// It also holds the live trim, a trim of what a running run survives losing, which runs while runs hold slots.
+ 
+ package farmserve
+ 
+@@ -22,6 +23,14 @@ const DefaultCacheBoundMB = 8192
+ // trimTargetQuarters is how many quarters of the bound a trim brings the caches down to.
+ const trimTargetQuarters = 3
+ 
++// lowMarkPercent is the low mark, in percent of the bound, past which a live trim runs beside the runs.
++const lowMarkPercent = 80
++
++// buildCacheMarkInterval is how old a build cache file must be before Go's build cache marks a use of it.
++// A use within that interval sets no newer modification time.
++// So a live trim keeps every file used within that interval before a grant.
++const buildCacheMarkInterval = time.Hour
++
+ // The kinds of item a trim removes.
+ const (
+ 	// itemFile is a file, removed whole.
+@@ -40,6 +49,9 @@ const (
+ 	itemHeldParts
+ 	// itemPrebuilt is a prebuilt binary, which stays while a run holds it.
+ 	itemPrebuilt
++	// itemBuildFile is a file of a toolchain's build cache, removed whole.
++	// A build that misses it builds that output again, so a live trim may remove it while runs go on.
++	itemBuildFile
+ )
+ 
+ // cacheItem is one thing a trim may remove.
+@@ -63,8 +75,9 @@ type cacheItem struct {
+ 
+ // chooseTrim returns the items a trim removes to bring what items hold to three quarters of boundBytes or under:
+ // the least recently used first, never one in use.
++// A zero unusedSince lets it choose any other item; otherwise it chooses only the items a live trim may remove.
+ // It returns none when they already hold no more than that.
+-func chooseTrim(items []cacheItem, boundBytes int64) []cacheItem {
++func chooseTrim(items []cacheItem, boundBytes int64, unusedSince time.Time) []cacheItem {
+ 	target := boundBytes * trimTargetQuarters / 4
+ 	var held int64
+ 	for _, item := range items {
+@@ -77,7 +90,7 @@ func chooseTrim(items []cacheItem, boundBytes int64) []cacheItem {
+ 		if held <= target {
+ 			break
+ 		}
+-		if item.inUse {
++		if item.inUse || !unusedSince.IsZero() && !liveTrimmable(item, unusedSince) {
+ 			continue
+ 		}
+ 		chosen = append(chosen, item)
+@@ -86,26 +99,44 @@ func chooseTrim(items []cacheItem, boundBytes int64) []cacheItem {
+ 	return chosen
+ }
+ 
+-// pressure returns why the caches must be trimmed before the next grant, "" when they need not be:
+-// the root's free space under its floor, or the caches over their bound.
++// liveTrimmable reports whether a live trim may remove item while runs hold slots:
++// the log, or a build cache file or prebuilt binary no run used since unusedSince.
++// A build that misses a build cache file builds it again, and a run holds the prebuilt binary it runs.
++// Any other item, such as a dependency or a tree store, may be one a granted run was told the farm holds.
++func liveTrimmable(item cacheItem, unusedSince time.Time) bool {
++	switch item.kind {
++	case itemLog:
++		return true
++	case itemBuildFile, itemPrebuilt:
++		return item.lastUse.Before(unusedSince)
++	}
++	return false
++}
++
++// pressure returns how the caches weigh on the next grant.
++// It holds the grant for the root's free space under its floor, or for the caches over their bound.
++// It marks a live trim due for either, and for caches past their low mark.
+ // It returns an error when the root's free space cannot be read.
+-func (r *ramRoot) pressure() (string, error) {
++func (r *ramRoot) pressure() (rootPressure, error) {
+ 	free, err := r.freeMB()
+ 	if err != nil {
+-		return "", err
++		return rootPressure{}, err
+ 	}
+ 	if free < minFreeMB {
+-		return fmt.Sprintf("the RAM root has %d MB free, under its floor of %d MB", free, minFreeMB), nil
++		hold := fmt.Sprintf("the RAM root has %d MB free, under its floor of %d MB", free, minFreeMB)
++		return rootPressure{hold: hold, pastMark: true}, nil
+ 	}
+ 	items, err := r.cacheItems(nil)
+ 	if err != nil {
+ 		netlog.Warn("farmserve: the caches were not measured, so no trim runs", "err", err)
+-		return "", nil
++		return rootPressure{}, nil
+ 	}
+-	if held := totalBytes(items) >> 20; held > r.boundMB {
+-		return fmt.Sprintf("the caches hold %d MB, over their bound of %d MB", held, r.boundMB), nil
++	held := totalBytes(items) >> 20
++	pressure := rootPressure{pastMark: held*100 > r.boundMB*lowMarkPercent}
++	if held > r.boundMB {
++		pressure.hold = fmt.Sprintf("the caches hold %d MB, over their bound of %d MB", held, r.boundMB)
+ 	}
+-	return "", nil
++	return pressure, nil
+ }
+ 
+ // trim removes the caches' least recently used items until they hold three quarters of their bound or less.
+@@ -113,6 +144,21 @@ func (r *ramRoot) pressure() (string, error) {
+ // No other item takes a held binary's place, so the caches may then stay over that target.
+ // A removal that fails is logged.
+ func (r *ramRoot) trim() {
++	r.removeLeastRecentlyUsed(time.Time{})
++}
++
++// trimLive removes the least recently used of the items a running run survives losing.
++// It stops once the caches hold three quarters of their bound or less, or no such item is left.
++// It keeps every item a run may have used since since, the grant of the oldest run that holds slots.
++// Like a trim it never removes a binary a live process runs, nor a prebuilt binary a run holds.
++func (r *ramRoot) trimLive(since time.Time) {
++	r.removeLeastRecentlyUsed(since.Add(-buildCacheMarkInterval))
++}
++
++// removeLeastRecentlyUsed removes the items chooseTrim chooses under unusedSince, and logs what it freed.
++// A live trim checks each chosen build cache file again just ahead of its removal.
++// The file stays when it was used since unusedSince, or when it cannot be stat'ed.
++func (r *ramRoot) removeLeastRecentlyUsed(unusedSince time.Time) {
+ 	items, err := r.cacheItems(runningBinaries())
+ 	if err != nil {
+ 		netlog.Warn("farmserve: the caches were not listed, so nothing is trimmed", "err", err)
+@@ -120,7 +166,7 @@ func (r *ramRoot) trim() {
+ 	}
+ 	// Each identity's items are removed in one turn, since a turn takes a thread of its own.
+ 	chosen := map[runIdentity][]cacheItem{}
+-	for _, item := range chooseTrim(items, r.boundMB<<20) {
++	for _, item := range chooseTrim(items, r.boundMB<<20, unusedSince) {
+ 		chosen[item.as] = append(chosen[item.as], item)
+ 	}
+ 	var freed int64
+@@ -128,6 +174,9 @@ func (r *ramRoot) trim() {
+ 	for as, owned := range chosen {
+ 		err := as.act(func() error {
+ 			for _, item := range owned {
++				if item.kind == itemBuildFile && !unusedSince.IsZero() && usedSince(item.path, unusedSince) {
++					continue
++				}
+ 				if item.kind == itemPrebuilt {
+ 					// One that stays is held by a run or its store is in use.
+ 					if !r.jobs.RemovePrebuilt(item.path) {
+@@ -146,10 +195,16 @@ func (r *ramRoot) trim() {
+ 			netlog.Warn("farmserve: a trim left a peer's caches as they are", "err", err)
+ 		}
+ 	}
+-	netlog.Info("farmserve: trimmed the caches", "items", removed, "freed_mb", freed>>20,
++	netlog.Info("farmserve: trimmed the caches", "live", !unusedSince.IsZero(), "items", removed, "freed_mb", freed>>20,
+ 		"held_mb", (totalBytes(items)-freed)>>20, "bound_mb", r.boundMB)
+ }
+ 
++// usedSince reports whether the file at path was modified at unusedSince or later, or is gone.
++func usedSince(path string, unusedSince time.Time) bool {
++	info, err := os.Stat(path)
++	return err != nil || !info.ModTime().Before(unusedSince)
++}
++
+ // cacheItems returns what the caches hold: the items of every peer's directory, and the log.
+ // running names the binaries live processes run, which are marked in use.
+ func (r *ramRoot) cacheItems(running map[fileID]bool) ([]cacheItem, error) {
+diff --git a/lymnet/farmserve/trim_test.go b/lymnet/farmserve/trim_test.go
+index aa38261d6..0604f58b8 100644
+--- a/lymnet/farmserve/trim_test.go
++++ b/lymnet/farmserve/trim_test.go
+@@ -50,7 +50,7 @@ func TestChooseTrim(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			var got []string
+-			for _, item := range chooseTrim(tt.items, 80) {
++			for _, item := range chooseTrim(tt.items, 80, time.Time{}) {
+ 				got = append(got, item.path)
+ 			}
+ 			if !slices.Equal(got, tt.want) {
+@@ -197,17 +197,19 @@ func TestCacheItemsOfEachLanguage(t *testing.T) {
+ 			map[string]int{tarballFile: 7},
+ 			nil,
+ 			map[string]item{tarballFile: {itemFile, 7}}},
+-		{"GoKeepsEachDownloadedFileAnItemAndAnExtractedModuleOne", mustLanguage(t, "go"),
++		{"GoKeepsEachDownloadedFileAnItemAnExtractedModuleOneAndEachBuildCacheFileABuildFile", mustLanguage(t, "go"),
+ 			map[string]int{
+ 				goModules + "/cache/download/example.com/m/@v/v1.0.0.mod": 10,
+ 				goModules + "/cache/download/example.com/m/@v/v1.0.0.zip": 10,
+ 				goModules + "/example.com/m@v1.0.0/m.go":                  10,
++				netdirs.FarmGoCacheDirName + "/ab/entry-d":                5,
+ 			},
+ 			nil,
+ 			map[string]item{
+ 				goModules + "/cache/download/example.com/m/@v/v1.0.0.mod": {itemFile, 10},
+ 				goModules + "/cache/download/example.com/m/@v/v1.0.0.zip": {itemFile, 10},
+ 				goModules + "/example.com/m@v1.0.0":                       {itemModuleDir, 10},
++				netdirs.FarmGoCacheDirName + "/ab/entry-d":                {itemBuildFile, 5},
+ 			}},
+ 		{"DotnetKeepsAPackageVersionDirectoryAsOneItemOfItsFilesBytes", mustLanguage(t, "dotnet"),
+ 			map[string]int{
+diff --git a/lymnet/farmserve/trim_unix_test.go b/lymnet/farmserve/trim_unix_test.go
+index 1bf173d95..59126116c 100644
+--- a/lymnet/farmserve/trim_unix_test.go
++++ b/lymnet/farmserve/trim_unix_test.go
+@@ -80,3 +80,42 @@ func TestTrimRemovesEveryKindOfItem(t *testing.T) {
+ 		t.Errorf("stat of the log after the trim = %v, %v; want it present and empty", info, err)
+ 	}
+ }
++
++func TestLiveTrimRemovesOnlyWhatARunningRunSurvivesLosingAndNoRunUsedSinceItsMark(t *testing.T) {
++	tiercheck.Require(t, 0)
++	t.Parallel()
++	at := func(minute int) time.Time { return time.Unix(int64(minute)*60, 0) }
++	root := &ramRoot{dir: t.TempDir(), boundMB: 1, jobs: farmstart.Jobs{}}
++	// Registered after TempDir, so it runs before TempDir's removal.
++	t.Cleanup(func() { makeWritable(root.dir) })
++	dir := root.peerAt("neve").dir
++	// The oldest run holding slots was granted at minute 100, so a live trim keeps what was used since minute 40.
++	oldBuildFile := filepath.Join(dir, netdirs.FarmGoCacheDirName, "ab", "old-d")
++	recentBuildFile := filepath.Join(dir, netdirs.FarmGoCacheDirName, "cd", "recent-d")
++	oldPrebuilt := filepath.Join(prebuiltStoreDir(dir), "runner")
++	moduleDir := filepath.Join(dir, netdirs.FarmGoModCacheDirName, "example.com", "m@v1.0.0")
++	logFile := filepath.Join(root.dir, netdirs.FarmLogName)
++	// The bound is 1 MB, so the target is 768 KB, which the module, the recent file and the log alone pass.
++	writeAged(t, filepath.Join(moduleDir, "m.go"), 300<<10, at(1))
++	mustDo(t, os.Chtimes(moduleDir, at(1), at(1)))
++	writeAged(t, oldBuildFile, 200<<10, at(2))
++	writeAged(t, oldPrebuilt, 200<<10, at(3))
++	writeAged(t, recentBuildFile, 200<<10, at(50))
++	writeAged(t, logFile, 400<<10, at(99))
++
++	root.trimLive(at(100))
++
++	for _, gone := range []string{oldBuildFile, oldPrebuilt} {
++		if _, err := os.Stat(gone); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("stat of %s after the live trim = %v; want it removed", gone, err)
++		}
++	}
++	for _, kept := range []string{moduleDir, recentBuildFile} {
++		if _, err := os.Stat(kept); err != nil {
++			t.Errorf("stat of %s after the live trim = %v; want it kept", kept, err)
++		}
++	}
++	if info, err := os.Stat(logFile); err != nil || info.Size() != 0 {
++		t.Errorf("stat of the log after the live trim = %v, %v; want it present and empty", info, err)
++	}
++}
+diff --git a/lymnet/farmwire/runmessages.go b/lymnet/farmwire/runmessages.go
+index 149b3c2a7..7fea65f07 100644
+--- a/lymnet/farmwire/runmessages.go
++++ b/lymnet/farmwire/runmessages.go
+@@ -252,7 +252,10 @@ type QueueReport struct {
+ 	Slots   int           `json:"slots"`
+ 	Holders []QueueHolder `json:"holders"`
+ 	Queued  []QueueHolder `json:"queued"`
+-	// Hold names the trim or update the farm holds new runs back for until its holders end, empty while it holds none.
++	// Hold names the trim or update the farm holds new runs back for, empty while it holds none.
++	// An update hold lasts until the farm restarts for the update or gives it up.
++	// A trim hold ends once the caches and the free space are within their limits.
++	// It also ends with the trim that runs once no run holds slots.
+ 	Hold string `json:"hold,omitempty"`
+ 	// Refusal says why the server takes no new lease of this connection's peer and hub, apart from Slots and Hold.
+ 	// It is empty while the server takes leases.
