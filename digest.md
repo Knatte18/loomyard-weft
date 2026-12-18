@@ -3,6 +3,21 @@
 The important events of the 24 hours up to 2026-12-18T14:36:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## planparser-extensionless-targets
+
+- 12-18 14:36 landing by ly:DOBBY: planparser-extensionless-targets: landed as 9fbeb3d064f9
+- 12-18 14:27 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-18 14:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F2 (LOW, decision) accepted as a gap, as the parent's and the round-1 arbiter's rulings in the decision record already settle (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up already on the board as planparser-exten-followup-8869ec). Round 2 is at the hard cap, CONVERGED, no open BLOCKING finding, no refusal, live gate not red; the ruling leaves no fixer work.
+- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
+- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
+
 ## fork-git-guard-heredoc-data
 
 - 12-18 14:36 landing by ly:DOBBY: fork-git-guard-heredoc-data: landed as 835eeab5fdc9
@@ -19,20 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
-
-## planparser-extensionless-targets
-
-- 12-18 14:27 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 14:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F2 (LOW, decision) accepted as a gap, as the parent's and the round-1 arbiter's rulings in the decision record already settle (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up already on the board as planparser-exten-followup-8869ec). Round 2 is at the hard cap, CONVERGED, no open BLOCKING finding, no refusal, live gate not red; the ruling leaves no fixer work.
-- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
-- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## T14 planparser-exten-followup-8869ec
 
