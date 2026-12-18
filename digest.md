@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:48:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:48:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-test-restructure
 
+- 12-18 06:48 settle by ly:AUTONOMY: started an answerer for question #9039 from ly:loomcli-test-restructure:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
 - 12-17 14:04 board-write by ly:orch: changed T5 loomcli-test-restructure: handle S1 → T5, kind note → task, recipe none → raddle, released
