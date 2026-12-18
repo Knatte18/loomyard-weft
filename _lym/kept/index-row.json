@@ -1,0 +1,16 @@
+{
+  "slug": "planparser-extensionless-targets",
+  "handle": "T11",
+  "title": "Count an extensionless card target for its parent directory",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9fbeb3d064f99eb5fd282136c8137a68abd6661d",
+  "landing_time": "2026-12-18T14:31:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
