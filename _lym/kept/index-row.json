@@ -1,0 +1,17 @@
+{
+  "slug": "loomcli-core-landing-wiring",
+  "handle": "T28",
+  "title": "loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7aa097684969475167bd89cf840482370e930a00",
+  "landing_time": "2026-12-18T13:07:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
