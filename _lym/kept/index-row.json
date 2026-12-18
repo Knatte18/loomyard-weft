@@ -1,0 +1,17 @@
+{
+  "slug": "weave-batch-skew-misclassed",
+  "handle": "T45",
+  "title": "Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0805114dad75b254178387bd462a8c48c92bc10e",
+  "landing_time": "2026-12-18T17:40:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
