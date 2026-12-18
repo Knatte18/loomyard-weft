@@ -19,7 +19,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 5h<br>42m | dobby, arbiter |
 | T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | Darn-Write | neve | `B [2]` | 10h<br>11m | gate, loom, webster, shed |
 | T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 10h<br>2h | gate, burler, loom |
-| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | PR-Review | neve | `B [2]` | 6h<br>43m | gate, landing, dobby, farm |
+| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | landing · Finalize | neve | `B [2]` | 6h<br>43m | gate, landing, dobby, farm |
 | T55 | **A triage line the dobby starts on a live triage strand can go undelivered**<br>• After a beam stop and start, the triage agent idled with an empty line while the dobby counted it running. | [`triage-line-undelivered`](design-triage-line-undelivered.md) | darn · light | Describe | neve | `B [2]` | 6h<br>2h | dobby |
 
 ## Ready (3)
