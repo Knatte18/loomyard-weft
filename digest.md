@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:40:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:40:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 autonomy-two-lev-followup-a5f6b1
+
+- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
+- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## E3 dobby-pass-wave-followup-004f87
 
@@ -97,10 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
 - 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
-
-## E5 autonomy-two-lev-followup-a5f6b1
-
-- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## dobby-pass-wave-cpu
 
