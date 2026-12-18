@@ -51,11 +51,11 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver |  | 1 |  | 1h<br>0m | shuttle |
+| T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver | starting · Worktree-Create | neve |  | 1h<br>0m | shuttle |
 
 ## Layer B (1)
 
