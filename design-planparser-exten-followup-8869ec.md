@@ -1,6 +1,6 @@
 # CardPackages lists a path written then removed within one gated card set
 
-`planparser-exten-followup-8869ec` · Task · enhancement, loom · draft
+`planparser-exten-followup-8869ec` · Task · enhancement, loom
 
 Depends on: [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md)
 
