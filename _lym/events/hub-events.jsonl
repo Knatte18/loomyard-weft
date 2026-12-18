@@ -9670,3 +9670,4 @@
 {"time":"2026-12-18T11:34:01.287571902Z","id":"854d8c48c2160a52","machine":"neve","actor":"ly:orch","slug":"tenting-approved-followup-6eea60","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-18T11:34:02.772320429Z","id":"269a2c5e7a0fb983","machine":"neve","actor":"ly:DOBBY","slug":"peer-start-root-steps","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T11:34:03.889960996Z","id":"6e4f1fb4027fae06","machine":"neve","actor":"ly:DOBBY","slug":"guards-refused-scoper-none","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T11:34:08.358982895Z","id":"3998d39625e6e3ee","machine":"neve","actor":"ly:orch","handle":"B1","slug":"tenter-bump-probe-fix","kind":"board-write","what":"changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix","why":""}
