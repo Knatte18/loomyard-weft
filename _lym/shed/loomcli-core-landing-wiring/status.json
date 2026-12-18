@@ -2,6 +2,7 @@
   "current_producer": "Code-Burler-Fix",
   "state": "blocked",
   "error": "bounce budget exhausted for Code-Burler-Fix; way forward: run \"lym loom resume\" in the task worktree: the resume grants the row one more budget; a goto keeps the spent budget and grants none",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Burler-Fix",
