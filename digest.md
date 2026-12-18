@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:17:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:18:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 15:18 settle by ly:RELAY: relayed the answerer's answer to question #9379 to ly:hubforge-batten-beam-board-fab:describe, because the answerer answered within the run's records
 - 12-18 15:17 settle by ly:RELAY: started an answerer for question #9379 from ly:hubforge-batten-beam-board-fab:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:57 settle by ly:RELAY: relayed ly:orch's answer to question #9353 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
 - 12-18 14:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
