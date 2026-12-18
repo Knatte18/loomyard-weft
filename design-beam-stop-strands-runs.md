@@ -1,6 +1,6 @@
 # Runs a beam stop ended stay halted under the next dobby
 
-`beam-stop-strands-runs` · Task · bug, dobby · running · Darn-Write
+`beam-stop-strands-runs` · Task · bug, dobby · running · Drift-Verify
 
 ## Seen
 
