@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:53:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:57:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T37 hubforge-pair-templates
@@ -788,17 +788,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 07:57 landing by ly:DOBBY: autonomy-full-module: landed, commit unknown
 - 12-17 07:57 board-write by operator: removed T12 autonomy-full-module
-- 12-17 07:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:57 board-write by operator: changed T12 autonomy-full-module: status running · Raddle-File → done
-- 12-17 07:56 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8862 to ly:autonomy-full-module:raddle, because the orch answered the forward of the question
-- 12-17 07:56 settle by ly:AUTONOMY: handed question #8862 on to ly:orch, because the answerer escalated: The question asks to approve run autonomy-full-module's raddle proposal, or to name what to change in it. A raddle split's approval is the orch's alone, so an answerer may not give it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/autonomy-full-module/_lym/raddle/proposal.yaml. I did not review its contents.
-- 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:56 settle by ly:AUTONOMY: started an answerer for question #8862 from ly:autonomy-full-module:raddle, because the answerer-start row gives lym the start at the run's level
-- 12-17 07:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
+- 12-18 07:57 board-write by operator: changed R1 trial-step3-rerun-cs-sbone: depends_on; changed E2 tent-private-mounts: depends_on; changed F2 tenting-dotnet-e100cd-decisions: depends_on; removed T21 tenting-dotnet-nuget-denied
 - 12-18 07:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 07:51 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-cpu` (`dobby-pass-wave-cpu`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 was a lone bug note with no outsider_text or park, so I made it a draft darn task of profile solid. It stays in the open project gate-speed, so I set no depends_on and released nothing; the draft offer releases it with its project.
 - 12-18 07:46 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed T25 run-relay-split: depends_on; changed T12 raddle-filed-line-false-park: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed P3 unattended-nights: order; changed T11 planparser-extensionless-targets: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T28 loomcli-core-landing-wiring: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T51 answerer-swallows-operator-step: depends_on; removed T4 run-machinery-core; removed U2 approve-t21-nuget-policy
@@ -882,7 +875,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:00 settle by ly:triage: the triage agent settled its line: tasks made: `account-cap-after-quota-reset` (`account-cap-after-quota-reset`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `account-cap-after-quota-reset`, because Made B1 a darn task of profile solid (now T29), set its waits to the entries the line named and released it, since it is a lone bug note with no operator hold. The board's warning that its body names creating tasks on another hub needs no step, since the body only reports the Models hub's waiting tasks.
 - 12-17 07:59 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-approval-twice-to-orch` (`raddle-approval-twice-to-orch`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-approval-twice-to-orch`, because Made the lone bug note a darn task of profile light (handle T27), added the loom label since the raddle approval notice is posted from the loom verbs, and released it waiting on the line's six waits plus raddle-filed-line-false-park, so every chain the board's notices asked for already holds.
 - 12-17 07:58 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-filed-line-false-park` (`raddle-filed-line-false-park`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-filed-line-false-park`, because Made the bug note raddle-filed-line-false-park a darn task of profile light and released it, waiting on run-machinery-core and autonomy-two-levels as the triage line names.
-- 12-17 07:57 board-write by operator: changed T13 stall-watch-open-concerns: depends_on; created T4 run-machinery-core (task); created T10 autonomy-two-levels (task); created T24 board-triage-start-verb (task); created T25 run-relay-split (task); created T26 autonomy-board-module (task)
-- 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
