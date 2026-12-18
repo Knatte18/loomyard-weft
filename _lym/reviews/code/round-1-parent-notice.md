@@ -1,0 +1,1 @@
+Review segment of task `skills-only-load-sources` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/skills-only-load-sources/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept skills-only-load-sources" or "lym loom circling continue skills-only-load-sources".
