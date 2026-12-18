@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:26:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:26:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-cross-hub-depends
+
+- 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: released, status draft → none, because Release of the task made from B1 under the triage agent release write.
+- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: depends_on, because B1 listing names a wait on dobby-catchup-board-ahead.
+- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B1 alone: bug note becomes a darn solid task (cross-hub check spans parser and Raddle-File).
+- 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
 
 ## beam-stop-strand-followup-637556
 
@@ -406,13 +414,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 settle by ly:RELAY: started an answerer for question #9479 from ly:tenter-bump-v0-12-0:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
 - 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
-
-## T7 raddle-cross-hub-depends
-
-- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: released, status draft → none, because Release of the task made from B1 under the triage agent release write.
-- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: depends_on, because B1 listing names a wait on dobby-catchup-board-ahead.
-- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B1 alone: bug note becomes a darn solid task (cross-hub check spans parser and Raddle-File).
-- 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
 
 ## R3 cold-restore-sent-bytes
 
