@@ -23,6 +23,12 @@ Its pair builds sit in single-test scenarios, such as `TestCommand_RemoveScenari
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): Measurement calls and targets for the battencli and fabriccli restructure
+
+Decision: fabriccli's target is the one hubforge-batten-beam-board-fab's D7 set: its tier2 git_calls fall by 500, at least 250 of it in the measured before and after runs, the rest from per-test census counts. Allowed calls, one at a time in the foreground: (1) a before run on the base, lym gate test --tier 2 --no-carry ./internal/battencli ./internal/fabriccli, with no --host, so it goes to the farm by the timed-host rule; (2-3) one git census per package on the base with --host local, since the census file must land in this worktree; (4) the after run on the final change, as call 1; (5-6) one census per package on the after tree, as calls 2-3, only if fabriccli misses its target. At most 2 repeats in all, only for a run the timed-host rule or a flaky failure voids: 8 calls at most. battencli gets no target: restructure it and report its before and after git_calls in the change description.
+
+Rationale: git_calls counts do not depend on the host, so the farm-first rule holds for the before and after runs and keeps Neve unloaded; a census writes its file into the calling tree, so only the census calls run local. The target comes from the run whose D7 moved fabriccli here, and battencli's fall already met its own target in that run.
+
 ## Constraints
 
 ## Auto-mode assumptions
