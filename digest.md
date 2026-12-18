@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## battencli-code-share-restructure
 
+- 12-18 18:04 settle by ly:RELAY: handed question #9502 on to ly:orch, because the answerer escalated: The entry's Idea line asks to count again with the `-costkit.git-census` flags, so one after-count call is within the entry. The decision record is empty under Scope, Decisions and Constraints; it states no `--host` value and names no local times. `lym gate timed-host-rule` gives a rule, not a value: `--host farm` when a farm peer serves Go, `--host local` otherwise. `lym config --resolved` shows no farm, but the records and the reads allowed here do not settle whether a farm peer serves Go, and the census path is a file on this machine, which a farm run may not write; this is a doubt. The before run on ae6031ec5 needs a checkout of another commit, which is a view across runs, and the entry does not ask for it: it names the census of the earlier run (587, 553, 480; 9,300) as the before figures. The orch should confirm the `--host` value for the after call and whether the before run is wanted.
 - 12-18 18:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 18:04 settle by ly:RELAY: started an answerer for question #9502 from ly:battencli-code-share-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
