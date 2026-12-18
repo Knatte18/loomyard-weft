@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:14:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:14:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 creel-machine-ma-followup-2b2ddd
+
+- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
 ## creel-machine-mail-peer-links
 
