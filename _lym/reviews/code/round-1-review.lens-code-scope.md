@@ -3,34 +3,39 @@ lens: code-scope
 outcome: reported
 ```
 
-Task: the code-scope lens. I traced each change in the diff to the board entry's Goal points and listed what is unrequested or missing.
+Task: the code-scope lens. I traced each change in the diff to the Goal points of the decision record.
 
-**Decisions** (decision record alone; the record has no `Added after Discussion` entries):
-- **G1:** when the dobby starts a triage line on a triage strand that is already live, it checks that the agent took the line.
-- **G2:** it starts the strand again when the agent stays idle with the line undelivered.
+**Decisions** (the record has no `Added after Discussion` entries):
+- **G1**: when the dobby starts a triage line on a triage strand that is already live, it checks that the agent took the line.
+- **G2**: when the agent stays idle with the line undelivered, the dobby starts the strand again.
 
-**Changes, each traced to a decision:**
-- **C1. Read whether a deferred prompt line started a turn.** This is `shuttleengine.Runner.PromptTaken` plus its `startprompt.go` header line and its `shuttleengine/doc.go` line. It traces to **G1**, the reading of whether the agent took its line; the doc lines are forced by the new method.
-- **C2. Wire the reading into the dobby.** This is `beamcli` `runnerAgentShuttle.LineUndelivered`, which combines `PromptTaken` with `SessionIdle`, plus `dobbyTriageAgentDeps` and the `beamcli/doc.go` line. It traces to **G1** ("took the line") and **G2** ("stays idle"); the doc line is forced.
-- **C3. Restart an idle agent whose line is undelivered.** This is the `TriageAgentDeps.LineUndelivered` seam, `restartUndeliveredTriageAgent`, the `concludeTriageAgent` call before the deadline, the `triageLineGrace` and `triageLineRestarts` constants, the daemon fields in `loop.go`, and the file header and doc-comment lines. It traces to **G2**. The two-minute grace makes "stays idle" concrete. The cap of two restarts bounds the restart; it is a design choice inside G2, not a new behaviour.
-- **C4. The new `TestTriageAgent` subtest, its fake's `undelivered` field, `wire`, and the test file header line.** These are forced by C3.
-- **C5. Commit `063ca64`.** It removes the five `dobbyengine/doc.go` lines that `eb61f11` added, so the net diff there is zero. It is forced by the file-length cap and adds no scope.
+**Changes → decision**
+- **C1** `internal/shuttleengine/startprompt.go` `Runner.PromptTaken`, plus the `sendsignals.go` split into `promptTurnMatch` and `turnStartMatchedIn`, plus one line in `shuttleengine/doc.go`. Traces to G1: this is the reading of whether the line took. The refactor and the doc line are forced by `PromptTaken`.
+- **C2** `internal/beamcli/dobbyagents.go` `runnerAgentShuttle.LineUndelivered` and its wiring in `dobbyTriageAgentDeps`, plus one line in `beamcli/doc.go`. Traces to G1, combining "took the line" with "is idle". The doc line is forced by it.
+- **C3** `internal/dobbyengine/triageagent.go`:
+  - the `triageLineGrace` and `triageLineRestarts` constants, `TriageLineReading` and the `TriageAgentDeps.LineUndelivered` seam;
+  - the call in `concludeTriageAgent`;
+  - `restartUndeliveredTriageAgent`, `finishUndeliveredRestart` and the file header line;
+  - the new fields in `loop.go`.
 
-**Decisions, each with the changes that build it:**
-- **G1:** C1 and C2, called from C3. The "already live" condition is not built as a condition; see the finding.
-- **G2:** C3, with C2's idle reading.
+  Traces to G1 and G2. The grace period, the restart cap, the finish for an ended record and the owed-line rule for sweep versus triage lines are how G2 is carried out, not extra scope.
+- **C4** `internal/dobbyengine/doc.go`, the restart bullet. Forced by C3.
+- **C5** `internal/dobbyengine/doc.go`, two pairs of sentences merged into one line each (the anchor-change hold and the leftover teardown). The file sits at exactly 1000 lines (`wc -l`), so this is forced by C4's two added lines under `PATTERN-file-length`. The wording is unchanged, so it is no scope finding.
+- **C6** `internal/dobbyengine/triageagent_test.go`, the new subtest, the fake's `reading` field and its wiring. Forced by C3.
 
-**Findings:**
+**Decision → changes**
+- G1: C1, C2, C3 (C4 and C6 are forced by them).
+- G2: C3 (C4 and C6 are forced by it).
+- No decision lacks a change.
 
-1. **LOW, class `scope`.**
-   - **Location:** `internal/dobbyengine/triageagent.go:190-193` and `restartUndeliveredTriageAgent` at 214-254.
-   - **Summary:** G1 scopes the check to a line started "on a triage strand that is already live". The diff instead runs the check on every standing triage agent before its deadline, and the change description neither names nor explains the widening.
-   - **Evidence:** `concludeTriageAgent` calls the restart whenever no report is written (`triageagent.go:191-192`), with no test of how the strand came up. `triageagent.Start` always launches through `RunnerShuttle.StartNamed`, which "launches spec in a fresh window" (`internal/triageagent/shuttle.go:28-35`). Each start also gets a new timestamped attempt directory (`internal/triageagent/agent.go`, `record.Dir`), so shuttle's resume-by-output-files (`internal/shuttleengine/run.go:567-569`) never puts a start onto an earlier session. No triage start ever lands on a strand that was already live, so the qualifier as written could never fire. The generalization looks like what makes the fix work, but `_lym/landing/summary.md` never says the check covers every agent, or why.
-   - **Fix:** add a line to the change description stating that the check covers every triage agent and why: every start opens a fresh strand, so an "already live" condition would never fire. Or narrow the check to that condition if the parent rules the literal reading.
+**Findings**
 
-No other unrequested change, and no decision left unbuilt.
+1. MEDIUM · decision · `internal/dobbyengine/triageagent.go:199-202` and `:225`
+   - **Summary:** the diff runs the undelivered-line check and restart on every triage agent before its deadline. The Goal licenses it only "when the dobby starts a triage line on a triage strand that is already live". The diff drops that condition on the writer's own reading, with no parent ruling.
+   - **Evidence:** `_lym/discussion/decision-record.md:15-16` (the Idea's condition). `_lym/landing/summary.md` says "The check covers every triage agent, because each start opens a fresh strand through `StartNamed`, so a condition on an already-live strand would never fire."
+   - **Context:** my reading supports the description's claim. `internal/triageagent/agent.go:232` starts every agent through `shuttle.StartNamed`, and `internal/triageagent/shuttle.go:29-30` calls `runner.Start`, which opens a fresh strand. So the literal condition never holds, and the wider check is the only way to cover the Seen case.
+   - **Fix:** leave the code as it is and defer this to the run's parent. The parent rules with `lym loom decision rule` on whether "already live" means every started agent. The scope widening is the parent's call, not the fixer's.
 
-Tool calls:
-1. Searched `internal/shuttleengine/run.go` and `internal/triageagent` for resume and live-strand handling in a start. My context showed that `Start` opens a fresh window, but not whether shuttle's resume could put a start onto an existing session.
+No other finding: every hunk traces to G1 or G2, or is forced by a change that does.
 
-I created no throwaway repositories.
+No tool calls made. No throwaway repository created.

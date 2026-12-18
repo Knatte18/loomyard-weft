@@ -3,61 +3,46 @@ lens: code-correctness
 outcome: reported
 ```
 
-Lens: code-correctness. I ran each added or changed function and branch on concrete inputs.
+The code-correctness lens is done. It found no defect that would restart a working agent by mistake. It has three findings: two LOW and one NIT.
 
-**Per function and branch, the case I ran:**
+**Cases run:**
+- `beamcli` `LineUndelivered` (`dobbyagents.go:44-61`):
+  - Runner build failure, `PromptTaken` error and `SessionIdle` error each return the error unchanged. Correct.
+  - When the line reads taken, it returns `Taken` without probing the pane. Correct.
+  - When the line is untaken, a held probe returns `Idle:false` and a ready probe returns `Idle:true`. Correct.
+- `shuttleengine` `PromptTaken` (`startprompt.go:68-95`):
+  - `toldErr`, a guid with no run record, an `engineFor` failure and an events file that does not read each return an error. Correct.
+  - An empty `PromptLine` and an engine that parses no session signals both read as taken. Correct, as the doc states.
+  - `PromptOffset` 0 (no skills) scans the whole file and matches only the prompt's own instruction. Correct.
+  - `PromptOffset` equal to the file length gives an empty slice, which reads untaken. Correct.
+  - `PromptOffset` past the file's end returns an error. Correct.
+- `sendsignals.go` refactor (`promptTurnMatch`, `turnStartMatchedIn`): it behaves the same as before for `promptTurnStartedSince` and `turnStartMatchedSince`. Correct.
+- `concludeTriageAgent`, the new `!written` branch before the deadline: an unreadable report has `written` true and is skipped. Only a missing report reaches the restart. Correct.
+- `restartUndeliveredTriageAgent` (`triageagent.go:225-259`):
+  - A nil seam returns. Correct.
+  - A reading error is logged once per episode and changes nothing. Correct.
+  - `Taken` clears the strand and resets the count to zero. Correct.
+  - A held reading clears the strand and keeps the count. Correct.
+  - The first idle reading sets the start of the grace period. In the test it starts at minute 2, because the agent starts after the conclude step in minute 1's tick. The restart then comes at minute 4, when `now-since` equals 2m, which is not less than `triageLineGrace`. This matches the test. Correct.
+  - If `endTriageAgent`'s update fails, the next tick reads again, still past the grace period, and restarts. Correct.
+  - The `Ended` branch: only `endTriageAgent` sets `Ended` (grep found no other writer). Nothing waits on triage runs, so no usage-limit wait gets recorded and the deadline does not move. Because the deadline does not move, a record ended at its deadline never comes back before it. The claim in the comment holds.
+- `finishUndeliveredRestart` (`triageagent.go:263-278`):
+  - If the `UpdateState` write fails, the record stays ended and the next tick finishes it. Correct.
+  - If the write succeeds but `Remove` fails, the owed flag stays set and the standing record holds the line. The next tick retries. Correct.
+  - On success, the same tick's `postTriage` sees no record and hands the line on again. Correct.
+- The new subtest in `TriageAgentTest`: the minute-by-minute steps match the code. The test still checks what its name says.
 
-- `runnerAgentShuttle.LineUndelivered` (`internal/beamcli/dobbyagents.go:43`):
-  - runner build fails: returns `(false, err)`. Correct.
-  - `PromptTaken` fails: `(false, err)`. Correct.
-  - Prompt taken: `(false, nil)`. Correct.
-  - `SessionIdle` fails, for example after the strand is stopped (`requireLiveStrand`): `(false, err)`. Correct.
-  - Not taken and the session reads held (operator activity, pane too short, a turn start with no turn end, a draft): `(false, nil)`. That is the same answer as "taken". It matters in the `!undelivered` branch below (finding 1).
-  - The runner is built through `primeShuttleRunner`, the same `primeAccess` the triage start's `TriageShuttle` uses, so `FindRun` resolves the agent's run. Correct.
-- `Runner.PromptTaken` (`internal/shuttleengine/startprompt.go:35`):
-  - `toldErr` set: fails. Correct.
-  - guid with no run record: the `FindRun` error is returned. Correct.
-  - `PromptLine == ""` (a relaunch clears it, `relaunch.go:88`): reads taken. Correct.
-  - Engine that parses no session signals: reads taken. Correct.
-  - Events file missing: the Stat error is returned. Correct.
-  - Events file that stats but fails `os.ReadFile`, or a `PromptOffset` past the file's size: `turnStartMatchedSince` returns false, so it reads "not taken" with a nil error. Not correct (finding 3).
-  - `PromptOffset == 0`: scans from 0. The skill-load instructions never equal the prompt line, so this is correct.
-- `concludeTriageAgent`, before-deadline branch with `!written` (`internal/dobbyengine/triageagent.go:190-193`):
-  - Report written but unreadable: no restart, concluded at the deadline. Correct.
-  - Record with `HandOn` set: returns earlier, never reaches the restart. Correct.
-- `restartUndeliveredTriageAgent` (`internal/dobbyengine/triageagent.go:214`):
-  - `LineUndelivered` is nil: returns. Correct.
-  - Reading fails: logged once per episode, the grace start is kept. Correct.
-  - Readings for a new guid: the first sets `since`. Restart happens when `now-since &gt;= 2m` (minutes 2, 3, 4 in the test). Correct.
-  - Cap reached and a new guid: logs once and stands. Correct.
-  - Reading says not undelivered because the session is held while the line is still untaken: the restart count resets to 0. Not correct (finding 1).
-  - `endTriageAgent` fails: returns, and the next tick retries. Correct.
-  - `endTriageAgent` succeeds, then `UpdateState` or `triageagent.Remove` fails: the strand is already stopped, so the retry never runs. Not correct (finding 2).
-  - Triage line: `LineOwed` is set, the same tick's triage step sees no record and the notes still fresh, and starts a new agent. Correct.
-  - Sweep line: notes never marked swept, so the same tick's `sweepStep` lists them again. Correct.
+**Findings:**
 
-**Findings**
+1. **LOW, design.** `internal/dobbyengine/triageagent.go:243` together with `internal/beamcli/dobbyagents.go:56-60`. If the prompt was pasted but its submit was dropped, the line stays in the input box as a draft. The agent is never restarted and stands until its deadline.
+   - Evidence: `readiness.go:163-165` reads a box holding a draft as "the input box holds a draft", not ready. `session.go:408` then returns `Idle:false`, so `!reading.Idle` resets the grace period on every tick.
+   - This is a dropped line that the "idle with the line undelivered" check does not cover.
+2. **LOW, design.** `internal/dobbyengine/triageagent.go:271-277`. `finishUndeliveredRestart` logs a failed write on the `triageAgentFailures` episode, but a later success never calls `stepFailed(&amp;d.triageAgentFailures, …, nil)`. The episode stays failed after a retry succeeds. Until another step clears it, later failures on that episode go unlogged and no recovery line is written.
+   - Evidence: `intake.go:160-166` shows that only a nil error clears an episode. `settleTriageAgent` (`triageagent.go:340`) and `postTriageHandOn` (`:495`) both clear it on success.
+3. **NIT, design.** `internal/dobbyengine/triageagent.go:246-251`. Once the restart cap is reached, the line "…stands until its deadline" is logged every time a reading goes from held back to idle. A pane that keeps switching between the two writes the same line again and again.
+   - Evidence: `!reading.Idle` clears `triageUndeliveredStrand` (`:243-244`), so the branch at `:246` runs again.
 
-1. **MEDIUM, design.** `internal/dobbyengine/triageagent.go:224-226`, with `internal/beamcli/dobbyagents.go:43-55`.
-   - The restart cap resets on any reading that is not "idle and untaken", not only on a line read as taken.
-   - `LineUndelivered` answers false both for "taken" and for "not taken, session not idle". The second covers a pane held by operator activity, one too short to read, a draft in the box, or a turn start with no turn end (`session.go` `SessionIdle` held branch).
-   - On that false the dobby sets `d.triageLineRestarts = 0`. So one held reading during a restarted agent's grace clears the count, and a provider that keeps dropping lines can be restarted without limit.
-   - This contradicts the doc at `triageagent.go:212` and the constant's comment, both of which say "since a line was last read as taken".
-   - Fix: have the seam report taken and idle separately, or return a tri-state. Reset the count only on taken; on a non-idle reading, reset only the grace (`triageUndeliveredStrand`).
-
-2. **LOW, design.** `internal/dobbyengine/triageagent.go:237-250`.
-   - When `endTriageAgent` succeeds but the `LineOwed` write or `triageagent.Remove` fails, the record stays with `Ended` set while its strand is already stopped.
-   - On the next tick, the reading of the stopped strand fails in `SessionIdle`'s `requireLiveStrand`, so the restart is never retried. The agent then stands until its deadline, which hands the line on to the orch.
-   - The logged step and the general "the next tick tries again" contract say otherwise.
-   - Fix: on a later tick, retry the owed-and-remove part for a record the dobby already ended for a restart (for example, keyed on the remembered strand or on `agent.Ended`) before reading the session.
-
-3. **LOW, design.** `internal/shuttleengine/startprompt.go:53-56`.
-   - The doc says an events file that does not read fails. But only a failing `os.Stat` fails.
-   - A read error after a good Stat, or a `PromptOffset` past the file's size, makes `turnStartMatchedSince` return false (`sendsignals.go`). `PromptTaken` then reports "not taken" with a nil error.
-   - Combined with an idle session, that can restart an agent that took its line.
-   - Fix: read the file in `PromptTaken`, or have the matcher return its read error, and fail on a read error or an offset past the size.
-
-Tool calls:
-1. grep of `primeShuttleRunner` and `primeAccess` in `internal/battencli`: my context had `ShuttleRunner`'s wrapper but not its builder, and I needed to confirm the dobby's runner resolves the triage agent's run directory the same way the triage start does.
+**Tool calls:**
+- One call read `stepFailed` (`intake.go`), the pane-fallback tail of `SessionIdle` (`session.go:409-425`) and the relaunch offset reseed (`accountrelaunch.go:125-136`). My context lacked how a nil error clears an episode, and the pane-fallback idle and draft fields.
 
 I created no throwaway repository.
