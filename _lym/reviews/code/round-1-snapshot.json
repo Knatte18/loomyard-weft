@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1d58d3a65c7efd18c8fa34e2aa3d225b3050268e",
+  "added_decisions": [
+    {
+      "title": "Before figures now, after figures in note E3",
+      "digest": "cb65616d00a6c9c13d5ea3bfb9d8d7da79cb15083aa338feaa614a9beb61bc0c"
+    }
+  ]
+}
