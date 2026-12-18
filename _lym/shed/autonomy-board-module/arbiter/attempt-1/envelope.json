@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, scope closed, no BLOCKING finding open. The one decision finding, F2, asks where the module mails triage, sweep and triage-conclusion lines. The decision record settles the reading: D7 says the dobby hands the module each line it would post the orch, and that the run relay posts those lines to the orch \"as today\". At the run's base (32da8fcb7), the triage post goes to the worktree's own orch alone (ownLiveOrchStrand in internal/beamcli/dobbydeps.go). The base module used nearestLiveOrch only for its release offers. The run's own overview prose (docs/overview.md:1168) and internal/beamcli/doc.go:39 still say a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of these lines. So I ruled option (a): keep these lines with the worktree's own orch. This is fixer work, so the round continues with F2 in scope. The fixer's round-1 fixes for F1 and F3 to F8 are committed, and round 2 reviews them.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue autonomy-board-module --in-scope F2 --why \"Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-board-module/_lym/shed/autonomy-board-module/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-board-module/_lym/shed/autonomy-board-module/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step autonomy-board-module --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Option (a). While the module runs, it mails triage, sweep and triage-conclusion lines only to the worktree's own orch. Add a Deps seam to internal/autonomyengine, such as LineOrch func() (string, bool), use it in mailOutcome for those kinds, and wire it in dobbyAutonomyModule to ownLiveOrchStrand(worktree). A mail that fails because that orch is not live keeps the notes fresh (D7). Release offers, intake and tidy mail keep the nearest live orch. docs/overview.md:1168 and internal/beamcli/doc.go:39 stay as they are, and a test pins the own-orch routing."
+    }
+  ]
+}
