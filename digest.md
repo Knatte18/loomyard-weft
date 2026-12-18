@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:45:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:46:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-two-levels
@@ -792,6 +792,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 07:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-18 07:45 settle by ly:triage: the triage agent settled its line: tasks made: `answerer-swallows-operator-step` (`answerer-swallows-operator-step`); notes skipped: `tent-private-mounts`; notes waiting: none; notes gone: none; tasks released: `answerer-swallows-operator-step`, because Made B1 a darn task of profile solid (T51), set its six waits and released it. Set triage_skip on E2 because the note says to weigh it only after the C# tent trial lands.
 - 12-18 07:39 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:39 settle by ly:AUTONOMY: dropped ly:git-lookups-in-process:darn's reply #9105, because its forward has no entry in the relay record
