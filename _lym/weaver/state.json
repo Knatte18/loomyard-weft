@@ -637,6 +637,30 @@
         "a6912f0c47772ae1e6013564ded1a2f59ca62177"
       ]
     },
+    "13": {
+      "slug": "docs-glossary-pattern",
+      "cards": [
+        "13-docs-glossary-pattern"
+      ],
+      "cardHashes": {
+        "13-docs-glossary-pattern": "1024f84a0cffaf1ab34efe5de8fa85b70a6943b66efdd27708d93123643bb2bd"
+      },
+      "startSha": "a6912f0c47772ae1e6013564ded1a2f59ca62177",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T16:48:17Z",
+      "begunAt": "2026-12-18T16:48:17Z",
+      "endedAt": "2026-12-18T16:51:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-docs-glossary-pattern",
+        "status": "done",
+        "head_sha": "6c67d294ca12e1eb0850a2c3660714fa4c657475"
+      },
+      "cardShas": [
+        "6c67d294ca12e1eb0850a2c3660714fa4c657475"
+      ]
+    },
     "2": {
       "slug": "offer-public-data",
       "cards": [
@@ -951,12 +975,23 @@
       "strandName": "ly:peer-service-pairing:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T16:35:14Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/weaver/reports/13-docs-glossary-pattern-a1.yaml",
+      "strandGuid": "58e9bf2ea59b237a4f310271360b305b",
+      "strandName": "ly:peer-service-pairing:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T16:48:17Z"
     }
   ],
   "batchEnds": {
     "1": "bb5c6a474552bf506e6775758339ff17c79f50db",
     "10": "dde0a5aa7c29a5bbd8b01edf637bd09dd24a3149",
     "11": "a6912f0c47772ae1e6013564ded1a2f59ca62177",
+    "13": "6c67d294ca12e1eb0850a2c3660714fa4c657475",
     "2": "d6ca93e9137268bc7d8066d6662a5dcecc91fd8e",
     "3": "fc3a4f9acda8f1bbbc12c82faad72e5aed93ce61",
     "5": "4ea2ce3e7a88ebcad515ee4fb03531331a173b7d",
@@ -965,5 +1000,5 @@
     "8": "9f4d0c5308324f2e5dea5c59a7f5a1d926770b3f",
     "9": "602868adc0b6f3868980f4def9f6f891e4408e7c"
   },
-  "lastEnd": "a6912f0c47772ae1e6013564ded1a2f59ca62177"
+  "lastEnd": "6c67d294ca12e1eb0850a2c3660714fa4c657475"
 }

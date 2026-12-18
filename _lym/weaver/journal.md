@@ -151,3 +151,13 @@ Reads:
 - `internal/peercli/cli.go` lines 52-100: the deps struct with the terminal, confirm and discovers seams
 - `internal/peercli/cli_test.go` lines 40-150: harness, newHarness, recordPendingFrom, pairingOf
 - `lymnet/farmserve/unitstarts.go` lines 100-135: UnitStarts.PeerService
+
+## Batch 13-docs-glossary-pattern, attempt 1
+
+Card 13 shortened four PATTERN.md lines as declared, added PATTERN-peer-join and its background, and moved each dropped clause into its background as a rule of its own.
+PATTERN.md is now 15636 bytes, 72 over the 15564 headroom line the decision names; the card gate's guard tests passed.
+gate-farm.md's Peers section now holds discovery, pending bounds, the pairing code and the token flow as the path off a tailnet.
+
+Reads:
+- `docs/gate-farm.md` lines 142-175: the Peers section where discovery, the pairing code and the token flow were written
+- `PATTERN.md`: the overview whose four lines were shortened and which gained the peer-join entry

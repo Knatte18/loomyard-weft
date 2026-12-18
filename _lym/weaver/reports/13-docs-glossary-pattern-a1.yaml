@@ -1,0 +1,12 @@
+status: OK
+head_sha: 6c67d294ca12e1eb0850a2c3660714fa4c657475
+journal: |
+  Card 13 shortened four PATTERN.md lines as declared, added PATTERN-peer-join and its background, and moved each dropped clause into its background as a rule of its own.
+  PATTERN.md is now 15636 bytes, 72 over the 15564 headroom line the decision names; the card gate's guard tests passed.
+  gate-farm.md's Peers section now holds discovery, pending bounds, the pairing code and the token flow as the path off a tailnet.
+reads:
+  - path: docs/gate-farm.md
+    lines: 142-175
+    holds: the Peers section where discovery, the pairing code and the token flow were written
+  - path: PATTERN.md
+    holds: the overview whose four lines were shortened and which gained the peer-join entry
