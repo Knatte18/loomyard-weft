@@ -177,7 +177,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/run-relay-split/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-18T13:11:03Z",
-      "started_at": "2026-12-18T13:10:32Z"
+      "started_at": "2026-12-18T13:10:32Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261218T131104.410626113Z-1"
     }
   ],
   "product": {
