@@ -497,7 +497,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 5 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the calls on a run once each, as the report's shared texts give them:\njobs 14 to 17 and the orch's side of job 3, with rows 8 and 9 of its first table.\nEvery stencil and orch text that states one of them today includes the shared fragment instead.\nIt is built over the autonomy rules as the tasks filed from the Sketch `autonomy-full-module` leave them.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-17T15:21:44Z",
       "revised": "2026-12-17T15:21:44Z",
       "released": "2026-12-17T15:22:54Z"
