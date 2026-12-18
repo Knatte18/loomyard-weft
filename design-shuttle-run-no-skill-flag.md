@@ -1,6 +1,6 @@
 # lym shuttle run has no --skill, so a hand-started session loses every plugin
 
-`shuttle-run-no-skill-flag` · Task · bug, shuttle · starting · Seed-IDE
+`shuttle-run-no-skill-flag` · Task · bug, shuttle · starting · Open-IDE
 
 Reported by the Models hub orch on osl46, 2026-12-17.
 
