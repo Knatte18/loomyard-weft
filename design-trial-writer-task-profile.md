@@ -1,6 +1,6 @@
 # Let a run session set the profile of a task it files on a sandbox hub
 
-`trial-writer-task-profile` · Task · enhancement, board · starting · Open-Window
+`trial-writer-task-profile` · Task · enhancement, board · starting · Seed-IDE
 
 ## Seen
 
