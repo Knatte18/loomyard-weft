@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:56:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:59:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-catchup-board-ahead
+
+- 12-18 20:59 run-start by ly:DOBBY: started the run's first pass
+- 12-18 18:40 board-write by ly:orch: changed T15 dobby-catchup-board-ahead: touches, because Triage asked for its touches: the refusal lives in boardengine, the start catch-up in battencli, and the dobby catch-up in dobbyengine.
+- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: released, status draft → none, because Release of the darn task made from B1 by triage, deps set.
+- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
+- 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
+- 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
 ## creel-machine-mail-peer-links
 
@@ -472,14 +481,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 - 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
-
-## T15 dobby-catchup-board-ahead
-
-- 12-18 18:40 board-write by ly:orch: changed T15 dobby-catchup-board-ahead: touches, because Triage asked for its touches: the refusal lives in boardengine, the start catch-up in battencli, and the dobby catch-up in dobbyengine.
-- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: released, status draft → none, because Release of the darn task made from B1 by triage, deps set.
-- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
-- 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
-- 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
 ## battencli-code-share-restructure
 
