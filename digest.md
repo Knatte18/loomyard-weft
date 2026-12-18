@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-18T06:54:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## git-lookups-in-process
+
+- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
+
 ## T2 gitshim-faster-c-followup-2ceaf8
 
 - 12-18 06:54 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: status halted · Darn-Write → draft
@@ -237,11 +243,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
-
-## T38 git-lookups-in-process
-
-- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## T19 skills-only-load-sources
 
