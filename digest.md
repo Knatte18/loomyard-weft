@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## trial-step3-rerun-cs-sbone
 
+- 12-18 19:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:54 settle by ly:RELAY: filed the user note step-trial-step3-rerun-99d8c0f5 for trial-step3-rerun-cs-sbone, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-18 19:54 settle by ly:RELAY: started an answerer for question #9595 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:51 settle by ly:RELAY: relayed ly:orch's answer to question #9568 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
