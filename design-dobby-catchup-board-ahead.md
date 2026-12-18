@@ -2,7 +2,7 @@
 
 `dobby-catchup-board-ahead` · Task · bug, dobby, board
 
-Depends on: [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md), [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
+Depends on: [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md)
 
 ## Seen
 

@@ -201,35 +201,6 @@
       "lane": "fast"
     },
     {
-      "id": 2994,
-      "handle": "T3",
-      "slug": "farm-own-user-test-leftover",
-      "title": "A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "cleanup"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "bouncer-gate-misses-guards"
-      ],
-      "touches": [
-        "internal/cleanupcli",
-        "internal/gatecli/farmlink_integration_linux_test.go"
-      ],
-      "isolated": false,
-      "brief": "TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-\u003cuid\u003e when killed, and every lym cleanup --apply fails on it.",
-      "body": "## Seen\n\nIn run lymnet-farm-layer, two cleanupcli tests failed at the landing gate.\nThe cleanup verb's temp segment sweeps the shared `/tmp/lym-1000` root,\nand it could not remove `/tmp/lym-1000/r24hl/TestAnOwnUserRunnerTakesRunsOverThePeerLink…/010/lym/farm-own-user/stores/neve`,\nowned by sub-uid 100000 with mode 0700.\nA killed run of that farm test left it, since its `t.Cleanup` never ran.\nUntil the tree is removed with `unshare --map-auto --map-root-user rm -rf`, every `lym cleanup --apply` on the machine fails on it.\n\n## Idea\n\nThe cleanup verb's temp sweep removes a dead run's sub-uid tree itself, through the same user namespace mapping the test used,\nor the own-user farm test creates its store so that the user who owns `/tmp/lym-\u003cuid\u003e` can remove it.\nCleanup tests never depend on what other runs left in the shared temp root.\n",
-      "status": "done",
-      "created": "2026-12-17T15:05:14Z",
-      "revised": "2026-12-18T19:18:08Z",
-      "released": "2026-12-17T15:05:48Z",
-      "profile": "solid"
-    },
-    {
       "id": 2998,
       "handle": "T4",
       "slug": "trial-step3-rerun-cs-sbone",
@@ -345,9 +316,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-runs-in-process"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/dobbyengine"
       ],
@@ -360,33 +329,6 @@
       "released": "2026-12-18T10:58:03Z",
       "profile": "solid",
       "project": "gate-speed"
-    },
-    {
-      "id": 3038,
-      "handle": "T8",
-      "slug": "dobby-runs-in-process",
-      "title": "The dobby drives its runs in its own process, not one batten process each",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/dobbyengine",
-        "internal/battencli"
-      ],
-      "isolated": false,
-      "brief": "Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead.",
-      "body": "## Seen\n\nThe dobby starts one `lym batten run \u003cslug\u003e` process per run, each at about 300 MB resident.\nOn 2026-12-18 the prime's dobby held twenty of them, about 6 GB, before any gate ran:\nnine new runs, plus landed runs still in their cleanup rows.\nThey counted against one memory scope, and the kernel killed the dobby with them.\n\n## What to build\n\nThe dobby drives every run of its beam inside its own process, one goroutine per run,\ninstead of one `lym batten run` process per run.\nA run's own children, such as its Claude sessions, its gate calls and its `lym shed step` loop, are unchanged.\nOne run's panic or error ends that run's goroutine and halts the run, never the dobby or another run.\n\n## Bounds\n\n- No test is cut or replaced.\n- `lym batten run \u003cslug\u003e` stays as a verb for a hand-driven run.\n- The change description names the dobby's resident memory and process count with nine runs, before and after.\n",
-      "status": "done",
-      "created": "2026-12-18T10:53:11Z",
-      "revised": "2026-12-18T10:53:21Z",
-      "released": "2026-12-18T10:53:15Z",
-      "profile": "solid"
     },
     {
       "id": 3051,
@@ -402,8 +344,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-wave-followup-5af1cb",
-        "dobby-runs-in-process"
+        "dobby-pass-wave-followup-5af1cb"
       ],
       "touches": [
         "internal/boardengine",
@@ -557,7 +498,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-own-user-test-leftover",
         "bouncer-gate-misses-guards",
         "burler-fix-gate-no-comment-lint"
       ],
@@ -612,9 +552,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-own-user-test-leftover"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/gitrepo/historyreads.go",
         "internal/gitrepo"
@@ -641,7 +579,6 @@
       "recipe": "darn",
       "depends_on": [
         "dobby-pass-wave-followup-5af1cb",
-        "dobby-runs-in-process",
         "dobby-catchup-board-ahead"
       ],
       "touches": [
@@ -803,7 +740,6 @@
       "recipe": "darn",
       "depends_on": [
         "dobby-pass-wave-followup-5af1cb",
-        "dobby-runs-in-process",
         "dobby-catchup-board-ahead",
         "beam-stop-strand-followup-637556"
       ],
@@ -837,7 +773,6 @@
       "recipe": "darn",
       "depends_on": [
         "dobby-pass-wave-followup-5af1cb",
-        "dobby-runs-in-process",
         "dobby-catchup-board-ahead",
         "beam-stop-strand-followup-637556",
         "dobby-pass-pause-gate"
@@ -865,9 +800,7 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "dobby-runs-in-process"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Once a replaced lym binary is seen, no pass starts until every pass in flight ends",
       "body": "## Seen\n\nWith passes in the dobby's process, the binary check re-execs onto a changed lym binary only once no pass is in flight, and no pass starts until then.\nA deploy follows every landing, so each landing holds every run's next pass until the longest pass in flight ends.\n\n## Idea\n\nMeasure how long the hold stands after a deploy, from the dobby's log, over a day of landings.\nIf it costs runs real time, let passes start again once the hold has stood past a set time, and re-exec at the next moment with no pass in flight.\n",
