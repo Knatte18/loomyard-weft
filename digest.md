@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:08:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:12:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-stop-strands-runs
+
+- 12-18 17:12 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
+- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
+- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
+- 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
+- 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
 
 ## triage-line-undelivered
 
@@ -527,14 +536,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 13:14 run-start by ly:DOBBY: started the run's first pass
-
-## T4 beam-stop-strands-runs
-
-- 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
-- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
-- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
-- 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
-- 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
 
 ## T9 farm-skipped-tests-hide-failures
 
