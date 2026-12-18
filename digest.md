@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:47:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:48:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weave-batch-skew-misclassed
+
+- 12-18 17:48 landing by ly:DOBBY: weave-batch-skew-misclassed: landed as 0805114dad75
+- 12-18 17:38 settle by ly:RELAY: dropped the run-watch item of weave-batch-skew-misclassed, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 17:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 17:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 17:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: fixer edits to files the card's uncommitted diff already touches may ride in the card's commit, accepting the change description's design decision (a path-level check cannot tell them from card work; issue #487's defect is an edit outside the card's work, which the diff commits apart or refuses). No ruling leaves fixer work; F1, the only BLOCKING finding, is closed by the verifier and the live gate is not red; F2, F4 and F5 were fixed in round 1.
+- 12-18 17:24 settle by ly:orch: hold lift, because Operator: fix rather than park; the change serves weaver.
+- 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator: no park; the fixes are in weaverengine and gatecli card fixer, used by weaver runs, so the run finishes.
+- 12-18 17:23 settle by ly:orch: hold: Operator: no time on webster now; awaiting word on cancel or finish., because Operator said no work on webster today.
+- 12-18 17:23 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
+- 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
+- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: touches
+- 12-18 14:07 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
+- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
+- 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
 
 ## T12 battencli-code-share-restructure
 
@@ -55,25 +75,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
 - 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
-
-## weave-batch-skew-misclassed
-
-- 12-18 17:38 settle by ly:RELAY: dropped the run-watch item of weave-batch-skew-misclassed, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 17:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 17:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 17:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: fixer edits to files the card's uncommitted diff already touches may ride in the card's commit, accepting the change description's design decision (a path-level check cannot tell them from card work; issue #487's defect is an edit outside the card's work, which the diff commits apart or refuses). No ruling leaves fixer work; F1, the only BLOCKING finding, is closed by the verifier and the live gate is not red; F2, F4 and F5 were fixed in round 1.
-- 12-18 17:24 settle by ly:orch: hold lift, because Operator: fix rather than park; the change serves weaver.
-- 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator: no park; the fixes are in weaverengine and gatecli card fixer, used by weaver runs, so the run finishes.
-- 12-18 17:23 settle by ly:orch: hold: Operator: no time on webster now; awaiting word on cancel or finish., because Operator said no work on webster today.
-- 12-18 17:23 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
-- 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
-- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: touches
-- 12-18 14:07 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
-- 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
 
 ## gates-skip-guards-and-new-tests
 
