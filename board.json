@@ -1432,25 +1432,6 @@
       "profile": "solid"
     },
     {
-      "id": 3045,
-      "handle": "U2",
-      "slug": "tenter-release-probe-fix",
-      "title": "Tag a tenter release that carries the namespaces probe fix",
-      "kind": "note",
-      "labels": [
-        "user",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "ten:namespaces-probe-replaced-binary has landed on tenter's main.\nTag a tenter release past v0.10.0 from it; ten:orch mails loomyard the version, and tenter-bump-probe-fix then bumps go.mod to it.",
-      "created": "2026-12-18T11:48:47Z",
-      "revised": "2026-12-18T11:48:47Z",
-      "triage_skip": "triage agent 2026-12-18: user note, an operator step that never becomes a task"
-    },
-    {
       "id": 3046,
       "handle": "T10",
       "slug": "burler-fix-rerun-no-review",
