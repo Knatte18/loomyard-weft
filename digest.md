@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:43:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:44:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-records-await
 
+- 12-18 13:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:43 settle by ly:RELAY: started an answerer for question #9323 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 13:39 settle by ly:RELAY: relayed ly:orch's answer to question #9318 to ly:loomcli-core-records-await:darn, because the orch answered the forward of the question
 - 12-18 13:38 settle by ly:RELAY: handed question #9318 on to ly:orch, because the answerer escalated: The decision record and the board entry do not mention the pattern headroom lint, a Pattern-Departure trailer, or any edit to other PATTERN.md entries. D11 and the PATTERN changes section only add the PATTERN-loom-core line and its background file. Choosing between (a), (b) and (c) is a design choice the record leaves open. Options (a) and (c) would also widen the run's scope, because they edit other entries' wording in PATTERN.md. The orch decides.
