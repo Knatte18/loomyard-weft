@@ -1,6 +1,6 @@
 # Bump tenter to the release with the path-independent namespaces probe
 
-`tenter-bump-probe-fix` · Task · bug, shuttle · running · Code-Bouncer
+`tenter-bump-probe-fix` · Task · bug, shuttle · running · Code-Burler-Review
 
 Bump the tenter module in go.mod to the release that carries ten:namespaces-probe-replaced-binary.
 That fix makes tenter's namespaces probe independent of its binary's path, so a pane start launched or revived through Confinement.Argv (internal/claudecli/machine.go) is no longer refused while an install renames a new lym over the running one.
