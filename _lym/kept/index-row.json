@@ -1,0 +1,16 @@
+{
+  "slug": "gitrepo-empty-ref-race",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d5814f473a794b1c0b735c8a2efa3488290a9618",
+  "landing_time": "2026-12-18T20:42:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
