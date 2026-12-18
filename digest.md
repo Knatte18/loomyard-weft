@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## batten-fabric-test-restructure
 
 - 12-18 16:54 settle by ly:RELAY: dropped the run-post item of batten-fabric-test-restructure, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 16:54 settle by ly:RELAY: dropped the run-post item of batten-fabric-test-restructure, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 16:54 settle by ly:orch: resume
 - 12-18 16:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:54 settle by ly:orch: circling continue: Code-Bouncer round 1, the arbiter's attempt 1 ended
