@@ -1,0 +1,11 @@
+status: OK
+head_sha: 4df393cdac86ffc2fd7e0bb22aef598f17967675
+journal: |
+  The lacking-package way forward is now one long clause naming `lym peer start`; it is written out in
+  internal/gatecli farmInstallCommand (which lost its packages parameter) and again in lymnet farmserve's provision.
+reads:
+  - path: internal/gatecli/farmlacking.go
+    holds: "the lacking-package notice, farmLackingWarning and farmInstallCommand"
+  - path: lymnet/farmserve/provision.go
+    lines: 289-328
+    holds: "machine.provision and its lacking-package way forward"

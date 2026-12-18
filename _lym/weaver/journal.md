@@ -50,3 +50,12 @@ Reads:
 - `lymnet/peerengine/pending.go`: pending store: PendingOffer and Digest, RecordPending, PendingOffers, removePending, DiscoveryKey, unmarkKey
 - `lymnet/peerengine/peerengine_test.go` lines 37-160: test helpers machineDirs, offerToken, approveFarmPeer, recordPending, wantPin
 - `internal/peercli/verbs.go` lines 295-320: the peerengine.Approve call of the approve verb
+
+## Batch 06-package-lines-name-peer-start, attempt 1
+
+The lacking-package way forward is now one long clause naming `lym peer start`; it is written out in
+internal/gatecli farmInstallCommand (which lost its packages parameter) and again in lymnet farmserve's provision.
+
+Reads:
+- `internal/gatecli/farmlacking.go`: the lacking-package notice, farmLackingWarning and farmInstallCommand
+- `lymnet/farmserve/provision.go` lines 289-328: machine.provision and its lacking-package way forward

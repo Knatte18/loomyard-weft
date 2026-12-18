@@ -649,6 +649,30 @@
       "cardShas": [
         "4ea2ce3e7a88ebcad515ee4fb03531331a173b7d"
       ]
+    },
+    "6": {
+      "slug": "package-lines-name-peer-start",
+      "cards": [
+        "06-package-lines-name-peer-start"
+      ],
+      "cardHashes": {
+        "06-package-lines-name-peer-start": "d61ed3ebced3b498314763376b8ae35de8803f6fe50873c8071cc8181944ee91"
+      },
+      "startSha": "4ea2ce3e7a88ebcad515ee4fb03531331a173b7d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T15:38:01Z",
+      "begunAt": "2026-12-18T15:38:01Z",
+      "endedAt": "2026-12-18T15:41:32Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-package-lines-name-peer-start",
+        "status": "done",
+        "head_sha": "4df393cdac86ffc2fd7e0bb22aef598f17967675"
+      },
+      "cardShas": [
+        "4df393cdac86ffc2fd7e0bb22aef598f17967675"
+      ]
     }
   },
   "attempts": [
@@ -691,13 +715,24 @@
       "strandName": "ly:peer-service-pairing:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T15:32:38Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/weaver/reports/06-package-lines-name-peer-start-a1.yaml",
+      "strandGuid": "52619f9d35c8758fa3ea934cc63df384",
+      "strandName": "ly:peer-service-pairing:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T15:38:01Z"
     }
   ],
   "batchEnds": {
     "1": "bb5c6a474552bf506e6775758339ff17c79f50db",
     "2": "d6ca93e9137268bc7d8066d6662a5dcecc91fd8e",
     "3": "fc3a4f9acda8f1bbbc12c82faad72e5aed93ce61",
-    "5": "4ea2ce3e7a88ebcad515ee4fb03531331a173b7d"
+    "5": "4ea2ce3e7a88ebcad515ee4fb03531331a173b7d",
+    "6": "4df393cdac86ffc2fd7e0bb22aef598f17967675"
   },
-  "lastEnd": "4ea2ce3e7a88ebcad515ee4fb03531331a173b7d"
+  "lastEnd": "4df393cdac86ffc2fd7e0bb22aef598f17967675"
 }
