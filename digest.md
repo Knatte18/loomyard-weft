@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:15:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:16:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 beam-stop-strand-followup-637556
+
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
+- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## peer-service-pairing
 
@@ -41,10 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
 - 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
 - 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
-
-## E2 beam-stop-strand-followup-637556
-
-- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## tent-grants-by-c0d30c-decisions
 
