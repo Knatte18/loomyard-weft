@@ -1,6 +1,6 @@
 # Approve the NuGet read grants of the C# tent trial
 
-`approve-t21-nuget-policy` · Note · user
+`approve-t21-nuget-policy` · Note · user · done
 
 Approve the changed trial policy copy of tenting-dotnet-nuget-denied,
 which adds read grants for `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.
