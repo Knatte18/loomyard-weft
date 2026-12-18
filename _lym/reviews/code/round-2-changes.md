@@ -1,0 +1,13 @@
+cmd/lym/machinemail_integration_test.go
+internal/creelcli/goclient.go
+internal/creelcli/peermail.go
+internal/creelengine/doc.go
+internal/creelengine/machinemail.go
+internal/creelengine/machinemail_test.go
+lymnet/farmwire/doc.go
+lymnet/peerservice/link.go
+lymnet/peerservice/mail.go
+lymnet/peerservice/meeting_integration_test.go
+lymnet/testkit/netkit/machinemail.go
+pattern/PATTERN-network-module.md
+pattern/PATTERN-test-stand-ins.md
