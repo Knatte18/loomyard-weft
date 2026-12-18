@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:44:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:44:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 approve-t21-nuget-policy
+
+- 12-18 07:44 board-write by ly:orch: created U2 approve-t21-nuget-policy (note)
 
 ## B1 answerer-swallows-operator-step
 
