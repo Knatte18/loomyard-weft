@@ -1,0 +1,14 @@
+{
+  "session_id": "4fa9e24c-0418-48cc-8727-ad0f0c74bbfe",
+  "row": "Discussion-Burler-Review",
+  "role": "tackler",
+  "model": "claude-haiku-5-5",
+  "engine": "claude",
+  "input_tokens": 12,
+  "cache_write_tokens": 30829,
+  "cache_read_tokens": 120116,
+  "output_tokens": 3355,
+  "cost_usd": 0.006733485000000001,
+  "started": "2026-12-18T07:12:27Z",
+  "ended": "2026-12-18T07:13:03Z"
+}

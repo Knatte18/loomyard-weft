@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Discussion-Burler-Review",
+    "history_length": 2,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "b9ef024ac6c600b3a9c4b1d3b16606354026fe88",
+    "branch": "hubforge-pair-templates",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-18T08:12:24.726431707+01:00",
+  "deadline": "2026-12-18T08:22:24.726431707+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/hubforge-pair-templates/_lym/shed/hubforge-pair-templates/drive-reports/drive-envelope-20261218-081224-f4d7.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/hubforge-pair-templates/_lym/shed/hubforge-pair-templates/drive-reports/drive-report-20261218-081224-4a03.md",
+  "strand_guid": "bbb6e99b014a6eb2f818615f005aad16"
+}
