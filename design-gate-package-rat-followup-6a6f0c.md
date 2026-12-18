@@ -1,6 +1,6 @@
 # Count direct process starts and timer waits in tests
 
-`gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · starting · Open-IDE
+`gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · running · Preflight
 
 Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md)
 
