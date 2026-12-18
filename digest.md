@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:51:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:52:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-core-landing-wiring
+
+- 12-18 12:52 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer; D3 drops a subtest because landingshed's tests hold its rule, and these two assert wired-seam cases (a failed queue-entry removal over the real store, the culprit's hand-off to its fixer over a real bisect) no table row drives, with the queue family at 2,461 under D3's 2,600 bar. F1 and F3 are fixed by the round's fixer, the round has no BLOCKING finding and its gate is green, so no fixer work is left.
+- 12-18 12:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-18 12:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:37 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-2
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:37 settle by ly:orch: resume
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:23 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
+- 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
+- 12-18 10:47 settle by ly:AUTONOMY: started an answerer for question #9183 from ly:loomcli-core-landing-wiring:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-service-pairing
 
@@ -31,24 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
 - 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
-
-## loomcli-core-landing-wiring
-
-- 12-18 12:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-18 12:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:37 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-2
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:37 settle by ly:orch: resume
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:23 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
-- 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
-- 12-18 10:47 settle by ly:AUTONOMY: started an answerer for question #9183 from ly:loomcli-core-landing-wiring:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## T10 burler-fix-rerun-no-review
 
