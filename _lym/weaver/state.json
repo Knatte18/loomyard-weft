@@ -501,7 +501,7 @@
         "14-way-forwards-name-peer-start"
       ],
       "profile": "dag",
-      "estimate": 225274,
+      "estimate": 225358,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -517,7 +517,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 37972,
+        "read_union": 38056,
         "cards": [
           {
             "card": 14,
@@ -526,7 +526,7 @@
               "file:internal/gatecli/doc.go": 11256,
               "file:internal/peercli/doc.go": 732,
               "file:lymnet/farmlisten/doc.go": 2688,
-              "file:lymnet/farmserve/doc.go": 6648,
+              "file:lymnet/farmserve/doc.go": 6732,
               "package:internal/gatecli": 2000,
               "package:internal/peercli": 2000,
               "package:lymnet/farmlisten": 2000,
@@ -763,6 +763,21 @@
       "cardShas": [
         "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
       ]
+    },
+    "9": {
+      "slug": "start-engine",
+      "cards": [
+        "09-start-engine"
+      ],
+      "cardHashes": {
+        "09-start-engine": "5d4e0670894cb1e76455a0766799c0dd502232dee29d8bcd41f6bb7a29f9dd15"
+      },
+      "startSha": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T13:23:52Z",
+      "begunAt": "2026-12-18T13:23:52Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -836,6 +851,16 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T13:15:46Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/09-start-engine-a1.yaml",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-18T13:23:52Z"
     }
   ],
   "batchEnds": {
@@ -844,7 +869,8 @@
     "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
     "7": "57a5dd11caa8ee9005b0feccb40f2851c5c305d4",
-    "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
+    "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
+    "9": "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
   },
   "lastEnd": "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
 }
