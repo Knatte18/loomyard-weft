@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:56:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:56:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## gate-speed
+## T37 hubforge-pair-templates
 
-- 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of gate-speed in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## unattended-nights
-
-- 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
-
-## hubforge-pair-templates
-
+- 12-18 10:56 board-write by operator: removed T37 hubforge-pair-templates
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 board-write by operator: changed T37 hubforge-pair-templates: status running · Raddle-File → done
@@ -36,6 +27,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
+
+## gate-speed
+
+- 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of gate-speed in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+
+## unattended-nights
+
+- 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
 
 ## step-loop-idle-s-followup-bb9e53
 
@@ -603,7 +604,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:57 settle by ly:orch: decision add: Shorten PATTERN-language-table for headroom; Shorten PATTERN-lym-files for headroom; Shorten PATTERN-gate-farm for headroom; Shorten PATTERN-fabric-boundary for headroom; Shorten PATTERN-run-records for headroom; Shorten PATTERN-github-auth for headroom; Shorten PATTERN-config-layers for headroom; Shorten PATTERN-pair-remote for headroom; Boot id file path stays out of this part; Farm lease client moves into the module, because The declared entries grow PATTERN.md by 431 bytes past the headroom line; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; No code this part moves reads a boot id; its one reader is internal/proc, so the field would have no reader. The narrower reading.; The moved tests lease through this client and cannot import it from lym; moving one file beside the listener it speaks to is narrower than a fourth stand-in, and the client speaks the listener's protocol rather than choosing slots for the hub.
 - 12-17 10:56 settle by ly:AUTONOMY: handed question #8923 on to ly:orch, because the answerer escalated: The plan writer asks for three decisions to be recorded. The answerer may record none, and the run's records settle none of them. 1. PATTERN shortening: widens scope. The record's "## PATTERN changes" declares three entries (PATTERN-network-module adds, PATTERN-test-stand-ins and PATTERN-test-isolation change). The proposed `changes` to eight other entries are in neither the record nor the board entry, and which entries to cut, and their wording, is an open design choice. PATTERN.md is 15568 bytes. The plan's overview-headroom decision puts the headroom line at 15564, so the plan gate refuses the declared growth until something is cut. I did not check the 431-byte figure or whether the eight texts keep each rule's meaning. 2. Boot id file's path to peer-service-pairing: a change to what the record states, reaching another task. The record's Delivers lists "boot id file" among this part's plain start data, and D3 lists its path among the facts handed in at start. No `Added after Discussion` entry moves it. It also needs the other part to take it on, which is a view across runs. The plan's stated ground is that no code this part moves reads a boot id (00-overview.md line 63); I did not check that. 3. Moving internal/gateslot/farmlease.go into the module: a design choice the record leaves open, against its wording. D2 says "`internal/gateslot` stays in lym for the hub side and imports the module's types", and names only the farm server's own slot pool as moving into the farm layer. D3 names three stand-ins, none for this client. Whether the lease client counts as gateslot's hub side, or the tests need a fourth stand-in, is not stated. D2's "The package split inside the module is Plan's" covers the split inside the module, not what leaves lym. The coverage lens also notes that pattern/PATTERN-gate-farm.md describes gateslot as the package that "holds the lease and talks to the listener", so accepting the move may need that background file updated.
 - 12-17 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 10:56 settle by ly:AUTONOMY: started an answerer for question #8923 from ly:lymnet-farm-layer:plan, because the answerer-start row gives lym the start at the run's level
 
 ## F2 finalize-webste-bac171-decisions
 
@@ -712,7 +712,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:44 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 11:44 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the Finalize landing halt as the entry's second guard; it refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard is a merge-state guard over lym's own commits only and would not see the agent commit the entry describes; its rows extend the existing autorun_test.go, so no new test file. The ruling leaves no fixer work; the continue stands on the judge's CONTINUE for gating F1, whose round-1 fix (PathsAt seam) the next round reviews.
 - 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 10:56 run-start by ly:DOBBY: started the run's first pass
 
 ## T5 lens-test-rule-pointer
 
@@ -803,5 +802,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 11:03 settle by ly:triage: the triage agent settled its line: tasks made: `gate-package-rat-followup-6a6f0c` (`gate-package-rat-followup-6a6f0c`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the single enhancement note a draft darn task T6 with profile solid, since it changes tests across many packages. Left it a draft with no depends_on set, because it stays in project gate-speed, which the draft offer releases; at release it needs the waits the line named (lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, host-step-one-confinement, test-prune-heavy-followup-e53fa5).
 - 12-17 10:57 board-write by operator: changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; removed T6 step-loops-sigterm-unrecorded
-- 12-17 10:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
