@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:53:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:54:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-landing-wiring
 
+- 12-18 12:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9296 to ly:loomcli-core-landing-wiring:describe, because the orch answered the forward of the question
 - 12-18 12:53 settle by ly:AUTONOMY: handed question #9296 on to ly:orch, because the answerer escalated: The entry and the decision record state which figures the criteria ask for (D2: A's tier1 package git calls before and after; D3: queue; D4: parent push and local landing; D5: reads and wiring, each "from the cost line" or by the family `-run` pattern), but they hold no after figure for A, C or D. The only figures in them are the Constraints' before figures and the ruling's queue figure of 2,461. They say nothing on whether the describe agent may read the archived _lym/landing/summary-20261218T125223Z.md or take its figures. Taking figures from an earlier description also leaves open whether they are current after the run's later commits. Which sources the describe agent may read, and whether to measure afresh, is the orch's choice, so I am in doubt. Hand to the orch: either allow that archive (with a check that its figures match the current tree), or order fresh `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<pattern>'` measurements for the missing figures.
 - 12-18 12:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 12:53 settle by ly:AUTONOMY: started an answerer for question #9296 from ly:loomcli-core-landing-wiring:describe, because an answerer reads the run's records before its question reaches the orch
