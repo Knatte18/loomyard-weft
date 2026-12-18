@@ -1,0 +1,420 @@
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index 0ac029bdc..ce5ee6928 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -56,7 +56,8 @@ A part holds:
+ - `decisions` — the Sketch decision ids the part builds, such as `D3`.
+ - `packages` — a list of `{path, size}`, `size` the rough number of changed lines.
+ - `contract` — `{takes, delivers, exports}`, each a text.
+-- `depends_on` — part slugs or board slugs.
++- `depends_on` — part slugs, board slugs, or `<hub shortname>:<slug>` for an entry of the board of a hub `lym creel hubs` lists.
++  Raddle-File files a wait on another hub's entry unchanged.
+ - `open_risks` and `criteria` — the Sketch's Open risks and Acceptance criteria bullets the part carries, each the bullet's whole text as the decision record holds it.
+ - `pattern_changes` — the PATTERN entry ids the part carries, as the Sketch's record names them.
+ - `pattern_clusters` — optional, a list of `{sketch_id, entry, text}`, one per carried change a live `PATTERN.md` entry absorbs: `sketch_id` is the carried id, `entry` the live entry's id and `text` its whole new text.
+@@ -108,6 +109,10 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `board-unchecked` — an open task or project, other than the run's own entry, that carries a module label the Sketch carries and is absent from `board_checked`.
+ - `depends-cycle` — a cycle in `depends_on`.
+ - `depends-unknown` — a `depends_on` that names no part, no board entry and no `board_checked` entry; a `board_checked` entry that is gone from the board passes as landed.
++  A `<hub shortname>:<slug>` fails when it is malformed, when `lym creel hubs` does not list the hub,
++  or when that hub's board does not read or holds no entry of the slug.
++  Raddle-File checks only its form and its hub, since a done entry may have been pruned from that board by then.
++  An entry removed without this board having seen it done is marked gone, and its wait stays until `lym board set-deps` drops it.
+ - `depends-landed` — a `depends_on` that names a task or project done on the board.
+ - `depends-missing` — a part that lists a package an open task on the board also changes, when no `depends_on` path from the part reaches that task, a path through a board task's own `depends_on` included, and the part's `cost_line` does not name its slug.
+   A task changes the files its run in flight has changed since it forked, and the packages its part lists in another Sketch's approved proposal in the raddle store, a draft's included.
+@@ -146,6 +151,7 @@ It passes only when it names none of these failures:
+ - `slug-taken` — as above.
+ 
+ A `board_checked` entry that is done or gone from the board counts as landed: the re-check names it and does not fail on it, and Raddle-File drops a `depends_on` on one gone from the board.
++The re-check skips a `board_checked` entry written `<hub shortname>:<slug>`, which it neither names as landed nor drops.
+ 
+ A Raddle-File retry whose board write landed but whose raddle store write did not finds every filed entry on the board and the stage holding the proposal's hash.
+ It skips the checks, the approval match and the re-check's failures, which would count the run's own filed slugs as taken, reads only the entries the re-check names as landed, and writes the store.
+diff --git a/internal/boardengine/raddlefile.go b/internal/boardengine/raddlefile.go
+index b3e9c93bd..aab462af3 100644
+--- a/internal/boardengine/raddlefile.go
++++ b/internal/boardengine/raddlefile.go
+@@ -51,6 +51,7 @@ type RaddleEntry struct {
+ 	Recipe  string
+ 	Profile string
+ 	// DependsOn lists the slugs the entry waits on; a slug that is no longer on the board when the entry is filed is dropped.
++	// A `<hub shortname>:<slug>` wait on another hub's entry is kept, for the write's check of such waits to judge.
+ 	DependsOn []string
+ 	Body      string
+ 	// Record is the entry's decision record, written as decision-<slug>.md in the write that files the entry.
+@@ -179,7 +180,8 @@ func (b *Board) FileRaddle(f RaddleFiling) (string, error) {
+ // fileRaddleEntry adds one filed entry to store as a discussed entry, under project when project is not empty.
+ // It writes the entry's decision record file and appends the file's path to recordFiles,
+ // and it stamps the entry's record_body_sha256 with the sha256 of the filed body.
+-// A dependency on the run's entry or on a slug the store does not hold is dropped.
++// A dependency on the run's entry or on a slug the store does not hold is dropped;
++// a dependency on another hub's entry is kept.
+ func (b *Board) fileRaddleEntry(store *Store, f RaddleFiling, entry RaddleEntry, project string, recordFiles *[]string) error {
+ 	fields := map[string]any{"slug": entry.Slug, "title": entry.Title, "kind": entry.Kind, "labels": entry.Labels, "body": entry.Body}
+ 	if project != "" {
+@@ -193,7 +195,9 @@ func (b *Board) fileRaddleEntry(store *Store, f RaddleFiling, entry RaddleEntry,
+ 	}
+ 	var dependsOn []string
+ 	for _, dep := range entry.DependsOn {
+-		if _, onBoard := store.index(dep); onBoard && dep != f.RunEntry {
++		_, onBoard := store.index(dep)
++		_, _, foreign := ParseForeignRef(dep)
++		if (onBoard || foreign) && dep != f.RunEntry {
+ 			dependsOn = append(dependsOn, dep)
+ 		}
+ 	}
+diff --git a/internal/boardengine/raddlefile_test.go b/internal/boardengine/raddlefile_test.go
+index 1e11eea54..2b25b7a24 100644
+--- a/internal/boardengine/raddlefile_test.go
++++ b/internal/boardengine/raddlefile_test.go
+@@ -17,11 +17,13 @@ import (
+ )
+ 
+ // newRaddleTestBoard returns a board whose vocabulary carries the sketch, bug and enhancement type labels and the board label, and the board's directory.
++// It judges every other hub listed and reads no other hub's board.
+ func newRaddleTestBoard(t *testing.T) (*Board, string) {
+ 	t.Helper()
+ 	path := t.TempDir()
+ 	types := []Label{{Name: SketchType}, {Name: "bug"}, {Name: "enhancement"}}
+-	return New(Config{Path: path, Readme: "Home.md", DesignPrefix: "proposal-", Types: types, Labels: []Label{{Name: "board"}}, SkipGit: true}), path
++	listed := func(string) error { return nil }
++	return New(Config{Path: path, Readme: "Home.md", DesignPrefix: "proposal-", Types: types, Labels: []Label{{Name: "board"}}, SkipGit: true, ForeignHub: listed}), path
+ }
+ 
+ // upsertForRaddle upserts fields onto b, failing t on a refusal.
+@@ -116,10 +118,10 @@ func TestFileRaddle(t *testing.T) {
+ 			wantProjectOf: map[string]string{"plan-t": ""},
+ 		},
+ 		{
+-			name:          "TasksShapeFilesReleasedPartsAndDropsAGoneDependency",
+-			parts:         []RaddleEntry{raddlePart("plan-a"), raddlePart("plan-b", "plan-a", "gone", "plan")},
++			name:          "TasksShapeFilesReleasedPartsDropsAGoneDependencyAndKeepsAWaitOnAnotherHub",
++			parts:         []RaddleEntry{raddlePart("plan-a"), raddlePart("plan-b", "plan-a", "gone", "plan", "ten:release-v1")},
+ 			wantProjectOf: map[string]string{"plan-a": "", "plan-b": ""},
+-			wantDependsOn: map[string][]string{"plan-b": {"plan-a"}},
++			wantDependsOn: map[string][]string{"plan-b": {"plan-a", "ten:release-v1"}},
+ 		},
+ 		{
+ 			name:          "TasksShapeMovesOpenDependentsOntoTheSinkPartAndLeavesDoneOnes",
+diff --git a/internal/hubboard/foreignhub.go b/internal/hubboard/foreignhub.go
+index 8138b40bf..e0cc57851 100644
+--- a/internal/hubboard/foreignhub.go
++++ b/internal/hubboard/foreignhub.go
+@@ -4,6 +4,7 @@ package hubboard
+ 
+ import (
+ 	"fmt"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -11,11 +12,42 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+-// setForeignHubSeams gives cfg the judge and the board reader of the hubs that dependencies name.
+-func setForeignHubSeams(cfg *boardengine.Config) {
++// SetForeignHubSeams gives cfg the judge and the board reader of the hubs that dependencies name,
++// so the board's writes take a wait on an entry of a hub `lym creel hubs` lists.
++func SetForeignHubSeams(cfg *boardengine.Config) {
+ 	cfg.ForeignHub, cfg.ForeignEntries = listedHub, hubEntries
+ }
+ 
++// CheckForeignDependency reports whether dependency names an entry of another hub's board.
++// Such a dependency is written `<hub shortname>:<slug>`.
++// For one it returns an error when the form is malformed or `lym creel hubs` does not list the hub.
++// When requireEntry is set, it also returns one when the hub's board does not read or holds no entry of the slug.
++// A caller clears requireEntry to accept a wait on an entry that may since have been removed from that board.
++func CheckForeignDependency(dependency string, requireEntry bool) (foreign bool, err error) {
++	hub, slug, foreign := boardengine.ParseForeignRef(dependency)
++	if !foreign {
++		return false, nil
++	}
++	if hub == "" || slug == "" || boardengine.ValidateEntrySlug(slug) != nil {
++		return true, fmt.Errorf("a dependency on another hub's entry is written <hub shortname>%s<slug>", boardengine.ForeignRefSeparator)
++	}
++	hubPath, err := hubPathOf(hub)
++	if err != nil {
++		return true, fmt.Errorf("hub %s does not resolve against lym creel hubs: %w", hub, err)
++	}
++	if !requireEntry {
++		return true, nil
++	}
++	entries, err := boardengine.ReadTasks(fabriclayout.BoardDir(hubPath))
++	if err != nil {
++		return true, fmt.Errorf("the board of hub %s does not read: %w", hub, err)
++	}
++	if !slices.ContainsFunc(entries, func(entry boardengine.Task) bool { return entry.Slug == slug }) {
++		return true, fmt.Errorf("the board of hub %s holds no entry %q", hub, slug)
++	}
++	return true, nil
++}
++
+ // listedHub refuses a hub shortname that `lym creel hubs` does not list:
+ // one no hub of this machine recorded, one several hubs recorded, or one whose hub's Bolt record no longer reads it.
+ func listedHub(shortname string) error {
+diff --git a/internal/hubboard/layoutseams.go b/internal/hubboard/layoutseams.go
+index 224b6ab52..a8372c266 100644
+--- a/internal/hubboard/layoutseams.go
++++ b/internal/hubboard/layoutseams.go
+@@ -21,7 +21,7 @@ func Config(layout *lymcwd.Location) (boardengine.Config, error) {
+ 		return boardengine.Config{}, err
+ 	}
+ 	setLayoutSeams(&cfg, layout)
+-	setForeignHubSeams(&cfg)
++	SetForeignHubSeams(&cfg)
+ 	return boardengine.ApplySkipEnv(cfg), nil
+ }
+ 
+diff --git a/internal/loomcli/raddlecontext.go b/internal/loomcli/raddlecontext.go
+index 2d0ee1129..9afeddf7d 100644
+--- a/internal/loomcli/raddlecontext.go
++++ b/internal/loomcli/raddlecontext.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubboard"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -39,6 +40,8 @@ import (
+ // A worktree with neither holds no live entry.
+ // ValidateSlug applies the board's length and root rules and the pair slug rule with the hub's junction names.
+ // The pair rule is the one that `lym board` writes and pair creation refuse a slug by.
++// ForeignDependency checks a `<hub shortname>:<slug>` wait against the board of a hub `lym creel hubs` lists.
++// For a filing it checks only the form and the hub, since a done entry may have been pruned from that board by then.
+ // The filing flag goes to the context unchanged.
+ // A board with no entry for the run is an error naming the way forward.
+ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.BoardContext, error) {
+@@ -91,6 +94,9 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 			}
+ 			return fabricengine.ValidatePairSlug(slug, fabricConfig.Dirs())
+ 		},
++		ForeignDependency: func(dependency string) (bool, error) {
++			return hubboard.CheckForeignDependency(dependency, !filing)
++		},
+ 	}
+ 	storedPackages := storedPartPackages(boardDir, store, sketch)
+ 	found := false
+diff --git a/internal/loomcli/raddlewiring.go b/internal/loomcli/raddlewiring.go
+index 052a104b7..ee9449079 100644
+--- a/internal/loomcli/raddlewiring.go
++++ b/internal/loomcli/raddlewiring.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gatecli"
++	"github.com/Knatte18/loomyard/internal/hubboard"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -100,12 +101,14 @@ func raddleRunFiling(location *lymcwd.Location, slug string) ([]string, bool, er
+ 
+ // openHubBoard opens the board of the hub at location, naming the board in the error.
+ // Its writes judge the gate calls a task body asks against the gate of that hub.
++// They take a wait on an entry of a hub `lym creel hubs` lists.
+ func openHubBoard(location *lymcwd.Location) (*boardengine.Board, error) {
+ 	cfg, err := boardengine.HubConfig(location.HubPath)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("open the board: %w", err)
+ 	}
+ 	cfg.GateCallRefused = gatecli.RunAgentCallJudge(location)
++	hubboard.SetForeignHubSeams(&cfg)
+ 	return boardengine.New(cfg), nil
+ }
+ 
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index a6a902a7c..b0a9efe01 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -138,20 +138,24 @@ type BoardEntry struct {
+ // LivePattern reports whether the run's committed or local PATTERN overview holds the entry id.
+ // ValidateSlug returns the refusal of a filed slug by the board's slug rules and the pair slug rule.
+ // It returns nil for a slug they admit, and a nil ValidateSlug checks nothing.
++// ForeignDependency reports whether a depends_on value names an entry of another hub's board.
++// For such a value it returns why the value does not check, or nil when it does.
++// A nil ForeignDependency admits no such value.
+ type BoardContext struct {
+-	Sketch          string
+-	Entry           string
+-	ModuleLabels    []string
+-	Entries         []BoardEntry
+-	Store           []string
+-	TypeLabels      []string
+-	LabelVocabulary []string
+-	Profiles        map[string][]string
+-	SketchProfile   string
+-	BoundaryProfile string
+-	Filing          bool
+-	LivePattern     func(id string) bool
+-	ValidateSlug    func(slug string) error
++	Sketch            string
++	Entry             string
++	ModuleLabels      []string
++	Entries           []BoardEntry
++	Store             []string
++	TypeLabels        []string
++	LabelVocabulary   []string
++	Profiles          map[string][]string
++	SketchProfile     string
++	BoundaryProfile   string
++	Filing            bool
++	LivePattern       func(id string) bool
++	ValidateSlug      func(slug string) error
++	ForeignDependency func(dependency string) (foreign bool, err error)
+ }
+ 
+ // decisionIDPattern matches a decision id as a whole word;
+@@ -455,6 +459,7 @@ func uncheckedEntries(p Proposal, board BoardContext) []string {
+ 
+ // dependencies reports a depends_on cycle and a depends_on that names no part, no board entry and no board_checked entry.
+ // A board_checked entry gone from the board passes as landed, whether or not the run is filing.
++// A depends_on on another hub's entry is reported when it does not check.
+ // Outside a filing run it also reports a depends_on on a task or project that is done on the board.
+ // An edge to landed work holds nothing back.
+ func (c *checker) dependencies() []Finding {
+@@ -499,11 +504,18 @@ func (c *checker) dependencies() []Finding {
+ 
+ 	for _, part := range parts {
+ 		for _, dep := range part.DependsOn {
+-			isPart := slices.ContainsFunc(parts, func(other Part) bool { return other.Slug == dep })
++			if c.isPart(dep) {
++				continue
++			}
++			if foreign, err := c.board.foreignDependency(dep); foreign {
++				if err != nil {
++					findings = append(findings, Finding{Check: CheckDependsUnknown, Part: part.Slug, Detail: fmt.Sprintf("depends_on names %q, an entry of another hub's board that does not check: %v; way forward: name an entry that the board of a hub lym creel hubs lists holds, then run lym loom raddle-propose again", dep, err)})
++				}
++				continue
++			}
+ 			entry := slices.IndexFunc(c.board.Entries, func(entry BoardEntry) bool { return entry.Slug == dep })
+ 			checked := slices.ContainsFunc(c.proposal.BoardChecked, func(checked BoardCheck) bool { return checked.Slug == dep })
+ 			switch {
+-			case isPart:
+ 			case entry < 0 && !checked:
+ 				findings = append(findings, Finding{Check: CheckDependsUnknown, Part: part.Slug, Detail: fmt.Sprintf("depends_on names %q, which is no part, no board entry and no board_checked entry", dep)})
+ 			case entry >= 0 && !c.board.Filing && landed(c.board.Entries[entry]):
+@@ -514,6 +526,15 @@ func (c *checker) dependencies() []Finding {
+ 	return findings
+ }
+ 
++// foreignDependency reports whether dep names an entry of another hub's board.
++// For such a dep it returns why the dep does not check, or nil when it does.
++func (b BoardContext) foreignDependency(dep string) (bool, error) {
++	if b.ForeignDependency == nil {
++		return false, nil
++	}
++	return b.ForeignDependency(dep)
++}
++
+ // landed reports whether entry is a task or project that is done.
+ func landed(entry BoardEntry) bool {
+ 	return !entry.Open && (entry.Kind == KindTask || entry.Kind == KindProject)
+diff --git a/internal/raddleparser/check_test.go b/internal/raddleparser/check_test.go
+index d9025ea7b..8d3ad0852 100644
+--- a/internal/raddleparser/check_test.go
++++ b/internal/raddleparser/check_test.go
+@@ -91,6 +91,8 @@ func TestCheck(t *testing.T) {
+ 		}, []string{CheckBoardUnchecked}},
+ 		{"DependsOnCycle", func(p *Proposal, _ *BoardContext) { p.Parts[0].DependsOn = []string{"part-b"} }, []string{CheckDependsCycle}},
+ 		{"DependsOnUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, "ghost") }, []string{CheckDependsUnknown}},
++		{"DependsOnAnEntryOfAListedHubPasses", func(p *Proposal, _ *BoardContext) { p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, foreignEntry) }, nil},
++		{"DependsOnAnEntryNoListedHubHolds", func(p *Proposal, _ *BoardContext) { p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, "ten:ghost") }, []string{CheckDependsUnknown}},
+ 		{"DependsOnANoteOnTheBoardPasses", func(p *Proposal, b *BoardContext) {
+ 			b.Entries = append(b.Entries, BoardEntry{Slug: "idea", Kind: KindNote, Open: true})
+ 			p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, "idea")
+diff --git a/internal/raddleparser/doc.go b/internal/raddleparser/doc.go
+index 0b37a9880..9dfaf2840 100644
+--- a/internal/raddleparser/doc.go
++++ b/internal/raddleparser/doc.go
+@@ -19,6 +19,7 @@
+ // Check refuses such an entry while a task the bullet names in backticks is open on the board.
+ // The BoardContext names the paths each board entry's work changes.
+ // Check refuses a part that shares a package with an open task it has no depends_on path to.
++// A depends_on on another hub's entry is judged by a function in the BoardContext.
+ // Check also refuses a part whose cost line misstates the sum of its package sizes, and a darn part past the darn cut.
+ // Every part takes the BoardContext's Sketch profile;
+ // an arras part may take its boundary profile instead when its cost line names the boundary its change crosses.
+diff --git a/internal/raddleparser/fixture_test.go b/internal/raddleparser/fixture_test.go
+index e3608f271..382704433 100644
+--- a/internal/raddleparser/fixture_test.go
++++ b/internal/raddleparser/fixture_test.go
+@@ -71,6 +71,7 @@ const riskOnDoneTask = "Risk two waits on `done-task`."
+ // validBoard returns a board context in which the fixture proposal passes.
+ // The Sketch is the run's own entry, the other open entry is weighed, and done-task has landed.
+ // The run in flight peer-run changes a package no part lists.
++// Of the entries other hubs' boards hold, only foreignEntry checks.
+ func validBoard() BoardContext {
+ 	return BoardContext{
+ 		Sketch:       "sketch-x",
+@@ -94,12 +95,24 @@ func validBoard() BoardContext {
+ 			}
+ 			return nil
+ 		},
++		ForeignDependency: func(dependency string) (bool, error) {
++			if !strings.Contains(dependency, ":") {
++				return false, nil
++			}
++			if dependency != foreignEntry {
++				return true, fmt.Errorf("no listed hub's board holds %q", dependency)
++			}
++			return true, nil
++		},
+ 	}
+ }
+ 
+ // refusedSlug is the one slug the board context of validBoard refuses.
+ const refusedSlug = "refused-slug"
+ 
++// foreignEntry is the one entry of another hub's board that the board context of validBoard finds.
++const foreignEntry = "ten:release-v1"
++
+ // checkNames returns the sorted check names of findings.
+ func checkNames(findings []Finding) []string {
+ 	names := make([]string, len(findings))
+diff --git a/internal/raddleparser/recheck.go b/internal/raddleparser/recheck.go
+index a33d56b77..b474e4ffd 100644
+--- a/internal/raddleparser/recheck.go
++++ b/internal/raddleparser/recheck.go
+@@ -25,9 +25,13 @@ type Recheck struct {
+ // It fails an open task or project that carries a module label of the Sketch and is absent from board_checked.
+ // The run's own entry is exempt from that rule.
+ // It fails a filed slug that the board or the raddle store already holds.
++// A board_checked slug naming another hub's entry is never judged, landed or dropped, since this board never holds it.
+ func RecheckBoard(p Proposal, board BoardContext) Recheck {
+ 	var result Recheck
+ 	for _, checked := range p.BoardChecked {
++		if foreign, _ := board.foreignDependency(checked.Slug); foreign {
++			continue
++		}
+ 		entryAt := slices.IndexFunc(board.Entries, func(entry BoardEntry) bool { return entry.Slug == checked.Slug })
+ 		if entryAt < 0 || !board.Entries[entryAt].Open {
+ 			result.Landed = append(result.Landed, checked.Slug)
+@@ -49,6 +53,9 @@ func RecheckBoard(p Proposal, board BoardContext) Recheck {
+ 	if board.Filing {
+ 		for _, part := range p.Parts {
+ 			for _, dep := range part.DependsOn {
++				if foreign, _ := board.foreignDependency(dep); foreign {
++					continue
++				}
+ 				gone := slices.ContainsFunc(p.BoardChecked, func(checked BoardCheck) bool { return checked.Slug == dep }) &&
+ 					!slices.ContainsFunc(board.Entries, func(entry BoardEntry) bool { return entry.Slug == dep })
+ 				if gone && !slices.Contains(result.Dropped, dep) {
+diff --git a/internal/raddleparser/recheck_test.go b/internal/raddleparser/recheck_test.go
+index b271a6f7b..2d1a10f0e 100644
+--- a/internal/raddleparser/recheck_test.go
++++ b/internal/raddleparser/recheck_test.go
+@@ -47,6 +47,11 @@ func TestRecheckBoard(t *testing.T) {
+ 			b.Entries = b.Entries[:1]
+ 			b.Filing = true
+ 		}, nil, []string{"other-open"}, []string{"other-open"}},
++		{"WeighedEntryOfAnotherHubNeitherLandedNorDropped", func(p *Proposal, b *BoardContext) {
++			p.BoardChecked = append(p.BoardChecked, BoardCheck{Slug: foreignEntry})
++			p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, foreignEntry)
++			b.Filing = true
++		}, nil, nil, nil},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
