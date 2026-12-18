@@ -1,0 +1,1632 @@
+diff --git a/contracts/recipes/arras-recipe.yaml b/contracts/recipes/arras-recipe.yaml
+index c0b32196d..7aa2839b2 100644
+--- a/contracts/recipes/arras-recipe.yaml
++++ b/contracts/recipes/arras-recipe.yaml
+@@ -429,9 +429,10 @@ producers:
+       # carry_over names this row's own segment: the Bouncer files the round's still-open findings
+       # under it in the decision record's Open risks section, and a test pins it equal to segment.
+       carry_over: Code-Review
+-      # escalate_decisions makes this Bouncer send a round's decision-class findings to the run's
+-      # parent and wait for its ruling; Code-Burler-Fix sets decisions_escalated so its fixer is
+-      # given none and posts no notice of its own.
++      # escalate_decisions makes this Bouncer send a round's decision-class findings, and the design
++      # findings its fixer handed over, to the run's parent and wait for its ruling;
++      # Code-Burler-Fix sets decisions_escalated so its fixer is given no decision-class finding and
++      # posts no notice of its own.
+       escalate_decisions: true
+       # scope_closed says the segment runs after the task's scope closed at its first round, so a
+       # decision escalation is answered by ruling findings in scope or filing a note, never by a
+@@ -519,7 +520,7 @@ producers:
+       fixer_fan_setting: loom.code.fixer_fan
+       review_row: Code-Burler-Review
+       # decisions_escalated says Code-Bouncer's escalate_decisions sends the round's decision-class
+-      # findings to the parent.
++      # findings, and the design findings its fixer handed over, to the parent.
+       decisions_escalated: true
+       # The verify gate runs on the committed tree after each round and re-prompts the round
+       # session with the findings until it passes. It first runs the headroom lint from the merge
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 4db93e202..353a7250d 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -193,9 +193,10 @@ producers:
+       # carry_over names this row's own segment: the Bouncer files the round's still-open findings
+       # under it in the decision record's Open risks section, and a test pins it equal to segment.
+       carry_over: Code-Review
+-      # escalate_decisions makes this Bouncer send a round's decision-class findings to the run's
+-      # parent and wait for its ruling; Code-Burler-Fix sets decisions_escalated so its fixer is
+-      # given none and posts no notice of its own.
++      # escalate_decisions makes this Bouncer send a round's decision-class findings, and the design
++      # findings its fixer handed over, to the run's parent and wait for its ruling;
++      # Code-Burler-Fix sets decisions_escalated so its fixer is given no decision-class finding and
++      # posts no notice of its own.
+       escalate_decisions: true
+       # scope_closed says the segment runs after the task's scope closed at its first round, so a
+       # decision escalation is answered by ruling findings in scope or filing a note, never by a
+@@ -263,7 +264,7 @@ producers:
+       fixer_fan_setting: loom.code.fixer_fan
+       review_row: Code-Burler-Review
+       # decisions_escalated says Code-Bouncer's escalate_decisions sends the round's decision-class
+-      # findings to the parent.
++      # findings, and the design findings its fixer handed over, to the parent.
+       decisions_escalated: true
+       # The verify gate runs the tree-scoped command, or the hub's `code-burler-fix` key, on the
+       # committed tree after each round, lints the comments from the merge base on every attempt,
+diff --git a/contracts/recipes/hardener-recipe.yaml b/contracts/recipes/hardener-recipe.yaml
+index 3382bcf7e..3187c3c92 100644
+--- a/contracts/recipes/hardener-recipe.yaml
++++ b/contracts/recipes/hardener-recipe.yaml
+@@ -71,9 +71,11 @@ producers:
+       # under it in the decision record's Open risks section, and a test pins it equal to segment.
+       carry_over: Harden-Review
+       harden_round: true
+-      # escalate_decisions makes this Bouncer send a round's decision-class findings to the arbiter, and to the
+-      # run's parent where the arbiter cannot rule; a focus entry the round left undriven or marked WARN is one,
+-      # so no round settles past it. Harden-Burler-Fix sets decisions_escalated so its fixer is given none.
++      # escalate_decisions makes this Bouncer send a round's decision-class findings, and the design findings
++      # its fixer handed over, to the arbiter, and to the run's parent where the arbiter cannot rule;
++      # a focus entry the round left undriven or marked WARN counts as a decision-class finding,
++      # so no round settles past it. Harden-Burler-Fix sets decisions_escalated so its fixer is given no
++      # decision-class finding.
+       escalate_decisions: true
+ 
+   - name: Harden-Burler-Review
+@@ -128,7 +130,8 @@ producers:
+       role_prefix: harden
+       fixer_fan_setting: hardener.fixer_fan
+       review_row: Harden-Burler-Review
+-      # decisions_escalated says Harden-Bouncer's escalate_decisions sends the round's decision-class findings on.
++      # decisions_escalated says Harden-Bouncer's escalate_decisions sends the round's decision-class findings on,
++      # with the design findings its fixer handed over.
+       decisions_escalated: true
+       # No gates key: the engine fixes the row's gates to clean, verify and live.
+       profile:
+diff --git a/contracts/recipes/motif-recipe.yaml b/contracts/recipes/motif-recipe.yaml
+index c705e200b..59d4c0ae8 100644
+--- a/contracts/recipes/motif-recipe.yaml
++++ b/contracts/recipes/motif-recipe.yaml
+@@ -59,9 +59,10 @@ producers:
+       # carry_over names this row's own segment: the Bouncer files the round's still-open findings
+       # under it in the decision record's Open risks section, and a test pins it equal to segment.
+       carry_over: Discussion-Review
+-      # escalate_decisions makes this Bouncer send a round's decision-class findings to the run's
+-      # parent; Discussion-Burler-Fix sets decisions_escalated so its fixer is given none and
+-      # posts no notice of its own, and a test pins the two set together.
++      # escalate_decisions makes this Bouncer send a round's decision-class findings, and the design
++      # findings its fixer handed over, to the run's parent; Discussion-Burler-Fix sets
++      # decisions_escalated so its fixer is given no decision-class finding and posts no notice of
++      # its own, and a test pins the two set together.
+       escalate_decisions: true
+       # No model/effort/version key: the row refuses them as unknown keys, and loom.review.judge,
+       # loom.review.seed, motif.discussion.judge and motif.discussion.seed are the only source of this row's passes' models.
+@@ -115,8 +116,8 @@ producers:
+       role_prefix: discussion
+       fixer_fan_setting: motif.discussion.fixer_fan
+       # decisions_escalated says Discussion-Bouncer's escalate_decisions sends the round's
+-      # decision-class findings to the parent, so this row keeps them out of the fixer's work
+-      # and posts no notice of its own.
++      # decision-class findings, and the design findings its fixer handed over, to the parent,
++      # so this row keeps the former out of the fixer's work and posts no notice of its own.
+       decisions_escalated: true
+       # review_row names this segment's review row, which a refusal's way forward sends the
+       # operator back to.
+diff --git a/contracts/recipes/sampler-recipe.yaml b/contracts/recipes/sampler-recipe.yaml
+index cfc49fdaa..c64012431 100644
+--- a/contracts/recipes/sampler-recipe.yaml
++++ b/contracts/recipes/sampler-recipe.yaml
+@@ -142,9 +142,10 @@ producers:
+       # carry_over names this row's own segment: the Bouncer files the round's still-open findings
+       # under it in the decision record's Open risks section, and a test pins it equal to segment.
+       carry_over: Code-Review
+-      # escalate_decisions makes this Bouncer send a round's decision-class findings to the run's
+-      # parent and wait for its ruling; Code-Burler-Fix sets decisions_escalated so its fixer is
+-      # given none and posts no notice of its own.
++      # escalate_decisions makes this Bouncer send a round's decision-class findings, and the design
++      # findings its fixer handed over, to the run's parent and wait for its ruling;
++      # Code-Burler-Fix sets decisions_escalated so its fixer is given no decision-class finding and
++      # posts no notice of its own.
+       escalate_decisions: true
+       # scope_closed says the segment runs after the task's scope closed at its first round, so a
+       # decision escalation is answered by ruling findings in scope or filing a note, never by a
+@@ -214,7 +215,7 @@ producers:
+       fixer_fan_setting: loom.code.fixer_fan
+       review_row: Code-Burler-Review
+       # decisions_escalated says Code-Bouncer's escalate_decisions sends the round's decision-class
+-      # findings to the parent.
++      # findings, and the design findings its fixer handed over, to the parent.
+       decisions_escalated: true
+       # The verify gate runs the tree-scoped command, or the hub's `code-burler-fix` key, on the
+       # committed tree after each round, lints the comments from the merge base on every attempt,
+diff --git a/contracts/specs/shed-recipe-spec.md b/contracts/specs/shed-recipe-spec.md
+index 5a3c1df7c..50fab42a1 100644
+--- a/contracts/specs/shed-recipe-spec.md
++++ b/contracts/specs/shed-recipe-spec.md
+@@ -115,6 +115,7 @@ and a present key naming a seam the `Env` does not carry is a construction error
+ An unknown value is a construction error naming the key, the value and the two legal ones.
+ A `Bouncer` row's optional boolean `escalate_decisions` key defaults to false.
+ When true, a judged round whose review holds a `decision`-class finding escalates with cause `decision`.
++A `design` finding that the round's fixer handed to the parent with the disposition `to-parent` counts the same.
+ The arbiter settles that escalation where the board entry and the decision record answer it,
+ and the run's parent settles it otherwise.
+ Where `blocking_escalates` is true, a CONTINUE or CIRCLING round in the soft-cap window whose ledger holds an open BLOCKING entry
+@@ -132,6 +133,7 @@ whose findings the round's fixer reported fixed against the fix commits;
+ each entry it confirms fixed is resolved in the ledger, and only the entries left open reach the parent.
+ A round whose review holds a `decision`-class finding is handed over the same way under `escalate_decisions`,
+ unless every open BLOCKING entry is of class `decision`.
++A round whose fixer handed a `design` finding to the parent escalates first with cause `decision`, whatever its open BLOCKING entries.
+ The shipped Code-Review rows name it.
+ A `Bouncer` row's optional boolean `scope_closed` key defaults to false.
+ When true, its decision escalation's brief, notice and reason name the `--in-scope` ruling and a board note
+diff --git a/contracts/stencils/bouncer/bouncer-fragment-decision.md b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+index 1d4500bc8..31d371860 100644
+--- a/contracts/stencils/bouncer/bouncer-fragment-decision.md
++++ b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+@@ -4,7 +4,8 @@
+ 
+ ### Decision findings
+ 
+-Each finding below is a question the review could not settle itself.
++Each finding below is a question the review could not settle itself,
++or a design finding the round's fixer handed to you, with its reason, because no fix round can build it.
+ Where an arbiter runs, it settles each finding the board entry and the decision record answer before the parent sees it.
+ Settle each remaining finding yourself, a design question included, and follow a recorded operator decision that answers it.
+ 
+diff --git a/contracts/stencils/burler/burler-step-fix.md b/contracts/stencils/burler/burler-step-fix.md
+index 326f291af..d112206c1 100644
+--- a/contracts/stencils/burler/burler-step-fix.md
++++ b/contracts/stencils/burler/burler-step-fix.md
+@@ -7,6 +7,7 @@
+      and composeFixPrompt in internal/burlerengine/prompt.go reads it from there at call time.
+      The fixer reads it only when burler-template-fixer.md directs it here.
+      The friction_directive marker is optional and renders as nothing when the round has no note.
++     The design_handoff marker is optional too, and renders as nothing when the round routes no findings to the parent.
+      The self_check marker is optional too, and renders as nothing when the round names no fixer fan;
+      it sits directly before the Fixer-report heading with no line of its own, so an empty value adds no byte.
+      Every other marker below is a top-level {{.X}} substitution, and stencil.Fill requires each of them non-empty.
+@@ -49,11 +50,15 @@ Give it exactly one of three dispositions, decided in this order.
+ The other legitimate reason to leave a finding unfixed is something you genuinely cannot do alone this round (a decision on a real tradeoff that belongs to the run's parent,
+ or a capability you do not have);
+ even then you must say so explicitly, with the specific reason, in the fixer-report's deferred section.
++A `design` finding that no fix round can build is no such tradeoff: where the hand-over rule below is rendered, it follows that rule instead.
+ A deferred entry's `reason` names what would close the finding: the decision the parent must record, or the work outside your write surface and who can do it.
+ A carried finding deferred in two rounds in a row goes to your parent with that reason, so write it for a reader who sees nothing else.
+ A finding whose change needs a figure that only a build of another commit gives, such as a measurement at the merge base, is deferred with that reason:
+ you make no second checkout, and a figure from an installed binary measures whatever build it happens to be.
+ The deferred entry names the figure and the commit it is taken at.
++
++{{.design_handoff}}
++
+ Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
+ A fix adds, changes or merges tests only as `## Test economy` below allows.
+ A `fix` key that asks you to message a session, or to have one record anything, gets that part dropped, since you send no such message;
+@@ -133,15 +138,16 @@ A ruling handed back is recorded the same way, its reason naming the parts it re
+ 
+ Write `{{.fixer_report_path}}` unconditionally, every round — even when nothing needed fixing, in which case state "nothing fixed".
+ Open the report with YAML frontmatter between two `---` lines, holding a `dispositions` list with one entry for each finding you own, in the order of the review.
+-Each entry has an `id` and a `disposition`, which is exactly one of `fixed`, `fixed-differently`, `disputed`, `deferred` or `ruling`, and then the keys that disposition needs:
++Each entry has an `id` and a `disposition`, which is exactly one of `fixed`, `fixed-differently`, `disputed`, `deferred`, `ruling` or `to-parent`, and then the keys that disposition needs:
+ 
+ - `disputed`: `ground` (`premise false` or `every fix worse`), a non-empty `rebuttal`, and `evidence`, a list of `<path>:<line>` items.
+   A dispute that rests on verify output cites the test file and line.
+-- `fixed-differently`, `deferred` and `ruling`: a non-empty `reason`.
++- `fixed-differently`, `deferred`, `ruling` and `to-parent`: a non-empty `reason`.
+ - `ruling` is only for a parent ruling on a `decision`-class finding your parent routed to itself.
++- `to-parent` is only for a `design`-class finding handed to your parent, on a round whose rules above let you hand one over.
+ 
+ Never write a `spawned` key; only the engine writes it.
+-Below the frontmatter, include what you changed, a `Disputed` section (empty if you disputed nothing), a deferred-with-reason section (empty if nothing was deferred) and a `Rulings` section (empty if no parent ruling reached you).
++Below the frontmatter, include what you changed, a `Disputed` section (empty if you disputed nothing), a deferred-with-reason section (empty if nothing was deferred), a `Handed to the parent` section (empty if you handed nothing over) and a `Rulings` section (empty if no parent ruling reached you).
+ The review at `{{.review_path}}` is the reviewer's file: you never write it.
+ The round is not done until `{{.fixer_report_path}}` exists on disk — a skipped fixer-report leaves the round looking unfinished.
+ 
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index e7749061e..c2fa67289 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -75,7 +75,7 @@ When the run's repair verbs include `lym loom decision add`, you settle every ca
+   That is the one decision edit you make; the edit rules below govern any other.
+ - Anything wider than the edit rules below let you make, such as a change across several cards, you record as a decision for the run's own agents to carry out, and never make yourself.
+ - Once the run's first Code-Review round has started, the task's scope is closed and `lym loom decision add` refuses.
+-  There a decision finding the board entry and the record already ask for is ruled in scope with `lym loom circling continue {{.slug}} --in-scope <finding-id>` below the hard cap.
++  There a decision finding, or a design finding the round's fixer handed over, that the board entry and the record already ask for is ruled in scope with `lym loom circling continue {{.slug}} --in-scope <finding-id>` below the hard cap.
+   Every other call is ruled as `## Your rulings` below lets you, or handed on.
+   Wherever a rule below says to record a ruling or an amendment as a decision, once the scope is closed you rule in scope or hand on instead.
+   The one entry the verb still takes then is a `bug` entry's, titled `No test seam` or `No bug fixed`, which changes no scope.
+@@ -96,7 +96,7 @@ A refusal from any repair verb makes you hand on, quoting the refusal.
+ ## Your rulings
+ 
+ Where the task's scope is closed, you rule at a `decision` escalation, or at a round whose extra round was granted,
+-every decision finding the board entry and the decision record do not settle, in place of handing it on.
++every decision finding, and every design finding the round's fixer handed over, that the board entry and the decision record do not settle, in place of handing it on.
+ You rule only where your ruling keeps the task within the board entry's goal: keep or revert a change in the diff, accept a gap, or read how far a record decision reaches.
+ List each ruling under the verdict's `rulings` key, with the finding's id and your call in one line.
+ lym records each ruling on the run, in the `## Rulings` section of the decision record, naming you as the one who ruled; it records no decision, changes no scope and files no ruling on the board.
+@@ -129,7 +129,7 @@ Where it is open, the round stands at its perch's hard cap with a BLOCKING findi
+ The way forward in the escalation brief and the parent notice stands only once you hand on.
+ Judge whether that round is worth it: whether the open BLOCKING findings look one fixer round short of closing.
+ 
+-- When it is: run `lym loom circling continue {{.slug}} --extra-round`, adding `--in-scope <finding-id>` for each open decision-class finding your ruling leaves to the fixer, and write a `resume` verdict.
++- When it is: run `lym loom circling continue {{.slug}} --extra-round`, adding `--in-scope <finding-id>` for each open decision-class finding, or design finding the fixer handed over, your ruling leaves to the fixer, and write a `resume` verdict.
+   The verb records the segment's one grant, raises its hard cap by one and continues below the raised cap, whatever the escalation's cause.
+ - When it is not: hand on, saying why another round would not close the findings.
+   The run's parent then decides whether the run goes on.
+diff --git a/contracts/stencils/parent/parent-directive-run-parent.md b/contracts/stencils/parent/parent-directive-run-parent.md
+index 2528961f7..0e248c8b5 100644
+--- a/contracts/stencils/parent/parent-directive-run-parent.md
++++ b/contracts/stencils/parent/parent-directive-run-parent.md
+@@ -13,5 +13,5 @@ When you are the parent of a run yourself, keep its decision record current this
+   once the run's scope is closed no call is recorded again, so file what that send-back would miss as a board note;
+ - record every call before the run's first Code-Review round, where its scope closes and both verbs refuse until Finalize:
+   a call on how the run goes on that comes later is a ruling, recorded with `lym loom decision rule`, and work it leaves outside the run a board note in the task's project;
+-  a Code-Review decision finding the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
++  a Code-Review decision finding, or a design finding the fixer handed over, that the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
+   The one record still taken then is a `bug` entry's, titled `No test seam` or `No bug fixed` and changing nothing else.
+diff --git a/internal/burlerengine/doc.go b/internal/burlerengine/doc.go
+index 0ef453707..8dd39a955 100644
+--- a/internal/burlerengine/doc.go
++++ b/internal/burlerengine/doc.go
+@@ -80,6 +80,9 @@
+ //
+ // RunOpts.DecisionsRouted marks a caller that sends decision-class findings to the run's parent.
+ // Fix then counts those findings as no work until the parent rules on one.
++// The flag also lets the fixer hand the parent a design-class finding that no fix round can build.
++// Its fixer-report gives such a finding the disposition to-parent and a reason.
++// HandedToParent reads those from a report, and the caller routes them as it routes decision-class findings.
+ // A ruling that reaches the fixer makes the ruled finding its work, and the fixer-report records it under Rulings.
+ // A held finding the parent ruled in scope is marked PriorFinding.InScope.
+ // The next round's review carries it outside class decision, so that round's fixer takes it.
+@@ -91,7 +94,7 @@
+ //
+ // The fixer-report opens with `---`-delimited YAML frontmatter over its prose.
+ // `dispositions` holds one entry per finding the fixer owns:
+-// fixed, fixed-differently, disputed, deferred or ruling.
++// fixed, fixed-differently, disputed, deferred, ruling or to-parent.
+ // ParseFixerReport is the sole parser of that frontmatter and refuses any top-level key but `dispositions` and `spawned`.
+ // Only the engine writes `spawned`.
+ // CheckFixerReport judges a fixer-written report against the accepted review's findings.
+@@ -175,12 +178,14 @@
+ // Every recorded finding is fixed by the fixer, all severities including LOW and NIT.
+ // Severity affects how a finding is reported, never whether it gets fixed;
+ // unfixed nits re-surface or silently vanish across rounds instead of ever closing.
+-// Two exceptions exist.
++// Three exceptions exist.
+ // A finding is disputed, with cited evidence in the fixer-report's Disputed section, on one of two grounds:
+ // its premise is false against the code, or the premise holds but every change that addresses it makes the target worse.
+ // Severity, size, cost or disagreement with the rubric never justify a dispute.
+ // A dispute never converges a segment on its own.
+ // A finding whose only sound change leaves the fixer's write surface is deferred, with its reason.
++// On a round that routes findings to the parent, a design-class finding no fix round can build goes to the parent.
++// The fixer hands it over with its reason.
+ // When the premise holds and the proposed change is wrong, the fixer fixes with its own change.
+ // It marks the finding fixed differently.
+ //
+@@ -217,9 +222,9 @@
+ //     The fixer's write surface is the working tree.
+ //     It commits each finding's fix on its own once green and never pushes.
+ //     Green is a passing gate call.
+-//     It names the changed Go packages as targets,
+-//     and no target when no Go package changed or the hub's scoper is not `go`.
+-//     Under a scoper that accepts `--guards`, it also runs the repository's guard tests.
++//     When Geometry.GuardsAccepted is set, the call carries `--guards`, which also runs the repository's guard tests,
++//     and names the changed Go packages as targets.
++//     Otherwise the hub's gate refuses `--guards`, and the call names neither the flag nor a target.
+ //     Each commit names its own paths, so an entry staged for another finding stays out of it.
+ //     The message format is "<module-or-target>: fix <finding-id> — <one-line what/why>".
+ //     Findings whose changes touch a file in common are fixed and committed together, the subject naming every id.
+diff --git a/internal/burlerengine/fix.go b/internal/burlerengine/fix.go
+index bdf447ebf..3a7ff89ec 100644
+--- a/internal/burlerengine/fix.go
++++ b/internal/burlerengine/fix.go
+@@ -185,7 +185,8 @@ func (e *Engine) Fix(p Profile, opts RunOpts, digest string) (FixResult, error)
+ 			return FixResult{}, fmt.Errorf("burler: materialize instruction files: %w", err)
+ 		}
+ 	}
+-	prompt, err := composeFixPrompt(e.stencilsDir, e.geom.SpecsDir, e.seatEngine(opts.Fix), &p, frictionDirective, fixWork(p.ReviewPath, gateFindingsPath, routed > 0, opts.Rerun), paths)
++	conditions := fixConditions{guardsAccepted: e.geom.GuardsAccepted, decisionsRouted: opts.DecisionsRouted}
++	prompt, err := composeFixPrompt(e.stencilsDir, e.geom.SpecsDir, e.seatEngine(opts.Fix), &p, frictionDirective, fixWork(p.ReviewPath, gateFindingsPath, routed > 0, opts.Rerun), conditions, paths)
+ 	if err != nil {
+ 		return FixResult{}, err
+ 	}
+diff --git a/internal/burlerengine/fix_test.go b/internal/burlerengine/fix_test.go
+index 83020ff8f..41cdbdc6a 100644
+--- a/internal/burlerengine/fix_test.go
++++ b/internal/burlerengine/fix_test.go
+@@ -205,10 +205,10 @@ func checkFixTableShapeAndFiles(t *testing.T, twill bool) {
+ 	}
+ 	singleStep, err := stencil.FillWith(bytes.ReplaceAll(stencils.BurlerStepFix, []byte("{{.self_check}}"), nil), fixStepIncludes(), map[string]string{
+ 		"work":              fixWork(resolved.ReviewPath, "", false, opts.Rerun),
+-		"fix_scope_rules":   fixScopeRules(&resolved),
++		"fix_scope_rules":   fixScopeRules(&resolved, false),
+ 		"review_path":       resolved.ReviewPath,
+ 		"fixer_report_path": resolved.FixerReportPath,
+-	}, []string{friction.MarkerName})
++	}, []string{friction.MarkerName, designHandoffMarker})
+ 	if err != nil {
+ 		t.Fatalf("stencil.FillWith(fix step without self_check) = %v; want nil", err)
+ 	}
+diff --git a/internal/burlerengine/fixerreport.go b/internal/burlerengine/fixerreport.go
+index 221ff44b0..fe83e9d75 100644
+--- a/internal/burlerengine/fixerreport.go
++++ b/internal/burlerengine/fixerreport.go
+@@ -19,7 +19,7 @@ import (
+ // Disposition is what a fixer did with one finding.
+ type Disposition string
+ 
+-// The five legal Disposition values.
++// The six legal Disposition values.
+ const (
+ 	// DispositionFixed: the finding was fixed as its fix key proposed, or its fix key left the change open.
+ 	DispositionFixed Disposition = "fixed"
+@@ -31,6 +31,9 @@ const (
+ 	DispositionDeferred Disposition = "deferred"
+ 	// DispositionRuling: the fixer acted on a parent's ruling on a decision-class finding.
+ 	DispositionRuling Disposition = "ruling"
++	// DispositionToParent: the fixer handed a design-class finding that no fix round can build to the run's parent.
++	// Its reason says why, for the parent to rule on.
++	DispositionToParent Disposition = "to-parent"
+ )
+ 
+ // The two legal dispute grounds of a disputed finding.
+@@ -49,7 +52,7 @@ const fixerReportGateAttempts = 3
+ const fixerReportWayForward = "way forward: rewrite the frontmatter of the fixer-report"
+ 
+ // FindingDisposition is one frontmatter entry of a fixer-report: the fixer's disposition of one review finding.
+-// Ground, Rebuttal and Evidence belong to a disputed entry, and Reason to a fixed-differently, deferred or ruling one.
++// Ground, Rebuttal and Evidence belong to a disputed entry, and Reason to every other entry but a fixed one.
+ type FindingDisposition struct {
+ 	ID          string      `yaml:"id"`
+ 	Disposition Disposition `yaml:"disposition"`
+@@ -70,7 +73,7 @@ type FixerReport struct {
+ // ParseFixerReport parses the frontmatter of a fixer-report.
+ // It refuses a report with no frontmatter, an unclosed one or invalid YAML.
+ // It also refuses a top-level key other than `dispositions` and `spawned`.
+-// It refuses a disposition outside the five legal values too.
++// It refuses a disposition outside the six legal values too.
+ // Each refusal ends with the way forward.
+ func ParseFixerReport(content []byte) (FixerReport, error) {
+ 	header, err := fixerReportHeader(content)
+@@ -98,10 +101,10 @@ func ParseFixerReport(content []byte) (FixerReport, error) {
+ 	}
+ 	for _, entry := range report.Dispositions {
+ 		switch entry.Disposition {
+-		case DispositionFixed, DispositionFixedDifferently, DispositionDisputed, DispositionDeferred, DispositionRuling:
++		case DispositionFixed, DispositionFixedDifferently, DispositionDisputed, DispositionDeferred, DispositionRuling, DispositionToParent:
+ 		default:
+-			return FixerReport{}, fmt.Errorf("burler: fixer-report entry %q has the disposition %q, which is none of fixed, fixed-differently, disputed, deferred and ruling; "+
+-				"%s with one of those five for it", entry.ID, entry.Disposition, fixerReportWayForward)
++			return FixerReport{}, fmt.Errorf("burler: fixer-report entry %q has the disposition %q, which is none of fixed, fixed-differently, disputed, deferred, ruling and to-parent; "+
++				"%s with one of those six for it", entry.ID, entry.Disposition, fixerReportWayForward)
+ 		}
+ 	}
+ 	return report, nil
+@@ -126,8 +129,9 @@ func fixerReportHeader(content []byte) (string, error) {
+ // It refuses the first of these it finds, with the way forward:
+ // a `spawned` key; an entry for an id the review lacks or a listed twice; a finding with no entry;
+ // a disputed entry without a legal ground, a rebuttal or `<path>:<line>` evidence;
+-// a fixed-differently, deferred or ruling entry without a reason;
+-// and a ruling on a finding that is not decision-class or on a round that routes no decisions.
++// a fixed-differently, deferred, ruling or to-parent entry without a reason;
++// a ruling on a finding that is not decision-class or on a round that routes no decisions;
++// and a to-parent entry on a finding that is not design-class or on a round that routes no decisions.
+ func CheckFixerReport(report FixerReport, findings []Finding, decisionsRouted bool) error {
+ 	if report.Spawned != nil {
+ 		return fmt.Errorf("burler: fixer-report carries a `spawned` key, which only the engine writes; %s by removing the `spawned` key", fixerReportWayForward)
+@@ -179,17 +183,39 @@ func checkDispositionKeys(entry FindingDisposition, class Class, decisionsRouted
+ 					entry.ID, item, fixerReportWayForward, entry.ID)
+ 			}
+ 		}
+-	case DispositionFixedDifferently, DispositionDeferred, DispositionRuling:
++	case DispositionFixedDifferently, DispositionDeferred, DispositionRuling, DispositionToParent:
+ 		if strings.TrimSpace(entry.Reason) == "" {
+ 			return fmt.Errorf("burler: fixer-report entry %q is %s with no reason; %s by adding a non-empty `reason` to %q", entry.ID, entry.Disposition, fixerReportWayForward, entry.ID)
+ 		}
+ 		if entry.Disposition == DispositionRuling && (class != ClassDecision || !decisionsRouted) {
+ 			return fmt.Errorf("burler: fixer-report entry %q is a ruling, which only a routed decision-class finding takes; %s by giving %q another disposition", entry.ID, fixerReportWayForward, entry.ID)
+ 		}
++		if entry.Disposition == DispositionToParent && (class != ClassDesign || !decisionsRouted) {
++			return fmt.Errorf("burler: fixer-report entry %q is handed to the parent, which only a design-class finding of a round that routes findings to the parent takes; "+
++				"%s by giving %q another disposition", entry.ID, fixerReportWayForward, entry.ID)
++		}
+ 	}
+ 	return nil
+ }
+ 
++// HandedToParent returns the reasons report gives for the findings its fixer handed to the run's parent, keyed by id.
++// Only a design-class finding of findings counts, since no other class may be handed over.
++func HandedToParent(report FixerReport, findings []Finding) map[string]string {
++	design := make(map[string]bool, len(findings))
++	for _, finding := range findings {
++		if finding.Class == ClassDesign {
++			design[finding.ID] = true
++		}
++	}
++	handed := map[string]string{}
++	for _, entry := range report.Dispositions {
++		if entry.Disposition == DispositionToParent && design[entry.ID] {
++			handed[entry.ID] = entry.Reason
++		}
++	}
++	return handed
++}
++
+ // isPathLine reports whether item is a non-empty path, a colon and a positive decimal line number.
+ func isPathLine(item string) bool {
+ 	colon := strings.LastIndex(item, ":")
+diff --git a/internal/burlerengine/fixerreport_test.go b/internal/burlerengine/fixerreport_test.go
+index 10ddc1067..c97fbfba2 100644
+--- a/internal/burlerengine/fixerreport_test.go
++++ b/internal/burlerengine/fixerreport_test.go
+@@ -31,6 +31,7 @@ func TestCheckFixerReport(t *testing.T) {
+ 		disputedHead = "  - id: F1\n    disposition: disputed\n"
+ 		disputedRest = "    ground: premise false\n    rebuttal: the code already checks it\n    evidence:\n      - target.txt:3\n"
+ 		rulingD1     = "  - id: D1\n    disposition: ruling\n    reason: the parent ruled the cache scope\n"
++		handedF1     = "  - id: F1\n    disposition: to-parent\n    reason: the reference's limit lives in solver cells this codebase lacks\n"
+ 	)
+ 
+ 	tests := []struct {
+@@ -46,11 +47,12 @@ func TestCheckFixerReport(t *testing.T) {
+ 		{name: "a routed round whose decision finding has no entry passes", report: frontmatter("dispositions:\n" + fixedF1), findings: []Finding{design, decision}, routed: true},
+ 		{name: "a routed round with a ruling entry passes", report: frontmatter("dispositions:\n" + fixedF1 + rulingD1), findings: []Finding{design, decision}, routed: true},
+ 		{name: "a dispute with a ground, a rebuttal and evidence passes", report: frontmatter("dispositions:\n" + disputedHead + disputedRest), findings: []Finding{design}},
++		{name: "a routed round with a design finding handed to the parent passes", report: frontmatter("dispositions:\n" + handedF1 + fixedF2), findings: []Finding{design, scope, decision}, routed: true},
+ 
+ 		{name: "no frontmatter", report: "# Fixer report\n", wantErr: "must open with"},
+ 		{name: "an unclosed frontmatter", report: "---\ndispositions: []\n", wantErr: "closing"},
+ 		{name: "invalid YAML", report: frontmatter("dispositions: [\n"), wantErr: "not valid YAML"},
+-		{name: "a disposition outside the five", report: frontmatter("dispositions:\n  - id: F1\n    disposition: done\n"), findings: []Finding{design}, wantErr: `"done"`},
++		{name: "a disposition outside the six", report: frontmatter("dispositions:\n  - id: F1\n    disposition: done\n"), findings: []Finding{design}, wantErr: `"done"`},
+ 		{name: "a misspelled dispositions key", report: frontmatter("dispositons:\n" + fixedF1), findings: []Finding{design}, wantErr: `"dispositons"`},
+ 		{name: "a spawned key", report: frontmatter("spawned: true\ndispositions: []\n"), wantErr: "`spawned` key"},
+ 		{name: "an id the review lacks", report: frontmatter("dispositions:\n" + fixedF1 + "  - id: X9\n    disposition: fixed\n"), findings: []Finding{design}, wantErr: `"X9"`},
+@@ -69,6 +71,9 @@ func TestCheckFixerReport(t *testing.T) {
+ 		{name: "ruling without a reason", report: frontmatter("dispositions:\n  - id: D1\n    disposition: ruling\n"), findings: []Finding{decision}, routed: true, wantErr: "no reason"},
+ 		{name: "a ruling on a finding that is not decision-class", report: frontmatter("dispositions:\n  - id: F1\n    disposition: ruling\n    reason: r\n"), findings: []Finding{design}, routed: true, wantErr: "a ruling"},
+ 		{name: "a ruling on a round that routes no decisions", report: frontmatter("dispositions:\n" + rulingD1), findings: []Finding{decision}, wantErr: "a ruling"},
++		{name: "a hand-over to the parent without a reason", report: frontmatter("dispositions:\n  - id: F1\n    disposition: to-parent\n"), findings: []Finding{design}, routed: true, wantErr: "no reason"},
++		{name: "a hand-over to the parent of a finding that is not design-class", report: frontmatter("dispositions:\n  - id: F2\n    disposition: to-parent\n    reason: r\n"), findings: []Finding{scope}, routed: true, wantErr: "handed to the parent"},
++		{name: "a hand-over to the parent on a round that routes no decisions", report: frontmatter("dispositions:\n" + handedF1), findings: []Finding{design}, wantErr: "handed to the parent"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/burlerengine/geometry.go b/internal/burlerengine/geometry.go
+index 6bca591cd..9dafb4b07 100644
+--- a/internal/burlerengine/geometry.go
++++ b/internal/burlerengine/geometry.go
+@@ -30,4 +30,7 @@ type Geometry struct {
+ 	SpecsDir string
+ 	// DefaultEngine names the engine a half with no model choice runs on, and its files are rendered for that engine.
+ 	DefaultEngine string
++	// GuardsAccepted reports whether the hub's gate takes `lym gate test --guards`.
++	// A source fixer's green call names `--guards` only when it is set, since the gate refuses the flag otherwise.
++	GuardsAccepted bool
+ }
+diff --git a/internal/burlerengine/profile.go b/internal/burlerengine/profile.go
+index 67ee2caa2..2be5b1171 100644
+--- a/internal/burlerengine/profile.go
++++ b/internal/burlerengine/profile.go
+@@ -142,6 +142,7 @@ type RunOpts struct {
+ 	Gate shuttleengine.GateSpec
+ 	// DecisionsRouted marks a fix whose caller sends the review's decision-class findings to the run's parent.
+ 	// Those findings are then not fixer work; false keeps every finding as fixer work.
++	// It also lets the fixer hand the parent a design finding that no fix round can build.
+ 	DecisionsRouted bool
+ 	// Rerun, when its Reason is set, tells the fixer why it runs again over a review an earlier fixer session worked.
+ 	Rerun FixRerun
+diff --git a/internal/burlerengine/prompt.go b/internal/burlerengine/prompt.go
+index 235999a08..cc5cf3781 100644
+--- a/internal/burlerengine/prompt.go
++++ b/internal/burlerengine/prompt.go
+@@ -190,9 +190,10 @@ func composeReviewPrompt(stencilsDir, specsDir, engine string, p *Profile, patte
+ // frictionDirective is the caller-resolved Tier 2 note directive, empty when Tier 2 is off.
+ // work is the fix step's statement of what to fix, followed by the target's instructions when p sets any.
+ // specsDir holds the deployed lens report spec a fixer fan's fixer saves its fork reports in the format of.
++// conditions are the facts of the hub and the round the fix step's rules render by.
+ // The fixer's files hold no rubric, fasit, PATTERN directive, focus file, prior rounds or explore step;
+ // p is assumed already validated by validateFix.
+-func composeFixPrompt(stencilsDir, specsDir, engine string, p *Profile, frictionDirective, work string, paths fixFilePaths) (halfPrompt, error) {
++func composeFixPrompt(stencilsDir, specsDir, engine string, p *Profile, frictionDirective, work string, conditions fixConditions, paths fixFilePaths) (halfPrompt, error) {
+ 	fixTemplate, fixBlocks, err := stencilstore.ReadSet(stencilsDir, engine, "burler-step-fix")
+ 	if err != nil {
+ 		return halfPrompt{}, err
+@@ -205,11 +206,12 @@ func composeFixPrompt(stencilsDir, specsDir, engine string, p *Profile, friction
+ 	fix, err := stencil.FillWith(fixTemplate, fixBlocks, map[string]string{
+ 		friction.MarkerName: frictionDirective,
+ 		"work":              workWithInstructions(work, p.Target.Instructions),
+-		"fix_scope_rules":   fixScopeRules(p),
++		"fix_scope_rules":   fixScopeRules(p, conditions.guardsAccepted),
++		designHandoffMarker: designHandoffRule(conditions.decisionsRouted),
+ 		"review_path":       p.ReviewPath,
+ 		"fixer_report_path": p.FixerReportPath,
+ 		"self_check":        selfCheck,
+-	}, []string{friction.MarkerName, "self_check"})
++	}, []string{friction.MarkerName, "self_check", designHandoffMarker})
+ 	if err != nil {
+ 		return halfPrompt{}, fmt.Errorf("burler: compose prompt: %w", err)
+ 	}
+@@ -227,6 +229,32 @@ func composeFixPrompt(stencilsDir, specsDir, engine string, p *Profile, friction
+ 	}, nil
+ }
+ 
++// fixConditions are the facts of the hub and the round, beside the profile, that the fix step's rules render by.
++type fixConditions struct {
++	// guardsAccepted reports whether the hub's gate takes `lym gate test --guards`.
++	guardsAccepted bool
++	// decisionsRouted reports whether the round routes findings to the run's parent, which a hand-over needs.
++	decisionsRouted bool
++}
++
++// designHandoffMarker is the fix step's optional marker for the rule that hands a design finding to the parent.
++const designHandoffMarker = "design_handoff"
++
++// designHandoffRule returns the rule that lets a fixer hand a design-class finding no fix round can build to its parent.
++// A round that routes no findings to the parent gets "", since the parent then rules on none and the fixer defers it.
++func designHandoffRule(decisionsRouted bool) string {
++	if !decisionsRouted {
++		return ""
++	}
++	return "A `design`-class finding that no fix round can build goes to your parent instead of being deferred:\n" +
++		"one that asks for what this codebase has no place for, such as a port of a mechanism it lacks,\n" +
++		"or whose only sound fix redesigns parts beyond the finding's own site.\n" +
++		"Give it the disposition `to-parent`, with a `reason` that names what the finding asks, why no fix round builds it,\n" +
++		"and the call your parent must make; write it for a reader who sees nothing else.\n" +
++		"Your parent rules on it as on a `decision`-class finding, and the next round's review holds it until a recorded entry answers it.\n" +
++		"A finding whose premise is false against the code you read is disputed, never handed to your parent."
++}
++
+ // workWithInstructions returns work followed by instructions, the row's own rules for the fixer.
+ // Blank instructions leave work unchanged.
+ func workWithInstructions(work, instructions string) string {
+@@ -346,30 +374,21 @@ func formatFileSet(fs FileSet) string {
+ // The fixer forms the groups before it starts fixing.
+ // Findings that change a file in common share one joint commit, and groups chain through a shared finding.
+ // A finding that reaches a file an earlier commit already changed is committed on its own.
+-// Green is a passing gate call.
+-// It names the changed Go packages as targets,
+-// and no target when no Go package changed or the hub's scoper is not `go`.
+-// Under a scoper that accepts `--guards`, it also runs the repository's guard tests.
++// Green is a passing gate call, which greenCallRule renders by guardsAccepted.
+ // Each commit names its own paths, so an entry staged for another finding stays out of it.
+ // It never pushes.
+ // FixScopeOverlay gets the overlay rules.
+ // The write surface is exactly the target paths plus the fixer-report, never the review file.
+ // It runs no git at all, since the loop owner commits.
+ // p.FixScope is assumed already validated to one of the two legal values.
+-func fixScopeRules(p *Profile) string {
++func fixScopeRules(p *Profile, guardsAccepted bool) string {
+ 	switch p.FixScope {
+ 	case FixScopeSource:
+ 		return "Write surface: the working tree in this task worktree — the files the " +
+ 			"findings point at, plus whatever the discipline requires in the same change (a " +
+ 			"test that would have caught the bug, the module doc).\n\n" +
+ 			"Except for a group below, you commit each finding's fix on its own, once green, before starting the next finding. " +
+-			"Green means a `lym gate test --guards` call passes, " +
+-			"naming as targets the Go packages the fix changed, " +
+-			"or no target when it changed no Go package or the hub's scoper is not `go`, " +
+-			"so the call takes the scope its diff computes. " +
+-			"`--guards` also runs the repository's guard tests outside the changed packages, " +
+-			"which a call over those packages alone never runs. " +
+-			"Under a scoper that refuses `--guards`, run the call without it. " +
++			greenCallRule(guardsAccepted) +
+ 			"Commit message format: `<module-or-target>: fix <finding-id> — <one-line " +
+ 			"what/why>`.\n\n" +
+ 			"Each commit takes only the paths its findings changed. " +
+@@ -407,6 +426,22 @@ func fixScopeRules(p *Profile) string {
+ 	}
+ }
+ 
++// greenCallRule returns the sentences that say which gate call a source fixer must see pass before it commits.
++// With guardsAccepted the call carries `--guards` and names the changed Go packages as targets.
++// Without it the hub's gate refuses `--guards`, so the call names neither the flag nor a target.
++// Either text ends in a space, so the next sentence follows it directly.
++func greenCallRule(guardsAccepted bool) string {
++	if !guardsAccepted {
++		return "Green means a `lym gate test` call with no target passes, so the call takes the scope its diff computes. " +
++			"The hub's scoper refuses `--guards`, so the call never names it. "
++	}
++	return "Green means a `lym gate test --guards` call passes, " +
++		"naming as targets the Go packages the fix changed, or no target when it changed no Go package, " +
++		"so the call takes the scope its diff computes. " +
++		"`--guards` also runs the repository's guard tests outside the changed packages, " +
++		"which a call over those packages alone never runs. "
++}
++
+ // namedTargetPaths returns paths as a parenthesised, backtick-wrapped list led by a space, or "" when there are none.
+ func namedTargetPaths(paths []string) string {
+ 	if len(paths) == 0 {
+diff --git a/internal/burlerengine/prompt_test.go b/internal/burlerengine/prompt_test.go
+index d51b40437..0e94cd599 100644
+--- a/internal/burlerengine/prompt_test.go
++++ b/internal/burlerengine/prompt_test.go
+@@ -93,7 +93,13 @@ func composeReview(t *testing.T, stencilsDir string, p *Profile, patternDirectiv
+ // It fails the test on error.
+ func composeFix(t *testing.T, stencilsDir string, p *Profile, frictionDirective string) halfPrompt {
+ 	t.Helper()
+-	prompt, err := composeFixPrompt(stencilsDir, testSpecsDir, "claude", p, frictionDirective, fixWork(p.ReviewPath, "", false, FixRerun{}), testFixFiles)
++	return composeFixUnder(t, stencilsDir, p, frictionDirective, fixConditions{})
++}
++
++// composeFixUnder composes p's fix half prompt as composeFix does, under conditions.
++func composeFixUnder(t *testing.T, stencilsDir string, p *Profile, frictionDirective string, conditions fixConditions) halfPrompt {
++	t.Helper()
++	prompt, err := composeFixPrompt(stencilsDir, testSpecsDir, "claude", p, frictionDirective, fixWork(p.ReviewPath, "", false, FixRerun{}), conditions, testFixFiles)
+ 	if err != nil {
+ 		t.Fatalf("composeFixPrompt() = %v; want nil error", err)
+ 	}
+@@ -411,6 +417,56 @@ func TestComposePrompt_FixScope(t *testing.T) {
+ 	})
+ }
+ 
++// TestComposeFixPrompt_Conditions proves the fix step renders by the hub's and the round's conditions.
++// A source fixer's green call names `--guards` only when the hub's gate takes it;
++// otherwise the fixer is told a call without it.
++// Only a round that routes findings to the parent lets the fixer hand a design finding to the parent.
++func TestComposeFixPrompt_Conditions(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const handoff = "Give it the disposition `to-parent`"
++	tests := []struct {
++		name       string
++		conditions fixConditions
++		want       []string
++		absent     []string
++	}{
++		{
++			name:       "a scoper that refuses --guards and a round that routes nothing",
++			conditions: fixConditions{},
++			want:       []string{"Green means a `lym gate test` call with no target passes"},
++			absent:     []string{"`lym gate test --guards` call", handoff},
++		},
++		{
++			name:       "a scoper that takes --guards",
++			conditions: fixConditions{guardsAccepted: true},
++			want:       []string{"Green means a `lym gate test --guards` call passes, naming as targets the Go packages the fix changed"},
++			absent:     []string{"The hub's scoper refuses `--guards`"},
++		},
++		{
++			name:       "a round that routes findings to the parent",
++			conditions: fixConditions{decisionsRouted: true},
++			want:       []string{handoff, "A `design`-class finding that no fix round can build goes to your parent instead of being deferred"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			p := newComposableProfile(t)
++			p.FixScope = FixScopeSource
++
++			got := composeFixUnder(t, newTestStencilsDir(t), &p, "", tt.conditions).Files[fixStepFile].Content
++
++			for _, want := range tt.want {
++				requireContains(t, got, want)
++			}
++			for _, absent := range tt.absent {
++				requireNotContains(t, got, absent)
++			}
++		})
++	}
++}
++
+ // TestComposePrompt_ToolUse proves the tool-use block switches on p.ToolUse:
+ // each value's phrase is present and the other's is absent.
+ func TestComposePrompt_ToolUse(t *testing.T) {
+diff --git a/internal/burlerengine/roundcheck.go b/internal/burlerengine/roundcheck.go
+index 0e2ca3a2f..22cf950b9 100644
+--- a/internal/burlerengine/roundcheck.go
++++ b/internal/burlerengine/roundcheck.go
+@@ -42,7 +42,8 @@ type PriorEntry struct {
+ 
+ // PriorFinding is one finding of the round before the one being judged, with what the fixer answered.
+ // Disposition is nil when the fixer gave none.
+-// Held marks a decision-class finding of a round that routed its decisions to the run's parent.
++// Held marks a finding the parent rules on, in a round that routed findings to the run's parent.
++// Such a finding is a decision-class finding or a design finding the round's fixer handed over.
+ // InScope marks a held finding the parent ruled in scope: the review carries it as fixer work, outside class decision.
+ type PriorFinding struct {
+ 	Finding     Finding
+diff --git a/internal/burlerengine/template_test.go b/internal/burlerengine/template_test.go
+index 4026c779a..3be25236e 100644
+--- a/internal/burlerengine/template_test.go
++++ b/internal/burlerengine/template_test.go
+@@ -57,11 +57,12 @@ func reviewStepMarkerValues() map[string]string {
+ }
+ 
+ // fixStepMarkerValues returns a values map with a placeholder for each top-level marker of the fix step.
+-// It includes the optional markers friction_directive and self_check.
++// It includes the step's optional markers.
+ func fixStepMarkerValues() map[string]string {
+ 	return map[string]string{
+ 		"friction_directive": "## Friction note placeholder",
+ 		"self_check":         "## Self-check placeholder\n\n",
++		designHandoffMarker:  "design-handoff placeholder",
+ 		"work":               "work placeholder",
+ 		"fix_scope_rules":    "fix-scope placeholder",
+ 		"review_path":        "/tmp/review.md",
+@@ -137,7 +138,7 @@ func TestTemplate_FillsWithAllMarkers(t *testing.T) {
+ 			template:        stencils.BurlerStepFix,
+ 			includes:        fixStepIncludes(),
+ 			values:          fixStepMarkerValues(),
+-			optional:        []string{"friction_directive", "self_check"},
++			optional:        []string{"friction_directive", "self_check", designHandoffMarker},
+ 			requiredMarkers: []string{"work", "fix_scope_rules", "review_path", "fixer_report_path"},
+ 		},
+ 		{
+@@ -191,7 +192,7 @@ func TestTemplate_FillsWithAllMarkers(t *testing.T) {
+ // A non-empty value places the two directives ahead of the first work instruction.
+ // It places the diff pieces after the target and ahead of the fasit,
+ // and the fork reading after the tool-use rules at the end of the stencil.
+-// The fix step's friction_directive and self_check each render an empty value cleanly too.
++// The fix step's optional markers each render an empty value cleanly too.
+ //
+ //testtiming:keep pins that each optional explore and fix marker renders empty cleanly and lands in its place, which TestAnswerParentAsk never renders
+ func TestTemplate_OptionalDirectives(t *testing.T) {
+@@ -256,10 +257,11 @@ func TestTemplate_OptionalDirectives(t *testing.T) {
+ 
+ 	t.Run("fix step renders an empty optional marker cleanly", func(t *testing.T) {
+ 		t.Parallel()
+-		for _, marker := range []string{"friction_directive", "self_check"} {
++		optionalMarkers := []string{"friction_directive", "self_check", designHandoffMarker}
++		for _, marker := range optionalMarkers {
+ 			values := fixStepMarkerValues()
+ 			values[marker] = ""
+-			got, err := stencil.FillWith(stencils.BurlerStepFix, fixStepIncludes(), values, []string{"friction_directive", "self_check"})
++			got, err := stencil.FillWith(stencils.BurlerStepFix, fixStepIncludes(), values, optionalMarkers)
+ 			if err != nil {
+ 				t.Fatalf("stencil.FillWith() with %s empty = %v; want nil", marker, err)
+ 			}
+@@ -321,7 +323,7 @@ func TestComposePrompt_RendersEngineBlocksForTheHalfsEngine(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("composeReviewPrompt(%s) = %v; want nil error", tt.engine, err)
+ 			}
+-			fix, err := composeFixPrompt(stencilsDir, testSpecsDir, tt.engine, &p, "", fixWork(p.ReviewPath, "", false, FixRerun{}), testFixFiles)
++			fix, err := composeFixPrompt(stencilsDir, testSpecsDir, tt.engine, &p, "", fixWork(p.ReviewPath, "", false, FixRerun{}), fixConditions{}, testFixFiles)
+ 			if err != nil {
+ 				t.Fatalf("composeFixPrompt(%s) = %v; want nil error", tt.engine, err)
+ 			}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 05554b32e..a4104880f 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -35,6 +35,7 @@
+ // It runs the hub reconcile over ReconcileGeometry, and that reconcile writes, commits and spawns.
+ // BurlerGeometry tells the shortname and slug as ReedGeometry does, from the same prime test.
+ // The agent names burler forms therefore match the names reed gives the strands.
++// It also tells burler whether the hub's gate takes `--guards`, read from the hub's gate config.
+ // ResolveParent reads the pair's origin record alone.
+ // An origin that names no parent worktree, or no origin record, yields no parent.
+ // An origin record whose sibling worktree lacks its lock directory is an error naming `lym fabric reconcile`.
+diff --git a/internal/hubgeom/hubgeom.go b/internal/hubgeom/hubgeom.go
+index 67adfe8be..7cdc9d05a 100644
+--- a/internal/hubgeom/hubgeom.go
++++ b/internal/hubgeom/hubgeom.go
+@@ -209,6 +209,8 @@ func expandHome(settings map[string]string) map[string]string {
+ // ParentName is the resolved parent's name; an unresolvable parent logs a warning and leaves it empty.
+ // Shortname is the hub's recorded shortname, and Slug is the worktree name unless the worktree is the prime,
+ // so the names formed from them match the names reed gives the strands.
++// GuardsAccepted reports whether the gate takes `--guards`.
++// Only a scoper whose gate takes Go's extras does.
+ // Failing to tell the prime from a task worktree is the one error.
+ func BurlerGeometry(l *lymcwd.Location) (burlerengine.Geometry, error) {
+ 	prime, err := isPrimeWorktree(l.WorktreePath())
+@@ -227,12 +229,27 @@ func burlerGeometry(l *lymcwd.Location, prime bool) burlerengine.Geometry {
+ 		slug = l.WorktreeName
+ 	}
+ 	return burlerengine.Geometry{
+-		WorktreeRoot: l.AnchorPath(),
+-		AnchorPath:   l.AnchorPath(),
+-		RepoRoot:     l.WorktreePath(),
+-		ParentName:   parentNameOrEmpty(l, "burler prompts"),
+-		Shortname:    shortname,
+-		Slug:         slug,
+-		SpecsDir:     fabriclayout.SpecsDir(l.HubPath),
++		WorktreeRoot:   l.AnchorPath(),
++		AnchorPath:     l.AnchorPath(),
++		RepoRoot:       l.WorktreePath(),
++		ParentName:     parentNameOrEmpty(l, "burler prompts"),
++		Shortname:      shortname,
++		Slug:           slug,
++		SpecsDir:       fabriclayout.SpecsDir(l.HubPath),
++		GuardsAccepted: guardsAccepted(l),
+ 	}
+ }
++
++// guardsAccepted reports whether the gate of l's hub takes `--guards`, which only a scoper with Go's extras does.
++// A hub whose gate config is not yet written, or fails to load, reports false:
++// a call without the flag runs under every scoper.
++func guardsAccepted(l *lymcwd.Location) bool {
++	gate, err := gateslot.LoadConfig(fabricengine.ConfigDirs(l))
++	if err != nil {
++		if !errors.Is(err, gateslot.ErrConfigAbsent) {
++			logger.Warn("hubgeom: could not read the hub's gate config; burler fixers are told a gate call without --guards", "error", err)
++		}
++		return false
++	}
++	return gate.GoExtras()
++}
+diff --git a/internal/hubgeom/hubgeom_test.go b/internal/hubgeom/hubgeom_test.go
+index 6e7efa3ef..a8b3cff83 100644
+--- a/internal/hubgeom/hubgeom_test.go
++++ b/internal/hubgeom/hubgeom_test.go
+@@ -317,6 +317,40 @@ func TestBurlerGeometry(t *testing.T) {
+ 		// the two coincide only when AnchorRel is ".".
+ 		t.Errorf("BurlerGeometry(l).WorktreeRoot = %q; want != WorktreeRoot %q", got.WorktreeRoot, worktreeRoot)
+ 	}
++
++	guardsTests := []struct {
++		name string
++		gate string
++		want bool
++	}{
++		{"GuardsAccepted_ScoperGo", "scoper: go\n", true},
++		{"GuardsAccepted_ScoperNone", "scoper: none\n", false},
++		{"GuardsAccepted_NoGateConfig", "", false},
++	}
++	for _, tt := range guardsTests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			guardsHub := filepath.Join(t.TempDir(), "some-hub-LYMHUB")
++			guardsBoardDir := fabriclayout.BoardDir(guardsHub)
++			if err := os.MkdirAll(guardsBoardDir, 0o755); err != nil {
++				t.Fatalf("MkdirAll board: %v", err)
++			}
++			if tt.gate != "" {
++				gateFile := configengine.ConfigFile(guardsBoardDir, "gate")
++				if err := os.MkdirAll(filepath.Dir(gateFile), 0o755); err != nil {
++					t.Fatalf("MkdirAll gate config dir: %v", err)
++				}
++				if err := os.WriteFile(gateFile, []byte(tt.gate), 0o644); err != nil {
++					t.Fatalf("write gate config: %v", err)
++				}
++			}
++			guardsLocation := &lymcwd.Location{HubPath: guardsHub, WorktreeName: worktreeName, AnchorRel: "."}
++
++			if got := burlerGeometry(guardsLocation, false).GuardsAccepted; got != tt.want {
++				t.Errorf("burlerGeometry(l, false).GuardsAccepted under gate config %q = %t; want %t", tt.gate, got, tt.want)
++			}
++		})
++	}
+ }
+ 
+ // TestBurlerGeometry_ParentNameFromOriginRecord pins ParentName to the parent named by the worktree's origin record.
+diff --git a/internal/loomcli/arbiterprompt.go b/internal/loomcli/arbiterprompt.go
+index d80c31bad..ca90fba89 100644
+--- a/internal/loomcli/arbiterprompt.go
++++ b/internal/loomcli/arbiterprompt.go
+@@ -19,7 +19,7 @@ const arbiterRepairVerbs = "Its repair verbs, run with `<slug>` the task named a
+ 	" at a review escalation exactly one of `lym loom circling accept <slug>` or `lym loom circling continue <slug>`;" +
+ 	" `lym loom decision add <slug> --by arbiter --title … --decision … --rationale … [--amends-plan]` to record a design call," +
+ 	" refused once the task's scope closed at its first Code-Review round;" +
+-	" there `lym loom circling continue <slug> --in-scope <finding-id>` rules a decision finding the record already asks for in scope." +
++	" there `lym loom circling continue <slug> --in-scope <finding-id>` rules in scope a decision finding, or a design finding the round's fixer handed over, that the record already asks for." +
+ 	" A decision that adds, changes or removes a PATTERN entry, or `withdraws` a declared change, also passes `--pattern-entry`, `--pattern-action` and, for `adds` or `changes`, `--pattern-text`, as `lym loom decision add --help` says."
+ 
+ // arbiterRecipeDescription returns the description of recipe that the arbiter stencil's `{{.recipe}}` marker carries:
+diff --git a/internal/loomcli/circling.go b/internal/loomcli/circling.go
+index c032fd647..e157aec89 100644
+--- a/internal/loomcli/circling.go
++++ b/internal/loomcli/circling.go
+@@ -62,7 +62,7 @@ const (
+ 	circlingWayRetry     = `way forward: re-run the verb; if the failure persists, fix the file or directory the message names`
+ 	circlingWayRecipe    = `way forward: the embedded tapestry recipe failed to parse, so this lym build is broken; rebuild or reinstall lym, then re-run the verb`
+ 	circlingWayFinalize  = `way forward: fix the findings on the task branch, then run "lym loom resume", which runs the fix reviews afresh; or run "lym loom circling accept %s" to land the change as it stands`
+-	circlingWayInScope   = `way forward: "--in-scope" answers a decision escalation, or one whose segment holds its extra round past the hard cap; run "lym loom circling continue %s" without it, or read the brief's decision findings and name only their ids`
++	circlingWayInScope   = `way forward: "--in-scope" answers a decision escalation, or one whose segment holds its extra round past the hard cap; run "lym loom circling continue %s" without it, or read the brief's findings the parent rules on and name only their ids`
+ 	// circlingWayExtraRound takes the slug (%[1]s).
+ 	circlingWayExtraRound = `way forward: without an open extra round, run "lym loom circling accept %[1]s" to settle the round, or hand the stop on; below the hard cap run "lym loom circling continue %[1]s" without "--extra-round"`
+ 	// circlingWayArbiterDone answers the arbiter when another caller holds the stop.
+@@ -87,7 +87,7 @@ type circlingDeps struct {
+ 	// bouncerSubdir reports the run subdirectory of the named recipe row when that row is a Bouncer.
+ 	bouncerSubdir func(row string) (subdir string, isBouncer bool, err error)
+ 	// record writes decision for the latest round at subdir, and returns that round and its escalation cause.
+-	// inScope names the decision findings a continue rules in scope, none for a plain decision.
++	// inScope names the findings the parent rules on that a continue rules in scope, none for a plain decision.
+ 	record func(subdir string, decision shedadapters.CirclingDecision, inScope []string) (round int, cause shedadapters.EscalationCause, err error)
+ 	// latestRound returns the latest round of the Bouncer run directory named by subdir.
+ 	latestRound func(subdir string) (int, error)
+@@ -137,7 +137,8 @@ type circlingDeps struct {
+ // The arbiter's own conclusion may have withdrawn that decision first;
+ // the call reads it again and refuses when it is gone.
+ // The decision file in the committed run directory records the decision and the escalation's cause for that round.
+-// inScope, set only on `continue`, names the round's decision-class findings the task's record already asks for.
++// inScope, set only on `continue`, names the findings the parent rules on that the task's record already asks for.
++// Those are the round's decision-class findings and the design findings the round's fixer handed over.
+ // The next round carries them as fixer work.
+ // A round whose cause is not decision is refused unless its segment holds a hard-cap grant; so is an id that names none.
+ // deps.extraRound grants the segment its extra round past the hard cap first, where grantExtraRound leaves it open.
+@@ -729,8 +730,9 @@ round only below the perch's hard cap, which a granted extra round raises by one
+ itself: run "lym loom resume" in the task worktree.
+ 
+ --in-scope <finding-id> (repeatable) answers a decision escalation by ruling
+-that decision-class finding of the round's review in scope: the task's record
+-already asks for it, so the next round carries it as fixer work. It is
++a finding of the round's review in scope: a decision-class finding, or a design
++finding the round's fixer handed to the parent, that the task's record
++already asks for, so the next round carries it as fixer work. It is
+ refused on any other cause, unless the segment holds its extra round past
+ the hard cap, and for an id the review holds no such finding under.
+ 
+@@ -744,7 +746,7 @@ Example:
+   lym loom circling continue <slug>
+   lym loom circling continue <slug> --in-scope f2
+   lym loom circling continue <slug> --extra-round`)
+-	cont.Flags().StringArrayVar(&inScope, "in-scope", nil, "a decision-class finding of the escalated round that the task's record already asks for, which the next round's fixer takes")
++	cont.Flags().StringArrayVar(&inScope, "in-scope", nil, "a finding of the escalated round that the parent rules on, decision-class or handed over by the fixer, which the task's record already asks for and the next round's fixer takes")
+ 	cont.Flags().BoolVar(&extraRound, "extra-round", false, "grant the segment its one extra round past the perch's hard cap, then continue below the raised cap")
+ 
+ 	group.AddCommand(accept, cont)
+diff --git a/internal/loomcli/circling_test.go b/internal/loomcli/circling_test.go
+index 48be23949..6fda42b5e 100644
+--- a/internal/loomcli/circling_test.go
++++ b/internal/loomcli/circling_test.go
+@@ -410,7 +410,7 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 	// grantThenRefused is an open extra round granted at round 4, whose continue is then refused over an in-scope id.
+ 	grantThenRefused := extraRoundAt(0)
+ 	grantThenRefused.round, grantThenRefused.wantGrants = 4, 1
+-	grantThenRefused.recordErr = fmt.Errorf("%w: f9, while round 4's decision-class findings are f1", shedadapters.ErrInScopeFinding)
++	grantThenRefused.recordErr = fmt.Errorf("%w: f9, while round 4's findings the parent rules on are f1", shedadapters.ErrInScopeFinding)
+ 	// newerBouncerUnescalated is a run past an accepted Plan-Bouncer round and a later Code-Bouncer row.
+ 	// The latest round of that Code-Bouncer row holds no escalation.
+ 	newerBouncerUnescalated := circlingFake{
+@@ -498,7 +498,7 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 		{"malformed escalation record", "", circlingFake{status: atPlanBouncer, found: true, recordErr: fmt.Errorf("%w: round-2-escalation.md: bad cause", shedadapters.ErrEscalationMalformed)}, []string{"fix or delete the named escalation file"}},
+ 		{"second decision", "", circlingFake{status: awaitingAt(loomshed.NameDiscussionBouncer), found: true, recordErr: shedadapters.ErrCirclingDecided}, []string{`already recorded for the escalated round at Discussion-Bouncer; way forward: the decision for this round is recorded and stays; run "lym loom resume"`}},
+ 		{"in-scope ruling on another cause", shedadapters.CirclingContinue, circlingFake{status: awaitingAt(loomshed.NameCodeBouncer), found: true, recordErr: fmt.Errorf("%w: round 2's escalation cause is budget", shedadapters.ErrInScopeCause)}, []string{"answers only a decision escalation", `run "lym loom circling continue task-a" without it`}},
+-		{"in-scope ruling naming no decision finding", shedadapters.CirclingContinue, circlingFake{status: awaitingAt(loomshed.NameCodeBouncer), found: true, recordErr: fmt.Errorf("%w: f9, while round 2's decision-class findings are f1", shedadapters.ErrInScopeFinding)}, []string{"f9, while round 2's decision-class findings are f1", "name only their ids"}},
++		{"in-scope ruling naming no decision finding", shedadapters.CirclingContinue, circlingFake{status: awaitingAt(loomshed.NameCodeBouncer), found: true, recordErr: fmt.Errorf("%w: f9, while round 2's findings the parent rules on are f1", shedadapters.ErrInScopeFinding)}, []string{"f9, while round 2's findings the parent rules on are f1", "name only their ids"}},
+ 		{
+ 			"continue at the hard cap", shedadapters.CirclingContinue,
+ 			circlingFake{status: atPlanBouncer, found: true, latest: 4, hardCap: 4, pending: true, raise: loomRaise},
+@@ -521,7 +521,7 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 		},
+ 		{
+ 			"a refused continue after the extra round was granted says the grant stands", shedadapters.CirclingContinue, grantThenRefused,
+-			[]string{"f9, while round 4's decision-class findings are f1", "granted at round 4 and stands", `re-run "lym loom circling continue task-a" without "--extra-round"`},
++			[]string{"f9, while round 4's findings the parent rules on are f1", "granted at round 4 and stands", `re-run "lym loom circling continue task-a" without "--extra-round"`},
+ 		},
+ 		{
+ 			"the extra round in a segment that already took it", shedadapters.CirclingContinue, extraRoundAt(3),
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index e215501f6..2314f6b1b 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -160,8 +160,9 @@
+ // `lym stencil diff` compares each with its shipped default and its board copy.
+ // A failed compare never fails the verb.
+ // `lym loom circling continue` refuses at or past the perch's hard cap, naming `circling accept` or raising the cap.
+-// Its `--in-scope <finding-id>` rules a decision-class finding of a decision escalation in scope,
+-// so the next round carries it as fixer work; any other cause, and an id naming no such finding, is refused.
++// Its `--in-scope <finding-id>` rules in scope a finding of a decision escalation that the parent rules on:
++// a decision-class finding, or a design finding the round's fixer handed over.
++// The next round then carries it as fixer work; any other cause, and an id naming no such finding, is refused.
+ // At a Bouncer row both circling verbs admit the run's arbiter only while its in-flight marker stands.
+ // The marker stands until its deadline.
+ // They take any other caller as the run's parent, which outranks the arbiter and is always admitted:
+diff --git a/internal/shedadapters/bouncer_decision_test.go b/internal/shedadapters/bouncer_decision_test.go
+index 68a6e50ad..ffadf0bed 100644
+--- a/internal/shedadapters/bouncer_decision_test.go
++++ b/internal/shedadapters/bouncer_decision_test.go
+@@ -265,6 +265,43 @@ func TestBouncer_DecisionEscalation(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ADesignFindingTheFixerHandedToTheParentEscalatesWithTheFixersReason", func(t *testing.T) {
++		t.Parallel()
++		const reason = "the reference's limit lives in solver cells this codebase lacks"
++		for _, tt := range []struct {
++			name   string
++			ledger string
++			tweak  func(*BouncerConfig)
++		}{
++			{"outside the soft-cap window", bouncerLedgerContent(2), nil},
++			{
++				"inside the soft-cap window over an open BLOCKING entry",
++				taggedLedgerContent(2, taggedEntry{key: "F1", status: "open", class: "design", severity: "BLOCKING"}),
++				func(c *BouncerConfig) {
++					c.BlockingEscalates = true
++					c.Bounces = spentBounces
++				},
++			},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				b, cfg, _ := decisionBouncerFor(t, "CONTINUE", decisionReviewContent(blockingDesign), tt.ledger, tt.tweak)
++				report := "---\ndispositions:\n  - id: F1\n    disposition: to-parent\n    reason: " + reason + "\n---\n"
++				if err := os.WriteFile(roundFixerReportPath(cfg.RunDir, 2), []byte(report), 0o644); err != nil {
++					t.Fatalf("WriteFile(fixer report) = %v; want nil", err)
++				}
++
++				shedfake.RequireOutcome(t, b, shedengine.Awaiting)
++				brief := requireDecisionEscalation(t, cfg)
++
++				want := "- `F1` (BLOCKING): question F1 is open Fix: settle F1 Handed to you by the round's fixer, which found that no fix round can build it: " + reason
++				if !strings.Contains(brief, want) {
++					t.Errorf("escalation brief = %q; want it to hold %q", brief, want)
++				}
++			})
++		}
++	})
++
+ 	t.Run("ADecisionRoundRecordsItsPostFixTargetID", func(t *testing.T) {
+ 		t.Parallel()
+ 		b, cfg, _ := decisionBouncerFor(t, "CONVERGED", decisionReviewContent(lowDecision), bouncerLedgerContent(2), func(c *BouncerConfig) {
+diff --git a/internal/shedadapters/bouncer_escalation_test.go b/internal/shedadapters/bouncer_escalation_test.go
+index 7acc9acfa..f7cb4566d 100644
+--- a/internal/shedadapters/bouncer_escalation_test.go
++++ b/internal/shedadapters/bouncer_escalation_test.go
+@@ -536,7 +536,7 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 			report:      decisionReviewContent(reviewFixtureFinding{"D1", "LOW", "decision"}),
+ 			ledger:      []evidenceEntry{{"alpha", "resolved", "design", "MEDIUM"}, {"hard", "open", "scope", "BLOCKING"}},
+ 			wantOutcome: shedengine.Awaiting, wantCause: EscalationBudget, wantDetail: "BLOCKING findings open (hard)",
+-			wantDetailAlso: "the review also holds decision findings (D1)", wantSnapshot: true},
++			wantDetailAlso: "the review also holds findings the parent rules on (D1)", wantSnapshot: true},
+ 		{name: "an accept over a decision finding below the budget leaves an open BLOCKING entry to the next round", verdict: "CONTINUE", harvest: true, escalateDecisions: true, bounces: belowBounces, decide: CirclingAccept,
+ 			report:      decisionReviewContent(reviewFixtureFinding{"D1", "LOW", "decision"}),
+ 			ledger:      []evidenceEntry{{"alpha", "resolved", "design", "MEDIUM"}, {"hard", "open", "scope", "BLOCKING"}},
+diff --git a/internal/shedadapters/bouncerdecision.go b/internal/shedadapters/bouncerdecision.go
+index 9d70d05be..23f6524e4 100644
+--- a/internal/shedadapters/bouncerdecision.go
++++ b/internal/shedadapters/bouncerdecision.go
+@@ -1,5 +1,6 @@
+-// bouncerdecision.go routes a judged round whose review holds a finding of class decision to the run's parent:
+-// it escalates with cause decision, reads the parent's recorded answer, and checks it with the refusal check;
++// bouncerdecision.go routes a judged round to the run's parent when its review holds a finding the parent rules on:
++// a finding of class decision, or a design finding the round's fixer handed to the parent.
++// It escalates with cause decision, reads the parent's recorded answer, and checks it with the refusal check;
+ // it also keeps the snapshot of the decision record that the carry-over compares against.
+ 
+ package shedadapters
+@@ -11,6 +12,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 
+ 	"gopkg.in/yaml.v3"
+@@ -65,24 +67,101 @@ func (b *Bouncer) reviewFindings(round int) ([]burlerengine.Finding, error) {
+ 	return findings, err
+ }
+ 
+-// decisionFindings returns the findings of class decision in round's review.
++// parentFindings returns the findings of round's review that the run's parent rules on, in review order.
++// They are the findings of class decision and the design findings the round's fixer handed to the parent.
++// It also returns the fixer's reason for each handed finding, keyed by id.
+ // A review that cannot be read or does not parse is an error.
+-func (b *Bouncer) decisionFindings(round int) ([]burlerengine.Finding, error) {
++func (b *Bouncer) parentFindings(round int) ([]burlerengine.Finding, map[string]string, error) {
+ 	findings, err := b.reviewFindings(round)
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+-	var decisions []burlerengine.Finding
++	handed := handedFindings(b.cfg.RunDir, round, findings)
++	var ruled []burlerengine.Finding
+ 	for _, finding := range findings {
+-		if finding.Class == burlerengine.ClassDecision {
+-			decisions = append(decisions, finding)
++		if _, isHanded := handed[finding.ID]; isHanded || finding.Class == burlerengine.ClassDecision {
++			ruled = append(ruled, finding)
+ 		}
+ 	}
+-	return decisions, nil
++	return ruled, handed, nil
++}
++
++// handedFindings returns the reasons for the handed findings of round's review, keyed by id.
++// A finding is handed when round's fixer handed it to the run's parent.
++// It is also handed when it carries a finding that an earlier round's fixer handed over.
++// It then takes the reason at the head of its chain, so a fixer that defers it does not end the hand-over.
++// Only an entry of findings counts.
++// A round whose fixer-report is absent or does not parse hands none over itself,
++// and an earlier review that is absent or does not parse ends a chain.
++func handedFindings(runDir string, round int, findings []burlerengine.Finding) map[string]string {
++	return withCarriedHanded(runDir, round, findings, handedByRoundsFixer(runDir, round, findings))
+ }
+ 
+-// routeDecisions settles a judged round whose review holds a finding of class decision, whatever the judge ruled;
+-// it reports handled true when it took the round.
++// handedByRoundsFixer returns the reasons round's fixer gave for the findings it handed to the run's parent, keyed by id.
++// Only an entry of findings counts.
++// A round whose fixer-report is absent or does not parse has none.
++func handedByRoundsFixer(runDir string, round int, findings []burlerengine.Finding) map[string]string {
++	content, err := os.ReadFile(roundFixerReportPath(runDir, round))
++	if err != nil {
++		return nil
++	}
++	report, err := burlerengine.ParseFixerReport(content)
++	if err != nil {
++		return nil
++	}
++	return burlerengine.HandedToParent(report, findings)
++}
++
++// withCarriedHanded returns handed with each finding of round's review added whose carry chain leads to a handed one.
++// handed holds the findings round's own fixer handed over, and the map it returns is handed itself once one is added.
++func withCarriedHanded(runDir string, round int, findings []burlerengine.Finding, handed map[string]string) map[string]string {
++	for _, finding := range findings {
++		if _, already := handed[finding.ID]; already {
++			continue
++		}
++		if reason, carried := carriedHandedReason(runDir, round, finding.Carries); carried {
++			if handed == nil {
++				handed = map[string]string{}
++			}
++			handed[finding.ID] = reason
++		}
++	}
++	return handed
++}
++
++// carriedHandedReason follows a carry chain back from round, starting at the earlier finding carried names.
++// It returns the reason an earlier round's fixer gave when it handed a finding of the chain to the run's parent.
++// It reports false when the chain ends at a finding no fixer handed over or at a review that cannot be read.
++// It also reports false at a link the parent ruled in scope, since the fixer then took that finding as work.
++func carriedHandedReason(runDir string, round int, carried string) (string, bool) {
++	for earlier := round - 1; carried != "" && earlier >= 1; earlier-- {
++		raw, err := os.ReadFile(roundReviewPath(runDir, earlier))
++		if err != nil {
++			return "", false
++		}
++		_, findings, err := burlerengine.ParseReview(raw)
++		if err != nil {
++			return "", false
++		}
++		index := slices.IndexFunc(findings, func(finding burlerengine.Finding) bool { return finding.ID == carried })
++		if index < 0 {
++			return "", false
++		}
++		ruledInScope, err := InScopeFindings(runDir, earlier)
++		if err != nil || slices.Contains(ruledInScope, carried) {
++			return "", false
++		}
++		if reason, handed := handedByRoundsFixer(runDir, earlier, findings)[carried]; handed {
++			return reason, true
++		}
++		carried = findings[index].Carries
++	}
++	return "", false
++}
++
++// routeDecisions settles a judged round whose review holds a finding the parent rules on, whatever the judge ruled:
++// a finding of class decision, or a design finding the round's fixer handed to the parent.
++// It reports handled true when it took the round.
+ // It reports handled false and takes nothing when EscalateDecisions is off;
+ // the review does not parse or holds no such finding.
+ // It does the same when the round's escalation or decision file has another cause;
+@@ -102,7 +181,7 @@ func (b *Bouncer) routeDecisions(ctx context.Context, round int, verdict bouncer
+ 	if !b.cfg.EscalateDecisions {
+ 		return "", shedengine.OutputPointer{}, nil, false
+ 	}
+-	findings, err := b.decisionFindings(round)
++	findings, handed, err := b.parentFindings(round)
+ 	if err != nil || len(findings) == 0 {
+ 		return "", shedengine.OutputPointer{}, nil, false
+ 	}
+@@ -129,7 +208,7 @@ func (b *Bouncer) routeDecisions(ctx context.Context, round int, verdict bouncer
+ 		if !escalated {
+ 			logger.Info("shedadapters: bouncer escalating a decision-class finding to the parent", "producer", b.cfg.Name, "engine", bouncerEngineLabel, "round", round, "verdict", verdict, "spawned", spawned)
+ 		}
+-		outcome, ptr, err = b.escalateUndecided(round, verdict, ledger, findings, ptr)
++		outcome, ptr, err = b.escalateUndecided(round, verdict, ledger, findings, handed, ptr)
+ 	case decision == CirclingContinue:
+ 		outcome, ptr, err = b.settleDecisionContinue(ctx, round, verdict, ledger, ptr)
+ 	default:
+@@ -141,20 +220,22 @@ func (b *Bouncer) routeDecisions(ctx context.Context, round int, verdict bouncer
+ // escalateUndecided escalates round with cause decision after writing its snapshot.
+ // With BlockingEscalates set, a CONTINUE or CIRCLING round in the soft-cap window escalates with cause budget instead.
+ // That applies when its ledger holds an open BLOCKING entry of a class other than decision, or cannot be read.
+-// No automatic accept passes such a round, and the detail names the decision-class findings in findings.
++// No automatic accept passes such a round, and the detail names the findings the parent rules on.
+ // A CONVERGED verdict keeps cause decision, since the refusal check already shows the open entry.
++// So does a round whose fixer handed a design finding over, in handed:
++// the budget brief lists ids only, so the fixer's reason and the in-scope route would never reach the parent.
+ // A round that already carries the escalation record returns the same Awaiting.
+-func (b *Bouncer) escalateUndecided(round int, verdict bouncerVerdict, ledger ledgerFile, findings []burlerengine.Finding, ptr shedengine.OutputPointer) (shedengine.Outcome, shedengine.OutputPointer, error) {
++func (b *Bouncer) escalateUndecided(round int, verdict bouncerVerdict, ledger ledgerFile, findings []burlerengine.Finding, handed map[string]string, ptr shedengine.OutputPointer) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	if err := writeDecisionSnapshot(b.cfg.RunDir, round, b.cfg.DecisionRecordPath); err != nil {
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %w; way forward: make the named path writable, then run `lym loom start`, which re-escalates the round", b.cfg.Name, bouncerEngineLabel, err)
+ 	}
+-	if verdict != verdictConverged && b.softCapWindowOpen(round) {
++	if verdict != verdictConverged && len(handed) == 0 && b.softCapWindowOpen(round) {
+ 		if detail, unreadable := b.blockingEscalationDetail(round, burlerengine.ClassDecision); detail != "" {
+ 			ids := make([]string, len(findings))
+ 			for i, finding := range findings {
+ 				ids[i] = finding.ID
+ 			}
+-			detail += fmt.Sprintf("; the review also holds decision findings (%s), which the parent rules on", strings.Join(ids, ", "))
++			detail += fmt.Sprintf("; the review also holds findings the parent rules on (%s)", strings.Join(ids, ", "))
+ 			return b.escalateWith(round, EscalationBudget, detail, unreadable, ptr)
+ 		}
+ 	}
+@@ -255,7 +336,8 @@ func (b *Bouncer) decisionRefusal(round int, verdict bouncerVerdict, ledger ledg
+ }
+ 
+ // renderDecisionDetail renders the decision fragment for round.
+-// It holds the round's decision-class findings and every BLOCKING finding of its review.
++// It holds the findings the parent rules on and every BLOCKING finding of the round's review.
++// A finding the round's fixer handed to the parent carries the fixer's reason.
+ // It also holds the refusal, the route the answer takes and the verbs that record the outcome.
+ // On a closed-scope segment the route rules findings in scope or files them as board notes, never a decision entry.
+ // held reports whether the refusal already retired an accept at the budget;
+@@ -270,11 +352,19 @@ func (b *Bouncer) renderDecisionDetail(round int, refusal string, held bool) (st
+ 	if err != nil {
+ 		return "", fmt.Errorf("read the round's review: %w", err)
+ 	}
++	ruled, handed, err := b.parentFindings(round)
++	if err != nil {
++		return "", fmt.Errorf("read the round's review: %w", err)
++	}
+ 	var decisionLines, blockingLines []string
+-	for _, finding := range findings {
+-		if finding.Class == burlerengine.ClassDecision {
+-			decisionLines = append(decisionLines, findingLine(finding))
++	for _, finding := range ruled {
++		line := findingLine(finding)
++		if reason, isHanded := handed[finding.ID]; isHanded {
++			line += " Handed to you by the round's fixer, which found that no fix round can build it: " + oneLine(reason)
+ 		}
++		decisionLines = append(decisionLines, line)
++	}
++	for _, finding := range findings {
+ 		if finding.Severity == burlerengine.SeverityBlocking {
+ 			blockingLines = append(blockingLines, findingLine(finding))
+ 		}
+diff --git a/internal/shedadapters/burlerfix.go b/internal/shedadapters/burlerfix.go
+index 8d32180a1..15f64df0f 100644
+--- a/internal/shedadapters/burlerfix.go
++++ b/internal/shedadapters/burlerfix.go
+@@ -1,5 +1,6 @@
+ // burlerfix.go implements BurlerFixProducer, the adapter over the fix half of a burlerengine round.
+ // It reads the round's acceptance record and sends the review's decision-class findings to the run's parent.
++// Once the fix finishes, it sends the parent the design findings the fixer handed over too.
+ // It runs one fixer session over the accepted review, with a bounded retry on died/timeout.
+ // It hands off to the segment's Bouncer as a routine Stuck, never Done.
+ 
+@@ -38,7 +39,7 @@ type BurlerFixProducer struct {
+ 	requiresFans bool
+ 	// gateFindingsPath, when non-empty, is the file an exhausted fixer gate's findings are kept in.
+ 	gateFindingsPath string
+-	// notifyParent, when non-nil, is where a round's decision-class findings are sent.
++	// notifyParent, when non-nil, is where a round's decision-class findings and handed-over design findings are sent.
+ 	notifyParent func(line string) error
+ 	// decisionsEscalated is set when the segment's Bouncer sends the decision-class findings to the parent, so this producer sends none.
+ 	decisionsEscalated bool
+@@ -111,6 +112,49 @@ func (p *BurlerFixProducer) sendDecisionFindings(round int, reviewPath string) {
+ 	logger.Info("shedadapters: burler fix sent the review's decision findings to the parent", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "findings", len(items))
+ }
+ 
++// sendHandedFindings posts the design findings round's fixer handed to the run's parent in one line, with each reason.
++// It sends nothing without a notifier, with no such finding, or when the segment's Bouncer escalates them itself.
++// A review or fixer-report that does not read, and a failed post, are logged at Warn and never fail the round.
++func (p *BurlerFixProducer) sendHandedFindings(round int) {
++	if p.notifyParent == nil || p.decisionsEscalated {
++		return
++	}
++	reportPath := roundFixerReportPath(p.runDir, round)
++	review, err := os.ReadFile(roundReviewPath(p.runDir, round))
++	var findings []burlerengine.Finding
++	if err == nil {
++		_, findings, err = burlerengine.ParseCurrentReview(review)
++	}
++	var report burlerengine.FixerReport
++	if err == nil {
++		var content []byte
++		if content, err = os.ReadFile(reportPath); err == nil {
++			report, err = burlerengine.ParseFixerReport(content)
++		}
++	}
++	if err != nil {
++		logger.Warn("shedadapters: burler fix could not read the findings its fixer handed to the parent; none sent", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "error", err)
++		return
++	}
++	handed := burlerengine.HandedToParent(report, findings)
++	var items []string
++	for _, f := range findings {
++		if reason, isHanded := handed[f.ID]; isHanded {
++			items = append(items, fmt.Sprintf("%s: %s The fixer's reason: %s", f.ID, strings.TrimSpace(f.Summary), strings.TrimSpace(reason)))
++		}
++	}
++	if len(items) == 0 {
++		return
++	}
++	line := fmt.Sprintf("%s round %d: its fixer handed you design findings that no fix round can build, each a call for you: %s. Fixer-report: %s. "+
++		"Way forward: record each call with \"lym loom decision add <slug> --by parent\"; the next round's review holds each finding until a recorded entry answers it.", p.name, round, strings.Join(items, "; "), reportPath)
++	if err := p.notifyParent(line); err != nil {
++		logger.Warn("shedadapters: burler fix could not send the findings its fixer handed to the parent", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "findings", len(items), "error", err)
++		return
++	}
++	logger.Info("shedadapters: burler fix sent the findings its fixer handed to the parent", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "findings", len(items))
++}
++
+ // wayForward is the way forward every refusal that needs the round reviewed again ends with.
+ func (p *BurlerFixProducer) wayForward() string {
+ 	return fmt.Sprintf("way forward: run \"lym loom goto --to %s\", then \"lym loom resume\", in the task worktree", p.reviewRow)
+@@ -396,6 +440,7 @@ func (p *BurlerFixProducer) errorExit(ctx context.Context, round int, token, ver
+ // It returns a counted Stuck with an empty Path, plus the gate's reason and attempts and the gate-attempts cause.
+ // The Bouncer's next round then reviews afresh; a gate exhaustion is a determinate verdict, so it consumes no retry.
+ // Otherwise it merges the fix half's usage, and a twill fixer's lenses and fork count, into the round's usage record.
++// It sends the parent the design findings the fixer handed over.
+ // It then returns Stuck with the review as Path and BudgetExempt set.
+ // A cancellation observed after the fix finished still yields an error, but a finished round's artifacts survive.
+ func (p *BurlerFixProducer) fixedExit(ctx context.Context, round int, result burlerengine.FixResult, archiveRound func()) (shedengine.Outcome, shedengine.OutputPointer, error) {
+@@ -422,6 +467,7 @@ func (p *BurlerFixProducer) fixedExit(ctx context.Context, round int, result bur
+ 	if err != nil {
+ 		logger.Warn("shedadapters: burler fix's usage record was not written", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "error", err)
+ 	}
++	p.sendHandedFindings(round)
+ 	return shedengine.Stuck, shedengine.OutputPointer{Path: roundReviewPath(p.runDir, round), GateAttempts: gateAttemptsPointer(result.Gate), GateSpans: gateSpansOf(result.Gate), BudgetExempt: true}, nil
+ }
+ 
+diff --git a/internal/shedadapters/burlerfix_test.go b/internal/shedadapters/burlerfix_test.go
+index 79945a8df..c63ce13a8 100644
+--- a/internal/shedadapters/burlerfix_test.go
++++ b/internal/shedadapters/burlerfix_test.go
+@@ -351,6 +351,40 @@ func TestBurlerFixProducer_Call_SendsDecisionFindingsToTheParent(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	t.Run("the design findings a fixer handed to the parent are sent once it finishes", func(t *testing.T) {
++		t.Parallel()
++		const designFinding = "  - id: F1\n    severity: BLOCKING\n    class: design\n    location: plan.md:2\n    summary: port the reference's hoisting limit\n    fix: add the limit at the string top\n"
++		const reason = "the reference's limit lives in solver cells this codebase lacks"
++		runDir := filepath.Join(t.TempDir(), "plan")
++		writeAcceptedRound(t, runDir, 1, "digest-1")
++		review := "---\nverdict: BLOCKING\nfindings:\n" + designFinding + nitFinding + "---\n### [BLOCKING] port the reference's hoisting limit\n" + nitProse
++		report := "---\ndispositions:\n  - id: F1\n    disposition: to-parent\n    reason: " + reason + "\n  - id: N1\n    disposition: fixed\n---\n"
++		writeRoundFileWith(t, roundReviewPath(runDir, 1), review)
++		var lines []string
++		spec := newHalfSpec()
++		spec.notifyParent = func(line string) error {
++			lines = append(lines, line)
++			return nil
++		}
++		runner := &shedfake.BurlerHalfRunner{FixResults: []burlerengine.FixResult{fixDone}}
++		runner.DuringFix = func(int) { writeRoundFileWith(t, roundFixerReportPath(runDir, 1), report) }
++		p := newFixProducer(t, runDir, runner, spec)
++
++		shedfake.RequireOutcome(t, p, shedengine.Stuck)
++
++		if len(lines) != 1 {
++			t.Fatalf("parent lines = %q; want one", lines)
++		}
++		for _, want := range []string{"burler-fix round 1", "F1: port the reference's hoisting limit The fixer's reason: " + reason, roundFixerReportPath(runDir, 1), "lym loom decision add"} {
++			if !strings.Contains(lines[0], want) {
++				t.Errorf("parent line = %q; want it to carry %q", lines[0], want)
++			}
++		}
++		if strings.Contains(lines[0], "N1") {
++			t.Errorf("parent line = %q; want no finding the fixer kept", lines[0])
++		}
++	})
+ }
+ 
+ // TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound proves a finished fixer whose gate failed:
+diff --git a/internal/shedadapters/circling.go b/internal/shedadapters/circling.go
+index 14962a3f7..610c159ee 100644
+--- a/internal/shedadapters/circling.go
++++ b/internal/shedadapters/circling.go
+@@ -3,7 +3,7 @@
+ // The writer checks the mechanical precondition: the latest round is escalated,
+ // and no decision exists for it yet.
+ // The run-state check, that the run is awaiting at a Bouncer row, belongs to the verbs.
+-// A continue may rule decision-class findings in scope, which the next round's fixer takes.
++// A continue may rule findings the parent rules on in scope, which the next round's fixer takes.
+ 
+ package shedadapters
+ 
+@@ -41,15 +41,15 @@ var (
+ 	// ErrInScopeCause reports an in-scope ruling on a round whose escalation cause is not decision.
+ 	// A segment that holds a grant of an extra round past its hard cap admits any cause.
+ 	ErrInScopeCause = errors.New("shedadapters: an in-scope ruling answers only a decision escalation, or one whose segment holds an extra round past its hard cap")
+-	// ErrInScopeFinding reports an in-scope ruling naming an id that is no decision-class finding of the round's review.
+-	ErrInScopeFinding = errors.New("shedadapters: an in-scope ruling names no decision-class finding of the round's review")
++	// ErrInScopeFinding reports an in-scope ruling naming an id that is no finding of the round's review the parent rules on.
++	ErrInScopeFinding = errors.New("shedadapters: an in-scope ruling names no finding of the round's review that the parent rules on")
+ )
+ 
+ // circlingDecisionHeader mirrors a circling decision file's YAML frontmatter.
+ // Automatic is true for a decision the Bouncer recorded itself:
+ // an auto-accept, or the soft-cap rule's accept or continue.
+ // A parent's decision never sets it.
+-// InScope lists the decision-class findings a continue rules in scope, which the next round's fixer takes.
++// InScope lists the findings the parent rules on that a continue rules in scope, which the next round's fixer takes.
+ type circlingDecisionHeader struct {
+ 	Round     int      `yaml:"round"`
+ 	Decision  string   `yaml:"decision"`
+@@ -96,12 +96,13 @@ func RecordCirclingDecision(runDir string, d CirclingDecision) (int, EscalationC
+ }
+ 
+ // RecordInScopeContinue records a pending continue for the run directory's latest round that rules ids in scope.
+-// Each id is a decision-class finding of that round's review the task's record already asks for,
++// Each id is a finding of that round's review the parent rules on and the task's record already asks for,
+ // so the next round carries it as fixer work instead of a question for the parent.
++// The parent rules on the review's decision-class findings and on the design findings the round's fixer handed over.
+ // On success it returns that round and its escalation cause.
+ // It returns ErrNotEscalated unless that round carries an escalation record.
+ // It returns ErrInScopeCause unless that record's cause is decision or the segment holds a hard-cap grant.
+-// It returns ErrInScopeFinding, naming the ids, when an id is no decision-class finding of the round's review.
++// It returns ErrInScopeFinding, naming the ids, when an id is no finding of the round's review the parent rules on.
+ // It returns ErrCirclingDecided when a decision file for the round already exists, leaving it untouched.
+ func RecordInScopeContinue(runDir string, ids []string) (int, EscalationCause, error) {
+ 	round, err := LatestRound(runDir)
+@@ -135,19 +136,20 @@ func RecordInScopeContinue(runDir string, ids []string) (int, EscalationCause, e
+ 	if err != nil {
+ 		return 0, "", fmt.Errorf("shedadapters: parse round %d's review: %w", round, err)
+ 	}
+-	var decisions, unknown []string
++	handed := handedFindings(runDir, round, findings)
++	var ruled, unknown []string
+ 	for _, finding := range findings {
+-		if finding.Class == burlerengine.ClassDecision {
+-			decisions = append(decisions, finding.ID)
++		if _, isHanded := handed[finding.ID]; isHanded || finding.Class == burlerengine.ClassDecision {
++			ruled = append(ruled, finding.ID)
+ 		}
+ 	}
+ 	for _, id := range ids {
+-		if !slices.Contains(decisions, id) {
++		if !slices.Contains(ruled, id) {
+ 			unknown = append(unknown, id)
+ 		}
+ 	}
+ 	if len(unknown) > 0 {
+-		return 0, "", fmt.Errorf("%w: %s, while round %d's decision-class findings are %s", ErrInScopeFinding, strings.Join(unknown, ", "), round, cmp.Or(strings.Join(decisions, ", "), "none"))
++		return 0, "", fmt.Errorf("%w: %s, while round %d's findings the parent rules on are %s", ErrInScopeFinding, strings.Join(unknown, ", "), round, cmp.Or(strings.Join(ruled, ", "), "none"))
+ 	}
+ 	if err := createCirclingDecision(runDir, round, CirclingContinue, cause, false, ids); err != nil {
+ 		return 0, "", err
+diff --git a/internal/shedadapters/circling_test.go b/internal/shedadapters/circling_test.go
+index 7aa1151a6..801a4d40f 100644
+--- a/internal/shedadapters/circling_test.go
++++ b/internal/shedadapters/circling_test.go
+@@ -270,13 +270,19 @@ func TestRecordInScopeContinue(t *testing.T) {
+ 		noRound bool
+ 		// decided puts a decision file in place before the ruling.
+ 		decided bool
+-		wantErr error
++		// fixerReport is the round's fixer-report, none when empty.
++		fixerReport string
++		wantErr     error
+ 		// wantMsg is the text of a refusal that has no sentinel.
+ 		wantMsg string
+ 	}{
+ 		{name: "RulesADecisionFindingInScope", cause: EscalationDecision, ids: []string{"D1"}},
+ 		{name: "AnotherCauseIsRefused", cause: EscalationBudget, ids: []string{"D1"}, wantErr: ErrInScopeCause},
+ 		{name: "AFindingOfAnotherClassIsRefused", cause: EscalationDecision, ids: []string{"D1", "F1"}, wantErr: ErrInScopeFinding},
++		{
++			name: "RulesADesignFindingTheFixerHandedToTheParentInScope", cause: EscalationDecision, ids: []string{"D1", "F1"},
++			fixerReport: "---\ndispositions:\n  - id: F1\n    disposition: to-parent\n    reason: no fix round builds it\n---\n",
++		},
+ 		{name: "AnIdTheReviewLacksIsRefused", cause: EscalationDecision, ids: []string{"D9"}, wantErr: ErrInScopeFinding},
+ 		{name: "ARoundNotEscalatedIsRefused", ids: []string{"D1"}, wantErr: ErrNotEscalated},
+ 		{name: "ARunDirectoryWithNoRoundIsRefused", noRound: true, ids: []string{"D1"}, wantErr: ErrNotEscalated},
+@@ -292,6 +298,11 @@ func TestRecordInScopeContinue(t *testing.T) {
+ 					t.Fatalf("WriteFile(review) = %v; want nil", err)
+ 				}
+ 			}
++			if tt.fixerReport != "" {
++				if err := os.WriteFile(roundFixerReportPath(dir, 1), []byte(tt.fixerReport), 0o644); err != nil {
++					t.Fatalf("WriteFile(fixer report) = %v; want nil", err)
++				}
++			}
+ 			if tt.cause != "" {
+ 				if err := writeEscalation(dir, 1, tt.cause, "brief\n", "notice", escalationState{}); err != nil {
+ 					t.Fatalf("writeEscalation() = %v; want nil", err)
+@@ -323,8 +334,8 @@ func TestRecordInScopeContinue(t *testing.T) {
+ 			if err != nil || !exists || settled || decision != CirclingContinue || cause != tt.cause {
+ 				t.Errorf("decision file = %q, %q, settled %v, exists %v, %v; want a pending continue with cause %q", decision, cause, settled, exists, err, tt.cause)
+ 			}
+-			if got, err := InScopeFindings(dir, 1); err != nil || !slices.Equal(got, []string{"D1"}) {
+-				t.Errorf("InScopeFindings() = %v, %v; want [D1]", got, err)
++			if got, err := InScopeFindings(dir, 1); err != nil || !slices.Equal(got, tt.ids) {
++				t.Errorf("InScopeFindings() = %v, %v; want %v", got, err, tt.ids)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 7ee63a53c..92b70fd91 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -199,7 +199,11 @@
+ // The escalation rules read only files in the run directory, so a harvest and a replay settle alike.
+ // A pass that settles a judged round calls the CarryOver seam, which only writes the segment's `## Open risks` entry:
+ // it approves nothing, and a failure is the settle's own error, so neither Approve nor Commit runs.
+-// A continue recorded through RecordInScopeContinue names decision-class findings the parent ruled in scope;
++// The parent rules on a review's decision-class findings and on the design findings the round's fixer handed to it.
++// A handed finding's line in the decision escalation carries the fixer's reason,
++// and a fix producer that notifies the parent sends the handed findings once the fix finishes.
++// BuildRoundContext marks both kinds held on the next round's prior findings.
++// A continue recorded through RecordInScopeContinue names findings the parent rules on that it ruled in scope;
+ // BuildRoundContext marks them on the next round's prior findings, so that round's fixer takes them.
+ // A segment holds at most one hard-cap grant, recorded through RecordHardCapGrant at an escalated round.
+ // It raises the segment's hard cap by one for every reader of the cap, and a new generation carries it.
+diff --git a/internal/shedadapters/roundcontext.go b/internal/shedadapters/roundcontext.go
+index e214bd1b6..053d3ed17 100644
+--- a/internal/shedadapters/roundcontext.go
++++ b/internal/shedadapters/roundcontext.go
+@@ -134,6 +134,9 @@ func amendingEntryTexts(recordPath string, amendmentTitles func() ([]string, err
+ 
+ // BuildRoundContext returns what round's review is judged against.
+ // It holds the findings of round-1 and the fixer's answer to each.
++// When round-1 routed findings to the parent, the parent holds the findings it rules on.
++// Those are its decision-class findings, the design findings the fixer handed to it, and each finding that carries one.
++// A handed finding's carry lapses once the parent has ruled the finding in scope.
+ // It holds the decision record entries added since, and the texts of the entries pending as plan amendments.
+ // It holds the rulings recorded since round-1 started, so a ruling that narrows an in-scope call reaches the review.
+ // It holds the plan executor's halt reason and the files the fixes changed.
+@@ -215,9 +218,11 @@ func BuildRoundContext(runDir string, round int, paths RoundContextSources) (*bu
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	handed := withCarriedHanded(runDir, previous, findings, burlerengine.HandedToParent(report, findings))
+ 	prior := make([]burlerengine.PriorFinding, len(findings))
+ 	for i, finding := range findings {
+-		held := routed && finding.Class == burlerengine.ClassDecision
++		_, isHanded := handed[finding.ID]
++		held := routed && (finding.Class == burlerengine.ClassDecision || isHanded)
+ 		prior[i] = burlerengine.PriorFinding{Finding: finding, Held: held, InScope: held && slices.Contains(inScope, finding.ID)}
+ 		if disposition, answered := dispositions[finding.ID]; answered {
+ 			prior[i].Disposition = &disposition
+diff --git a/internal/shedadapters/roundcontext_test.go b/internal/shedadapters/roundcontext_test.go
+index 17a54be6a..62590dcb2 100644
+--- a/internal/shedadapters/roundcontext_test.go
++++ b/internal/shedadapters/roundcontext_test.go
+@@ -138,6 +138,16 @@ func TestBuildRoundContext(t *testing.T) {
+ 		}
+ 	}
+ 
++	// handedThenCarried lays out round 1 handing F1 to the parent, and round 2 carrying F1 as F3 that its fixer defers.
++	handedThenCarried := func(t *testing.T, e env) {
++		writeCompleteRound(t, e.runDir, 1, true)
++		writeRoundFileWith(t, roundFixerReportPath(e.runDir, 1), "---\ndispositions:\n  - id: F1\n    disposition: to-parent\n    reason: no fix round builds it\n---\n")
++		writeCompleteRound(t, e.runDir, 2, true)
++		writeRoundFileWith(t, roundReviewPath(e.runDir, 2), "---\nverdict: BLOCKING\nprior:\n  - id: F1\n    status: open\nfindings:\n"+
++			"  - id: F3\n    severity: BLOCKING\n    class: design\n    location: a.go:1\n    summary: s3\n    fix: f3\n    carries: F1\n---\n")
++		writeRoundFileWith(t, roundFixerReportPath(e.runDir, 2), "---\ndispositions:\n  - id: F3\n    disposition: deferred\n    reason: no fix round builds it\n---\n")
++	}
++
+ 	tests := []struct {
+ 		name  string
+ 		round int
+@@ -233,6 +243,40 @@ func TestBuildRoundContext(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "RoutedMarksADesignFindingTheFixerHandedToTheParentHeld",
++			setup: func(t *testing.T, e env) {
++				writeCompleteRound(t, e.runDir, 1, true)
++				writeRoundFileWith(t, roundFixerReportPath(e.runDir, 1), "---\ndispositions:\n  - id: F1\n    disposition: to-parent\n    reason: no fix round builds it\n---\n")
++			},
++			check: func(t *testing.T, got *burlerengine.RoundContext, _ env) {
++				if !got.Prior[0].Held || !got.Prior[1].Held {
++					t.Errorf("held = %v, %v; want the handed design finding and the decision-class finding held", got.Prior[0].Held, got.Prior[1].Held)
++				}
++			},
++		},
++		{
++			name: "RoutedKeepsAHandedDesignFindingHeldAfterALaterFixerDefersItsCarry", round: 3, setup: handedThenCarried,
++			check: func(t *testing.T, got *burlerengine.RoundContext, _ env) {
++				if len(got.Prior) != 1 || got.Prior[0].Finding.ID != "F3" || !got.Prior[0].Held {
++					t.Errorf("Prior = %+v; want F3, the carry of the handed finding F1, held", got.Prior)
++				}
++			},
++		},
++		{
++			name: "RoutedLetsTheCarryOfAHandedDesignFindingTheParentRuledInScopeLapse", round: 3,
++			setup: func(t *testing.T, e env) {
++				handedThenCarried(t, e)
++				if err := createCirclingDecision(e.runDir, 1, CirclingContinue, EscalationDecision, false, []string{"F1"}); err != nil {
++					t.Fatalf("createCirclingDecision(round 1) = %v; want nil", err)
++				}
++			},
++			check: func(t *testing.T, got *burlerengine.RoundContext, _ env) {
++				if len(got.Prior) != 1 || got.Prior[0].Finding.ID != "F3" || got.Prior[0].Held {
++					t.Errorf("Prior = %+v; want F3, the carry of a finding ruled in scope, not held", got.Prior)
++				}
++			},
++		},
+ 		{
+ 			name: "InScopeRulingMarksOnlyTheHeldFindingsItNames",
+ 			setup: func(t *testing.T, e env) {

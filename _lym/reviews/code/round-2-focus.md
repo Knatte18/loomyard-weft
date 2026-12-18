@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "`escalateUndecided` in `internal/shedadapters/bouncerdecision.go`: when a round holds a design finding the fixer handed to the parent (disposition `to-parent`), including a BLOCKING one with an open ledger entry inside the soft-cap window with `BlockingEscalates` on, which escalation cause is chosen, does the fixer's reason reach the parent, and does `RecordInScopeContinue` accept the ruling? Check that a test covers the soft-cap window."
+  - "Lifetime of a handed design finding across rounds: `BuildRoundContext` in `internal/shedadapters/roundcontext.go`, `parentFindings` in `bouncerdecision.go`, `RecordInScopeContinue` in `circling.go` and the fix filtering in `internal/burlerengine/fix.go`. When a later review carries the finding through `carries:` and that round's fixer does not hand it over again, is it still held until a recorded ruling answers it, and does the rendered rule text match what the code does?"
+  - "Every text naming what the parent rules on or what `--in-scope` accepts, against the set the code accepts (decision-class findings and handed design findings): `internal/loomcli/circling.go`, `doc.go`, `arbiterprompt.go` and `circling_test.go`, `contracts/stencils/loom/loom-template-arbiter.md`, `contracts/stencils/parent/parent-directive-run-parent.md`, `contracts/stencils/burler/burler-step-fix.md`, `contracts/specs/shed-recipe-spec.md`, `contracts/recipes/`, and the `PriorFinding.Held` and `DecisionsRouted` docs in `internal/burlerengine`."
+  - "`_lym/landing/summary.md` `## Merge danger`: the diff adds `to-parent` to the dispositions `ParseFixerReport` accepts, and the fixer-report is a tracked run record. Does the stated door match what a binary without the change would do with such a report?"
+  - "The wiring from the hub's gate config to `Geometry.GuardsAccepted` in `internal/hubgeom`: does a test assert the value under scoper `go`, scoper `none` and no gate config?"
+---
