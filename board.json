@@ -1669,9 +1669,9 @@
       "isolated": false,
       "brief": "",
       "body": "On 2026-12-18 the code review of `finalize-gate-reruns-same-head` escalated with cause `decision` at 11:23:02.\nThe run's arbiter accepted the round at 11:23:05 and the run went on to Describe.\nThe orch still got a `[run watch]` line, mail #9234, saying the run was halted and awaiting the parent at Code-Bouncer, and no line saying the arbiter had settled it.\nThe orch acted on that line and recorded a ruling on F3 that contradicted the arbiter's accept, then had to withdraw it.\n\nIdea: before the autonomy module forwards a run-watch line naming an escalation, it reads the round's `round-\u003cn\u003e-circling-decision.md`.\nWhen that file says `settled: true`, it forwards the arbiter's one settled line instead, or nothing.\n",
-      "status": "draft",
       "created": "2026-12-18T11:24:12Z",
       "revised": "2026-12-18T11:24:41Z",
+      "released": "2026-12-18T11:24:46Z",
       "profile": "light"
     }
   ],
