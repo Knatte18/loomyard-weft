@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "7bd956bd89d5944e1dd5b08db9899f1992e5c7a4",
+  "added_decisions": [
+    {
+      "title": "One local after-census call, no before run",
+      "digest": "a65fd7c9f817b0b998e0de1d97e26c8b55b6f0083bb989ef46bfd4ce86324600"
+    }
+  ]
+}
