@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:46:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:46:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## halt-note-flattens-stop-report
@@ -1203,6 +1203,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:46 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:45 settle by ly:AUTONOMY: started the triage agent ly:triage over halt-note-flattens-stop-report, restore-recipe-missing-path, validate-description-subdir, because the note-to-task row gives the module the line's notes
 - 12-18 18:45 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:44 settle by ly:AUTONOMY: started the intake agent ly:intake over #504, #503, #502, because the intake row gives the module the timed intake
