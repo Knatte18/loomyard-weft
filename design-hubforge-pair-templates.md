@@ -1,6 +1,6 @@
 # Build pairs into hubforge templates once per test binary
 
-`hubforge-pair-templates` · Task · enhancement, testkit, fabric, gate · running · Discussion-Burler-Fix
+`hubforge-pair-templates` · Task · enhancement, testkit, fabric, gate · running · Discussion-Bouncer
 
 ## Seen
 
