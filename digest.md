@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:39:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:40:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gitshim-faster-c-followup-2ceaf8
 
+- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:39 settle by ly:AUTONOMY: handed question #9020 on to ly:orch, because the answerer escalated: The record requires the timings from the writer's own pane inside its tent ("The writer runs every timing from its own pane, inside its tent, in the task's own worktree"). It does not say how to get a tented pane when the session is untented, so choosing between relaunching tented, driving the gitshim binary by hand with broker env, or stopping is a design choice the record leaves open. Relaunching or a by-hand route could also widen the run's scope or the caps ("The run changes no code"). The record is also silent on whether the 13 timing commits stay on the task branch or are reset away; with amend refused, that is open too. Hand to the orch: you are in doubt, and the question touches run setup beyond the entry's text.
 - 12-18 06:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:39 settle by ly:AUTONOMY: started an answerer for question #9020 from ly:gitshim-faster-c-followup-2ceaf8:darn, because the answerer-start row gives lym the start at the run's level
