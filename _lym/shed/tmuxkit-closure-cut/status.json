@@ -1,11 +1,11 @@
 {
-  "current_producer": "Drift-Recheck",
+  "current_producer": "Describe",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Drift-Recheck",
-    "last": "Code-Bouncer → done",
+    "now": "Describe",
+    "last": "Drift-Recheck → skipped",
     "wait": ""
   },
   "history": [
@@ -317,6 +317,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/tmuxkit-closure-cut/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-18T08:32:07Z",
       "started_at": "2026-12-18T08:31:44Z"
+    },
+    {
+      "producer": "Drift-Recheck",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-18T08:32:09Z",
+      "reason": "drift.enabled = false"
     }
   ],
   "product": {
