@@ -1,70 +1,59 @@
-# Split the run relay from the autonomy module, with operator user notes
+# Split the run relay out of the autonomy module
 
-The part of each dobby that brings a run's posts and the dobby's lines to the orch is now its own package, `internal/relayengine`, signed `<shortname>:RELAY` or `<shortname>:<slug>:RELAY` and kept under `.lym/relay/`.
-It runs at every autonomy level, as before: forward files, the relay record, the answerer, the hold on a `settle: operator` halt, the drop of a stale escalation or halt line, and the held-turn batching.
-`internal/autonomyengine` is rebuilt as the module that does full autonomy's board work, and runs only at `full`.
-A run waiting on a step only the operator can take, such as `lym tenter approve`, now reaches the operator on the board as well as by Slack.
+The autonomy module did two jobs: it relayed runs' posts to the orch at every level, and it offered releasable drafts.
+This splits them, so relaying stays always on and full autonomy's board work can grow in a module that runs only at `full`.
+It also puts a step only the operator can take on the board, so it does not depend on the orch passing it on.
 
 ## What changes
 
-### The run relay
+**Run relay** (`internal/relayengine`, new; `PATTERN-run-relay`).
+It runs in every dobby at every level and signs `<shortname>:RELAY` or `<shortname>:<slug>:RELAY`.
+It takes over the old module's forwarding, answerer, operator hold, stale-halt drop and held-turn batching.
+`internal/orchroute` and creel's parent fallback now follow its tick record, and its forwards open `[relay]`.
 
-- `internal/orchroute` and creel's parent resolution route a run's post to the relay while its tick record is fresh, and straight to the orch when it is stale.
-  Creel's fallback sweep and the tended mark use `relayengine.StaleAfter`.
-- The relay mails the orch `[relay] <kind> <slug>: <path>` lines; the module keeps `[autonomy]`.
-- At its first tick after the upgrade the relay takes over what an older build's autonomy module left under `.lym/autonomy/`:
-  - it removes the old `tick.json` first, since an older binary's route reads it as a live relay;
-  - it moves the old relay record's forwards, answerers in flight, held halts and waits into its own record, and removes the old `relay.json` last, so a takeover that fails part way is taken up again;
-  - it hands the old record's `Offered` and `Pending` draft offers to the autonomy module's cache, under a key the module's first plan read converts, so no standing draft is offered again and each wait keeps its start;
-  - it sends a held halt over an escalated round that still owes its hold or line to the orch as one unrelayed line.
-- Creel lets only a message's holder answer, settle or mark it, so the relay keeps a creel client signed as the old `AUTONOMY` program.
-  It reads that mailbox at the takeover, and on every tick after while a taken-over entry stands.
-  It takes only replies and run posts from it, and answers, settles and marks the taken-over originals under the old name.
+**Autonomy module** (`internal/autonomyengine`, rebuilt).
+It runs only while the dobby's worktree reads `full`, checked each tick.
+It acts only through `lym` child processes and its own creel mail, and a test pins its import set.
+Its one step so far is offering releasable drafts.
+Release planning moves to `internal/boardengine`, behind `lym board release-offers`.
+Triage, intake and tidy lines still reach the orch through the run relay.
 
-### The autonomy module
+**Operator-only steps.**
+On a halt of class `operator-step` the relay holds the run with the step as the reason
+and files one `user` note naming the commands.
+The halt's Slack knock-off now also names the command that closes that note.
+The board refuses the relay every other write.
 
-- The dobby builds the module always and runs it only while `stopclass.RunsModule` reads its worktree's level as running it, read each tick.
-- It acts only through `lym` verbs run as children under the unscoped `<shortname>:AUTONOMY`, in place of whatever strand name the dobby inherited, and mails the orch through its own creel client.
-  Its mail asks for no reply.
-- It carries one step, the draft offers: it reads `lym board release-offers` at most once a minute, and reads each task of an offer with `lym board get` just before the offer's mail, dropping an offer naming a task no longer in draft.
-- It imports no board, dobby, shuttle, creel-engine or tender package; `TestModule_ImportsOnlyItsAllowlist` pins its import set.
-- The release plan moves to `boardengine.PlanReleases`, which `lym board release-offers` calls.
+**Role, glossary and pattern text** names the two senders.
+The orch role also says to relay an item an instruction puts to the operator at `full` as one keyless knock-off,
+and that lym reminds only about knock-offs about a run.
 
-### Operator-only steps
+## Behaviour to know about
 
-- On a halt of class `operator-step` the relay holds the run, as before, and also files one user note with `lym board upsert`, under its own program name.
-  It reads the note's slug with `lym board get` first, so a second notice or a retry files no second note.
-  A note it cannot file stays owed and is retried each tick.
-- The note's slug, `dobbyengine.OperatorStepNote`, is built from the run's slug and the halt's key, folded to the board's slug grammar and cut with a digest past 32 characters.
-- The note's body names the run, the step and the commands that close the note, lift the hold with `lym tender resume <slug>` and resume the run with `lym loom resume`.
-- The halt's knock-off now names the note-closing `lym board set-status` command beside the hold lift and the resume.
-- The board admits the relay's name for a note carrying the `user` type label only: `checkRelayWrite` in `internal/boardengine/taskguard.go` refuses its net change of any other entry, or of an existing note into a user note, in every board write verb.
-
-### Role text, glossary and patterns
-
-- The orch role reads `RELAY` mail beside the module's.
-  An item a module or relay instruction puts to the operator at `full` is relayed as one keyless knock-off per instruction beside its user note, and lym's Slack reminder holds only for a knock-off about a run.
-- The glossaries gain the run relay, and the answerer is the relay's.
-- `PATTERN-autonomy-module` now covers full autonomy's board work; `PATTERN-run-relay` is new and holds the relay rule.
-  `pattern/PATTERN-lym-files.md`, the overview and the triage spec name the new files and senders.
-
-## Design decisions
-
-- A program name such as `<shortname>:<slug>:RELAY` fails `agentname.Parse`, whose role grammar is lower-case, so `boardengine.IsRunAgentSession` never read it as a run agent's.
-  The relay's admission is therefore its own check in `taskguard.go` rather than an exception to the run-agent guard.
-- `agentname.ProgramRelay` declares `RELAY`, since both the relay and the board's guard read it.
-- The module's `lym` children run through the dobby's waited child runner, which finds the binary through `selfexec.LymBinary` and logs each child.
-  They are not registered in `internal/runproc`: they are the dobby's own short children, not a run's processes.
-- The minute bound on the plan read is held in memory, so a restarted dobby reads the plan at its first tick.
-- The old mailbox's sent and dropped lists are kept apart from the relay's own, so a message is never forwarded twice across the takeover.
-- The forward-file stencils keep their `autonomy-*` names; the relay and the module both read them.
-- The module's forward files go under `.lym/autonomy/forwards/`, which also holds the old module's files; the module removes any of them a week after its last write.
+- A worktree that reads `halts` now sends no draft offers,
+  even for an entry whose own project chain sets `full`.
+- On its first tick the relay moves the old `autonomy/` relay record to `relay/` and deletes the old tick record.
+  Standing and waiting draft offers go to the module's cache, so none is offered twice.
+  A draft changed between the old module's last tick and the first new read is not offered again until its next change.
+  At `halts` that first read waits until the module runs.
+- While taken-over entries stand, the relay also keeps reading and answering as `AUTONOMY`.
+- A taken-over hold on an escalated round that was still owed goes to the orch as one line instead.
 
 ## To check by hand
 
-- The takeover is covered by `TestRelay_TakesOverTheOldModulesRecordAndMailbox` over an in-process creel store.
-  No hub upgraded from an older build was run through it.
-- The board's admission of the relay is covered by rows of `TestTaskCreationGuard`; no relay note was filed on a live board.
+- Four entries in `PATTERN.md` are shortened to make room for the new one:
+  `PATTERN-code-conventions`, `PATTERN-fabric-core`, `PATTERN-run-fsm` and `PATTERN-hub-events`.
+  Check that each dropped clause is still stated in its background file.
+- The `lym` children that `runLymVerbAs` (`internal/beamcli/lymchild.go`) starts are waited on with a time limit
+  but not registered in `internal/runproc`.
+- The operator-step halt across dobby and relay (`internal/dobbyengine/knockoff_relay_test.go`)
+  is tested only over a fake board and creel, so no real board write or Slack post is exercised there.
+- A user note could be lost when the run's status does not give the halt (`internal/relayengine/held.go`).
+  `held_test.go` covers a failed read;
+  check by reading the code the case of a status that is unwritten or stands at another halt.
+- The takeover could skip the old `AUTONOMY` mailbox when no old relay record exists
+  (`internal/relayengine/takeover.go`).
+  `TestRelay_TakesOverTheOldModulesRecordAndMailbox` covers that case, so only `markTakenOver` is left to read.
 
 ## Merge danger
 
