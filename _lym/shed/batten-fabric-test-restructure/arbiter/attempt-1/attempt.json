@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 12,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T17:54:17.312162062+01:00",
+  "deadline": "2026-12-18T18:24:17.312162062+01:00",
+  "strand_guid": "11acc94c3b46a1290ad07a8cdc47b51f",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/batten-fabric-test-restructure/_lym/shed/batten-fabric-test-restructure/drive-reports/drive-envelope-20261218-175416-d0d9.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/batten-fabric-test-restructure/_lym/shed/batten-fabric-test-restructure/drive-reports/drive-report-20261218-175416-39f7.md",
+  "snapshot": {
+    "head": "07b825d21a5f98a1236d4d3eb9b71d9d22f0ce19",
+    "branch": "batten-fabric-test-restructure",
+    "dirty": {}
+  }
+}
