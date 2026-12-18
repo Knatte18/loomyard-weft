@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## triage-line-undelivered
 
+- 12-18 16:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:58 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -> RunnerShuttle.StartNamed -> runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
