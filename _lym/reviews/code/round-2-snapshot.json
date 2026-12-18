@@ -1,0 +1,27 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "81f51de111671575478c163ef33b5c489311bfae",
+  "added_decisions": [
+    {
+      "title": "D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10)",
+      "digest": "fb8d97603840200e5591db8782b75d3aefb0515769b4bb6c620c28fe6b5a2d20"
+    },
+    {
+      "title": "Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)",
+      "digest": "1031dee63d98009be6d19ec5c7f53a62245d5fc3970780f2ef8e2a12712ed4c3"
+    },
+    {
+      "title": "Aim 2 answered by D8; engine reads stay out",
+      "digest": "9d8a11ad738a9774246b3bac6f9cd7e78c6eb42191930711565926fc40b58eff"
+    },
+    {
+      "title": "D, E and F wait on run-machinery-core and autonomy-two-levels",
+      "digest": "ca395b1d83f366188667cf3e76a865af141dba5b4d18b747d4ace8a2a4ff9474"
+    }
+  ],
+  "ruling_digests": [
+    "686d6df499f673c57461b430dc1ba12c32ad82e60b805887be73696239ea61fb",
+    "17a81b9b6d32bb9fc3e2608deeca04e2ec562c06ad824687bc90e0cb2deec74f"
+  ]
+}
