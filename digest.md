@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:28:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:29:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-board-module
@@ -837,6 +837,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 13:29 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T26 autonomy-board-module: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T33 intake-untrusted-flood: depends_on; changed T51 answerer-swallows-operator-step: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T55 triage-line-undelivered: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T25 run-relay-split
 - 12-18 13:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:20 board-write by operator: changed T44 stencil-shared-run-calls: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T43 stencil-shared-code-rules
 - 12-18 13:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
