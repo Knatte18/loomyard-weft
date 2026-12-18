@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T36 trial-writer-task-profile
+
+- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
+- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## T27 raddle-approval-twice-to-orch
 
@@ -756,13 +764,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
 - 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: depends_on, because Waits of E2, B1 and B3 as the triage line lists them; waits on the tasks of E3 and B2 dropped, they would close a cycle.
 - 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
-
-## T36 trial-writer-task-profile
-
-- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## tented-stuck-writer-no-revive
 
