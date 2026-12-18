@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:36:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:36:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 scoper-none-silent-nested-module
+
+- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: depends_on, because Waits of E2, B1 and B3 as the triage line lists them; waits on the tasks of E3 and B2 dropped, they would close a cycle.
+- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## T47 fork-git-guard-heredoc-data
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T45 weave-batch-skew-misclassed
 
 - 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
-
-## T23 scoper-none-silent-nested-module
-
-- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## T36 trial-writer-task-profile
 
