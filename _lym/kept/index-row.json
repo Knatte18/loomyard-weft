@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-pass-wave-cpu",
+  "handle": "T4",
+  "title": "The dobby spawns no pass for a run with nothing to do",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "be979889c9293bd60ae7b5d1084a6156ee4645f3",
+  "landing_time": "2026-12-18T09:22:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
