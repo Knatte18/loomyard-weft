@@ -13,5 +13,6 @@
       "title": "F15: later root steps on a farm machine",
       "digest": "c5dc193f1aa0940705490e9521fbf598c2359201ce260fd875bf298102d269f6"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
