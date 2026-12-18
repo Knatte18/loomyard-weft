@@ -19,10 +19,16 @@ MSBuild's worker-node pipe at `/tmp/MSBuild<pid>`, and NuGet's reads.
 - NuGet's http-cache writes land in the scratch home, which settles the NU1900 audit warnings;
   no write grant and no `NuGetAudit=false`.
 
+## Built
+
+Landed task `tenter-bump-v0-12-0` (commit `ef2ddaa2b`) bumped the tenter module to v0.13.0:
+each tent start has a private `/tmp` and home, and the lym agent policy grants `~/.nuget/packages` read-only.
+The tenter release and the module bump this note waited for are done.
+The policy is installed and approved on a host outside the repository, so each machine needs the new agent policy installed and approved before the rerun.
+
 ## Idea
 
-Once tenter's private-tmp-and-scratch-home and the NuGet grant are released and loomyard bumps the tenter module,
-turn `shuttle.tenting` on in `cs` and `sbone` again
+Turn `shuttle.tenting` on in `cs` and `sbone` again
 and rerun step 3 of the trial on both, one run each and at most one repeat.
 On `cs` the run also proves a tented drift capture and a tented `dotnet test`, which no run has done.
 If it passes, tenting stays on there; if not, it is turned off again and each new failure is its own note.
