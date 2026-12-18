@@ -104,7 +104,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | Darn-Write | neve | `A [1]` | 11m<br>11m | shuttle |
+| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | Darn-Write | neve | `A [1]` | 12m<br>12m | shuttle |
 
 ### Ready (1)
 
@@ -130,7 +130,7 @@ Owner `neve`
 | T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 8h<br>2h | gate, farm, testkit |
 | T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 8h<br>2h | board |
 | T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | Darn-Write | neve | `B [2]` | 9h<br>2h | gate, burler, loom |
-| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | starting · Seed-IDE | neve |  | 8h<br>2h | orch, tender |
+| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | starting · Open-IDE | neve |  | 8h<br>2h | orch, tender |
 | T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | starting · Open-IDE | neve |  | 5h<br>0m | gate, landing, dobby, farm |
 | T55 | **A triage line the dobby starts on a live triage strand can go undelivered**<br>• After a beam stop and start, the triage agent idled with an empty line while the dobby counted it running. | [`triage-line-undelivered`](design-triage-line-undelivered.md) | darn · light | Darn-Write | neve | `B [2]` | 5h<br>2h | dobby |
 
@@ -190,7 +190,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs** | [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md) | darn · light | T46<br>T45<br>T20<br>T32<br>T53<br>T9<br>T10<br>T6<br>T13<br>T16<br>T11<br>T18 |  |  | 34m<br>32m | gate, burler, lint |
+| T22 | **Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs** | [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md) | darn · light | T46<br>T45<br>T20<br>T32<br>T53<br>T9<br>T10<br>T6<br>T13<br>T16<br>T11<br>T18 |  |  | 34m<br>33m | gate, burler, lint |
 
 ### Enhancements (1)
 

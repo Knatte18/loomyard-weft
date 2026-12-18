@@ -1,6 +1,6 @@
 # An operator step an agent asks for reaches the operator
 
-`answerer-swallows-operator-step` · Task · bug, orch, tender · starting · Seed-IDE
+`answerer-swallows-operator-step` · Task · bug, orch, tender · starting · Open-IDE
 
 ## Seen
 
