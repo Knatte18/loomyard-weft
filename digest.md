@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:05:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:05:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-records-await
 
+- 12-18 14:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 - the landed PATTERN-loom-core wording stands in place of the declared text, since the declared text does not fit under the overview headroom line; the fixer adds a Pattern-Departure trailer and states the departure in the change description. F3 - keep the rewrites of PATTERN-tent-git-writes, PATTERN-shuttle-provider-seam and PATTERN-strand-broker; restore 'and dobby' in PATTERN-hub-events in PATTERN.md and its background's opening line, making the room by shortening the new PATTERN-loom-core line only.
