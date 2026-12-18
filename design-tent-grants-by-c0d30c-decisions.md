@@ -2,6 +2,8 @@
 
 `tent-grants-by-c0d30c-decisions` · Task · feature · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-tent-grants-by-c0d30c-decisions.md)
+
 ## Source
 
 The study `docs/research/tent-grants-by-tool-query.md` asks whether every tented agent can run on three kinds of access:
