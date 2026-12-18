@@ -39,6 +39,8 @@
 
 `Record` gains `SSHPort` (`json:"ssh_port,omitempty"`), the port this machine's offers name, and `PeerService` (`json:"peer_service,omitempty"`), set once a `lym peer start` started the peer service.
 `Record.SetupPort` returns `SSHPort` and false while none is recorded; `storeSetupDestination` checks a destination's port with `sshdest` itself instead of through `SetupPort`.
+`storeSetupDestination` also records `SSHPort` when the record holds none, so `SetupPort` reads it: the port of the destination `Record.SSH` already holds, else that of the new one.
+It changes nothing only when the record names that destination and holds a port.
 `Dirs` gains `DpkgStatus`, which `UserDirs` sets to `netdirs.FarmDpkgStatusFile`; empty on a hand-built `Dirs` checks no package, and so does a missing file, as on a machine with no dpkg, whose peer setup script refuses at its own package step.
 The dpkg status file has one parser: farmserve's `missingPackages` moves into peerengine as `MissingPackages`, unchanged, and `RunEntry`'s `packages` word calls it; the entry test's packages subtest keeps covering it.
 The test export alias `farmserve.MissingPackages` goes with it, and `TestMissingPackages` (tier0, in `farmserve_test`, where its dpkg recording lies) keeps every row and calls `peerengine.MissingPackages` instead; it adds no time to a tier0 run.

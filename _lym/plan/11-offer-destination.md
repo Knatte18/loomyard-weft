@@ -22,7 +22,8 @@
 `runOffer` with no `--ssh`, on a machine that serves (farm-user or own-user mode), names `offerDestination`: `ssh://<user>@<host>:<port>`, where the user is the farm user in farm-user mode and the operator's login name in own-user mode, the host is the tailnet address `d.tailnet` reads, else this machine's host name (`d.hostName`), and the port is the record's `SSHPort`.
 A serving machine with no recorded port is refused naming `lym peer start`, which records it.
 A machine in no mode offers no destination, as today.
-`--ssh` stays for a destination the operator names; on a farm-user machine a port other than the recorded one is refused, naming `lym peer start --ssh-port <port>`, since sshd's drop-in and the Windows port proxy hold the recorded one.
+`--ssh` stays for a destination the operator names; on a farm-user machine a port other than the record's is refused (its `SSHPort`, or, while none is recorded, the port of the destination `Record.SSH` holds), naming `lym peer start --ssh-port <port>`, since sshd's drop-in and the Windows port proxy hold the recorded one.
+`runOffer`'s note that the sshd port moved goes, with its two `SetupPort` reads, since an offer no longer changes a recorded port.
 A farm-user machine with no recorded port yet takes the `--ssh` destination's port as its recorded one, as `storeSetupDestination` does today, so the existing `TestPeerVerbs` rows that offer `--ssh ssh://lymfarm@…:22` before any `lym peer start` keep passing.
 `tailnetAddress` runs `tailscale ip -4`, logged and waited on, bounded by a few seconds, and reports false when the program is missing or prints no IPv4 address.
 `deps` gains `tailnet` and `hostName`, which `productionDeps` wires to `tailnetAddress` and `os.Hostname`; `newHarness` sets a fixed address.

@@ -39,6 +39,7 @@
 - `lymnet/farmserve_test#TestAPeersLoginIsHeldToItsForcedCommandAndPorts`
 - `lymnet/peerengine#LoginScript`
 - `pattern/PATTERN-daemon-wakeups.md`
+- `pattern/PATTERN-lym-files.md`
 - `lymnet/peerengine/doc.go`
 - `lymnet/testkit/farmstart/doc.go`
 
@@ -66,8 +67,8 @@
 and `HubRecords` and `HubPathKey`, the shell pattern of the hub machine records in the distribution and the key a hub's path has in them, which the `lymfarm watch` step greps.
 lymnet imports no lym package (PATTERN-network-module), so the caller fills those two from lym's own names, `standalonestate`'s, `lymdirs.HubsDirName` and `hubregistry`'s, and the script never spells a copy of them;
 with either empty the step skips its hub check and keeps the window open.
-It writes nothing without `Dirs.Lym` or a port from 1 to 65535.
-The peer setup script goes to `SetupScriptPath()` (mode 0600, as today) and the Windows script to `WindowsSetupScriptPath()`, `netdirs.WindowsSetupScriptName` in the peers directory, a name an earlier script's task cleanup, which matches `lymfarm-setup.cmd`, never matches.
+It refuses a call without `Dirs.Lym` or a port from 1 to 65535, naming the missing field as a wiring fault.
+The peer setup script goes to `SetupScriptPath()` (mode 0600, as today, and `setupScriptMode`'s comment now gives the reason it still holds: root runs the script, so it stays the operator's own) and the Windows script to `WindowsSetupScriptPath()`, `netdirs.WindowsSetupScriptName` in the peers directory, a name an earlier script's task cleanup, which matches `lymfarm-setup.cmd`, never matches.
 
 The verbs stop writing scripts: `Approve`, `Revoke`, `SetKeptOff`, `SetServing` and `storeSetupDestination` no longer call `writeSetupScript`, which is deleted with `authorizedKeysText` (the keys mode's `KeyLines` replaced it).
 So an approval, revoke, keep-off or serve rewrites no `authorized_keys` and no setup script; `MakeOffer` and `OfferRequest` no longer say an offer rewrites the script.
@@ -109,20 +110,22 @@ The daemon-wakeups background's entry for the `lymfarm watch` window's retry mov
 
 `netdirs.PeerDiscoveryPort` is the port D12's discovery listens on; this part only proxies it.
 
+The lym-files background's list of the peers directory's files gains the Windows script, `netdirs.WindowsSetupScriptName`.
+
 Test infrastructure: `farmstart.SSHD` gains `KeysCommand`, which `StartSSHD` writes root-owned and 0755 at `netdirs.FarmLoginDir/FarmKeysName`.
 sshd(8) refuses an `AuthorizedKeysCommand` whose path or any directory above it is not owned by root, and the container's `/usr` is a bind of the host's, which the user namespace shows as unmapped;
 so `buildRoot` makes `/usr` a tmpfs of the container's root and binds the host's `/usr` subdirectories into it, leaving the login directory's tmpfs as today.
 `farmkit.SetupSSHD` reads the drop-in, the keys wrapper and the login out of the peer setup script that `WriteRootSteps` wrote, the authorized keys no longer.
 
 Tests:
-`TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot`, tier0, about 0.2 s: from a record with two approved peers, `WriteRootSteps` with `FarmUser` and `WSL` set; the peer setup script holds neither peer's name nor key and no policy text, holds the drop-in's `Match User lymfarm`, `AuthorizedKeysCommand /usr/local/lib/lymfarm/keys %u` and `AuthorizedKeysCommandUser lymfarm` lines, runs the wrapper check before it writes the drop-in,
+`TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot`, tier0 in `lymnet/peerengine/peerengine_test.go`, about 0.2 s: from a record with two approved peers, `WriteRootSteps` with `FarmUser` and `WSL` set; the peer setup script file has mode 0600 and holds neither peer's name nor key and no policy text, holds the drop-in's `Match User lymfarm`, `AuthorizedKeysCommand /usr/local/lib/lymfarm/keys %u` and `AuthorizedKeysCommandUser lymfarm` lines, runs the wrapper check before it writes the drop-in,
 writes the farm user's `authorized_keys` empty, `chown root:root` and `chmod 0644`,
 installs the operator's `lym` through `runuser -u lymfarm -- sh -c … < '<lym>'` with the `lym` path, which holds a quote, quoted as one word,
 and runs no program under `/var/lib/lymfarm/` as root: with the quoted payloads the script writes through `printf` cut away, no word starting `/var/lib/lymfarm/` stands in command position (a line's first word, or the word after `exec`, `sh`, `;`, `&&`, `||` or `|`) on a line that does not open with `runuser -u lymfarm`
 (the login and the wrapper name `/var/lib/lymfarm/lym` inside such payloads, which root only writes);
 the Windows script holds no origin and no package name, registers `lym farm logon` and no other task, removes tasks running `lymfarm-setup.cmd` and the task `lymfarm SSH`, writes its setup record only behind the no-failure check, ends with the `peer start` line as the operator's user,
 and its decoded logon command points both ports, the discovery port with the tailnet address as listen address, and passes `-u <user>` on every `wsl.exe` call.
-`TestThePeerSetupScriptPassesTheShellSyntaxCheck`, tier1: `sh -n` over a written peer setup script whose `lym` path holds a quote.
+`TestThePeerSetupScriptPassesTheShellSyntaxCheck`, tier1, takes the deleted test's place in `lymnet/peerengine/setup_integration_test.go`: `sh -n` over a written peer setup script whose `lym` path holds a quote.
 `TestPeerSetupScriptHoldsEachPeerToItsForcedCommandAndPorts` is deleted with its helper `approveWithKeySuffix`, the file's only test and helper: its key-line and offer-junk checks are `KeyLines`' test, its script checks the tier0 test above and its `sh -n` the new tier1 one.
 `TestPolicyFileFollowsEveryChange` adds that no verb writes a file at `SetupScriptPath()` and none writes under the setup record directory.
 `TestAPeersLoginIsHeldToItsForcedCommandAndPorts`, tier1, starts sshd with the drop-in, the wrapper and the login of the written script, an empty `AuthorizedKeys` and the policy copied in, and keeps every check it has, now through the keys command: the port word, the refused shell command, the held forward on an approved port, the refused forward on another, the refused unnamed key.

@@ -14,6 +14,7 @@
 - `lymnet/farmserve#refuseUnknownMode`
 - `cmd/lym#unboundedWaitFiles`
 - `pattern/PATTERN-daemon-wakeups.md`
+- `pattern/PATTERN-lym-files.md`
 - `lymnet/farmserve/doc.go`
 
 **Uses:**
@@ -41,6 +42,6 @@ Bound: the service writes only the policy file the operator's own verbs write, f
 Test, tier0, about 0.3 s: `TestThePeerServiceWritesThePolicyOnceItsDirectoryExists` approves a peer on a farm-user record whose policy directory is missing, runs `RunPeerService` with an `After` the test fires, makes the directory, fires one recheck and wants the policy file to approve the peer; a later approval made while the service runs reaches the file on the next fired recheck (the watch event's wake is a latency gain no test pins);
 a second `RunPeerService` over the same `Dirs` while the first runs returns `ErrRunning` at once.
 
-`farmserve`'s `doc.go` lists the mode.
+`farmserve`'s `doc.go` lists the mode, and the lym-files background's list of the peers directory's files gains `netdirs.PeerServiceLockName`.
 
 **ImpactSummary:** One new farm mode and its exported loop; RunMode's dispatch and usage line gain it, nothing else changes.

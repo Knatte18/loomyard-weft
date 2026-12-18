@@ -43,7 +43,7 @@ Every production message found by `grep -rn "peer setup script" --include=*.go i
 - a newer `lym` the root step installs (`askFarmPort`, `entryFailure`, `runFarmStart`, `farmStartCmd`'s `Long`, `LymWaysForward`, `hub.swapBackAndReport`) names a signed release, or the peer setup script that `lym peer start` on that machine writes and prints;
 - `resolveSSHTarget` names `lym peer start` on the farm machine in place of the setup script pair writes;
 - a missing RAM root (`noRootRefusal`, `prepareRAMRoot`), which the hub-written setup script mounted, names `lym-farm-setup.cmd`, which `lym peer start` in the distribution writes and prints, run as administrator;
-- `machine.provision`'s lacking-package refusal, which named the setup script `lym gate farm pair` writes, names `sudo apt-get install --no-install-recommends <packages>` in the farm's distribution, as card 13's pair line does, and its doc comment's package sentence follows.
+- `machine.provision`'s lacking-package refusal, which named the setup script `lym gate farm pair` writes, names `sudo apt-get install --no-install-recommends <packages>` in the farm's distribution, as card 13's pair line does, and its doc comment's package sentence follows, as does the sentence of `farmserve`'s `doc.go` saying the setup script installs the named packages.
 Those three were found by `grep -rn "setup script" --include=*.go internal lymnet cmd`, the wider search beside the first.
 Each keeps its other wording and its way forward's shape.
 The package docs that describe these messages follow.

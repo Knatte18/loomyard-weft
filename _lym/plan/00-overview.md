@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -54,6 +54,7 @@ Revoked and dropped ports stay parked until a boot, a key change parks the old k
 ### Decision: where the units live
 
 - **Decision:** the units, lingering and the detached starts of the peer service and the own-user server live in `lymnet/farmserve`, which owns the modes they run and the exit statuses the farm server's unit names; `peercli` and `machinecli` call them.
+  The choice between a start through a unit and a direct start is `farmserve.UnitStarts` alone, whose seams only `farmserve`'s own tests set.
   `systemctl` and `loginctl` are one outside boundary, reached through `UserUnits.Run`; its stand-in is `farmkit.Systemd`, which replays recordings in `farmkit`'s testdata, held by a tier3 contract test.
 - **Applies to:** cards 8, 10, 12
 
@@ -71,5 +72,5 @@ Revoked and dropped ports stay parked until a boot, a key change parks the old k
 
 ### Decision: tier0 budget
 
-- **Decision:** the new and widened tier0 tests add about 3.5 s to one tier0 run: card 1 0.5 s, card 2 0.3 s, card 4 0.2 s, card 7 0.3 s, card 8 0.2 s, card 9 0.5 s, card 10 1.1 s, card 11 0.1 s, card 12 0.1 s, card 13 none; within the 60 s budget.
+- **Decision:** the new and widened tier0 tests add about 3.2 s to one tier0 run: card 1 0.5 s, card 2 0.3 s, card 4 0.2 s, card 7 0.3 s, card 8 0.3 s, card 9 0.5 s, card 10 0.9 s, card 11 0.1 s, card 12 0.1 s, card 13 none; within the 60 s budget.
 - **Applies to:** cards 1, 2, 4, 7, 8, 9, 10, 11, 12

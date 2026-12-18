@@ -15,6 +15,11 @@
 - `internal/gatecli/doc.go`
 - `internal/gatecli/farmdoc.go`
 - `internal/gateslot/template.yaml`
+- `internal/gateslot/doc.go`
+- `internal/lymdirs/doc.go`
+- `internal/gateslot#FarmConfig`
+- `internal/langtable#Farm`
+- `lymnet/farmserve#language.systemPackages`
 
 **Delete:**
 - `internal/gatecli#renderFarmSetupScript`
@@ -33,7 +38,7 @@
 
 **Uses:**
 - `internal/gatecli#TestAnOwnUserRunnerTakesRunsOverThePeerLink`
-- `internal/lymdirs/doc.go`
+- `internal/langtable/doc.go`
 
 **After:**
 - `4-root-step-scripts`
@@ -49,6 +54,8 @@ its `startsOnce` wording for a refused key says both machines approve each other
 its envelope drops `setup_script`, and its refusals drop the script path.
 `farmLackingNotice` drops `SetupScript`, and `farmLackingWarning` names the same `apt-get install` root step on the farm machine in place of the script; a notice an earlier build wrote decodes with the field unread.
 `farmPairCmd`'s `Short` and `Long`, the package doc's and `farmdoc.go`'s passages and the `ssh` and `packages` comments of the gate template stop saying pair writes a setup script.
+The package docs of `gateslot` and `lymdirs` say the hub keeps the farm machine record alone, and `gateslot`'s line on the `packages` key names the farm machine's root step.
+The other comments saying the farm machine's setup script installs a hub's or a language's packages (`FarmConfig.Packages`, `Farm.SystemPackages`, `language.systemPackages`) name that root step too, and the header of `pair.go` drops the script.
 Searched with `grep -rn "lymfarm-setup\|setup script\|farmSetupTitle\|setupScript" internal/gatecli internal/gateslot internal/lymdirs`.
 
 Tests: `TestRenderFarmSetupScript` (tier0) is deleted: the Windows script's test is now peerengine's root-step test.
