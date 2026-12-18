@@ -1,0 +1,203 @@
+diff --git a/go.mod b/go.mod
+index 0bc5108fd..fc27d3096 100644
+--- a/go.mod
++++ b/go.mod
+@@ -6,7 +6,7 @@ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/lymnet v0.0.0
+ 	github.com/Knatte18/quarry v0.8.0
+-	github.com/Knatte18/tenter v0.10.0
++	github.com/Knatte18/tenter v0.11.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index 9b2a805cf..11d0404c6 100644
+--- a/go.sum
++++ b/go.sum
+@@ -4,8 +4,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+ github.com/Knatte18/quarry v0.8.0 h1:tTSO7wNlrXzYxuQch12V9UUhLY3CCsAo62QvQR8AnME=
+ github.com/Knatte18/quarry v0.8.0/go.mod h1:Ufl1xyN7uWaUarxJ4D7jb8UXaeBZIZcXjiElPcg7goY=
+-github.com/Knatte18/tenter v0.10.0 h1:BOspv0rCaLj7R6P9NzH8n+0CG36+yl+KFtgM2O3pnqQ=
+-github.com/Knatte18/tenter v0.10.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.11.0 h1:cblAmZU2C4lWPJmCFa6HhVnFASwlv4+SnXSEb+V0ZHY=
++github.com/Knatte18/tenter v0.11.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/fabricengine/broadhostgit_linux_test.go b/internal/fabricengine/broadhostgit_linux_test.go
+index 41e13f28e..badfb503f 100644
+--- a/internal/fabricengine/broadhostgit_linux_test.go
++++ b/internal/fabricengine/broadhostgit_linux_test.go
+@@ -1,6 +1,6 @@
+ // broadhostgit_linux_test.go pins the host git verbs on a pair's own branch under the shipped policy:
+ // the refusals while the policy is not in force, a stage, a commit, the two kinds of reset, and the stage sweep.
+-// It pins the refusal for a layer missing since the approval, and the new start of a binary replaced while it starts.
++// It pins that a start runs from a binary unlinked, or replaced while it starts, with every layer it was approved with.
+ // It also pins that no process a confined git leaves outlives that git.
+ 
+ package fabricengine_test
+@@ -190,7 +190,7 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 		t.Errorf("CheckHostGit() with the policy approved = %v; want nil", err)
+ 	}
+ 
+-	t.Run("AReplacedBinaryIsStartedAgainAndAMissingLayerIsNamed", func(t *testing.T) {
++	t.Run("AnUnlinkedOrReplacedBinaryStartsWithEveryLayer", func(t *testing.T) {
+ 		confinement, err := tenting.ForHostGit(tenter, configDir, worktree, t.TempDir())
+ 		if err != nil {
+ 			t.Fatalf("ForHostGit() = %v", err)
+@@ -216,7 +216,7 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 			}
+ 		})
+ 		// Each start runs the binary from a file unlinked by then, as one replaced after its exec is.
+-		// tenter's namespaces probe cannot mount such a file, so tenter reports the layer missing.
++		// No path reaches such a file, so a namespaces probe that mounted the binary's own file would find the layer missing.
+ 		writeStart := func(t *testing.T, replace string) {
+ 			t.Helper()
+ 			script := "#!/bin/sh\nln '" + kept + "' '" + tenter + ".gone'\nexec 9<'" + tenter + ".gone'\nrm '" + tenter + ".gone'\n" +
+@@ -240,10 +240,8 @@ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 		}
+ 		for call, run := range calls {
+ 			writeStart(t, "")
+-			err := run()
+-			if err == nil || !strings.Contains(err.Error(), "is installed and approved, but this machine does not enforce the namespaces layer now") ||
+-				strings.Contains(err.Error(), "missing or not approved") {
+-				t.Errorf("%s() with the namespaces layer missing = %v; want a refusal naming the layer and an approved policy", call, err)
++			if err := run(); err != nil {
++				t.Errorf("%s() with the binary unlinked = %v; want nil", call, err)
+ 			}
+ 
+ 			writeStart(t, "ln '"+kept+"' '"+tenter+".new'\nmv -f '"+tenter+".new' '"+tenter+"'\n")
+diff --git a/internal/gitexec/runner.go b/internal/gitexec/runner.go
+index 54ab4e20e..891692477 100644
+--- a/internal/gitexec/runner.go
++++ b/internal/gitexec/runner.go
+@@ -186,12 +186,9 @@ func (r *Runner) start() error {
+ }
+ 
+ // startOnce starts the shell through the wrapper.
+-// A wrapper tenter refused because its binary was replaced on disk meanwhile is started again.
+ func (r *Runner) startOnce() error {
+ 	program, argv, wrapperEnv := r.wrap(runnerShell, []string{"-c", runnerScript, runnerShell, r.spool})
+-	return tenting.StartThroughReplacement(program, func() error {
+-		return r.startShell(program, argv, wrapperEnv)
+-	})
++	return r.startShell(program, argv, wrapperEnv)
+ }
+ 
+ // startShell makes one start of the shell, which wrapper runs with argv, and waits for its ready line.
+diff --git a/internal/tenting/hostgit.go b/internal/tenting/hostgit.go
+index 70cb9c304..bc599a19d 100644
+--- a/internal/tenting/hostgit.go
++++ b/internal/tenting/hostgit.go
+@@ -161,7 +161,7 @@ func HostGitStartRefusal(configDir string, cause error) error {
+ 	}
+ 	return fmt.Errorf("tenting: the host git policy in %s is installed and approved, but this machine does not enforce the %s layer now, "+
+ 		"which it did at the approval, so nothing was changed; "+
+-		"way forward: run the same command again, and if it is refused again, make the machine enforce the layer as before; "+
++		"way forward: make the machine enforce the layer as before, then run the same command again; "+
+ 		"%s from a host shell shows why the layer is missing: answer no there, since yes approves starts without it: %w",
+ 		configDir, layer, Confinement{ConfigDir: configDir}.ApproveLine(), cause)
+ }
+diff --git a/internal/tenting/missinglayer.go b/internal/tenting/missinglayer.go
+index fcedaf8f9..e6c2cc454 100644
+--- a/internal/tenting/missinglayer.go
++++ b/internal/tenting/missinglayer.go
+@@ -1,21 +1,12 @@
+ // missinglayer.go reads tenter's refusal of a start that lacks a layer its approval had.
+-// It starts tenter again where the cause is a binary replaced on disk while the start ran.
+ 
+ package tenting
+ 
+-import (
+-	"os"
+-	"regexp"
+-
+-	"github.com/Knatte18/loomyard/internal/logger"
+-)
++import "regexp"
+ 
+ // missingLayerLine matches the line tenter refuses a start with when a layer enforced at the approval is missing.
+ var missingLayerLine = regexp.MustCompile(`tenter: ([a-z]+) was enforced when config .* was approved and is missing now`)
+ 
+-// replacedBinaryStarts is how many starts StartThroughReplacement makes at most.
+-const replacedBinaryStarts = 3
+-
+ // MissingLayer answers the layer whose absence output, a refused start's standard error, names as the refusal's cause.
+ // The start's config directory is then approved, and the approval had the layer.
+ // It answers "" for every other output.
+@@ -26,29 +17,3 @@ func MissingLayer(output string) string {
+ 	}
+ 	return match[1]
+ }
+-
+-// StartThroughReplacement runs start, which starts tenter through the binary at program, and answers its error.
+-// tenter tries its layers in a child that mounts tenter's own binary by its file name.
+-// A binary replaced on disk since tenter started has no file of that name left to mount.
+-// tenter then reports a layer missing that the machine enforces.
+-// A start refused for a missing layer is therefore made again when the file at program was replaced meanwhile.
+-// The new start runs the new binary, which tries every layer and reads the approval afresh.
+-// start's error must hold tenter's output, and a refused start must have left nothing to undo.
+-func StartThroughReplacement(program string, start func() error) error {
+-	for try := 1; ; try++ {
+-		before, statErr := os.Stat(program)
+-		err := start()
+-		if err == nil || statErr != nil || try == replacedBinaryStarts {
+-			return err
+-		}
+-		layer := MissingLayer(err.Error())
+-		if layer == "" {
+-			return err
+-		}
+-		after, statErr := os.Stat(program)
+-		if statErr != nil || os.SameFile(before, after) {
+-			return err
+-		}
+-		logger.Info("tenting: the binary was replaced while tenter started, so the start is made again", "exe", program, "layer", layer, "attempt", try)
+-	}
+-}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 57e6da83e..7617df99c 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -10,7 +10,6 @@
+ // It also creates the Go caches the policy's env points the agent at.
+ // It writes the directory whose `git` script stands in for git in the agent's session.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
+-// It makes a start again that tenter refused only because its binary was replaced on disk meanwhile.
+ // It asks the kernel whether it offers the Landlock ABI tenter needs to enforce file grants at all.
+ // The check also probes, from inside tenter, which of the paths it is given the started program can write or read.
+ // A socket check probes which unix sockets the started program can connect to and which directories it can bind in.
+@@ -799,17 +798,7 @@ func (c Confinement) timeLimit() time.Duration {
+ // A start the limit kills is an error that matches ErrCheckTimedOut and names the limit and the time it ran.
+ // A tenter that cannot be started at all is an error that does not match ErrRefused.
+ // The start runs in the caller's environment less any inherited ConfigDirEnv, with c's ConfigDir set in its place.
+-// A start refused because its binary was replaced on disk meanwhile is made again, within a limit of its own.
+-func (c Confinement) runCheck(dir, checker string, checkerArgs []string) (report Check, stdout string, err error) {
+-	err = StartThroughReplacement(c.Tenter, func() error {
+-		report, stdout, err = c.runCheckOnce(dir, checker, checkerArgs)
+-		return err
+-	})
+-	return report, stdout, err
+-}
+-
+-// runCheckOnce makes one check start of runCheck.
+-func (c Confinement) runCheckOnce(dir, checker string, checkerArgs []string) (Check, string, error) {
++func (c Confinement) runCheck(dir, checker string, checkerArgs []string) (Check, string, error) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), c.timeLimit())
+ 	defer cancel()
+ 	program, args := c.Argv(checker, checkerArgs, nil)
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+index 6c06494b8..dea4c1066 100644
+--- a/pattern/PATTERN-tent-git-writes.md
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -105,8 +105,6 @@ no host git follows the worktree's HEAD.
+   While that policy is missing or not approved, each operation refuses with nothing changed, naming the copy and `lym tenter approve`.
+ - A layer the machine enforced at the approval and lacks now refuses each operation too.
+   That refusal names the layer and the machine's repair, and never calls the policy missing or not approved.
+-  Only a refusal whose lym binary was replaced on disk during the start is tried again, under the same policy and approval:
+-  tenter cannot mount a replaced binary by its name, and so reports a layer missing that the machine enforces.
+ - A stage runs `git add` against a private copy of the index in a stage directory under `lym-host`,
+   and refuses a gitlink under its pathspecs before and after the add.
+ - The host opens a file the tent can write without following a link, and takes only a regular file.
