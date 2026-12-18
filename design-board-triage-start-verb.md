@@ -1,6 +1,6 @@
 # lym board triage start and lym board release-offers, with the triage record the dobby concludes from
 
-`board-triage-start-verb` · Task · enhancement, board, dobby, batten, pattern, docs · running · PR-Review
+`board-triage-start-verb` · Task · enhancement, board, dobby, batten, pattern, docs · landing · Finalize
 
 Decision record: [Sketch](decision-board-triage-start-verb.md)
 
