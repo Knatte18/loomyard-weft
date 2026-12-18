@@ -1,6 +1,6 @@
 # The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join
 
-`peer-service-pairing` · Task · feature, farm, docs, heddle, pattern
+`peer-service-pairing` · Task · feature, farm, docs, heddle, pattern · starting · Worktree-Create
 
 Decision record: [Sketch](decision-peer-service-pairing.md)
 
