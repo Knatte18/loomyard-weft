@@ -1,6 +1,6 @@
 # Decide the tent grant design after the tool-cache study
 
-`tent-grants-by-c0d30c-decisions` · Task · sketch · starting · Seed-Child
+`tent-grants-by-c0d30c-decisions` · Task · sketch · starting · Open-Window
 
 Decision record: [Sketch](decision-tent-grants-by-c0d30c-decisions.md)
 
