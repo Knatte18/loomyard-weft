@@ -1,0 +1,16 @@
+{
+  "slug": "burler-fork-audit-bare-repo-push",
+  "handle": "T54",
+  "title": "Burler fork audit fails a run on a push to a bare repository the fork created in the same command",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bc805978b9d3e61ea46ecad190f7e487edb24df2",
+  "landing_time": "2026-12-18T14:54:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
