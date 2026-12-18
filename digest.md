@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-service-pairing
 
+- 12-18 12:52 settle by ly:AUTONOMY: handed question #9294 on to ly:orch, because the answerer escalated: The record's "PATTERN changes" section (decision-record.md, line 266 on) states only one change: the added `PATTERN-peer-join` line. No line, and no "Added after Discussion" entry (lines 212 and 218, F14 and F15), shortens any other PATTERN entry. Choosing which entries to shorten and writing their new wording is a design choice the record leaves open. It also widens the run's scope, since it rewrites PATTERN lines the run doesn't own. The question also asks for a new decision to be recorded, which the answerer may not do. The orch decides, and records it with `lym loom decision add`.
 - 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
 - 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
