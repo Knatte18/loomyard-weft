@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:09:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:09:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## stencil-fragment-includes
 
+- 12-18 11:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 11:09 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the three-reader reading; the board entry names exactly ReadRubric, the Bouncer and internal/shedarbiter as the readers moved to stencilstore.ReadForEngine, so moving other callers would widen scope. F2 and F3 are fixed by the round-1 fixer (5c8bca73e, 1d041eee7) with a green gate; no BLOCKING finding is open.
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
