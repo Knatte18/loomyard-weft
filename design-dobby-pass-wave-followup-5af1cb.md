@@ -1,6 +1,6 @@
 # Skip probe passes for llm-driven running and spent-halted children
 
-`dobby-pass-wave-followup-5af1cb` · Task · enhancement, dobby, batten · draft
+`dobby-pass-wave-followup-5af1cb` · Task · enhancement, dobby, batten
 
 Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md), [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md), [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md), [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`triage-line-undelivered`](design-triage-line-undelivered.md), [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md), [`dobby-runs-in-process`](design-dobby-runs-in-process.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)
 
