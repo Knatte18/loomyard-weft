@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:48:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:48:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E5 dobby-pass-wave-followup-ea1338
-
-- 12-18 20:48 board-write by operator: created E5 dobby-pass-wave-followup-ea1338 (note)
-
-## E4 dobby-pass-wave-followup-0ae4d0
-
-- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## dobby-pass-wave-followup-5af1cb
 
+- 12-18 20:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note.
 - 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
@@ -22,6 +15,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
 - 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
+
+## E5 dobby-pass-wave-followup-ea1338
+
+- 12-18 20:48 board-write by operator: created E5 dobby-pass-wave-followup-ea1338 (note)
+
+## E4 dobby-pass-wave-followup-0ae4d0
+
+- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## bouncer-gate-misses-guards
 
