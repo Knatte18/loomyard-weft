@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:13:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:13:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-skipped-tests-hide-failures
+
+- 12-18 18:13 landing by ly:DOBBY: farm-skipped-tests-hide-failures: landed as b4513d4a4682
+- 12-18 17:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
+- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: released, status draft → none
+- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
+- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: profile none → solid, recipe none → darn
+- 12-18 11:41 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: handle B2 → T9, kind note → task, status none → draft, because B2+B3 bundle (gatecli gate output) by the same-package rule, full auto
+- 12-18 11:41 board-write by ly:orch: changed B2 farm-skipped-tests-hide-failures: body, issues; merged B3 gate-tier-spelling-carried-pass into farm-skipped-tests-hide-failures, because B2 and B3 both change internal/gatecli gate output: one bundle by the same-package rule
 
 ## tenter-bump-v0-12-0
 
@@ -197,16 +208,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
 - 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
-
-## farm-skipped-tests-hide-failures
-
-- 12-18 17:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: released, status draft → none
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: profile none → solid, recipe none → darn
-- 12-18 11:41 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: handle B2 → T9, kind note → task, status none → draft, because B2+B3 bundle (gatecli gate output) by the same-package rule, full auto
-- 12-18 11:41 board-write by ly:orch: changed B2 farm-skipped-tests-hide-failures: body, issues; merged B3 gate-tier-spelling-carried-pass into farm-skipped-tests-hide-failures, because B2 and B3 both change internal/gatecli gate output: one bundle by the same-package rule
 
 ## F1 recurring-friction-one-entry
 
