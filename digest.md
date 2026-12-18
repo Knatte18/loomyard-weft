@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:27:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:28:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-local-tcp-blocks-vstest
+
+- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
+- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## trial-step3-rer-1b9c97-decisions
 
@@ -43,12 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
 - 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
 - 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
-
-## tent-local-tcp-blocks-vstest
-
-- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
-- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## T6 tent-policy-agent-cache
 
