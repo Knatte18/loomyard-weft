@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:26:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:26:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## batten-fabric-test-restructure
 
+- 12-18 16:26 settle by ly:RELAY: handed question #9442 on to ly:orch, because the answerer escalated: The record's measurement decision (Decisions, "Added after Discussion (parent, 2026-12-18)") lists the allowed calls: one before run, one census per package on the base, the after run "on the final change", and one census per package on the after tree only if fabriccli misses its target. It allows at most 2 repeats, "only for a run the timed-host rule or a flaky failure voids", and 8 calls in all. Neither requested call is among them. Call 4 was not voided by the timed-host rule or a flaky failure; the writer committed 9c7c8085e after it. So (a) is not a repeat the record allows, and the record does not say whether a later commit moves the "final change" and so reopens the after run. (b) would be a second census of fabriccli on the after tree, where the record gives one. Whether to spend calls on a tree that changed after the after run is a choice the record leaves open, and I am in doubt. The count stays within the 8-call cap (5 used, 7 with both), but the cap does not grant them. For the orch: if it allows (a), the timed-host rule is `--host farm` when a farm peer serves Go, which the record's call 1 and 4 already use, and `--host local` for the census.
 - 12-18 16:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:25 settle by ly:RELAY: started an answerer for question #9442 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9425 to ly:batten-fabric-test-restructure:darn, because the orch answered the forward of the question
