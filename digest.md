@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:53:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:53:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## flaky-startcapture-wait-record
@@ -1331,6 +1331,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 19:53 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hold-bound, because the note-to-task row gives the module the line's notes
 - 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-gate` (`dobby-pass-pause-gate`), `dobby-pass-panic-containment` (`dobby-pass-panic-containment`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-gate`, `dobby-pass-panic-containment`, because Each note touches different packages, so each became its own darn task with profile solid, then both were released. The panic-containment task also waits on the pause-gate task because both change internal/fabricengine.
 - 12-18 19:52 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-gate, dobby-pass-panic-containment, because the note-to-task row gives the module the line's notes
 - 12-18 19:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-sandbox-agent-policy`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, which `lym board entry-types` never makes a task, and it needs the operator to run `lym tenter approve` from a host shell, so I set a `triage_skip` on it.
