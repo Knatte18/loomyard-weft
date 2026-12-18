@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:37:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:38:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-approval-twice-to-orch
+
+- 12-18 15:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T27 raddle-approval-twice-to-orch: depends_on
 
 ## hubforge-batten-beam-board-fab
 
@@ -138,11 +144,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
-
-## raddle-approval-twice-to-orch
-
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T27 raddle-approval-twice-to-orch: depends_on
 
 ## arras-hint-lacks-motif-reason
 
