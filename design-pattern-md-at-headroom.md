@@ -2,6 +2,8 @@
 
 `pattern-md-at-headroom` · Task · enhancement, pattern, lint · draft
 
+Depends on: [`peer-service-pairing`](design-peer-service-pairing.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md)
+
 ## Seen
 
 PATTERN.md stood at 15,522 bytes on 2026-12-18, 42 bytes under the headroom line of `internal/patternlint` (15,564, 95% of 16 KiB).
