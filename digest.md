@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:15:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:15:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gates-skip-guards-and-new-tests
 
+- 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9426 to ly:gates-skip-guards-and-new-tests:darn, because the orch answered the forward of the question
 - 12-18 16:15 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:15 settle by ly:orch: decision add: Guards in the implementing gates, unrun changed tests named and shown to the review, because The entry asks that every added or changed test runs once or is reported as not run 'so the review sees that'; the writer's finding 3 shows the review sees no passing call's stderr, so A and B alone leave the entry's goal unmet. C's reach into loomshed, the review prompt and the rubric is the narrow part of the goal, not a new scope.
 - 12-18 16:14 settle by ly:RELAY: handed question #9426 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; it holds only the Goal, which copies the entry body, and the run has no plan directory. The entry's "What to do" says the implementing gates run the guards tier, and that every added or changed test runs once or is reported as not run, "so the review sees that". That last clause bears on whether C (a verify-dir file plus a Code-Review prompt and rubric change) is in scope, but the records do not say whether B's stderr lines alone meet it. Choosing between A+B now with C as a note, and A+B+C, also changes how far the run reaches (loomshed, review prompt, rubric), so it may widen the run's scope. Hand it to the orch.
