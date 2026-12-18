@@ -1,6 +1,6 @@
 # Finalize runs the whole landing gate again on a head it already passed
 
-`finalize-gate-reruns-same-head` · Task · bug, landing, gate · running · Drift-Verify
+`finalize-gate-reruns-same-head` · Task · bug, landing, gate · running · Code-Bouncer
 
 ## Seen
 
