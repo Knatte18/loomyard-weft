@@ -1,12 +1,12 @@
 {
   "current_producer": "Close-Window",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "shedverbs: step Close-Window interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step bench-never-waits-for-quiet --until-stop only when the run is meant to go on",
   "pause_requested": false,
   "activity": {
     "now": "Close-Window",
     "last": "Run-Shed → done",
-    "wait": ""
+    "wait": "shedverbs: step Close-Window interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step bench-never-waits-for-quiet --until-stop only when the run is meant to go on"
   },
   "history": [
     {
