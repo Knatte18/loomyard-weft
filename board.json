@@ -771,6 +771,26 @@
       "body": "Imported from [issue #506](https://github.com/Knatte18/loomyard/issues/506).\n\n## What happened\n\nA gate whose only failure is a test package over its time or cost budget is reported as unmendable (\"No rerun or fixer mends it, so the run stops here\").\nYet the same failure ends in different halts depending on where it surfaces:\n\n- At `Code-Burler-Fix` it halts at once as `escalation-to-human`.\n- After `Code-Burler-Fix` routes back stuck, `Code-Bouncer` re-runs the same gate, hits the same budget finding and halts as `bounce-budget-exhausted`:\n\n```\nbounce budget exhausted for Code-Bouncer; Code-Burler-Fix routed here stuck: The verify command's only failures are test packages over their time budget or their cost baseline: .../shuttleengine. No rerun or fixer mends it, so the run stops here\n```\n\n- At `Finalize` a landing stop with the same cause says \"so no rerun or fixer runs\" and names a way forward to \"send the run back\", with no verb for it.\n\nOne run (peer-service-pairing) went through three halts on the same `farmlive` finding (`loom-halt.md`, `loom-halt-2.md`, `loom-halt-3.md`), each after a full review and fix round.\nHistory of the third: `Code-Burler-Fix / stuck` -\u003e `Code-Bouncer / awaiting` -\u003e `Code-Bouncer / stuck / routed to Code-Burler-Review` -\u003e `Code-Burler-Review` -\u003e `Code-Burler-Fix / stuck`.\n\nEvery failing gate output also ended with an unrelated demand appended to the failure report:\n\n```\nThis round's own fixer report (_lym/reviews/code/round-1-fixer-report.md) was written before this gate ran. Rewrite it to reflect the repair you are about to make.\n```\n\nThat line asks for a repair that the budget-only failure cannot use.\n\n## Why it is abnormal\n\nA failure the gate already classes as unmendable by a fixer is sent through the bounce and review loop anyway.\nEach pass spends a review and fix round and a bounce budget, then ends in a halt that needs the same human decision (cut tests or `lym gate baseline raise`).\nThe halt kind also differs for one cause, so the driver cannot tell them apart by kind.\n\n## What to do\n\nWhen the gate classes the failure as budget-only, stop the loop at the first sighting with one halt kind, before any bounce or review round is spent.\nLeave the fixer-report rewrite demand out of a failure no fixer repairs.\nMake the Finalize way forward name the verb that returns the run.\n\nProvenance: peer-service-pairing/loom-halt.md, peer-service-pairing/loom-halt-2.md, peer-service-pairing/loom-halt-3.md, triage-line-undelivered/loom-halt.md, burler-fix-rerun-no-review/loom-halt.md, halt-note-flattens-stop-report/loom-halt.md\n",
       "created": "2026-12-18T19:44:34Z",
       "revised": "2026-12-18T19:44:34Z"
+    },
+    {
+      "id": 3073,
+      "handle": "B2",
+      "slug": "halt-note-flattens-stop-report",
+      "title": "Halt note flattens the stop report and cuts the log tail mid-line",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "friction"
+      ],
+      "issues": [
+        505
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #505](https://github.com/Knatte18/loomyard/issues/505).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/verify/verify-15.log`.\n\n## What happened\n\nThe `loom-halt` note flattens the stop report into one run-on line.\nThe report's newlines are gone, so the \"Log tail\" and the gate's own `gate test:` lines run together and cut off mid-word with `...`.\n\nQuoted from a halt note (Code-Bouncer, `bounce-budget-exhausted`):\n\n```\n...Full log: .lym/verify/verify-15.log Log tail: om/Knatte18/loomyard/internal/testkit/envkit\t3.950s --- PASS: TestEnforcement_FabricVocabulary/tree-scan (3.97s) --- PASS: TestEnforcement_FabricVocabulary (3.97s) === RUN   TestEnforcement_LocationLiterals ...\ngate test: budget finding: tier1 .../farmlive took 81.4s on septim and 64.1s on neve in its re-run, over its budget of 60s, the default; slowest tests: TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn 64.1s, TestAReleaseOfTheServersMachineInstallsOnTheMachi... gate test: the change touches PATTERN.md, cmd/lym/daemonwakeups_test.go, ...\n```\n\nThe tail also begins mid-path (`om/Knatte18/...`), so the cut is made on bytes and not on a line.\n\n## Why it is abnormal\n\nA halt note is what the operator, the driver and the reflection pass read to learn why a run stopped.\nWith the lines joined, the one finding that matters (the budget finding line) is buried among passing-test output and cut inside a test name.\nThe way forward the report itself names, \"each package's budget finding line in the output names what rose\", cannot be followed from the note.\n\n## What to do\n\nKeep the stop report's line structure when the halt note is written, and cut a log tail at a line boundary.\nPut the failure lines (budget findings, failed runs) ahead of the passing-test tail.\n\nProvenance: halt-note-flattens-stop-report/loom-halt.md, peer-service-pairing/loom-halt.md, triage-line-undelivered/loom-halt.md\n",
+      "created": "2026-12-18T19:44:41Z",
+      "revised": "2026-12-18T19:44:41Z"
     }
   ],
   "prime_owner": "neve",
