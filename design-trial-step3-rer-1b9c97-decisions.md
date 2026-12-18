@@ -1,6 +1,6 @@
 # Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed
 
-`trial-step3-rer-1b9c97-decisions` · Task · research, shuttle · starting · Open-Window
+`trial-step3-rer-1b9c97-decisions` · Task · research, shuttle · starting · Seed-IDE
 
 Rerun step 3 of the tenter trial now that 42084e2a7 stops counting writes into tenter's private home as host writes.
 The last run's report is `docs/research/trial-step3-rerun-cs-sbone.md`.
