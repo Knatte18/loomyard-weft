@@ -1,0 +1,34 @@
+verdict: resume
+reason: |-
+  Code-Bouncer round 1 escalated with cause decision. The task's scope is closed, round 1 is below the hard cap,
+  the brief names no refusal, the round holds no BLOCKING finding, and the live gate is green (live_red: false).
+  The fixer fixed F4 to F7. The three decision findings F1 to F3 are ones the board entry and the record leave open,
+  so I ruled each one under the arbiter's rulings, keeping to the narrower reading.
+  F1: I checked lymnet/peerservice/link.go. The link takes the peer's name and key on its claim alone.
+  Off WSL only untagged machines of the operator's own tailnet user reach the service, and D12's Bound already
+  gives up the user check in WSL. A pushed release is signed, and the receiver installs it only once
+  lymrelease.Install has verified and probed it. So the gap stays inside D12's bound.
+  Proving key possession would add a protocol step that the record does not ask for.
+  The docs that state the WSL bound (peerservice doc.go and the PATTERN-peer-join background file) do not say yet that
+  the link and a release push follow from that bound. That doc work belongs to the PATTERN-peer-join and D12 docs the
+  task delivers, so I ruled it in scope.
+  F2: I checked lymnet/farmserve/peerservice.go. peerServiceTestFlags admits only loopback IPs and ports, and both flags must be given together.
+  The mode still takes the peers-directory lock, and the test policy file is kept apart from the real one.
+  D3 keeps the release-install and push tests in lym on a lymbin-built production lym, and D16's criterion
+  asks for such a test of two peer services. So the record itself asks for this seam in the shipped program.
+  Loopback is not a network address that another machine reaches. The pattern background file still has to name the exception,
+  so I ruled that in scope.
+  F3: a failed read other than ErrNoTailscale keeps the last good status and retries in ten seconds.
+  D12 asks for the re-read and says nothing about what holds in the meantime. Dropping every link on a transient read error
+  would trade a short-lived stale admission for flapping links. I accepted the gap, and it needs no change.
+  Since F1 and F2 leave fixer work, I recorded a continue that rules both in scope.
+verbs:
+  - |-
+    lym loom circling continue peer-service-pairing --in-scope F1 --in-scope F2 --why "Arbiter rulings at round 1 (decision): F1 accept the claim-based link identity as inside D12's WSL bound, build no key-possession proof, and state the bound in lymnet/peerservice/doc.go under Link and pattern/PATTERN-peer-join.md under The WSL bound; F2 keep the loopback-only -test-listen/-test-peer/-test-recheck flags, which D3 and D16's lymbin-built release test ask for, and state that test-only loopback exception in pattern/PATTERN-peer-join.md under Discovery; F3 accept that the last good tailnet status stands across failed reads, no change."
+rulings:
+  - finding: F1
+    call: "Accept the gap: a link and a release push go to whoever claims an approved peer's name and public key, which off WSL only the operator's own untagged tailnet machines can reach and in WSL is the reach D12's Bound already concedes; build no key-possession proof. The fixer adds one sentence saying so to lymnet/peerservice/doc.go under Link and to pattern/PATTERN-peer-join.md under The WSL bound, and also says there that a received release still installs only once verified against the trusted key, newer and probed."
+  - finding: F2
+    call: "Keep the -test-listen, -test-peer and -test-recheck flags of the peer service mode: they admit loopback addresses only, and D3 and D16 ask for a test of two peer services on a lymbin-built production lym, which needs this seam. The pattern's bind clause holds for every non-loopback address. The fixer adds to pattern/PATTERN-peer-join.md under Discovery one line saying that the mode's test-only flags bind and dial loopback addresses alone, and nothing else."
+  - finding: F3
+    call: "Accept the gap: after a failed tailnet status read other than no-tailscale, the last good status, its listeners and its links stand until a read succeeds, which D12's re-read on failure allows; no change."
