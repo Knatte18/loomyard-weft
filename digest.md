@@ -3,6 +3,23 @@
 The important events of the 24 hours up to 2026-12-18T21:28:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## creel-machine-ma-followup-2b2ddd
+
+- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:27 settle by ly:RELAY: relayed ly:orch's answer to question #9662 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
+- 12-18 21:27 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:22 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:22 board-write by ly:orch: changed T8 creel-machine-ma-followup-2b2ddd: handle S1 → T8, kind note → task, recipe none → raddle, released, because Motif run landed its Sketch; promote it to its raddle task, which waits on nothing
+- 12-18 21:22 landing by ly:DOBBY: creel-machine-ma-followup-2b2ddd: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get creel-machine-ma-followup-2b2ddd shows it
+- 12-18 21:22 board-write by operator: changed S1 creel-machine-ma-followup-2b2ddd: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
+- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
+- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
+- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
+- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
+- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
+
 ## tent-local-tcp-blocks-vstest
 
 - 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
@@ -18,22 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: body, profile none → driver, recipe none → darn, title, touches, because Promoted research note: a trial against real sandbox hubs takes profile driver
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: handle R1 → T3, kind note → task, status none → draft, because research-note row: its wait tent-probe-private-home landed as 42084e2a7
 - 12-18 20:33 board-write by ly:orch: changed R1 trial-step3-rer-1b9c97-decisions: handle F2 → R1, labels, because The note is a trial rerun, so its type is research; it then promotes by the research-note row once tent-probe-private-home lands
-
-## creel-machine-ma-followup-2b2ddd
-
-- 12-18 21:27 settle by ly:RELAY: relayed ly:orch's answer to question #9662 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
-- 12-18 21:27 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:22 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:22 board-write by ly:orch: changed T8 creel-machine-ma-followup-2b2ddd: handle S1 → T8, kind note → task, recipe none → raddle, released, because Motif run landed its Sketch; promote it to its raddle task, which waits on nothing
-- 12-18 21:22 landing by ly:DOBBY: creel-machine-ma-followup-2b2ddd: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get creel-machine-ma-followup-2b2ddd shows it
-- 12-18 21:22 board-write by operator: changed S1 creel-machine-ma-followup-2b2ddd: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
-- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
-- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
-- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
-- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
-- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
 ## raddle-cross-hub-depends
 
