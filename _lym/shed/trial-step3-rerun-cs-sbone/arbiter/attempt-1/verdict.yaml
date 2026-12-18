@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Bouncer escalated with cause decision on one LOW decision finding, F1: the run turned
+  shuttle.tenting off on lyt, outside the Idea, with no start run there. The task's scope is closed, and neither
+  the board entry nor the decision record settles lyt, so I ruled F1 under my rulings: accept the gap. lyt runs the
+  same approved shipped policy on the same tenter v0.13.0, and the write-probe refusal is deterministic. That is
+  documented in docs/research/trial-step3-rerun-cs-sbone.md and filed as task tent-probe-private-home. So tenting
+  off on lyt is the state that keeps lyt's runs from halting. Switching it back on (option b) is a hub-orch or
+  operator write from the prime, which no run agent can make. The note reports the switch-off truthfully and the
+  review asks for no text change, so the ruling leaves no fixer work. Board note trial-step3-rer-1b9c97-decisions
+  already carries the later rerun and turning lyt on again, so no new follow-up is filed. The round has no
+  BLOCKING finding. The fixer fixed F2 and F3 (commits 9f8dd0135, 5ac272c42), and its guard gate passed. The
+  judge's verdict is CONVERGED. The refusal section is none. So the segment is closed with accept.
+verbs:
+  - |-
+    lym loom circling accept trial-step3-rerun-cs-sbone --why "Arbiter ruling F1: accept lyt with shuttle.tenting off until the write-probe fix (tent-probe-private-home); the note reports the switch-off truthfully and board note trial-step3-rer-1b9c97-decisions already carries turning lyt on again. No fixer work, no BLOCKING finding, F2/F3 fixed, guard gate green."
+rulings:
+  - finding: F1
+    call: |-
+      Accept lyt with shuttle.tenting off until the write-probe fix in tent-probe-private-home lands. The note's account stands unchanged, and turning lyt on again is left to board note trial-step3-rer-1b9c97-decisions.
