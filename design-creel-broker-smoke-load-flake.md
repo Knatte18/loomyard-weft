@@ -2,6 +2,8 @@
 
 `creel-broker-smoke-load-flake` · Task · bug, creel, testkit · draft
 
+Depends on: [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md)
+
 ## Seen
 
 `internal/creelcli`'s `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` failed on Neve
