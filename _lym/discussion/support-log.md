@@ -38,7 +38,7 @@ Findings merged across lenses:
 - walkthrough 8: NuGet needs an absolute path. Fixed: D5's settings expand `~/`.
 - leanness 1, 3, 4, 5, 6, 7: rationales re-arguing rejected options, repeated lists and restatements. Fixed: rationales cut to the positive reason, the change list kept in D1 alone, the restating lines cut.
 - leanness 2: Scope Out restates D1 and D2's owners. Fixed: the Out line points at D1 and D2.
-- leanness (outside lens): D2's criterion hedged its tier. Fixed: tier 2 in `internal/tenting`.
+- leanness (outside lens): D2's criterion hedged its tier. Fixed: tier 2 in `internal/tenting`, moved to tier 1 by the round-1 review's F2.
 
 ## Rejected alternatives
 
