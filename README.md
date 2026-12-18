@@ -27,11 +27,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 3d · Owner `neve`
 
-### Sketches (1)
+### Ready (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Creel machine mail over a peer link without Slack** | [`creel-machine-ma-followup-2b2ddd`](design-creel-machine-ma-followup-2b2ddd.md)<br>[Sketch](decision-creel-machine-ma-followup-2b2ddd.md) |  | 1h<br>0m | creel, farm |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T8 | **Creel machine mail over a peer link without Slack** | [`creel-machine-ma-followup-2b2ddd`](design-creel-machine-ma-followup-2b2ddd.md)<br>[Sketch](decision-creel-machine-ma-followup-2b2ddd.md) | raddle |  | 1 | `A [1]` | 1h<br>0m | creel, farm |
 
 ### Research (1)
 
