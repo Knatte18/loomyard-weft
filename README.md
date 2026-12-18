@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 21:30 UTC; every age below is as of then.
+Rendered 2026-12-18 21:32 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Creel machine mail passes the send gate over a mail-carrying peer link without Slack** | [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)<br>[Sketch](decision-creel-machine-mail-link-gate.md) | darn · light | Darn-Write | neve | `B [2]` | 2m<br>2m | creel, slack, farm, testkit, pattern |
+| T3 | **Creel machine mail passes the send gate over a mail-carrying peer link without Slack** | [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)<br>[Sketch](decision-creel-machine-mail-link-gate.md) | darn · light | Darn-Write | neve | `B [2]` | 3m<br>3m | creel, slack, farm, testkit, pattern |
 
 ### Research (1)
 
@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T9<br>T14 |  |  | 42m<br>30m | dobby, batten |
+| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T9<br>T14 |  |  | 43m<br>31m | dobby, batten |
 
 ### Enhancements (1)
 
@@ -73,25 +73,25 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light | Darn-Write | neve | `A [1]` | 19m<br>19m | shuttle |
+| T4 | **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light | Darn-Write | neve | `A [1]` | 20m<br>20m | shuttle |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid | T4 |  |  | 19m<br>6m | shuttle |
+| T5 | **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid | T4 |  |  | 20m<br>7m | shuttle |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T2<br>T4<br>T5 |  |  | 1h<br>6m | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T2<br>T4<br>T5 |  |  | 1h<br>7m | shuttle, cwd, gate, codex, docs |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | T4 |  | 13m<br>0m | shuttle |
+| R1 |  | **Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | T4 |  | 15m<br>1m | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (9)
 
@@ -101,7 +101,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 4h<br>1h | gate, landing, burler, farm, shed |
+| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 4h<br>1h | gate, landing, burler, farm, shed |
 | T7 | **Raddle proposals refuse a cross-hub depends_on**<br>• raddle-propose finds depends-unknown for a <hub>:<slug> wait the board itself holds | [`raddle-cross-hub-depends`](design-raddle-cross-hub-depends.md) | darn · solid | Darn-Write | neve | `A [1]` | 1h<br>1h | board |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | Darn-Write | neve | `A [1]` | 3h<br>3h | dobby |
 
