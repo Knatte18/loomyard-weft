@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:28:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:28:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-catchup-board-ahead
+
+- 12-18 21:28 landing by ly:DOBBY: dobby-catchup-board-ahead: landed as 945d779a1c5d
+- 12-18 21:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 21:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 21:20 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.
+- 12-18 20:59 run-start by ly:DOBBY: started the run's first pass
+- 12-18 18:40 board-write by ly:orch: changed T15 dobby-catchup-board-ahead: touches, because Triage asked for its touches: the refusal lives in boardengine, the start catch-up in battencli, and the dobby catch-up in dobbyengine.
+- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: released, status draft → none, because Release of the darn task made from B1 by triage, deps set.
+- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
+- 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
+- 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -71,18 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 21:24 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
-## dobby-catchup-board-ahead
-
-- 12-18 21:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 21:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 21:20 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.
-- 12-18 20:59 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:40 board-write by ly:orch: changed T15 dobby-catchup-board-ahead: touches, because Triage asked for its touches: the refusal lives in boardengine, the start catch-up in battencli, and the dobby catch-up in dobbyengine.
-- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: released, status draft → none, because Release of the darn task made from B1 by triage, deps set.
-- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
-- 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
-- 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
 ## burler-fix-gate-no-comment-lint
 
