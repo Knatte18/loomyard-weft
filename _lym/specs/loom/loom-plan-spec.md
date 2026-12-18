@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=8b243321fb4d1f890ffe10be99eb032d0a513fbcc2bf757b5f197ca23f455a74 build=7e9da9515e0abdfa6ed006d6f0b1079c9422a5b9 time=2026-12-17T10:22:19Z -->
+<!-- lym-stencil: sha256=d50f2e62603aabe543a57396e29023abd2d362369ca1602400be6920419c567e build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 # Loom plan-spec — flat card list
 
@@ -24,16 +24,10 @@ The contract is split by need; read the file that covers what you are doing.
 
 ## What a card is
 
-The smallest change that:
-
-1. **Builds on its own** — the whole module builds immediately after the card's commit,
-   so no card references a symbol no earlier card creates.
-2. **Is independently committable** — a meaningful, revertible git commit on its own.
-3. **Carries the coverage for any new behavior it introduces**; the card's own targets include the test that covers it.
-   Pure refactors and renames may rely on existing tests.
-   A stencil's static prose is not behavior a test covers;
-   a stencil card carries a test only when it changes one of these:
-   a marker, a value Go fills, reads or names, a fragment Go chooses, or a rule a scan across stencils checks.
+What a card is, the smallest change that builds on its own, commits on its own and carries the coverage for what it introduces,
+is the `### What a card is` section of the plan-format block `loom-block-plan-format`, which the plan writer's prompt carries.
+That block is deployed as `loom/loom-block-plan-format.md` under the hub's stencils directory, the Bolt checkout's `_lym/stencils/`.
+This spec does not restate it.
 
 The card is the plan's unit.
 How webster groups cards into batches is no card property; `internal/batcher`'s package doc describes it.
@@ -246,20 +240,8 @@ A later card naming the moved file at its new path therefore gets a false `path-
 reorder the cards, or name the pre-move path.
 
 A plan with any `Rename` group carries `## Rename mechanic` in `00-overview.md` (`rename-mechanic-missing`).
-The section is reproduced verbatim:
-
-```markdown
-## Rename mechanic
-
-1. For a file pair (both sides file self glyphs or paths), run `git mv <old> <new>` FIRST, before any other change to the moved file.
-2. Then make ONLY surgical edits (package declaration, imports, identifier
-   retargeting) — no unrelated rewrites.
-3. A genuinely new file with no predecessor belongs in a separate `Create` card, never folded
-   into the `Rename` pair.
-4. Never write the relocated file from scratch and delete the original — that loses
-   git history exactly as an unstructured create+delete pair would.
-5. For a symbol pair, run the hub's structure-aware rename tool the implementer prompt names (`language.rename_tools`), never a text or regex replace, then grep for zero remaining old-name references and confirm the symbol's doc comment opening names the new name.
-```
+The section is reproduced verbatim from the stencil `loom-fragment-rename-mechanic`, which the plan writer's prompt carries.
+That stencil is deployed as `loom/loom-fragment-rename-mechanic.md` under the hub's stencils directory, the Bolt checkout's `_lym/stencils/`.
 
 A hub with an empty `language.rename_tools` list cannot run a symbol pair (`rename-tool-missing`).
 Before a batch holding a symbol pair begins, each `language.rename_checks` command runs from the worktree root;
@@ -454,7 +436,7 @@ Tests and help text are updated, and the row mapper is relocated ahead of a late
 
 ## Rename mechanic
 
-<the canonical section above, verbatim>
+<the section the stencil loom-fragment-rename-mechanic holds, verbatim>
 ```
 
 `_lym/plan/01-json-row-type.md`:
