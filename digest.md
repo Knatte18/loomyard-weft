@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:01:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:01:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hubforge-onerepo-fabric-teardown
@@ -731,7 +731,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:24 landing by ly:DOBBY: gate-package-ratchet: landed as a5749f134903
 - 12-17 11:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 11:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 11:01 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter: F1-F5 verified closed, live gate green. Ruling on F11: the gap is accepted for this run. Counts cover git, the kits' own processes, tmux servers and time.Sleep, and CPU time covers the rest. A follow-up board note routes direct process starts and timer waits through internal/testkit.
 
 ## T6 gate-package-rat-followup-6a6f0c
 
@@ -742,6 +741,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 11:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T2 batten-fabric-test-restructure: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; created T10 hubforge-onerepo-fabric-teardown (task); created T34 hubforge-batten-beam-board-fab (task)
