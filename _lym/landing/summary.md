@@ -1,30 +1,42 @@
-# shuttle run: take a repeatable --skill as shuttle open does
+# Add a repeatable --skill flag to lym shuttle run
 
-`lym shuttle run` had no way to preload skills.
-With `claude.session_scope` on, the claude engine turns a plugin on only when the session preloads one of its skills,
-so a session started with `lym shuttle run` got every plugin off,
-and the Skill tool answered Unknown skill for `scribe:*` and `ly:*` skills.
+With `claude.session_scope` on, `resolveSessionScope` in `internal/shuttleengine/claudeengine/scope.go` turns a plugin on only when the session preloads one of its skills.
+`lym shuttle open` takes `--skill`; `lym shuttle run` had no such flag.
+A session started by hand with `lym shuttle run` therefore preloaded no skill and got every plugin off.
+Its `settings.json` held `enabledPlugins` with `scribe@scribe:false` and `ly@loomyard:false`, and Skill answered Unknown skill for `scribe:prose` and the like.
 
-## Change
+`lym shuttle run` now takes a repeatable `--skill`, as `lym shuttle open` does.
+Each value lands in the run spec's `Skills` in the order given.
+The existing skill loading is expected to then load those skills in the session's first turn, before the prompt, and the session scope to turn their plugins on; the diff does not show this.
 
-- `lym shuttle run` takes a repeatable `--skill`, the same flag `lym shuttle open` takes, and sets `shuttleengine.Spec.Skills` from it in the order given (`internal/shuttlecli/run.go`).
-- The verb's help text says how the skills load and why a run that needs a plugin's skills names them.
-- `docs/overview.md` notes the flag beside `lym shuttle run --model`.
+## Changes
+
+- `internal/shuttlecli/run.go`: new `--skill` string-array flag, passed through as `Spec.Skills`.
+  The command help and the file header describe it.
+- `internal/shuttlecli/cli_test.go`: `TestRunCmd_FocusFlag` becomes `TestRunCmd_FlagsReachSpec`, and gains a case that passes two `--skill` flags and checks `Spec.Skills` holds both in order.
+  The existing `--focus` cases now also check that `Spec.Skills` stays empty when no flag is given.
+- `docs/overview.md`: the `lym shuttle run` entry names `--skill`.
 
 ## Design decisions
 
-- The check that each preloaded skill was loaded is the one every run with `Spec.Skills` already gets:
-  the runner awaits the load turn, asks once more for each skill the session did not load, then skips it with a logged warning before typing the prompt.
-  An engine without the skill-loader capability refuses a run that names skills at start.
-  So the flag needs no check of its own in the CLI.
-- `--role` on `lym shuttle run` stays a strand-name token and adds no role skill list; only `--skill` names skills.
+- The change only maps the flag to `Spec.Skills`; it adds no loading code.
+  The header comment in `run.go` states the loading behaviour that applies: a skill the session reports missing is asked for once more, and one still unloaded is skipped with a logged warning.
+  An engine that cannot load skills refuses the run.
+  The diff does not touch that loading code, so a reviewer should confirm it behaves as the comment says for a `run`.
+- The check lym makes for its own roles, that each preloaded skill was loaded, is not added by this change.
+  A skill still unloaded is skipped with a warning rather than failing the run, so a `run` does not fail on a skill that did not load.
+  Whether that check should also cover `run` is left to the reviewer to decide.
 
-## Tests
+## To check by hand
 
-`TestRunCmd_FocusFlag` in `internal/shuttlecli/cli_test.go` gains a `SkillsInOrder` row and a `Spec.Skills` assertion on every row.
-On the base the row fails, since cobra refuses the unknown `--skill` flag.
+- The `lym shuttle run` help text for the API-error outcomes was shortened.
+  The old sentence said a run whose session died stalled on an API error ends with outcome `died`, deathCause `api-error` and the error in `apiError`.
+  The new sentence, in `internal/shuttlecli/run.go`, says a session that died stalled on an API error ends `died`, deathCause `api-error`, and no longer says the error is in `apiError` on the envelope.
+  Restore that fact in the help if the envelope still carries it.
+- Not run: a live `lym shuttle run --skill ...` against a real claude session with `claude.session_scope` on, to see the plugin turned on in `settings.json`.
+  The unit test reads `Spec.Skills` through a capturing engine fake only.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shuttlecli
+**Blast radius:** shuttle
