@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-18 17:51 UTC; every age below is as of then.
+Rendered 2026-12-18 17:52 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -18,7 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 6h<br>3h | gate, farm |
 | T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | landing · Finalize | neve | `A [1]` | 5h<br>1h | burler, shed, gate |
 | T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | loom, burler |
-| T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1h<br>1h | reed, testkit |
+| T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 1h<br>1h | reed, testkit |
 | T27 | **Finalize re-halts at the parent lock after each goto/resume the halt note prescribes** | [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md) | darn · solid | Darn-Write | neve | `A [1]` | 1h<br>1h | landing, tender, loom |
 
 ## Layer A (4)

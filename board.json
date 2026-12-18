@@ -766,7 +766,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`TestTypingLag` (`docs/research/reed/typing-lag`) failed at every `-p` setting of the Neve tier2 bench\n(`docs/research/neve-gate-parallelism-bench.md`):\nthe reed server's status-format lines hold no `#()` job, which the test expects.\nThe finalize gate key skips the test, so the failure shows on no landing.\n\n## Idea\n\nDecide from the code whether the status bar dropping its `#()` job is intended.\nIf it is, rewrite the test to measure typing lag against the status bar as it is now.\nIf it is not, restore the job.\nThen remove the test from the finalize key's skip list, so it guards again.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-18T15:53:05Z",
       "revised": "2026-12-18T16:48:07Z",
       "released": "2026-12-18T15:54:02Z",
