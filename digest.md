@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:14:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:14:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## costkit-kernel-counts
+
+- 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## tenting-dotnet-nuget-denied
 
@@ -64,12 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
 - 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
-
-## costkit-kernel-counts
-
-- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## farm-skipped-tests-run-local
 
