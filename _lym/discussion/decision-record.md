@@ -308,3 +308,9 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 - Review: D12: the glossary and core glossary carry the lines D12 gives.
 - Review: D1, D2, D3, D5: `docs/overview.md`'s autonomy prose names two levels, the run relay and the module's new part,
   and no `held` verdict or level condition on run machinery.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-8107bd -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 1 at Code-Bouncer of run autonomy-board-module: Option (a). While the module runs, it mails triage, sweep and triage-conclusion lines only to the worktree's own orch. Add a Deps seam to internal/autonomyengine, such as LineOrch func() (string, bool), use it in mailOutcome for those kinds, and wire it in dobbyAutonomyModule to ownLiveOrchStrand(worktree). A mail that fails because that orch is not live keeps the notes fresh (D7). Release offers, intake and tidy mail keep the nearest live orch. docs/overview.md:1168 and internal/beamcli/doc.go:39 stay as they are, and a test pins the own-orch routing.
+<!-- /lym:ruling arbiter-r1-8107bd -->
