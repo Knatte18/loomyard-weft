@@ -1,0 +1,16 @@
+{
+  "slug": "farm-release-swa-followup-73d2f5",
+  "handle": "T21",
+  "title": "Keep a farm's running release the caller does not hold",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "aef95feacdffe201443492919419457d6c14830f",
+  "landing_time": "2026-12-18T20:27:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
