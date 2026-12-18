@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:40:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:40:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 autonomy-two-lev-followup-a5f6b1
+
+- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
+- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
+- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## planparser-extensionless-targets
 
@@ -646,11 +652,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
 - 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
 - 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
-
-## E5 autonomy-two-lev-followup-a5f6b1
-
-- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
-- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## E3 dobby-pass-wave-followup-004f87
 
