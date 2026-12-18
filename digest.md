@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T09:07:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T09:07:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-two-levels
 
+- 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
 - 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
@@ -719,9 +720,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:18 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:11 board-write by ly:orch: changed T32 test-rule-one-place: depends_on
 - 12-17 09:09 board-write by ly:orch: changed T32 test-rule-one-place: project none → gate-speed
-- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: released, status draft → none, because E2 as a darn task: no feature label and no operator hold, waits set
-- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: depends_on, because E2 as a task: the waits the triage line names for the note
-- 12-17 09:07 board-write by ly:triage: changed T32 test-rule-one-place: handle E2 → T32, kind note → task, profile none → solid, recipe none → darn, status none → draft, because E2 alone as a group: an enhancement note becomes a darn task; solid as the change spans several stencils and the pattern file
 
 ## step-loop-idle-stalled-unbounded
 
@@ -820,5 +818,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T33 test-prune-heavy-packages: released
 - 12-17 09:11 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released; changed T32 test-rule-one-place: released
 - 12-17 09:09 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-packages` (`test-prune-heavy-packages`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-prune-heavy-packages`, because Made the lone enhancement note E5 a darn task of profile solid, since it changes tests across several packages, set its waits to the five entries the triage line named, and released it.
-- 12-17 09:07 settle by ly:triage: the triage agent settled its line: tasks made: `test-rule-one-place` (`test-rule-one-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-rule-one-place`, because E2 is a lone enhancement note, so it became the darn task test-rule-one-place (T32) with profile solid, as the change spans several stencils and a pattern file; it is released after the waits the line names.
 
