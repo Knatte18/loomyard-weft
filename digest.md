@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:58:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:59:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-two-levels
+
+- 12-18 10:59 landing by ly:DOBBY: autonomy-two-levels: landed as 35994d3c9c9b
+- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 09:32 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-18 09:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 09:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-18 09:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, round 2, cause decision: F1 accepted as a gap, as ruling arbiter-r1-6cca84 already reads (drift is registered HubWide in internal/configreg/configreg.go, so no hub worktree holds a tracked drift.yaml layer to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file). F3 accepted as a gap, as ruling arbiter-r1-a5f6b1 already reads (operatorStepLine names the hold and Slack post this build makes; D3's user note is outside this part's Delivers, follow-up board note autonomy-two-lev-followup-a5f6b1). Neither ruling leaves fixer work; the round holds no BLOCKING finding, its judge verdict is CONVERGED and its live gate is green. Note for landing: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes.
+- 12-18 09:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
+- 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
 
 ## T52 dobby-pass-wave-followup-5af1cb
 
@@ -143,20 +158,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
 - 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
 - 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
-
-## autonomy-two-levels
-
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 09:32 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 09:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 09:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 09:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, round 2, cause decision: F1 accepted as a gap, as ruling arbiter-r1-6cca84 already reads (drift is registered HubWide in internal/configreg/configreg.go, so no hub worktree holds a tracked drift.yaml layer to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file). F3 accepted as a gap, as ruling arbiter-r1-a5f6b1 already reads (operatorStepLine names the hold and Slack post this build makes; D3's user note is outside this part's Delivers, follow-up board note autonomy-two-lev-followup-a5f6b1). Neither ruling leaves fixer work; the round holds no BLOCKING finding, its judge verdict is CONVERGED and its live gate is green. Note for landing: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes.
-- 12-18 09:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
-- 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
 
 ## T8 dobby-runs-in-process
 
