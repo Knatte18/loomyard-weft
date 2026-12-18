@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:03:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:04:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hubforge-onerepo-fabric-teardown
 
+- 12-18 11:04 settle by ly:AUTONOMY: relayed the answerer's answer to question #9231 to ly:hubforge-onerepo-fabric-teardown:darn, because the answerer answered within the run's records
 - 12-18 11:03 settle by ly:AUTONOMY: started an answerer for question #9231 from ly:hubforge-onerepo-fabric-teardown:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:01 run-start by ly:DOBBY: started the run's first pass
 
