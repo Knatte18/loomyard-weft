@@ -70,6 +70,28 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Weave",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Code-Bouncer",
+      "at": "2026-12-18T17:51:48Z",
+      "started_at": "2026-12-18T17:51:48Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Code-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Code-Bouncer",
+      "at": "2026-12-18T17:51:52Z",
+      "started_at": "2026-12-18T17:51:52Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Code-Bouncer",
+      "machine": "neve"
     }
   ]
 }
