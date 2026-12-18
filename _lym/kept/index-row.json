@@ -1,0 +1,16 @@
+{
+  "slug": "scoper-none-silent-nested-module",
+  "handle": "T23",
+  "title": "Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f61f47d219b08fb1d3e3091af97ab148c3a74b53",
+  "landing_time": "2026-12-18T15:55:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
