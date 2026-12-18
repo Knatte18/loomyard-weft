@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:02:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:03:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hubforge-onerepo-fabric-teardown
 
+- 12-18 11:03 settle by ly:AUTONOMY: started an answerer for question #9231 from ly:hubforge-onerepo-fabric-teardown:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:01 run-start by ly:DOBBY: started the run's first pass
 
 ## dobby-death-unnoticed
@@ -729,15 +730,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-package-ratchet
 
 - 12-17 11:24 landing by ly:DOBBY: gate-package-ratchet: landed as a5749f134903
-- 12-17 11:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 11:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## T6 gate-package-rat-followup-6a6f0c
 
 - 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: released, status draft → none
 - 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: depends_on
-- 12-17 11:02 board-write by ly:triage: changed T6 gate-package-rat-followup-6a6f0c: body, handle E2 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of the single note gate-package-rat-followup-6a6f0c: enhancement becomes a darn task, profile solid for a wide change across many test packages
-- 12-17 11:02 board-write by operator: created E2 gate-package-rat-followup-6a6f0c (note)
 
 ## Events with no entry
 
@@ -807,5 +804,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 11:24 board-write by operator: changed P2 gate-speed: order; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T20 gate-package-ratchet
 - 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 11:03 settle by ly:triage: the triage agent settled its line: tasks made: `gate-package-rat-followup-6a6f0c` (`gate-package-rat-followup-6a6f0c`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the single enhancement note a draft darn task T6 with profile solid, since it changes tests across many packages. Left it a draft with no depends_on set, because it stays in project gate-speed, which the draft offer releases; at release it needs the waits the line named (lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, host-step-one-confinement, test-prune-heavy-followup-e53fa5).
 
