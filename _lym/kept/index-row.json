@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-runs-in-process",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0dbcebed4928c643bc59e939c0ba6cb07f2d68e9",
+  "landing_time": "2026-12-18T20:10:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
