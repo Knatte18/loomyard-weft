@@ -142,9 +142,8 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
 - `role-slack.md`: on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself.
 - `role-chases.md`: on a line opening `[dobby chase]`.
 - `role-triage.md`: on any `[dobby triage]` or `[dobby triage-agent]` line, and for the settings that decide when one goes.
-- `role-record-review.md`: on mail from `<shortname>:LOOM` that opens `[discussion-review request]`.
-- `role-code-review.md`: on mail from `<shortname>:LOOM` that opens `[code-review request]`.
-- `role-drift-judge.md`: on mail from `<shortname>:LOOM` that opens `[drift-judge request]`.
+- `role-review-request.md`: on mail from `<shortname>:LOOM` that opens `[discussion-review request]`,
+  `[code-review request]` or `[drift-judge request]`.
 - `role-row-reached.md`: on mail from `<shortname>:LOOM` whose text holds `[row reached]`.
 
 ## The run relay's and the autonomy module's mail
@@ -316,9 +315,7 @@ Never open any other line with `[operator] knock-off`.
 A knock-off holds only its item: the run at its halt, or the entry's step left to the operator.
 It waits for the operator's word with no time-out, while every other run, entry and item goes on.
 lym reminds the operator on Slack, until the event that settles it, only of a knock-off about a run.
-File the bug a repeating stop shows with `lym selfreport create`, never as a task.
-Inside a tent, where `lym selfreport create` refuses, file it as a board note with `lym board upsert` and `"kind":"note"`,
-for the operator to file from a host shell.
+File the bug a repeating stop shows where `role-findings.md` sends a bug, never as a task.
 
 While the slack button of the dobby's orch is off, the relay drops what lym posts to Slack.
 Then relay in your pane each halt whose notice reads `settle: operator`,
@@ -500,7 +497,5 @@ The files beside the role, shipped with it, and the event that makes the orch re
 | `role-slack.md` | on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself. |
 | `role-chases.md` | on a line opening `[dobby chase]`. |
 | `role-triage.md` | on any `[dobby triage]` or `[dobby triage-agent]` line, and for the settings that decide when one goes. |
-| `role-record-review.md` | on mail from `<shortname>:LOOM` that opens `[discussion-review request]`. |
-| `role-code-review.md` | on mail from `<shortname>:LOOM` that opens `[code-review request]`. |
-| `role-drift-judge.md` | on mail from `<shortname>:LOOM` that opens `[drift-judge request]`. |
+| `role-review-request.md` | on mail from `<shortname>:LOOM` that opens `[discussion-review request]`, `[code-review request]` or `[drift-judge request]`. |
 | `role-row-reached.md` | on mail from `<shortname>:LOOM` whose text holds `[row reached]`. |
