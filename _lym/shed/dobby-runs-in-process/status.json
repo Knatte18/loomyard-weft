@@ -238,7 +238,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-18T19:50:04Z",
-      "started_at": "2026-12-18T19:49:28Z"
+      "started_at": "2026-12-18T19:49:28Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261218T195013.227947698Z-3"
     }
   ],
   "product": {

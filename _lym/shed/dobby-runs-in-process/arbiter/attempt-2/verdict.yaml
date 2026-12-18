@@ -1,0 +1,28 @@
+verdict: hand-on
+reason: |-
+  This is a decision escalation at Code-Review round 2. The round is at the hard cap, the extra round is open with no grant, the Refusal section reads none, and the gate is green.
+  Two BLOCKING findings are open: F1 (inprocess-pass-rewrites-process-pause-gate-slug) and F14 (bootstrap-child-ended-outside-runproc).
+  F14 looks answered by the fixer's commits d646dd067 and dd444ed67. In internal/battencli/bootstrapchild.go an in-process pass now starts the child with exec.Command, calls proc.Detach, and registers and removes a runproc record under the new runproc.RoleBootstrap. No reviewer has checked that yet.
+  F1 is not one fixer round short of closing. The fixer built option (b), a hub-scope gate on the whole dobby, and backed it out (78eeee80c). That gate would hold the dobby's own catch-up under a hibernate's hub pause, its wait ignores the pass's context, and it never holds a slug pause or an adopt's hold. Option (a) means carrying each call's slug and context through gitexec, githubclient, gitrepo and fabricengine, well beyond the finding's site.
+  Neither the board entry nor the decision record says anything about pauses, so neither settles F1.
+  Ruling F1 as an accepted gap would leave an open BLOCKING finding with no fixer work. Under my prompt only the run's parent accepts such a round, so I neither grant the extra round nor list rulings.
+  F4 and F6 are decision findings I could rule. My prompt allows rulings only on a resume, and decision add is refused while the scope is closed, so I name my readings in the question instead.
+  I ran no verb and made no commit.
+verbs: []
+question: |-
+  Code-Review round 2 of dobby-runs-in-process is at the hard cap. Two BLOCKING findings are open, F1 and F14, and the gate is green. The run is still awaiting. Which way does it go?
+
+  Facts I checked:
+  - F14 is fixed in internal/battencli/bootstrapchild.go (commits d646dd067 and dd444ed67), but no reviewer has re-reviewed it. An in-process pass now starts the bootstrap child with exec.Command and calls proc.Detach. It registers and removes a runproc record under the new RoleBootstrap, and it checks the cancel before it starts the child. cmd.WaitDelay is kept, and the fixer argues that only closes the pipes after the child exits.
+  - F1 still holds. The dobby starts in the hub root, so InstallNetworkGate returns before it installs a gate. As a result, no hub pause, run pause, adopt hold or hibernate holds or marks a running in-process pass's own git and GitHub calls. According to the change description, a pause still refuses a new pass, and the pass's children keep their own gates.
+  - The setGateSlug comment (inprocess.go:72-74) and the Open risks section of the change description now say this.
+  - The fixer showed that option (b), one gate on the whole dobby, deadlocks a restarted dobby's catch-up under a hibernate's pause. Option (a) carries the slug and context through gitexec, githubclient, gitrepo and fabricengine.
+
+  Options, my recommendation first:
+  1. Accept the round with `lym loom circling accept dobby-runs-in-process`, after recording these rulings with `lym loom decision rule dobby-runs-in-process --by parent`:
+     - F1: accept the gap as the Open risks state it, and file a board note for option (a). That means carrying a pass's slug and context to pauserecord.Network and Admit through gitexec, githubclient, gitrepo and fabricengine, with a gate wait that ends with the pass's context and leaves the dobby loop ungated. Labels: dobby, batten.
+     - F14: answered by the fix in place.
+     - F4: option (b). Containment covers only the pass's own goroutine. Open risks should also say that a recovered panic can leave hub locks held until the dobby restarts, and that a panicking run is retried on each probe tick. File a board note for option (a) of F4.
+     - F6: option (a). Accept the replaced-binary stall as the price of an in-process re-exec, and state it in Open risks and in the dobbyengine doc.
+     Why I recommend this: the unheld calls are the pass process's own short git and GitHub calls, and new passes are still refused under a pause. The memory problem this task fixes, a dobby killed by the kernel with twenty 300 MB children, is ongoing harm. The open-risk text needed for F4 and F6 is work only a further round would do, so after an accept those risks go in the notes.
+  2. Hold the run until option (a) of F1 is built. Choose this if an adopt's or a hibernate's hold over a running pass's pushes must not regress even briefly. Option (a) reaches past this task's touches (dobbyengine, battencli), so it needs the operator's call on scope or a raised hard cap.

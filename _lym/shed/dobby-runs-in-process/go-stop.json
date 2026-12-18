@@ -1,20 +1,20 @@
 {
   "stop": {
-    "id": "20261218T194903.599832690Z-2",
+    "id": "20261218T195013.227947698Z-3",
     "stop_key": {
-      "current_producer": "Code-Burler-Fix",
-      "history_length": 14,
-      "state": "blocked"
+      "current_producer": "Code-Bouncer",
+      "history_length": 16,
+      "state": "awaiting"
     },
-    "history_index": 13,
-    "class": "stale-build",
+    "history_index": 15,
+    "class": "review-escalation",
     "facts": {
-      "class": "stale-build",
+      "class": "review-escalation",
       "settle": "orch",
       "halts_at_row": 1,
-      "halt": "Code-Burler-Fix/20261218T194903.599832690Z-2"
+      "halt": "Code-Bouncer/20261218T195013.227947698Z-3"
     }
   },
-  "open": false,
-  "opened": 2
+  "open": true,
+  "opened": 3
 }
