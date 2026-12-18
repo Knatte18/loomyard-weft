@@ -147,7 +147,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Measure the whole brokered commit step by step** | [`gitshim-faster-c-followup-2ceaf8`](design-gitshim-faster-c-followup-2ceaf8.md) | darn · research |  | 1 |  | 22h<br>22h | git |
 
-## [P0 Root: entries under no project](project-root.md) (24)
+## [P0 Root: entries under no project](project-root.md) (25)
 
 Owner `neve`
 
@@ -221,11 +221,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | T21 |  | 15h<br>15h |  |
 
-### Bugs (1)
+### Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Card gate passes renamed extensionless data files to go test as packages** | [`card-gate-extensionless-renames`](design-card-gate-extensionless-renames.md) |  | 0m<br>0m | gate, webster, parsers |
+| B2 |  | **Card gate's cold fixer leaves an edit uncommitted, which lands in the card's commit** | [`cold-fixer-uncommitted-edit`](design-cold-fixer-uncommitted-edit.md) |  | 0m<br>0m | gate, webster |
 
 ### Enhancements (3)
 
