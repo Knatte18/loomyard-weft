@@ -1,6 +1,6 @@
 # Content a skill and a stencil both need lives in one shared file, which each loads
 
-`skills-only-load-sources` · Task · enhancement, heddle, docs · running · Code-Bouncer
+`skills-only-load-sources` · Task · enhancement, heddle, docs · halted · Code-Bouncer
 
 ## Seen
 
