@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:31:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:31:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## skills-only-load-sources
+## tent-grants-by-c0d30c-decisions
 
-- 12-18 19:31 landing by ly:DOBBY: skills-only-load-sources: landed as 78e9528462b8
-- 12-18 19:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
-
-## T4 tent-grants-by-c0d30c-decisions
-
+- 12-18 19:31 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:31 board-write by ly:orch: changed T4 tent-grants-by-c0d30c-decisions: depends_on, handle S1 → T4, kind note → task, recipe none → raddle, released, because A raddle run only splits the record and reads the board as it stands; the parts it files carry the waits on T23 and T2 (operator, 2026-12-18)
 - 12-18 19:24 board-write by ly:orch: changed S1 tent-grants-by-c0d30c-decisions: depends_on, because Operator chose to wait (2026-12-18): S1 is split only after T23 lands and the full-auto stop fixes, ending with budget-findings-halt-landing, are through.
 - 12-18 18:39 landing by ly:DOBBY: tent-grants-by-c0d30c-decisions: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-grants-by-c0d30c-decisions shows it
@@ -30,6 +24,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
 - 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
+
+## skills-only-load-sources
+
+- 12-18 19:31 landing by ly:DOBBY: skills-only-load-sources: landed as 78e9528462b8
+- 12-18 19:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
 
 ## peer-watch-relea-followup-e1f1b8
 
