@@ -30,6 +30,12 @@ and run once every test a run adds or changes in whatever tier it belongs to, or
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): Guards in the implementing gates, unrun changed tests named and shown to the review
+
+Decision: Build A, B and C in this task. A: mark the dead-code guard //lym:only darn-guards upkeep, so the guard pass after Darn-Write's verify and after Weave runs it once per implementation, and Finalize still skips it. B: a --gate key of scope own gets the card scope's edited-tier run and its unrun-changed-test lines, so darn-write and code-burler-fix run a changed tier1 test once and name each changed test of another tier they leave unrun, with the call that runs it. C: on a pass the verify gate writes those unrun lines to a file under the run's verify dir, and the Code-Review prompt and rubric tell the reviewer to read it and raise any changed test left unrun that the change description does not name as not run.
+
+Rationale: The entry asks that every added or changed test runs once or is reported as not run 'so the review sees that'; the writer's finding 3 shows the review sees no passing call's stderr, so A and B alone leave the entry's goal unmet. C's reach into loomshed, the review prompt and the rubric is the narrow part of the goal, not a new scope.
+
 ## Constraints
 
 ## Auto-mode assumptions
