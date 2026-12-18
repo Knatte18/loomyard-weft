@@ -1,14 +1,14 @@
-Task: check the correctness of the `offerAnswerer` reorder in `internal/relayengine/answerer.go`. This is lens fix-code-correctness.
+```yaml
+lens: fix-code-correctness
+outcome: reported
+```
 
-No findings.
+Task: correctness check of the code this fix changed.
 
-I ran three inputs through the changed function. `offerAnswerer` now calls `readRecord`, then looks up `record.Answerers[item.ID]`, then runs the `answererMaySettle` guard, then calls `startAnswerer`.
+no findings
 
-- **Raddle sender, no answerer entry:** the record reads and the lookup misses. `answererMaySettle` returns false, so `offerAnswerer` returns false and the question goes straight to the orch. This is the same result as before the reorder.
-- **Raddle sender, answerer entry already held** (the review's F2 case): the lookup hits and `offerAnswerer` returns true. The caller forwards nothing, so the orch gets no duplicate. Before the fix this returned false, which was the defect.
-- **`readRecord` fails for a raddle sender:** `offerAnswerer` returns false, as it did before. Nothing starts and the question is forwarded.
-- **Non-raddle sender:** the order of the remaining steps is unchanged, so behaviour is unchanged.
+The diff changes no Go statement, signature or test: the Go edits are the `answererMaySettle` doc comment and the `relayengine` package doc, so there is no branch to trace and no new test to check.
 
-The fix changes no signature, so no caller can break. A raddle question now costs one extra `readRecord` call, which is harmless. The fix adds no test, and the gate passed.
+For the two verbs `role-raddle-split.md` now names, I checked the `--help` output already in context: both are accepted on a raddle run at Raddle-Write, since its filing is not done and its scope is not closed. The file gives only the verb and slug, so the orch still has to supply the required flags (`--by`, `--title` and the rest) from `--help`.
 
-Tool calls: none; the context already held the changed `answerer.go`.
+I made no further tool calls.

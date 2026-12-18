@@ -1,13 +1,21 @@
-Task: challenge the reviewer's proposals for F1, F2, F3 and F4 that the fixer applied as proposed.
+```yaml
+lens: fix-proposal
+outcome: reported
+```
 
-No findings.
+Task: challenge the review's proposals (F1, F2) that the fixer carried out.
 
-- F1, `role-raddle-split.md`: the two-ask split holds. The `[relay] question` forward paragraph and the "no design question" line still read correctly under "the rest of this file applies to the first ask only". A decision-record ask forwarded this way is covered by the new second-ask paragraph.
-- F2, `answerer.go`: moving the `record.Answerers` lookup ahead of `answererMaySettle` changes nothing for raddle senders without an answerer entry. They still return false, and a read error still returns false. The `offerAnswerer` doc comment still matches the new order.
-- F3, `orch-role.md:44` and `role-raddle-split.md:12`: the numbered form `raddle-<n>` matches `agentname.MatchesRole`. That function accepts the base role plus `-` plus an integer suffix, and `NumberRole` starts numbering at 2.
-- F4, `summary.md`: `lym loom validate-description` accepted `**Blast radius:** raddle`.
+**LOW**: `contracts/orchrole/role-raddle-split.md`, the line "and a replaced bullet with `lym loom decision replace <slug>`, then answer with …".
+- **Problem:** the command leaves out `--by parent`, while the `add` command on the line above carries it. The orch copying it as written is refused.
+- **Evidence:** `internal/loomcli/decision.go:1328` refuses a replace whose `--by` is not `parent` or `operator`.
+- **Also needed:** `replace` takes the whole record through `--from` with `--base-sha256`, and the line says neither. `lym loom decision replace --help` shows both.
+- **Origin:** the wording comes from the review's F2 `fix`.
 
-Throwaway repositories created: none.
+No other findings. The raddle recipe has a `Record-Write` row (`contracts/recipes/raddle-recipe.yaml:2`), so `decision add` is accepted during Raddle-Write, which settles the point F2 left unverified.
 
-Tool calls:
-1. `grep` of `internal/agentname/agentname.go` for `NumberRole` and `MatchesRole`. My context did not show how a numbered strand is formed or matched.
+I created no throwaway repositories.
+
+Tool calls, each for something the context lacked:
+1. Grep of `internal/loomrecipe`, `internal/raddleparser` and `orch-role.md`: whether the orch role's opening line agrees with the role file, and where the raddle recipe lives.
+2. Grep for `Record-Write` and `Record-Seed` in `internal` and `contracts`: whether the raddle recipe commits the record before `decision add`.
+3. Grep of `internal/loomcli/decision*.go` for the `--by` checks: whether `replace` requires `--by`.
