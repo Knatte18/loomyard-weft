@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:07:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:07:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-v0-12-0
 
+- 12-18 18:07 settle by ly:orch: hold lift, because ten:orch tagged v0.13.0 with the nested-start temp dir the hold waited for.
 - 12-18 18:07 settle by ly:orch: decision add: Bump to v0.13.0 instead of v0.12.0, because ten:orch tagged v0.13.0 for the nested-start temp dir the earlier decision waited on; v0.12.0 alone breaks nested starts.
 - 12-18 17:41 settle by ly:orch: hold: Waits for a tenter tag that gives nested starts a writable exec temp dir (asked ten:orch)., because Option A would break gating from tented sessions; option B widens what a session can plant.
 - 12-18 17:41 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
