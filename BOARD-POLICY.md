@@ -56,16 +56,19 @@ Any other session follows the rules below at every level.
   When something newer replaces part of it, rewrite the body in one write, dropping what was replaced.
 - Write an operator decision made in chat on an entry no run holds into its body in the same turn.
 - Set a priority only when the operator names one.
-- Where the `task-from-note` or `note-remove-merge` row reads `operator`,
+- Where the `note-to-task` or `note-remove-merge` row reads `operator`,
   keep triage drafts off the board: show a curation proposal in chat, its draft in `.scratch/`,
   and change the board only once the operator decides.
 
 ## Tasks
 
-- Where the `task-from-note`, `release-draft` or `note-remove-merge` row reads `operator`,
+- Where the `note-to-task`, `release-draft` or `note-remove-merge` row reads `operator`,
   the operator decides which notes become tasks and when a task is released:
   propose the bundle and its release, and merge, promote or release only on the operator's go-ahead naming that step,
   never inferred from a question, a rejected alternative or an answer to another question.
+- Where the `note-to-task` row reads `module`, bundle, promote or skip a note of a step that row covers
+  only on a mail of the autonomy module whose instruction gives you that step.
+  A note no mail hands you waits for the module's next line.
 - Making a task of a `feature` note, or releasing a draft task labelled `feature`, is the `feature-note` row's.
   Where that row reads `operator`, propose the step and take it only on the operator's go-ahead naming it.
 - A `research` note's work, a trial included, runs only where the board shows it running:
@@ -94,6 +97,8 @@ Read it, and follow it, whenever you make, promote, bundle or change a task.
   It states who runs each trial program from which directory, the writer from its pane or the operator from a host shell;
   each standing rule of the writer's it lifts for them, such as where scratch files go or no processes from the shell,
   the writer keeping every other rule and shell guard; and any program run with `TMUX` removed from its environment.
+- A bench, trial or measurement never waits for a quiet machine, a load threshold or a count of other runs:
+  its calls run at once, and its report states the load during each call, such as the other runs going and the load average.
 - An entry that measures a `lym` verb its own change alters, such as the cost of a `lym gate test` call,
   plans only its before figures in its run.
 - Put a regression scope the operator decides in discussion in the entry's `run_settings` before its run starts:
