@@ -1,6 +1,6 @@
 # Creel machine mail over a peer link without Slack
 
-`creel-machine-ma-followup-2b2ddd` · Task · sketch, creel, farm · running · Raddle-File
+`creel-machine-ma-followup-2b2ddd` · Task · sketch, creel, farm · done
 
 Decision record: [Sketch](decision-creel-machine-ma-followup-2b2ddd.md)
 
