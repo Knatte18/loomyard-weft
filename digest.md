@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:03:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:04:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## battencli-code-share-restructure
+
+- 12-18 18:04 settle by ly:RELAY: started an answerer for question #9502 from ly:battencli-code-share-restructure:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
+- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## typing-lag-no-status-job
 
@@ -45,15 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
 - 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
 - 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
-
-## battencli-code-share-restructure
-
-- 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
-- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
-- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
-- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## weave-batch-skew-misclassed
 
