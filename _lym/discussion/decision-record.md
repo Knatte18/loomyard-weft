@@ -55,3 +55,7 @@ with a release whose server starts but fails the caller's check, and one that is
 - Ruled by arbiter on 2026-12-18, on finding F4, at round 1 at Code-Bouncer of run farm-release-swap-back: Option (a): keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and already described in docs/gate-farm.md; keepServed keeps the farm's running release whenever the caller holds it, and option (b) needs an offer the farm never sends to a newer caller.
   Follow-up work outside the run, filed as the board note farm-release-swa-followup-73d2f5 (Keep a farm's running release the caller does not hold).
 <!-- /lym:ruling arbiter-r1-73d2f5 -->
+
+<!-- lym:ruling arbiter-r2-f904fd -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 2 at Code-Bouncer of run farm-release-swap-back: Option (a), as ruling arbiter-r1-73d2f5 reads: keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md; the work to keep a farm's running release the caller does not hold is the already-filed board note farm-release-swa-followup-73d2f5.
+<!-- /lym:ruling arbiter-r2-f904fd -->
