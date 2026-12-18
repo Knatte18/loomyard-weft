@@ -1083,18 +1083,13 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "stall-watch-open-concerns",
-        "autonomy-board-module",
-        "raddle-approval-twice-to-orch",
-        "account-cap-after-quota-reset",
-        "landing-cpu-baseline-noise-stops",
         "triage-line-undelivered"
       ],
       "isolated": false,
       "brief": "After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward.",
       "body": "## Seen\n\nOn 2026-12-18 at 10:41:34Z the operator ran `lym beam stop` and `lym beam start` on the prime to move the dobby out of the orch's pane scope.\nThe stop ended every run loop the old dobby drove, each marked `loop-ended-by-lym` by process `lym beam stop`.\nThe new dobby left all of them halted, `failing 1× in a row`, from Worktree-Create through Land,\nthe landed runs' own cleanup rows included.\nEach stop report's way forward is a hand-run `lym shed step \u003cslug\u003e --until-stop`.\nA run the orch restarts that way runs inside the orch's pane scope, the trap the stop was for.\n\n## Idea\n\nA run whose loop `lym beam stop` ended is resumed by the next dobby of its beam, as if the stop had been a pause.\nOnly a cancel or a hand-over to another machine leaves a run halted for its parent.\n",
       "created": "2026-12-18T10:46:33Z",
-      "revised": "2026-12-18T10:46:59Z",
+      "revised": "2026-12-18T14:08:03Z",
       "released": "2026-12-18T10:47:03Z",
       "profile": "light"
     },
