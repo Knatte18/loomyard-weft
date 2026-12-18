@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:40:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:40:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-to-root-driven
+
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 11:34 board-write by ly:orch: changed T20 beam-to-root-driven: released, status draft → none
+- 12-17 11:33 board-write by ly:orch: created T20 beam-to-root-driven (task)
 
 ## test-prune-heavy-followup-e53fa5
 
@@ -399,11 +405,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: released, status draft → none, because triage release: light darn task from note lens-test-rule-pointer, waiting on test-rule-one-place
 - 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: depends_on, because the note points the lenses at the fragment test-rule-one-place ships, which is not on main yet
 - 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
-
-## T20 beam-to-root-driven
-
-- 12-17 11:34 board-write by ly:orch: changed T20 beam-to-root-driven: released, status draft → none
-- 12-17 11:33 board-write by ly:orch: created T20 beam-to-root-driven (task)
 
 ## gate-package-ratchet
 
