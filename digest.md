@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hubforge-pair-templates
 
+- 12-18 10:53 settle by ly:AUTONOMY: batched the held-turn notice #9196 of ly:hubforge-pair-templates:raddle, because its last question was answered at 2026-12-18T10:53:56Z and it has posted nothing since
 - 12-18 10:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9192 to ly:hubforge-pair-templates:raddle, because the orch answered the forward of the question
 - 12-18 10:53 settle by ly:AUTONOMY: handed question #9192 on to ly:orch, because the answerer escalated: The question asks to approve a raddle proposal, or to name what to change in it. A raddle split's approval is the orch's alone. It also raises design choices the record may leave open: the part merge, the edges left out, and a ruling on landingshed's D7 target of a 650 git_calls fall.
 - 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
