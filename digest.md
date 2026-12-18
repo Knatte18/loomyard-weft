@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:40:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:41:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T53 landing-cpu-baseline-noise-stops
+
+- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
+- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## finalize-gate-reruns-same-head
 
@@ -349,12 +356,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
 - 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
-
-## T53 landing-cpu-baseline-noise-stops
-
-- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
@@ -751,7 +752,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 12:20 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the record asks for one start per step and for no process outliving its git, and a per-shell secret on every request and answer line meets both. F3 ruled: accept the missing passing after figure, with no further measurement.
 - 12-17 11:43 settle by ly:AUTONOMY: relayed the answerer's answer to question #8945 to ly:host-step-one-confinement:darn, because the answerer answered within the run's records
 - 12-17 11:43 settle by ly:AUTONOMY: started an answerer for question #8945 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 11:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8938 to ly:host-step-one-confinement:darn, because the orch answered the forward of the question
 
 ## lym-dir-outside-anchor
 
