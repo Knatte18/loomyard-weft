@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:46:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:46:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-dotnet-nuget-denied
 
+- 12-18 06:46 settle by ly:AUTONOMY: handed question #9032 on to ly:orch, because the answerer escalated: The entry and record state the trial's caps but not what the question asks. (a) The Caps lines "The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane" and "At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each" allow the builds. They do not say that the trial's run overrides the asker's standing rule against starting processes from its shell, and the record has no Added after Discussion entry that does. Whether a run's body wins over such a rule is not for the records to settle. (b) The entry never mentions a fresh tree. The only worktree artifact it names is "a policy copy inside the run's own worktree". The plan extracts commit 93bbb45 of `cs` into the run's worktree and builds there, while the Caps say "The trial runs on `cs`". That is a checkout of another commit from another repository, a view across runs, and a choice of where the trial builds that the record leaves open. Cases: the question asks a design choice the record leaves open, it needs a checkout of another commit, and I am in doubt.
 - 12-18 06:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
