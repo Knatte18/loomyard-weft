@@ -1,6 +1,6 @@
 # Cost-baseline gate halts a run for a 0.1 s CPU overshoot
 
-`cost-baseline-gate-noise-floor` · Task · bug, gate, shed · draft
+`cost-baseline-gate-noise-floor` · Task · bug, gate, shed
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
