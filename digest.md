@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:41:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:41:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-runs-in-process
 
+- 12-18 18:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
