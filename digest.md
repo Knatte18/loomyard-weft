@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:37:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:38:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## creel-machine-mail-peer-links
-
-- 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## tent-grants-by-c0d30c-decisions
 
+- 12-18 19:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:31 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:31 board-write by ly:orch: changed T4 tent-grants-by-c0d30c-decisions: depends_on, handle S1 → T4, kind note → task, recipe none → raddle, released, because A raddle run only splits the record and reads the board as it stands; the parts it files carry the waits on T23 and T2 (operator, 2026-12-18)
 - 12-18 19:24 board-write by ly:orch: changed S1 tent-grants-by-c0d30c-decisions: depends_on, because Operator chose to wait (2026-12-18): S1 is split only after T23 lands and the full-auto stop fixes, ending with budget-findings-halt-landing, are through.
@@ -31,6 +25,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
 - 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
+
+## creel-machine-mail-peer-links
+
+- 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## skills-only-load-sources
 
