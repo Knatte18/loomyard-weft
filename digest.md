@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## batten-fabric-test-restructure
 
+- 12-18 16:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 16:58 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Extra round granted for F9. Ruling on F9: the record's entry 'After run moves to the final tree' allows no further after runs, so the 9c7c8085e figures stand; the fixer rewords docs/research/test-git-call-sources.md, docs/research/README.md and _lym/landing/summary.md to say the after run measured tree 9c7c8085e and that the restored remove run in PushAndUnwireATaskPair and the dobby readings test's template copy came later and no run measured them. One round of text edits closes it.
 - 12-18 16:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
