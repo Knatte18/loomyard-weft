@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The stop is a producer error at Code-Burler-Fix: \"round 1 has no accepted review\" (envelope drive-envelope-20261218-133731-9f44.json, field loop.detail; trace b46438f5e45f0b5f.trace.log lines 13 and stderr log). The error's own way forward is \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\". That goto target is Code-Burler-Review, which this tackler may not name (goto is limited to Code-Burler-Fix). A plain resume, or a resume with goto Code-Burler-Fix, would re-run the same row against the same missing review and stop again, so neither settles it. The row order (review before fix for round 1) is the run's state to move, so the run's parent must make the move. I did not inspect the review state in the task worktree; the cause is read from the error text and the stop envelope.",
+  "question": "Round 1 of Code-Burler-Fix has no accepted review. Recommended first: have the run's parent run \"lym loom goto --to Code-Burler-Review\" in the task worktree, let the review run and be accepted, then \"lym loom resume\". Alternative: if the review is already accepted but not recorded, the parent should confirm that state and then resume from Code-Burler-Fix. Choose one; either answer settles this stop.",
+  "goto": "",
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/tackler/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/tackler/attempt-2/verdict.yaml",
+  "case_brief_path": ""
+}

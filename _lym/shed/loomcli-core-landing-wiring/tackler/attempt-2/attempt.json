@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Burler-Fix",
+    "history_length": 17,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "98880ef57f02e58ec189200fee9b4d1d8935baf8",
+    "branch": "loomcli-core-landing-wiring",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-18T13:37:31.768569973+01:00",
+  "deadline": "2026-12-18T13:47:31.768569973+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/drive-reports/drive-envelope-20261218-133731-9f44.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/drive-reports/drive-report-20261218-133731-d903.md",
+  "strand_guid": "aeb6f2e708f7ebc2dcab9b18e973da99"
+}

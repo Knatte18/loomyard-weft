@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "This is an error stop at Code-Burler-Fix: \"round 1 has no accepted review\". The error's own way forward is a goto to Code-Burler-Review, which comes before the current row. The orch made that same move at 12:23:48 for the same error, and after it the review and fix rows ran normally (status.json history). So the move is proven. A plain resume, or a goto to Code-Burler-Fix, would hit the same refusal. That is why the tackler handed the stop back: the review row is outside the gotos it may name.\n\nNo design call is involved, and the task's scope is closed now that the first Code-Review round has run. So no decision is recorded, and no rulings are made.\n\nThe underlying cause of the repeated stuck fix rounds is now cleared. In verify-3, verify-4 and verify-5, the gate's only failure was a tier1 budget finding for internal/landingshed: 2845 git calls and processes against a baseline of 2194. Nothing else failed. At 13:38:08 a `lym gate baseline raise` for internal/landingshed was recorded under this task's slug (_bolt/.lym/gate/package-baselines.json). So the next fix row's gate judges that package by its time budget alone, and it runs in about 3 to 10 s.\n\nFor the parent's attention, the raise's stated reason looks inaccurate. The two new landingshed test files call tiergate.Require(t, 0) and use fake seams, so they do not run in tier1. The likelier cause is main's c141625ac (12:44, after this branch's merge base b8263aaa3). That commit moved landingshed's tests onto shared hub templates and lowered the package's cost, while this branch still has the older, costlier tests. The task's change description also says \"No package cost baseline is raised\", and that sentence is now out of date. The fix or Describe row can correct it.\n\nNo commit was made, and the worktree is clean.",
+  "question": "",
+  "goto": "Code-Burler-Review",
+  "verbs": [
+    "lym loom output-paths"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/shed/loomcli-core-landing-wiring/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step loomcli-core-landing-wiring --until-stop --arbiter-attempt 1"
+}
