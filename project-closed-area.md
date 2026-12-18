@@ -55,16 +55,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | Darn-Write | neve | `B [2]` | 1d<br>9m |  |
+| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | Darn-Write | neve | `B [2]` | 1d<br>10m |  |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | `ten:T2`<br>T2 |  |  | 13m<br>7m | shuttle, cwd, gate, codex, docs |
-
-## Operator steps (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Approve the new agent policy in lyt, cs and sbone on Neve**<br>• lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs | [`approve-sandbox-agent-policy`](design-approve-sandbox-agent-policy.md) |  | 5m<br>0m |  |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | `ten:T2`<br>T2 |  |  | 14m<br>8m | shuttle, cwd, gate, codex, docs |
