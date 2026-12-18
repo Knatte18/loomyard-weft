@@ -503,6 +503,8 @@
       "revised": "2026-12-18T20:28:13Z",
       "released": "2026-12-18T20:28:19Z",
       "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "34ef0fce43ddf9cca8e69d917c7a42be8cdba78ccf496671465ce623539fed50",
       "motif_reason": "Letting peer-link mail pass without Slack readiness changes who may post across machines, a new design of that trust gate the arbiter of creel-machine-mail-peer-links left outside its run."
     },
     {
