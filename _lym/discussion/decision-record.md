@@ -330,3 +330,17 @@ Rationale: C# is the hub's most important language and its farm needs libunwind8
 - `PATTERN-owner-machine` — changes: Starting, resuming, pushing or landing a run, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf`; after absence, a catch-up from origin first. — added after Discussion (parent, 2026-12-18)
 - `PATTERN-agent-addressing` — changes: Naming or messaging an agent: names via `internal/agentname`, messages only through creel; authority only for a trusted hub's or approved machine's orch. (test) — added after Discussion (parent, 2026-12-18)
 - `PATTERN-tent-exits` — changes: Reaching out of a tent: network only via tenter's proxy; no lym credential readable; Slack within creel's daily budget; mail to untented strands only to its own hub's orch; no GitHub write but the host's `webster-reset` push. (test) — added after Discussion (parent, 2026-12-18)
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-942996 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run peer-service-pairing: Accept the gap: a link and a release push go to whoever claims an approved peer's name and public key, which off WSL only the operator's own untagged tailnet machines can reach and in WSL is the reach D12's Bound already concedes; build no key-possession proof. The fixer adds one sentence saying so to lymnet/peerservice/doc.go under Link and to pattern/PATTERN-peer-join.md under The WSL bound, and also says there that a received release still installs only once verified against the trusted key, newer and probed.
+<!-- /lym:ruling arbiter-r1-942996 -->
+
+<!-- lym:ruling arbiter-r1-50f292 -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 1 at Code-Bouncer of run peer-service-pairing: Keep the -test-listen, -test-peer and -test-recheck flags of the peer service mode: they admit loopback addresses only, and D3 and D16 ask for a test of two peer services on a lymbin-built production lym, which needs this seam. The pattern's bind clause holds for every non-loopback address. The fixer adds to pattern/PATTERN-peer-join.md under Discovery one line saying that the mode's test-only flags bind and dial loopback addresses alone, and nothing else.
+<!-- /lym:ruling arbiter-r1-50f292 -->
+
+<!-- lym:ruling arbiter-r1-236f94 -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run peer-service-pairing: Accept the gap: after a failed tailnet status read other than no-tailscale, the last good status, its listeners and its links stand until a read succeeds, which D12's re-read on failure allows; no change.
+<!-- /lym:ruling arbiter-r1-236f94 -->
