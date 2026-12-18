@@ -1,6 +1,6 @@
 # The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table
 
-`farm-slots-from-approval` · Task · enhancement, farm, gate, config · running · PR-Review
+`farm-slots-from-approval` · Task · enhancement, farm, gate, config · landing · Finalize
 
 Decision record: [Sketch](decision-farm-slots-from-approval.md)
 
