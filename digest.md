@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:13:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:14:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-core-records-await
+
+- 12-18 13:14 run-start by ly:DOBBY: started the run's first pass
 
 ## run-relay-split
 

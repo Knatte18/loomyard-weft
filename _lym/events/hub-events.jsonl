@@ -9008,3 +9008,4 @@
 {"time":"2026-12-18T13:13:10.362360302Z","id":"ad513b3b380cd04a","machine":"neve","actor":"arbiter","slug":"run-relay-split","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-18T13:13:10.6804928Z","id":"1eec4c8e4aad7d9f","machine":"neve","actor":"arbiter","slug":"run-relay-split","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-18T13:13:11.07487277Z","id":"8b43cdcaac62319a","machine":"neve","actor":"ly:AUTONOMY","slug":"run-relay-split","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-18T13:14:42.441016625Z","id":"12e5501058e37895","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-core-records-await","kind":"run-start","what":"started the run's first pass","why":""}
