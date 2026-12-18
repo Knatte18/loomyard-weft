@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-18T10:53:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 dobby-runs-in-process
-
-- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
-
 ## hubforge-pair-templates
 
+- 12-18 10:53 settle by ly:AUTONOMY: started an answerer for question #9192 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
 - 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
@@ -21,6 +18,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
+
+## T8 dobby-runs-in-process
+
+- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## farm-slots-from-approval
 
