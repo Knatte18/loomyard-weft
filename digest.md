@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:17:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:19:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-release-swap-back
+
+- 12-18 08:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F4): option (a), keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md, as ruling arbiter-r1-73d2f5 already reads; its premises hold (update.go report calls keepServed when the farm runs the caller's held serial; farmserve offerRelease offers only a release above the caller's held serial). The follow-up is already filed as board note farm-release-swa-followup-73d2f5. No fixer work, no open BLOCKING finding, live gate not red, round at the hard cap.
+- 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
+- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
+- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
+- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
+- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
+- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
+- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## farm-skipped-tests-run-local
 
@@ -53,22 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
 - 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
-
-## farm-release-swap-back
-
-- 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
-- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
-- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
-- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
-- 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
-- 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
 
 ## costkit-kernel-counts
 
@@ -744,10 +745,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 08:25 landing by ly:DOBBY: tenting-git-policy-missing: landed as d6867fced2ce
 
-## gitshim-faster-commit
-
-- 12-17 08:18 landing by ly:DOBBY: gitshim-faster-commit: landed as bf543fcd5a6f
-
 ## Events with no entry
 
 - 12-18 08:16 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; removed T9 farm-skipped-tests-run-local
@@ -827,5 +824,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 08:25 settle by ly:triage: the triage agent settled its line: tasks made: `shuttle-run-no-skill-flag` (`shuttle-run-no-skill-flag`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `shuttle-run-no-skill-flag`, because Made the lone bug note a darn task with profile light, since run already handles spec skills and their load check, and released it behind the four waits the line names; the set-deps chain notice is met by its wait on run-machinery-core.
 - 12-17 08:25 board-write by operator: changed T4 run-machinery-core: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T20 tenting-git-policy-missing
-- 12-17 08:17 board-write by operator: changed T9 tenting-shim-only: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T8 gitshim-faster-commit
 
