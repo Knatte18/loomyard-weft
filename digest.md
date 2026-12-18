@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:18:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:18:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## burler-fix-no-accepted-review
 
+- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:18 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
 - 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
