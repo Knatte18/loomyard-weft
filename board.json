@@ -1629,6 +1629,28 @@
       "body": "Imported from [issue #494](https://github.com/Knatte18/loomyard/issues/494).\n\nWhat happened: the costkit-kernel-counts agent wrote: \"`lym gate test --tier tier2` was refused (it wants `--tier 2`), and a repeat call carried the earlier pass until `--no-carry` was added.\"\nIt also reported a long chain of single gate calls with temporary debug logging while diagnosing a failure.\n\nWhy abnormal: tier names appear as \"tier1\" and \"tier0\" in gate output, so `--tier tier2` is the natural spelling and its refusal costs a call.\nA repeat call that reuses a carried pass hides the effect of the debug logging the agent had just added, so the call did not test what the agent meant it to.\n\nWhat to do: accept the `tierN` spelling the gate prints, or have the refusal name the accepted form; make the output of a carried pass state plainly that it was carried, and name `--no-carry` there.\n\nProvenance: costkit-kernel-counts/Darn-Write.md",
       "created": "2026-12-18T11:39:34Z",
       "revised": "2026-12-18T11:39:34Z"
+    },
+    {
+      "id": 3046,
+      "handle": "B4",
+      "slug": "gate-budget-findings-fail-runs",
+      "title": "Gate budget findings fail runs whose tests all pass, on packages the change barely touches",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "landing",
+        "farm"
+      ],
+      "issues": [
+        493
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #493](https://github.com/Knatte18/loomyard/issues/493).\n\nWhat happened: several runs halted or lost rounds on `lym gate test` budget findings although every test passed.\nThe farm-release-swap-back agent wrote: \"two budget findings (`cmd/lym`, `internal/gatecli`) failed runs whose tests all passed, on packages where the round changed a list entry and a comment.\" It also wrote \"Gate waits dominated the round: slots were held by other worktrees' tier2 runs\".\nFinalize halted twice with landing-gate stops after merging the parent branch, naming packages far from any one change: \"landing stop: landing gate's only failures are test packages over their time budget or their cost baseline\" listing `internal/beamcli`, `internal/boardengine`, `internal/hubgeom`, `internal/loomcli`, `internal/orchcli`, `internal/reedcli`, `internal/viewcli` in one run, and `internal/loomrecipe`, `internal/shuttleparity`, `internal/tendercli`, `internal/tenting` in another.\nBudget findings show timings that differ between a run and its re-run on one host: \"internal/battencli took 66.3s on septim and 60.9s on septim in its re-run, over its budget of 60s\", and in another run \"took 69.0s on septim and 63.8s on septim in its re-run\".\nThe cost baseline for `internal/testkit/lymbin` was reported as \"processes 20 over a baseline of 8 and 10 allowed\" on a farm host, while `internal/dotgit` was \"processes 63 over a baseline of 36\" on host neve.\n\nWhy abnormal: wall-time budgets of 60s are breached by margins of a few seconds that move between runs, so the verdict looks load-dependent (farm slots shared with other worktrees' tier2 runs), not a property of the change.\nA landing gate that has to send a finished run back, or stop it for a human, over packages the run did not touch costs whole rounds.\nThe way forward text (\"cut its tests to fewer, broader ones\") cannot fix a package the run never changed.\n\nWhat to do: decide whether a time budget finding should count when the re-run differs from the first run by load noise, or when the package has no changed file in the run's diff; consider measuring CPU or user seconds instead of wall time, or exempting unchanged packages at the landing gate.\n\nProvenance: farm-release-swap-back/burler-code-r1.md, tmuxkit-closure-cut/loom-halt.md, tmuxkit-closure-cut/loom-halt-2.md, tmuxkit-closure-cut/loom-halt-3.md, dobby-pass-wave-cpu/loom-halt.md, git-lookups-in-process/loom-halt.md, autonomy-two-levels/loom-halt.md",
+      "created": "2026-12-18T11:39:42Z",
+      "revised": "2026-12-18T11:39:42Z"
     }
   ],
   "prime_owner": "neve",
