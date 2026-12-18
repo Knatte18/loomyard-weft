@@ -1,0 +1,59 @@
+diff --git a/internal/burlerengine/doc.go b/internal/burlerengine/doc.go
+index 3f68fccb6..d2e314497 100644
+--- a/internal/burlerengine/doc.go
++++ b/internal/burlerengine/doc.go
+@@ -366,8 +366,9 @@
+ // RoundCheckGateEntry lets the round through on its cap.
+ // A review that passes on the cap keeps its out-of-bound findings, which the fixer works.
+ // A plan card file that an entry of RoundContext.AmendingTexts names is exempt from the changed-file rule.
+-// The match is the file's stem, with or without its leading number, as a whole token of the entry.
+-// It applies to a stem of 4 characters or more.
++// The entry names the file by one of its spellings, as a whole token.
++// The spellings are the file's stem, the stem without its number's leading zeros, and the stem without its number.
++// A spelling counts when it has 4 characters or more.
+ // Profile.HaltReason adds a halt-reason block to the review prompt.
+ // RoundContext.HaltReason lets the finding it asks for sit outside the changed files.
+ // That finding is tagged `origin: webster` (WebsterOrigin), and it must still be BLOCKING in an incremental round.
+diff --git a/internal/burlerengine/roundcheck.go b/internal/burlerengine/roundcheck.go
+index 22cf950b9..e30ae5b3c 100644
+--- a/internal/burlerengine/roundcheck.go
++++ b/internal/burlerengine/roundcheck.go
+@@ -350,10 +350,11 @@ func (c *roundCheck) newFindings(findings []Finding) error {
+ const minAmendmentStemLength = 4
+ 
+ // namedByAmendment reports whether path is a plan card file named by a decision record entry pending as a plan amendment.
+-// Two spellings of the card count.
+-// One is its base name without extension; the other is that stem without a leading run of digits and one `-`.
+-// Either appears in one of the round's AmendingTexts as a whole token, with no identifier character beside it.
+-// Plan cards are files like `14-card-slug.md`, which an entry may name by `14-card-slug` or `card-slug`.
++// Three spellings of the card count:
++// its base name without extension, that stem with the leading zeros of its number dropped,
++// and that stem without a leading run of digits and one `-`.
++// Any of them appears in one of the round's AmendingTexts as a whole token, with no identifier character beside it.
++// Plan cards are files like `06-card-slug.md`, which an entry may name by `06-card-slug`, `6-card-slug` or `card-slug`.
+ func (c *roundCheck) namedByAmendment(path string) bool {
+ 	// The plan directory is `_lym/plan`.
+ 	// `_lym` is a link out of the worktree, so a location may spell it under another root.
+@@ -368,6 +369,10 @@ func (c *roundCheck) namedByAmendment(path string) bool {
+ 	stem := strings.TrimSuffix(base, filepath.Ext(base))
+ 	names := []string{stem}
+ 	if rest := strings.TrimLeft(stem, "0123456789"); rest != stem {
++		number := stem[:len(stem)-len(rest)]
++		if unpadded := strings.TrimLeft(number, "0"); unpadded != number && unpadded != "" {
++			names = append(names, unpadded+rest)
++		}
+ 		if slug, found := strings.CutPrefix(rest, "-"); found {
+ 			names = append(names, slug)
+ 		}
+diff --git a/internal/burlerengine/roundcheck_test.go b/internal/burlerengine/roundcheck_test.go
+index b0ed8cfcc..b6c6ee976 100644
+--- a/internal/burlerengine/roundcheck_test.go
++++ b/internal/burlerengine/roundcheck_test.go
+@@ -197,6 +197,7 @@ func TestCheckReviewRound(t *testing.T) {
+ 		{name: "NewBlockingOnAPlanCardOutsideTheChangedFiles", ctx: round(changed("c.go")), prior: []PriorEntry{entry("E1", PriorResolved)}, findings: []Finding{finding("F1", SeverityBlocking, planCard+":3")}, wantErr: "does not list"},
+ 		{name: "NewBlockingOnAnAmendedCardPasses", ctx: round(changedWith(amending(amendingEntry))), prior: []PriorEntry{entry("E1", PriorResolved)}, findings: []Finding{finding("F1", SeverityBlocking, planCard+":3")}},
+ 		{name: "NewBlockingOnAnAmendedCardNamedBySlugPasses", ctx: round(changedWith(amending("Change the card-slug card"))), prior: []PriorEntry{entry("E1", PriorResolved)}, findings: []Finding{finding("F1", SeverityBlocking, planCard+":3")}},
++		{name: "NewBlockingOnAnAmendedCardNamedWithoutItsZeroPaddingPasses", ctx: round(changedWith(amending("Amend plan card 6-card-slug to name the retry."))), prior: []PriorEntry{entry("E1", PriorResolved)}, findings: []Finding{finding("F1", SeverityBlocking, "_lym/plan/06-card-slug.md:3")}},
+ 		{name: "NewMediumOnAnAmendedCardIsStillRefused", ctx: round(changedWith(amending(amendingEntry))), prior: []PriorEntry{entry("E1", PriorResolved)}, findings: []Finding{finding("F1", SeverityMedium, planCard+":3")}, wantErr: "only at BLOCKING"},
+ 		{name: "NewBlockingOnACardNoAmendmentNamesIsRefused", ctx: round(changedWith(amending("Amend plan card 15-other-card."))), prior: []PriorEntry{entry("E1", PriorResolved)}, findings: []Finding{finding("F1", SeverityBlocking, planCard+":3")}, wantErr: "does not list"},
+ 		{name: "NewBlockingOnACardWhoseSlugIsInsideALongerNamedSlugIsRefused", ctx: round(changedWith(amending("Amend plan card 14-card-slug-extra."))), prior: []PriorEntry{entry("E1", PriorResolved)}, findings: []Finding{finding("F1", SeverityBlocking, "_lym/plan/15-card-slug.md:3")}, wantErr: "does not list"},
