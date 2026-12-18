@@ -1660,22 +1660,25 @@
     },
     {
       "id": 3027,
-      "handle": "B1",
+      "handle": "T4",
       "slug": "dobby-pass-wave-cpu",
       "title": "The dobby spawns no pass for a run with nothing to do",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "dobby",
         "batten"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Every 30 s the dobby spawns a batten run and two batten step processes per run, about two cores on Neve",
       "body": "## Seen\n\nOn Neve on 2026-12-18, with about ten runs in flight, the dobby starts `lym batten run \u003cslug\u003e --continue-pass` for every run\nabout every 30 seconds (`passArgs` and `spawnPass` in `internal/beamcli/dobbydeps.go`).\nEach pass starts `lym batten step \u003cslug\u003e --until-stop --loop-keeper=...` and a `--loop-detached` child,\nso one wave is about 30 lym processes that start in the same second, each living 5 to 15 seconds\nand spending 1 to 3 seconds of CPU.\n`ps` sampled every 5 seconds showed a wave at 08:49:10 and another at 08:49:41.\nThat is roughly a minute of CPU per wave, about two cores held all the time, with a burst of 30 runnable processes each wave,\non a machine whose test work the farm mostly takes.\n\n## Idea\n\nA pass over a run whose state did not change since the last pass should cost no process.\nLet the dobby read each run's state in its own process and spawn a pass only for a run with something to do,\nor keep one long-lived loop per run instead of a fresh chain of three processes every 30 seconds.\nMeasure the result as lym process starts and CPU seconds per hour with ten runs in flight.\n",
+      "status": "draft",
       "created": "2026-12-18T07:50:33Z",
-      "revised": "2026-12-18T07:50:33Z",
+      "revised": "2026-12-18T07:50:56Z",
+      "profile": "solid",
       "project": "gate-speed"
     }
   ],
