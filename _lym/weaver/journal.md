@@ -178,3 +178,22 @@ Reads:
 - `internal/gatecli/farmmachine.go` lines 45-100: writeFarmMachineSetup and updateFarmMachine over the farm machine record
 - `internal/gatecli/farmlacking.go`: farmLackingNotice, farmLackingWarning and farmInstallCommand
 - `internal/gatecli/farm_test.go` lines 775-900: TestWriteFarmMachineSetup over the record, and TestFarmLackingWarning
+
+## Batch 14-way-forwards-name-peer-start, attempt 1
+
+Card 14 is committed; the card gate passed on tier0 and tier1 (tier2-4 did not run), and so did TestPeerLinkDecidesWhichRunsReachAFarm by hand.
+Refusals now name `lym peer start`; a newer-lym refusal names the peer setup script that `lym peer start` writes and prints.
+noRootRefusal and prepareRAMRoot name netdirs.WindowsSetupScriptName run as administrator.
+machine.provision names `sudo apt-get install --no-install-recommends <packages>` built from the lacking list.
+resolveSSHTarget gained a `lym peer start` step before its pair step.
+farmkit's setPeers now revokes and re-offers a held peer whose destination differs from the approval's;
+before, a re-approval by name kept the old destination and TestPeerLinkDecidesWhichRunsReachAFarm failed at tier1 (batch 1's helper change).
+TestPeerVerbs needed no edit: unlinkedWayForward already named `lym peer start`.
+Remaining "peer setup script" text in comments of peercli, lymdirs, netdirs and farmkit describes the script itself and stays.
+
+Reads:
+- `lymnet/farmserve/peers.go` lines 60-120: connection.admit and its refusal per admission
+- `internal/gatecli/farmssh.go` lines 132-153: resolveSSHTarget
+- `internal/gatecli/farmssh.go` lines 262-299: askFarmPort
+- `internal/gatecli/farmssh.go` lines 358-411: sshRefusal and entryFailure
+- `lymnet/testkit/farmkit/peers.go` lines 127-165: setPeers, which approves a record's peers for tests

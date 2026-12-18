@@ -501,7 +501,7 @@
         "14-way-forwards-name-peer-start"
       ],
       "profile": "dag",
-      "estimate": 225646,
+      "estimate": 225658,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -517,13 +517,13 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 38344,
+        "read_union": 38356,
         "cards": [
           {
             "card": 14,
             "card_text": 648,
             "reads": {
-              "file:internal/gatecli/doc.go": 11256,
+              "file:internal/gatecli/doc.go": 11268,
               "file:internal/peercli/doc.go": 1020,
               "file:lymnet/farmlisten/doc.go": 2688,
               "file:lymnet/farmserve/doc.go": 6732,
@@ -712,6 +712,34 @@
       },
       "cardShas": [
         "c085a2fa9c350776b1a39c89975dfdc446546db9"
+      ]
+    },
+    "14": {
+      "slug": "way-forwards-name-peer-start",
+      "cards": [
+        "14-way-forwards-name-peer-start"
+      ],
+      "cardHashes": {
+        "14-way-forwards-name-peer-start": "2c36a1d6f94dd330d8161ff178e20a134884f642d8e67e2308c8c252bf21121c"
+      },
+      "startSha": "c085a2fa9c350776b1a39c89975dfdc446546db9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T13:53:47Z",
+      "begunAt": "2026-12-18T13:53:47Z",
+      "endedAt": "2026-12-18T14:08:56Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "14-way-forwards-name-peer-start",
+        "status": "done",
+        "head_sha": "2ec81a9caf9efa6180c3a4ae9e1444398de4def3",
+        "deviations": [
+          "internal/gatecli/farmssh.go",
+          "lymnet/testkit/farmkit/peers.go"
+        ]
+      },
+      "cardShas": [
+        "2ec81a9caf9efa6180c3a4ae9e1444398de4def3"
       ]
     },
     "2": {
@@ -1021,6 +1049,16 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T13:42:59Z"
+    },
+    {
+      "batch": 14,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/14-way-forwards-name-peer-start-a1.yaml",
+      "strandGuid": "149e1f9a12f7abb8c4c305fd514cf572",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T13:53:47Z"
     }
   ],
   "batchEnds": {
@@ -1028,6 +1066,7 @@
     "10": "da589065850e13aec4c9302ecda3fc20cc82cafa",
     "12": "e4a92db2dcee10747a96859a1c9514d567939fcb",
     "13": "c085a2fa9c350776b1a39c89975dfdc446546db9",
+    "14": "2ec81a9caf9efa6180c3a4ae9e1444398de4def3",
     "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
     "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
@@ -1035,5 +1074,5 @@
     "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
     "9": "d576c98d61ccff180fd525df8c8a7374c5e27716"
   },
-  "lastEnd": "c085a2fa9c350776b1a39c89975dfdc446546db9"
+  "lastEnd": "2ec81a9caf9efa6180c3a4ae9e1444398de4def3"
 }
