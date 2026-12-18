@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:41:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:43:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gitshim-faster-c-followup-2ceaf8
 
+- 12-18 06:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-18 06:41 settle by ly:AUTONOMY: batched the held-turn notice #9030 of ly:gitshim-faster-c-followup-2ceaf8:darn, because its last question was answered at 2026-12-18T06:40:24Z and it has posted nothing since
 - 12-18 06:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9020 to ly:gitshim-faster-c-followup-2ceaf8:darn, because the orch answered the forward of the question
 - 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
