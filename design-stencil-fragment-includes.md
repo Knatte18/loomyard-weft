@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · starting · Seed-Child
+`stencil-fragment-includes` · Task · enhancement, stencil · starting · Open-Window
 
 ## Source
 
