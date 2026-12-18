@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:51:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:57:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-cpu
+
+- 12-18 08:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap, since the per-hour process and CPU figure needs a deployed dobby with about ten runs, and it is filed as a follow-up to measure after deploy. F4 accepted as a gap: the skip covers the go-driven running child, go being the template default driver, and the llm-driven and spent-halted cases are filed as a follow-up. Neither ruling leaves fixer work. The segment continues without in-scope findings because the judge's CONTINUE verdict stands on gating F1, whose round-1 fix (with the F3, F5 and F6 fixes) still needs the round-2 re-review its focus file sets up.
+- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
+- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
+- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
 
 ## tmuxkit-closure-cut
 
@@ -79,13 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
-
-## dobby-pass-wave-cpu
-
-- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
-- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
-- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
 
 ## farm-skipped-tes-followup-03762e
 
@@ -819,5 +820,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:09 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-packages` (`test-prune-heavy-packages`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-prune-heavy-packages`, because Made the lone enhancement note E5 a darn task of profile solid, since it changes tests across several packages, set its waits to the five entries the triage line named, and released it.
 - 12-17 09:07 settle by ly:triage: the triage agent settled its line: tasks made: `test-rule-one-place` (`test-rule-one-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-rule-one-place`, because E2 is a lone enhancement note, so it became the darn task test-rule-one-place (T32) with profile solid, as the change spans several stencils and a pattern file; it is released after the waits the line names.
 - 12-17 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `step-loop-idle-s-followup-bb9e53` (`step-loop-idle-s-followup-bb9e53`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `step-loop-idle-s-followup-bb9e53`, because Made the lone enhancement note a darn task of profile solid, since it widens the usage-limit wait machinery, and released it behind its note's waits; the notice about account-cap-after-quota-reset needed no chain, as that task changes account session admission, not the stall wait.
-- 12-17 08:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
