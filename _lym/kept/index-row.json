@@ -1,0 +1,16 @@
+{
+  "slug": "account-cap-after-quota-reset",
+  "handle": "T29",
+  "title": "Account cap on sessions holds every run right after a quota reset",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f2383044342cdb68ad5cf5f7a0632bd26112a2ba",
+  "landing_time": "2026-12-18T16:01:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
