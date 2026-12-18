@@ -24,3 +24,9 @@ Rationale: The probe fix lives in tenter (ten:namespaces-probe-replaced-binary, 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-0c96ac -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run tenter-bump-probe-fix: Keep the removal of StartThroughReplacement, replacedBinaryStarts, the runCheck/runCheckOnce split and the gitexec startOnce wrapper. It was a stopgap for the tenter probe defect that v0.11.0 fixes, and the record's "no loomyard code changes" refers to the probe fix, not to removing that stopgap.
+<!-- /lym:ruling arbiter-r1-0c96ac -->
