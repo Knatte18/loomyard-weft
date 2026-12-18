@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · landing · Finalize
+`stencil-fragment-includes` · Task · enhancement, stencil · done
 
 ## Source
 
