@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T09:01:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T09:01:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-cpu
 
+- 12-18 09:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 09:01 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2, the hard cap: F1 (carried round-1 F2, the per-hour process and CPU figure) accepted as a gap, as ruling arbiter-r1-004f87 already does, measured after deploy under board note dobby-pass-wave-followup-004f87. F2 (carried round-1 F4, the skip covers only the go-driven running child) accepted as a narrowing, as ruling arbiter-r1-5af1cb already does, with the other states under board note dobby-pass-wave-followup-5af1cb. Neither ruling leaves fixer work; the review is APPROVED, the judge CONVERGED, no BLOCKING finding is open and the live gate is green.
 - 12-18 08:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
