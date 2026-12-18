@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 of Code-Review escalated at the hard cap with cause decision. The brief names no refusal, and live_red is false.\nF1 (BLOCKING, design) is closed. Commit 3c7116dea sets keysPerCase = 60 at typinglag_linux_test.go:35, as the parent ruled (parent-e4a4cd).\nround-2-verification.md marks it closed and cites a tier 2 run of the package at 38.7 s, under the 60 s budget. The ledger marks it resolved, and the bouncer's open list is empty.\nThe round's review was written before that commit, so its BLOCKING F1 is out of date. No BLOCKING finding is open.\nF2 (MEDIUM, decision) is held only because the round reads no settlement for it. The decision record already settles it: under ## Rulings, parent ruling parent-8cd38b accepts the 2 s per-key echo bound and its one-tenth miss allowance as they stand.\nThe code at line 479 matches that ruling, so I ruled F2 the same way. The ruling leaves no fixer work.\nThe round is at the hard cap, so I closed the segment with accept.\nThe fixer's self-check also deferred a LOW item that the brief does not list: with 60 keys, p99 prints the same figure as max. It is cosmetic, follows from the parent's 60-key ruling, and needs no call.\nI made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept typing-lag-no-status-job --why \"Round 2 at the hard cap, cause decision, refusal none, live gate not red. F1 (BLOCKING) is closed: 3c7116dea sets keysPerCase to 60 as the parent ruled, and the verifier confirmed the tier 2 run of the package at 38.7 s. Arbiter ruling on F2 (MEDIUM, decision): accept the 2 s per-key echo bound with its one-tenth miss allowance as it stands, applying the parent's recorded ruling parent-8cd38b; no fixer work remains.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/typing-lag-no-status-job/_lym/shed/typing-lag-no-status-job/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/typing-lag-no-status-job/_lym/shed/typing-lag-no-status-job/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step typing-lag-no-status-job --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the 2 s per-key echo bound with its one-tenth miss allowance at typinglag_linux_test.go:479 as it stands, as the parent's ruling parent-8cd38b already decided; no change and no Loosened-Check trailer."
+    }
+  ]
+}
