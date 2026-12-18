@@ -1,0 +1,4248 @@
+diff --git a/cmd/lym/crosscompile_test.go b/cmd/lym/crosscompile_test.go
+index 83a45f77b..03904e2ad 100644
+--- a/cmd/lym/crosscompile_test.go
++++ b/cmd/lym/crosscompile_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/costkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -60,7 +61,7 @@ func TestCrossCompileLinux(t *testing.T) {
+ 	// The root's ./... holds only the network module packages a root package imports, so that module is built on its own.
+ 	root := scankit.Root(t)
+ 	for _, directory := range []string{root, filepath.Join(root, scankit.NetworkModuleDir)} {
+-		cmd := exec.Command("go", "build", "-ldflags=-w", "-o", os.DevNull, "./...")
++		cmd := execkit.Command("go", "build", "-ldflags=-w", "-o", os.DevNull, "./...")
+ 		cmd.Dir = directory
+ 		cmd.Env = append(os.Environ(), "GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=1")
+ 		buildOut, err := cmd.CombinedOutput()
+diff --git a/cmd/lym/csharpfixtures_integration_test.go b/cmd/lym/csharpfixtures_integration_test.go
+index caaed27f5..774bb1502 100644
+--- a/cmd/lym/csharpfixtures_integration_test.go
++++ b/cmd/lym/csharpfixtures_integration_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -139,7 +140,7 @@ func dotnetTargetFramework(t *testing.T, dotnet string) string {
+ // DOTNET_gcServer=0 therefore runs each .NET one under the leaner workstation collector.
+ // It returns the combined output.
+ func runDotnet(dotnet, dir string, args ...string) ([]byte, error) {
+-	cmd := exec.Command(dotnet, args...)
++	cmd := execkit.Command(dotnet, args...)
+ 	cmd.Dir = dir
+ 	cmd.Env = append(os.Environ(),
+ 		"DOTNET_CLI_TELEMETRY_OPTOUT=1",
+diff --git a/cmd/lym/hermeticenv_test.go b/cmd/lym/hermeticenv_test.go
+index a369b0f4a..d42a6b5e8 100644
+--- a/cmd/lym/hermeticenv_test.go
++++ b/cmd/lym/hermeticenv_test.go
+@@ -30,20 +30,7 @@ var allowedNonHermetic = []scankit.Entry{
+ 	{Key: "internal/proc/", Why: "spawns generic non-git processes — process control is the package's subject"},
+ 	{Key: "cmd/lym/hermeticenv_test.go", Why: "this guard file itself; carries the tokens as its own test data"},
+ 	{Key: "tools/sandbox/pathresolve_guard_test.go", Why: "contains the banned `exec.Command`/`exec.CommandContext` token strings as its own scan data (Dev/Prod Binary Separation guard)"},
+-	{Key: "internal/testkit/testmain/", Why: "its tests spawn the tmux binary, sleep processes and the test binary itself against the kit's own directory, never git"},
+-	{Key: "internal/testkit/tmuxkit/", Why: "its tests spawn the tmux binary against the kit's own sockets, never git"},
+-	{Key: "internal/testkit/tmuxrec/", Why: "its real-tmux test spawns the tmux binary against tmuxkit sockets to record reed's calls, never git"},
+ 	{Key: "docs/research/reed/tmux-control-mode-probe/", Why: "its study test spawns the tmux binary against tmuxkit sockets to measure polling against control mode, never git"},
+-	{Key: "internal/reedengine/attachgeometry_integration_test.go", Why: "spawns a real tmux/pty client process via exec.Command to prove the attach handover — a real non-git process, not a git spawn"},
+-	{Key: "internal/termwindow/termwindow_integration_test.go", Why: "spawns bash over the window's shell line with a stub executable standing in for lym — a real non-git process, not a git spawn"},
+-	{Key: "internal/creelengine/peer_linux_test.go", Why: "spawns its own test binary as the connecting-peer helper via exec.Command — a real non-git process, not a git spawn"},
+-	{Key: "internal/creelengine/peer_netns_linux_test.go", Why: "spawns sleep in a network namespace of its own via exec.Command to pin the peer namespace read — a real non-git process, not a git spawn"},
+-	{Key: "internal/battenshed/seamchild_linux_test.go", Why: "spawns its own test binary as a file size limit child via exec.Command — a real non-git process, not a git spawn"},
+-	{Key: "internal/parentlock/processalive_linux_test.go", Why: "spawns sleep via exec.Command and leaves it exited but unreaped as a zombie lock holder — a real non-git process, not a git spawn"},
+-	{Key: "internal/shedadapters/circling_linux_test.go", Why: "spawns its own test binary as a file size limit child via exec.Command — a real non-git process, not a git spawn"},
+-	{Key: "internal/shedarbiter/consume_linux_test.go", Why: "spawns its own test binary as a file size limit child via exec.Command — a real non-git process, not a git spawn"},
+-	{Key: "internal/sheddriver/tacklerrecords_linux_test.go", Why: "spawns its own test binary as a file size limit child via exec.Command — a real non-git process, not a git spawn"},
+-	{Key: "internal/tenting/agentpolicy_test.go", Why: "spawns go list via exec.Command to find the tenter module's directory in the module cache — a real non-git process, not a git spawn"},
+ }
+ 
+ // gitSpawnTokens are the raw substrings that mark a *_test.go file as git-spawning for the hermetic invariant.
+diff --git a/cmd/lym/main_integration_test.go b/cmd/lym/main_integration_test.go
+index 3559706e7..cab282ff4 100644
+--- a/cmd/lym/main_integration_test.go
++++ b/cmd/lym/main_integration_test.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -101,7 +102,7 @@ func TestRootHookWritesTraceFileOnNonZeroExit(t *testing.T) {
+ 		t.Fatalf("failed to create _lym: %v", err)
+ 	}
+ 
+-	cmd := exec.Command(lymExe, "bogus-subcommand")
++	cmd := execkit.Command(lymExe, "bogus-subcommand")
+ 	cmd.Dir = cwd
+ 	out, runErr := cmd.CombinedOutput()
+ 
+diff --git a/cmd/lym/spawnobservability_test.go b/cmd/lym/spawnobservability_test.go
+index 77b2038d9..3f9147d63 100644
+--- a/cmd/lym/spawnobservability_test.go
++++ b/cmd/lym/spawnobservability_test.go
+@@ -91,6 +91,10 @@ var spawnObservabilityAllowedSpawners = []scankit.Entry{
+ 		Key: "internal/testkit/lymbin/tenter_linux.go",
+ 		Why: "not governed: a test fixture that installs and approves tenter, not a code path reachable from a lym command",
+ 	},
++	{
++		Key: "internal/testkit/execkit/execkit.go",
++		Why: "not governed: a test kit that builds the commands a test starts itself, not a code path reachable from a lym command",
++	},
+ 	{
+ 		Key: "internal/testkit/testmain/main.go",
+ 		Why: "not governed: every test binary's isolating entry point, not a code path reachable from a lym command",
+diff --git a/cmd/lym/tenterwrapper_test.go b/cmd/lym/tenterwrapper_test.go
+index bb2dec062..9ddb2f3d1 100644
+--- a/cmd/lym/tenterwrapper_test.go
++++ b/cmd/lym/tenterwrapper_test.go
+@@ -11,7 +11,6 @@ import (
+ 	"io"
+ 	"io/fs"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"slices"
+@@ -19,6 +18,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -126,7 +126,7 @@ func TestTenterWrapper_LymPassesNoFileOrVariableToTheProgram(t *testing.T) {
+ 		"PATH=" + os.Getenv("PATH"),
+ 		wrapperStateEnv + "=1",
+ 	}
+-	child := exec.Command(self)
++	child := execkit.Command(self)
+ 	child.Env = env
+ 	var stdout, stderr bytes.Buffer
+ 	child.Stdout, child.Stderr = &stdout, &stderr
+diff --git a/cmd/lym/tierpurity_test.go b/cmd/lym/tierpurity_test.go
+index d7d78cc76..24a50bcad 100644
+--- a/cmd/lym/tierpurity_test.go
++++ b/cmd/lym/tierpurity_test.go
+@@ -1,7 +1,7 @@
+ // tierpurity_test.go enforces the Test Tier Purity Invariant.
+ // A *_test.go file whose tests are `tier0` (their opening tiergate.Require names tier 0) performs no expensive spawn.
+ // A test of the network module names its tier through tiercheck.Require.
+-// The banned spawns are gitexec's run functions, exec.Command, exec.CommandContext and hubforge.NewHub.
++// The banned spawns include gitexec's run functions, the command builders of os/exec and execkit, and hubforge.NewHub.
+ // hubforge.NewHub builds a real hub.
+ // Every gitkit export is banned except the hermetic-environment helper.
+ // A support file, one holding no test function, is not scanned.
+@@ -82,6 +82,8 @@ var bannedTokens = []string{
+ 	"gitexec.RunWithEnv",
+ 	"exec.Command",
+ 	"exec.CommandContext",
++	"execkit.Command",
++	"execkit.CommandContext",
+ 	"hubforge.NewHub",
+ 	"hubforge.CopyHub",
+ 	"hubforge.SharedHub",
+diff --git a/cmd/lym/treesitterlink_integration_test.go b/cmd/lym/treesitterlink_integration_test.go
+index 2c7d1b536..cee8eb0ab 100644
+--- a/cmd/lym/treesitterlink_integration_test.go
++++ b/cmd/lym/treesitterlink_integration_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -42,7 +43,7 @@ func TestTreeSitterLink_OnlyAllowedTestBinariesLinkIt(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	cmd := exec.Command("go", "list", "-test", "-deps", "-tags", "tier0,tier1,tier2,tier3,integration,tmux,llm",
++	cmd := execkit.Command("go", "list", "-test", "-deps", "-tags", "tier0,tier1,tier2,tier3,integration,tmux,llm",
+ 		"-f", goListImportsFormat, "./...")
+ 	cmd.Dir = scankit.Root(t)
+ 	logger.Info("cmd/lym test: spawning go list for the tree-sitter link guard", "dir", cmd.Dir)
+diff --git a/internal/battenshed/seamchild_linux_test.go b/internal/battenshed/seamchild_linux_test.go
+index d800d3168..52ec2acd2 100644
+--- a/internal/battenshed/seamchild_linux_test.go
++++ b/internal/battenshed/seamchild_linux_test.go
+@@ -6,11 +6,11 @@ package battenshed
+ import (
+ 	"context"
+ 	"os"
+-	"os/exec"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -73,7 +73,7 @@ func TestSeedChild_AFailedRecordWriteKeepsTheFilesItMadeItsOwn(t *testing.T) {
+ // It returns the text of the error the operation returned, empty for nil.
+ func runUnderFileSizeLimit(t *testing.T, name string, limitBytes uint64, dir string) string {
+ 	t.Helper()
+-	cmd := exec.Command(os.Args[0], "-test.run=^$")
++	cmd := execkit.Command(os.Args[0], "-test.run=^$")
+ 	cmd.Env = append(os.Environ(), fsizekit.ChildEnviron(name, limitBytes, dir)...)
+ 	var stderr strings.Builder
+ 	cmd.Stderr = &stderr
+diff --git a/internal/beamcli/dobbyreexec_unix_integration_test.go b/internal/beamcli/dobbyreexec_unix_integration_test.go
+index a5a8643a7..d66537495 100644
+--- a/internal/beamcli/dobbyreexec_unix_integration_test.go
++++ b/internal/beamcli/dobbyreexec_unix_integration_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -56,7 +57,7 @@ func TestDobby_ReexecsOntoAReplacedBinary(t *testing.T) {
+ 	}
+ 	defer func() { _ = oldOut.Close() }()
+ 	cmd := startRetryingBusy(t, func() *exec.Cmd {
+-		cmd := exec.Command(binary, "beam", "dobby", h.PrimeWorktree())
++		cmd := execkit.Command(binary, "beam", "dobby", h.PrimeWorktree())
+ 		cmd.Dir = h.Path
+ 		// With pushes and board git off the dobby starts no detached pusher, which would outlive the dobby and the test:
+ 		// a board write starts the board's pusher unless board git is off.
+diff --git a/internal/burlerengine/parentreview_integration_test.go b/internal/burlerengine/parentreview_integration_test.go
+index 284f4cb24..d03d7042b 100644
+--- a/internal/burlerengine/parentreview_integration_test.go
++++ b/internal/burlerengine/parentreview_integration_test.go
+@@ -6,12 +6,12 @@ package burlerengine_test
+ import (
+ 	"encoding/json"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"reflect"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -32,7 +32,7 @@ func TestParentAsks_KeptCopiesAcrossProcesses(t *testing.T) {
+ 		t.Fatalf("RecordParentAsk() second ask error = %v", err)
+ 	}
+ 
+-	child := exec.Command(os.Args[0])
++	child := execkit.Command(os.Args[0])
+ 	child.Env = append(os.Environ(), burlerengine.ExpireParentAskAnchorEnv+"="+anchor)
+ 	if output, err := child.CombinedOutput(); err != nil {
+ 		t.Fatalf("the second process failed: %v\n%s", err, output)
+diff --git a/internal/burlerengine/smoke_round_test.go b/internal/burlerengine/smoke_round_test.go
+index 06fe026da..3e808eee6 100644
+--- a/internal/burlerengine/smoke_round_test.go
++++ b/internal/burlerengine/smoke_round_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"bytes"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -32,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/llmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -105,7 +105,7 @@ Get-Process | ForEach-Object {
+         "{0} {1}" -f $_.Id, $_.ProcessName
+     }
+ }`, strings.ReplaceAll(dir, "'", "''"))
+-	out, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	out, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		return nil
+ 	}
+diff --git a/internal/creelcli/cli_test.go b/internal/creelcli/cli_test.go
+index b7ad4cedf..76e118fad 100644
+--- a/internal/creelcli/cli_test.go
++++ b/internal/creelcli/cli_test.go
+@@ -15,7 +15,6 @@ import (
+ 	"io"
+ 	"net"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"reflect"
+ 	"regexp"
+@@ -50,6 +49,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/slackengine"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -1941,7 +1941,7 @@ func TestCreelCLI(t *testing.T) {
+ 		}
+ 		for _, tt := range tests {
+ 			captured := logcapture.CaptureVerbose(t)
+-			cmd := exec.Command("sh", "-c", tt.script)
++			cmd := execkit.Command("sh", "-c", tt.script)
+ 			if err := cmd.Start(); err != nil {
+ 				t.Fatalf("%s: start sh: %v", tt.name, err)
+ 			}
+diff --git a/internal/creelcli/smoke_broker_hostruns_test.go b/internal/creelcli/smoke_broker_hostruns_test.go
+index 51479f99f..6e160990d 100644
+--- a/internal/creelcli/smoke_broker_hostruns_test.go
++++ b/internal/creelcli/smoke_broker_hostruns_test.go
+@@ -7,7 +7,6 @@ package creelcli
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -28,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/strandbroker"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/hostrunkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+@@ -195,7 +195,7 @@ func (h *brokerHub) addPair(t *testing.T, slug, parent string) {
+ 	if parent != "" {
+ 		args = append(args, "--parent", parent)
+ 	}
+-	cmd := exec.Command(h.lym, args...)
++	cmd := execkit.Command(h.lym, args...)
+ 	cmd.Dir = h.cwd
+ 	// A detached push would outlive the add and write into the hub while the test removes it.
+ 	cmd.Env = append(os.Environ(), "FABRIC_SKIP_PUSH=1", "BOARD_SKIP_PUSH=1")
+diff --git a/internal/creelcli/smoke_broker_sandbox_test.go b/internal/creelcli/smoke_broker_sandbox_test.go
+index ddc39f8ab..5b70479b2 100644
+--- a/internal/creelcli/smoke_broker_sandbox_test.go
++++ b/internal/creelcli/smoke_broker_sandbox_test.go
+@@ -7,7 +7,6 @@ package creelcli
+ import (
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -25,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+@@ -136,7 +136,7 @@ func checkSandboxIsDrivenThroughTheBroker(t *testing.T, hub *brokerHub) {
+ 	// hostBoard lists the sandbox's board from its prime on the host, as its operator would.
+ 	hostBoard := func(t *testing.T) string {
+ 		t.Helper()
+-		cmd := exec.Command(hub.lym, "board", "list")
++		cmd := execkit.Command(hub.lym, "board", "list")
+ 		cmd.Dir = sandbox.PrimeWorktree()
+ 		out, err := cmd.CombinedOutput()
+ 		if err != nil {
+diff --git a/internal/creelcli/smoke_broker_test.go b/internal/creelcli/smoke_broker_test.go
+index ad5681f6e..3af6fa1b2 100644
+--- a/internal/creelcli/smoke_broker_test.go
++++ b/internal/creelcli/smoke_broker_test.go
+@@ -41,6 +41,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/strandbroker"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -320,7 +321,7 @@ func (h *brokerHub) startBuiltDaemon(t *testing.T) {
+ 	}
+ 	// The started daemon holds its own copy of the descriptor.
+ 	defer log.Close()
+-	cmd := exec.Command(h.lym, "creel", "daemon", "--hub-path", h.hub.Path)
++	cmd := execkit.Command(h.lym, "creel", "daemon", "--hub-path", h.hub.Path)
+ 	cmd.Dir = h.hub.Path
+ 	cmd.Env = os.Environ()
+ 	cmd.Stderr = log
+@@ -359,7 +360,7 @@ func (h *brokerHub) paneOf(t *testing.T, engine *reedengine.Engine, guid string)
+ // paneAlive reports whether the hermetic reed server has a pane with this id.
+ func (h *brokerHub) paneAlive(t *testing.T, pane string) bool {
+ 	t.Helper()
+-	out, err := exec.Command(h.tmux, "-L", h.reed.Socket(), "list-panes", "-a", "-F", "#{pane_id}").Output()
++	out, err := execkit.Command(h.tmux, "-L", h.reed.Socket(), "list-panes", "-a", "-F", "#{pane_id}").Output()
+ 	if err != nil {
+ 		t.Fatalf("list-panes = %v", err)
+ 	}
+@@ -370,8 +371,8 @@ func (h *brokerHub) paneAlive(t *testing.T, pane string) bool {
+ func (h *brokerHub) typeLine(t *testing.T, pane, line string) {
+ 	t.Helper()
+ 	for _, args := range [][]string{{"send-keys", "-t", pane, "-l", line}, {"send-keys", "-t", pane, "Enter"}} {
+-		if out, err := exec.Command(h.tmux, append([]string{"-L", h.reed.Socket()}, args...)...).CombinedOutput(); err != nil {
+-			panes, _ := exec.Command(h.tmux, "-L", h.reed.Socket(), "list-panes", "-a", "-F", "#{pane_id} #{pane_pid} #{session_name}").CombinedOutput()
++		if out, err := execkit.Command(h.tmux, append([]string{"-L", h.reed.Socket()}, args...)...).CombinedOutput(); err != nil {
++			panes, _ := execkit.Command(h.tmux, "-L", h.reed.Socket(), "list-panes", "-a", "-F", "#{pane_id} #{pane_pid} #{session_name}").CombinedOutput()
+ 			t.Fatalf("tmux %v = %v: %s\nthe server's panes:\n%s", args, err, out, panes)
+ 		}
+ 	}
+@@ -517,7 +518,7 @@ func (h *brokerHub) logPairState(t *testing.T, label string) {
+ 	for _, strand := range state.Strands {
+ 		t.Logf("%s: strand %s %s pane %q held %v", label, strand.GUID, strand.Name, strand.PaneID, strand.Held)
+ 	}
+-	panes, _ := exec.Command(h.tmux, "-L", h.reed.Socket(), "list-panes", "-a", "-F", "#{pane_id} #{pane_pid} #{session_name}").CombinedOutput()
++	panes, _ := execkit.Command(h.tmux, "-L", h.reed.Socket(), "list-panes", "-a", "-F", "#{pane_id} #{pane_pid} #{session_name}").CombinedOutput()
+ 	t.Logf("%s: panes:\n%s", label, panes)
+ }
+ 
+diff --git a/internal/creelengine/peer_linux_test.go b/internal/creelengine/peer_linux_test.go
+index 9d66db2bd..76421ef13 100644
+--- a/internal/creelengine/peer_linux_test.go
++++ b/internal/creelengine/peer_linux_test.go
+@@ -12,7 +12,6 @@ import (
+ 	"errors"
+ 	"net"
+ 	"os"
+-	"os/exec"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -20,6 +19,7 @@ import (
+ 	"golang.org/x/sys/unix"
+ 
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -35,7 +35,7 @@ func connectFromExitedHelper(t *testing.T, socketPath string, reap bool) net.Con
+ 	t.Cleanup(func() { _ = unix.Close(parentEnd) })
+ 	childEnd := os.NewFile(uintptr(pair[1]), "helper-end")
+ 	var output bytes.Buffer
+-	cmd := exec.Command(os.Args[0])
++	cmd := execkit.Command(os.Args[0])
+ 	cmd.Env = append(os.Environ(), creelengine.HelperSocketEnv+"="+socketPath)
+ 	cmd.ExtraFiles = []*os.File{childEnd}
+ 	cmd.Stdout, cmd.Stderr = &output, &output
+diff --git a/internal/creelengine/peer_netns_linux_test.go b/internal/creelengine/peer_netns_linux_test.go
+index c09bca7ff..c89a07261 100644
+--- a/internal/creelengine/peer_netns_linux_test.go
++++ b/internal/creelengine/peer_netns_linux_test.go
+@@ -6,10 +6,10 @@ package creelengine
+ import (
+ 	"errors"
+ 	"os"
+-	"os/exec"
+ 	"syscall"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -17,7 +17,7 @@ func TestPeerProcess_OtherNetNamespace(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	// The peer sleeps in a user and network namespace of its own, the clone tenter makes for the program it starts.
+-	peer := exec.Command("sleep", "60")
++	peer := execkit.Command("sleep", "60")
+ 	peer.SysProcAttr = &syscall.SysProcAttr{
+ 		Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWNET,
+ 		UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
+diff --git a/internal/dobbyengine/loop_test.go b/internal/dobbyengine/loop_test.go
+index bcf6217b7..1e4b88224 100644
+--- a/internal/dobbyengine/loop_test.go
++++ b/internal/dobbyengine/loop_test.go
+@@ -444,7 +444,7 @@ func TestRun_LockOwnerAndWakeups(t *testing.T) {
+ 		holdLoopLock(t, h)
+ 		rewritten := make(chan error, 1)
+ 		go func() {
+-			<-time.After(500 * time.Millisecond)
++			time.Sleep(500 * time.Millisecond)
+ 			rewritten <- UpdateState(h.geom.StatePath, func(s *State) error { s.PID = os.Getpid() + 1; return nil })
+ 		}()
+ 
+@@ -464,7 +464,7 @@ func TestRun_LockOwnerAndWakeups(t *testing.T) {
+ 		h := newLoopHarness(t, 1)
+ 		h.deps.ReexecLockWait = 3 * time.Second
+ 		writeLoopRecord(t, h, os.Getpid(), loopStartTicks)
+-		wait := releaseLoopLockAfter(t, h, lock.ProbeGrace+time.Second)
++		wait := releaseLoopLockAfterProbeGrace(t, h)
+ 
+ 		if err := h.run(t); err != nil {
+ 			t.Fatalf("Run() = %v; want nil", err)
+@@ -519,7 +519,7 @@ func TestRun_LockOwnerAndWakeups(t *testing.T) {
+ 		h := newLoopHarness(t, 1)
+ 		h.deps.ReexecLockWait = 3 * time.Second
+ 		writeLoopRecord(t, h, os.Getpid(), "")
+-		wait := releaseLoopLockAfter(t, h, lock.ProbeGrace+time.Second)
++		wait := releaseLoopLockAfterProbeGrace(t, h)
+ 
+ 		if err := h.run(t); err != nil {
+ 			t.Fatalf("Run() = %v; want nil", err)
+@@ -717,10 +717,18 @@ func holdLoopLock(t *testing.T, h *loopHarness) {
+ 	t.Cleanup(func() { _ = held.Release() })
+ }
+ 
+-// releaseLoopLockAfter takes the harness's dobby lock and releases it after d on its own goroutine.
++// loopLockHoldTime is how long releaseLoopLockAfterProbeGrace holds the lock:
++// past the probe grace, within a re-exec's wait.
++const loopLockHoldTime = 600 * time.Millisecond
++
++// releaseLoopLockAfterProbeGrace takes the dobby lock and releases it after loopLockHoldTime on its own goroutine.
+ // The returned function waits for that release, so the test leaves no goroutine behind.
+-func releaseLoopLockAfter(t *testing.T, h *loopHarness, d time.Duration) (wait func()) {
++func releaseLoopLockAfterProbeGrace(t *testing.T, h *loopHarness) (wait func()) {
+ 	t.Helper()
++	// The tier0 sleep scan resolves only a literal duration, so the hold is checked against the grace here.
++	if want := lock.ProbeGrace + 350*time.Millisecond; loopLockHoldTime < want {
++		t.Fatalf("loopLockHoldTime = %v; want at least %v", loopLockHoldTime, want)
++	}
+ 	if err := os.MkdirAll(filepath.Dir(h.geom.LockPath), 0o755); err != nil {
+ 		t.Fatalf("MkdirAll() = %v; want nil", err)
+ 	}
+@@ -731,7 +739,7 @@ func releaseLoopLockAfter(t *testing.T, h *loopHarness, d time.Duration) (wait f
+ 	done := make(chan struct{})
+ 	go func() {
+ 		defer close(done)
+-		<-time.After(d)
++		time.Sleep(loopLockHoldTime)
+ 		_ = held.Release()
+ 	}()
+ 	return func() { <-done }
+diff --git a/internal/fabriccli/anchor_integration_test.go b/internal/fabriccli/anchor_integration_test.go
+index 36908df22..31b294558 100644
+--- a/internal/fabriccli/anchor_integration_test.go
++++ b/internal/fabriccli/anchor_integration_test.go
+@@ -10,7 +10,6 @@ package fabriccli_test
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -28,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -69,7 +69,7 @@ func requireAnchorWaitsForViewAction(t *testing.T, h *hubforge.Hub, owner, cwd,
+ 
+ 	// unfinishedFor spans three of the verb's two-second poll intervals.
+ 	const unfinishedFor = 6 * time.Second
+-	action := exec.Command("sleep", "60")
++	action := execkit.Command("sleep", "60")
+ 	proc.Detach(action)
+ 	if err := action.Start(); err != nil {
+ 		t.Fatalf("start the view action: %v", err)
+diff --git a/internal/fabriccli/anchorchild_linux_test.go b/internal/fabriccli/anchorchild_linux_test.go
+index 19c40e6c9..7d241f712 100644
+--- a/internal/fabriccli/anchorchild_linux_test.go
++++ b/internal/fabriccli/anchorchild_linux_test.go
+@@ -7,13 +7,13 @@ package fabriccli_test
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -22,7 +22,7 @@ import (
+ // Cleanup ends both.
+ func childOfFreshParent(t *testing.T) (parentPID, childPID int) {
+ 	t.Helper()
+-	parent := exec.Command("sh", "-c", "sleep 60 & wait")
++	parent := execkit.Command("sh", "-c", "sleep 60 & wait")
+ 	if err := parent.Start(); err != nil {
+ 		t.Fatalf("start the stand-in dobby: %v", err)
+ 	}
+diff --git a/internal/fabriccli/cleanhub_integration_test.go b/internal/fabriccli/cleanhub_integration_test.go
+index 1ff4d27fd..8f10aaedf 100644
+--- a/internal/fabriccli/cleanhub_integration_test.go
++++ b/internal/fabriccli/cleanhub_integration_test.go
+@@ -31,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -239,7 +240,7 @@ func TestCommand_CleanHubScenario(t *testing.T) {
+ 				t.Fatalf("ExecuteIn(pairs) = %d; want 0\noutput: %s", injectedCode, injectedOut)
+ 			}
+ 
+-			cmd := exec.Command(os.Args[0])
++			cmd := execkit.Command(os.Args[0])
+ 			cmd.Dir = h.PrimeWorktree()
+ 			cmd.Env = append(os.Environ(), lymFabricCLISubprocessCwdEnv+"=1")
+ 			var stderr bytes.Buffer
+diff --git a/internal/farmlive/commands_integration_linux_test.go b/internal/farmlive/commands_integration_linux_test.go
+index 616c6c0ae..688be5d69 100644
+--- a/internal/farmlive/commands_integration_linux_test.go
++++ b/internal/farmlive/commands_integration_linux_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+@@ -72,7 +73,7 @@ func completedRun(t *testing.T, bin, runDir string, request farmwire.RunRequest,
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), commandsDeadline)
+ 	t.Cleanup(cancel)
+-	cmd := exec.CommandContext(ctx, bin, farmwire.FarmCommand, farmserve.CommandsMode, runDir, t.TempDir())
++	cmd := execkit.CommandContext(ctx, bin, farmwire.FarmCommand, farmserve.CommandsMode, runDir, t.TempDir())
+ 	// The server's runner starts the commands without an enclosing run's marker.
+ 	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(entry string) bool {
+ 		return strings.HasPrefix(entry, farmwire.GateProcessEnv+"=")
+@@ -134,7 +135,7 @@ func completedRun(t *testing.T, bin, runDir string, request farmwire.RunRequest,
+ // buildTestdataCommand builds the command in testdata/name to path, as a static binary.
+ func buildTestdataCommand(t *testing.T, name, path string) {
+ 	t.Helper()
+-	build := exec.Command("go", "build", "-o", path, filepath.Join("testdata", name, "main.go"))
++	build := execkit.Command("go", "build", "-o", path, filepath.Join("testdata", name, "main.go"))
+ 	build.Env = append(os.Environ(), "CGO_ENABLED=0")
+ 	if output, err := build.CombinedOutput(); err != nil {
+ 		t.Fatalf("build %s: %v\n%s", name, err, output)
+diff --git a/internal/farmlive/crashreport_integration_linux_test.go b/internal/farmlive/crashreport_integration_linux_test.go
+index 6ffdf68ec..6ead5773f 100644
+--- a/internal/farmlive/crashreport_integration_linux_test.go
++++ b/internal/farmlive/crashreport_integration_linux_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmwire"
+@@ -28,7 +29,7 @@ func TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime(t *testing.T) {
+ 	if err != nil {
+ 		t.Skip("dotnet is not on PATH")
+ 	}
+-	probe := exec.Command(dotnet, "--version")
++	probe := execkit.Command(dotnet, "--version")
+ 	probe.Env = append(os.Environ(), "DOTNET_CLI_HOME="+t.TempDir(), "DOTNET_NOLOGO=1", "DOTNET_CLI_TELEMETRY_OPTOUT=1")
+ 	version, err := probe.Output()
+ 	if err != nil {
+diff --git a/internal/farmlive/installed_contract_test.go b/internal/farmlive/installed_contract_test.go
+index 52f6783ed..279984652 100644
+--- a/internal/farmlive/installed_contract_test.go
++++ b/internal/farmlive/installed_contract_test.go
+@@ -4,10 +4,10 @@ package farmlive_test
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/llmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+@@ -39,7 +39,7 @@ func TestTheInstalledPluginsRecordingMatchesClaudeCode(t *testing.T) {
+ 		{"plugin", "marketplace", "add", marketplace},
+ 		{"plugin", "install", ref.Name + "@" + ref.Marketplace},
+ 	} {
+-		cmd := exec.Command(claude, args...)
++		cmd := execkit.Command(claude, args...)
+ 		cmd.Env = append(os.Environ(), "HOME="+home, "CLAUDE_CONFIG_DIR="+filepath.Join(home, ".claude"))
+ 		if output, err := cmd.CombinedOutput(); err != nil {
+ 			t.Fatalf("claude %v error = %v, output %s", args, err, output)
+diff --git a/internal/farmlive/releaseprobe_integration_linux_test.go b/internal/farmlive/releaseprobe_integration_linux_test.go
+index 5324ba790..ce322dffc 100644
+--- a/internal/farmlive/releaseprobe_integration_linux_test.go
++++ b/internal/farmlive/releaseprobe_integration_linux_test.go
+@@ -8,13 +8,13 @@ import (
+ 	"context"
+ 	"crypto/ed25519"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+@@ -174,7 +174,7 @@ func TestAProbedReleaseIsInstalled(t *testing.T) {
+ 				t.Parallel()
+ 				var payload, stderr bytes.Buffer
+ 				mustDo(t, peerengine.WriteReleasePayload(&payload, tt.signed, pluginPath, lym))
+-				cmd := exec.Command("sh", "-c", login, "login", farmkit.Peer)
++				cmd := execkit.Command("sh", "-c", login, "login", farmkit.Peer)
+ 				cmd.Env = append(os.Environ(), peerengine.OriginalCommandEnv+"="+peerengine.ReleaseInstallWord)
+ 				cmd.Stdin, cmd.Stderr = &payload, &stderr
+ 
+diff --git a/internal/farmlive/support_test.go b/internal/farmlive/support_test.go
+index a547619b4..25033aa1b 100644
+--- a/internal/farmlive/support_test.go
++++ b/internal/farmlive/support_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/farmserve"
+ 	"github.com/Knatte18/lymnet/farmwire"
+@@ -42,15 +43,8 @@ func mustDo(t *testing.T, err error) {
+ // waitUntil polls done until it holds, failing the test past the session deadline.
+ func waitUntil(t *testing.T, what string, done func() bool) {
+ 	t.Helper()
+-	deadline := time.After(sessionDeadline)
+-	tick := time.NewTicker(5 * time.Millisecond)
+-	defer tick.Stop()
+-	for !done() {
+-		select {
+-		case <-deadline:
+-			t.Fatalf("%s did not happen", what)
+-		case <-tick.C:
+-		}
++	if !pollkit.Until(sessionDeadline, 5*time.Millisecond, done) {
++		t.Fatalf("%s did not happen", what)
+ 	}
+ }
+ 
+diff --git a/internal/farmlive/update_integration_linux_test.go b/internal/farmlive/update_integration_linux_test.go
+index c78eaee21..9ede4ecd9 100644
+--- a/internal/farmlive/update_integration_linux_test.go
++++ b/internal/farmlive/update_integration_linux_test.go
+@@ -21,6 +21,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+@@ -442,7 +443,7 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	// The listener names no peer, so the deploy of its one link names none either.
+ 	secondListener.Deploys = []farmlisten.Deploy{{
+ 		Install: func(ctx context.Context) *exec.Cmd {
+-			cmd := exec.CommandContext(ctx, "sh", "-c", login, "login", farmkit.Peer)
++			cmd := execkit.CommandContext(ctx, "sh", "-c", login, "login", farmkit.Peer)
+ 			cmd.Env = append(os.Environ(), peerengine.OriginalCommandEnv+"="+peerengine.ReleaseInstallWord)
+ 			return cmd
+ 		},
+diff --git a/internal/gatecli/dotnetfixture_integration_test.go b/internal/gatecli/dotnetfixture_integration_test.go
+index 5b0505bce..009f3088e 100644
+--- a/internal/gatecli/dotnetfixture_integration_test.go
++++ b/internal/gatecli/dotnetfixture_integration_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+@@ -253,7 +254,7 @@ EndGlobal
+ // runDotnetProbe runs dotnet with args in dir and returns its combined output.
+ // The run has telemetry, the banner and the first-run setup off.
+ func runDotnetProbe(dotnet, dir string, args ...string) ([]byte, error) {
+-	cmd := exec.Command(dotnet, args...)
++	cmd := execkit.Command(dotnet, args...)
+ 	cmd.Dir = dir
+ 	cmd.Env = append(os.Environ(), dotnetEnv()...)
+ 	return cmd.CombinedOutput()
+diff --git a/internal/gatecli/exitcode_integration_test.go b/internal/gatecli/exitcode_integration_test.go
+index 5cd137a70..515c670de 100644
+--- a/internal/gatecli/exitcode_integration_test.go
++++ b/internal/gatecli/exitcode_integration_test.go
+@@ -6,11 +6,11 @@
+ package gatecli
+ 
+ import (
+-	"os/exec"
+ 	"syscall"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -35,7 +35,7 @@ func TestExitCodeOf(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			err := exec.Command("sh", "-c", tt.script).Run()
++			err := execkit.Command("sh", "-c", tt.script).Run()
+ 			if got := gaterun.TierExitCode(err); got != tt.wantTier {
+ 				t.Errorf("TierExitCode(%q) = %d; want %d", tt.script, got, tt.wantTier)
+ 			}
+@@ -47,7 +47,7 @@ func TestExitCodeOf(t *testing.T) {
+ 
+ 	t.Run("NeverStarted", func(t *testing.T) {
+ 		t.Parallel()
+-		err := exec.Command("/nonexistent/lym-gate-test-shell").Run()
++		err := execkit.Command("/nonexistent/lym-gate-test-shell").Run()
+ 		if got := gaterun.TierExitCode(err); got != 1 {
+ 			t.Errorf("TierExitCode(a command that cannot start) = %d; want 1", got)
+ 		}
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index b44f3efcd..e7a7d8990 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -29,6 +29,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -263,7 +264,7 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 	}
+ 	startListen := func() (*exec.Cmd, func() string) {
+ 		stderr, read := captureStderr(t)
+-		cmd := exec.Command(lym, "gate", "farm", "listen", "--candidate", loopback)
++		cmd := execkit.Command(lym, "gate", "farm", "listen", "--candidate", loopback)
+ 		cmd.Dir = prime
+ 		cmd.Stderr = stderr
+ 		if err := cmd.Start(); err != nil {
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+index 212405874..d7d97285b 100644
+--- a/internal/gatecli/farmdotnet_integration_linux_test.go
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/testkit/farmkit"
+@@ -226,7 +227,7 @@ func newDotnetFarmRig(t *testing.T) *dotnetFarmRig {
+ 		hubCache: hubCache,
+ 		restore: func(t *testing.T) {
+ 			t.Helper()
+-			cmd := exec.Command(dotnet, "restore", farmDotnetTestProject, "--source", feed, "--source", machinePackages)
++			cmd := execkit.Command(dotnet, "restore", farmDotnetTestProject, "--source", feed, "--source", machinePackages)
+ 			cmd.Dir, cmd.Env = filepath.Join(rig.prime, farmDotnetDir), append(os.Environ(), dotnetCallEnv...)
+ 			if out, err := cmd.CombinedOutput(); err != nil {
+ 				t.Fatalf("dotnet restore of the fixture: %v\n%s", err, out)
+diff --git a/internal/gatecli/farmlink_integration_linux_test.go b/internal/gatecli/farmlink_integration_linux_test.go
+index 44dbf24dd..cd39d169a 100644
+--- a/internal/gatecli/farmlink_integration_linux_test.go
++++ b/internal/gatecli/farmlink_integration_linux_test.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/sshkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -133,7 +134,7 @@ func TestAnOwnUserRunnerTakesRunsOverThePeerLink(t *testing.T) {
+ 	stores := filepath.Join(installDir, lymdirs.OwnFarmStoresDirName)
+ 	// The caches belong to a subordinate id, so a test that fails before the server removes them leaves them to this.
+ 	t.Cleanup(func() {
+-		if out, err := exec.Command("unshare", "--map-auto", "--map-root-user", "rm", "-rf", stores).CombinedOutput(); err != nil {
++		if out, err := execkit.Command("unshare", "--map-auto", "--map-root-user", "rm", "-rf", stores).CombinedOutput(); err != nil {
+ 			t.Errorf("remove the peers' caches: %v: %s", err, out)
+ 		}
+ 	})
+diff --git a/internal/gatecli/farmpython_integration_linux_test.go b/internal/gatecli/farmpython_integration_linux_test.go
+index f6d781c5a..8063b5ad8 100644
+--- a/internal/gatecli/farmpython_integration_linux_test.go
++++ b/internal/gatecli/farmpython_integration_linux_test.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -192,7 +193,7 @@ func pythonHubBuildCommand(t *testing.T) string {
+ // It skips the test, naming what this machine lacks, when uv finds none, and fails it on any other uv error.
+ func requireManagedPython(t *testing.T, uv string) string {
+ 	t.Helper()
+-	cmd := exec.Command(uv, "python", "find", "--managed-python", "--no-project", farmPythonRequirement)
++	cmd := execkit.Command(uv, "python", "find", "--managed-python", "--no-project", farmPythonRequirement)
+ 	var stderr bytes.Buffer
+ 	cmd.Env, cmd.Stderr = append(os.Environ(), "UV_PYTHON_DOWNLOADS=never"), &stderr
+ 	out, err := cmd.Output()
+@@ -228,7 +229,7 @@ func TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns(t *testing.T) {
+ 	}
+ 	runUV := func(dir string, args ...string) string {
+ 		t.Helper()
+-		cmd := exec.Command(uv, args...)
++		cmd := execkit.Command(uv, args...)
+ 		var stderr bytes.Buffer
+ 		cmd.Dir, cmd.Env, cmd.Stderr = dir, append(os.Environ(), uvEnv...), &stderr
+ 		out, err := cmd.Output()
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 3b9cb4671..620b5dfc8 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -46,6 +46,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tenterkit"
+@@ -756,7 +757,7 @@ func (r *farmRig) replaceTheListenerAfterItsActiveRun(t *testing.T) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
+ 	t.Cleanup(cancel)
+ 	env, args := sshPairing(t, r.hub)
+-	pair := exec.CommandContext(ctx, r.lym, append([]string{"gate", "farm", "pair"}, args...)...)
++	pair := execkit.CommandContext(ctx, r.lym, append([]string{"gate", "farm", "pair"}, args...)...)
+ 	pair.Dir, pair.Stdout, pair.Stderr, pair.Env = r.prime, output, output, append(append(os.Environ(), env...), farmWaitEnv, r.stateHomeEntry())
+ 	if err := pair.Start(); err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/gatecli/junit_integration_test.go b/internal/gatecli/junit_integration_test.go
+index 5f85f5eab..ed6a32c1d 100644
+--- a/internal/gatecli/junit_integration_test.go
++++ b/internal/gatecli/junit_integration_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -319,7 +320,7 @@ func runInDir(t *testing.T, dir, name string, args ...string) (string, error) {
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+ 	defer cancel()
+-	cmd := exec.CommandContext(ctx, name, args...)
++	cmd := execkit.CommandContext(ctx, name, args...)
+ 	cmd.Dir = dir
+ 	cmd.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
+ 	var output bytes.Buffer
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index d37aaf2ca..8f7e09482 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -46,6 +46,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -276,7 +277,7 @@ func startHelperRunner(spawn runnerSpawn) (int, error) {
+ 		return 0, err
+ 	}
+ 	defer logFile.Close()
+-	cmd := exec.Command(os.Args[0], "run-detached", spawn.runDir)
++	cmd := execkit.Command(os.Args[0], "run-detached", spawn.runDir)
+ 	cmd.Dir = spawn.runDir
+ 	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(entry string) bool {
+ 		return strings.HasPrefix(entry, agentname.StrandNameEnv+"=") || strings.HasPrefix(entry, helperEnv+"=")
+@@ -314,7 +315,7 @@ func runStandIn() int {
+ 	orphanTarget := os.Getenv(helperOrphanEnv)
+ 	orphan := (!isBuild && orphanTarget == helperOrphanTier) || (sharedBuild && orphanTarget == helperOrphanBuild)
+ 	if hold || orphan {
+-		sleeper := exec.Command(os.Args[0])
++		sleeper := execkit.Command(os.Args[0])
+ 		sleeper.Env = append(os.Environ(), helperEnv+"="+helperRoleSleeper)
+ 		if orphan {
+ 			// The sleeper keeps the tier's output pipe open past the stand-in's exit, as an MSBuild node outlives a crashed dotnet.
+@@ -374,7 +375,7 @@ func runStandIn() int {
+ // Its stand-in records to record and holds nothing.
+ // Its GOFLAGS is dropped, as for every gate a test starts.
+ func startDescendantGate(record string) error {
+-	descendant := exec.Command(os.Args[0], "test", "./nested")
++	descendant := execkit.Command(os.Args[0], "test", "./nested")
+ 	descendant.Env = append(slices.DeleteFunc(os.Environ(), func(entry string) bool {
+ 		for _, name := range []string{helperEnv, helperRecordEnv, helperHoldEnv, helperDescendantEnv, "GOFLAGS"} {
+ 			if strings.HasPrefix(entry, name+"=") {
+@@ -417,7 +418,7 @@ func startGate(t *testing.T, run gateRun) *runningGate {
+ 	g := &runningGate{record: filepath.Join(t.TempDir(), "standin.json")}
+ 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+ 	t.Cleanup(cancel)
+-	g.cmd = exec.CommandContext(ctx, os.Args[0], run.args...)
++	g.cmd = execkit.CommandContext(ctx, os.Args[0], run.args...)
+ 	// The outer environment's slot, enclosing gate or strand, must not make the gate think it is nested or an agent's.
+ 	// Its GOFLAGS is dropped too: a session value differing from the tier's would add an env line to every run.
+ 	g.cmd.Env = slices.DeleteFunc(os.Environ(), func(entry string) bool {
+diff --git a/internal/gatecli/tierrun_memorycap_linux_test.go b/internal/gatecli/tierrun_memorycap_linux_test.go
+index 5b5f47b13..36698d61a 100644
+--- a/internal/gatecli/tierrun_memorycap_linux_test.go
++++ b/internal/gatecli/tierrun_memorycap_linux_test.go
+@@ -10,7 +10,6 @@ import (
+ 	"context"
+ 	"io"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"regexp"
+ 	"slices"
+@@ -23,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -241,7 +241,7 @@ func inScope(t *testing.T, memoryMax string) bool {
+ 	for i, part := range parts {
+ 		parts[i] = "^" + regexp.QuoteMeta(part) + "$"
+ 	}
+-	cmd := exec.Command("systemd-run", append(args, "--", os.Args[0], "-test.run="+strings.Join(parts, "/"), "-test.v")...)
++	cmd := execkit.Command("systemd-run", append(args, "--", os.Args[0], "-test.run="+strings.Join(parts, "/"), "-test.v")...)
+ 	cmd.Env = append(os.Environ(), inScopeEnv+"="+t.Name())
+ 	if out, err := cmd.CombinedOutput(); err != nil || !strings.Contains(string(out), "--- PASS: "+t.Name()) {
+ 		t.Fatalf("the test's run in a scope of its own = %v, output:\n%s", err, out)
+diff --git a/internal/gatecli/tierrun_spawn_test.go b/internal/gatecli/tierrun_spawn_test.go
+index b5276c16c..d9ce749d2 100644
+--- a/internal/gatecli/tierrun_spawn_test.go
++++ b/internal/gatecli/tierrun_spawn_test.go
+@@ -15,7 +15,6 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -27,6 +26,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -288,7 +288,7 @@ func TestRunTierKillsWhatLeftTheProcessGroup(t *testing.T) {
+ func TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	out, err := exec.Command("ps", "-o", "nice=", "-p", strconv.Itoa(os.Getpid())).Output()
++	out, err := execkit.Command("ps", "-o", "nice=", "-p", strconv.Itoa(os.Getpid())).Output()
+ 	if err != nil {
+ 		t.Fatalf("read this process's nice value: %v", err)
+ 	}
+diff --git a/internal/gateslot/pool_integration_test.go b/internal/gateslot/pool_integration_test.go
+index b0128728c..1ec1809b8 100644
+--- a/internal/gateslot/pool_integration_test.go
++++ b/internal/gateslot/pool_integration_test.go
+@@ -7,10 +7,10 @@ import (
+ 	"bufio"
+ 	"context"
+ 	"os"
+-	"os/exec"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -19,7 +19,7 @@ func TestAcquire_HolderProcessDeathFreesSlot(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	dir := t.TempDir()
+-	child := exec.Command(os.Args[0])
++	child := execkit.Command(os.Args[0])
+ 	child.Env = append(os.Environ(), childSlotDirEnv+"="+dir)
+ 	stdout, err := child.StdoutPipe()
+ 	if err != nil {
+diff --git a/internal/gitkit/gitkit_test.go b/internal/gitkit/gitkit_test.go
+index d95ba0a7d..f08257b4e 100644
+--- a/internal/gitkit/gitkit_test.go
++++ b/internal/gitkit/gitkit_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -126,7 +127,7 @@ func TestHermeticGitEnv_AllowsOnlyTheFileTransportAndNoPrompts(t *testing.T) {
+ 	t.Run("InheritedOverridesAreCleared", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		cmd := exec.Command(os.Args[0], "-test.run=^"+parentName+"$/^HTTPIsRefused$", "-test.v")
++		cmd := execkit.Command(os.Args[0], "-test.run=^"+parentName+"$/^HTTPIsRefused$", "-test.v")
+ 		cmd.Env = append(os.Environ(),
+ 			inheritedOverridesEnv+"=1",
+ 			"GIT_ALLOW_PROTOCOL=file:http",
+@@ -396,7 +397,7 @@ func TestMustRun_Failure(t *testing.T) {
+ 	fixture := CopyRepo(t)
+ 
+ 	// Re-invoke this test binary as a subprocess, so it runs with the same build tags.
+-	cmd := exec.Command(os.Args[0], "-test.run=^TestMustRun_Failure$", "-test.v")
++	cmd := execkit.Command(os.Args[0], "-test.run=^TestMustRun_Failure$", "-test.v")
+ 	cmd.Env = append(os.Environ(),
+ 		"GO_TEST_SUBPROCESS=MUSTRUN_FAILURE",
+ 		"GO_TEST_SUBPROCESS_DIR="+fixture.Repo,
+diff --git a/internal/gitkit/rundir_integration_test.go b/internal/gitkit/rundir_integration_test.go
+index ba45820ba..9968fe1b0 100644
+--- a/internal/gitkit/rundir_integration_test.go
++++ b/internal/gitkit/rundir_integration_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -49,7 +50,7 @@ func TestRunDirectory_HoldsEveryTempFileAndIsGoneAfterTheRun(t *testing.T) {
+ 
+ 	for _, mode := range []string{"pass", "fail"} {
+ 		record := filepath.Join(t.TempDir(), "recorded-"+mode)
+-		cmd := exec.Command(os.Args[0], "-test.run=^"+t.Name()+"$")
++		cmd := execkit.Command(os.Args[0], "-test.run=^"+t.Name()+"$")
+ 		cmd.Env = append(os.Environ(), helperModeEnv+"="+mode, helperRecordEnv+"="+record)
+ 		err := cmd.Run()
+ 		var exit *exec.ExitError
+diff --git a/internal/gitrepo/push_test.go b/internal/gitrepo/push_test.go
+index e650d3b30..c2e98088b 100644
+--- a/internal/gitrepo/push_test.go
++++ b/internal/gitrepo/push_test.go
+@@ -10,7 +10,6 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
+@@ -21,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -642,7 +642,7 @@ func TestPushCoalesced(t *testing.T) {
+ 			wg.Add(1)
+ 			go func(i int) {
+ 				defer wg.Done()
+-				cmd := exec.Command(testBin, "-test.run=^$")
++				cmd := execkit.Command(testBin, "-test.run=^$")
+ 				cmd.Env = append(os.Environ(), pushChildEnv+"="+repoPath)
+ 				out, err := cmd.CombinedOutput()
+ 				outputs[i], errs[i] = string(out), err
+@@ -670,7 +670,7 @@ func TestPushCoalesced(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("os.Executable() error = %v", err)
+ 		}
+-		cmd := exec.Command(testBin, "-test.run=^$")
++		cmd := execkit.Command(testBin, "-test.run=^$")
+ 		cmd.Env = append(os.Environ(), lockHolderChildEnv+"="+repoPath)
+ 		stdout, err := cmd.StdoutPipe()
+ 		if err != nil {
+diff --git a/internal/gitshim/run_test.go b/internal/gitshim/run_test.go
+index 2be35a8e3..f633ab5ff 100644
+--- a/internal/gitshim/run_test.go
++++ b/internal/gitshim/run_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitshim"
+ 	"github.com/Knatte18/loomyard/internal/strandbroker"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -252,7 +253,7 @@ func TestRun_RunsTheHooksAndForwardsOrPasses(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+-		cmd := exec.Command(binary, append([]string{shimMarker}, args...)...)
++		cmd := execkit.Command(binary, append([]string{shimMarker}, args...)...)
+ 		cmd.Dir = dir
+ 		cmd.Env = append(os.Environ(), extraEnv...)
+ 		out, err := cmd.CombinedOutput()
+diff --git a/internal/hardencli/cli_integration_test.go b/internal/hardencli/cli_integration_test.go
+index 35725f7da..1beec7d64 100644
+--- a/internal/hardencli/cli_integration_test.go
++++ b/internal/hardencli/cli_integration_test.go
+@@ -29,6 +29,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+@@ -221,7 +222,7 @@ func TestSandboxVerbs(t *testing.T) {
+ 		exited := make(chan struct{})
+ 		if runtime.GOOS == "linux" {
+ 			// The process names the root only by its working directory, which /proc reports through the worktree's `.lym` link.
+-			orphan = exec.Command("sh", "-c", "while :; do sleep 1; done")
++			orphan = execkit.Command("sh", "-c", "while :; do sleep 1; done")
+ 			orphan.Dir = root
+ 			if err := orphan.Start(); err != nil {
+ 				t.Fatalf("start the orphan under %q: %v", root, err)
+diff --git a/internal/hubgeom/autonomyset_integration_test.go b/internal/hubgeom/autonomyset_integration_test.go
+index a5459ca77..d327d8193 100644
+--- a/internal/hubgeom/autonomyset_integration_test.go
++++ b/internal/hubgeom/autonomyset_integration_test.go
+@@ -4,7 +4,6 @@ package hubgeom_test
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"strings"
+ 	"testing"
+ 
+@@ -14,6 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -72,7 +72,7 @@ func TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 		}
+ 	}
+ 
+-	override := exec.Command(lym, "config", "beam", "--layer", "local", "--set", "autonomy="+string(dobbyengine.AutonomyHalts))
++	override := execkit.Command(lym, "config", "beam", "--layer", "local", "--set", "autonomy="+string(dobbyengine.AutonomyHalts))
+ 	override.Dir = beam.AnchorPath()
+ 	override.Env = env
+ 	if out, err := override.CombinedOutput(); err != nil {
+diff --git a/internal/kwinplace/contract_test.go b/internal/kwinplace/contract_test.go
+index 730073fb7..7778a2a4a 100644
+--- a/internal/kwinplace/contract_test.go
++++ b/internal/kwinplace/contract_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"errors"
+ 	"maps"
+ 	"os"
+-	"os/exec"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -18,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -221,7 +221,7 @@ func TestContract_TheRealKWinAppliesAsRecorded(t *testing.T) {
+ 	openThrowaway := func() Window {
+ 		t.Helper()
+ 		title := "kwinplace-contract-" + randomRunID()
+-		window := exec.Command("konsole", "--separate", "-p", "tabtitle="+title, "-e", "sleep", "120")
++		window := execkit.Command("konsole", "--separate", "-p", "tabtitle="+title, "-e", "sleep", "120")
+ 		if err := window.Start(); err != nil {
+ 			t.Fatal(err)
+ 		}
+diff --git a/internal/loomcli/fixtureprocesses_integration_linux_test.go b/internal/loomcli/fixtureprocesses_integration_linux_test.go
+index 8bcb4373f..7b5af9825 100644
+--- a/internal/loomcli/fixtureprocesses_integration_linux_test.go
++++ b/internal/loomcli/fixtureprocesses_integration_linux_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -51,7 +52,7 @@ func TestWaitForFixtureProcessesToExit_KillsWhatOutlivesItsPatienceAndAPusherAtO
+ 			started := time.Now()
+ 			t.Run("fixture", func(t *testing.T) {
+ 				waitForFixtureProcessesToExit(t, tt.patience)
+-				cmd = exec.Command(tt.argv[0], tt.argv[1:]...)
++				cmd = execkit.Command(tt.argv[0], tt.argv[1:]...)
+ 				cmd.Dir = t.TempDir()
+ 				cmd.Stdin = stdin
+ 				if err := cmd.Start(); err != nil {
+diff --git a/internal/loomcli/integration_parkedresume_test.go b/internal/loomcli/integration_parkedresume_test.go
+index fc42b97b7..46ec89f84 100644
+--- a/internal/loomcli/integration_parkedresume_test.go
++++ b/internal/loomcli/integration_parkedresume_test.go
+@@ -10,7 +10,6 @@ import (
+ 	"context"
+ 	"errors"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"testing"
+ 	"time"
+@@ -27,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+@@ -73,7 +73,7 @@ func TestIntegrationParkedRun_DownWaitsForTheMarkThenResumeReopens(t *testing.T)
+ 		t.Fatalf("hubgeom.ReedGeometry() error = %v", err)
+ 	}
+ 	sessionLive := func() bool {
+-		return exec.Command(tmuxPath, "-L", reedGeometry.SocketKey, "has-session", "-t", "="+engine.SessionName()).Run() == nil
++		return execkit.Command(tmuxPath, "-L", reedGeometry.SocketKey, "has-session", "-t", "="+engine.SessionName()).Run() == nil
+ 	}
+ 	if _, err := engine.Up(); err != nil {
+ 		t.Fatalf("reed Up() error = %v", err)
+diff --git a/internal/loomcli/smoke_driverstrand_test.go b/internal/loomcli/smoke_driverstrand_test.go
+index bf3fb35b9..6435be119 100644
+--- a/internal/loomcli/smoke_driverstrand_test.go
++++ b/internal/loomcli/smoke_driverstrand_test.go
+@@ -39,7 +39,6 @@ package loomcli
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -50,6 +49,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -154,7 +154,7 @@ func waitDriverStrandDead(t *testing.T, eng *reedengine.Engine, timeout time.Dur
+ // reedAttachedClients returns the tmux clients attached to the reed session on reed's own server.
+ func reedAttachedClients(t *testing.T, tmuxPath string, eng *reedengine.Engine) []string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", eng.Socket(), "list-clients", "-t", "="+eng.SessionName(), "-F", "#{client_name}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", eng.Socket(), "list-clients", "-t", "="+eng.SessionName(), "-F", "#{client_name}").Output()
+ 	if err != nil {
+ 		t.Fatalf("list-clients on reed's server: %v", err)
+ 	}
+@@ -227,7 +227,7 @@ func TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps(t *testing.T) {
+ 	// Follow goes off first: a start that enters a run with a live driver is the path a parked run's resume takes,
+ 	// and that path re-arms follow.
+ 	setFollow(t, eng, "off")
+-	tmuxEnv, err := exec.Command(tmuxPath, "-L", eng.Socket(), "display-message", "-p", "-t", "="+eng.SessionName(), "#{socket_path},#{pid},0").Output()
++	tmuxEnv, err := execkit.Command(tmuxPath, "-L", eng.Socket(), "display-message", "-p", "-t", "="+eng.SessionName(), "#{socket_path},#{pid},0").Output()
+ 	if err != nil {
+ 		t.Fatalf("read reed's server identity: %v", err)
+ 	}
+@@ -265,7 +265,7 @@ func TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps(t *testing.T) {
+ 	// Each strand's launch line is typed into a running shell via send-keys (see the file-level doc comment),
+ 	// so the stub process finishing leaves the shell alive and the pane reported live indefinitely.
+ 	// Only killing the pane produces the dead-but-tracked corpse that the third bootstrap must remove.
+-	if err := exec.Command(tmuxPath, "-L", eng.Socket(), "kill-pane", "-t", strand.PaneID).Run(); err != nil {
++	if err := execkit.Command(tmuxPath, "-L", eng.Socket(), "kill-pane", "-t", strand.PaneID).Run(); err != nil {
+ 		t.Fatalf("kill-pane %s: %v", strand.PaneID, err)
+ 	}
+ 	waitDriverStrandDead(t, eng, 10*time.Second)
+diff --git a/internal/loomcli/smoke_drivingsurface_test.go b/internal/loomcli/smoke_drivingsurface_test.go
+index b5d69dcf9..7b85b29a3 100644
+--- a/internal/loomcli/smoke_drivingsurface_test.go
++++ b/internal/loomcli/smoke_drivingsurface_test.go
+@@ -19,7 +19,6 @@ package loomcli
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -40,6 +39,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ )
+ 
+ // verbSmokeTimeout bounds one step or `start` invocation.
+@@ -50,7 +50,7 @@ const verbSmokeTimeout = 60 * time.Second
+ // It reads through the tmux binary on the engine's socket, so the helper sees what a viewer's session shows.
+ func readFollow(t *testing.T, eng *reedengine.Engine) string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", "="+eng.SessionName()+":", "#{@lym_follow}").Output()
++	out, err := execkit.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", "="+eng.SessionName()+":", "#{@lym_follow}").Output()
+ 	if err != nil {
+ 		t.Fatalf("read @lym_follow: %v", err)
+ 	}
+@@ -60,7 +60,7 @@ func readFollow(t *testing.T, eng *reedengine.Engine) string {
+ // setFollow sets the session option @lym_follow of eng's session to value.
+ func setFollow(t *testing.T, eng *reedengine.Engine, value string) {
+ 	t.Helper()
+-	if out, err := exec.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "set-option", "-t", "="+eng.SessionName()+":", "@lym_follow", value).CombinedOutput(); err != nil {
++	if out, err := execkit.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "set-option", "-t", "="+eng.SessionName()+":", "@lym_follow", value).CombinedOutput(); err != nil {
+ 		t.Fatalf("set @lym_follow %s: %v; output: %s", value, err, out)
+ 	}
+ }
+@@ -68,7 +68,7 @@ func setFollow(t *testing.T, eng *reedengine.Engine, value string) {
+ // windowID returns the id of the window target names, a pane id or the session's current window "=<session>:".
+ func windowID(t *testing.T, eng *reedengine.Engine, target string) string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", target, "#{window_id}").Output()
++	out, err := execkit.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", target, "#{window_id}").Output()
+ 	if err != nil {
+ 		t.Fatalf("read the window of %s: %v", target, err)
+ 	}
+@@ -257,7 +257,7 @@ func runStepVerbsThenResume(t *testing.T, exe string, loc *lymcwd.Location, work
+ 		current := "=" + eng.SessionName() + ":"
+ 		// The viewer sits on the shell window, which outlives the resume.
+ 		// The resume replaces the status strand added above, so that strand's window does not.
+-		if out, err := exec.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "select-window", "-t", current+"shell").CombinedOutput(); err != nil {
++		if out, err := execkit.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "select-window", "-t", current+"shell").CombinedOutput(); err != nil {
+ 			t.Fatalf("select the shell window: %v; output: %s", err, out)
+ 		}
+ 		before := windowID(t, eng, current)
+@@ -430,7 +430,7 @@ func runStartBesideRunsStrand(t *testing.T, exe string, loc *lymcwd.Location, wo
+ 	}
+ 	display := func(pane, format string) string {
+ 		t.Helper()
+-		shown, err := exec.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", pane, format).Output()
++		shown, err := execkit.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", pane, format).Output()
+ 		if err != nil {
+ 			t.Fatalf("read %s of %s: %v", format, pane, err)
+ 		}
+diff --git a/internal/machinecli/start_integration_test.go b/internal/machinecli/start_integration_test.go
+index 0eba0ee11..dc399f936 100644
+--- a/internal/machinecli/start_integration_test.go
++++ b/internal/machinecli/start_integration_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/termwindow"
+ 	"github.com/Knatte18/loomyard/internal/testkit/kdekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -42,19 +43,15 @@ type handOff struct {
+ func awaitSettledEntry(t *testing.T, hubPath, worktree string) kwinplace.Entry {
+ 	t.Helper()
+ 	path := kwinplace.PlacesPath(fabriclayout.BoltDir(hubPath))
+-	deadline := time.After(time.Minute)
+-	tick := time.NewTicker(20 * time.Millisecond)
+-	defer tick.Stop()
+-	for {
+-		if entry, found := kwinplace.ReadPlaces(path)[worktree]; found && entry.Settled() {
+-			return entry
+-		}
+-		select {
+-		case <-deadline:
+-			t.Fatalf("the places entry of %s is still not settled after a minute", worktree)
+-		case <-tick.C:
+-		}
++	var entry kwinplace.Entry
++	if !pollkit.Until(time.Minute, 20*time.Millisecond, func() bool {
++		var found bool
++		entry, found = kwinplace.ReadPlaces(path)[worktree]
++		return found && entry.Settled()
++	}) {
++		t.Fatalf("the places entry of %s is still not settled after a minute", worktree)
+ 	}
++	return entry
+ }
+ 
+ // awaitNoProcessIn polls until no process works in dir or under it, failing the test after a minute.
+@@ -66,25 +63,18 @@ func awaitNoProcessIn(t *testing.T, dir string) {
+ 	if err != nil {
+ 		t.Fatalf("resolve %s: %v", dir, err)
+ 	}
+-	deadline := time.After(time.Minute)
+-	tick := time.NewTicker(20 * time.Millisecond)
+-	defer tick.Stop()
+-	for {
+-		var working []int
++	var working []int
++	if !pollkit.Until(time.Minute, 20*time.Millisecond, func() bool {
++		working = nil
+ 		for _, pid := range testmain.Pids() {
+ 			cwd, ok := testmain.ProcCwd(pid)
+ 			if ok && (cwd == resolved || strings.HasPrefix(cwd, resolved+string(filepath.Separator))) {
+ 				working = append(working, pid)
+ 			}
+ 		}
+-		if len(working) == 0 {
+-			return
+-		}
+-		select {
+-		case <-deadline:
+-			t.Fatalf("processes %v still work in %s after a minute", working, dir)
+-		case <-tick.C:
+-		}
++		return len(working) == 0
++	}) {
++		t.Fatalf("processes %v still work in %s after a minute", working, dir)
+ 	}
+ }
+ 
+diff --git a/internal/orchcli/moveaccount_integration_test.go b/internal/orchcli/moveaccount_integration_test.go
+index 06c6310dd..50689914e 100644
+--- a/internal/orchcli/moveaccount_integration_test.go
++++ b/internal/orchcli/moveaccount_integration_test.go
+@@ -7,7 +7,6 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strconv"
+@@ -23,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -34,10 +34,11 @@ func TestMoveAccountVerb_RelaunchesOnlyOnceTheStartingProcessHasExited(t *testin
+ 	saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"})
+ 	fakeRenewal(h, movedRenewal, nil)
+ 	// The starting process lives until its standard input closes, which the verb's first wait does.
+-	caller := exec.Command("cat")
++	name, args := "cat", []string(nil)
+ 	if runtime.GOOS == "windows" {
+-		caller = exec.Command("cmd", "/c", "more")
++		name, args = "cmd", []string{"/c", "more"}
+ 	}
++	caller := execkit.Command(name, args...)
+ 	stdin, err := caller.StdinPipe()
+ 	if err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/orchcli/smoke_cycle_test.go b/internal/orchcli/smoke_cycle_test.go
+index 68ef158a9..f9f52b599 100644
+--- a/internal/orchcli/smoke_cycle_test.go
++++ b/internal/orchcli/smoke_cycle_test.go
+@@ -34,6 +34,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/llmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -61,7 +62,7 @@ func smokeBeamUp(t *testing.T, exe string, location *lymcwd.Location) {
+ 	if err != nil {
+ 		t.Fatalf("open the watch log: %v", err)
+ 	}
+-	cmd := exec.Command(exe, "orch", "watch")
++	cmd := execkit.Command(exe, "orch", "watch")
+ 	cmd.Dir = location.AnchorPath()
+ 	cmd.Stdout, cmd.Stderr = logFile, logFile
+ 	proc.Detach(cmd)
+diff --git a/internal/pairteardown/handover_integration_test.go b/internal/pairteardown/handover_integration_test.go
+index ae09d17a0..2f0c2717b 100644
+--- a/internal/pairteardown/handover_integration_test.go
++++ b/internal/pairteardown/handover_integration_test.go
+@@ -34,6 +34,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -88,7 +89,7 @@ func wireHandOverFixture(t *testing.T, h *hubforge.Hub, slug string, plantTakeov
+ 		f.plantRunRecord(t, fabriclayout.RecordsBranchName(gitkit.CurrentBranch(t, h.PairCodeWorktree(slug))), slug, shedengine.Status{State: shedengine.StateRunning}, &f.entry)
+ 	}
+ 
+-	sleeper := exec.Command("sleep", "300")
++	sleeper := execkit.Command("sleep", "300")
+ 	sleeper.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+ 	if err := sleeper.Start(); err != nil {
+ 		t.Fatalf("start the sleeping process: %v", err)
+diff --git a/internal/pairteardown/leftover_integration_test.go b/internal/pairteardown/leftover_integration_test.go
+index 9955d3da8..bd1cd7cd6 100644
+--- a/internal/pairteardown/leftover_integration_test.go
++++ b/internal/pairteardown/leftover_integration_test.go
+@@ -10,7 +10,6 @@ package pairteardown_test
+ import (
+ 	"context"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -25,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -91,7 +91,7 @@ func addLocalWork(tb testing.TB, h *hubforge.Hub, slug string) {
+ func registerLiveProcess(t *testing.T, h *hubforge.Hub, slug string, inherited ...*os.File) {
+ 	t.Helper()
+ 
+-	sleeper := exec.Command("sleep", "300")
++	sleeper := execkit.Command("sleep", "300")
+ 	sleeper.ExtraFiles = inherited
+ 	sleeper.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+ 	if err := sleeper.Start(); err != nil {
+diff --git a/internal/pairteardown/teardown_integration_test.go b/internal/pairteardown/teardown_integration_test.go
+index 6cf2362e2..f793e04f7 100644
+--- a/internal/pairteardown/teardown_integration_test.go
++++ b/internal/pairteardown/teardown_integration_test.go
+@@ -36,6 +36,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+@@ -427,9 +428,9 @@ func TestEndSession_LoopHandOverAndGoneWorktree(t *testing.T) {
+ 
+ 			// The stand-in loop is a process holding the loop lock; the stand-in child is its own process group holding a grandchild.
+ 			// The shell locks its own descriptor and execs sleep, so the process that holds the lock keeps the recorded pid.
+-			loop := exec.Command("sh", "-c", `exec 9>"$1"; flock 9 && exec sleep 300`, "sh", lockPath)
++			loop := execkit.Command("sh", "-c", `exec 9>"$1"; flock 9 && exec sleep 300`, "sh", lockPath)
+ 			grandchildFile := filepath.Join(t.TempDir(), "grandchild.pid")
+-			child := exec.Command("sh", "-c", `sleep 300 & echo $! > "$1"; wait`, "sh", grandchildFile)
++			child := execkit.Command("sh", "-c", `sleep 300 & echo $! > "$1"; wait`, "sh", grandchildFile)
+ 			child.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+ 			loopDone, childDone := startAndReap(t, loop), startAndReap(t, child)
+ 			t.Cleanup(func() { _ = loop.Process.Kill(); _ = syscall.Kill(-child.Process.Pid, syscall.SIGKILL) })
+diff --git a/internal/parentlock/processalive_linux_test.go b/internal/parentlock/processalive_linux_test.go
+index 4d8348eeb..6bd16aeff 100644
+--- a/internal/parentlock/processalive_linux_test.go
++++ b/internal/parentlock/processalive_linux_test.go
+@@ -6,13 +6,13 @@ package parentlock_test
+ 
+ import (
+ 	"errors"
+-	"os/exec"
+ 	"testing"
+ 
+ 	"golang.org/x/sys/unix"
+ 
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -20,7 +20,7 @@ func TestProcessAlive_UnreapedHolderReadsAsDead(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	holder := exec.Command("sleep", "30")
++	holder := execkit.Command("sleep", "30")
+ 	if err := holder.Start(); err != nil {
+ 		t.Fatalf("start sleep: %v", err)
+ 	}
+diff --git a/internal/proc/memorycap_linux_test.go b/internal/proc/memorycap_linux_test.go
+index 980d71eef..e5d5e4486 100644
+--- a/internal/proc/memorycap_linux_test.go
++++ b/internal/proc/memorycap_linux_test.go
+@@ -23,6 +23,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -63,7 +64,7 @@ func TestRunMemoryCapped_AKillAtTheCapEndsWhatTheChildLeftInItsScope(t *testing.
+ 
+ 	// The shell starts a sleep that outlasts the test, prints its pid and becomes the hog the cap kills.
+ 	hog := memoryHog(t, hogOverCap)
+-	cmd := exec.Command("sh", "-c", `sleep 300 >/dev/null 2>&1 & echo $!; exec "$0"`, hog.Path)
++	cmd := execkit.Command("sh", "-c", `sleep 300 >/dev/null 2>&1 & echo $!; exec "$0"`, hog.Path)
+ 	cmd.Env = hog.Env
+ 	var out bytes.Buffer
+ 	cmd.Stdout = &out
+@@ -88,7 +89,7 @@ func TestRunMemoryCapped_AKillOfAChildLeavesTheCommandRunningAndEndsItsScope(t *
+ 	// The shell starts a sleep that outlasts the test, runs the hog the cap kills as a plain child, and exits 0.
+ 	// Only a scope that continues after the kill lets the shell print its last line.
+ 	hog := memoryHog(t, hogOverCap)
+-	cmd := exec.Command("sh", "-c", `sleep 300 >/dev/null 2>&1 & echo $!; "$0"; echo survived`, hog.Path)
++	cmd := execkit.Command("sh", "-c", `sleep 300 >/dev/null 2>&1 & echo $!; "$0"; echo survived`, hog.Path)
+ 	cmd.Env = hog.Env
+ 	var out bytes.Buffer
+ 	cmd.Stdout = &out
+@@ -150,7 +151,7 @@ func TestRunScopedVia_TheScopeHoldsALowCPUWeightAndItsMemoryLimit(t *testing.T)
+ 			script := `while IFS= read -r l; do case $l in 0::*) c=${l#0::};; esac; done < ` + proc.SelfCgroupFile + `; ` +
+ 				`d=` + proc.CgroupMount + `$c; echo "$c"; cat "$d/memory.max"; cat "$d/memory.swap.max" 2>/dev/null || echo none; ` +
+ 				`cat "$d/cpu.weight" 2>/dev/null || echo none`
+-			cmd := exec.Command("sh", "-c", script)
++			cmd := execkit.Command("sh", "-c", script)
+ 			var out bytes.Buffer
+ 			cmd.Stdout = &out
+ 			if _, err := proc.RunScopedVia(cmd, tt.limit, func(cmd *exec.Cmd) (func() error, error) {
+@@ -232,7 +233,7 @@ func TestRunScopedVia_StartsThroughItsStartAndReportsAChildKilledAtTheCap(t *tes
+ 			t.Parallel()
+ 			// The shell runs the hog the cap kills as a plain child and exits 0, so only the tree saw a kill.
+ 			hog := memoryHog(t, hogOverCap)
+-			cmd := exec.Command("sh", "-c", `"$0"; echo survived`, hog.Path)
++			cmd := execkit.Command("sh", "-c", `"$0"; echo survived`, hog.Path)
+ 			cmd.Env = hog.Env
+ 			var out bytes.Buffer
+ 			cmd.Stdout = &out
+@@ -256,7 +257,7 @@ func TestRunScopedVia_ASigkillFromOutsideIsNoKillAtTheCap(t *testing.T) {
+ 	}
+ 
+ 	// The shell kills itself with SIGKILL, as a process cap or an operator does, so the kernel's cap kills nothing.
+-	cmd := exec.Command("sh", "-c", "kill -9 $$")
++	cmd := execkit.Command("sh", "-c", "kill -9 $$")
+ 	treeKilled, err := proc.RunScopedVia(cmd, testMemoryCap, func(cmd *exec.Cmd) (func() error, error) {
+ 		if err := cmd.Start(); err != nil {
+ 			return nil, err
+@@ -277,7 +278,7 @@ func TestRunMemoryCapped_TheHolderEndsOnceACappedRunWithNoKillReturns(t *testing
+ 		t.Skip("this host has no systemd user manager that caps a scope's memory")
+ 	}
+ 
+-	cmd := exec.Command("cat", proc.SelfCgroupFile)
++	cmd := execkit.Command("cat", proc.SelfCgroupFile)
+ 	var out bytes.Buffer
+ 	cmd.Stdout = &out
+ 	if killed, err := proc.RunMemoryCapped(cmd, testMemoryCap); killed || err != nil {
+@@ -315,7 +316,7 @@ func TestRunMemoryCapped_TheHolderIsNeverAChildOfTheCommand(t *testing.T) {
+ 	}
+ 
+ 	// The shell becomes cat, which lists the children of its own pid.
+-	cmd := exec.Command("sh", "-c", "exec cat /proc/self/task/*/children")
++	cmd := execkit.Command("sh", "-c", "exec cat /proc/self/task/*/children")
+ 	var out bytes.Buffer
+ 	cmd.Stdout = &out
+ 	killed, err := proc.RunMemoryCapped(cmd, testMemoryCap)
+@@ -362,7 +363,7 @@ func TestRunMemoryCapped_AScopeNotHeldToTheCapIsAnErrorAndNeverRunsTheCommand(t
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			cmd := exec.Command("echo", "ran")
++			cmd := execkit.Command("echo", "ran")
+ 			var out bytes.Buffer
+ 			cmd.Stdout = &out
+ 			killed, err := proc.RunMemoryCappedWithStarter(cmd, testMemoryCap, tt.starter)
+@@ -382,7 +383,7 @@ func TestRunMemoryCapped_AScopeWithoutSetsidIsAnErrorAndNeverRunsTheCommand(t *t
+ 		t.Skip("this host has no systemd user manager that caps a scope's memory")
+ 	}
+ 
+-	cmd := exec.Command("echo", "ran")
++	cmd := execkit.Command("echo", "ran")
+ 	cmd.Env = append(os.Environ(), "PATH="+t.TempDir())
+ 	var out bytes.Buffer
+ 	cmd.Stdout = &out
+@@ -400,7 +401,7 @@ func TestRunMemoryCapped_ACancelEndsTheRunAndIsNoCapKill(t *testing.T) {
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	defer cancel()
+ 	// The shell becomes a sleep that outlasts the minute the test allows, so only the cancel ends the run.
+-	cmd := exec.CommandContext(ctx, "sh", "-c", "echo started; exec sleep 300")
++	cmd := execkit.CommandContext(ctx, "sh", "-c", "echo started; exec sleep 300")
+ 	proc.ConfigureGroupKill(cmd, func(int, error) {})
+ 	reader, writer := io.Pipe()
+ 	cmd.Stdout = writer
+diff --git a/internal/proc/memorycap_test.go b/internal/proc/memorycap_test.go
+index 582ac7a77..2ac93ab95 100644
+--- a/internal/proc/memorycap_test.go
++++ b/internal/proc/memorycap_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -37,7 +38,7 @@ func memoryHog(t *testing.T, megabytes int) *exec.Cmd {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	cmd := exec.Command(testBinary)
++	cmd := execkit.Command(testBinary)
+ 	cmd.Env = append(os.Environ(), memoryHogEnv+"="+strconv.Itoa(megabytes), hogMaxProcs)
+ 	return cmd
+ }
+diff --git a/internal/proc/processscope_linux_test.go b/internal/proc/processscope_linux_test.go
+index 51fe80343..3479c8237 100644
+--- a/internal/proc/processscope_linux_test.go
++++ b/internal/proc/processscope_linux_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"io"
+ 	"io/fs"
+ 	"os"
+-	"os/exec"
+ 	"path"
+ 	"path/filepath"
+ 	"strconv"
+@@ -17,6 +16,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -29,7 +29,7 @@ func TestCapProcessMemory_KillsARunawayChildInTheScopeAndTheProcessLivesOn(t *te
+ 
+ 	// The shell waits for a line, runs the hog as a plain child, says it lives on, and waits for its stdin to close.
+ 	hog := memoryHog(t, hogOverCap)
+-	cmd := exec.Command("sh", "-c", `read -r line; "$0"; echo survived; read -r line`, hog.Path)
++	cmd := execkit.Command("sh", "-c", `read -r line; "$0"; echo survived; read -r line`, hog.Path)
+ 	cmd.Env = hog.Env
+ 	stdin, err := cmd.StdinPipe()
+ 	if err != nil {
+@@ -65,7 +65,7 @@ func TestCapProcessMemory_KillsARunawayChildInTheScopeAndTheProcessLivesOn(t *te
+ 	if got := strings.TrimSpace(string(swap)); !errors.Is(err, fs.ErrNotExist) && (err != nil || got != "0") {
+ 		t.Errorf("the scope's memory.swap.max = %q, %v; want 0", got, err)
+ 	}
+-	delegated, err := exec.Command("busctl", "--user", "get-property", "org.freedesktop.systemd1",
++	delegated, err := execkit.Command("busctl", "--user", "get-property", "org.freedesktop.systemd1",
+ 		"/org/freedesktop/systemd1/unit/"+proc.UnitObjectPathLabel(unit), "org.freedesktop.systemd1.Scope", "Delegate").Output()
+ 	if got := strings.TrimSpace(string(delegated)); err != nil || got != "b true" {
+ 		t.Errorf("the scope's Delegate property = %q, %v; want b true", got, err)
+@@ -107,7 +107,7 @@ func TestCapProcessMemory_AnEndedProcessIsACapError(t *testing.T) {
+ 		t.Skip("this host has no systemd user manager that caps a scope's memory")
+ 	}
+ 
+-	ended := exec.Command("true")
++	ended := execkit.Command("true")
+ 	if err := ended.Run(); err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/reedcli/cli_integration_test.go b/internal/reedcli/cli_integration_test.go
+index 6681b3f41..db2657714 100644
+--- a/internal/reedcli/cli_integration_test.go
++++ b/internal/reedcli/cli_integration_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -285,7 +286,7 @@ func TestCommand_ColdHub(t *testing.T) {
+ 				t.Fatalf("resolve the tmux binary %q: %v", cfg.Tmux, err)
+ 			}
+ 			session := reedengine.SessionName(worktree)
+-			socketOut, err := exec.Command(tmuxPath, "-L", reedengine.ServerName(h.Path), "display-message", "-p", "-t", "="+session+":", "#{socket_path}").Output()
++			socketOut, err := execkit.Command(tmuxPath, "-L", reedengine.ServerName(h.Path), "display-message", "-p", "-t", "="+session+":", "#{socket_path}").Output()
+ 			if err != nil {
+ 				t.Fatalf("read the server's socket path: %v", err)
+ 			}
+diff --git a/internal/reedcli/naming_integration_test.go b/internal/reedcli/naming_integration_test.go
+index 8a523c56b..ff2718f79 100644
+--- a/internal/reedcli/naming_integration_test.go
++++ b/internal/reedcli/naming_integration_test.go
+@@ -12,7 +12,6 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -24,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -184,7 +184,7 @@ func TestStrandNamingAndList(t *testing.T) {
+ 		}
+ 
+ 		paneID, _ := rows[fullFirst]["pane_id"].(string)
+-		if err := exec.Command(cfg.Tmux, "-L", reedengine.ServerName(h.Path), "select-pane", "-t", paneID, "-T", "hand-set").Run(); err != nil {
++		if err := execkit.Command(cfg.Tmux, "-L", reedengine.ServerName(h.Path), "select-pane", "-t", paneID, "-T", "hand-set").Run(); err != nil {
+ 			t.Fatalf("tmux select-pane: %v", err)
+ 		}
+ 
+@@ -204,7 +204,7 @@ func TestStrandNamingAndList(t *testing.T) {
+ 
+ 	t.Run("ResumeRemoveAndOwnWindowAnchors", func(t *testing.T) {
+ 		// Kill the server, then resume: the replayed process must see the same name and parent.
+-		if err := exec.Command(cfg.Tmux, "-L", reedengine.ServerName(h.Path), "kill-server").Run(); err != nil {
++		if err := execkit.Command(cfg.Tmux, "-L", reedengine.ServerName(h.Path), "kill-server").Run(); err != nil {
+ 			t.Fatalf("tmux kill-server: %v", err)
+ 		}
+ 		if err := os.Remove(first); err != nil {
+@@ -237,7 +237,7 @@ func TestStrandNamingAndList(t *testing.T) {
+ 		// removing the parent recursively removes both.
+ 		tmuxOut := func(args ...string) string {
+ 			t.Helper()
+-			out, err := exec.Command(cfg.Tmux, append([]string{"-L", reedengine.ServerName(h.Path)}, args...)...).Output()
++			out, err := execkit.Command(cfg.Tmux, append([]string{"-L", reedengine.ServerName(h.Path)}, args...)...).Output()
+ 			if err != nil {
+ 				t.Fatalf("tmux %v: %v", args, err)
+ 			}
+diff --git a/internal/reedcli/placewindowchild_integration_test.go b/internal/reedcli/placewindowchild_integration_test.go
+index bbec44d73..ceb5bfcfd 100644
+--- a/internal/reedcli/placewindowchild_integration_test.go
++++ b/internal/reedcli/placewindowchild_integration_test.go
+@@ -39,8 +39,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+@@ -88,15 +90,8 @@ func upsertTaskWithWindowPlacement(t *testing.T, h *hubforge.Hub, slug, mode str
+ // eventually polls until done reports true, failing the test after a minute.
+ func eventually(t *testing.T, what string, done func() bool) {
+ 	t.Helper()
+-	deadline := time.After(time.Minute)
+-	tick := time.NewTicker(20 * time.Millisecond)
+-	defer tick.Stop()
+-	for !done() {
+-		select {
+-		case <-deadline:
+-			t.Fatalf("still waiting for %s after a minute", what)
+-		case <-tick.C:
+-		}
++	if !pollkit.Until(time.Minute, 20*time.Millisecond, done) {
++		t.Fatalf("still waiting for %s after a minute", what)
+ 	}
+ }
+ 
+@@ -310,7 +305,7 @@ func TestPlaceWindowChild(t *testing.T) {
+ 	setMachineDesktop(t, refusedMachine, append(windowKeys, yamlengine.KV{Key: "window_placement", Value: "sideways"})...)
+ 	upsertTaskWithWindowPlacement(t, h, "refused", "sideways")
+ 
+-	window := exec.Command(tools["sleep"], "60")
++	window := execkit.Command(tools["sleep"], "60")
+ 	if err := window.Start(); err != nil {
+ 		t.Fatalf("start the window's process: %v", err)
+ 	}
+diff --git a/internal/reedcli/smoke_coldstart_test.go b/internal/reedcli/smoke_coldstart_test.go
+index 6c74855eb..1f9d06d16 100644
+--- a/internal/reedcli/smoke_coldstart_test.go
++++ b/internal/reedcli/smoke_coldstart_test.go
+@@ -14,7 +14,6 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -23,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+@@ -114,7 +114,7 @@ func TestSmokeColdStart(t *testing.T) {
+ 		otherGUID := addStrandIn(t, worktree, smokeReapLaunchCmd(), "--name", "leave-me-alone")
+ 
+ 		socket, session := socketAndSessionIn(t, worktree)
+-		if err := exec.Command(tmuxPath, "-L", socket, "kill-server").Run(); err != nil {
++		if err := execkit.Command(tmuxPath, "-L", socket, "kill-server").Run(); err != nil {
+ 			t.Fatalf("kill-server: %v", err)
+ 		}
+ 		waitServerGone(t, tmuxPath, socket, session)
+diff --git a/internal/reedcli/smoke_lifecycle_test.go b/internal/reedcli/smoke_lifecycle_test.go
+index 0ca7695f4..49a29c208 100644
+--- a/internal/reedcli/smoke_lifecycle_test.go
++++ b/internal/reedcli/smoke_lifecycle_test.go
+@@ -7,7 +7,6 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"slices"
+@@ -18,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+@@ -38,7 +38,7 @@ func mustRunReed(t *testing.T, worktree string, args ...string) []byte {
+ // reed tracks no such pane.
+ func splitForeignPane(t *testing.T, tmuxPath, socket, session string) string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "split-window", "-t", session, "-P", "-F", "#{pane_id}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "split-window", "-t", session, "-P", "-F", "#{pane_id}").Output()
+ 	if err != nil {
+ 		t.Fatalf("foreign split-window: %v", err)
+ 	}
+@@ -198,7 +198,7 @@ func TestSmokeSessionReconcile(t *testing.T) {
+ 
+ 		// Kill the strand's pane directly, not via remove: the strand must stay tracked in reed's state.
+ 		paneID := paneIDForStrandIn(t, prime, firstGUID)
+-		if err := exec.Command(tmuxPath, "-L", socket, "kill-pane", "-t", paneID).Run(); err != nil {
++		if err := execkit.Command(tmuxPath, "-L", socket, "kill-pane", "-t", paneID).Run(); err != nil {
+ 			t.Fatalf("kill-pane %s: %v", paneID, err)
+ 		}
+ 		if thirdGUID := addStrandIn(t, prime, launch, "--if-absent", "--name", "claude"); thirdGUID != firstGUID {
+@@ -368,7 +368,7 @@ func TestSmokeUpRefusesAWorktreeNameTmuxWouldRewrite(t *testing.T) {
+ 
+ 			// Reed's own targets cannot see the stray session, so read the socket's whole session list.
+ 			// Probing the rewritten name through reed would miss it.
+-			sessions, err := exec.Command(tmuxPath, "-L", socket, "list-sessions", "-F", "#{session_name}").Output()
++			sessions, err := execkit.Command(tmuxPath, "-L", socket, "list-sessions", "-F", "#{session_name}").Output()
+ 			if err != nil {
+ 				t.Fatalf("list-sessions on socket %s: %v", socket, err)
+ 			}
+diff --git a/internal/reedcli/smoke_resume_test.go b/internal/reedcli/smoke_resume_test.go
+index 0c965a4b4..3a43899c0 100644
+--- a/internal/reedcli/smoke_resume_test.go
++++ b/internal/reedcli/smoke_resume_test.go
+@@ -5,7 +5,6 @@ import (
+ 	"encoding/json"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -14,6 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/llmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+@@ -143,7 +143,7 @@ func TestSmokeCrashRecovery(t *testing.T) {
+ 	}
+ 
+ 	// Simulate a tmux crash: kill the whole server out from under reed.
+-	if err := exec.Command(tmuxPath, "-L", socket, "kill-server").Run(); err != nil {
++	if err := execkit.Command(tmuxPath, "-L", socket, "kill-server").Run(); err != nil {
+ 		t.Fatalf("kill-server: %v", err)
+ 	}
+ 	// kill-server returns before the server has fully released its socket.
+@@ -263,7 +263,7 @@ func TestSmokeClaudeResumeRecallsCodeword(t *testing.T) {
+ 	dismissTrust := func(paneID string) {
+ 		content := capturePane(t, tmuxPath, socket, paneID)
+ 		if strings.Contains(content, "trust") && strings.Contains(content, "folder") {
+-			_ = exec.Command(tmuxPath, "-L", socket, "send-keys", "-t", paneID, "Enter").Run()
++			_ = execkit.Command(tmuxPath, "-L", socket, "send-keys", "-t", paneID, "Enter").Run()
+ 		}
+ 	}
+ 
+@@ -282,7 +282,7 @@ func TestSmokeClaudeResumeRecallsCodeword(t *testing.T) {
+ 	// `claude --continue`, which reopens the most recent conversation for
+ 	// this directory — it only finds one because the transcript above
+ 	// persisted.
+-	if err := exec.Command(tmuxPath, "-L", socket, "kill-server").Run(); err != nil {
++	if err := execkit.Command(tmuxPath, "-L", socket, "kill-server").Run(); err != nil {
+ 		t.Fatalf("kill-server: %v", err)
+ 	}
+ 	waitServerGone(t, tmuxPath, socket, session)
+diff --git a/internal/reedcli/smoke_selvage_keepalive_test.go b/internal/reedcli/smoke_selvage_keepalive_test.go
+index 1f500543d..910183066 100644
+--- a/internal/reedcli/smoke_selvage_keepalive_test.go
++++ b/internal/reedcli/smoke_selvage_keepalive_test.go
+@@ -10,7 +10,6 @@ package reedcli
+ 
+ import (
+ 	"bytes"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strconv"
+@@ -21,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -85,7 +85,7 @@ func TestSmokeSelvage(t *testing.T) {
+ 
+ 		readOption := func(option string) string {
+ 			t.Helper()
+-			out, err := exec.Command(tmuxPath, "-L", socket, "display-message", "-p", "-t", target, "#{"+option+"}").Output()
++			out, err := execkit.Command(tmuxPath, "-L", socket, "display-message", "-p", "-t", target, "#{"+option+"}").Output()
+ 			if err != nil {
+ 				t.Fatalf("display-message #{%s}: %v", option, err)
+ 			}
+@@ -159,7 +159,7 @@ func TestSmokeSelvage(t *testing.T) {
+ 		waitForCondition(t, 10*time.Second, func() bool {
+ 			return strings.TrimSpace(capturePane(t, tmuxPath, socket, selvage)) != ""
+ 		})
+-		if err := exec.Command(tmuxPath, "-L", socket, "send-keys", "-t", selvage, "C-c").Run(); err != nil {
++		if err := execkit.Command(tmuxPath, "-L", socket, "send-keys", "-t", selvage, "C-c").Run(); err != nil {
+ 			t.Fatalf("send-keys C-c to idle Selvage %s: %v", selvage, err)
+ 		}
+ 		// The shell answering a command typed after the Ctrl-C proves it survived;
+@@ -193,7 +193,7 @@ func TestSmokeSelvage(t *testing.T) {
+ 			time.Sleep(100 * time.Millisecond)
+ 		}
+ 
+-		if err := exec.Command(tmuxPath, "-L", socket, "send-keys", "-t", selvage, "C-c").Run(); err != nil {
++		if err := execkit.Command(tmuxPath, "-L", socket, "send-keys", "-t", selvage, "C-c").Run(); err != nil {
+ 			t.Fatalf("send-keys C-c to Selvage %s running a foreground job: %v", selvage, err)
+ 		}
+ 		for _, pid := range jobPIDs {
+@@ -216,7 +216,7 @@ func TestSmokeSelvage(t *testing.T) {
+ 			t.Helper()
+ 			requireSelvageAlive(t, when)
+ 			// A pane target without -s lists only the panes of the window holding that pane.
+-			out, err := exec.Command(tmuxPath, "-L", socket, "list-panes", "-t", selvage, "-F", "#{pane_id}").Output()
++			out, err := execkit.Command(tmuxPath, "-L", socket, "list-panes", "-t", selvage, "-F", "#{pane_id}").Output()
+ 			if err != nil {
+ 				t.Fatalf("%s: list-panes -t %s: %v", when, selvage, err)
+ 			}
+@@ -268,7 +268,7 @@ func TestSmokeSelvage(t *testing.T) {
+ 		requireLiveStrandApart(guids[0])
+ 		for _, guid := range guids {
+ 			paneID := paneIDForStrandIn(t, prime, guid)
+-			if err := exec.Command(tmuxPath, "-L", socket, "kill-pane", "-t", paneID).Run(); err != nil {
++			if err := execkit.Command(tmuxPath, "-L", socket, "kill-pane", "-t", paneID).Run(); err != nil {
+ 				t.Fatalf("kill-pane %s (strand %s): %v", paneID, guid, err)
+ 			}
+ 		}
+diff --git a/internal/reedcli/smoke_staterecovery_test.go b/internal/reedcli/smoke_staterecovery_test.go
+index cc2c6a6f7..773951e0d 100644
+--- a/internal/reedcli/smoke_staterecovery_test.go
++++ b/internal/reedcli/smoke_staterecovery_test.go
+@@ -13,7 +13,6 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -22,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -48,7 +48,7 @@ func statusStrandLive(t *testing.T, cwd, guid string) (live bool, paneID string)
+ // That yields no sessions, not a failure.
+ func sessionNamesOnSocket(t *testing.T, tmuxPath, socket string) []string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "list-sessions", "-F", "#{session_name}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "list-sessions", "-F", "#{session_name}").Output()
+ 	if err != nil {
+ 		return nil
+ 	}
+@@ -215,7 +215,7 @@ func TestSmokeOrphanSession(t *testing.T) {
+ 	mustRunReed(t, original, "up")
+ 	socket, originalSession := socketAndSessionIn(t, original)
+ 	t.Cleanup(func() {
+-		exec.Command(tmuxPath, "-L", socket, "kill-session", "-t", "="+originalSession).Run()
++		execkit.Command(tmuxPath, "-L", socket, "kill-session", "-t", "="+originalSession).Run()
+ 		for _, worktree := range []string{renamed, copied, prime} {
+ 			var buf bytes.Buffer
+ 			clihelp.ExecuteIn(Command(), worktree, &buf, []string{"down"})
+@@ -316,7 +316,7 @@ func TestSmokeOrphanSession(t *testing.T) {
+ 
+ 	// TheNamedRemedyClearsTheRefusal pins that the refusal is escapable by the remedy it names.
+ 	t.Run("TheNamedRemedyClearsTheRefusal", func(t *testing.T) {
+-		if err := exec.Command(tmuxPath, "-L", socket, "kill-session", "-t", "="+originalSession).Run(); err != nil {
++		if err := execkit.Command(tmuxPath, "-L", socket, "kill-session", "-t", "="+originalSession).Run(); err != nil {
+ 			t.Fatalf("kill-session -t =%s: %v", originalSession, err)
+ 		}
+ 		var out bytes.Buffer
+diff --git a/internal/reedcli/smoke_switchseed_test.go b/internal/reedcli/smoke_switchseed_test.go
+index 1f5da98c1..67e2cb1c9 100644
+--- a/internal/reedcli/smoke_switchseed_test.go
++++ b/internal/reedcli/smoke_switchseed_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -76,7 +77,7 @@ func TestSmokeSwitchDeclinesStencilSeedPass(t *testing.T) {
+ 
+ 	// The verb fails against the dead socket, so only the stderr stream is asserted, never the exit status.
+ 	deadSocket := filepath.Join(t.TempDir(), "no-server")
+-	cmd := exec.Command(lymExe, "reed", "switch", "--next", "--socket", deadSocket, "--client", "no-client", "--tmux", "tmux")
++	cmd := execkit.Command(lymExe, "reed", "switch", "--next", "--socket", deadSocket, "--client", "no-client", "--tmux", "tmux")
+ 	cmd.Dir = h.PrimeWorktree()
+ 	var stdout, stderr bytes.Buffer
+ 	cmd.Stdout = &stdout
+diff --git a/internal/reedcli/smoke_test.go b/internal/reedcli/smoke_test.go
+index f73fa792e..f899fc105 100644
+--- a/internal/reedcli/smoke_test.go
++++ b/internal/reedcli/smoke_test.go
+@@ -30,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -116,7 +117,7 @@ func waitServerGone(t *testing.T, tmuxPath, socket, session string) {
+ 	const timeout = 30 * time.Second
+ 	deadline := time.Now().Add(timeout)
+ 	for {
+-		if err := exec.Command(tmuxPath, "-L", socket, "has-session", "-t", session).Run(); err != nil {
++		if err := execkit.Command(tmuxPath, "-L", socket, "has-session", "-t", session).Run(); err != nil {
+ 			return // non-zero exit: server/session gone
+ 		}
+ 		if time.Now().After(deadline) {
+@@ -130,7 +131,7 @@ func waitServerGone(t *testing.T, tmuxPath, socket, session string) {
+ // "<pane_id> <pane_dead> <pane_top> <pane_height>" strings.
+ func listPaneLines(t *testing.T, tmuxPath, socket, session string) []string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session,
++	out, err := execkit.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session,
+ 		"-F", "#{pane_id} #{pane_dead} #{pane_top} #{pane_height}").Output()
+ 	if err != nil {
+ 		t.Fatalf("list-panes: %v", err)
+@@ -281,7 +282,7 @@ func addStrandIn(t *testing.T, cwd, cmdStr string, extra ...string) string {
+ // serverPID asks tmux for the server's OS pid via the #{pid} format variable.
+ func serverPID(t *testing.T, tmuxPath, socket, session string) int {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "display-message", "-p", "-t", session, "#{pid}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "display-message", "-p", "-t", session, "#{pid}").Output()
+ 	if err != nil {
+ 		t.Fatalf("display-message #{pid}: %v", err)
+ 	}
+@@ -317,7 +318,7 @@ func processGone(pid int) bool {
+ // paneProcessTree returns the OS pids of the session's pane child processes and their full descendant subtrees.
+ func paneProcessTree(t *testing.T, tmuxPath, socket, session string) []int {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session, "-F", "#{pane_pid}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session, "-F", "#{pane_pid}").Output()
+ 	if err != nil {
+ 		t.Fatalf("list-panes #{pane_pid}: %v", err)
+ 	}
+@@ -349,7 +350,7 @@ foreach($r in $roots){[void]$acc.Add([int]$r)}
+ $changed=$true
+ while($changed){$changed=$false;foreach($p in $all){if($acc.Contains([int]$p.ParentProcessId) -and -not $acc.Contains([int]$p.ProcessId)){[void]$acc.Add([int]$p.ProcessId);$changed=$true}}}
+ $acc`, strings.Join(roots, ","))
+-	treeOut, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	treeOut, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		t.Fatalf("compute pane process tree: %v", err)
+ 	}
+@@ -369,7 +370,7 @@ $acc`, strings.Join(roots, ","))
+ // panePaneSubtree returns the OS pids of a single pane's child process and its full descendant subtree.
+ func panePaneSubtree(t *testing.T, tmuxPath, socket, session, paneID string) []int {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session,
++	out, err := execkit.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session,
+ 		"-F", "#{pane_id} #{pane_pid}").Output()
+ 	if err != nil {
+ 		t.Fatalf("list-panes #{pane_id} #{pane_pid}: %v", err)
+@@ -400,7 +401,7 @@ foreach($r in $roots){[void]$acc.Add([int]$r)}
+ $changed=$true
+ while($changed){$changed=$false;foreach($p in $all){if($acc.Contains([int]$p.ParentProcessId) -and -not $acc.Contains([int]$p.ProcessId)){[void]$acc.Add([int]$p.ProcessId);$changed=$true}}}
+ $acc`, root)
+-	treeOut, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	treeOut, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		t.Fatalf("compute pane subtree: %v", err)
+ 	}
+@@ -468,7 +469,7 @@ Get-Process | ForEach-Object {
+         "{0} {1}" -f $_.Id, $_.ProcessName
+     }
+ }`, strings.ReplaceAll(dir, "'", "''"))
+-	out, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	out, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		return nil
+ 	}
+@@ -595,7 +596,7 @@ func tmuxSocketPids(t *testing.T, tmuxPath, socket string) []int {
+ 	script := fmt.Sprintf(
+ 		`(Get-CimInstance Win32_Process -Filter "Name='psmux.exe'" | Where-Object { $_.CommandLine -match [regex]::Escape('-L %s') }).ProcessId`,
+ 		socket)
+-	out, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	out, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		return nil
+ 	}
+@@ -629,7 +630,7 @@ foreach($r in $roots){[void]$acc.Add([int]$r)}
+ $changed=$true
+ while($changed){$changed=$false;foreach($p in $all){if($acc.Contains([int]$p.ParentProcessId) -and -not $acc.Contains([int]$p.ProcessId)){[void]$acc.Add([int]$p.ProcessId);$changed=$true}}}
+ $acc`, strings.Join(lits, ","))
+-	out, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	out, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		return roots
+ 	}
+@@ -651,7 +652,7 @@ $acc`, strings.Join(lits, ","))
+ func reapHarnessServer(t *testing.T, tmuxPath, socket string) {
+ 	t.Helper()
+ 	subtree := pidClosure(t, tmuxSocketPids(t, tmuxPath, socket))
+-	_ = exec.Command(tmuxPath, "-L", socket, "kill-server").Run()
++	_ = execkit.Command(tmuxPath, "-L", socket, "kill-server").Run()
+ 	deadline := time.Now().Add(20 * time.Second)
+ 	for _, pid := range subtree {
+ 		if argv, ok := testmain.ProcArgv(pid); runtime.GOOS != "windows" && ok && testmain.IsWatchdog(argv) {
+@@ -676,7 +677,7 @@ func reapHarnessServer(t *testing.T, tmuxPath, socket string) {
+ // capturePane returns the rendered content of the target pane on socket.
+ func capturePane(t *testing.T, tmuxPath, socket, target string) string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "capture-pane", "-p", "-t", target).Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "capture-pane", "-p", "-t", target).Output()
+ 	if err != nil {
+ 		t.Fatalf("capture-pane -t %s: %v", target, err)
+ 	}
+@@ -686,10 +687,10 @@ func capturePane(t *testing.T, tmuxPath, socket, target string) string {
+ // sendKeysLine types text literally into the target pane and submits it with Enter.
+ func sendKeysLine(t *testing.T, tmuxPath, socket, target, text string) {
+ 	t.Helper()
+-	if err := exec.Command(tmuxPath, "-L", socket, "send-keys", "-t", target, "-l", text).Run(); err != nil {
++	if err := execkit.Command(tmuxPath, "-L", socket, "send-keys", "-t", target, "-l", text).Run(); err != nil {
+ 		t.Fatalf("send-keys -l %q: %v", text, err)
+ 	}
+-	if err := exec.Command(tmuxPath, "-L", socket, "send-keys", "-t", target, "Enter").Run(); err != nil {
++	if err := execkit.Command(tmuxPath, "-L", socket, "send-keys", "-t", target, "Enter").Run(); err != nil {
+ 		t.Fatalf("send-keys Enter: %v", err)
+ 	}
+ }
+@@ -744,7 +745,7 @@ func materializeSibling(t *testing.T, h *hubforge.Hub, name string) string {
+ 
+ // sessionAlive reports whether the named session currently exists on the socket.
+ func sessionAlive(tmuxPath, socket, session string) bool {
+-	return exec.Command(tmuxPath, "-L", socket, "has-session", "-t", session).Run() == nil
++	return execkit.Command(tmuxPath, "-L", socket, "has-session", "-t", session).Run() == nil
+ }
+ 
+ // waitSessionUp blocks until the named session answers has-session on the socket.
+@@ -777,7 +778,7 @@ func paneLiveOnSession(lines []string, paneID string) bool {
+ // paneRootPID returns a pane's root process id on the socket.
+ func paneRootPID(t *testing.T, tmuxPath, socket, session, paneID string) int {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session,
++	out, err := execkit.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session,
+ 		"-F", "#{pane_id} #{pane_pid}").Output()
+ 	if err != nil {
+ 		t.Fatalf("list-panes #{pane_id} #{pane_pid}: %v", err)
+@@ -817,7 +818,7 @@ func paneIDForStrandIn(t *testing.T, cwd, guid string) string {
+ // paneCurrentPath asks tmux for a pane's own current working directory.
+ func paneCurrentPath(t *testing.T, tmuxPath, socket, paneID string) string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "display-message", "-p", "-t", paneID, "#{pane_current_path}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "display-message", "-p", "-t", paneID, "#{pane_current_path}").Output()
+ 	if err != nil {
+ 		t.Fatalf("display-message #{pane_current_path} for %s: %v", paneID, err)
+ 	}
+@@ -827,7 +828,7 @@ func paneCurrentPath(t *testing.T, tmuxPath, socket, paneID string) string {
+ // harnessOnlyPaneID returns the sole pane id of a freshly-booted harness session.
+ func harnessOnlyPaneID(t *testing.T, tmuxPath, socket, session string) string {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session, "-F", "#{pane_id}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", session, "-F", "#{pane_id}").Output()
+ 	if err != nil {
+ 		t.Fatalf("list-panes #{pane_id}: %v", err)
+ 	}
+@@ -842,7 +843,7 @@ func harnessOnlyPaneID(t *testing.T, tmuxPath, socket, session string) string {
+ func serverProcCountForSession(t *testing.T, tmuxPath, socket, session string) int {
+ 	t.Helper()
+ 	if runtime.GOOS != "windows" {
+-		if exec.Command(tmuxPath, "-L", socket, "has-session", "-t", session).Run() != nil {
++		if execkit.Command(tmuxPath, "-L", socket, "has-session", "-t", session).Run() != nil {
+ 			return 0
+ 		}
+ 		return len(linuxTmuxSocketPids(tmuxPath, socket))
+@@ -852,7 +853,7 @@ func serverProcCountForSession(t *testing.T, tmuxPath, socket, session string) i
+ 	script := fmt.Sprintf(
+ 		`(Get-CimInstance Win32_Process -Filter "Name='psmux.exe'" | Where-Object { $_.CommandLine -match [regex]::Escape('%s') }).ProcessId`,
+ 		needle)
+-	out, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	out, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		return -1
+ 	}
+diff --git a/internal/reedcli/smoke_warmpath_test.go b/internal/reedcli/smoke_warmpath_test.go
+index 987f3ca7b..34c7356c3 100644
+--- a/internal/reedcli/smoke_warmpath_test.go
++++ b/internal/reedcli/smoke_warmpath_test.go
+@@ -11,7 +11,6 @@ package reedcli
+ import (
+ 	"bytes"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
+@@ -21,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+@@ -160,7 +160,7 @@ func TestSmokeAttach(t *testing.T) {
+ 	if !t.Run("AttachRendersInsideHarnessPane", func(t *testing.T) {
+ 		shellPath := harnessShellBinaryPath(t)
+ 		harness := tmuxkit.Socket(t, tmuxPath)
+-		if err := exec.Command(tmuxPath, "-L", harness, "new-session", "-d", "-s", "h", "-c", worktree, "-x", "140", "-y", "42",
++		if err := execkit.Command(tmuxPath, "-L", harness, "new-session", "-d", "-s", "h", "-c", worktree, "-x", "140", "-y", "42",
+ 			shellPath).Run(); err != nil {
+ 			t.Fatalf("boot harness server: %v", err)
+ 		}
+@@ -176,7 +176,7 @@ func TestSmokeAttach(t *testing.T) {
+ 		// On Unix the attach replaces the lym process with tmux,
+ 		// so the pane's foreground command is tmux and no lym parent is left waiting.
+ 		if runtime.GOOS != "windows" {
+-			command, err := exec.Command(tmuxPath, "-L", harness, "display-message", "-p", "-t", harnessPane, "#{pane_current_command}").Output()
++			command, err := execkit.Command(tmuxPath, "-L", harness, "display-message", "-p", "-t", harnessPane, "#{pane_current_command}").Output()
+ 			if err != nil {
+ 				t.Fatalf("read the harness pane's current command: %v", err)
+ 			}
+@@ -185,7 +185,7 @@ func TestSmokeAttach(t *testing.T) {
+ 			}
+ 		}
+ 
+-		if err := exec.Command(tmuxPath, "-L", harness, "send-keys", "-t", harnessPane, "C-b", "d").Run(); err != nil {
++		if err := execkit.Command(tmuxPath, "-L", harness, "send-keys", "-t", harnessPane, "C-b", "d").Run(); err != nil {
+ 			t.Fatalf("send detach keys: %v", err)
+ 		}
+ 		pollPaneContains(t, tmuxPath, harness, harnessPane, "ATTACH-EXIT:0", 15*time.Second)
+diff --git a/internal/reedcli/unlessname_integration_test.go b/internal/reedcli/unlessname_integration_test.go
+index 2fd1d2e01..17d8536a6 100644
+--- a/internal/reedcli/unlessname_integration_test.go
++++ b/internal/reedcli/unlessname_integration_test.go
+@@ -9,7 +9,6 @@ package reedcli
+ import (
+ 	"bytes"
+ 	"encoding/json"
+-	"os/exec"
+ 	"strings"
+ 	"testing"
+ 
+@@ -17,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ )
+ 
+ // unlessRun runs one reed verb in worktree and returns its exit code and decoded envelope.
+@@ -56,7 +56,7 @@ func unlessStatus(t *testing.T, worktree, paneOf string) (guids []string, sessio
+ // Each line carries the pane's id, height and active flag.
+ func unlessPanes(t *testing.T, tmux, socket, session string) string {
+ 	t.Helper()
+-	out, err := exec.Command(tmux, "-L", socket, "list-panes", "-s", "-t", "="+session, "-F", "#{pane_id} #{pane_height} #{pane_active}").Output()
++	out, err := execkit.Command(tmux, "-L", socket, "list-panes", "-s", "-t", "="+session, "-F", "#{pane_id} #{pane_height} #{pane_active}").Output()
+ 	if err != nil {
+ 		t.Fatalf("tmux list-panes: %v", err)
+ 	}
+@@ -134,7 +134,7 @@ func runUnlessNameSteps(t *testing.T, h *hubforge.Hub, worktree string) {
+ 		if orchPane == "" {
+ 			t.Fatalf("no pane id for %q in status", orchName)
+ 		}
+-		if err := exec.Command(cfg.Tmux, "-L", socket, "kill-pane", "-t", orchPane).Run(); err != nil {
++		if err := execkit.Command(cfg.Tmux, "-L", socket, "kill-pane", "-t", orchPane).Run(); err != nil {
+ 			t.Fatalf("tmux kill-pane: %v", err)
+ 		}
+ 
+diff --git a/internal/reedcli/watchdogreap_integration_test.go b/internal/reedcli/watchdogreap_integration_test.go
+index 107489074..07b5fa32b 100644
+--- a/internal/reedcli/watchdogreap_integration_test.go
++++ b/internal/reedcli/watchdogreap_integration_test.go
+@@ -15,7 +15,6 @@ import (
+ 	"context"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -27,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -60,7 +60,7 @@ const reapForceKillGrace = 5 * time.Second
+ // That leaves the state the reap exists to clean up: a live session whose worktree is gone.
+ func orphanWorktree(t *testing.T, worktreeRoot string) {
+ 	t.Helper()
+-	if err := exec.Command("rm", "-rf", worktreeRoot).Run(); err != nil {
++	if err := execkit.Command("rm", "-rf", worktreeRoot).Run(); err != nil {
+ 		t.Fatalf("orphanWorktree: rm -rf %s: %v", worktreeRoot, err)
+ 	}
+ }
+@@ -69,7 +69,7 @@ func orphanWorktree(t *testing.T, worktreeRoot string) {
+ // A case uses it to snapshot a session's pane process pids independently of the engine under test.
+ func reapListPanePIDs(t *testing.T, tmuxPath, socket, session string) []int {
+ 	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", "="+session+":", "-F", "#{pane_pid}").Output()
++	out, err := execkit.Command(tmuxPath, "-L", socket, "list-panes", "-s", "-t", "="+session+":", "-F", "#{pane_pid}").Output()
+ 	if err != nil {
+ 		return nil
+ 	}
+diff --git a/internal/reedengine/attachgeometry_integration_test.go b/internal/reedengine/attachgeometry_integration_test.go
+index c5e4b8e4e..e926a56a1 100644
+--- a/internal/reedengine/attachgeometry_integration_test.go
++++ b/internal/reedengine/attachgeometry_integration_test.go
+@@ -21,6 +21,7 @@ import (
+ 
+ 	"golang.org/x/sys/unix"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/ptykit"
+ )
+ 
+@@ -71,7 +72,7 @@ func startInPTY(t *testing.T, argv []string, cols, rows int) *attachGeometryPTY
+ 		t.Fatalf("TIOCSWINSZ (%dx%d): %v", cols, rows, err)
+ 	}
+ 
+-	cmd := exec.Command(argv[0], argv[1:]...)
++	cmd := execkit.Command(argv[0], argv[1:]...)
+ 	cmd.Stdin = slave
+ 	cmd.Stdout = slave
+ 	cmd.Stderr = slave
+diff --git a/internal/runpusher/takeover_integration_test.go b/internal/runpusher/takeover_integration_test.go
+index 645ed684b..d5293bb6f 100644
+--- a/internal/runpusher/takeover_integration_test.go
++++ b/internal/runpusher/takeover_integration_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"errors"
+ 	"io/fs"
+ 	"os"
+-	"os/exec"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -20,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -51,7 +51,7 @@ func TestLockOrTakeOver_EndsOnlyAStalledHolderProcess(t *testing.T) {
+ 			hub := t.TempDir()
+ 			target := heldTarget(hub)
+ 
+-			child := exec.Command(os.Args[0])
++			child := execkit.Command(os.Args[0])
+ 			child.Env = append(os.Environ(), holdLockEnv+"="+hub)
+ 			if tt.recorded {
+ 				child.Env = append(child.Env, recordHolderEnv+"=1")
+diff --git a/internal/shedadapters/circling_linux_test.go b/internal/shedadapters/circling_linux_test.go
+index ca6654e17..8b4d53a88 100644
+--- a/internal/shedadapters/circling_linux_test.go
++++ b/internal/shedadapters/circling_linux_test.go
+@@ -5,10 +5,10 @@ package shedadapters
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -67,7 +67,7 @@ func TestCirclingDecision_FailedWriteLeavesTheRoundDecidable(t *testing.T) {
+ // It returns the text of the error the operation returned, empty for nil.
+ func runUnderFileSizeLimit(t *testing.T, name string, limitBytes uint64, dir string) string {
+ 	t.Helper()
+-	cmd := exec.Command(os.Args[0], "-test.run=^$")
++	cmd := execkit.Command(os.Args[0], "-test.run=^$")
+ 	cmd.Env = append(os.Environ(), fsizekit.ChildEnviron(name, limitBytes, dir)...)
+ 	var stderr strings.Builder
+ 	cmd.Stderr = &stderr
+diff --git a/internal/shedarbiter/consume_linux_test.go b/internal/shedarbiter/consume_linux_test.go
+index a9af11a79..682126100 100644
+--- a/internal/shedarbiter/consume_linux_test.go
++++ b/internal/shedarbiter/consume_linux_test.go
+@@ -5,7 +5,6 @@ package shedarbiter
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -14,6 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -90,7 +90,7 @@ func TestConsumeAttempt_FailedStatusWriteLeavesTheAttemptUnapplied(t *testing.T)
+ // It returns the text of the error the operation returned, empty for nil.
+ func runUnderFileSizeLimit(t *testing.T, name string, limitBytes uint64, dir string) string {
+ 	t.Helper()
+-	cmd := exec.Command(os.Args[0], "-test.run=^$")
++	cmd := execkit.Command(os.Args[0], "-test.run=^$")
+ 	cmd.Env = append(os.Environ(), fsizekit.ChildEnviron(name, limitBytes, dir)...)
+ 	var stderr strings.Builder
+ 	cmd.Stderr = &stderr
+diff --git a/internal/sheddriver/tacklerrecords_linux_test.go b/internal/sheddriver/tacklerrecords_linux_test.go
+index af833f788..b32f5d1b8 100644
+--- a/internal/sheddriver/tacklerrecords_linux_test.go
++++ b/internal/sheddriver/tacklerrecords_linux_test.go
+@@ -5,11 +5,11 @@ package sheddriver
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -54,7 +54,7 @@ func TestListTacklerAttempts_FailedAttemptWriteListsNoAttempt(t *testing.T) {
+ // It returns the text of the error the operation returned, empty for nil.
+ func runUnderFileSizeLimit(t *testing.T, name string, limitBytes uint64, dir string) string {
+ 	t.Helper()
+-	cmd := exec.Command(os.Args[0], "-test.run=^$")
++	cmd := execkit.Command(os.Args[0], "-test.run=^$")
+ 	cmd.Env = append(os.Environ(), fsizekit.ChildEnviron(name, limitBytes, dir)...)
+ 	var stderr strings.Builder
+ 	cmd.Stderr = &stderr
+diff --git a/internal/shedverbs/loop_arming_integration_test.go b/internal/shedverbs/loop_arming_integration_test.go
+index 6475a58aa..933337665 100644
+--- a/internal/shedverbs/loop_arming_integration_test.go
++++ b/internal/shedverbs/loop_arming_integration_test.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/spf13/cobra"
+@@ -104,7 +105,7 @@ func (f *loomRunFixture) runBuilt(t *testing.T, args ...string) ([]byte, int) {
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), shedverbs.LoopStepBoundForTest)
+ 	defer cancel()
+-	cmd := exec.CommandContext(ctx, f.lym, args...)
++	cmd := execkit.CommandContext(ctx, f.lym, args...)
+ 	cmd.Dir = f.worktree
+ 	cmd.WaitDelay = time.Second
+ 	var stderr bytes.Buffer
+diff --git a/internal/shedverbs/loop_integration_test.go b/internal/shedverbs/loop_integration_test.go
+index c649d98cb..2bc44fb36 100644
+--- a/internal/shedverbs/loop_integration_test.go
++++ b/internal/shedverbs/loop_integration_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/spf13/cobra"
+ )
+@@ -93,7 +94,7 @@ func runHelperChild(dir string) int {
+ 	if err := os.WriteFile(filepath.Join(dir, "trace.id"), []byte(os.Getenv(logger.TraceIDEnv)), 0o644); err != nil {
+ 		return 1
+ 	}
+-	grandchild := exec.Command("sleep", "300")
++	grandchild := execkit.Command("sleep", "300")
+ 	if err := grandchild.Start(); err != nil {
+ 		return 1
+ 	}
+@@ -110,7 +111,7 @@ const helperWaiterStderr = "waiter.stderr"
+ // startHelperWaiter starts this binary as the waiter over dir and returns it with the buffer its output lands in.
+ func startHelperWaiter(t *testing.T, dir string) (*exec.Cmd, *bytes.Buffer) {
+ 	t.Helper()
+-	cmd := exec.Command(os.Args[0])
++	cmd := execkit.Command(os.Args[0])
+ 	cmd.Env = append(os.Environ(), helperDirEnv+"="+dir)
+ 	var out bytes.Buffer
+ 	cmd.Stdout = &out
+diff --git a/internal/shedverbs/loop_unix_integration_test.go b/internal/shedverbs/loop_unix_integration_test.go
+index b88c41dfc..6f2dda2d3 100644
+--- a/internal/shedverbs/loop_unix_integration_test.go
++++ b/internal/shedverbs/loop_unix_integration_test.go
+@@ -12,7 +12,6 @@ import (
+ 	"encoding/json"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"regexp"
+ 	"strconv"
+@@ -25,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -191,7 +191,7 @@ func (c groupChild) Record() proc.TreeRecord { return c.record }
+ 
+ func TestLoopIntegration_PanicKillsTheInFlightStepTree(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	sleeper := exec.Command("sleep", "60")
++	sleeper := execkit.Command("sleep", "60")
+ 	sleeper.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+ 	if err := sleeper.Start(); err != nil {
+ 		t.Fatalf("start the stand-in step child: %v", err)
+@@ -237,7 +237,7 @@ func TestLoopIntegration_ASignalledChildStaysRecordedInFlight(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			waitErr := exec.Command("sh", "-c", tt.script).Run()
++			waitErr := execkit.Command("sh", "-c", tt.script).Run()
+ 			if waitErr == nil {
+ 				t.Fatalf("sh -c %q succeeded; want a failed exit", tt.script)
+ 			}
+diff --git a/internal/shedverbs/steprecord_linux_test.go b/internal/shedverbs/steprecord_linux_test.go
+index 34c655e01..27d7ef760 100644
+--- a/internal/shedverbs/steprecord_linux_test.go
++++ b/internal/shedverbs/steprecord_linux_test.go
+@@ -6,12 +6,12 @@ package shedverbs
+ import (
+ 	"errors"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -52,7 +52,7 @@ func TestStepRecorder_FailedEnvelopeWriteLeavesTheStepUnfinished(t *testing.T) {
+ // It returns the text of the error the operation returned, empty for nil.
+ func runUnderFileSizeLimit(t *testing.T, name string, limitBytes uint64, dir string) string {
+ 	t.Helper()
+-	cmd := exec.Command(os.Args[0], "-test.run=^$")
++	cmd := execkit.Command(os.Args[0], "-test.run=^$")
+ 	cmd.Env = append(os.Environ(), fsizekit.ChildEnviron(name, limitBytes, dir)...)
+ 	var stderr strings.Builder
+ 	cmd.Stderr = &stderr
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index 7c5472c7f..bd0d9dcfe 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -37,7 +38,7 @@ func payloadDenied(t *testing.T, row Row, command, description string) bool {
+ 
+ 	for _, pattern := range row.Patterns {
+ 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+-		cmd := exec.CommandContext(ctx, "sh", "-c", "grep -Eq '"+strings.ReplaceAll(pattern, "'", `'\''`)+"'")
++		cmd := execkit.CommandContext(ctx, "sh", "-c", "grep -Eq '"+strings.ReplaceAll(pattern, "'", `'\''`)+"'")
+ 		cmd.Stdin = bytes.NewReader(payload.Bytes())
+ 		err := cmd.Run()
+ 		cancel()
+diff --git a/internal/shuttlecli/smoke_run_test.go b/internal/shuttlecli/smoke_run_test.go
+index 8f573c3e5..b4527fe70 100644
+--- a/internal/shuttlecli/smoke_run_test.go
++++ b/internal/shuttlecli/smoke_run_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"encoding/json"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -19,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/reedcli"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/llmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -84,7 +84,7 @@ Get-Process | ForEach-Object {
+         "{0} {1}" -f $_.Id, $_.ProcessName
+     }
+ }`, strings.ReplaceAll(dir, "'", "''"))
+-	out, err := exec.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
++	out, err := execkit.Command(pwshPath, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+ 		return nil
+ 	}
+diff --git a/internal/shuttlecli/smoke_turns_test.go b/internal/shuttlecli/smoke_turns_test.go
+index d80101fb2..5ea50ca69 100644
+--- a/internal/shuttlecli/smoke_turns_test.go
++++ b/internal/shuttlecli/smoke_turns_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/llmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -201,24 +202,23 @@ func (w *turnWatch) awaitSignal(kind shuttleengine.SessionSignalKind, runMayEnd
+ // finishDone polls the events file until Wait returns and fails unless the run ended done.
+ func (w *turnWatch) finishDone() {
+ 	w.t.Helper()
+-	deadline := time.After(turnScenarioTimeout)
+-	tick := time.NewTicker(time.Second)
+-	defer tick.Stop()
+-	for {
++	var res waitOutcome
++	if !pollkit.Until(turnScenarioTimeout, time.Second, func() bool {
+ 		select {
+-		case res := <-w.waitCh:
+-			if res.err != nil {
+-				w.t.Fatalf("run.Wait: %v", res.err)
+-			}
+-			if res.result.Outcome != shuttleengine.OutcomeDone {
+-				w.t.Fatalf("run.Wait outcome = %q; want %q", res.result.Outcome, shuttleengine.OutcomeDone)
+-			}
+-			return
+-		case <-tick.C:
+-			w.poll()
+-		case <-deadline:
+-			w.t.Fatalf("run.Wait did not return within %s", turnScenarioTimeout)
++		case res = <-w.waitCh:
++			return true
++		default:
+ 		}
++		w.poll()
++		return false
++	}) {
++		w.t.Fatalf("run.Wait did not return within %s", turnScenarioTimeout)
++	}
++	if res.err != nil {
++		w.t.Fatalf("run.Wait: %v", res.err)
++	}
++	if res.result.Outcome != shuttleengine.OutcomeDone {
++		w.t.Fatalf("run.Wait outcome = %q; want %q", res.result.Outcome, shuttleengine.OutcomeDone)
+ 	}
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/envfile_integration_test.go b/internal/shuttleengine/claudeengine/envfile_integration_test.go
+index 11177c762..71a2be82a 100644
+--- a/internal/shuttleengine/claudeengine/envfile_integration_test.go
++++ b/internal/shuttleengine/claudeengine/envfile_integration_test.go
+@@ -8,7 +8,6 @@ import (
+ 	"bytes"
+ 	"context"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
+@@ -18,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -107,7 +107,7 @@ func TestEnvFile_DefaultStdinIsDevNull(t *testing.T) {
+ 			// The bound fails a row whose cat still reads the open pipe, instead of hanging the suite.
+ 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+ 			defer cancel()
+-			cmd := exec.CommandContext(ctx, "bash", "-c", envFileContentFor(tt.goos)+"eval "+shell.Posix().Quote(tt.command))
++			cmd := execkit.CommandContext(ctx, "bash", "-c", envFileContentFor(tt.goos)+"eval "+shell.Posix().Quote(tt.command))
+ 			cmd.Env = append(append([]string{}, baseEnv...), append([]string{"PATH=" + tt.path}, tt.extraEnv...)...)
+ 			cmd.Stdin = r
+ 			var out bytes.Buffer
+diff --git a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+index 311ddcf0e..bd67c2226 100644
+--- a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
++++ b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+@@ -21,6 +21,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -70,7 +71,7 @@ func runHookCommand(t *testing.T, command, stdin string, env []string) (stdout s
+ 	}
+ 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+ 	defer cancel()
+-	cmd := exec.CommandContext(ctx, shPath, "-c", command)
++	cmd := execkit.CommandContext(ctx, shPath, "-c", command)
+ 	cmd.Stdin = strings.NewReader(stdin)
+ 	cmd.Env = env
+ 	var out bytes.Buffer
+diff --git a/internal/shuttleengine/claudeengine/pluginhook_integration_test.go b/internal/shuttleengine/claudeengine/pluginhook_integration_test.go
+index d221683a6..acdf2cb1a 100644
+--- a/internal/shuttleengine/claudeengine/pluginhook_integration_test.go
++++ b/internal/shuttleengine/claudeengine/pluginhook_integration_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -99,17 +100,9 @@ func requireProcessGone(t *testing.T, pidFile string) {
+ 	if err != nil {
+ 		t.Fatalf("forked child's pid %q: %v", data, err)
+ 	}
+-	deadline := time.After(pluginHookDeadline)
+-	tick := time.NewTicker(25 * time.Millisecond)
+-	defer tick.Stop()
+-	for {
+-		if err := syscall.Kill(pid, 0); errors.Is(err, syscall.ESRCH) {
+-			return
+-		}
+-		select {
+-		case <-deadline:
+-			t.Fatalf("forked child %d outlived the timeout's group kill", pid)
+-		case <-tick.C:
+-		}
++	if !pollkit.Until(pluginHookDeadline, 25*time.Millisecond, func() bool {
++		return errors.Is(syscall.Kill(pid, 0), syscall.ESRCH)
++	}) {
++		t.Fatalf("forked child %d outlived the timeout's group kill", pid)
+ 	}
+ }
+diff --git a/internal/shuttleengine/claudeengine/resume_linux_test.go b/internal/shuttleengine/claudeengine/resume_linux_test.go
+index 16dcb065c..159b75039 100644
+--- a/internal/shuttleengine/claudeengine/resume_linux_test.go
++++ b/internal/shuttleengine/claudeengine/resume_linux_test.go
+@@ -7,13 +7,13 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"syscall"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -21,7 +21,7 @@ func TestClaude_HolderInAnotherPIDNamespace(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	confined := exec.Command("sleep", "60")
++	confined := execkit.Command("sleep", "60")
+ 	confined.SysProcAttr = &syscall.SysProcAttr{
+ 		Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWPID,
+ 		UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
+diff --git a/internal/shuttleengine/codexengine/guards_run_test.go b/internal/shuttleengine/codexengine/guards_run_test.go
+index e6643bd7e..535e6fdf0 100644
+--- a/internal/shuttleengine/codexengine/guards_run_test.go
++++ b/internal/shuttleengine/codexengine/guards_run_test.go
+@@ -7,7 +7,6 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -15,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shellguard"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -156,7 +156,7 @@ func TestGuardCommand_PythonRowAsksTheHubOnAMatch(t *testing.T) {
+ 				t.Fatal(err)
+ 			}
+ 
+-			cmd := exec.Command("sh", "-c", guardCommand(row, lymPath))
++			cmd := execkit.Command("sh", "-c", guardCommand(row, lymPath))
+ 			cmd.Dir = workDir
+ 			cmd.Env = []string{"PATH=/usr/bin:/bin"}
+ 			cmd.Stdin = strings.NewReader(payload.String())
+diff --git a/internal/shuttleengine/codexengine/hookrun_test.go b/internal/shuttleengine/codexengine/hookrun_test.go
+index 911c041e8..dafb9468f 100644
+--- a/internal/shuttleengine/codexengine/hookrun_test.go
++++ b/internal/shuttleengine/codexengine/hookrun_test.go
+@@ -7,20 +7,20 @@ package codexengine
+ import (
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // runHook runs command under sh with payload on standard input and returns what it prints.
+ func runHook(t *testing.T, command, payload string) string {
+ 	t.Helper()
+-	cmd := exec.Command("sh", "-c", command)
++	cmd := execkit.Command("sh", "-c", command)
+ 	cmd.Stdin = strings.NewReader(payload)
+ 	out, err := cmd.Output()
+ 	if err != nil {
+diff --git a/internal/slackengine/holder_test.go b/internal/slackengine/holder_test.go
+index c5f586f06..749d5f316 100644
+--- a/internal/slackengine/holder_test.go
++++ b/internal/slackengine/holder_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/slackengine"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -538,15 +539,8 @@ func (r *holderRig) removeResyncHints() {
+ // eventually polls condition on a short tick until it holds, and fails the test at awaitTimeout.
+ func eventually(t *testing.T, what string, condition func() bool) {
+ 	t.Helper()
+-	deadline := time.After(awaitTimeout)
+-	tick := time.NewTicker(2 * time.Millisecond)
+-	defer tick.Stop()
+-	for !condition() {
+-		select {
+-		case <-tick.C:
+-		case <-deadline:
+-			t.Fatalf("timed out waiting for %s", what)
+-		}
++	if !pollkit.Until(awaitTimeout, 2*time.Millisecond, condition) {
++		t.Fatalf("timed out waiting for %s", what)
+ 	}
+ }
+ 
+diff --git a/internal/standalonegeom/naming_integration_test.go b/internal/standalonegeom/naming_integration_test.go
+index 6ced03f0d..be658f97c 100644
+--- a/internal/standalonegeom/naming_integration_test.go
++++ b/internal/standalonegeom/naming_integration_test.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/standalonegeom"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -67,7 +68,7 @@ func TestNaming_StandaloneStrandIsShortnameAndRoleWithNoParent(t *testing.T) {
+ 		t.Errorf("strand name = %q, want %q", strand.Name, want)
+ 	}
+ 
+-	out, err := exec.Command(cfg.Tmux, "-L", "lym-"+hash8, "display-message", "-p", "-t", strand.PaneID, "#{pane_title}").Output()
++	out, err := execkit.Command(cfg.Tmux, "-L", "lym-"+hash8, "display-message", "-p", "-t", strand.PaneID, "#{pane_title}").Output()
+ 	if err != nil {
+ 		t.Fatalf("display-message: %v", err)
+ 	}
+diff --git a/internal/tenting/agentpolicy_hub_linux_test.go b/internal/tenting/agentpolicy_hub_linux_test.go
+index 82a5725cc..cf5643908 100644
+--- a/internal/tenting/agentpolicy_hub_linux_test.go
++++ b/internal/tenting/agentpolicy_hub_linux_test.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -215,7 +216,7 @@ func TestAgentPolicy_ABashOnASocketReadsNoStartupFileOfTheUser(t *testing.T) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+ 	defer cancel()
+ 	program, args := session.Argv("bash", []string{"-c", "echo ran"}, nil)
+-	shellStart := exec.CommandContext(ctx, program, args...)
++	shellStart := execkit.CommandContext(ctx, program, args...)
+ 	shellStart.Dir = worktree
+ 	shellStart.Env = append(os.Environ(), tenting.ConfigDirEnv+"="+session.ConfigDir)
+ 	var stdout, stderr bytes.Buffer
+diff --git a/internal/tenting/agentpolicy_test.go b/internal/tenting/agentpolicy_test.go
+index f34ebb9f4..cef105fc5 100644
+--- a/internal/tenting/agentpolicy_test.go
++++ b/internal/tenting/agentpolicy_test.go
+@@ -20,6 +20,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -112,7 +113,7 @@ func indentedJSON(t *testing.T, value any) string {
+ // tenterModuleDir answers the directory of the tenter module version the build requires, as go list reports it.
+ func tenterModuleDir(t *testing.T) string {
+ 	t.Helper()
+-	lister := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", tenterModule)
++	lister := execkit.Command("go", "list", "-m", "-f", "{{.Dir}}", tenterModule)
+ 	logger.Info("tenting test: spawning go list for the tenter module's directory")
+ 	output, err := lister.Output()
+ 	logger.Info("tenting test: go list for the tenter module's directory exited", "err", err)
+diff --git a/internal/termwindow/termwindow_integration_test.go b/internal/termwindow/termwindow_integration_test.go
+index fab149d16..dd56579e5 100644
+--- a/internal/termwindow/termwindow_integration_test.go
++++ b/internal/termwindow/termwindow_integration_test.go
+@@ -16,6 +16,8 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -71,22 +73,16 @@ func TestLauncher_OpenRunsTheChosenCommandLine(t *testing.T) {
+ 				t.Errorf("Open() pid = %d; want 0", pid)
+ 			}
+ 
+-			deadline := time.After(30 * time.Second)
+-			tick := time.NewTicker(10 * time.Millisecond)
+-			defer tick.Stop()
+-			for {
+-				data, err := os.ReadFile(marker)
+-				if err == nil && strings.HasSuffix(string(data), "\n") {
+-					if got := strings.TrimSpace(string(data)); got != tt.want {
+-						t.Errorf("marker = %q; want %q", got, tt.want)
+-					}
+-					return
+-				}
+-				select {
+-				case <-deadline:
+-					t.Fatalf("no marker written: %v", err)
+-				case <-tick.C:
+-				}
++			var data []byte
++			var readErr error
++			if !pollkit.Until(30*time.Second, 10*time.Millisecond, func() bool {
++				data, readErr = os.ReadFile(marker)
++				return readErr == nil && strings.HasSuffix(string(data), "\n")
++			}) {
++				t.Fatalf("no marker written: %v", readErr)
++			}
++			if got := strings.TrimSpace(string(data)); got != tt.want {
++				t.Errorf("marker = %q; want %q", got, tt.want)
+ 			}
+ 		})
+ 	}
+@@ -166,7 +162,7 @@ func TestAttachLine_EndsOrKeepsTheShellByAttachStatus(t *testing.T) {
+ 
+ 			ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+ 			defer cancel()
+-			cmd := exec.CommandContext(ctx, "bash", "-c", attachLineWaiting(stub, dir, tt.waitPolls, tt.pollInterval))
++			cmd := execkit.CommandContext(ctx, "bash", "-c", attachLineWaiting(stub, dir, tt.waitPolls, tt.pollInterval))
+ 			cmd.Stdin = strings.NewReader("echo kept-shell\n")
+ 			output, err := cmd.CombinedOutput()
+ 			if err != nil {
+diff --git a/internal/testcost/testcost.go b/internal/testcost/testcost.go
+index 7d0c4ec8d..c79f4fc56 100644
+--- a/internal/testcost/testcost.go
++++ b/internal/testcost/testcost.go
+@@ -23,7 +23,8 @@ const Prefix = "lym test cost: "
+ // Each is a count of work, so a rise names why a package got slower.
+ type Counts struct {
+ 	// Processes counts the processes the binary's tests started that the test kits see:
+-	// every git process GitCalls counts, and every process a kit starts itself, such as a tmux server or a lym run.
++	// every git process GitCalls counts, and every process a kit starts or builds the command of.
++	// A tmux server, a lym run and a program a test runs itself are such processes.
+ 	Processes int `json:"processes"`
+ 	// GitCalls counts the git processes started anywhere in the binary's process tree.
+ 	GitCalls int `json:"git_calls"`
+diff --git a/internal/testcover/spawnscan.go b/internal/testcover/spawnscan.go
+index f1fcbe189..300b6c2fb 100644
+--- a/internal/testcover/spawnscan.go
++++ b/internal/testcover/spawnscan.go
+@@ -19,6 +19,9 @@ import (
+ // tmuxTierNumber is the tier whose tests start tmux servers, and so run lym in reed panes.
+ const tmuxTierNumber = 2
+ 
++// execkitDir is the module-relative directory of the testkit that builds the commands a test starts itself.
++const execkitDir = "internal/testkit/execkit"
++
+ // SpawnVerdict is the static classification of one test.
+ // A test whose verdict has either field set is never judged:
+ // its in-process coverage does not see the module code another process ran.
+@@ -167,7 +170,8 @@ type spawnScanner struct {
+ 
+ // ScanSpawns returns the verdict of every Test, Example and Fuzz function declared in pkgDir's _test.go files.
+ // module is the module's import path, and kitRoot the directory holding its testkits, whose functions the scan follows.
+-// The out-of-process references are the lymbin kit, os.Executable, os.Args[0] and exec.Command("go", ...).
++// The out-of-process references are the lymbin kit, os.Executable, os.Args[0] and a command of the program "go".
++// Such a command counts whether os/exec or the execkit testkit builds it.
+ // A test is out of process when it references one, directly or through a followed same-package or testkit call.
+ // A test in a tier0 file always gets an empty verdict, because a tier0 test spawns nothing;
+ // a test in a tmux-tier file is always out of process, because reed panes run lym.
+@@ -228,7 +232,7 @@ func (s *spawnScanner) analyze(src *pkgSource, fn *funcInfo, memo map[*funcInfo]
+ 				v.OutOfProcess = true
+ 			}
+ 		case *ast.CallExpr:
+-			if runsGoCommand(fn, x, locals) {
++			if s.runsGoCommand(fn, x, locals) {
+ 				v.OutOfProcess = true
+ 			}
+ 			v.merge(s.analyzeCall(src, fn, x, locals, localTypes, memo))
+@@ -376,15 +380,19 @@ func readsOSArgsProgram(fn *funcInfo, x *ast.IndexExpr, locals map[string]bool)
+ 	return ok && index.Kind == token.INT && index.Value == "0"
+ }
+ 
+-// runsGoCommand reports whether call is exec.Command or exec.CommandContext with the program "go".
++// runsGoCommand reports whether call builds a command of the program "go".
++// The call is Command or CommandContext of os/exec or of the execkit testkit.
+ // Such a call builds and runs module code.
+-func runsGoCommand(fn *funcInfo, call *ast.CallExpr, locals map[string]bool) bool {
++func (s *spawnScanner) runsGoCommand(fn *funcInfo, call *ast.CallExpr, locals map[string]bool) bool {
+ 	sel, ok := call.Fun.(*ast.SelectorExpr)
+ 	if !ok {
+ 		return false
+ 	}
+ 	id, ok := sel.X.(*ast.Ident)
+-	if !ok || fn.imports[id.Name] != "os/exec" || locals[id.Name] {
++	if !ok || locals[id.Name] {
++		return false
++	}
++	if importPath := fn.imports[id.Name]; importPath != "os/exec" && importPath != s.module+"/"+execkitDir {
+ 		return false
+ 	}
+ 	programIndex := 0
+diff --git a/internal/testcover/spawnscan_test.go b/internal/testcover/spawnscan_test.go
+index 121733645..c7002b173 100644
+--- a/internal/testcover/spawnscan_test.go
++++ b/internal/testcover/spawnscan_test.go
+@@ -51,6 +51,7 @@ import (
+ 	"example.com/m/internal/gitkit"
+ 	"example.com/m/internal/hubforge"
+ 	"example.com/m/internal/prod"
++	"example.com/m/internal/testkit/execkit"
+ 	"example.com/m/internal/testkit/gitonlykit"
+ 	"example.com/m/internal/testkit/gokit"
+ 	"example.com/m/internal/testkit/quietkit"
+@@ -73,6 +74,10 @@ func TestGoCommandContext(t *testing.T) { _ = exec.CommandContext(context.Backgr
+ 
+ func TestGitCommand(t *testing.T) { _ = exec.Command("git", "status") }
+ 
++func TestKitGoCommandContext(t *testing.T) { _ = execkit.CommandContext(context.Background(), "go", "build") }
++
++func TestKitSleepCommand(t *testing.T) { _ = execkit.Command("sleep", "1") }
++
+ func TestHelperChain(t *testing.T) { helperA() }
+ func helperA()                     { helperB() }
+ func helperB()                     { _, _ = os.Executable() }
+@@ -157,31 +162,33 @@ func TestScanSpawns(t *testing.T) {
+ 	outOfProcess := testcover.SpawnVerdict{OutOfProcess: true}
+ 	unresolved := testcover.SpawnVerdict{Unresolved: true}
+ 	want := map[string]testcover.SpawnVerdict{
+-		"TestUntaggedLymbin":     {},
+-		"TestUntaggedUnresolved": {},
+-		"TestLymbin":             outOfProcess,
+-		"TestExecutable":         outOfProcess,
+-		"TestArgsProgram":        outOfProcess,
+-		"TestArgsRest":           {},
+-		"TestGoCommand":          outOfProcess,
+-		"TestGoCommandContext":   outOfProcess,
+-		"TestGitCommand":         {},
+-		"TestHelperChain":        outOfProcess,
+-		"TestHermetic":           {},
+-		"TestGitkitSpawn":        {},
+-		"TestHubforge":           {},
+-		"TestFuncValue":          unresolved,
+-		"TestFuncField":          unresolved,
+-		"TestProdCall":           {},
+-		"TestSamePackageProd":    outOfProcess,
+-		"TestKitGitOnly":         {},
+-		"TestKitRunsGo":          outOfProcess,
+-		"TestKitQuiet":           {},
+-		"TestPlain":              {},
+-		"TestTier2LinuxTier":     outOfProcess,
+-		"TestTier2Tier":          outOfProcess,
+-		"TestTier0Tier":          {},
+-		"TestRequireTier2":       outOfProcess,
++		"TestUntaggedLymbin":      {},
++		"TestUntaggedUnresolved":  {},
++		"TestLymbin":              outOfProcess,
++		"TestExecutable":          outOfProcess,
++		"TestArgsProgram":         outOfProcess,
++		"TestArgsRest":            {},
++		"TestGoCommand":           outOfProcess,
++		"TestGoCommandContext":    outOfProcess,
++		"TestGitCommand":          {},
++		"TestKitGoCommandContext": outOfProcess,
++		"TestKitSleepCommand":     {},
++		"TestHelperChain":         outOfProcess,
++		"TestHermetic":            {},
++		"TestGitkitSpawn":         {},
++		"TestHubforge":            {},
++		"TestFuncValue":           unresolved,
++		"TestFuncField":           unresolved,
++		"TestProdCall":            {},
++		"TestSamePackageProd":     outOfProcess,
++		"TestKitGitOnly":          {},
++		"TestKitRunsGo":           outOfProcess,
++		"TestKitQuiet":            {},
++		"TestPlain":               {},
++		"TestTier2LinuxTier":      outOfProcess,
++		"TestTier2Tier":           outOfProcess,
++		"TestTier0Tier":           {},
++		"TestRequireTier2":        outOfProcess,
+ 	}
+ 	if !reflect.DeepEqual(got, want) {
+ 		t.Errorf("ScanSpawns =\n%+v\nwant\n%+v", got, want)
+diff --git a/internal/testcover/testmain_test.go b/internal/testcover/testmain_test.go
+index 77308316a..25f135c36 100644
+--- a/internal/testcover/testmain_test.go
++++ b/internal/testcover/testmain_test.go
+@@ -6,13 +6,13 @@ package testcover_test
+ import (
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ )
+ 
+@@ -139,7 +139,7 @@ func runStandIn(record string, args []string) int {
+ 			return 1
+ 		}
+ 		fmt.Printf("--- PASS: %s (0.25s)\n", name)
+-		child := exec.Command(os.Args[0], "-test.run=^"+standInSleeps+"$")
++		child := execkit.Command(os.Args[0], "-test.run=^"+standInSleeps+"$")
+ 		child.Env = append(os.Environ(), standInRecordEnv+"="+record+".child")
+ 		child.Stdout, child.Stderr = os.Stdout, os.Stderr
+ 		if err := child.Start(); err != nil {
+diff --git a/internal/testkit/costkit/costkit.go b/internal/testkit/costkit/costkit.go
+index bc49c4aa7..567a41e0c 100644
+--- a/internal/testkit/costkit/costkit.go
++++ b/internal/testkit/costkit/costkit.go
+@@ -9,9 +9,12 @@
+ //     and the kit counts each process's start event.
+ //     A git that sets its own event target, or runs with an environment that drops the variable, goes uncounted.
+ //   - every process a kit starts itself, through CountProcess, and every tmux server, through CountTmuxServer.
+-//     A process a test or the code under test starts outside git and the kits goes uncounted.
++//     A test's own commands count this way too, built through the execkit kit.
++//     A process the code under test starts outside git, or one a test starts around that kit, goes uncounted.
+ //   - the time the binary's goroutines spend in time.Sleep, sampled from their stacks once per sleepSamplePeriod.
+-//     A wait on a timer inside a select or a channel receive is no sleep and goes uncounted.
++//     The pollkit kit's polls wait in time.Sleep, so they count.
++//     A wait on a timer inside a select or a channel receive is no sleep and goes uncounted,
++//     such as a timeout that passes only when a test fails, or a window a test waits out to see nothing happen.
+ //
+ // Report adds the CPU time of the binary and of every child it waited for, on Linux and macOS, and prints the line.
+ // On Linux it also adds the counts the kernel keeps:
+diff --git a/internal/testkit/costkit/kernel_linux_test.go b/internal/testkit/costkit/kernel_linux_test.go
+index 8a4a3b027..89133d4f7 100644
+--- a/internal/testkit/costkit/kernel_linux_test.go
++++ b/internal/testkit/costkit/kernel_linux_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
+ 	"github.com/Knatte18/loomyard/internal/testkit/costkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ )
+ 
+ // orphanMebibytes is how many MiB the orphan copies; it lies far above what the shell and the late child read or write.
+@@ -40,7 +41,7 @@ func checkKernelCounts(t *testing.T) {
+ 
+ 	// The late child exits at once and stays unreaped until its Wait below,
+ 	// so the pass that reaps the orphan sees it exited and must leave it.
+-	late := exec.Command(shell, "-c", "exit 0")
++	late := execkit.Command(shell, "-c", "exit 0")
+ 	if err := late.Start(); err != nil {
+ 		t.Fatalf("start %v: %v", late.Args, err)
+ 	}
+@@ -52,7 +53,7 @@ func checkKernelCounts(t *testing.T) {
+ 	// dd copies through plain read and write calls, which the kernel's I/O counters count.
+ 	copied := int64(orphanMebibytes << 20)
+ 	script := "(read go <&3; dd if=/dev/zero of=/dev/null bs=1048576 count=" + strconv.Itoa(orphanMebibytes) + ") >/dev/null 2>&1 & echo $!"
+-	orphaning := exec.Command(shell, "-c", script)
++	orphaning := execkit.Command(shell, "-c", script)
+ 	gate, release, err := os.Pipe()
+ 	if err != nil {
+ 		t.Fatalf("pipe: %v", err)
+diff --git a/internal/testkit/doc.go b/internal/testkit/doc.go
+index 5c54852ff..3251eb4e2 100644
+--- a/internal/testkit/doc.go
++++ b/internal/testkit/doc.go
+@@ -6,7 +6,12 @@
+ // a kit that fakes a repository module predates that rule.
+ // A kit imports only the lowest packages defining the types it fakes.
+ // scankit imports the standard library only, so every package's tests can import it.
+-// lymbin, testmain, tmuxkit and llmkit are the kits exempt from the `os/exec` ban, each bounded in its own package doc.
++// lymbin, testmain, tmuxkit, llmkit and execkit are the kits exempt from the `os/exec` ban.
++// Each is bounded in its own package doc.
++// A test builds every command it starts itself, git's aside, through execkit, and polls through pollkit,
++// so the cost measurement counts the process and the wait.
++// The in-package tests of internal/proc keep os/exec:
++// execkit imports costkit, which imports proc, so they cannot import the kit.
+ // testmain is the entry point every test binary runs through, so it imports few lym packages;
+ // tmuxkit alone of the kits builds on it.
+ // A fixture used by one package stays in that package's _test.go files.
+diff --git a/internal/testkit/enforcement_test.go b/internal/testkit/enforcement_test.go
+index 7a633a1bb..429b15a31 100644
+--- a/internal/testkit/enforcement_test.go
++++ b/internal/testkit/enforcement_test.go
+@@ -50,12 +50,12 @@ var kitDeniedImports = []string{
+ }
+ 
+ // kitMayImport reports whether the kit named kit may carry the denied import ip.
+-// lymbin, testmain, tmuxkit and llmkit may import `os/exec`, each within the bound its package doc states.
++// lymbin, testmain, tmuxkit, llmkit and execkit may import `os/exec`, each within the bound its package doc states.
+ // tmuxkit alone may import testmain, whose key registry and server kill it builds on.
+ func kitMayImport(kit, ip string) bool {
+ 	switch ip {
+ 	case "os/exec":
+-		return kit == "lymbin" || kit == "testmain" || kit == "tmuxkit" || kit == "llmkit"
++		return kit == "lymbin" || kit == "testmain" || kit == "tmuxkit" || kit == "llmkit" || kit == "execkit"
+ 	case testmainImport:
+ 		return kit == "tmuxkit"
+ 	}
+@@ -178,6 +178,7 @@ func TestTestkitFindings(t *testing.T) {
+ 		{"ARootKitImportingTheStarter", "internal/testkit/envkit/a.go", []string{starterImport},
+ 			[]string{"internal/testkit/envkit/a.go: " + starterImport}, []string{"internal/testkit/envkit/a.go: " + starterImport}},
+ 		{"TheTmuxKitBuildingOnTheTestMainKit", "internal/testkit/tmuxkit/a.go", []string{"os/exec", testmainImport}, nil, nil},
++		{"TheExecKitImportingExec", "internal/testkit/execkit/a.go", []string{"os/exec"}, nil, nil},
+ 		{"AnotherKitImportingTheTestMainKit", "internal/testkit/envkit/a.go", []string{testmainImport},
+ 			nil, []string{"internal/testkit/envkit/a.go: " + testmainImport}},
+ 	}
+diff --git a/internal/testkit/execkit/execkit.go b/internal/testkit/execkit/execkit.go
+new file mode 100644
+index 000000000..07e6fc34b
+--- /dev/null
++++ b/internal/testkit/execkit/execkit.go
+@@ -0,0 +1,51 @@
++// Package execkit builds the commands a test starts itself, and counts each one as a process of the test binary's run.
++//
++// A test that starts a program other than git takes its command from Command or CommandContext, never from os/exec,
++// so the cost measurement counts the process.
++// A package the kit imports, directly or through another, cannot import it from its in-package tests.
++// Those tests keep os/exec.
++// A command counts once it is built, as the one process it starts.
++// git takes no command from the kit: the cost measurement counts every git process from its own trace events,
++// so a git command built here would count twice.
++// A process the code under test starts stays out of the kit's reach.
++//
++// It is exempt from the Testkit Invariant's spawn-import rule, within these bounds.
++// It builds commands and starts none itself.
++package execkit
++
++import (
++	"context"
++	"fmt"
++	"os/exec"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/testkit/costkit"
++)
++
++// gitProgram is git's program name, which the kit refuses.
++const gitProgram = "git"
++
++// Command returns the command that runs name with args, as exec.Command does, and counts its process.
++// It panics when name is git.
++func Command(name string, args ...string) *exec.Cmd {
++	refuseGit(name)
++	costkit.CountProcess()
++	return exec.Command(name, args...)
++}
++
++// CommandContext returns the command that runs name with args, as exec.CommandContext does, and counts its process.
++// ctx kills the process when it is done before the process ends.
++// It panics when name is git.
++func CommandContext(ctx context.Context, name string, args ...string) *exec.Cmd {
++	refuseGit(name)
++	costkit.CountProcess()
++	return exec.CommandContext(ctx, name, args...)
++}
++
++// refuseGit panics when name runs git, whose processes the cost measurement already counts.
++func refuseGit(name string) {
++	if strings.TrimSuffix(filepath.Base(name), ".exe") == gitProgram {
++		panic(fmt.Sprintf("execkit: %s runs git, whose processes the cost measurement counts itself; build it with os/exec", name))
++	}
++}
+diff --git a/internal/testkit/execkit/execkit_test.go b/internal/testkit/execkit/execkit_test.go
+new file mode 100644
+index 000000000..f09b2bda7
+--- /dev/null
++++ b/internal/testkit/execkit/execkit_test.go
+@@ -0,0 +1,35 @@
++// execkit_test.go checks that each command the kit builds counts as one process of the run.
++// It spawns the true program.
++
++package execkit_test
++
++import (
++	"context"
++	"os/exec"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/costkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestCommand_CountsEachCommandAsOneProcess is not parallel: the count it reads is the whole binary's.
++func TestCommand_CountsEachCommandAsOneProcess(t *testing.T) {
++	tiergate.Require(t, 1)
++	program, err := exec.LookPath("true")
++	if err != nil {
++		t.Skip("true not found on PATH")
++	}
++	before := costkit.Snapshot().Processes
++
++	if err := execkit.Command(program).Run(); err != nil {
++		t.Fatalf("run %s: %v", program, err)
++	}
++	if err := execkit.CommandContext(context.Background(), program).Run(); err != nil {
++		t.Fatalf("run %s under a context: %v", program, err)
++	}
++
++	if got := costkit.Snapshot().Processes; got != before+2 {
++		t.Errorf("Snapshot().Processes = %d after two commands; want %d", got, before+2)
++	}
++}
+diff --git a/internal/testkit/execkit/testmain_test.go b/internal/testkit/execkit/testmain_test.go
+new file mode 100644
+index 000000000..546aa202a
+--- /dev/null
++++ b/internal/testkit/execkit/testmain_test.go
+@@ -0,0 +1,14 @@
++// testmain_test.go runs the package's tests under testmain.Main, which starts the measurement the tests read.
++
++package execkit_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/testkit/lymbin/lymbin_integration_test.go b/internal/testkit/lymbin/lymbin_integration_test.go
+index 71c2ff152..484b498e2 100644
+--- a/internal/testkit/lymbin/lymbin_integration_test.go
++++ b/internal/testkit/lymbin/lymbin_integration_test.go
+@@ -9,13 +9,14 @@ import (
+ 	"fmt"
+ 	"io/fs"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -43,7 +44,7 @@ func init() {
+ // runSleeper starts a `sleep` child, records its own pid and the child's in the pid file, and sleeps until killed.
+ // The pid file appears by rename, so a reader that sees it sees both pids.
+ func runSleeper() int {
+-	child := exec.Command("sleep", "600")
++	child := execkit.Command("sleep", "600")
+ 	if err := child.Start(); err != nil {
+ 		return 2
+ 	}
+@@ -58,21 +59,24 @@ func runSleeper() int {
+ 	select {}
+ }
+ 
+-// cancelOnceFileExists cancels ctx with ErrTimeout once path exists, or once limit passes, polling on a short tick.
++// cancelOnceFileExists cancels ctx with ErrTimeout once path exists, or once limit passes, checking every 20 ms.
+ // It returns early when ctx ends first.
+ func cancelOnceFileExists(ctx context.Context, cancel context.CancelCauseFunc, path string, limit time.Duration) {
+-	deadline := time.Now().Add(limit)
+-	tick := time.NewTicker(20 * time.Millisecond)
+-	defer tick.Stop()
+-	for time.Now().Before(deadline) {
++	ctxEnded := false
++	pollkit.Until(limit, 20*time.Millisecond, func() bool {
+ 		if _, err := os.Stat(path); err == nil {
+-			break
++			return true
+ 		}
+ 		select {
+ 		case <-ctx.Done():
+-			return
+-		case <-tick.C:
++			ctxEnded = true
++			return true
++		default:
++			return false
+ 		}
++	})
++	if ctxEnded {
++		return
+ 	}
+ 	cancel(ErrTimeout)
+ }
+diff --git a/internal/testkit/pollkit/pollkit.go b/internal/testkit/pollkit/pollkit.go
+new file mode 100644
+index 000000000..4786a6c04
+--- /dev/null
++++ b/internal/testkit/pollkit/pollkit.go
+@@ -0,0 +1,22 @@
++// Package pollkit polls a condition for a test until it holds or a timeout passes.
++//
++// A test that polls takes the loop from Until, never from a ticker or a timer in a select.
++// Until waits between checks in time.Sleep, which the cost measurement samples as the run's sleep time;
++// a goroutine blocked on a timer in a select or a channel receive goes uncounted.
++// The kit imports the standard library only.
++package pollkit
++
++import "time"
++
++// Until calls done every interval until it reports true, and reports whether it did before timeout passed.
++// It calls done once more after the last wait, so a timeout of zero makes one check and no wait.
++func Until(timeout, interval time.Duration, done func() bool) bool {
++	deadline := time.Now().Add(timeout)
++	for !done() {
++		if !time.Now().Before(deadline) {
++			return false
++		}
++		time.Sleep(interval)
++	}
++	return true
++}
+diff --git a/internal/testkit/pollkit/pollkit_test.go b/internal/testkit/pollkit/pollkit_test.go
+new file mode 100644
+index 000000000..4afd29631
+--- /dev/null
++++ b/internal/testkit/pollkit/pollkit_test.go
+@@ -0,0 +1,40 @@
++// pollkit_test.go checks how many times Until checks its condition and what it reports.
++
++package pollkit_test
++
++import (
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestUntil(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name      string
++		timeout   time.Duration
++		holdsFrom int
++		want      bool
++		wantCalls int
++	}{
++		{"HoldsAtOnce", 0, 1, true, 1},
++		{"HoldsOnTheThirdCheck", time.Minute, 3, true, 3},
++		{"NeverHoldsWithinNoTime", 0, 0, false, 1},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			calls := 0
++			done := func() bool {
++				calls++
++				return tt.holdsFrom > 0 && calls >= tt.holdsFrom
++			}
++			if got := pollkit.Until(tt.timeout, time.Millisecond, done); got != tt.want || calls != tt.wantCalls {
++				t.Errorf("Until(%s) = %v after %d checks; want %v after %d", tt.timeout, got, calls, tt.want, tt.wantCalls)
++			}
++		})
++	}
++}
+diff --git a/internal/testkit/pollkit/testmain_test.go b/internal/testkit/pollkit/testmain_test.go
+new file mode 100644
+index 000000000..f1a28ed6e
+--- /dev/null
++++ b/internal/testkit/pollkit/testmain_test.go
+@@ -0,0 +1,14 @@
++// testmain_test.go runs the package's tests under testmain.Main.
++
++package pollkit_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/testkit/testmain/main_integration_linux_test.go b/internal/testkit/testmain/main_integration_linux_test.go
+index 71226fec2..13f4b9524 100644
+--- a/internal/testkit/testmain/main_integration_linux_test.go
++++ b/internal/testkit/testmain/main_integration_linux_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -29,7 +30,7 @@ func requireTmux(t *testing.T) string {
+ }
+ 
+ func hasServer(tmux, key string) bool {
+-	return exec.Command(tmux, "-L", key, "has-session").Run() == nil
++	return execkit.Command(tmux, "-L", key, "has-session").Run() == nil
+ }
+ 
+ // TestSweep_KillsServersAndPaneTreesUnderItsDirectoryOnly pins the sweep's reach.
+@@ -47,12 +48,12 @@ func TestSweep_KillsServersAndPaneTreesUnderItsDirectoryOnly(t *testing.T) {
+ 	// A sleep length unique to this process names the pane child among every process on the host.
+ 	payload := []string{"sleep", strconv.Itoa(1_000_000 + os.Getpid())}
+ 	immune := fmt.Sprintf("trap '' HUP; %s & wait", strings.Join(payload, " "))
+-	start := exec.Command(tmux, "-L", "swept", "new-session", "-d", "-s", "kit", "sh", "-c", immune)
++	start := execkit.Command(tmux, "-L", "swept", "new-session", "-d", "-s", "kit", "sh", "-c", immune)
+ 	start.Env = append(os.Environ(), "TMUX_TMPDIR="+dir)
+ 	if out, err := start.CombinedOutput(); err != nil {
+ 		t.Fatalf("start server: %v\n%s", err, out)
+ 	}
+-	has := exec.Command(tmux, "-L", "swept", "has-session")
++	has := execkit.Command(tmux, "-L", "swept", "has-session")
+ 	has.Env = start.Env
+ 	if err := has.Run(); err != nil {
+ 		t.Fatalf("server not running before the sweep: %v", err)
+@@ -78,13 +79,13 @@ func TestSweep_KillsServersAndPaneTreesUnderItsDirectoryOnly(t *testing.T) {
+ 	other := "lymsweep-" + strconv.Itoa(os.Getpid())
+ 	RegisterKey(other)
+ 	t.Cleanup(func() { KillServer(tmux, other) })
+-	if out, err := exec.Command(tmux, "-f", os.DevNull, "-L", other, "new-session", "-d", "-s", "kit").CombinedOutput(); err != nil {
++	if out, err := execkit.Command(tmux, "-f", os.DevNull, "-L", other, "new-session", "-d", "-s", "kit").CombinedOutput(); err != nil {
+ 		t.Fatalf("start second server: %v\n%s", err, out)
+ 	}
+ 
+ 	sweep(dir, os.Getuid())
+ 
+-	after := exec.Command(tmux, "-L", "swept", "has-session")
++	after := execkit.Command(tmux, "-L", "swept", "has-session")
+ 	after.Env = start.Env
+ 	if after.Run() == nil {
+ 		t.Error("server under the swept directory survived the sweep")
+@@ -126,9 +127,9 @@ func TestAfterRun_LeftoverProcesses(t *testing.T) {
+ 		t.Cleanup(func() { _ = cmd.Process.Kill() })
+ 		return cmd
+ 	}
+-	stray := start(exec.Command("sleep", "60"))
++	stray := start(execkit.Command("sleep", "60"))
+ 	// The watchdog stand-in blocks in the shell's read builtin on a pipe the test holds open.
+-	watchdogCmd := exec.Command("sh", "-c", "read -r line", "x", "reed", "watchdog")
++	watchdogCmd := execkit.Command("sh", "-c", "read -r line", "x", "reed", "watchdog")
+ 	hold, err := watchdogCmd.StdinPipe()
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -230,7 +231,7 @@ func TestAfterRun_ProcessOfAnEarlierRun(t *testing.T) {
+ 			}
+ 			t.Cleanup(func() { os.RemoveAll(dir) })
+ 
+-			cmd := exec.Command(tt.argv[0], tt.argv[1:]...)
++			cmd := execkit.Command(tt.argv[0], tt.argv[1:]...)
+ 			cmd.Dir = dir
+ 			hold, err := cmd.StdinPipe()
+ 			if err != nil {
+@@ -332,7 +333,7 @@ func TestProcStartTicks_FollowsTheUptimeClock(t *testing.T) {
+ 	if runStart != own {
+ 		t.Errorf("run start Main kept = %d; want the binary's own start %d", runStart, own)
+ 	}
+-	child := exec.Command("sleep", "60")
++	child := execkit.Command("sleep", "60")
+ 	if err := child.Start(); err != nil {
+ 		t.Fatalf("start %v: %v", child.Args, err)
+ 	}
+diff --git a/internal/testkit/testmain/reexecguard_integration_test.go b/internal/testkit/testmain/reexecguard_integration_test.go
+index a3e2eb630..b3024d740 100644
+--- a/internal/testkit/testmain/reexecguard_integration_test.go
++++ b/internal/testkit/testmain/reexecguard_integration_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -30,7 +31,7 @@ func TestMain_ExitsTwoWithoutRunningTheSuiteOnAPositionalArgument(t *testing.T)
+ 		t.Fatalf("os.Executable() error = %v", err)
+ 	}
+ 	var stdout, stderr bytes.Buffer
+-	cmd := exec.Command(executable, "slack", "bar")
++	cmd := execkit.Command(executable, "slack", "bar")
+ 	childTemp := t.TempDir()
+ 	cmd.Env = append(os.Environ(), guardChildEnv+"=1", "TMPDIR="+childTemp)
+ 	cmd.Stdout = &stdout
+diff --git a/internal/testkit/testmain/snapshot_linux_test.go b/internal/testkit/testmain/snapshot_linux_test.go
+index 82738c4f8..779ac191c 100644
+--- a/internal/testkit/testmain/snapshot_linux_test.go
++++ b/internal/testkit/testmain/snapshot_linux_test.go
+@@ -6,12 +6,12 @@ package testmain
+ import (
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -21,7 +21,7 @@ func TestSnapshotProcesses_NamesAChildWorkingInTheDirectoryAndLeavesOutThisBinar
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	dir := t.TempDir()
+-	child := exec.Command("sleep", "60")
++	child := execkit.Command("sleep", "60")
+ 	child.Dir = dir
+ 	if err := child.Start(); err != nil {
+ 		t.Fatalf("start sleep: %v", err)
+diff --git a/internal/testkit/tmuxkit/tmuxkit_integration_test.go b/internal/testkit/tmuxkit/tmuxkit_integration_test.go
+index 931841423..d27c0b3ca 100644
+--- a/internal/testkit/tmuxkit/tmuxkit_integration_test.go
++++ b/internal/testkit/tmuxkit/tmuxkit_integration_test.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -32,7 +33,7 @@ func requireTmux(t *testing.T) string {
+ }
+ 
+ func hasServer(tmux, key string) bool {
+-	return exec.Command(tmux, "-L", key, "has-session").Run() == nil
++	return execkit.Command(tmux, "-L", key, "has-session").Run() == nil
+ }
+ 
+ func TestSocket_KillsServerAtCleanup(t *testing.T) {
+@@ -55,7 +56,7 @@ func TestSocket_KillsServerAtCleanup(t *testing.T) {
+ 			var key string
+ 			t.Run("owner", func(t *testing.T) {
+ 				key = tt.key(t)
+-				if out, err := exec.Command(tmux, "-L", key, "new-session", "-d", "-s", "kit").CombinedOutput(); err != nil {
++				if out, err := execkit.Command(tmux, "-L", key, "new-session", "-d", "-s", "kit").CombinedOutput(); err != nil {
+ 					t.Fatalf("start server: %v\n%s", err, out)
+ 				}
+ 				if !hasServer(tmux, key) {
+@@ -85,7 +86,7 @@ func TestSocket_LandsUnderMainDirectory(t *testing.T) {
+ 	}
+ 
+ 	key := Socket(t, tmux)
+-	if out, err := exec.Command(tmux, "-L", key, "new-session", "-d", "-s", "kit").CombinedOutput(); err != nil {
++	if out, err := execkit.Command(tmux, "-L", key, "new-session", "-d", "-s", "kit").CombinedOutput(); err != nil {
+ 		t.Fatalf("start server: %v\n%s", err, out)
+ 	}
+ 
+@@ -124,7 +125,7 @@ func TestSocket_StartsHermeticNonLoginServer(t *testing.T) {
+ 	key := Socket(t, tmux)
+ 	run := func(args ...string) string {
+ 		t.Helper()
+-		out, err := exec.Command(tmux, append([]string{"-L", key}, args...)...).Output()
++		out, err := execkit.Command(tmux, append([]string{"-L", key}, args...)...).Output()
+ 		if err != nil {
+ 			t.Fatalf("tmux %v: %v", args, err)
+ 		}
+@@ -165,7 +166,7 @@ func TestPackageServer_OneKeyPerBinary(t *testing.T) {
+ 	if second := PackageServer(t, tmux); second != first {
+ 		t.Errorf("second call returned key %q; want the first call's %q", second, first)
+ 	}
+-	if out, err := exec.Command(tmux, "-L", first, "list-sessions").CombinedOutput(); err != nil && !strings.Contains(string(out), "no sessions") {
++	if out, err := execkit.Command(tmux, "-L", first, "list-sessions").CombinedOutput(); err != nil && !strings.Contains(string(out), "no sessions") {
+ 		t.Errorf("package server does not answer list-sessions: %v\n%s", err, out)
+ 	}
+ 	if !testmain.Registered(first) {
+diff --git a/internal/testkit/tmuxrec/recordings_realtmux_test.go b/internal/testkit/tmuxrec/recordings_realtmux_test.go
+index 71e6d612a..2f6d44a18 100644
+--- a/internal/testkit/tmuxrec/recordings_realtmux_test.go
++++ b/internal/testkit/tmuxrec/recordings_realtmux_test.go
+@@ -16,6 +16,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
+@@ -37,7 +38,7 @@ func realTmux(tmuxPath, socket string) tmuxrec.TmuxRun {
+ 	return func(stdin []byte, args ...string) (string, error) {
+ 		full := append([]string{"-f", os.DevNull, "-L", socket}, args...)
+ 		logger.Debug("tmuxrec: tmux", "args", full)
+-		cmd := exec.Command(tmuxPath, full...)
++		cmd := execkit.Command(tmuxPath, full...)
+ 		var stdout, stderr bytes.Buffer
+ 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+ 		if stdin != nil {
+diff --git a/internal/unusedimports/step_integration_test.go b/internal/unusedimports/step_integration_test.go
+index a5cd5edcf..94fe084f4 100644
+--- a/internal/unusedimports/step_integration_test.go
++++ b/internal/unusedimports/step_integration_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/sourceformat"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/unusedimports"
+@@ -36,7 +37,7 @@ func csharpClass(name, usings string) string {
+ // The branch's one commit adds New.cs and Kept.cs beside it; every C# file holds an unused using directive.
+ func newBranch(t *testing.T) (h *hubforge.Hub, base string) {
+ 	t.Helper()
+-	version, err := exec.Command("dotnet", "--version").Output()
++	version, err := execkit.Command("dotnet", "--version").Output()
+ 	if err != nil {
+ 		t.Fatalf("dotnet --version: %v", err)
+ 	}
+diff --git a/internal/verifyrun/run_tied_integration_test.go b/internal/verifyrun/run_tied_integration_test.go
+index 1cfbbb9be..79cb94de3 100644
+--- a/internal/verifyrun/run_tied_integration_test.go
++++ b/internal/verifyrun/run_tied_integration_test.go
+@@ -10,7 +10,6 @@ import (
+ 	"context"
+ 	"errors"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -19,6 +18,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -96,7 +96,7 @@ func TestRunTied(t *testing.T) {
+ 	t.Run("KillingTheCallingProcessEndsTheShell", func(t *testing.T) {
+ 		t.Parallel()
+ 		pidFile := filepath.Join(t.TempDir(), "shell.pid")
+-		helper := exec.Command(os.Args[0])
++		helper := execkit.Command(os.Args[0])
+ 		helper.Env = append(os.Environ(), helperRoleEnv+"="+roleRunTied, helperPidFileEnv+"="+pidFile)
+ 		if err := helper.Start(); err != nil {
+ 			t.Fatal(err)
+diff --git a/internal/viewcli/actions_linux_integration_test.go b/internal/viewcli/actions_linux_integration_test.go
+index edf19bff4..0b13041d8 100644
+--- a/internal/viewcli/actions_linux_integration_test.go
++++ b/internal/viewcli/actions_linux_integration_test.go
+@@ -10,7 +10,6 @@ import (
+ 	"net/http"
+ 	"net/url"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -28,7 +27,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -59,7 +60,7 @@ func (l *serverLog) String() string {
+ // The server is stopped when the test ends.
+ func startBuiltServer(t *testing.T, bin, stateHome string, env []string, args ...string) (hubview.State, *serverLog) {
+ 	t.Helper()
+-	cmd := exec.Command(bin, append([]string{"view", "serve"}, args...)...)
++	cmd := execkit.Command(bin, append([]string{"view", "serve"}, args...)...)
+ 	cmd.Dir = t.TempDir()
+ 	cmd.Env = append(os.Environ(), standalonestate.StateHomeEnv+"="+stateHome, agentname.StrandNameEnv+"=",
+ 		"FABRIC_SKIP_PUSH=1", "BOARD_SKIP_GIT=1")
+@@ -89,23 +90,27 @@ func startBuiltServer(t *testing.T, bin, stateHome string, env []string, args ..
+ 	})
+ 
+ 	paths := hubview.Paths(filepath.Join(stateHome, "lym"))
+-	deadline := time.After(time.Minute)
+-	for {
+-		st, found, err := hubview.ReadState(paths)
++	var st hubview.State
++	if !pollkit.Until(time.Minute, 20*time.Millisecond, func() bool {
++		var found bool
++		var err error
++		st, found, err = hubview.ReadState(paths)
+ 		if err != nil {
+ 			t.Fatalf("ReadState: %v", err)
+ 		}
+ 		if found {
+-			return st, log
++			return true
+ 		}
+ 		select {
+ 		case <-ended:
+ 			t.Fatalf("lym view serve ended before it wrote its state:\n%s", log.String())
+-		case <-deadline:
+-			t.Fatal("lym view serve wrote no state within a minute")
+-		case <-time.After(20 * time.Millisecond):
++		default:
+ 		}
++		return false
++	}) {
++		t.Fatal("lym view serve wrote no state within a minute")
+ 	}
++	return st, log
+ }
+ 
+ // postAction posts form to target of the server st describes, or gets target when form is nil.
+diff --git a/internal/viewcli/header_linux_integration_test.go b/internal/viewcli/header_linux_integration_test.go
+index 345c35d30..3e97a38cd 100644
+--- a/internal/viewcli/header_linux_integration_test.go
++++ b/internal/viewcli/header_linux_integration_test.go
+@@ -30,19 +30,15 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// pollUntil calls done on a short tick until it answers true, and fails the test after a minute.
++// pollUntil calls done every 50ms until it answers true, and fails the test after a minute.
+ func pollUntil(t *testing.T, what string, done func() bool) {
+ 	t.Helper()
+-	deadline := time.After(time.Minute)
+-	for !done() {
+-		select {
+-		case <-deadline:
+-			t.Fatalf("no %s within a minute", what)
+-		case <-time.After(50 * time.Millisecond):
+-		}
++	if !pollkit.Until(time.Minute, 50*time.Millisecond, done) {
++		t.Fatalf("no %s within a minute", what)
+ 	}
+ }
+ 
+@@ -210,7 +206,7 @@ func TestViewHeader_SwitchesWriteTheirSettingsAndHoldTheReexec(t *testing.T) {
+ 	heldAcrossWakes := func(count int) {
+ 		t.Helper()
+ 		for range 3 {
+-			<-time.After(time.Second)
++			time.Sleep(time.Second)
+ 			header()
+ 		}
+ 		if got := serves(); got != count {
+diff --git a/internal/viewcli/serve_linux_integration_test.go b/internal/viewcli/serve_linux_integration_test.go
+index ebc357662..928c09de1 100644
+--- a/internal/viewcli/serve_linux_integration_test.go
++++ b/internal/viewcli/serve_linux_integration_test.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -81,19 +82,21 @@ func TestViewServe_HoldsOneServerAndEndsIdle(t *testing.T) {
+ 	})
+ 
+ 	var st hubview.State
+-	deadline := time.After(time.Minute)
+-	for found := false; !found; {
++	if !pollkit.Until(time.Minute, 20*time.Millisecond, func() bool {
+ 		select {
+ 		case <-ended:
+ 			t.Fatalf("lym view serve ended before it wrote its state: exit %d, %v:\n%s", first.code, first.err, first.output)
+-		case <-deadline:
+-			t.Fatal("lym view serve wrote no state within a minute")
+-		case <-time.After(20 * time.Millisecond):
++		default:
+ 		}
++		var found bool
+ 		var err error
+-		if st, found, err = hubview.ReadState(paths); err != nil {
++		st, found, err = hubview.ReadState(paths)
++		if err != nil {
+ 			t.Fatalf("ReadState: %v", err)
+ 		}
++		return found
++	}) {
++		t.Fatal("lym view serve wrote no state within a minute")
+ 	}
+ 
+ 	// An authorized request every second keeps the server busy while the next two calls run.
+diff --git a/internal/webstercli/smoke_test.go b/internal/webstercli/smoke_test.go
+index 7e4e4914e..b68085eb1 100644
+--- a/internal/webstercli/smoke_test.go
++++ b/internal/webstercli/smoke_test.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/llmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+@@ -79,7 +80,7 @@ func bashGuardCommand(t *testing.T, settingsPath string) string {
+ // runHook runs the guard's shell command with payload on stdin and returns its stdout.
+ func runHook(t *testing.T, command, payload string) string {
+ 	t.Helper()
+-	cmd := exec.Command("sh", "-c", command)
++	cmd := execkit.Command("sh", "-c", command)
+ 	cmd.Stdin = strings.NewReader(payload)
+ 	out, err := cmd.Output()
+ 	if err != nil {
+@@ -122,7 +123,7 @@ func TestSmoke_ForkGuardHookDeniesForkPayload(t *testing.T) {
+ // runClaudeFork launches a real headless claude session with fork-subagent capability enabled.
+ func runClaudeFork(t *testing.T, ctx context.Context, bin, dir, settingsPath, sessionID, prompt string) {
+ 	t.Helper()
+-	cmd := exec.CommandContext(ctx, bin, "-p",
++	cmd := execkit.CommandContext(ctx, bin, "-p",
+ 		"--dangerously-skip-permissions",
+ 		"--settings", settingsPath,
+ 		"--session-id", sessionID,
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index ad5e6b45a..cfa704441 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -225,6 +225,9 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+   - `internal/testkit/llmkit` is also exempt from the `os/exec` ban alone.
+     The exemption covers `exec.LookPath` for the `claude` binary; it starts nothing.
+     Only test files of `tier3` tests and support files import it, and no other kit does, for the same reason.
++  - `internal/testkit/execkit` is also exempt from the `os/exec` ban alone,
++    bounded to building the command a test starts itself and counting it as one process of the run.
++    It starts nothing, and it refuses git, whose processes the cost measurement counts from git's own trace events.
+ - A kit imports only the lowest packages defining the types it fakes.
+   A package an import cycle bars from a kit keeps exactly one local copy,
+   and a fixture used by one package stays in that package's `_test.go` files.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 16a8b1933..595d8b2a1 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -120,7 +120,8 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+ 
+ ## `tier0` tests spawn nothing
+ 
+-- No `gitexec` run function, such as `gitexec.Run` or `RunGit`, and no `exec.Command` or `CommandContext`, appears in a file of `tier0` tests.
++- No `gitexec` run function, such as `gitexec.Run` or `RunGit`,
++  and no `exec.Command`, `CommandContext`, `execkit.Command` or `execkit.CommandContext`, appears in a file of `tier0` tests.
+   Each banned name is matched whole, so a longer name it only prefixes passes.
+   Nor does `hubforge.NewHub`, `hubforge.CopyHub`, `hubforge.SharedHub` or a gitkit spawn.
+   Nor do the network module's `spawn.Command`, `spawn.Run`, `spawn.Start`, `spawn.Output` and `spawn.OutputQuiet`,
+@@ -339,6 +340,13 @@ and the CPU time of the binary and the children it waited for, which depends on
+ - The counts are every git process in the binary's process tree, the processes and tmux servers the kits start,
+   and the time its goroutines spend asleep.
+   A rise names why a package got slower.
++- A test builds every command it starts itself, git's aside, through `execkit`, which counts its process,
++  and polls through `pollkit`, which waits in `time.Sleep`, so the sampled sleep time takes the wait in.
++  A process the code under test starts outside git, and a timer wait in a `select` or channel receive, go uncounted;
++  CPU time is their measure.
++  The in-package tests of `internal/proc` keep `os/exec`:
++  `execkit` imports `costkit`, which imports `internal/proc`, so they cannot import the kit.
++  The network module's tests keep `os/exec` too, since they cannot import the kit.
+ - On Linux the line also holds the counts the kernel keeps, with no root:
+   the bytes and calls of read and write of the binary and every child it reaped,
+   and the page faults and context switches of those children.
+@@ -406,7 +414,8 @@ This section keeps only this repository's own parts.
+   - a test above tier0 with a call the static scan cannot resolve;
+   - a test that may run this module's code in another process:
+     one that sits in a `tier2` file;
+-    or one that references `internal/testkit/lymbin`, `os.Executable`, `os.Args[0]` or `exec.Command("go", ...)`.
++    or one that references `internal/testkit/lymbin`, `os.Executable`, `os.Args[0]`,
++    or a command of the program `go` that `os/exec` or `execkit` builds.
+     The reference counts when it is direct or sits in a followed call.
+ - Spawning git, using `hubforge` or driving a tmux server through `tmuxkit` does not exclude a test,
+   and a tier0 test is always judged.
+diff --git a/tools/forkaudit/forkaudit_integration_test.go b/tools/forkaudit/forkaudit_integration_test.go
+index 9bc427142..9d184c26d 100644
+--- a/tools/forkaudit/forkaudit_integration_test.go
++++ b/tools/forkaudit/forkaudit_integration_test.go
+@@ -24,6 +24,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -50,7 +51,7 @@ func runForkaudit(t *testing.T, env []string, args ...string) (stdout, stderr st
+ 	if !slices.Contains(args, "--records") {
+ 		args = append([]string{"--records", filepath.Join(tempDir(t), "absent-records")}, args...)
+ 	}
+-	cmd := exec.Command("bash", append([]string{script}, args...)...)
++	cmd := execkit.Command("bash", append([]string{script}, args...)...)
+ 	cmd.Dir = t.TempDir()
+ 	cmd.Env = append(os.Environ(), env...)
+ 	var outBuf, errBuf bytes.Buffer
+diff --git a/tools/retro/retro_integration_test.go b/tools/retro/retro_integration_test.go
+index 1a0fbeadd..9d90fac5a 100644
+--- a/tools/retro/retro_integration_test.go
++++ b/tools/retro/retro_integration_test.go
+@@ -18,6 +18,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -162,7 +163,7 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	cmd := exec.Command("bash", script, out, "run-a", "run-gone")
++	cmd := execkit.Command("bash", script, out, "run-a", "run-gone")
+ 	cmd.Dir = root
+ 	cmd.Env = append(os.Environ(), "PROJECTS="+projects, "HUB="+hub, "RECORDS="+records)
+ 	if output, err := cmd.CombinedOutput(); err != nil {
