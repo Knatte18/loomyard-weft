@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T20:51:30Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/burler-fix-gate-no-comment-lint/_lym/landing/summary.md",
+      "at": "2026-12-18T20:55:47Z",
+      "started_at": "2026-12-18T20:51:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T20:54:04.508544755Z",
+          "end": "2026-12-18T20:54:04.527323918Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T20:54:04.606789487Z",
+          "end": "2026-12-18T20:55:43.305368415Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T20:55:43.380243932Z",
+          "end": "2026-12-18T20:55:45.936926218Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T20:55:45.999795298Z",
+          "end": "2026-12-18T20:55:46.222971828Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T20:55:46.318071593Z",
+          "end": "2026-12-18T20:55:46.318420896Z"
+        }
+      ]
     }
   ],
   "product": {
