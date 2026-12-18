@@ -1,6 +1,6 @@
 # State the rules writers and reviewers share once
 
-`stencil-shared-review-rules` · Task · enhancement, stencil · starting · Seed-IDE
+`stencil-shared-review-rules` · Task · enhancement, stencil · starting · Open-IDE
 
 ## Source
 
