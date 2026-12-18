@@ -1,6 +1,6 @@
 # Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise
 
-`landing-cpu-baseline-noise-stops` · Task · bug, gate, landing, dobby, farm · running · Record-Write
+`landing-cpu-baseline-noise-stops` · Task · bug, gate, landing, dobby, farm · running · Drift-Baseline
 
 Imported from [issue #492](https://github.com/Knatte18/loomyard/issues/492), with [issue #493](https://github.com/Knatte18/loomyard/issues/493) folded in.
 
