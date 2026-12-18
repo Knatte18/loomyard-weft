@@ -1,6 +1,6 @@
 # Timed gate calls go to the farm, not --host local
 
-`timed-calls-on-farm` · Task · enhancement, gate, farm, pattern · running · Preflight
+`timed-calls-on-farm` · Task · enhancement, gate, farm, pattern · running · Record-Write
 
 The darn stencils tell a run's agent to pass `--host local` on every timed call
 (`contracts/stencils/darn/darn-fragment-make-change.md` and `darn-fragment-make-change-gated.md`).
