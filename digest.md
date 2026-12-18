@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:41:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:41:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 farm-skipped-tests-hide-failures
+
+- 12-18 11:41 board-write by ly:orch: changed B2 farm-skipped-tests-hide-failures: body, issues; merged B3 gate-tier-spelling-carried-pass into farm-skipped-tests-hide-failures, because B2 and B3 both change internal/gatecli gate output: one bundle by the same-package rule
 
 ## T53 landing-cpu-baseline-noise-stops
 
