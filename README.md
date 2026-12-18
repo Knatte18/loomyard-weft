@@ -104,7 +104,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light | starting · Open-Window | neve |  | 1h<br>1h | shuttle |
+| T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light | starting · Seed-IDE | neve |  | 1h<br>1h | shuttle |
 
 ### Ready (1)
 
@@ -184,7 +184,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T10<br>T16<br>T11<br>T18<br>T22 |  |  | 53m<br>48m | burler, shed |
+| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T10<br>T16<br>T11<br>T18<br>T22 |  |  | 53m<br>49m | burler, shed |
 
 ### Bugs (1)
 
