@@ -1,58 +1,56 @@
-# Cost findings: show the margin, skip loaded-host CPU, name test edits
+# Stop a busy host's CPU time from failing the test cost baseline
 
-Runs kept stopping on CPU-seconds cost baselines that read like host noise.
-A finding printed figures that looked equal, such as `CPU seconds 3.5 over a baseline of 2.3 and 3.5 allowed`.
-A re-run on a host busy with other gate runs confirmed the rise regardless of that load.
-And the stop gave no hint whether the change had touched the tests of the package it named.
+Test runs stopped on CPU cost findings that looked like host load,
+and the message gave no help in telling that apart from a real rise.
+A rise printed as `3.5 over a baseline of 2.3 and 3.5 allowed`, and nothing said whether the change had edited the package's tests.
 
-Closes #492
-Closes #493
+What changes:
 
-## What changes
+- A CPU time still past its allowance in a re-run on the machine running the tests no longer fails the run
+  when other work kept at least half that machine's CPU time busy around the re-run.
+  This holds even when the first run was on another machine.
+  It passes with a notice, the run record lists it under `cost_unconfirmed`, and the run's pass is not carried.
+  Time budgets already worked this way.
+- A CPU rise whose re-run lands on another machine is now judged against that machine's CPU baseline of the package.
+  It stands unjudged only when that machine has none.
+- A cost rise prints as `CPU seconds 3.46, 0.01 past the 3.45 a baseline of 2.30 allows`,
+  with enough decimals that the measured and allowed figures differ.
+- The budget line gains a `tests changed:` clause, naming the packages of its findings whose test or fixture files
+  the change edits, or `none`.
+  A stop on budget findings alone repeats it.
+- When a re-run clears only some of a package's rises, the cleared ones still get their notice.
 
-- **The figures in a cost finding no longer read as equal.**
-  `gateslot.RisesText` gives each rise the fewest decimals at which the measured value and its allowance differ, and states the margin.
-  The example above now reads `CPU seconds 3.46, 0.01 past the 3.45 a baseline of 2.30 allows`.
-  Whole counts still print without a fraction.
-  The finding line, the re-run notice and the untouched notice all use this text.
-- **A CPU rise confirmed only on a loaded host makes no finding.**
-  The time budget already treats a time as unconfirmed when its re-run ran on this machine while other work kept half its CPU time busy.
-  The cost ratchet now applies the same rule to CPU seconds:
-  such a rise passes with a notice line naming the busy share,
-  the run record keeps it under a new `cost_unconfirmed` list,
-  and the run's pass is not carried.
-  Count rises (processes, git calls, tmux servers, sleep seconds) are judged as before,
-  and so is a CPU rise whose re-run ran on another machine.
-- **The budget line names the packages whose tests the change edits.**
-  The budget line that closes a call now carries a `tests changed:` clause.
-  The clause lists the packages of its findings whose directory holds a test file the change touches,
-  as the language table's test-file patterns define one, or `none`.
-  `gateslot.FindBudgetFindings` returns a `BudgetLineFacts` with that clause.
-  `verifytree.Result` carries it as `BudgetTestsChanged`, and `BudgetStop` adds it to every budget-only stop.
-  The landing stop after a parent merge therefore says, for example,
-  `...: example.com/m/a; the change under test edits no test file of them`.
-  A line without the clause, as an older binary writes it, still parses, and the stop then says nothing about tests.
+A touched package past its cost baseline was already re-run once before it failed,
+and a package the change does not touch already got a notice and no failure.
+Both stay as they are.
 
 ## Design decisions
 
-- Two of the requested behaviours were already in place, so this change leaves them as they are.
-  A touched package past its cost baseline already runs once more alone, together with any package over its time budget,
-  and it is a finding only when the re-run is past the baseline too.
-  A time or cost overrun on a package the change does not touch has been a notice rather than a stop.
-  "Touched" means the package's directory holds a file in the diff from the merge base with the parent branch.
-  After a parent merge, that diff is the run's own change.
-- The requested tolerance or median for the CPU baseline is the loaded-host rule above, not new sampling.
-  The archived logs show the remaining stops on touched packages whose CPU rise persisted in a re-run on a busy host.
-  Skipping such a rise uses the busy-share probe and threshold (`loadedHostBusyShare`) that the time budget already relies on.
-  It adds no extra runs.
-- "Tests changed" is decided per package directory with `langtable.Table.IsAnyTestFile`, so no file-name pattern is hard-coded.
-  The stop states this as a fact and draws no conclusion from it.
-  A rise can come from production code that the change edited.
+- The busy-host exception covers CPU time only.
+  Count rises (processes, git calls, tmux servers, sleep seconds) that repeat still fail on a loaded host.
+- Only a re-run on the machine running the tests has a measured load,
+  so a rise repeated by a re-run elsewhere is never excused as load.
+- There is no median over several samples and no change to `package_cpu_factor`.
+- Wall-time budgets are judged as before, so a package just over its budget in both runs on a quiet host still fails.
+- A touched package is one with any changed file, so a comment-only edit still counts.
 
 ## To check by hand
 
-None of this has run against a live hub's gate.
-Once a call on a loaded host lands, check that its stderr shows the new unconfirmed CPU notice and the `tests changed:` clause on the budget line.
+- A CPU rise first measured on another machine and repeated by a re-run on a busy local one should pass unconfirmed
+  when the local machine has a CPU baseline of the package (`confirmed` in `internal/gatecli/ratchet.go`).
+  No test combines the two.
+- The comments in `ratchet.go`, `budgetdoc.go` and `internal/gateslot/template.yaml` limit the busy-host exception
+  to a re-run on the same machine, which is narrower than the code.
+  `pattern/PATTERN-test-speed.md` says "the gate's own machine", which matches it.
+- A change that edits only a package's `testdata` should name that package under `tests changed:`
+  (`touchedDirs` in `internal/gatecli/budget.go`).
+  No test covers this.
+- A loaded CPU rise beside a count rise the re-run cleared should print both notices
+  (`checkCosts` in `internal/gatecli/ratchet.go`).
+  No test covers this.
+
+Closes #492
+Closes #493
 
 ## Merge danger
 
