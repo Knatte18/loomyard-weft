@@ -29,6 +29,12 @@ Decision: fabriccli's target is the one hubforge-batten-beam-board-fab's D7 set:
 
 Rationale: git_calls counts do not depend on the host, so the farm-first rule holds for the before and after runs and keeps Neve unloaded; a census writes its file into the calling tree, so only the census calls run local. The target comes from the run whose D7 moved fabriccli here, and battencli's fall already met its own target in that run.
 
+### Added after Discussion (parent, 2026-12-18): After run moves to the final tree
+
+Decision: The after run counts only on the final change. Allowed: (a) one new after run on the final tree, lym gate test --tier 2 --no-carry ./internal/battencli ./internal/fabriccli with no --host, replacing call 4's figures; (b) one fabriccli census on that tree, --host local, replacing call 5. Seven calls in all, within the cap of 8; no further after runs. If fabriccli still falls less than 250 in the measured runs, report the miss with the census counts in the change description.
+
+Rationale: A commit after call 4 made its tree no longer the final change, so its figures no longer measure what lands; two calls inside the cap cost less than landing a target no one measured.
+
 ## Constraints
 
 ## Auto-mode assumptions
