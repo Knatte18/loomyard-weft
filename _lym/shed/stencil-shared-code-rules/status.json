@@ -159,7 +159,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-18T12:56:41Z",
-      "started_at": "2026-12-18T12:55:58Z"
+      "started_at": "2026-12-18T12:55:58Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261218T125644.027935541Z-1"
     }
   ],
   "product": {
