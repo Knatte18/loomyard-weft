@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Write",
-    "last": "Parts-Plan-Write → skipped",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -57,6 +57,34 @@
       "output": "",
       "at": "2026-12-18T11:36:42Z",
       "reason": "arras.plan.split = false"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/plan/00-overview.md",
+      "at": "2026-12-18T12:05:08Z",
+      "started_at": "2026-12-18T11:36:45Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-18T12:03:02.580137834Z",
+          "end": "2026-12-18T12:04:01.453356022Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "rework",
+          "start": "2026-12-18T12:04:01.91642178Z",
+          "end": "2026-12-18T12:04:54.340991344Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-18T12:04:54.448511344Z",
+          "end": "2026-12-18T12:05:07.522702167Z"
+        }
+      ]
     }
   ],
   "product": {
