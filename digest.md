@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-18T08:14:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 farm-release-swa-followup-73d2f5
-
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
-
 ## farm-release-swap-back
 
+- 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
 - 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
@@ -21,6 +18,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
 - 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
 - 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
+
+## E3 farm-release-swa-followup-73d2f5
+
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## costkit-kernel-counts
 
