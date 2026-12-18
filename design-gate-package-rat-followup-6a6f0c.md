@@ -2,8 +2,6 @@
 
 `gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · running · Drift-Baseline
 
-Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md)
-
 The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:
 
 - A process a test starts with `exec.Command` outside git and tmux goes uncounted: about 277 lines in test files across more than 20 packages, most in `cmd/lym`, `internal/reedcli` and `internal/proc`.

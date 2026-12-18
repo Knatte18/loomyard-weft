@@ -2,7 +2,7 @@
 
 `fork-git-guard-heredoc-data` · Task · bug, process, burler
 
-Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md)
+Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md)
 
 Imported from [issue #484](https://github.com/Knatte18/loomyard/issues/484).
 
