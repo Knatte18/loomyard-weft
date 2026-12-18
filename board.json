@@ -608,17 +608,14 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "loomcli-core-records-await",
-        "hubforge-batten-beam-board-fab",
-        "raddle-approval-twice-to-orch",
-        "planparser-extensionless-targets",
-        "scoper-none-silent-nested-module"
+        "scoper-none-silent-nested-module",
+        "raddle-approval-twice-to-orch"
       ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).\n\n## What happened\n\nTwo runs found breakage from their own earlier steps only during a code-review fix round, because no gate before it had run the tier that shows it.\n\nGuards tier: the first `--guards` run failed on a test-only-code guard that the range had broken before the round,\nsince its first commit removed the last production callers of two exported functions.\nThe review did not raise it, and clearing it meant removing both and moving their tests before any finding could be committed.\n\ntier2: the sandbox smoke flow had never passed as reviewed: the board upsert lacked a type label, and its pusher outlived the package.\nBoth surfaced only when one run of the subtest was asked for.\nThe round's gate calls run tier0 and guards, so neither the implementing step nor the review showed it.\n\n## Why it is abnormal\n\nA test that has never passed, or a guard the run broke, gets through implementation and review unseen.\nThe fix round then has to repair it before it can commit its findings.\n\n## What to do\n\nHave the implementing gates run the guards tier,\nand run once every test a run adds or changes in whatever tier it belongs to, or report it as not run, so the review sees that.\n",
       "created": "2026-12-18T06:33:32Z",
-      "revised": "2026-12-18T10:56:11Z",
+      "revised": "2026-12-18T14:07:28Z",
       "released": "2026-12-18T06:36:43Z",
       "profile": "solid"
     },
