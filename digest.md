@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:53:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:53:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 dobby-pass-panic-containment
+
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
+- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## T13 dobby-pass-pause-gate
 
@@ -35,11 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
 - 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
-
-## T14 dobby-pass-panic-containment
-
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
-- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## E2 dobby-reexec-hold-bound
 
