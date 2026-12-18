@@ -104,7 +104,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | Code-Bouncer | neve | `A [1]` | 19m<br>19m | shuttle |
+| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | Drift-Recheck | neve | `A [1]` | 19m<br>19m | shuttle |
 
 ### Ready (1)
 
@@ -154,7 +154,7 @@ Owner `neve`
 | T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | T17 |  |  | 2h<br>2h | pattern, lint |
 | T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid | T53 |  |  | 4h<br>2h | gate, farm |
 | T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T17 |  |  | 1d<br>2h | heddle, docs |
-| T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light | T2 |  |  | 31m<br>30m | reed, testkit |
+| T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light | T2 |  |  | 31m<br>31m | reed, testkit |
 | T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | T46 |  |  | 9h<br>2h | gate, loom, webster, shed |
 
 ### Layer B (2)
