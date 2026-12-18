@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:38:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:38:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 intake-untrusted-flood
+## T33 intake-untrusted-flood
 
+- 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
 - 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
 
 ## neve-gate-parallelism-bench
