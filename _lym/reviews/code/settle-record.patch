@@ -1,0 +1,346 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 8ba16dcaf..ecdd55548 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -230,6 +230,9 @@
+ // An id is a card's number or its `N-slug`; an unknown id and a worktree with no plan are refused.
+ //
+ // Under the `none` scoper each scoped form is whole, so a tier takes its `all_targets`, and no guard step is planned.
++// A tier there runs none of the nested modules that the `go` scoper's paragraph below defines.
++// When a whole run or an explicit target reaches one, the call names it on stderr.
++// The line names the `gate.scoper` value that runs it.
+ // Under the `go` scoper a computed or `--base` scope is `impactset.DeriveTargets` of the base-to-working-tree diff.
+ // It falls back to whole wherever the derivation does, naming the reason on stderr.
+ // A `--gate` key of scope `own` takes `impactset.DeriveChangedTargets` instead: the changed packages alone.
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index e0276502b..ecd7317cc 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -71,6 +71,7 @@ func (l waitingLeaser) Request(ctx context.Context, _ farmwire.LeaseRequest) (fa
+ 
+ // redialSignal returns a lineSignal and a channel that is closed once the first line is written to it.
+ // A run writes that line as it starts to wait for the farm.
++// Every later line is read and dropped, so no write blocks the run.
+ func redialSignal(t *testing.T) (lineSignal, <-chan struct{}) {
+ 	t.Helper()
+ 	lines := make(lineSignal, 4)
+@@ -78,10 +79,17 @@ func redialSignal(t *testing.T) (lineSignal, <-chan struct{}) {
+ 	ended := make(chan struct{})
+ 	t.Cleanup(func() { close(ended) })
+ 	go func() {
+-		select {
+-		case <-lines:
+-			close(back)
+-		case <-ended:
++		first := true
++		for {
++			select {
++			case <-lines:
++				if first {
++					close(back)
++					first = false
++				}
++			case <-ended:
++				return
++			}
+ 		}
+ 	}()
+ 	return lines, back
+@@ -192,7 +200,8 @@ func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
+ 		// farmAfter is the farm once the first request failed.
+ 		// It is redialing until the run says that it waits.
+ 		// It is back on a newer connection, or on the connection the request was made on.
+-		// It is refusing from its second reading on when its queue report shows a refusal later than its lease answer.
++		// It is refusing when its queue report shows a refusal later than its lease answer:
++		// up on its first reading, refusing on its second, and up on the connection the request was made on from its third on.
+ 		farmAfter string
+ 		// failure is the error the first request fails with.
+ 		failure      string
+@@ -228,7 +237,12 @@ func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
+ 					case newer:
+ 						up.since = askedAt.Add(time.Millisecond)
+ 					case refusing:
+-						if readsAfterFailure.Add(1) > 1 {
++						// A periodic read may come before the run reads the failure.
++						// A refusal that stayed would then hold a kept-off run waiting out the redial grace.
++						// So the refusal shows on one reading, and the farm is up on the connection the request was made on after it:
++						// the run reaches the refusal on its reread and asks again,
++						// and a reread that ignored the refusal sees no connection newer than the request and keeps the peer off.
++						if readsAfterFailure.Add(1) == 2 {
+ 							return farmView{}, &farmRefusal{since: time.Now(), cause: "septim takes no new lease from any peer"}
+ 						}
+ 					}
+@@ -243,16 +257,19 @@ func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
+ 					return heldLease{}, nil
+ 				},
+ 			}
++			// A missed event ends the wait at this bound, so the test fails instead of hanging.
++			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++			defer cancel()
+ 			e := &execution{
+-				ctx:      context.Background(),
++				ctx:      ctx,
+ 				cfg:      gateslot.Config{Scoper: "go", Languages: langtable.Shipped()},
+ 				location: &lymcwd.Location{HubPath: t.TempDir()},
+ 				request:  testRequest{root: t.TempDir(), stderr: lines},
+ 				// An unreadable pool sends a run that waits nowhere yet to the farm.
+ 				pool:      &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{}, errors.New("unreadable pool") }},
+ 				runLogDir: t.TempDir(),
+-				// The first request fails at once, so a long period keeps a periodic read from coming before the failure's.
+-				// A periodic read there would take the one up reading a refusing farm gives after the failure.
++				// The first request fails at once, so a long period mostly keeps a periodic read from coming before the failure's.
++				// The refusing farm's late refusal then reaches the run's reread of the farms after the failure.
+ 				choicePeriod: 200 * time.Millisecond,
+ 				reportLag:    time.Millisecond,
+ 				keptOff:      tt.keptOff,
+diff --git a/internal/gatecli/nestedmodules.go b/internal/gatecli/nestedmodules.go
+index 0c1ee5f7a..968429d03 100644
+--- a/internal/gatecli/nestedmodules.go
++++ b/internal/gatecli/nestedmodules.go
+@@ -20,13 +20,23 @@ import (
+ const nestedAllTargets = "./..."
+ 
+ // nestedModuleDirs maps each declared tier's dir to the worktree-relative directories of the modules nested in it.
+-// A dir with none has no entry, and under a scoper without Go's extras the map is empty.
+-// A go.mod that cannot be read or parsed gives its dir none, and a line on stderr says so;
+-// the tier's own `go` command then reports the broken file.
+-func nestedModuleDirs(cfg gateslot.Config, root string, stderr io.Writer) map[string][]string {
+-	nested := map[string][]string{}
+-	if !cfg.GoExtras() {
+-		return nested
++// A dir with none has no entry.
++// Under a scoper with Go's extras the tiers run those modules, so they are nested, and unrun is empty.
++// Under a scope kind that names unrun nested modules they are unrun, and nested is empty,
++// so a run that reaches one can say it stays untested.
++// Under any other scoper both are empty and no go.mod is read.
++// A go.mod that cannot be read or parsed gives its dir none.
++// Under a scoper with Go's extras a line on stderr says so, and the tier's own `go` command then reports the broken file.
++func nestedModuleDirs(cfg gateslot.Config, root string, stderr io.Writer) (nested, unrun map[string][]string) {
++	nested, unrun = map[string][]string{}, map[string][]string{}
++	var found map[string][]string
++	switch {
++	case cfg.GoExtras():
++		found = nested
++	case scopeKindOf(cfg).namesUnrunNestedModules:
++		found = unrun
++	default:
++		return nested, unrun
+ 	}
+ 	read := map[string]bool{}
+ 	for _, name := range slices.Sorted(maps.Keys(cfg.Tiers)) {
+@@ -38,14 +48,41 @@ func nestedModuleDirs(cfg gateslot.Config, root string, stderr io.Writer) map[st
+ 		moduleDir := resolveRunDir(root, dir)
+ 		modules, err := impactset.NestedModules(moduleDir)
+ 		if err != nil {
+-			printLine(stderr, fmt.Sprintf("gate test: the tiers in %s run that module alone, with no nested module, since %v", dir, err))
++			if cfg.GoExtras() {
++				printLine(stderr, fmt.Sprintf("gate test: the tiers in %s run that module alone, with no nested module, since %v", dir, err))
++			}
+ 			continue
+ 		}
+ 		for _, module := range modules {
+-			nested[dir] = append(nested[dir], moduleKey(root, filepath.Join(moduleDir, filepath.FromSlash(module))))
++			found[dir] = append(found[dir], moduleKey(root, filepath.Join(moduleDir, filepath.FromSlash(module))))
+ 		}
+ 	}
+-	return nested
++	return nested, unrun
++}
++
++// unrunNestedLine returns the line that names the unrun nested modules a run of the tier numbered number reaches.
++// It returns "" when the run reaches none.
++// share.unrunNested holds the modules nested in the tier's module that the scoper runs none of.
++// The run reaches those its invocations would cover under a scoper that ran them:
++// every one on a whole run, and the one an explicit target lies at or under.
++func unrunNestedLine(cfg gateslot.Config, number int, tier gateslot.Tier, request testRequest, share scope) string {
++	unrun := share.unrunNested[tier.Dir]
++	if len(unrun) == 0 {
++		return ""
++	}
++	share.nested = share.unrunNested
++	invocations, _ := scopeInvocations(tier, request, share)
++	var reached []string
++	for _, invocation := range invocations {
++		if slices.Contains(unrun, invocation.dir) && !slices.Contains(reached, invocation.dir) {
++			reached = append(reached, invocation.dir)
++		}
++	}
++	if len(reached) == 0 {
++		return ""
++	}
++	return fmt.Sprintf("gate test: %s runs none of the Go modules nested in %s that its targets reach, so they stay untested: %s; set %s to go to run them, since it is %q",
++		tierName(number), tier.Dir, strings.Join(reached, ", "), keyName(scoperKey), cfg.Scoper)
+ }
+ 
+ // splitNestedTargets divides the explicit targets of a tier that runs in tierDir by the module that holds each.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 670bedcfa..aaf754452 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -153,7 +153,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	// The diff base depends on the nested modules, so they are read before the scope.
+ 	// Their notes are held back, so a call the scope refuses prints its refusal alone.
+ 	var nestedNotes bytes.Buffer
+-	nested := nestedModuleDirs(cfg, request.root, &nestedNotes)
++	nested, unrunNested := nestedModuleDirs(cfg, request.root, &nestedNotes)
+ 	if green != nil {
+ 		green.nested = nested
+ 	}
+@@ -164,7 +164,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
+-	sc.nested = nested
++	sc.nested, sc.unrunNested = nested, unrunNested
+ 	if nestedNotes.Len() > 0 {
+ 		printLine(request.stderr, strings.TrimSuffix(nestedNotes.String(), "\n"))
+ 	}
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 6130aafee..61f00e609 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -114,6 +114,9 @@ type scope struct {
+ 	// nested maps a tier's dir to the worktree-relative directories of the modules nested in its module.
+ 	// A whole run of the tier and an explicit target reach those modules.
+ 	nested map[string][]string
++	// unrunNested maps a tier's dir to the worktree-relative directories of the modules nested in its module.
++	// It holds them when the scoper runs none of them, so a run that reaches one names it on stderr.
++	unrunNested map[string][]string
+ }
+ 
+ // forTier returns s with the narrowing of tier number in place of its own whole, modules, noTests and skip.
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index f4275e4b4..a8e575388 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -51,13 +51,15 @@ type scopeKind struct {
+ 	// and a tier asking for a prebuilt `lym` builds it only when a targeted package's tests may use it.
+ 	// Without it {test_targets} takes every target and such a tier always builds the binary.
+ 	readsTierTests bool
++	// namesUnrunNestedModules means a tier run names on stderr each nested Go module it reaches and runs none of.
++	namesUnrunNestedModules bool
+ 	// closingLines returns the lines a call prints after its report of runs; nil prints none.
+ 	closingLines func(cfg gateslot.Config, runs []tierRun, sc scope) []string
+ }
+ 
+ // scopeKinds holds the gate's code for each scope kind the language table declares.
+ var scopeKinds = map[langtable.ScopeKind]scopeKind{
+-	langtable.ScopeWhole:               {derive: deriveWholeScope, guardsWayForwardSetsScoper: true},
++	langtable.ScopeWhole:               {derive: deriveWholeScope, guardsWayForwardSetsScoper: true, namesUnrunNestedModules: true},
+ 	langtable.ScopeGoPackages:          {derive: deriveGoPackagesScope, narrowsAllForm: true, vetsCardTagTiers: true, readsTierTests: true},
+ 	langtable.ScopeDotnetProjects:      {derive: deriveDotnetScope, diffShare: dotnetDiffShare, wholeAcrossProjects: true, closingLines: unrunProjectLines},
+ 	langtable.ScopePythonTestFiles:     importScopeKind(importDerivations{cards: pythonimpact.DeriveCards, diff: pythonimpact.DeriveDiff}),
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 336689674..0f418d80b 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -808,6 +808,20 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		wantCwds(targets, f.pair, filepath.Join(f.pair, "nested"))
+ 	})
+ 
++	f.step(t, "under the none scoper a whole run names the replaced nested module it does not run", func(t *testing.T) {
++		f.commitOnPrime(t, "go.mod", scopesReplacingGoMod, "replace the nested module")
++		f.writeScoper(t, "none")
++		// A dirty tree records no pass, so the run is not carried.
++		if err := os.WriteFile(filepath.Join(f.prime, "docs", "note.md"), []byte("uncommitted note\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		g := f.gate(t, f.prime, nil)
++		f.wantArgs(t, g, []string{"./..."})
++		if want := "so they stay untested: nested;"; !strings.Contains(g.stdout.String(), want) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), want)
++		}
++	})
++
+ 	f.greenCarrySteps(t)
+ }
+ 
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index 4eafa8cf3..c40994d53 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -180,6 +180,9 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 	runs := make([]tierRun, 0, len(kept)+len(sc.editedTiers)+1)
+ 	// wholeTiers are the kept tiers whose command ignores the scope's targets.
+ 	var wholeTiers []int
++	// unrunLines name the nested modules the runs reach and leave untested.
++	// Like the notices of wholeTiers, they print once no refusal can follow.
++	var unrunLines []string
+ 	for _, number := range slices.Concat(kept, sc.editedTiers) {
+ 		tier := tiers[number]
+ 		if len(request.args) > 0 && !strings.Contains(tier.Command, "{args}") {
+@@ -201,6 +204,9 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		if ignoresTargets {
+ 			wholeTiers = append(wholeTiers, number)
+ 		}
++		if line := unrunNestedLine(cfg, number, tier, request, share); line != "" {
++			unrunLines = append(unrunLines, line)
++		}
+ 		run := tierRun{
+ 			number:       number,
+ 			tier:         tier,
+@@ -260,6 +266,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 
+ 	if !request.guards && !sc.guardStep {
+ 		printRunWholeNotices(request, wholeTiers)
++		printLines(request.stderr, unrunLines)
+ 		return withOtherTiers(cfg, runs), nil
+ 	}
+ 	if !cfg.GoExtras() {
+@@ -303,6 +310,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		})
+ 	}
+ 	printRunWholeNotices(request, wholeTiers)
++	printLines(request.stderr, unrunLines)
+ 	return withOtherTiers(cfg, runs), nil
+ }
+ 
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index a4ce9104c..d0f4bf12c 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -567,6 +567,21 @@ func TestPlanTierRuns(t *testing.T) {
+ 			scope: scope{form: scopeAll, whole: true, nested: nestedUnderRoot},
+ 			want:  []string{"tier0 all dir=. ./... | dir=nested ./..."},
+ 		},
++		{
++			name:       "a whole tier under a scoper that runs no nested module names the one it reaches",
++			mutate:     func(cfg *gateslot.Config) { cfg.Scoper = "none" },
++			scope:      scope{form: scopeAll, whole: true, unrunNested: nestedUnderRoot},
++			want:       []string{"tier0 all dir=. ./..."},
++			wantStderr: `gate test: tier0 runs none of the Go modules nested in . that its targets reach, so they stay untested: nested; set gate.scoper to go to run them, since it is "none"`,
++		},
++		{
++			name:       "an explicit target in a nested module the scoper does not run names that module",
++			mutate:     func(cfg *gateslot.Config) { cfg.Scoper = "none" },
++			request:    testRequest{targets: []string{"./a", "./nested/b"}},
++			scope:      scope{form: scopeTargets, unrunNested: nestedUnderRoot},
++			want:       []string{"tier0 targets dir=. ./a ./nested/b"},
++			wantStderr: `gate test: tier0 runs none of the Go modules nested in . that its targets reach, so they stay untested: nested; set gate.scoper to go to run them, since it is "none"`,
++		},
+ 		{
+ 			name:    "a tier in another dir takes no nested module of the root's",
+ 			request: testRequest{tiers: []int{1}},
+diff --git a/internal/planparser/cardpackages_test.go b/internal/planparser/cardpackages_test.go
+index bf2fb39dc..cf8c14e09 100644
+--- a/internal/planparser/cardpackages_test.go
++++ b/internal/planparser/cardpackages_test.go
+@@ -96,6 +96,18 @@ func TestCardPackages(t *testing.T) {
+ 			cards: []planparser.Card{card(1, edit("internal/disk/record#", "internal/disk/testdata/record#"))},
+ 			want:  []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/disk"}}},
+ 		},
++		{
++			name: "a file with no extension that a Rename writes counts for the directory above it",
++			cards: []planparser.Card{card(1, planparser.TargetGroup{
++				Type: planparser.CardTypeRename,
++				Refs: []string{"internal/disk/old-record#", "internal/disk/record#", "internal/disk/testdata/old-record#", "internal/disk/testdata/record#"},
++				Pairs: []planparser.MovePair{
++					{Old: "internal/disk/old-record#", New: "internal/disk/record#"},
++					{Old: "internal/disk/testdata/old-record#", New: "internal/disk/testdata/record#"},
++				},
++			})},
++			want: []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/disk"}}},
++		},
+ 		{
+ 			name:  "a repeated directory is listed once",
+ 			cards: []planparser.Card{card(1, edit("internal/a/a.go")), card(2, edit("internal/a/b.go", "internal/b/b.go"))},
