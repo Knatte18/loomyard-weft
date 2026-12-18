@@ -25,6 +25,7 @@ What a worktree's `CLAUDE.local.md`, `AGENTS.override.md` and `PATTERN.local.md`
 | 30 | lym | `lym-shell-directory` | `CLAUDE.local.md` and `AGENTS.override.md` | Keep the shell where it started |
 | 40 | lym | `lym-notebooks` | `CLAUDE.local.md` and `AGENTS.override.md` | Edit a Jupyter notebook only when your task names it (only where the repository tracks `*.ipynb`) |
 | 50 | lym | `lym-quotes` | `CLAUDE.local.md` and `AGENTS.override.md` | Quote word for word |
+| 60 | lym | `lym-build-places` | `CLAUDE.local.md` and `AGENTS.override.md` | Build nothing under `.scratch`, `.lym` or `_lym` |
 
 ## `SESSION-PROMPTS.md`
 
