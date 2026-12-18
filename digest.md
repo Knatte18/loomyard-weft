@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:23:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:24:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 run-watch-stale-escalation
+
+- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## finalize-gate-reruns-same-head
 
@@ -817,6 +821,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 12:55 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T9 host-step-one-confinement
 - 12-17 11:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 11:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 11:24 board-write by operator: changed P2 gate-speed: order; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T20 gate-package-ratchet
-- 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
