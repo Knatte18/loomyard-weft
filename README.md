@@ -76,7 +76,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: keep the farm up overnight with no one watching**<br>• On Septim: pause Windows updates, start WSL at boot, give WSL 32 GB | [`septim-unattended-setup`](design-septim-unattended-setup.md) |  | 1d<br>1h | farm |
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (2)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (3)
 
 [`closed-area`](design-closed-area.md) · Age 3w · Owner `neve`
 
@@ -93,6 +93,12 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | `ten:T2`<br>T2 |  |  | 8m<br>2m | shuttle, cwd, gate, codex, docs |
+
+### Operator steps (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| U2 |  | **Approve the new agent policy in lyt, cs and sbone on Neve**<br>• lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs | [`approve-sandbox-agent-policy`](design-approve-sandbox-agent-policy.md) |  | 0m<br>0m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (17)
 

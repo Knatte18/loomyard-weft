@@ -816,6 +816,24 @@
       "revised": "2026-12-18T19:45:57Z",
       "released": "2026-12-18T19:46:16Z",
       "profile": "light"
+    },
+    {
+      "id": 3075,
+      "handle": "U2",
+      "slug": "approve-sandbox-agent-policy",
+      "title": "Approve the new agent policy in lyt, cs and sbone on Neve",
+      "kind": "note",
+      "labels": [
+        "user"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym tenter approve in each sandbox hub, for the tenter v0.13.0 policy T4 trial-step3-rerun-cs-sbone needs",
+      "body": "The orch copied lym's shipped agent policy of `ef2ddaa2b` (tenter v0.13.0: private `/tmp` and home, read-only `~/.nuget/packages`) into the `_tenter/` of each sandbox hub's Bolt checkout and pushed it.\nA tented start in those hubs is refused until the operator approves the changed copy on the machine.\n\nFrom a host shell on Neve, outside any lym session:\n\n```\ncd /home/knatte/Code/lym-test-LYMHUB/lym-test \u0026\u0026 lym tenter approve\ncd /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp \u0026\u0026 lym tenter approve\ncd /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo \u0026\u0026 lym tenter approve\n```\n\nThe running trial `trial-step3-rerun-cs-sbone` needs the `cs` and `sbone` approvals before its step 3 rerun.\n",
+      "created": "2026-12-18T19:49:59Z",
+      "revised": "2026-12-18T19:49:59Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
