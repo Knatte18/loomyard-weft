@@ -2,8 +2,6 @@
 
 `budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm, shed · running · Darn-Write
 
-Depends on: [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
-
 Imported from [issue #499](https://github.com/Knatte18/loomyard/issues/499).
 
 ## Built (commit 3c99af8d3, task landing-cpu-baseline-noise-stops)
