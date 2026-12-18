@@ -1,6 +1,6 @@
 # Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget
 
-`burler-fix-no-review-on-resume` · Task · bug, burler, shed · running · Preflight
+`burler-fix-no-review-on-resume` · Task · bug, burler, shed · running · Record-Write
 
 Depends on: [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md)
 
