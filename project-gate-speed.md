@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-18 11:47 UTC; every age below is as of then.
+Rendered 2026-12-18 11:48 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 1d · Lane `fast` · Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Timed gate calls go to the farm, not --host local**<br>• The darn stencils send every timed gate call to the hub machine; send them to the farm when one serves the package | [`timed-calls-on-farm`](design-timed-calls-on-farm.md) | darn · solid | landing · Finalize | neve | `B [2]` | 28m<br>28m | gate, farm, pattern |
+| T12 | **Timed gate calls go to the farm, not --host local**<br>• The darn stencils send every timed gate call to the hub machine; send them to the farm when one serves the package | [`timed-calls-on-farm`](design-timed-calls-on-farm.md) | darn · solid | landing · Finalize | neve | `B [2]` | 29m<br>29m | gate, farm, pattern |
 | T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 4h<br>4h | loom, landing |
 
 ## Layer A (2)
@@ -31,13 +31,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light | T26 |  |  | 51m<br>51m | batten, workspaces, board, fabric, docs |
+| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light | T26 |  |  | 52m<br>52m | batten, workspaces, board, fabric, docs |
 
 ## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T34 |  |  | 4h<br>51m | batten, fabric, testkit |
+| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T34 |  |  | 4h<br>52m | batten, fabric, testkit |
 
 ## Layer N (1)
 
