@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:37:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:37:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## intake-trusted-logins
+
+- 12-18 06:37 landing by ly:DOBBY: intake-trusted-logins: landed as b9ef024ac6c6
+- 12-17 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-17 07:59 board-write by ly:orch: changed T28 intake-trusted-logins: run_settings
+- 12-17 07:59 board-write by ly:orch: changed T28 intake-trusted-logins: released, status draft → none
+- 12-17 07:59 board-write by ly:orch: created T28 intake-trusted-logins (task)
 
 ## T47 fork-git-guard-heredoc-data
 
@@ -229,13 +237,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:12 board-write by ly:orch: changed T9 test-git-call-sources: released, status draft → none
 - 12-17 13:12 board-write by ly:orch: created T9 test-git-call-sources (task)
-
-## intake-trusted-logins
-
-- 12-17 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:59 board-write by ly:orch: changed T28 intake-trusted-logins: run_settings
-- 12-17 07:59 board-write by ly:orch: changed T28 intake-trusted-logins: released, status draft → none
-- 12-17 07:59 board-write by ly:orch: created T28 intake-trusted-logins (task)
 
 ## tenting-approved-policy-refused
 
