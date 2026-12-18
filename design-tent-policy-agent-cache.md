@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tent-policy-agent-cache.md)
 
-Depends on: [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md)
+Depends on: [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md), `ten:release-v0-14-0`
 
 Filed from the Sketch `tent-grants-by-c0d30c-decisions`.
 
