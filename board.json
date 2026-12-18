@@ -1648,12 +1648,14 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "neve-gate-parallelism-bench"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Report: `docs/research/neve-gate-parallelism-bench.md`.\n\nThree whole-tree `tier2` calls on Neve with `--host local`, under seven other runs:\n`-p=4` took 559 s, `-p=6` 519 s and `-p=8` 441 s, for 1,276, 1,425 and 1,448 s of test-binary CPU.\n\nFindings that ask for a decision:\n\n- `-p=8` cut wall time by 21 %, but its one call failed `internal/creelcli`'s `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` on a 3 s creel socket answer window under a load average of 83.\n  Decide whether to repeat the `-p=8` call to see if the failure recurs,\n  or to widen that 3 s window and then raise Neve's fallback `-p` and `GOMAXPROCS` to 8.\n- `-p=6` saved 7 % on one call, within what load alone could move; the report recommends no change for it alone.\n- `TestTypingLag` failed at every setting: the reed server's status-format lines hold no `#()` job.\n  The finalize key skips it; decide whether it needs its own fix.\n",
       "created": "2026-12-18T07:33:57Z",
-      "revised": "2026-12-18T07:33:57Z",
+      "revised": "2026-12-18T07:34:02Z",
       "project": "gate-speed",
       "filed_by": "neve-gate-parallelism-bench"
     }
