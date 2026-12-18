@@ -1,0 +1,135 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 10aaadf56..1f2718243 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1002,6 +1002,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym shuttle run --model` takes the model spec `lym shuttle open` takes,
+   so an alias picks its engine from the model registry and the bracket the effort;
+   the model and effort are engine-validated, not policed by `Spec.validate`.
++  `lym shuttle run --skill`, repeatable as on `lym shuttle open`, sets `Spec.Skills`,
++  so a run started by hand preloads skills, and under the session scope turns their plugins on.
+   `Spec.Version` is a programmatic engine-validated version pin (claudeengine composes the pinned model id; no CLI flag — consumers drive it via the model-spec notation's `v=` param).
+   A prompt deferred behind the skill-load turn is typed again at a held turn end, or when `Attach` takes over the run, while no turn start carries it,
+   so an agent that sat idle without its task gets it.
+diff --git a/internal/shuttlecli/cli_test.go b/internal/shuttlecli/cli_test.go
+index b79142044..6c174d0ec 100644
+--- a/internal/shuttlecli/cli_test.go
++++ b/internal/shuttlecli/cli_test.go
+@@ -519,11 +519,15 @@ var errSpecCaptured = errors.New("specCapturingEngine: spec captured")
+ // startupPending answers every capture as a pane that never becomes ready.
+ func startupPending(string) shuttleengine.StartupState { return shuttleengine.StartupPending }
+ 
+-// TestRunCmd_FocusFlag proves --focus lands in the shuttleengine.Spec run builds: a real *shuttleengine.Runner over a spec-capturing Engine fake and an inert reed fake lets the test drive runCmd()'s RunE directly and inspect the Spec the engine's Prepare was actually called with, without a live tmux/claude session.
++// TestRunCmd_FlagsReachSpec proves --focus and --skill land in the shuttleengine.Spec run builds.
++// It drives runCmd()'s RunE over a real *shuttleengine.Runner, a spec-capturing Engine fake and an inert reed fake.
++// It reads the Spec the engine's Prepare was called with, so no live tmux/claude session runs.
+ // --focus=false keeps the viewer where it is, and the default takes focus.
++// Each --skill reaches Spec.Skills in the order given:
++// under the claude session scope, a session that preloads no skill gets every plugin off.
+ // Prepare fails before Runner.Start reaches reed.AddStrand, so the reed fake is never exercised.
+ // That failure happens before any strand exists, so the error envelope must carry none of the run-identity fields (guid, sessionId, runDir) rather than three empty strings.
+-func TestRunCmd_FocusFlag(t *testing.T) {
++func TestRunCmd_FlagsReachSpec(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	promptFile := filepath.Join(t.TempDir(), "task.md")
+@@ -535,6 +539,7 @@ func TestRunCmd_FocusFlag(t *testing.T) {
+ 		args           []string
+ 		wantFocus      bool
+ 		wantKeepViewer bool
++		wantSkills     []string
+ 	}{
+ 		{
+ 			name:      "FocusFlagOmitted",
+@@ -551,6 +556,12 @@ func TestRunCmd_FocusFlag(t *testing.T) {
+ 			args:           []string{"--prompt", "do the thing", "--output-file", "out.md", "--focus=false"},
+ 			wantKeepViewer: true,
+ 		},
++		{
++			name:       "SkillsInOrder",
++			args:       []string{"--prompt", "do the thing", "--output-file", "out.md", "--skill", "scribe:prose", "--skill", "ly:board"},
++			wantFocus:  true,
++			wantSkills: []string{"scribe:prose", "ly:board"},
++		},
+ 	}
+ 
+ 	for _, tt := range tests {
+@@ -588,6 +599,9 @@ func TestRunCmd_FocusFlag(t *testing.T) {
+ 			if display := engine.LastSpec.Display; display.Focus != tt.wantFocus || display.KeepViewer != tt.wantKeepViewer {
+ 				t.Errorf("Spec.Display = %+v; want Focus %v and KeepViewer %v", display, tt.wantFocus, tt.wantKeepViewer)
+ 			}
++			if got := engine.LastSpec.Skills; !slices.Equal(got, tt.wantSkills) {
++				t.Errorf("Spec.Skills = %v; want %v", got, tt.wantSkills)
++			}
+ 
+ 			envelope := parseSingleEnvelope(t, out.Bytes())
+ 			for _, key := range []string{"guid", "sessionId", "runDir"} {
+diff --git a/internal/shuttlecli/run.go b/internal/shuttlecli/run.go
+index 542744306..3a68836eb 100644
+--- a/internal/shuttlecli/run.go
++++ b/internal/shuttlecli/run.go
+@@ -1,6 +1,11 @@
+ // run.go implements the `run` shuttle verb: the flag-to-Spec mapper that turns a "lym shuttle run"
+ // invocation into a blocking shuttleengine.Runner.Run call and prints its classified outcome as a
+ // single JSON envelope.
++// A run's repeatable --skill is loaded in the session's first turn, before the prompt.
++// A skill the session reports missing is asked for once more;
++// any skill still unloaded, unknown to the provider, or not confirmed in time is skipped with a logged warning.
++// An engine that cannot load skills refuses the run.
++// A --anchor hidden run is refused because reed starts no command for a hidden strand.
+ 
+ package shuttlecli
+ 
+@@ -48,6 +53,7 @@ func (c *shuttleCLI) runCmd() *cobra.Command {
+ 		focus       bool
+ 		timeout     time.Duration
+ 		keepPane    bool
++		skills      []string
+ 	)
+ 
+ 	cmd := &cobra.Command{
+@@ -62,13 +68,16 @@ A turn end without them holds the run: it waits until the outputs exist,
+ the pane dies or the deadline passes; an interactive run is answered in
+ its pane.
+ A run's strand opens in a detached window of its own; --focus=false keeps
+-the viewer where it is. --anchor hidden is refused, since reed starts no
+-command for a hidden strand.
++the viewer where it is.
+ 
+ An --output-file entry is absolute or relative to the WORKTREE ROOT, not
+ the shell's cwd. The run is refused when one already exists at its start,
+ since a stale file would satisfy the contract at once.
+ 
++Each --skill, repeatable, is loaded in the order given, before the prompt.
++The claude engine's session scope turns a plugin on only for a session that
++preloads one of its skills.
++
+ Example (autonomous):
+   lym shuttle run --prompt "review this diff" --output-file review.md --output-file findings.json
+ 
+@@ -85,8 +94,7 @@ alias's default effort. Without --model the run gets the engine of
+ ` + engineName() + ` and the provider's default model and effort.
+ A model the provider reports unknown, on an engine that reads that report,
+ ends the run at once with outcome api-error and the error in apiError.
+-A run whose session died stalled on an API error ends with outcome died,
+-deathCause api-error and the error in apiError.
++A session that died stalled on an API error ends died, deathCause api-error.
+ 
+ --advisor names the model this run alone consults through Claude Code's
+ advisor tool; codex refuses it.`,
+@@ -163,6 +171,7 @@ advisor tool; codex refuses it.`,
+ 				Role:              role,
+ 				Round:             round,
+ 				Parent:            parent,
++				Skills:            skills,
+ 				Display: render.Display{
+ 					Anchor:     render.Anchor(anchor),
+ 					Focus:      focus,
+@@ -214,6 +223,7 @@ advisor tool; codex refuses it.`,
+ 	cmd.Flags().BoolVar(&focus, "focus", true, "give this strand tmux input focus; false never moves the viewer to its window")
+ 	cmd.Flags().DurationVar(&timeout, "timeout", 0, "wall-clock deadline before an in-progress run is classified as timed out (0 = config default)")
+ 	cmd.Flags().BoolVar(&keepPane, "keep-pane", false, `leave the strand and its pane alive after a "done" outcome`)
++	cmd.Flags().StringArrayVar(&skills, "skill", nil, "skill the session loads in its first turn, before the prompt; repeatable, loaded in the order given")
+ 
+ 	return cmd
+ }
