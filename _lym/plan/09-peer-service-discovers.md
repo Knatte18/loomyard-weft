@@ -19,7 +19,7 @@
 - `lymnet/peerservice/doc.go`
 
 **Uses:**
-- `plan:cmd/lym#hubFactsReader`
+- `cmd/lym#hubFactsReader`
 - `lymnet/tailnet#Read`
 - `lymnet/peerengine#HasFarmUser`
 

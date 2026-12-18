@@ -59,3 +59,15 @@ internal/gatecli farmInstallCommand (which lost its packages parameter) and agai
 Reads:
 - `internal/gatecli/farmlacking.go`: the lacking-package notice, farmLackingWarning and farmInstallCommand
 - `lymnet/farmserve/provision.go` lines 289-328: machine.provision and its lacking-package way forward
+
+## Batch 07-hub-facts-reader, attempt 1
+
+Card 7 added lymnet/peerservice (doc.go, hubfacts.go: Hub, HubFacts), netkit.HubFactSets and StandInHubFacts, and cmd/lym hubFactsReader (hubfacts.go).
+The dotnet row's SystemPackages are libunwind8 and libicu-dev, so the `one` set carries four packages (git, libssl-dev, libunwind8, libicu-dev), not the card's three.
+The `two` set's second hub names the package jq: a hub with no gate.farm.packages set gets the template default, so a set cannot hold a hub with no package.
+The reader repeats peercli's offerPackages logic as farmPackages in cmd/lym; card 9 or later may fold the two.
+The tier1 cmd/lym cost baseline was raised with lym gate baseline raise, since the contract test builds four real hubs.
+
+Reads:
+- `internal/peercli/link.go` lines 25-107: linkedHub, offerPackages and liveHubs, the model for the hub facts reader
+- `cmd/lym/networkmodule_test.go` lines 93-98: the networkLayerPackages list a new lymnet package is placed in

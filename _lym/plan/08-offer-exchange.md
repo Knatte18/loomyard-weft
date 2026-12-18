@@ -35,7 +35,7 @@
 - `lymnet/tailnet#Status.Dials`
 - `lymnet/tailnet#Status.Admits`
 - `lymnet/tailnet#Parse`
-- `plan:lymnet/peerservice#HubFacts`
+- `lymnet/peerservice#HubFacts`
 - `lymnet/peerengine#BuildOffer`
 - `lymnet/peerengine#EncodeOffer`
 - `lymnet/peerengine#Offer.WithHost`

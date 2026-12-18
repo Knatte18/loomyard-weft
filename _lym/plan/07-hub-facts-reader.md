@@ -2,14 +2,14 @@
 
 **Create:**
 - `lymnet/peerservice/doc.go`
-- `plan:lymnet/peerservice#Hub` -> `type Hub struct`
-- `plan:lymnet/peerservice#HubFacts` -> `type HubFacts interface`
-- `plan:lymnet/testkit/netkit#HubFactSets` -> `func HubFactSets() map[string][]peerservice.Hub`
-- `plan:lymnet/testkit/netkit#StandInHubFacts` -> `type StandInHubFacts struct`
-- `plan:lymnet/testkit/netkit#StandInHubFacts.Hubs` -> `func (s StandInHubFacts) Hubs() ([]peerservice.Hub, error)`
-- `plan:cmd/lym#hubFactsReader` -> `type hubFactsReader struct`
-- `plan:cmd/lym#hubFactsReader.Hubs` -> `func (r hubFactsReader) Hubs() ([]peerservice.Hub, error)`
-- `plan:cmd/lym#TestHubFacts_TheStandInAnswersAsTheReaderDoes` -> `func TestHubFacts_TheStandInAnswersAsTheReaderDoes(t *testing.T)`
+- `lymnet/peerservice#Hub`
+- `lymnet/peerservice#HubFacts`
+- `lymnet/testkit/netkit#HubFactSets`
+- `lymnet/testkit/netkit#StandInHubFacts`
+- `lymnet/testkit/netkit#StandInHubFacts.Hubs`
+- `cmd/lym#hubFactsReader`
+- `cmd/lym#hubFactsReader.Hubs`
+- `cmd/lym#TestHubFacts_TheStandInAnswersAsTheReaderDoes`
 
 **Edit:**
 - `cmd/lym#networkLayerPackages`
