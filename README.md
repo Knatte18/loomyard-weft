@@ -86,7 +86,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | starting · Seed-Child | neve |  | 1d<br>1m |  |
+| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | starting · Open-Window | neve |  | 1d<br>1m |  |
 
 ### Layer A (1)
 
@@ -102,7 +102,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>28m | farm, cleanup |
+| T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>29m | farm, cleanup |
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 8h<br>8h | dobby, batten |
 | T10 | **Halt note flattens the stop report and cuts the log tail mid-line** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · light | starting · Worktree-Create | neve |  | 2m<br>1m | friction |
 | T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | Describe | neve | `B [2]` | 4h<br>29m | gate, burler |
@@ -113,7 +113,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Flaky TestStartCapture unreadable-wait-record case in driftengine** | [`flaky-startcapture-wait-record`](design-flaky-startcapture-wait-record.md) | darn · light |  | 1 |  | 1m<br>1m | drift |
+| T12 | **Flaky TestStartCapture unreadable-wait-record case in driftengine** | [`flaky-startcapture-wait-record`](design-flaky-startcapture-wait-record.md) | darn · light |  | 1 |  | 2m<br>1m | drift |
 
 ### Layer A (3)
 
