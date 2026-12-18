@@ -422,35 +422,6 @@
       "triage_skip": "triage agent 2026-12-18: it opens with measuring the hold over a day of landings in a deployed dobby, which no agent run supplies, and the change follows only if that measure shows a cost."
     },
     {
-      "id": 3082,
-      "handle": "T8",
-      "slug": "creel-machine-ma-followup-2b2ddd",
-      "title": "Creel machine mail over a peer link without Slack",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "creel",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "touches": [
-        "internal/creel"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Two machines that a mail-carrying peer link joins exchange no creel mail unless both have Slack set up:\na post still needs SendReady, meaning the orch's slack button and Slack readiness, and DeliverMachine needs the\ndaemon's Slack bridge. Letting a post to a machine that a mail-carrying link reaches pass without Slack\nreadiness, and letting a link's letter be delivered in a daemon without the Slack bridge, changes who may post\nacross machines, so it needs its own design of that gate. The run that added peer-link mail kept the narrower reading.\n\nThe arbiter of run creel-machine-mail-peer-links left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge, so the trust gate on cross-machine posts stays as it is.\n",
-      "status": "done",
-      "created": "2026-12-18T20:14:55Z",
-      "revised": "2026-12-18T21:22:54Z",
-      "released": "2026-12-18T21:22:54Z",
-      "project": "peer-machines",
-      "discussed": true,
-      "record_body_sha256": "34ef0fce43ddf9cca8e69d917c7a42be8cdba78ccf496671465ce623539fed50",
-      "motif_reason": "Letting peer-link mail pass without Slack readiness changes who may post across machines, a new design of that trust gate the arbiter of creel-machine-mail-peer-links left outside its run."
-    },
-    {
       "id": 3083,
       "handle": "T1",
       "slug": "dobby-pass-wave-followup-0ae4d0",

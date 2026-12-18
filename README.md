@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 21:28 UTC; every age below is as of then.
+Rendered 2026-12-18 21:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -129,4 +129,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  | 4h<br>4h | board, selfreport, dobby |
-| F2 |  | **Decide what follows the second rerun of tenter trial step 3**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) |  | 11m<br>11m |  |
+| F2 |  | **Decide what follows the second rerun of tenter trial step 3**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) |  | 12m<br>12m |  |
