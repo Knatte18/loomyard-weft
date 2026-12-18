@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:27:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:35:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## burler-fork-audit-bare-repo-push
+
+- 12-18 14:35 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T54 burler-fork-audit-bare-repo-push: depends_on
+- 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
+- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
+- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
 
 ## planparser-extensionless-targets
 
@@ -145,13 +153,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
 - 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
 - 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
-
-## T54 burler-fork-audit-bare-repo-push
-
-- 12-18 14:07 board-write by ly:orch: changed T54 burler-fork-audit-bare-repo-push: depends_on
-- 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
-- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
 
 ## T45 weave-batch-skew-misclassed
 
@@ -827,8 +828,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:59 settle by ly:orch: goto Darn-Write, because landing gate twice: internal/tendercli rose past its cost baseline (CPU 6.6 s over 3.8, 5.7 allowed) through the new stopped_integration_test.go; fold its cases into one broad test or an existing test under PATTERN-test-speed until the package holds to its baseline
 - 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## F3 one-instruction-178ec6-decisions
 
