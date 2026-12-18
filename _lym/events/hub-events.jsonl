@@ -9226,3 +9226,4 @@
 {"time":"2026-12-18T06:40:50.909040979Z","id":"010becc65c7bdd37","machine":"neve","actor":"ly:AUTONOMY","slug":"test-prune-heavy-followup-e53fa5","kind":"settle","what":"relayed ly:orch's answer to question #9024 to ly:test-prune-heavy-followup-e53fa5:darn","why":"the orch answered the forward of the question","class":"lym-settle"}
 {"time":"2026-12-18T06:40:52.382725918Z","id":"8b13d9b92641b8a0","machine":"neve","actor":"ly:DOBBY","slug":"beam-to-root-driven","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T06:40:52.678309756Z","id":"71ca3a06c7c1fe46","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-test-restructure","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T06:40:53.011555633Z","id":"26f621c1592968c4","machine":"neve","actor":"ly:DOBBY","slug":"tenting-dotnet-nuget-denied","kind":"run-start","what":"started the run's first pass","why":""}
