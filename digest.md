@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:58:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:58:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## batten-fabric-test-restructure
 
+- 12-18 16:58 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Extra round granted for F9. Ruling on F9: the record's entry 'After run moves to the final tree' allows no further after runs, so the 9c7c8085e figures stand; the fixer rewords docs/research/test-git-call-sources.md, docs/research/README.md and _lym/landing/summary.md to say the after run measured tree 9c7c8085e and that the restored remove run in PushAndUnwireATaskPair and the dobby readings test's template copy came later and no run measured them. One round of text edits closes it.
 - 12-18 16:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:54 settle by ly:RELAY: dropped the run-post item of batten-fabric-test-restructure, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 16:54 settle by ly:RELAY: dropped the run-post item of batten-fabric-test-restructure, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
