@@ -6,7 +6,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=79a35d6d9887c9108338e13cc2299f3b5137540196df2ad4c23e06cab1c46cc9 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=3bf6174313fcab78ce95e444183651a6a3cecb12912a22a8eafb0322e4c73d76 build=d4a07616b484981125bed985a1173eb201750b84 time=2026-12-18T17:17:15Z -->
 
 # Code-Review rubric
 
@@ -174,8 +174,19 @@ Do not flag any of the following as a finding:
   - a tautological test names the independent value it should assert;
   - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
     names the uncovered behavior and is MEDIUM at most.
+- **Changed tests left unrun.**
+  Read `## Changed tests left unrun` below.
+  A test it names that the change description does not name among what was not run is a finding, MEDIUM at most.
+  The finding names the test and the call that runs it, and its fix text adds both to the change description's account of what was not run.
 
 {{template "loom-fragment-run-limits"}}
+
+## Changed tests left unrun
+
+{{.unrun_tests}}
+
+Each line above names tests of one tier and package that the diff adds or changes and that the latest passing verify call of the writer or of a fix round did not run, with the call that runs them.
+`none` means that call named none, or no such call has passed on this branch.
 
 ## Amendment
 
