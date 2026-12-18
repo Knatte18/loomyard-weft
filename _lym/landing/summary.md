@@ -1,57 +1,47 @@
-# State the calls on a run once, in a spec lym loom call-rules prints
+# State the calls on a run once in a shared run-calls spec
 
-Several agent texts each stated the rules for the calls made on a running task, and the copies disagreed.
-The review escalation brief let its reader settle a question only on a recorded operator decision,
-while the orch role has the run's parent settle every run-level call itself.
-The orch's main file filed a repeating stop's bug with `lym selfreport create`, while `role-findings.md`
-puts lym's own bugs on the board when the hub works on LoomYard.
-This change acts on jobs 14 to 17 of `docs/research/one-instruction-per-job.md`, the orch's side of its job 3,
-and rows 8 and 9 of its first table.
+The rules for the calls made on a run while it goes were stated in several places that had drifted apart:
+`contracts/orchrole/role-run-calls.md`, the three review-request files beside it,
+`loom-template-arbiter.md`, `bouncer-template-escalation.md`, `parent-directive-run-parent.md`,
+and the `autonomy-kind-run-post.md` and `autonomy-kind-run-notice.md` kinds.
+They now stand once, in a new shipped spec, `contracts/specs/loom-run-calls-spec.md`, and each of those texts points at it.
 
-| Rule | Its one text |
-| --- | --- |
-| What each review escalation cause means | new spec `contracts/specs/loom-run-calls-spec.md` |
-| Who settles a run-level call, and what counts as a recorded operator decision | the same spec |
-| Recording a call, folding added entries, and what a closed scope takes | the same spec |
-| What the run's parent and the arbiter each do at each cause | the same spec, one section each |
-| Answering a review, code-review or drift-judge request | `contracts/orchrole/role-review-request.md`, replacing three files |
-| Where the orch files a lym bug | `role-findings.md`, which the orch role and the autonomy run notice now point at |
+## What changes
 
-Behaviour that changes:
-
-- New verb `lym loom call-rules` prints the hub's copy of the run-calls spec from any worktree, arming no run.
-- The escalation brief keeps the round's facts and materials, and tells its reader to settle by the parent's section of the spec.
-  Its reader now settles every call itself, following a recorded operator decision where one answers it.
-  The decide steps no longer say "on the ground of the operator decision you applied".
-- The arbiter's prompt reads the spec, and its rule per cause moves to the spec's arbiter section.
-  The paragraph listing the parts of the brief that did not bind it goes, since the brief no longer holds the parent's procedure.
-- The run-parent block of the parent directive shrinks to one line naming the verb.
-- `role-run-calls.md` keeps only what the orch does besides: the arbiter's own hand-on, faults, bounce budgets, peers,
-  questions, fixing a run and recording an operator decision.
-- The orch role points to `role-review-request.md` while any of the three review requests can reach the orch.
-  The render deletes a copy of the three old files left beside the role.
-- The texts that restated the way forward of `lym selfreport create`'s refusal inside a tent drop it,
-  since the refusal names it.
-- The tmux-tier rule for the orch now stands in the spec, and the autonomy run-post instruction points at the verb.
-- The phrase table in `contracts/stencils/jobtexts_test.go` gains three rows owned by the spec,
-  and the repeated-line list loses the entry for the two merged review-request files.
+- The spec covers the causes of a review escalation, who settles a run-level call, how a call is recorded before and after the scope closes,
+  and what each of the two review roles does at an escalation.
+- `lym loom call-rules` prints the hub's copy of the spec.
+  It is built on `specverb`, like `lym loom description-rules`: it reads from any worktree of the hub, arms no run and writes nothing.
+  `resolvePersistentPreRun` skips run arming for it, and `docs/overview.md` and the `loomcli` package doc list it.
+- The spec is registered as `loom-run-calls-spec` in `contracts/specs/specs.go`.
+- `loom-template-arbiter.md`, `bouncer-template-escalation.md` and the bouncer decision fragments drop their own statements of these rules.
+- `parent-directive-run-parent.md` and `autonomy-kind-run-post.md` now send the reader to `lym loom call-rules`.
+- The three review-request files in `contracts/orchrole/` (`role-record-review.md`, `role-code-review.md`, `role-drift-judge.md`)
+  are merged into `role-review-request.md`.
+  `orch-role.md` points to it while any of the discussion-review, code-review or drift-judge conditions is set, and leaves it unnamed when none is.
+  `role-run-calls.md` shrinks to the calls the role itself makes.
+  `RenderRoleFile` deletes stale copies of the three removed files.
+- The fallback for filing a bug where `lym selfreport create` refuses (filing a board note with `lym board upsert`) is dropped in three texts:
+  `autonomy-kind-run-notice.md`, the knock-off paragraph of `orch-role.md`, and `friction-template-reflection.md`.
+  The first two now send a bug to `role-findings.md`.
+  The third tells the reader to take the way forward the refusal names.
+- `contracts/stencils/jobtexts_test.go` gains seven `jobPhraseRows` rows that pin each of these rules to its one owning text.
+  `contracts/stencils/jobtexts_list_test.go` loses the repeated-line entry for the two removed review files.
 
 ## Design decisions
 
-- The spec is named `loom-run-calls-spec`, not the study's `run-calls-spec`,
-  so it deploys under the `loom` family beside the verb's other specs.
-- The arbiter's rules per cause move to the spec, at the cost of one read for the arbiter,
-  so every reader of a cause's meaning and its handling reads one text.
-- The tmux-tier rule keeps two copies, `loom-fragment-run-limits` for spawned sessions and the spec for the orch,
-  as the study's decision 1 recommends.
-- The three review-request mails keep their own render conditions; one pointer line names the shared file when any is on.
+- The spec is a shipped spec read through a verb because the orch role reads no deployed spec by path, and a spawned session can run the same verb.
+- The three review-request files share one file because their instructions were near copies.
 
 ## To check by hand
 
-- Read `contracts/specs/loom-run-calls-spec.md` against the brief `contracts/stencils/bouncer/bouncer-template-escalation.md`:
-  a one-shot fork reading the brief must find the parent's procedure only in the spec.
-- `contracts/stencils/loom/loom-template-arbiter.md`: check that the pointers to `## Your rulings`, the extra round and
-  `## Budget facts` are enough for the arbiter to apply the spec's arbiter section.
+- `autonomy-kind-run-post.md` no longer states the tmux-tier rule itself.
+  Its text now reads "Where the rule on a whole run of the tmux tier offers asking the operator, never ask:" and then "name the package's or the one test's run that counts as the proof".
+  The Go-hub condition of the old text lives only in the spec's fourth bullet under "Who settles a call".
+  That bullet still offers asking the operator for the run.
+  Check that a reader of the run-post text alone still gets the old unconditional "never ask".
+- Run `lym loom call-rules` and read it against the three review-request flows and the arbiter template's hand-on step
+  to confirm no rule from the removed texts was lost.
 
 ## Merge danger
 
