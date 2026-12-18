@@ -201,31 +201,6 @@
       "lane": "fast"
     },
     {
-      "id": 2998,
-      "handle": "T4",
-      "slug": "trial-step3-rerun-cs-sbone",
-      "title": "Rerun step 3 of the tenter trial on cs and sbone",
-      "kind": "task",
-      "labels": [
-        "research"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "docs/research"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,\nand `shuttle.tenting` is off there for that reason; it is on in `lyt` only.\nThe findings behind step 3 are built, but for the tented `dotnet` build on `cs`.\n`docs/research/tenting-dotnet-nuget-denied.md` found two causes:\nMSBuild's worker-node pipe at `/tmp/MSBuild\u003cpid\u003e`, and NuGet's reads.\n\n## Decided\n\n- Each tent gets a private mount namespace in tenter, with its own `/tmp` and its own scratch home for tool caches.\n  No `/tmp` socket grant is shipped, and `-m:1` is not used.\n- tenter's shipped agent policy grants read-only access to `~/.nuget/packages`, and never to the host's `~/.nuget/NuGet/NuGet.Config`;\n  the scratch home carries its own `NuGet.Config`.\n- NuGet's http-cache writes land in the scratch home, which settles the NU1900 audit warnings;\n  no write grant and no `NuGetAudit=false`.\n\n## Built\n\nLanded task `tenter-bump-v0-12-0` (commit `ef2ddaa2b`) bumped the tenter module to v0.13.0:\neach tent start has a private `/tmp` and home, and the lym agent policy grants `~/.nuget/packages` read-only.\nThe tenter release and the module bump this note waited for are done.\nThe policy is installed and approved on a host outside the repository, so each machine needs the new agent policy installed and approved before the rerun.\n\n## Idea\n\nTurn `shuttle.tenting` on in `cs` and `sbone` again\nand rerun step 3 of the trial on both, one run each and at most one repeat.\nOn `cs` the run also proves a tented drift capture and a tented `dotnet test`, which no run has done.\nIf it passes, tenting stays on there; if not, it is turned off again and each new failure is its own note.\n",
-      "status": "done",
-      "created": "2026-12-17T15:20:34Z",
-      "revised": "2026-12-18T19:45:40Z",
-      "released": "2026-12-18T19:45:48Z",
-      "profile": "driver",
-      "project": "closed-area"
-    },
-    {
       "id": 3021,
       "handle": "T20",
       "slug": "gate-place-ignores-host-load",
@@ -448,35 +423,6 @@
       "released": "2026-12-18T16:05:09Z",
       "profile": "light",
       "project": "gate-speed"
-    },
-    {
-      "id": 3064,
-      "handle": "T28",
-      "slug": "burler-fix-no-review-on-resume",
-      "title": "Code-Burler-Fix fails with \"round 1 has no accepted review\" after a resume from an exhausted bounce budget",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler",
-        "shed"
-      ],
-      "issues": [
-        501
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/shedadapters/burlerfix.go",
-        "internal/shedadapters/burlerfix_test.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #501](https://github.com/Knatte18/loomyard/issues/501).\n\nWhat happened: a run halted `bounce-budget-exhausted` at Code-Burler-Fix, and the way forward the note names (`lym loom resume`, which grants the row one more budget) was followed. The next halt was `failed` / `producer-hard-failure` at the same row:\n`shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree`\nHistory before it: Code-Bouncer / stuck, Code-Burler-Review / stuck / routed to Code-Burler-Fix, Code-Burler-Fix / stuck / routed to Code-Bouncer, Code-Bouncer / stuck / routed to Code-Burler-Review, Code-Burler-Review / stuck / routed to Code-Burler-Fix, Code-Burler-Fix / stuck.\n\nWhy abnormal: the second Code-Burler-Review had routed to Code-Burler-Fix, so a review existed, yet the fixer found round 1 without an accepted review. The resume that the first halt prescribed left the review state in a form the fixer refuses, and the run turned from a budget halt into a hard failure.\n\nWhat to do: check how the review acceptance of a round is recorded across a bounce and a resume (a second review pass of an already-fixed round), and make the fixer find the accepted review, or make the first halt's way forward name goto to Code-Burler-Review.\n\nProvenance: raddle-approval-twice-to-orch/loom-halt-2.md, raddle-approval-twice-to-orch/loom-halt-3.md",
-      "status": "done",
-      "created": "2026-12-18T16:43:43Z",
-      "revised": "2026-12-18T19:17:55Z",
-      "released": "2026-12-18T16:46:03Z",
-      "profile": "light"
     },
     {
       "id": 3065,
@@ -856,7 +802,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "trial-step3-rerun-cs-sbone",
         "tent-probe-private-home"
       ],
       "isolated": false,
