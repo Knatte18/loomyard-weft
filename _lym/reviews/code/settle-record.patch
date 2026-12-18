@@ -1,0 +1,178 @@
+diff --git a/internal/burlerengine/engine.go b/internal/burlerengine/engine.go
+index 47c3bb5bc..d21be6500 100644
+--- a/internal/burlerengine/engine.go
++++ b/internal/burlerengine/engine.go
+@@ -101,8 +101,9 @@ type Half struct {
+ // That report claims a fix over a state that has since changed, and the judge consumes it.
+ //
+ // It calls told exactly once.
+-// On a non-nil error or a passing result it returns that result verbatim.
+-// On a failing result it appends to GateResult.Findings a blank line and an instruction naming fixerReportPath.
++// On a non-nil error, a passing result or a terminal one it returns that result verbatim.
++// A terminal failure, such as a budget-only stop, ends the session with no re-prompt, so no repair follows it.
++// On any other failing result it appends to GateResult.Findings a blank line and an instruction naming fixerReportPath.
+ // The instruction requires the report to be rewritten to reflect the repair the agent is about to make.
+ // The instruction rides the findings file and never the Send line, which must stay a single line.
+ //
+@@ -110,7 +111,7 @@ type Half struct {
+ func repairReportBeforeGate(told shuttleengine.Gate, fixerReportPath string) shuttleengine.Gate {
+ 	return func() (shuttleengine.GateResult, error) {
+ 		result, err := told()
+-		if err != nil || result.Passed {
++		if err != nil || result.Passed || result.Terminal {
+ 			return result, err
+ 		}
+ 		result.Findings += fmt.Sprintf(
+diff --git a/internal/burlerengine/fix_test.go b/internal/burlerengine/fix_test.go
+index 6130a4a1b..9f3762f09 100644
+--- a/internal/burlerengine/fix_test.go
++++ b/internal/burlerengine/fix_test.go
+@@ -192,6 +192,11 @@ func checkFixTableShapeAndFiles(t *testing.T, twill bool) {
+ 	if err != nil || !strings.Contains(failed.Findings, "build broke") || !strings.Contains(failed.Findings, filepath.Join(root, "fixer-report.md")) {
+ 		t.Errorf("wrapped gate result = %+v, %v; want the gate's findings plus the instruction to rewrite the fixer report", failed, err)
+ 	}
++	terminalStop := shuttleengine.GateResult{Findings: "budget stop", Terminal: true}
++	stopped, err := repairReportBeforeGate(func() (shuttleengine.GateResult, error) { return terminalStop, nil }, filepath.Join(root, "fixer-report.md"))()
++	if err != nil || stopped != terminalStop {
++		t.Errorf("wrapped terminal gate result = %+v, %v; want %+v unchanged, since no repair follows a terminal stop", stopped, err, terminalStop)
++	}
+ 
+ 	files := fixInstructionFiles(t, root)
+ 	fixStep, format := files["instruction-fix.md"], files["review-format.md"]
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 636ded1b5..8e441df64 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -160,6 +160,7 @@
+ // A rerun that refuses or loses its binary again halts the same way.
+ // A gate whose only failures are test packages over their time budget or cost baseline halts the same way, with no rerun:
+ // cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
++// Its way forward names that call or a stated cost rise, then the goto to the halted row and the resume.
+ // A run whose `beam.autonomy` is `full` takes one re-run of such a halt, as of a memory pressure stop, before that:
+ // its driver resumes the row once per visit, and a package over budget on both runs still goes to the parent.
+ // A failure of test runs takes one flaky rerun of its failed tests alone on the same head before any fixer.
+diff --git a/internal/landingshed/finalize_dirtyparent.go b/internal/landingshed/finalize_dirtyparent.go
+index a15cbf2de..c01232d08 100644
+--- a/internal/landingshed/finalize_dirtyparent.go
++++ b/internal/landingshed/finalize_dirtyparent.go
+@@ -16,9 +16,6 @@ import (
+ // maxListedDirtyPaths caps how many dirty paths a refusal lists before it counts the rest.
+ const maxListedDirtyPaths = 20
+ 
+-// gotoResumeWayForward is the closing step every dirty-parent way forward ends in.
+-const gotoResumeWayForward = `"lym loom goto --to Finalize" and "lym loom resume" in the task worktree`
+-
+ // dirtyPathList renders the first maxListedDirtyPaths paths, Go-quoted and joined by ", ".
+ // It ends the list with ", and N more" when there are more paths.
+ // Quoting keeps a path holding a space or a comma one item, and the form holds no line break.
+@@ -47,7 +44,7 @@ func dirtyParentSubject(checkout string, paths []string) string {
+ // It names the checkout, the paths (capped and quoted), and the way forward when the dirt is the only obstacle.
+ func DirtyParentRefusal(checkout string, paths []string) string {
+ 	return fmt.Sprintf("%s; way forward: commit or discard them in %s with plain git, then %s",
+-		dirtyParentSubject(checkout, paths), checkout, gotoResumeWayForward)
++		dirtyParentSubject(checkout, paths), checkout, gotoResumeStep(finalizeName))
+ }
+ 
+ // dirtyParentReason words the Stuck reason for a parent-side merge that the dirty guard refused.
+@@ -59,7 +56,7 @@ func (fz *Finalize) dirtyParentReason(parentHandle parentMerger, guardErr *fabri
+ 	switch {
+ 	case guardErr.AlreadyInProgress():
+ 		reason := fmt.Sprintf("%s; the parent's code checkout is %s", text, checkout)
+-		wayForward := gotoResumeWayForward
++		wayForward := gotoResumeStep(finalizeName)
+ 		state, err := parentHandle.MidMerge()
+ 		switch {
+ 		case err != nil:
+@@ -72,10 +69,10 @@ func (fz *Finalize) dirtyParentReason(parentHandle parentMerger, guardErr *fabri
+ 		return reason + "; way forward: " + wayForward
+ 	case guardErr.DetachedHead():
+ 		return fmt.Sprintf("%s: %s; way forward: check out the parent branch %q in %s with plain git, and when the checkout refuses to carry the changes, set them aside first with plain git and restore them on the branch after it; then commit them on the parent branch or discard them in %s with plain git; then %s",
+-			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), fz.deps.ParentBranch, checkout, checkout, gotoResumeWayForward)
++			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), fz.deps.ParentBranch, checkout, checkout, gotoResumeStep(finalizeName))
+ 	case guardErr.NotSynced():
+ 		return fmt.Sprintf("%s: %s; way forward: commit them on the parent branch or discard them in %s with plain git; then push or reconcile the parent branch %q in its own pair; then %s",
+-			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), checkout, fz.deps.ParentBranch, gotoResumeWayForward)
++			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), checkout, fz.deps.ParentBranch, gotoResumeStep(finalizeName))
+ 	default:
+ 		return text + ": " + DirtyParentRefusal(checkout, guardErr.DirtyPaths)
+ 	}
+@@ -87,5 +84,5 @@ func (fz *Finalize) dirtyParentReason(parentHandle parentMerger, guardErr *fabri
+ // so the operator saves a copy of their own change outside the checkout first.
+ func (fz *Finalize) parkedMergeWayForward(checkout string) string {
+ 	return fmt.Sprintf(`the party that started that merge, or the orch or the operator when that party is gone, concludes it with "lym fabric merge --continue" or discards it with "lym fabric merge --abort" in the parent pair, then %s; "--abort" hard-resets the parent's code checkout to the merge's start, so the operator first saves a copy of any change of their own in %s outside it, since a plain git commit or stash there would take the staged merge with it; a session lym refuses the verb from reports status: FAILED and the orch runs it`,
+-		gotoResumeWayForward, checkout)
++		gotoResumeStep(finalizeName), checkout)
+ }
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index ea797cb23..910d29202 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -603,7 +603,8 @@ func watchdogClause(logPath string) string {
+ // An unjudged run is a halt reason opening with `LandingStopPrefix`.
+ // The reason names its runs and the way forward of resuming, which runs the gate again.
+ // A budget-only run is a halt reason opening with `LandingStopPrefix` too.
+-// It names the over-budget packages and the way forward of sending the run back to cut their tests.
++// It names the over-budget packages and the way forward of cutting their tests or stating a cost rise.
++// That way forward closes with the goto to producer's row and the resume, which run the row's gate again.
+ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBranch string) (string, error) {
+ 	switch result.Status {
+ 	case verifytree.StatusPassed:
+@@ -626,7 +627,7 @@ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBran
+ 			return fmt.Sprintf("%s%s's %s after merging parent branch %q (%s), so no test judged the code and no fixer runs; output: %s; way forward: `lym loom resume`, which runs the gate again, and %s", LandingStopPrefix, what, result.UnjudgedStop(), parentBranch, result.Detail, result.Log, result.UnjudgedAdvice()), nil
+ 		}
+ 		if result.BudgetOnly() {
+-			return fmt.Sprintf("%s%s's %s, after merging parent branch %q, so no rerun or fixer runs; output: %s; way forward: %s", LandingStopPrefix, what, result.BudgetStop(), parentBranch, result.Log, result.BudgetAdvice()), nil
++			return fmt.Sprintf("%s%s's %s, after merging parent branch %q, so no rerun or fixer runs; output: %s; way forward: %s", LandingStopPrefix, what, result.BudgetStop(), parentBranch, result.Log, result.BudgetAdviceReturning("run "+gotoResumeStep(producer))), nil
+ 		}
+ 		watchdog := watchdogClause(result.Log)
+ 		return fmt.Sprintf("%s failed after merging parent branch %q (exit code %d); output: %s%s; fix forward on the task branch, then resume", what, parentBranch, result.ExitCode, result.Log, watchdog), nil
+@@ -636,6 +637,12 @@ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBran
+ 	return "", nil
+ }
+ 
++// gotoResumeStep renders the closing step that sends the run to row and resumes it there, from the task worktree.
++// It carries no leading verb, so a caller prefixes "run " where the sentence needs one.
++func gotoResumeStep(row string) string {
++	return fmt.Sprintf(`"lym loom goto --to %s" and "lym loom resume" in the task worktree`, row)
++}
++
+ // gateHaltKind returns the landing-halt kind of a failed verify result the row halts on with no fixer.
+ // Such a result judged no code, by a memory pressure stop, a gate config refusal, a runner crash or a lost binary.
+ // Or its only failures are test packages over their time budget or cost baseline.
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index a23b90239..64b4e76b9 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -296,9 +296,10 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ 		},
+ 		{
+ 			name: "a budget-only result is a halt reason naming the packages and the way forward", command: "true", site: "Finalize",
+-			result:        verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow", Log: failedLog},
+-			wantReasonHas: []string{LandingStopPrefix, "over their time budget or their cost baseline: example.com/m/slow", "no rerun or fixer runs", "cut each named package's tests"},
+-			wantHalting:   true,
++			result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow", Log: failedLog},
++			wantReasonHas: []string{LandingStopPrefix, "over their time budget or their cost baseline: example.com/m/slow", "no rerun or fixer runs", "cut each named package's tests",
++				`"lym gate baseline raise <package> --reason <why>", then run "lym loom goto --to Finalize" and "lym loom resume" in the task worktree`},
++			wantHalting: true,
+ 		},
+ 		{
+ 			name: "budget findings beside another failure fail the gate as before", command: "false", site: "Publish",
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index 5b3d0230b..a7d729d08 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -191,7 +191,13 @@ func (r Result) BudgetStop() string {
+ 
+ // BudgetAdvice is the way forward of a budget-only result, which goes back to its writer.
+ func (r Result) BudgetAdvice() string {
+-	return "send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise <package> --reason <why>\", then resume it; each package's budget finding line in the output names what rose"
++	return r.BudgetAdviceReturning("resume it")
++}
++
++// BudgetAdviceReturning is the way forward of a budget-only result, closed by returnStep.
++// returnStep, such as "resume it", returns the run to the stopped row once the tests are cut or the cost rise is stated.
++func (r Result) BudgetAdviceReturning(returnStep string) string {
++	return "send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise <package> --reason <why>\", then " + returnStep + "; each package's budget finding line in the output names what rose"
+ }
+ 
+ // CarriedBudget returns the budget-only result a site judges in place of a rerun's pass.
