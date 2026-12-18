@@ -1,6 +1,6 @@
 # Decide the tent grant design after the tool-cache study
 
-`tent-grants-by-c0d30c-decisions` · Task · feature · starting · Worktree-Create
+`tent-grants-by-c0d30c-decisions` · Task · feature · starting · Seed-Child
 
 ## Source
 
