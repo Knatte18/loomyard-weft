@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-loomcli-core-records-await.md)
 
-Depends on: [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)
-
 Filed from the Sketch `loomcli-test-restructure`.
 
 Takes: loomcli-core-landing-wiring landed: the copy helper and shared hub shapes of D2, the D5 rules in internal/loomcore and the lowered ratchet entries of wiring.go and landingdeps.go in cmd/lym/filelength_test.go. This part builds the record's tasks E, F and G of D1 in that order, as one run: the criteria's 'E's, F's and G's change description' all mean this part's change description, which states every figure each of those criteria asks for. D1 clauses built here: E's ratchet entry of decision.go lowered after D's; export_test.go and builderbudget_test.go change only under D10. The approve and seed row tables D6 names have no table of that name in the code; the nearest candidates are resolveSeedDriver, resolveSeedRecipe, loomSeedFor and bootstrapCommitPaths in sharedbootstrap.go, seedRecipe and planApprovedReader in decision.go, and approveDiscussion and seedDiscussedRecord in discussionrecord.go, which this part reads first and moves where they decide over read values.
