@@ -1,22 +1,22 @@
 # Card 4 — root-step-scripts
 
 **Create:**
-- `plan:lymnet/netdirs#WindowsSetupScriptName` -> `const WindowsSetupScriptName = "lym-farm-setup.cmd"`
-- `plan:lymnet/netdirs#FarmKeysName` -> `const FarmKeysName = "keys"`
-- `plan:lymnet/netdirs#PeerDiscoveryPort` -> `const PeerDiscoveryPort = 42099`
-- `plan:lymnet/peerengine#WindowsSetupRevision` -> `const WindowsSetupRevision = 1`
-- `plan:lymnet/peerengine#RootSteps` -> `type RootSteps struct`
-- `plan:lymnet/peerengine#RootStepScripts` -> `type RootStepScripts struct`
-- `plan:lymnet/peerengine#WriteRootSteps` -> `func WriteRootSteps(dirs Dirs, steps RootSteps) (RootStepScripts, error)`
-- `plan:lymnet/peerengine#Dirs.WindowsSetupScriptPath` -> `func (d Dirs) WindowsSetupScriptPath() string`
-- `plan:lymnet/peerengine#keysWrapperScript` -> `func keysWrapperScript(installDir string) string`
-- `plan:lymnet/peerengine#renderWindowsSetupScript` -> `func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string`
-- `plan:lymnet/peerengine#encodePowerShellCommand` -> `func encodePowerShellCommand(command string) string`
-- `plan:lymnet/peerengine#farmBasePackages` -> `var farmBasePackages = []string{"openssh-server", "git", "tmux"}`
-- `plan:lymnet/peerengine#farmLogonTask` -> `const farmLogonTask = "lym farm logon"`
-- `plan:lymnet/peerengine#farmLogonLog` -> `const farmLogonLog = "lymfarm\\logon.log"`
-- `plan:lymnet/peerengine_test#TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot` -> `func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)`
-- `plan:lymnet/peerengine_test#TestThePeerSetupScriptPassesTheShellSyntaxCheck` -> `func TestThePeerSetupScriptPassesTheShellSyntaxCheck(t *testing.T)`
+- `lymnet/netdirs#WindowsSetupScriptName`
+- `lymnet/netdirs#FarmKeysName`
+- `lymnet/netdirs#PeerDiscoveryPort`
+- `lymnet/peerengine#WindowsSetupRevision`
+- `lymnet/peerengine#RootSteps`
+- `lymnet/peerengine#RootStepScripts`
+- `lymnet/peerengine#WriteRootSteps`
+- `lymnet/peerengine#Dirs.WindowsSetupScriptPath`
+- `lymnet/peerengine#keysWrapperScript`
+- `lymnet/peerengine#renderWindowsSetupScript`
+- `lymnet/peerengine#encodePowerShellCommand`
+- `lymnet/peerengine#farmBasePackages`
+- `lymnet/peerengine#farmLogonTask`
+- `lymnet/peerengine#farmLogonLog`
+- `lymnet/peerengine_test#TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot`
+- `lymnet/peerengine_test#TestThePeerSetupScriptPassesTheShellSyntaxCheck`
 
 **Edit:**
 - `lymnet/peerengine#renderSetupScript` -> `func renderSetupScript(dirs Dirs, steps RootSteps) (string, error)`

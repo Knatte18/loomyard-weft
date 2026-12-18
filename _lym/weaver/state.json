@@ -1,18 +1,18 @@
 {
   "runGuid": "dddd52d8e91af45f1f7dfbbcea3bd35d",
   "planRecordsCommit": "aef9ebe302188b5c633eef768c729715b9d1e501",
-  "planFingerprint": "1eda4658db670678e41c198433c1a9acefed4fa1a55aa2dbd3a49f0ef60580bf",
+  "planFingerprint": "6370b1e73183d66a004abbd33cddb66e455e34ab94f2c94c064f29bddab1fbd1",
   "planFileHashes": {
     "00-overview.md": "53bb0d119d8ec7b4f8bd08010f7c0b1a71d021f788bdda5e071386cc934952db",
     "01-parked-ports-by-boot.md": "15c6a3771cc7cfb8a7a1b68ac6a781a12234824507b665e8ed12a0c1ddb684e8",
     "02-policy-public-keys.md": "aa5c9ddf060b652b98e5bfd9544d699ebce905d9dbc8aa44f19b1463dadfd89a",
     "03-keys-farm-mode.md": "4321587d4f8053e0155486a212b7ccbf007be79ad7c65c15256b85b04d925363",
-    "04-root-step-scripts.md": "0442b0bdbdccb7a4fe3ee963a9017d6538e2e888455cd206f6a8d038508babbc",
-    "05-held-forward-under-sshd.md": "0b25b6baf52663f30964b451e810fbaf7628c42dd0cc55ee687c1a1d5862535a",
+    "04-root-step-scripts.md": "07e96204addec7f8ec6de266b5892e36e63c3539123ac96ffbf117d945a0dae5",
+    "05-held-forward-under-sshd.md": "1da69a555485af19d60d11d1fc24d310e3c5ac3c8e1de13c6b3a03a80223626d",
     "06-forward-policy-recheck.md": "e0c970afe923397e2af4ae0333e97a39117d5a3f08cebfd940d1793d766d86b9",
     "07-peer-service-mode.md": "915c47b24d5b2af7a79533ff5baf21c75edf5c26c2f4c5f530d04309a50a5184",
     "08-farm-process-units.md": "fe3d30200f4b4f77dd97e1909bd89c303633c855222a096e0054b50cdf4f8b9d",
-    "09-start-engine.md": "5c73e7d44ac8af5af0048748554d7c09bda384ac254f6d1d945be34d7aa74eba",
+    "09-start-engine.md": "5d4e0670894cb1e76455a0766799c0dd502232dee29d8bcd41f6bb7a29f9dd15",
     "10-peer-start-verb.md": "47bfb8896b52e3b429ce33ed6b28a46e8f24530e7397d05a4b4bec2725d8f97d",
     "11-offer-destination.md": "ce05fe447955b8bf5ce084d187391a00758da02e998d853c45aa23588f02c68c",
     "12-machine-start-units.md": "eda94dc525aaadabab386686e571f2100a40b7d96985958125f93f63ed152e93",
@@ -652,14 +652,30 @@
         "04-root-step-scripts"
       ],
       "cardHashes": {
-        "04-root-step-scripts": "0442b0bdbdccb7a4fe3ee963a9017d6538e2e888455cd206f6a8d038508babbc"
+        "04-root-step-scripts": "07e96204addec7f8ec6de266b5892e36e63c3539123ac96ffbf117d945a0dae5"
       },
       "startSha": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
       "kind": "strand",
       "spawnedAt": "2026-12-18T12:40:35Z",
       "begunAt": "2026-12-18T12:40:35Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-18T12:57:32Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-root-step-scripts",
+        "status": "done",
+        "head_sha": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
+        "deviations": [
+          "lymnet/peerengine/peerengine_test.go",
+          "lymnet/peerengine/record.go",
+          "lymnet/peerengine/setup.go",
+          "lymnet/peerengine/windowssetup.go",
+          "lymnet/testkit/farmstart/sshdinit_linux.go"
+        ]
+      },
+      "cardShas": [
+        "f69ba4fbf50634e875ad3df30da572500ae2bcc2"
+      ]
     }
   },
   "attempts": [
@@ -690,16 +706,25 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/04-root-step-scripts-a1.yaml",
       "strandGuid": "bdef75cf243845d42c05a5993309a600",
       "strandName": "ly:peer-start-root-steps:weaver",
-      "inFlight": true,
       "outcome": "failed",
       "cause": "runplan: the post-batch done-checks reported a blocking finding: delete-not-done/4-root-step-scripts[blocking]: Delete target \"lymnet/peerengine_test#approveWithKeySuffix\" still resolves: looked up \"lymnet/peerengine_test#approveWithKeySuffix\", quarry answered found",
       "beganAt": "2026-12-18T12:40:35Z"
+    },
+    {
+      "batch": 4,
+      "number": 2,
+      "rung": 1,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/04-root-step-scripts-a2.yaml",
+      "strandGuid": "00d3ec044507259eb9c41e3883a122c6",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T12:55:38Z"
     }
   ],
   "batchEnds": {
     "1": "480edd1b4bc0c6e5fe023f775780dcf452ca3dd1",
     "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
-    "4": "d8a1c14fe1632ba7790ed31a8498d2b748251fb5"
+    "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2"
   },
-  "lastEnd": "d8a1c14fe1632ba7790ed31a8498d2b748251fb5"
+  "lastEnd": "f69ba4fbf50634e875ad3df30da572500ae2bcc2"
 }

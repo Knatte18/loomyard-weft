@@ -13,7 +13,7 @@
 - `lymnet/farmserve_test#loginMachine`
 - `lymnet/farmserve_test#loginOffer`
 - `lymnet/testkit/farmkit#SetupSSHD`
-- `plan:lymnet/peerengine#WriteRootSteps`
+- `lymnet/peerengine#WriteRootSteps`
 
 **After:**
 - `4-root-step-scripts`

@@ -1,0 +1,15 @@
+status: OK
+head_sha: f69ba4fbf50634e875ad3df30da572500ae2bcc2
+journal: |
+  Attempt 2 deleted approveWithKeySuffix, which attempt 1 had moved into peerengine_test.go.
+  Tests now approve a farm-user peer with approveFarmPeer(t, dirs, peer, token, hubs...) and read the key with offeredKey(t, token).
+  TestKeyLinesHoldEachApprovedPeerToItsForcedCommandAndPorts builds gamma's offer inline, with an option and a second key line after its key.
+  Everything the attempt-1 journal lists still holds.
+  The Windows script is tested only as text, farmWatchMode repeats farmwire.WatchMode, windowsHostPath is unexported, and gatecli keeps its own Windows script.
+reads:
+  - path: lymnet/peerengine/peerengine_test.go
+    lines: 37-140
+    holds: "test helpers machineDirs, setBoot, writePeerSetupRecord, offerToken, approveFarmPeer, offeredKey, decodeLogonCommand"
+  - path: lymnet/peerengine/peerengine_test.go
+    lines: 300-360
+    holds: "the KeyLines test and the start of TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot"

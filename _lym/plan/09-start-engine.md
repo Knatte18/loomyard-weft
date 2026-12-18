@@ -27,7 +27,7 @@
 - `lymnet/farmserve#MissingPackages`
 
 **Uses:**
-- `plan:lymnet/peerengine#WriteRootSteps`
+- `lymnet/peerengine#WriteRootSteps`
 - `lymnet/peerengine#SyncPolicy`
 - `lymnet/peerengine#ReadSetupRecords`
 - `lymnet/peerengine_test#machineDirs`

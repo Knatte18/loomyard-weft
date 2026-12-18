@@ -48,3 +48,15 @@ Reads:
 - `lymnet/peerengine/windowssetup.go`: renderWindowsSetupScript, the logon command, encodePowerShellCommand and the Windows script constants
 - `lymnet/testkit/farmstart/sshdinit_linux.go` lines 312-400: mountHostParts with the /usr tmpfs and installLogin with the keys command
 - `lymnet/testkit/farmkit/peers.go` lines 41-70: SetupSSHD, which reads the drop-in, keys wrapper and login out of the written peer setup script
+
+## Batch 04-root-step-scripts, attempt 2
+
+Attempt 2 deleted approveWithKeySuffix, which attempt 1 had moved into peerengine_test.go.
+Tests now approve a farm-user peer with approveFarmPeer(t, dirs, peer, token, hubs...) and read the key with offeredKey(t, token).
+TestKeyLinesHoldEachApprovedPeerToItsForcedCommandAndPorts builds gamma's offer inline, with an option and a second key line after its key.
+Everything the attempt-1 journal lists still holds.
+The Windows script is tested only as text, farmWatchMode repeats farmwire.WatchMode, windowsHostPath is unexported, and gatecli keeps its own Windows script.
+
+Reads:
+- `lymnet/peerengine/peerengine_test.go` lines 37-140: test helpers machineDirs, setBoot, writePeerSetupRecord, offerToken, approveFarmPeer, offeredKey, decodeLogonCommand
+- `lymnet/peerengine/peerengine_test.go` lines 300-360: the KeyLines test and the start of TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot
