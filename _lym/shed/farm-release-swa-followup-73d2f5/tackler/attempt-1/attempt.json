@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Finalize",
+    "history_length": 15,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "b0525d0b57a9972bc6af77cdb1d1d5a52182c010",
+    "branch": "farm-release-swa-followup-73d2f5",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-18T21:10:31.992927895+01:00",
+  "deadline": "2026-12-18T21:20:31.992927895+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5/_lym/shed/farm-release-swa-followup-73d2f5/drive-reports/drive-envelope-20261218-211031-e99d.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5/_lym/shed/farm-release-swa-followup-73d2f5/drive-reports/drive-report-20261218-211031-20cc.md",
+  "strand_guid": "f8ca52fd111b85ebe3c88d3e08d0aaf7"
+}

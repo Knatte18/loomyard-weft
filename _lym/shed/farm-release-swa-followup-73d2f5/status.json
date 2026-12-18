@@ -1,13 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "failed",
-  "error": "landingshed: Finalize: read the tips of parent branch \"main\": fabricengine: read tips of \"main\": gitrepo: fetch in /home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5: git exited 128 (run `git -C /home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5 fetch` for git's own diagnosis); the fetch failed in transit",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "PR-Review → done",
-    "wait": "landingshed: Finalize: read the tips of parent branch \"main\": fabricengine: read tips of \"main\": gitrepo: fetch in /home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5: git exited 128 (run `git -C /home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5 fetch` for git's own diagnosis); the fetch failed in transit"
+    "wait": ""
   },
   "history": [
     {

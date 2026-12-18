@@ -1,0 +1,8 @@
+verdict: resume
+reason: |-
+  The stop is a producer error at Finalize: reading the tips of parent branch "main" ran `git fetch` against https://github.com/Knatte18/loomyard.git, which exited 128 "the fetch failed in transit".
+  The git error behind it is an HTTP 503 from GitHub ("RPC failed; HTTP 503 curl 22"), so the cause is a remote-side transient, not a repo or run fault.
+  The driver log shows github.com answering a host probe at 21:10:29, two seconds before the fetch failed at 21:10:31.
+  This stop is new: the earlier arbiter resume (arbiter/attempt-1) ruled a different Code-Bouncer decision escalation, so this is not a resumed stop that returned unchanged.
+  Re-running `git ls-remote origin refs/heads/main` now returns d2661462a03f513ed1aa08e9438c0c486551efdd refs/heads/main, so the remote is answering again and the fetch the Finalize row needs can succeed.
+  A plain re-launch of Finalize settles it, so no goto is needed.

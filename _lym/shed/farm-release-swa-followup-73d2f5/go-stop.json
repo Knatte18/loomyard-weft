@@ -1,15 +1,14 @@
 {
   "stop": {
-    "id": "20261218T200559.100841563Z-1",
+    "id": "20261218T201031.983996881Z-2",
     "stop_key": {
-      "current_producer": "Code-Bouncer",
-      "history_length": 11,
-      "state": "awaiting"
+      "current_producer": "Finalize",
+      "history_length": 15,
+      "state": "failed"
     },
-    "history_index": 10,
-    "class": "review-escalation",
+    "class": "unnamed",
     "facts": {}
   },
-  "open": true,
-  "opened": 1
+  "open": false,
+  "opened": 2
 }
