@@ -1,6 +1,6 @@
 # Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race
 
-`scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm · starting · Open-Window
+`scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm · starting · Seed-IDE
 
 Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.
 
