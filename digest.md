@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:10:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:10:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T2 batten-fabric-test-restructure
-
-- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
-- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
-- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## tenting-dotnet-nuget-denied
 
+- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:09 settle by ly:AUTONOMY: started an answerer for question #9062 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:47 settle by ly:AUTONOMY: batched the held-turn notice #9035 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T06:47:00Z and it has posted nothing since
 - 12-18 06:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9032 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
@@ -23,6 +18,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 - 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
+
+## T2 batten-fabric-test-restructure
+
+- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
+- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
+- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## neve-gate-parallelism-bench
 
