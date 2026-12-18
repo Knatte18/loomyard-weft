@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:35:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:35:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-gate-reruns-same-head
+
+- 12-18 11:35 landing by ly:DOBBY: finalize-gate-reruns-same-head: landed as 31bc25c34be8
+- 12-18 11:24 settle by ly:AUTONOMY: relayed the answerer's answer to question #9237 to ly:finalize-gate-reruns-same-head:describe, because the answerer answered within the run's records
+- 12-18 11:23 settle by ly:AUTONOMY: started an answerer for question #9237 from ly:finalize-gate-reruns-same-head:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-18 11:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:39 run-start by ly:DOBBY: started the run's first pass
+- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, because Operator: first in the queue
+- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, status draft → none, because Operator asked to fix it
+- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: profile none → solid, project gate-speed → none, recipe none → darn, because Landing logic needs more review; operator wants it first in the root queue, not the fast lane
+- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
+- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## farm-slots-from-approval
 
@@ -69,23 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
 - 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
-
-## finalize-gate-reruns-same-head
-
-- 12-18 11:24 settle by ly:AUTONOMY: relayed the answerer's answer to question #9237 to ly:finalize-gate-reruns-same-head:describe, because the answerer answered within the run's records
-- 12-18 11:23 settle by ly:AUTONOMY: started an answerer for question #9237 from ly:finalize-gate-reruns-same-head:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-18 11:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:39 run-start by ly:DOBBY: started the run's first pass
-- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, because Operator: first in the queue
-- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, status draft → none, because Operator asked to fix it
-- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: profile none → solid, project gate-speed → none, recipe none → darn, because Landing logic needs more review; operator wants it first in the root queue, not the fast lane
-- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
-- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## step-loop-idle-s-followup-bb9e53
 
