@@ -53,3 +53,7 @@ Rationale: Board policy: an entry measuring a lym verb its own change alters pla
 <!-- lym:ruling parent-74f916 -->
 - Ruled by parent on 2026-12-18, on finding F4: Option (b): containment covers the pass's own goroutine; Open risks states that a recovered panic can leave hub locks held until the dobby restarts and that a panicking run is retried each probe tick. Containment for started goroutines goes to a follow-up note. Why: the narrower reading inside the closed scope.
 <!-- /lym:ruling parent-74f916 -->
+
+<!-- lym:ruling parent-b2249a -->
+- Ruled by parent on 2026-12-18, on finding F6: Option (a): accept the hold, stated in Open risks and the dobbyengine doc. A bound on the hold goes to a follow-up note. Why: a pass mostly hands work to the child's own driver, so the hold is short in practice, and a re-exec mid-pass would cut a pass short.
+<!-- /lym:ruling parent-b2249a -->
