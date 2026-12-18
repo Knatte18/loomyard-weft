@@ -1,6 +1,6 @@
 # Research: tent grants from fixed system reads plus caches the tools name
 
-`tent-grants-by-tool-query` · Task · research, shuttle · running · PR-Review
+`tent-grants-by-tool-query` · Task · research, shuttle · landing · Finalize
 
 ## Question
 
