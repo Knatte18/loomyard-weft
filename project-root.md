@@ -19,7 +19,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>2m | gate, burler |
 | T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | starting · Worktree-Create | neve |  | 3h<br>2m | burler, shed |
 | T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1d<br>5h | heddle, docs |
-| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | Darn-Write | neve | `B [2]` | 11h<br>2m | gate, farm |
+| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | Darn-Write | neve | `B [2]` | 11h<br>3m | gate, farm |
 
 ## Layer A (3)
 
