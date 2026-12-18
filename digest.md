@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:33:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:34:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 battencli-code-share-restructure
+## battencli-code-share-restructure
 
+- 12-18 18:34 landing by ly:DOBBY: battencli-code-share-restructure: landed as 0b4ff936bbfe
 - 12-18 18:33 board-write by operator: removed T12 battencli-code-share-restructure
 - 12-18 18:05 settle by ly:RELAY: relayed ly:orch's answer to question #9502 to ly:battencli-code-share-restructure:darn, because the orch answered the forward of the question
 - 12-18 18:04 settle by ly:orch: decision add: One local after-census call, no before run, because The census writes a file on this machine, which a farm run cannot write back, so --host local is the only host that yields it; the entry names its own census as the before figures, so a second checkout and run buys nothing.
