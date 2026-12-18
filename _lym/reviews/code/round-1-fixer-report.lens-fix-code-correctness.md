@@ -3,12 +3,16 @@ lens: fix-code-correctness
 outcome: reported
 ```
 
-Task: correctness check of the code this fix changed.
+No findings.
 
-no findings
+The change set is three wording edits to help text and one doc line, with no code path, signature or test touched.
 
-The diff changes no Go statement, signature or test: the Go edits are the `answererMaySettle` doc comment and the `relayengine` package doc, so there is no branch to trace and no new test to check.
+- **Mode condition:** `internal/loomcli/raddleverbs.go:60` and `:109` say the notice is posted outside parent mode, where the operator approves, and nothing is posted in parent mode. The new "In interactive mode, where the operator approves" wording matches that. I did not confirm that "interactive mode" is the codebase's own name for the non-parent mode. I only grepped `raddleverbs.go`, which uses the term only in the two edited help strings and not in its comments, which say "outside parent mode". The review's `fix` supplied the phrase.
+- **Stale wording:** `grep "when the operator approves"` over `internal` and `docs` returns nothing, so no copy of the old phrase is left.
+- **Callers and tests:** the edits touch string literals only, so no caller or test can break. The fixer's `lym gate test --guards ./internal/loomcli` run passed.
 
-For the two verbs `role-raddle-split.md` now names, I checked the `--help` output already in context: both are accepted on a raddle run at Raddle-Write, since its filing is not done and its scope is not closed. The file gives only the verb and slug, so the orch still has to supply the required flags (`--by`, `--title` and the rest) from `--help`.
+I created no throwaway repositories.
 
-I made no further tool calls.
+Tool calls (2 of 6):
+1. Grep for "interactive"/"parent mode" across `raddleverbs.go` and `internal/loomengine`, plus the old phrase across `internal` and `docs`. I needed it to confirm no stale wording remains and that the term is used elsewhere.
+2. Grep for "interactive", "parent mode" and "waiting notice" in `raddleverbs.go`. I needed it because my context lacked the mode condition at lines 60–187.
