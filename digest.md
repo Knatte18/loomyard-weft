@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:48:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:48:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## account-cap-after-quota-reset
 
+- 12-18 15:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 15:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 15:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: the existing activeSpan exclusion satisfies the idle-orch goal point. Every launched session's activity is its activity stamp, touched only by its PostToolUse, PreCompact and PostCompact hooks, so an orch idle at awaiting-input leaves the count ten minutes after its last tool call; stopping one already out of the count lowers nothing, which matches the issue's report. The ruling leaves no fixer work; the round has no BLOCKING finding and no red gate, and F1, F2 and F4 are fixed.
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
