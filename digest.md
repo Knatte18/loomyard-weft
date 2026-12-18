@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:40:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:40:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-prune-heavy-followup-e53fa5
+
+- 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
+- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
+- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
+- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
+- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
+- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## gitshim-faster-c-followup-2ceaf8
 
@@ -162,18 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:56 board-write by ly:orch: changed U1 septim-unattended-setup: project none → unattended-nights
 - 12-17 09:16 board-write by ly:triage: changed U1 septim-unattended-setup: triage_skip, because septim-unattended-setup has type user, which lym board entry-types never makes a task; it needs the operator by hand on Septim.
 - 12-17 09:16 board-write by ly:orch: created U1 septim-unattended-setup (note)
-
-## test-prune-heavy-followup-e53fa5
-
-- 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
-- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
-- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
-- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
