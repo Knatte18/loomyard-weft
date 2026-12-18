@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The review escalated round 1 at cause decision, after the task's scope had closed. It holds one decision finding, F1: the diff removes the replaced-binary restart (StartThroughReplacement, replacedBinaryStarts, the runCheck/runCheckOnce split and the gitexec startOnce wrapper). The record's added entry says go.mod and go.sum alone, with no loomyard code changes.\nNeither the board entry nor the record settles whether that removal is allowed. Ruling on it is a question of how far a record decision reaches, so I ruled F1 myself.\nThe added entry is a No-test-seam entry. Its \"no loomyard code changes\" explains why the red-first gate may pass on base. The Goal's \"loomyard only bumps the module\" says the probe fix lives in tenter (option a), not in loomyard. Neither forbids removing loomyard's own stopgap for that defect.\nCommit 1886d6e76 added StartThroughReplacement as a workaround: \"The probe's dependence on the binary's path is worked around, not fixed\". It left the real fix to the follow-up this task carries out.\nUnder v0.11.0 the restart is dead code. Its doc comments, which say tenter mounts its own binary by name, are false. Left in place, it would also let the replaced-binary half of the record's proof subtest AnUnlinkedOrReplacedBinaryStartsWithEveryLayer pass through the restart instead of through the new probe. Keeping the removal stays inside the board entry's goal.\nThe fixer has fixed F2, F3 and F4 (F4 differently, with its reason given), and those fixes match this ruling. The round has no open BLOCKING finding, the escalation reads live_red false and names no refusal, and the round is below the hard cap. The ruling leaves no fixer work, so I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept tenter-bump-probe-fix --why \"Arbiter ruling on F1: keep the removal of the replaced-binary restart. Commit 1886d6e76 added StartThroughReplacement as a stopgap until tenter's probe was fixed. Under v0.11.0 it is dead code whose doc comments are now false, and it would hide the replaced-binary half of the proof subtest. F2-F4 are fixed, no BLOCKING finding is open and the live gate is not red, so the ruling leaves no fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tenter-bump-probe-fix/_lym/shed/tenter-bump-probe-fix/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tenter-bump-probe-fix/_lym/shed/tenter-bump-probe-fix/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tenter-bump-probe-fix --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the removal of StartThroughReplacement, replacedBinaryStarts, the runCheck/runCheckOnce split and the gitexec startOnce wrapper. It was a stopgap for the tenter probe defect that v0.11.0 fixes, and the record's \"no loomyard code changes\" refers to the probe fix, not to removing that stopgap."
+    }
+  ]
+}
