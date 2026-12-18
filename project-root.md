@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-18 20:27 UTC; every age below is as of then.
+Rendered 2026-12-18 20:28 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T5 | **Teardown archive fails when gitrepo reads a ref file mid-write**<br>• gitrepo branch listing fails on a ref file that is empty for a moment, which halts a remote teardown | [`gitrepo-empty-ref-race`](design-gitrepo-empty-ref-race.md) | darn · light | Darn-Write | neve | `B [2]` | 2h<br>2h | git, cleanup |
 | T10 | **Halt note flattens the stop report and cuts the log tail mid-line** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · light | landing · Finalize | neve | `B [2]` | 43m<br>42m | friction |
 | T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>1h | gate, burler |
-| T12 | **Flaky TestStartCapture unreadable-wait-record case in driftengine** | [`flaky-startcapture-wait-record`](design-flaky-startcapture-wait-record.md) | darn · light | landing · Finalize | neve | `A [1]` | 42m<br>41m | drift |
+| T12 | **Flaky TestStartCapture unreadable-wait-record case in driftengine** | [`flaky-startcapture-wait-record`](design-flaky-startcapture-wait-record.md) | darn · light | landing · Finalize | neve | `A [1]` | 42m<br>42m | drift |
 | T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | landing · Finalize | neve | `B [2]` | 12h<br>1h | gate, farm |
 
 ## Layer A (2)

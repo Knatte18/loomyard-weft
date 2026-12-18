@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tent-policy-agent-cache.md)
 
-Depends on: `ten:release-v0-14-0`, [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md)
+Depends on: [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md), [`tent-probe-private-home`](design-tent-probe-private-home.md)
 
 Filed from the Sketch `tent-grants-by-c0d30c-decisions`.
 
