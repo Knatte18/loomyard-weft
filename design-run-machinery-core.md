@@ -1,6 +1,6 @@
 # Run machinery runs at every level, and the orch settles a run's stops as one rule
 
-`run-machinery-core` · Task · enhancement, dobby, arbiter, shed, orch, loom, shuttle, stencil, pattern, docs · running · Code-Burler-Review
+`run-machinery-core` · Task · enhancement, dobby, arbiter, shed, orch, loom, shuttle, stencil, pattern, docs · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-run-machinery-core.md)
 
