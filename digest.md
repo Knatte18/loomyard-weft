@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:16:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:16:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T31 run-watch-stale-escalation
+
+- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
+- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
+- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## T53 landing-cpu-baseline-noise-stops
 
@@ -417,14 +426,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 13:14 run-start by ly:DOBBY: started the run's first pass
-
-## T31 run-watch-stale-escalation
-
-- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
-- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## T52 dobby-pass-wave-followup-5af1cb
 
