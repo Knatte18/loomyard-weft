@@ -1,0 +1,16 @@
+{
+  "slug": "autonomy-board-module",
+  "handle": "T26",
+  "title": "The autonomy module carries triage, intake and tidy removals through lym verbs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e9d3b762221bcd6ab8623289ed9d22ba14888550",
+  "landing_time": "2026-12-18T14:40:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
