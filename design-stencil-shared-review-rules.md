@@ -1,6 +1,6 @@
 # State the rules writers and reviewers share once
 
-`stencil-shared-review-rules` · Task · enhancement, stencil · starting · Worktree-Create
+`stencil-shared-review-rules` · Task · enhancement, stencil · starting · Seed-Child
 
 Depends on: [`stencil-fragment-includes`](design-stencil-fragment-includes.md)
 
