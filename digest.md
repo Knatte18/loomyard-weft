@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:09:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:09:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## burler-fix-no-review-on-resume
 
+- 12-18 20:09 settle by ly:RELAY: started an answerer for question #9628 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:09 settle by ly:RELAY: relayed the answerer's answer to question #9626 to ly:burler-fix-no-review-on-resume:darn, because the answerer answered within the run's records
 - 12-18 20:08 settle by ly:RELAY: started an answerer for question #9626 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #9619 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
