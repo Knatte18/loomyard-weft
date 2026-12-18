@@ -24,4 +24,8 @@ Two separate faults, one note each would also do:
   Scale it by the host's present load, or by how the last local runs overran their estimate,
   so a loaded Neve stops winning against a farm that waits a few minutes.
 - A farm whose caches pass their bound by a few MB holds every new run until the active ones end.
-  Trim while runs keep starting, or raise the bound, so one tight cache bound does not send whole-tree runs back to Neve.
+  Today the scheduler (`lymnet/farmserve/scheduler.go`) trims only once no run holds slots,
+  so that no trim removes a cache file a running build reads.
+  Trim continuously instead: start a trim of what no granted run uses once the caches pass a lower mark,
+  such as 80 % of the bound, while runs keep starting,
+  so the farm reaches the hold at the bound only when the trim cannot keep up (operator, 2026-12-18).
