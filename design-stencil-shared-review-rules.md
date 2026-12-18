@@ -1,6 +1,6 @@
 # State the rules writers and reviewers share once
 
-`stencil-shared-review-rules` · Task · enhancement, stencil · starting · Seed-Child
+`stencil-shared-review-rules` · Task · enhancement, stencil · starting · Open-Window
 
 ## Source
 
