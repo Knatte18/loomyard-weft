@@ -1,0 +1,119 @@
+{
+  "sketch": "hubforge-pair-templates",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "finalize-gate-reruns-same-head", "revised": "2026-12-18T09:49:57Z"},
+    {"slug": "farm-slots-from-approval", "revised": "2026-12-17T10:25:34Z"},
+    {"slug": "batten-fabric-test-restructure", "revised": "2026-12-18T06:57:43Z"},
+    {"slug": "abandon-held-run-hangs", "revised": "2026-12-18T06:55:10Z"},
+    {"slug": "guards-refused-scoper-none", "revised": "2026-12-17T08:01:19Z"},
+    {"slug": "gate-package-rat-followup-6a6f0c", "revised": "2026-12-17T11:12:58Z"},
+    {"slug": "scoper-none-silent-nested-module", "revised": "2026-12-18T06:49:58Z"},
+    {"slug": "gates-skip-guards-and-new-tests", "revised": "2026-12-18T06:49:58Z"},
+    {"slug": "weave-batch-skew-misclassed", "revised": "2026-12-18T06:49:58Z"},
+    {"slug": "gate-place-ignores-host-load", "revised": "2026-12-18T07:31:14Z"},
+    {"slug": "farm-vcs-stamp-cost-split", "revised": "2026-12-18T07:29:57Z"},
+    {"slug": "landing-cpu-baseline-noise-stops", "revised": "2026-12-18T10:43:52Z"},
+    {"slug": "loomcli-core-landing-wiring", "revised": "2026-12-18T06:49:58Z"},
+    {"slug": "loomcli-core-records-await", "revised": "2026-12-18T06:49:58Z"},
+    {"slug": "board-triage-start-verb", "revised": "2026-12-17T09:56:59Z"},
+    {"slug": "run-relay-split", "revised": "2026-12-17T09:57:02Z"},
+    {"slug": "autonomy-board-module", "revised": "2026-12-17T09:57:04Z"},
+    {"slug": "peer-service-pairing", "revised": "2026-12-17T09:56:38Z"},
+    {"slug": "peer-machines", "revised": "2026-12-15T15:36:00Z"},
+    {"slug": "gate-speed", "revised": "2026-12-17T09:09:17Z"}
+  ],
+  "parts": [
+    {
+      "slug": "hubforge-onerepo-fabric-teardown",
+      "title": "One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates",
+      "type": "enhancement",
+      "labels": ["testkit", "fabric", "landing", "pattern", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"],
+      "packages": [
+        {"path": "internal/hubforge", "size": 150},
+        {"path": "internal/fabricengine", "size": 200},
+        {"path": "internal/pairteardown", "size": 200},
+        {"path": "internal/landingshed", "size": 40},
+        {"path": "pattern", "size": 20},
+        {"path": "docs/research", "size": 10}
+      ],
+      "contract": {
+        "takes": "The record at this worktree's base. This part builds the record's D6 parts 1 and 2 in that order, as one run: D6's 'part 1' and 'part 2' both mean this part, and the D6 and D7 criteria's 'each part's change description' means this part's one change description, naming both record parts' packages. D7's before and after runs name this part's packages together: lym gate test --tier 2 --host local --no-carry ./internal/fabricengine ./internal/pairteardown ./internal/landingshed. D9 for this part: the study's outcome and index entry name the template work as acted on by this part's slug for internal/fabricengine, internal/pairteardown and internal/landingshed, keep status: open, keep the item git-lookups-in-process wrote, drop the clause that the template restructure is still open only as far as these packages go, and name the battencli and fabriccli restructure as left to batten-fabric-test-restructure; the D9 criterion's 'after each of parts 1 to 3' applies to this part. Code facts the record does not state: Shape is at internal/hubforge/template.go:42-61, Registration at 66-102, buildTemplateIn at 196-239 copies two bares and calls cloneHub(..., false), requireBoardAtUpstreamTip at 241-257 reads refs/heads/<branch> of h.RecordsBare, commitRelocatedBinding at 467-480 runs the fold push; NewOneRepoHub is at internal/hubforge/hub.go:316 over cloneHub's singleRepo flag. Every outside hubforge.Shape literal is keyed, so a new field breaks none. internal/fabricengine's builderCallCap is 66 (builderbudget_test.go) and a grep counts about 66 call sites, so the cap stands at its count; scankit.RequireFixtureBuilderCap counts each hubforge.X or gitkit.X call expression once at its site. internal/fabricengine's one-pair group of about 33 tests matches the closed shape {\".\", [\"pair\"]} that CopyHub already serves, and its two one-repository tests (broadarchiveexpiry_test.go:55, broadsquash_test.go:39) share the D2 base. internal/landingshed builds hubs only in finalize_integration_test.go, whose rows commit tracked files before adding pairs and whose subtests add pairs on earlier state, so D4 may leave every landingshed hub built per test.",
+        "delivers": "D2 whole: the one-repository mark on hubforge.Shape, its own registration key, the build over one origin, the tip check and fold over the board's upstream, two-origin paths unchanged, the new tier1 row in internal/hubforge/template_test.go. D1, D3, D4 and D5 for internal/fabricengine, internal/pairteardown and internal/landingshed: their tests on shared registrations under D4's two-copy floor, every writing test on its own copy, the D3 second clones at broadsquash_test.go:59 and runread_integration_test.go:42 left per test. D7 for those three packages. D8 whole: fabricengine's count read with the cap lowered to 1 before any registration is added, copies routed through one package helper, build functions calling the widened add helper, the cap lowered to the count once below it. D9 for record parts 1 and 2: internal/hubforge/doc.go, the Hub fixtures section of pattern/PATTERN-test-isolation.md, and the study's outcome and index entry as takes states.",
+        "exports": "hubforge.Shape's one-repository mark and the one-repository build branch of buildTemplateIn: production caller is the registrations this part adds in internal/fabricengine's test files and the new internal/hubforge/template_test.go row; the next part's packages use them too. No production symbol is added outside internal/hubforge."
+      },
+      "depends_on": [],
+      "open_risks": [],
+      "criteria": [
+        "D1, D4, D5: each of the seven packages' tests passes on its new templates, every test that writes takes its own copy, and every registration this task adds is copied by at least two tests or table rows. Review: no moved test lost an assertion.",
+        "D1, D2: a new `tier1` row in `internal/hubforge/template_test.go` copies a registration on a one-repository base holding a pair: the copy's code and records share one origin under the copy's root, its board is clean against its upstream, origin's `refs/heads/main` stays at the code commit, and nothing in it names the template root.",
+        "D3 Review: no registration this task adds holds a second clone, and each site D3 lists still gets its second clone from `hubforge.CloneSecond` in its own test.",
+        "D6: each part's change description names its part and the packages it moved.",
+        "D7: each part's change description states, for each of its packages, the tier 2 `git_calls`, `processes` and `sleep_seconds` of the before run and the after run with each run's `host` beside its `measured` time, both runs made with `lym gate test --tier 2 --host local --no-carry <the part's packages>` on one base as D7 names, or the landings a catch-up between them brought in; each package meets its target, or names the tests D7 asks for with each test's production-verb fixture git count from that census run, its measured fall plus their git calls reaches the target and its measured fall alone reaches half the target.",
+        "D7: no part runs `lym gate baseline raise` for one of the seven packages.",
+        "D2 Review: the build and copy paths of a two-origin template in `internal/hubforge/template.go` start the same git commands as before the change; any command the one-repository base needs sits on a branch only a one-repository template takes.",
+        "D8: `internal/fabricengine`'s `builderCallCap` and any other touched cap are no higher after the change than before, and the package's builder-cap test passes.",
+        "D9 Review: `internal/hubforge/doc.go` and `pattern/PATTERN-test-isolation.md` describe the one-repository base.",
+        "D9 Review: after each of parts 1 to 3, the study's preamble reads `status: open` with an outcome naming the template work and the packages moved so far, and its index entry in `docs/research/README.md` agrees; after part 4, both still read `status: open`, name the part slugs for the template recommendation, name `batten-fabric-test-restructure` for the restructure, and keep any item `git-lookups-in-process` wrote, naming it for the git lookups either way; after every part, no item another change wrote is removed or reworded, but for a clause that states the template recommendation still open."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 8.93,
+      "cost_line": "darn light stored-record cell, 16 runs: $5.09 fixed per run plus $0.62 per 100 lines over 620 changed lines; the record's parts 1 and 2 merged, since they run in series anyway on the shared docs/research study and together stay at six packages and 620 changed lines, well inside one darn; loomcli-core-landing-wiring adds a new internal/landingshed test file of its own and this part edits at most finalize_integration_test.go there, so the two merge by hand and no edge waits on that run; loomcli-core-records-await adds pattern/PATTERN-loom-core.md while this part edits pattern/PATTERN-test-isolation.md, a separate file, so no edge; board-triage-start-verb, run-relay-split and autonomy-board-module change pattern/ only for PATTERN-autonomy-module, PATTERN-autonomy-table, PATTERN-lym-files and PATTERN-run-relay, and peer-service-pairing only for its peer and network entries, none in PATTERN-test-isolation.md's Hub fixtures section this part edits, so those few lines merge by hand and no edge holds the largest saving behind their chains; the code read finds no internal/landingshed start hub D4 can share, so landingshed's 650 git_calls target of D7 is at risk of a miss its census fallback cannot cover"
+    },
+    {
+      "slug": "hubforge-batten-beam-board-fab",
+      "title": "battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates",
+      "type": "enhancement",
+      "labels": ["batten", "workspaces", "board", "fabric", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D3", "D4", "D5", "D6", "D7", "D9"],
+      "packages": [
+        {"path": "internal/battencli", "size": 100},
+        {"path": "internal/beamcli", "size": 100},
+        {"path": "internal/boardengine", "size": 60},
+        {"path": "internal/fabriccli", "size": 80},
+        {"path": "docs/research", "size": 10}
+      ],
+      "contract": {
+        "takes": "hubforge-onerepo-fabric-teardown landed: the one-repository mark on hubforge.Shape and its build branch, the shared-template moves of internal/fabricengine, internal/pairteardown and internal/landingshed, and the study's outcome naming them. This part builds the record's D6 parts 3 and 4 in that order, as one run: D6's 'part 3' and 'part 4' both mean this part, and the D6 and D7 criteria's 'each part's change description' means this part's one change description, naming both record parts' packages. D7's before and after runs name this part's packages together: lym gate test --tier 2 --host local --no-carry ./internal/battencli ./internal/beamcli ./internal/boardengine ./internal/fabriccli. D9 for this part is record part 4's final update: status: open, the template recommendation acted on in all seven packages by both part slugs with second clones still built per test, the battencli and fabriccli restructure named as left to batten-fabric-test-restructure, the item git-lookups-in-process wrote kept; the D9 criterion's 'after part 4' applies to this part. Code facts the record does not state: internal/battencli already declares registrations in hubtemplates_integration_test.go (taskHub) and beamguard_integration_test.go:27; its one-pair group of about 24 tests matches taskHub but for the slug. internal/beamcli declares none and builds every hub with CopyHub(Shape{Anchor: \".\"}) plus AddPair or AddPairWith; its beam pair 'b' with SkipPush and Beam (about 9 tests) and plain pair 'task1' (about 8 tests) match battencli's shapes, and each package declares its own registration under its own key. internal/boardengine adds pairs through addPublishedPair and newReconcileHub (originreconcile_integration_test.go) and addPushedPair (pushreplay_integration_test.go:68). internal/fabriccli adds pairs through addLandedPair (removelanding_integration_test.go:39) and direct AddPair or AddPairWith calls. None of the four packages has a builder cap.",
+        "delivers": "D1, D3, D4 and D5 for internal/battencli, internal/beamcli, internal/boardengine and internal/fabriccli: their tests on shared registrations kept in each package's own test files under D4's two-copy floor, every writing test on its own copy, the D3 second clones at anchor_integration_test.go:272, hubpull_integration_test.go:97 and boltreplay_integration_test.go:537 left per test. D7 for those four packages. D9 for record parts 3 and 4: the study's outcome and index entry in their final form as takes states.",
+        "exports": "No symbol: registrations and copy helpers stay in each package's own test files, called by that package's tests in this part."
+      },
+      "depends_on": ["hubforge-onerepo-fabric-teardown", "autonomy-board-module"],
+      "open_risks": [],
+      "criteria": [
+        "D1, D4, D5: each of the seven packages' tests passes on its new templates, every test that writes takes its own copy, and every registration this task adds is copied by at least two tests or table rows. Review: no moved test lost an assertion.",
+        "D3 Review: no registration this task adds holds a second clone, and each site D3 lists still gets its second clone from `hubforge.CloneSecond` in its own test.",
+        "D6: each part's change description names its part and the packages it moved.",
+        "D7: each part's change description states, for each of its packages, the tier 2 `git_calls`, `processes` and `sleep_seconds` of the before run and the after run with each run's `host` beside its `measured` time, both runs made with `lym gate test --tier 2 --host local --no-carry <the part's packages>` on one base as D7 names, or the landings a catch-up between them brought in; each package meets its target, or names the tests D7 asks for with each test's production-verb fixture git count from that census run, its measured fall plus their git calls reaches the target and its measured fall alone reaches half the target.",
+        "D7: no part runs `lym gate baseline raise` for one of the seven packages.",
+        "D9 Review: after each of parts 1 to 3, the study's preamble reads `status: open` with an outcome naming the template work and the packages moved so far, and its index entry in `docs/research/README.md` agrees; after part 4, both still read `status: open`, name the part slugs for the template recommendation, name `batten-fabric-test-restructure` for the restructure, and keep any item `git-lookups-in-process` wrote, naming it for the git lookups either way; after every part, no item another change wrote is removed or reworded, but for a clause that states the template recommendation still open."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 7.26,
+      "cost_line": "darn light stored-record cell, 16 runs: $5.09 fixed per run plus $0.62 per 100 lines over 350 changed lines; the record's parts 3 and 4 merged, since they run in series anyway after the first part on the shared docs/research study and together stay at five packages and 350 changed lines; merging this part into the first would make ten packages edited by hand, past the bound of about eight, so it stands apart; it waits on autonomy-board-module, whose chain reaches run-relay-split and board-triage-start-verb, since those three change internal/beamcli (70, 170 and 140 lines), internal/boardengine (250, 120 and 80) and internal/battencli (70) with their tests, too much to merge by hand, and a landing between this part's D7 before and after runs would move its base; batten-fabric-test-restructure and abandon-held-run-hangs already wait on the Sketch and change these packages after it"
+    }
+  ],
+  "settled_risks": [
+    {
+      "risk": "`git-lookups-in-process` changes the production git layer and lowers every package's git count; D7 takes both runs on one base, and a catch-up between them goes to the parent, so a part's fall stays its own.",
+      "landed": ["git-lookups-in-process"]
+    }
+  ],
+  "cost": {
+    "expected_usd": 16.19,
+    "line": "2 runs, one darn light part each, in series, the second also after autonomy-board-module's chain; each run pays about $5.09 fixed whatever its size (darn light stored-record cell, 16 runs, plus $0.62 per 100 changed lines) and about 32 minutes of darn phases on the mean (setup 17 s, write 655 s, review 805 s, publish-finalize 417 s over 285 darn runs)",
+    "next_best": {
+      "split": "the record's D6 four parts, one per pair of packages: hubforge with fabricengine, pairteardown with landingshed, battencli with beamcli, boardengine with fabriccli, chained in that order",
+      "expected_usd": 26.36,
+      "line": "4 darn light runs on the same cell: 4 times $5.09 fixed plus $0.62 per 100 lines over the same 970 changed lines; it pays two more fixed run costs and about an hour more of serial darn phases for reviews of at most two moved packages each, which D7's per-package figures already give; it would also keep landingshed's at-risk target out of the part that carries the hubforge change and fabricengine's largest saving"
+    },
+    "cells": [
+      {"recipe": "darn", "profile": "light", "stored_record": true}
+    ]
+  }
+}

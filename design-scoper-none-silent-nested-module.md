@@ -2,7 +2,7 @@
 
 `scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm
 
-Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md), [`hubforge-pair-templates`](design-hubforge-pair-templates.md), [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md)
+Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md), [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md)
 
 Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.
 
