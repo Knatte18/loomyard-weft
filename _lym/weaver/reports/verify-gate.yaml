@@ -1,0 +1,13 @@
+attempt: 1
+cap: 2
+command: lym gate test --wait --gate webster
+exit_code: 1
+failures:
+    - id: github.com/Knatte18/loomyard/cmd/lym.TestCLIForm_EveryCommand
+      kind: test
+      package: github.com/Knatte18/loomyard/cmd/lym
+      tail: 'cmd/lym/clitree_test.go:415: lym machine start: Long is 2080 bytes; the cap is 2000, so move the long page into the package doc'
+log_path: /home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/.lym/verify/verify-15.log
+hint:
+    - 07-peer-service-mode
+fixer: verify fixer
