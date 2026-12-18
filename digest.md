@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:02:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:04:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 deps-by-touched-paths
@@ -710,10 +710,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:48 settle by ly:AUTONOMY: started an answerer for question #9039 from ly:loomcli-test-restructure:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 14:04 board-write by ly:orch: changed T5 loomcli-test-restructure: handle S1 → T5, kind note → task, recipe none → raddle, released
-- 12-17 14:04 landing by ly:DOBBY: loomcli-test-restructure: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get loomcli-test-restructure shows it
-- 12-17 14:03 board-write by operator: changed S1 loomcli-test-restructure: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
 
 ## intake-trusted-logins
 
@@ -815,7 +811,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:45 landing by ly:DOBBY: test-git-call-sources: landed as 8487cdd3e27e
 - 12-17 14:09 settle by ly:AUTONOMY: relayed the answerer's answer to question #8986 to ly:test-git-call-sources:darn, because the answerer answered within the run's records
 - 12-17 14:09 settle by ly:AUTONOMY: started an answerer for question #8986 from ly:test-git-call-sources:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 14:04 run-start by ly:DOBBY: started the run's first pass
 
 ## tenting-approved-policy-refused
 
@@ -915,5 +910,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:37 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; removed T3 tenting-approved-policy-refused
 - 12-17 14:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 14:24 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-followup-6eea60` (`tenting-approved-followup-6eea60`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-followup-6eea60`, because Made the lone enhancement note E5 a darn task of profile light and released it, waiting on the four open tasks the line names; the board's chain notices need no further edge, since the task already waits on both tasks they name.
-- 12-17 14:04 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
