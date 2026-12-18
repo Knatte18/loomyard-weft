@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:45:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:46:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 flaky-startcapture-wait-record
+
+- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
 
 ## trial-step3-rerun-cs-sbone
 
