@@ -22,7 +22,7 @@
 - `lymnet/peerengine#PairingCode`
 - `lymnet/peerengine#PendingOffer.Digest`
 - `lymnet/peerengine#BuildOffer`
-- `plan:lymnet/peerengine#ErrTwoPendingOffers`
+- `lymnet/peerengine#ErrTwoPendingOffers`
 - `lymnet/peerengine#Approve`
 - `internal/peercli#refuseGrant`
 - `internal/testkit/ptykit#Open`

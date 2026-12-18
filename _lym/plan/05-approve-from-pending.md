@@ -1,11 +1,11 @@
 # Card 5 — approve-from-pending
 
 **Create:**
-- `plan:lymnet/peerengine#ErrTwoPendingOffers` -> `var ErrTwoPendingOffers error`
-- `plan:lymnet/peerengine#takePending` -> `func takePending(dirs Dirs, approval Approval) (Offer, error)`
-- `plan:lymnet/peerengine#pinWhenTrustingNone` -> `func pinWhenTrustingNone(dirs Dirs, offer Offer) (bool, error)`
-- `plan:lymnet/peerengine#approvedPackages` -> `func approvedPackages(record Record) ([]string, error)`
-- `plan:lymnet/peerengine#DeclinedHub` -> `type DeclinedHub struct`
+- `lymnet/peerengine#ErrTwoPendingOffers`
+- `lymnet/peerengine#takePending`
+- `lymnet/peerengine#pinWhenTrustingNone`
+- `lymnet/peerengine#approvedPackages`
+- `lymnet/peerengine#DeclinedHub`
 
 **Edit:**
 - `lymnet/peerengine#Peer`

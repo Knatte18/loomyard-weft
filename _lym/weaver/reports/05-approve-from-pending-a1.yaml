@@ -1,0 +1,20 @@
+status: OK
+head_sha: 4ea2ce3e7a88ebcad515ee4fb03531331a173b7d
+journal: |
+  Card 5 added Approval.Pending/PendingDigest, takePending, pinWhenTrustingNone, DeclinedHub, AcceptedHub.Packages and Peer.Declined.
+  ErrTwoPendingOffers is in pending.go, beside an unlisted unexported removePending; withDeclinedHubs and approvedPackages are in record.go.
+  Approve returns the changed record with the error when the pin, unmark or pending removal fails after the record update.
+  A hubs-and-slots change that takes a declined hub back records no packages for it until an offer names it; the card gives such a hub none.
+  LackingRootSteps now returns approvedPackages' refusal on a farm-user machine.
+  lymnet is its own module: compile-check it with `env -C lymnet go vet ./peerengine`.
+reads:
+  - path: lymnet/peerengine/record.go
+    holds: "Record, Peer, AcceptedHub, DeclinedHub, Approval, Approve, takePending, pinWhenTrustingNone, approvedPackages, checkOffer"
+  - path: lymnet/peerengine/pending.go
+    holds: "pending store: PendingOffer and Digest, RecordPending, PendingOffers, removePending, DiscoveryKey, unmarkKey"
+  - path: lymnet/peerengine/peerengine_test.go
+    lines: 37-160
+    holds: "test helpers machineDirs, offerToken, approveFarmPeer, recordPending, wantPin"
+  - path: internal/peercli/verbs.go
+    lines: 295-320
+    holds: "the peerengine.Approve call of the approve verb"
