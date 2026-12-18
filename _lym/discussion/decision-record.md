@@ -321,3 +321,13 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 
 - `PATTERN-autonomy-module` — changes: Doing full autonomy's board work: only the autonomy module, run by the dobby at `full`, through `lym` verbs as children and its own creel mail to the orch; run machinery and the run relay run at every level, outside it.
 - `PATTERN-run-relay` — adds: Bringing a run's post or a dobby line the autonomy module does not take to the orch: only the run relay, at every level, signed `RELAY`; with its tick record stale the item goes straight to the orch; the orch's prompt is the same at every level.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-1af9d0 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run run-relay-split: Keep commit 8e72ea30e's shortened texts of PATTERN-code-conventions, PATTERN-fabric-core, PATTERN-run-fsm and PATTERN-hub-events. The declared entries forced the cut past the headroom line, the pattern-headroom way forward with the scope closed is shortening other entries, and each dropped clause stands as a Rule line in its background.
+<!-- /lym:ruling arbiter-r1-1af9d0 -->
+
+<!-- lym:ruling arbiter-r1-11a852 -->
+- Ruled by arbiter on 2026-12-18, on finding F4, at round 1 at Code-Bouncer of run run-relay-split: Keep runLymVerbAs's lym children unregistered in internal/runproc. D3's and D6's runproc clause reaches only as far as PATTERN-child-processes' run-owner rule, which covers detached or long-lived processes of a run. These are the dobby's waited, time-bounded children, and runproc's End already reaches them below the dobby's own record.
+<!-- /lym:ruling arbiter-r1-11a852 -->
