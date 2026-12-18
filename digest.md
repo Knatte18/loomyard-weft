@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-18T07:29:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## run-machinery-core
+
+- 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
+
 ## T20 gate-place-ignores-host-load
 
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
@@ -403,11 +409,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:01 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: released, status draft → none, because triage agent: release the darn task made from B1
 - 12-17 07:34 board-write by ly:triage: changed T3 tenting-approved-policy-refused: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 alone, a tenting host git bug, becomes its own light darn task
-
-## run-machinery-core
-
-- 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
 
 ## dup-shortname-refusal-no-verb
 
