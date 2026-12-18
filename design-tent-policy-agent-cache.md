@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tent-policy-agent-cache.md)
 
-Depends on: [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md)
+Depends on: [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md), [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md), [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md)
 
 Filed from the Sketch `tent-grants-by-c0d30c-decisions`.
 
