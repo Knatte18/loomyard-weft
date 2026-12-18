@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:16:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:16:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T31 run-watch-stale-escalation
 
+- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: released
 - 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
 - 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
