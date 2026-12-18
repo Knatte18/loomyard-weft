@@ -1,6 +1,6 @@
 # The dobby drives its runs in its own process, not one batten process each
 
-`dobby-runs-in-process` · Task · enhancement, dobby, batten · running · Code-Burler-Fix
+`dobby-runs-in-process` · Task · enhancement, dobby, batten · halted · Code-Burler-Fix
 
 ## Seen
 
