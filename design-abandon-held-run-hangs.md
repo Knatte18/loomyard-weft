@@ -2,7 +2,7 @@
 
 `abandon-held-run-hangs` · Task · bug, fabric, batten
 
-Depends on: [`board-triage-start-verb`](design-board-triage-start-verb.md), [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)
+Depends on: [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)
 
 ## Seen
 

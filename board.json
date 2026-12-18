@@ -255,7 +255,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "arras-hint-lacks-motif-reason"
@@ -296,35 +295,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 2960,
-      "handle": "T24",
-      "slug": "board-triage-start-verb",
-      "title": "lym board triage start and lym board release-offers, with the triage record the dobby concludes from",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "dobby",
-        "batten",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: autonomy-two-levels landed: note-to-task, release-draft and the verdict module are in the table. Code facts: the start of the triage agent is in internal/dobbyengine/triageagent.go, its record and strand guard in internal/boardengine/triageguard.go, and internal/boardcli/intakestart.go with internal/intakeagent and battencli.IntakeShuttle is the shape to follow; the import allowlist of internal/dobbyengine (seam_enforcement_test.go) needs a line for internal/triageagent. The raddle store's drafts and the offer planning are in internal/autonomyengine/release.go.\nDelivers: D8's triage bullet: internal/triageagent (new) holds the agent's prompt, spec and start, taken out of internal/dobbyengine; lym board triage start (new) with its payload, record, refusals and left-out notes; the dobby concludes the agent from that record, with the deadline, the owed and mailed hand-on marks, the ended mark checkTriageStrand reads, the older build's records, and no triage agent entry of its own. Until autonomy-board-module lands, the dobby's own triage step runs the verb as a child where note-to-task answers module, and the hand-on goes out by the path it takes today; the module's hand-over of a line and of a hand-on is that part's. D8's release bullet: lym board release-offers (new), and the offer compared by revised. Today's offer step in internal/autonomyengine reads the verb as a child, and converts each fingerprint its record holds to the revised values of its first read, so no standing draft is offered again. The intake and tidy bullets are autonomy-board-module's.\nExports: lym board triage start, run as a child by the triage step of internal/dobbyengine in this part; lym board release-offers, run as a child by the offer step of internal/autonomyengine in this part; internal/triageagent's start, called by internal/boardcli in this part, and its record reading, called by internal/dobbyengine in this part.\n\nThe part changes these packages:\n\n- internal/triageagent (about 420 changed lines)\n- internal/boardcli (about 570 changed lines)\n- internal/boardengine (about 250 changed lines)\n- internal/dobbyengine (about 400 changed lines)\n- internal/battencli (about 70 changed lines)\n- internal/autonomyengine (about 120 changed lines)\n- internal/beamcli (about 70 changed lines)\n- internal/hubgeom (about 10 changed lines)\n- docs (about 20 changed lines)\n- pattern (about 5 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:56:59Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "db0a1d7406dd6761a37e8ab526ca3f2a63e072208e372c1fc7f915384d9df980"
-    },
-    {
       "id": 2961,
       "handle": "T25",
       "slug": "run-relay-split",
@@ -344,9 +314,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "board-triage-start-verb"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-machinery-core's halt classing and whole way forward, and board-triage-start-verb's lym board release-offers and offers kept by revised. Code facts: every file of internal/autonomyengine but release.go belongs to the relay and moves by git mv; orchroute/runpost.go, creelcli/daemon.go, orchcli/notify.go, beamcli/dobbyautonomy.go and shuttleparity/producers_test.go name its symbols; agentname.FormatScopedProgram takes RELAY with no new code; a scoped RELAY name reads as a run agent's to boardengine.IsRunAgentSession today, so the note's admission goes in internal/boardengine/taskguard.go and covers every board write verb.\nDelivers: D5 whole: internal/relayengine at every level signed RELAY, routing, fallback and tended mark, the takeover of the old record and of the AUTONOMY mailbox, and the removal of the old autonomy/tick.json. D3's relay steps: the hold's reason naming the step, one user note per halt, the board's admission of the relay's name for a user note only, and the note-closing command in the knock-off, which run-machinery-core left out. D6's frame: internal/autonomyengine rebuilt as the module the dobby runs only at full, read each tick, acting through lym children under the unscoped AUTONOMY name, with its own creel client, its cache and its pinned import set; in this part it carries one step, the release offers. D7's once-a-tick call for the release offers with the minute's bound and the read of each draft before its mail. The takeover hands Offered and Pending to the module's cache, and converts an entry a build older than board-triage-start-verb left. Lines for triage, intake and tidy still go to the orch through the relay until autonomy-board-module. D11's role text on the run relay's mail beside the module's, and the glossary lines for the run relay and the answerer.\nExports: relayengine's hand-over of a line, its tick and its tick record, called by internal/beamcli, internal/orchroute and internal/creelcli in this part; the rebuilt module's per-tick call, made by the dobby's wiring in internal/beamcli in this part; lymdirs' relay directory name, read by internal/relayengine in this part.\n\nThe part changes these packages:\n\n- internal/relayengine (about 560 changed lines)\n- internal/autonomyengine (about 300 changed lines)\n- internal/beamcli (about 170 changed lines)\n- internal/orchroute (about 35 changed lines)\n- internal/creelcli (about 30 changed lines)\n- internal/orchcli (about 15 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- internal/boardengine (about 120 changed lines)\n- internal/shuttleparity (about 5 changed lines)\n- internal/dobbyengine (about 130 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils (about 35 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- pattern (about 60 changed lines)\n- docs (about 40 changed lines)\n",
@@ -406,7 +374,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module"
       ],
@@ -435,7 +402,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch"
@@ -489,7 +455,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module"
       ],
@@ -561,7 +526,6 @@
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
       "order": [
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "stall-watch-open-concerns",
@@ -939,7 +903,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "board-triage-start-verb",
         "hubforge-batten-beam-board-fab"
       ],
       "isolated": false,
@@ -1100,7 +1063,6 @@
       "recipe": "darn",
       "depends_on": [
         "trial-writer-task-profile",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "arras-hint-lacks-motif-reason"
@@ -1226,7 +1188,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
@@ -1289,7 +1250,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
@@ -1354,7 +1314,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
@@ -1383,7 +1342,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
@@ -1468,7 +1426,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "board-triage-start-verb",
         "run-relay-split",
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
