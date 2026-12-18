@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:19:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:20:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-package-rat-followup-6a6f0c
@@ -782,10 +782,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 12:20 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 12:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 12:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 12:20 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the record asks for one start per step and for no process outliving its git, and a per-shell secret on every request and answer line meets both. F3 ruled: accept the missing passing after figure, with no further measurement.
 
 ## Events with no entry
 
+- 12-18 12:20 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T47 fork-git-guard-heredoc-data: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T30 guards-refused-scoper-none
 - 12-18 12:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:13 board-write by operator: changed T43 stencil-shared-code-rules: depends_on; removed T42 stencil-shared-review-rules
 - 12-18 12:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
