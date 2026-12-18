@@ -938,6 +938,7 @@
       "isolated": false,
       "brief": "",
       "body": "Agent `ly:trial-step3-rerun-cs-sbone:darn` of run `trial-step3-rerun-cs-sbone` asked, in its question #9595, for a step only the operator can take.\n\nThe step: `TENTER_CONFIG_DIR=/home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter lym tenter approve\nTENTER_CONFIG_DIR=/home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt/_tenter lym tenter approve\nTENTER_CONFIG_DIR=/home/knatte/Code/lym-test-LYMHUB/_bolt/_tenter lym tenter approve`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-trial-step3-rerun-99d8c0f5\",\"status\":\"done\"}'`.\n",
+      "status": "done",
       "created": "2026-12-18T19:54:11Z",
       "revised": "2026-12-18T19:54:11Z",
       "triage_skip": "triage agent 2026-12-18: user-type note, an operator step, never a task."
