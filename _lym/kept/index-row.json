@@ -1,0 +1,16 @@
+{
+  "slug": "answerer-swallows-operator-step",
+  "handle": "T51",
+  "title": "An operator step an agent asks for reaches the operator",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "020debf4ae0116761958bc24f451c1d6de96e5c6",
+  "landing_time": "2026-12-18T16:51:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
