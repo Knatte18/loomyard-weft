@@ -2,8 +2,6 @@
 
 `drift-defer-parent-only` · Task · enhancement, drift · starting · Worktree-Create
 
-Depends on: [`autonomy-two-levels`](design-autonomy-two-levels.md)
-
 ## Seen
 
 Found in `docs/research/area-trial-sandboxes-round-3.md`: the writer and the loomyard orch were both refused `lym drift defer`,

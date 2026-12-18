@@ -2,7 +2,7 @@
 
 `account-cap-after-quota-reset` · Task · bug, dobby, claude
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md)
+Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md)
 
 Imported from [issue #481](https://github.com/Knatte18/loomyard/issues/481).
 

@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-run-relay-split.md)
 
-Depends on: [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md)
+Depends on: [`board-triage-start-verb`](design-board-triage-start-verb.md)
 
 Filed from the Sketch `autonomy-full-module`.
 

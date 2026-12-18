@@ -2,8 +2,6 @@
 
 `stencil-fragment-includes` · Task · enhancement, stencil · starting · Worktree-Create
 
-Depends on: [`stencil-repeats-settle`](design-stencil-repeats-settle.md)
-
 ## Source
 
 `docs/research/one-instruction-per-job.md`, task 2 of five that change `contracts/stencils` in series.

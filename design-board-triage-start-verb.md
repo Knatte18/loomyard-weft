@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-board-triage-start-verb.md)
 
-Depends on: [`autonomy-two-levels`](design-autonomy-two-levels.md)
-
 Filed from the Sketch `autonomy-full-module`.
 
 Takes: autonomy-two-levels landed: note-to-task, release-draft and the verdict module are in the table. Code facts: the start of the triage agent is in internal/dobbyengine/triageagent.go, its record and strand guard in internal/boardengine/triageguard.go, and internal/boardcli/intakestart.go with internal/intakeagent and battencli.IntakeShuttle is the shape to follow; the import allowlist of internal/dobbyengine (seam_enforcement_test.go) needs a line for internal/triageagent. The raddle store's drafts and the offer planning are in internal/autonomyengine/release.go.

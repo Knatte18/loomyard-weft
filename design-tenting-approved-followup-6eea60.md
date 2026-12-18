@@ -2,7 +2,7 @@
 
 `tenting-approved-followup-6eea60` · Task · enhancement, shuttle
 
-Depends on: [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md), [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md)
+Depends on: [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md)
 
 tenter v0.10.0's runNamespacesProbe (cli/namespace_linux.go) mounts its own binary by the path /proc/self/exe gives. Once an install renames a new lym over the running binary, that path reads "<path> (deleted)" and cannot be mounted. A start under way then reports an enforced namespaces layer as missing.
 lym now starts tenter again for the check starts and the git runner (internal/tenting StartThroughReplacement). A session's own start in a pane, launched or revived through Confinement.Argv in internal/claudecli/machine.go, can still be refused in that window.
