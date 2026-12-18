@@ -1,37 +1,33 @@
-# Let a hard-cap grant run the round after a round past the cap
+# Let a hard-cap grant open a round that is already past the cap
 
-`lym loom circling continue --extra-round` grants a review segment one extra round past its hard cap.
-The grant raised the cap by exactly one.
-Round numbers keep counting past the cap, for example in a round that reviews an amendment,
-so a grant recorded at round 4 under a hard cap of 3 raised the cap to 4 and left round 4 at it.
-The continue verb then refused at the hard cap and named raising `arras.plan.hard_max_bounces`,
-although the grant was on record, and the Bouncer would have retired any recorded continue and escalated hard-cap again.
+`lym loom circling continue` could refuse at the hard cap although the segment held an extra-round grant for that very round.
+A grant raised the cap by exactly one, which is not enough when the granted round is already past the cap,
+as a round reviewing an amendment can be.
+The advertised extra round then could not run.
 
-The grant now raises the cap to one past the later of the hard cap and the round the grant was recorded at.
-`shedadapters.GrantedHardCap` computes that cap and replaces `GrantedRounds`.
-Every reader of the cap goes through it: the continue verb's cap check, the Bouncer's `atHardCap` and its log-and-go-on reader.
-`RecordInScopeContinue` now asks only whether a grant exists.
-For a grant at the hard cap itself, the usual case, the cap comes out the same as before.
+A grant now raises the cap to one past the later of the cap and the granted round, for every reader of the cap.
+In the generation that granted it, the round after the granted one therefore runs.
 
-## Design decisions
+Design decisions:
 
-- A grant carried into a later generation still raises the cap by one.
-  It counts as carried when the run directory holds no escalation record at the granted round whose digest matches the grant's.
-  A new generation's round numbers start afresh, so a carried round number says nothing about the current rounds.
-- The help text of `circling continue`, the arbiter stencil, the arbiter's extra-round reading, the package docs and `docs/overview.md` now say the cap moves past the granted round rather than "by one".
+- A grant carried into a later generation still raises the cap by only one, because round numbers start afresh there.
+- The grant record gains an optional `generation` field.
+  A grant counts as carried when its generation differs from the run directory's,
+  or when its escalation digest does not match the record at the granted round.
+  The digest alone is not enough: a later generation can write a byte-identical escalation record.
+- A grant or run directory without a generation is judged by the digest alone.
+  This covers grants already on disk.
+- The escalation facts decide whether a grant is carried by the same generation comparison as the cap.
+- A malformed generation record is now an error when a grant is recorded or applied, instead of being ignored.
+  A cap reader that cannot return the error warns and leaves the cap unraised.
 
-## Tests
+To check by hand:
 
-`TestBouncer_Escalation_RecordedDecision` gains a row: a continue over a budget escalation at round 2 under hard cap 1, in a segment holding a grant recorded at round 2, runs another round.
-Before the fix it re-escalated with cause hard-cap.
-`TestRecordHardCapGrant` now asserts the raised cap through `GrantedHardCap`.
-
-## Check by hand
-
-A run held at a review stop past its cap, as the one that showed the bug was, is not reproduced end to end here.
-After landing, a `circling continue --extra-round` on such a round should record the grant and the continue in one call.
+- The prose describing the grant must not promise a raise past the granted round for a carried grant.
+  Check `docs/overview.md`, the `circling continue` help text, the doc of `BudgetRuling.MayContinue`,
+  the `shedadapters` package doc, the header of `capgrant.go` and the doc of `Bouncer.atHardCap`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shedadapters
+**Blast radius:** `shedadapters`
