@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T09:50:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:39:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 dobby-death-unnoticed
+
+- 12-18 10:39 board-write by ly:orch: created B1 dobby-death-unnoticed (note), because Found when the queue stood still
 
 ## T9 finalize-gate-reruns-same-head
 
@@ -21,7 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
 - 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
@@ -75,11 +78,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
 - 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 10:25 board-write by ly:orch: changed T34 farm-release-swap-back: released
-- 12-17 10:24 board-write by ly:orch: changed T34 farm-release-swap-back: body, brief, labels, title
-- 12-17 10:14 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T34 farm-release-swap-back: project none → unattended-nights
 
 ## T20 gate-place-ignores-host-load
 
@@ -199,7 +197,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
 
 ## T51 answerer-swallows-operator-step
 
@@ -286,10 +283,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:21 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: body, title
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: released, status draft → none
-- 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
-- 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
-- 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
 
 ## T2 batten-fabric-test-restructure
 
@@ -450,12 +443,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 septim-unattended-setup
 
 - 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
-- 12-17 09:56 board-write by ly:orch: changed U1 septim-unattended-setup: project none → unattended-nights
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
 - 12-17 15:16 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: body
-- 12-17 09:56 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: project peer-machines → unattended-nights
 
 ## lymnet-farm-layer
 
@@ -481,8 +472,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:56 settle by ly:AUTONOMY: handed question #8923 on to ly:orch, because the answerer escalated: The plan writer asks for three decisions to be recorded. The answerer may record none, and the run's records settle none of them. 1. PATTERN shortening: widens scope. The record's "## PATTERN changes" declares three entries (PATTERN-network-module adds, PATTERN-test-stand-ins and PATTERN-test-isolation change). The proposed `changes` to eight other entries are in neither the record nor the board entry, and which entries to cut, and their wording, is an open design choice. PATTERN.md is 15568 bytes. The plan's overview-headroom decision puts the headroom line at 15564, so the plan gate refuses the declared growth until something is cut. I did not check the 431-byte figure or whether the eight texts keep each rule's meaning. 2. Boot id file's path to peer-service-pairing: a change to what the record states, reaching another task. The record's Delivers lists "boot id file" among this part's plain start data, and D3 lists its path among the facts handed in at start. No `Added after Discussion` entry moves it. It also needs the other part to take it on, which is a view across runs. The plan's stated ground is that no code this part moves reads a boot id (00-overview.md line 63); I did not check that. 3. Moving internal/gateslot/farmlease.go into the module: a design choice the record leaves open, against its wording. D2 says "`internal/gateslot` stays in lym for the hub side and imports the module's types", and names only the farm server's own slot pool as moving into the farm layer. D3 names three stand-ins, none for this client. Whether the lease client counts as gateslot's hub side, or the tests need a fourth stand-in, is not stated. D2's "The package split inside the module is Plan's" covers the split inside the module, not what leaves lym. The coverage lens also notes that pattern/PATTERN-gate-farm.md describes gateslot as the package that "holds the lease and talks to the listener", so accepting the move may need that background file updated.
 - 12-17 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 10:56 settle by ly:AUTONOMY: started an answerer for question #8923 from ly:lymnet-farm-layer:plan, because the answerer-start row gives lym the start at the run's level
-- 12-17 10:22 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T14 lymnet-farm-layer: project peer-machines → unattended-nights
 
 ## F2 finalize-webste-bac171-decisions
 
@@ -533,16 +522,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 13:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept that the boot claim has no Windows run behind it, keep the claim the board entry asks for, and have the fixer add to docs/gate-farm.md what to do when the farm does not answer after a reboot; the Windows check is filed as follow-up work.
 - 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:25 board-write by ly:orch: changed T33 farm-boot-restart: released
-- 12-17 10:15 board-write by ly:orch: changed T33 farm-boot-restart: released, status draft → none
-- 12-17 10:14 board-write by ly:orch: created T33 farm-boot-restart (task)
 
 ## drift-config-stale-reinterpret
 
 - 12-17 13:24 landing by ly:DOBBY: drift-config-stale-reinterpret: landed as 42fdabfadb85
 - 12-17 13:02 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 13:00 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
 
 ## E2 farm-boot-restar-followup-f717e5
 
@@ -554,8 +539,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:01 landing by ly:DOBBY: row-output-paths-from-lym: landed as 28a7f514a37a
 - 12-17 13:01 board-write by operator: removed T35 row-output-paths-from-lym
 - 12-17 12:07 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:37 board-write by ly:orch: changed T35 row-output-paths-from-lym: released, status draft → none
-- 12-17 10:37 board-write by ly:orch: created T35 row-output-paths-from-lym (task)
 
 ## host-step-one-confinement
 
@@ -598,10 +581,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:44 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the Finalize landing halt as the entry's second guard; it refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard is a merge-state guard over lym's own commits only and would not see the agent commit the entry describes; its rows extend the existing autorun_test.go, so no new test file. The ruling leaves no fixer work; the continue stands on the judge's CONTINUE for gating F1, whose round-1 fix (PathsAt seam) the next round reviews.
 - 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-17 10:37 board-write by ly:orch: changed T11 lym-dir-outside-anchor: body, brief, title
-- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released
-- 12-17 10:36 board-write by ly:orch: changed T11 lym-dir-outside-anchor: released, status draft → none
-- 12-17 10:35 board-write by ly:orch: created T11 lym-dir-outside-anchor (task)
 
 ## T5 lens-test-rule-pointer
 
@@ -624,77 +603,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-speed
 
 - 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-17 10:15 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## step-loops-sigterm-unrecorded
 
 - 12-17 10:57 landing by ly:DOBBY: step-loops-sigterm-unrecorded: landed as ce423aa8ff9a
-- 12-17 10:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8910 to ly:step-loops-sigterm-unrecorded:darn, because the orch answered the forward of the question
-- 12-17 10:12 settle by ly:orch: decision add: A loop lym ended on purpose halts as deliberate-stop, because It meets the entry's ask that a deliberate stop is not reported as a failure, with the smallest change and no risk of a re-step; leaving the status unwritten risks a restarted loop.
-- 12-17 10:12 settle by ly:AUTONOMY: handed question #8910 on to ly:orch, because the answerer escalated: The question is a design choice the record leaves open: how to report a loop that lym ended on purpose. The board entry's "What to do" says "Record the cause where lym itself stops a loop, so the halt names it and a deliberate stop is not reported as a failure." It does not say whether the run state stays failed, whether a new anomaly kind such as 'deliberate-stop' is added, or whether part 2 may be dropped to a board note. The decision record's Decisions, Scope and Acceptance criteria sections are empty, and it has no "Added after Discussion" entry. Dropping part 2 would also leave out something the entry asks for. The asker also asks for the call to be recorded with lym loom decision add, which the answerer may not do.
-- 12-17 10:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 10:11 settle by ly:AUTONOMY: started an answerer for question #8910 from ly:step-loops-sigterm-unrecorded:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 10:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: project none → unattended-nights
-
-## T15 farm-slots-from-approval
-
-- 12-17 10:25 board-write by ly:orch: changed T15 farm-slots-from-approval: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T15 farm-slots-from-approval: project peer-machines → unattended-nights
-
-## P3 unattended-nights
-
-- 12-17 10:25 board-write by ly:orch: changed P3 unattended-nights: order
-- 12-17 09:57 board-write by ly:orch: changed P3 unattended-nights: lane, order
-- 12-17 09:56 board-write by ly:orch: created P3 unattended-nights (project)
-
-## lymnet-module-base
-
-- 12-17 10:23 landing by ly:DOBBY: lymnet-module-base: landed as 7e9da9515e0a
-
-## T16 peer-start-root-steps
-
-- 12-17 10:15 board-write by ly:orch: changed T16 peer-start-root-steps: depends_on
-- 12-17 09:56 board-write by ly:orch: changed T16 peer-start-root-steps: project peer-machines → unattended-nights
-
-## test-prune-heavy-packages
-
-- 12-17 10:05 landing by ly:DOBBY: test-prune-heavy-packages: landed as 4bdfda73c555
-- 12-17 09:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 09:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 09:55 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: internal/gatecli over the 60 s bar is accepted for this run under the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks); the round's fixer already applied F1 and F3, no BLOCKING finding is open and the live gate is green
-
-## T31 step-loop-idle-s-followup-bb9e53
-
-- 12-17 09:57 board-write by ly:orch: changed T31 step-loop-idle-s-followup-bb9e53: project none → unattended-nights
-
-## T29 account-cap-after-quota-reset
-
-- 12-17 09:57 board-write by ly:orch: changed T29 account-cap-after-quota-reset: project none → unattended-nights
-
-## T13 stall-watch-open-concerns
-
-- 12-17 09:57 board-write by ly:orch: changed T13 stall-watch-open-concerns: project none → unattended-nights
-
-## T26 autonomy-board-module
-
-- 12-17 09:57 board-write by ly:orch: changed T26 autonomy-board-module: project none → unattended-nights
-
-## T25 run-relay-split
-
-- 12-17 09:57 board-write by ly:orch: changed T25 run-relay-split: project none → unattended-nights
-
-## T24 board-triage-start-verb
-
-- 12-17 09:57 board-write by ly:orch: changed T24 board-triage-start-verb: project none → unattended-nights
-
-## T17 peer-service-pairing
-
-- 12-17 09:56 board-write by ly:orch: changed T17 peer-service-pairing: project peer-machines → unattended-nights
-
-## test-rule-one-place
-
-- 12-17 09:50 landing by ly:DOBBY: test-rule-one-place: landed as a53d6ba5f9f2
 
 ## Events with no entry
 
@@ -752,11 +664,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:03 settle by ly:triage: the triage agent settled its line: tasks made: `gate-package-rat-followup-6a6f0c` (`gate-package-rat-followup-6a6f0c`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the single enhancement note a draft darn task T6 with profile solid, since it changes tests across many packages. Left it a draft with no depends_on set, because it stays in project gate-speed, which the draft offer releases; at release it needs the waits the line named (lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, host-step-one-confinement, test-prune-heavy-followup-e53fa5).
 - 12-17 10:57 board-write by operator: changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; removed T6 step-loops-sigterm-unrecorded
 - 12-17 10:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 10:37 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: released; changed T34 farm-release-swap-back: released; changed T33 farm-boot-restart: released; changed T35 row-output-paths-from-lym: released
-- 12-17 10:23 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T14 lymnet-farm-layer: depends_on; changed T19 skills-only-load-sources: depends_on; changed T30 guards-refused-scoper-none: depends_on; removed T11 lymnet-module-base
-- 12-17 10:13 settle by ly:AUTONOMY: dropped ly:step-loops-sigterm-unrecorded:darn's reply #8915, because its forward has no entry in the relay record
-- 12-17 10:04 board-write by operator: changed P2 gate-speed: order; changed T9 host-step-one-confinement: depends_on; removed T33 test-prune-heavy-packages
-- 12-17 09:56 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-followup-e53fa5` (`test-prune-heavy-followup-e53fa5`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn task with profile light (T32), left unreleased with no depends_on set, because it is in project gate-speed, which the triage rules leave to the draft offer. Before release it needs waits on lymnet-module-base, lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, test-prune-heavy-packages and host-step-one-confinement.
-- 12-17 09:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 09:50 board-write by operator: changed P2 gate-speed: order; changed T5 lens-test-rule-pointer: depends_on; removed T32 test-rule-one-place
 
