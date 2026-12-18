@@ -9476,3 +9476,4 @@
 {"time":"2026-12-18T17:54:59.650779507Z","id":"ac1ca5129aebc1a8","machine":"neve","actor":"ly:orch","slug":"typing-lag-no-status-job","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":"F1 ruled option (b) with keysPerCase 60: the fixer cuts the test's runtime under budget."}
 {"time":"2026-12-18T17:55:11.280518485Z","id":"02f8ddc0e5bf2f14","machine":"neve","actor":"ly:orch","slug":"typing-lag-no-status-job","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-18T17:55:12.755188361Z","id":"c9d56f2f856a2f78","machine":"neve","actor":"ly:RELAY","slug":"typing-lag-no-status-job","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-18T17:56:25.474362116Z","id":"37bc9b9122fc3408","machine":"neve","actor":"ly:DOBBY","slug":"battencli-code-share-restructure","kind":"run-start","what":"started the run's first pass","why":""}
