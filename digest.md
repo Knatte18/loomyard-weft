@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:54:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:54:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## git-lookups-in-process
+## gitshim-faster-c-followup-2ceaf8
 
-- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
-
-## T2 gitshim-faster-c-followup-2ceaf8
-
+- 12-18 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:54 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: status halted · Darn-Write → draft
 - 12-18 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-18 06:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
@@ -25,6 +20,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
 - 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
 - 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
+
+## git-lookups-in-process
+
+- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## hubforge-pair-templates
 
