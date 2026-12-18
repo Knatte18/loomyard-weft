@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T09:20:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T09:32:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 finalize-gate-reruns-same-head
-
-- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## autonomy-two-levels
 
+- 12-18 09:32 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 09:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 09:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 09:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, round 2, cause decision: F1 accepted as a gap, as ruling arbiter-r1-6cca84 already reads (drift is registered HubWide in internal/configreg/configreg.go, so no hub worktree holds a tracked drift.yaml layer to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file). F3 accepted as a gap, as ruling arbiter-r1-a5f6b1 already reads (operatorStepLine names the hold and Slack post this build makes; D3's user note is outside this part's Delivers, follow-up board note autonomy-two-lev-followup-a5f6b1). Neither ruling leaves fixer work; the round holds no BLOCKING finding, its judge verdict is CONVERGED and its live gate is green. Note for landing: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes.
@@ -17,6 +14,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
 - 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
+
+## B1 finalize-gate-reruns-same-head
+
+- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
@@ -603,9 +604,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T5 lens-test-rule-pointer
 
 - 12-17 11:34 board-write by ly:orch: removed T5 lens-test-rule-pointer
-- 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: released, status draft → none, because triage release: light darn task from note lens-test-rule-pointer, waiting on test-rule-one-place
-- 12-17 09:25 board-write by ly:triage: changed T5 lens-test-rule-pointer: depends_on, because the note points the lenses at the fragment test-rule-one-place ships, which is not on main yet
-- 12-17 09:24 board-write by ly:triage: changed T5 lens-test-rule-pointer: body, handle E2 → T5, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of note lens-test-rule-pointer: an enhancement note becomes a light darn task
 
 ## gate-package-ratchet
 
@@ -614,15 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 11:01 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter: F1-F5 verified closed, live gate green. Ruling on F11: the gap is accepted for this run. Counts cover git, the kits' own processes, tmux servers and time.Sleep, and CPU time covers the rest. A follow-up board note routes direct process starts and timer waits through internal/testkit.
 - 12-17 09:49 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: released, status draft → none
-- 12-17 09:24 board-write by ly:orch: changed T20 gate-package-ratchet: body, labels
-- 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:24 settle by ly:orch: cancel --remove
-- 12-17 09:24 board-write by operator: changed T20 gate-package-ratchet: status starting · Seed-Child → draft
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 run-start by ly:DOBBY: started the run's first pass
 
 ## T6 gate-package-rat-followup-6a6f0c
 
@@ -678,8 +667,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 09:32 settle by ly:AUTONOMY: handed question #8898 on to ly:orch, because the answerer escalated: The asker wants a design choice the record leaves open: (a) restructure the fabricengine host tests to run in parallel, or (b) file a production change as a board note and stop after measuring. The board entry asks to "merge narrow tests into broad ones, drop tests whose coverage another test already holds, and move slow tests to a later tier", and says "The run stops once `internal/fabricengine` runs within 30 s on Neve and the next two heaviest packages within the 60 s budget." It names neither (a) nor (b), and stopping short of 30 s would change the run's stop condition. The decision record's Scope, Decisions and Acceptance criteria sections are empty. For the orch: the entry's third lever, moving slow tests to a later tier, is not addressed in the question. PATTERN-test-speed says `finalize` runs scope `all` and lists `tier4` on that key, so whether such a move lowers the Neve whole-tree figure depends on the tiers the hub's gate.yaml lists there, which I did not check. The question also asks leave for three one-at-a-time foreground `lym gate test --host local --tier 2` calls (fabricengine, creelcli, gatecli). Neither the entry nor the decision record states a measurement limit, so that leave is handed on with the scope call. The asker asked for the answer to be recorded with `lym loom decision add`; I record nothing.
 - 12-17 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:31 settle by ly:AUTONOMY: started an answerer for question #8898 from ly:test-prune-heavy-packages:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 09:24 run-start by ly:DOBBY: started the run's first pass
 
 ## T31 step-loop-idle-s-followup-bb9e53
 
@@ -712,14 +699,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## test-rule-one-place
 
 - 12-17 09:50 landing by ly:DOBBY: test-rule-one-place: landed as a53d6ba5f9f2
-
-## step-loop-idle-stalled-unbounded
-
-- 12-17 09:23 landing by ly:DOBBY: step-loop-idle-stalled-unbounded: landed as af59246311bc
-
-## tenting-shim-only
-
-- 12-17 09:23 landing by ly:DOBBY: tenting-shim-only: landed as 2761c65396a3
 
 ## Events with no entry
 
@@ -786,8 +765,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:50 board-write by operator: changed P2 gate-speed: order; changed T5 lens-test-rule-pointer: depends_on; removed T32 test-rule-one-place
 - 12-17 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 09:34 settle by ly:AUTONOMY: dropped ly:test-prune-heavy-packages:darn's reply #8907, because its forward has no entry in the relay record
-- 12-17 09:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 09:25 settle by ly:triage: the triage agent settled its line: tasks made: `lens-test-rule-pointer` (`lens-test-rule-pointer`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `lens-test-rule-pointer`, because Made the enhancement note lens-test-rule-pointer a light darn task and released it, waiting on test-rule-one-place, which ships the fragment the lenses are to point at and is not on main yet.
-- 12-17 09:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 09:22 board-write by operator: changed T6 step-loops-sigterm-unrecorded: depends_on; changed T23 tented-stuck-writer-no-revive: depends_on; changed T4 run-machinery-core: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; removed T9 tenting-shim-only; removed T5 step-loop-idle-stalled-unbounded
 
