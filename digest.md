@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:13:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:14:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## landing-cpu-baseline-noise-stops
+
+- 12-18 17:14 landing by ly:DOBBY: landing-cpu-baseline-noise-stops: landed as 3c99af8d32ec
+- 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: released
+- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
+- 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
+- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
+- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## beam-stop-strands-runs
 
@@ -236,17 +248,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
 - 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
 - 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
-
-## landing-cpu-baseline-noise-stops
-
-- 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: released
-- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
-- 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
-- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
-- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## stencil-shared-run-calls
 
