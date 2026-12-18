@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:38:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:39:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## raddle-approval-twice-to-orch
-
-- 12-18 15:38 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-18 15:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T27 raddle-approval-twice-to-orch: depends_on
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 15:39 settle by arbiter: driver spawn at blocked of Finalize: arbiter spawned, to attempt-1
 - 12-18 15:38 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-4
 - 12-18 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:37 settle by tackler: driver restep at blocked of Finalize: tackler resume, to Finalize
@@ -37,6 +31,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
+
+## raddle-approval-twice-to-orch
+
+- 12-18 15:38 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-18 15:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T27 raddle-approval-twice-to-orch: depends_on
 
 ## scoper-none-silent-nested-module
 
