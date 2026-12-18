@@ -1,0 +1,192 @@
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 3462946da..dfc2410ad 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -651,7 +651,9 @@
+ // Those exceptions each pull the Bolt first, commit, wait for their push and spawn no sync.
+ // The one exception to that wait is a run claim whose push is still deferred after its retry:
+ // the claim stands committed, and the write starts the board's pusher to carry it.
+-// Any other of them whose push stays deferred after its retry returns an error wrapping ErrPushDeferred.
++// Any other of them whose push stays deferred after its retry pushes on through a board sync of its own.
++// Those syncs run one wait apart, so a burst of other writes holding the lock is waited out.
++// Only a push still deferred once a bounded number of attempts ran out returns an error wrapping ErrPushDeferred.
+ // A board sync and a re-run of the write clear it.
+ // Read methods (Get/List) bypass the lock and load directly from disk, persisting nothing.
+ //
+diff --git a/internal/boardengine/ownerplan.go b/internal/boardengine/ownerplan.go
+index 8bfffde04..b8bc1a60c 100644
+--- a/internal/boardengine/ownerplan.go
++++ b/internal/boardengine/ownerplan.go
+@@ -252,7 +252,9 @@ func ownerPushError(err error, claim bool) error {
+ // It reports whether to push once more after the retry wait.
+ // A claim still ahead after its retry stands committed.
+ // startPusher then asks for the board's background pusher to carry it.
+-// Any other write still ahead after its retry ends in the returned error, which names the way forward.
++// Any other write still ahead after its retry pushes again, up to ownerPushAttempts pushes in all.
++// A deferred push is the board's own pending work, and a burst of board writes ends.
++// Still ahead after the last of them, it ends in the returned error, which names the way forward.
+ // That error wraps ErrPushDeferred.
+ func afterOwnerPush(attempt int, ahead, claim bool) (retry, startPusher bool, err error) {
+ 	switch {
+@@ -262,6 +264,8 @@ func afterOwnerPush(attempt int, ahead, claim bool) (retry, startPusher bool, er
+ 		return true, false, nil
+ 	case claim:
+ 		return false, true, nil
++	case attempt < ownerPushAttempts:
++		return true, false, nil
+ 	default:
+ 		return false, false, fmt.Errorf("%w: run `lym board sync`, then re-run the verb", ErrPushDeferred)
+ 	}
+diff --git a/internal/boardengine/ownerplan_test.go b/internal/boardengine/ownerplan_test.go
+index df5fbc94f..4ea07a696 100644
+--- a/internal/boardengine/ownerplan_test.go
++++ b/internal/boardengine/ownerplan_test.go
+@@ -496,7 +496,8 @@ func TestBoardWrite_PullAndPushOutcomes(t *testing.T) {
+ 			{name: "APushThatLandedEndsTheWrite", attempt: 1},
+ 			{name: "AFirstPushLeftAheadIsRetried", attempt: 1, ahead: true, wantRetry: true},
+ 			{name: "ARetryThatLandedEndsTheWrite", attempt: 2, claim: true},
+-			{name: "AnOwnerWriteStillAheadAfterItsRetryIsRefused", attempt: 2, ahead: true, wantErr: "lym board sync"},
++			{name: "AnOwnerWriteStillAheadAfterItsRetryPushesAgain", attempt: 2, ahead: true, wantRetry: true},
++			{name: "AnOwnerWriteStillAheadAfterItsLastAttemptIsRefused", attempt: ownerPushAttempts, ahead: true, wantErr: "lym board sync"},
+ 			{name: "AClaimStillAheadAfterItsRetryIsLeftToTheBoardPusher", attempt: 2, ahead: true, claim: true, wantStartPusher: true},
+ 		}
+ 		for _, tt := range tests {
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index c4421ab1c..9b1c47abf 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -24,9 +24,14 @@ import (
+ // OwnerWritePrime is the key under which OwnerWrite names the hub's prime owner in Recorded and Lost.
+ const OwnerWritePrime = "prime"
+ 
+-// ownerPushRetryWait is how long the owner write waits before it pushes again after a held lock deferred the first push.
++// ownerPushRetryWait is how long a board write waits between pushes while a held lock defers them.
++// Each board sync attempt also waits this long for a lock.
+ const ownerPushRetryWait = time.Second
+ 
++// ownerPushAttempts bounds the pushes of a board write other than a claim while a held lock keeps deferring them.
++// It waits out a burst of other board writes, one retry wait apart, before the write refuses.
++const ownerPushAttempts = 20
++
+ // ErrOwnerOriginUnreachable is returned, wrapped, by an owner write that needs origin and found it unreachable.
+ // Callers match it with errors.Is.
+ var ErrOwnerOriginUnreachable = errors.New("board: origin is unreachable, so the owner write was not pushed")
+@@ -36,7 +41,7 @@ var ErrOwnerOriginUnreachable = errors.New("board: origin is unreachable, so the
+ // A sync of the board and a retry of the claim can clear it; callers match it with errors.Is.
+ var ErrClaimPushRefused = errors.New("board: the claim was committed and its push was refused")
+ 
+-// ErrPushDeferred is returned, wrapped, by a board write whose push a held board lock deferred past its retry.
++// ErrPushDeferred is returned, wrapped, by a board write whose push a held board lock deferred past every retry.
+ // A claim never returns it.
+ // The commit stands locally, so a board sync carries it and a re-run of the write goes through.
+ // Callers match it with errors.Is.
+@@ -138,7 +143,8 @@ type OwnerWrite struct {
+ // Each local change the pull's or the push's replay lost or refused is recorded in the hub's event record.
+ // An unreachable origin returns ErrOwnerOriginUnreachable, wrapped with its detail.
+ // A pull that cannot bring the board up to date is refused with an error naming the way forward.
+-// A push that stays deferred is refused the same way, bar a claim's.
++// A push a held lock defers is pushed again, as a board sync pushes it, until it lands or a bound runs out.
++// A push still deferred then is refused the same way, bar a claim's.
+ // A claim's push that stays deferred is left to the board's background pusher.
+ // The claim then stands as written, so a start beside another run's board write goes on.
+ // A claim push that origin refuses over a moved ref returns ErrClaimPushRefused, wrapped with the push's error.
+@@ -268,6 +274,8 @@ func renderOwnerWrite(boardDir string, store *Store) ([]string, error) {
+ // When a held lock deferred the first push, it pushes once more after sleep.
+ // A claim whose second push is still deferred is committed all the same:
+ // it starts the board's background pusher to carry the commit and returns nil.
++// Any other write still deferred runs a board sync after each sleep, until the board is level or the attempts run out.
++// That sync commits what other writers left uncommitted, then pushes.
+ // Each local change a push's replay lost or refused is recorded in the hub's event record, the push's error or not.
+ // An unreachable origin is ErrOwnerOriginUnreachable wrapped with the push's error,
+ // and any other failed push is returned wrapped with its way forward.
+@@ -275,7 +283,7 @@ func renderOwnerWrite(boardDir string, store *Store) ([]string, error) {
+ // A push that leaves the board level with origin removes the board's entry from the hub's push ledger.
+ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration), claim bool) error {
+ 	for attempt := 1; ; attempt++ {
+-		if err := bolt.PushRecorded(opts, rec); err != nil {
++		if err := pushOwnerAttempt(boardDir, bolt, opts, rec, attempt); err != nil {
+ 			AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 			return ownerPushError(err, claim)
+ 		}
+@@ -302,6 +310,20 @@ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine
+ 	}
+ }
+ 
++// pushOwnerAttempt makes the attempt-th push of a board write's commit.
++// The first two push the Bolt's commits, and a later one runs a board sync that waits a bounded time for its locks.
++// A sync whose locks stay held returns nil, so the caller reads the board as still ahead.
++func pushOwnerAttempt(boardDir string, bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, attempt int) error {
++	if attempt <= 2 {
++		return bolt.PushRecorded(opts, rec)
++	}
++	err := syncBoard(boardDir, opts.SkipGit, opts.SkipPush, ownerPushRetryWait, fabricengine.SyncOptions{BackoffSleep: opts.BackoffSleep})
++	if errors.Is(err, fabricengine.ErrPushLockBusy) {
++		return nil
++	}
++	return err
++}
++
+ // ReadOwners reads the owners the local board.json at boardDir records, and an empty Owners when the board has none.
+ func ReadOwners(boardDir string) (Owners, error) {
+ 	path := filepath.Join(boardDir, boardFile)
+diff --git a/internal/boardengine/ownerset_integration_test.go b/internal/boardengine/ownerset_integration_test.go
+index 291a64d0b..6d2f5178e 100644
+--- a/internal/boardengine/ownerset_integration_test.go
++++ b/internal/boardengine/ownerset_integration_test.go
+@@ -339,14 +339,18 @@ func TestSetOwners(t *testing.T) {
+ 	// and the held board lock defers the replay that would retry it.
+ 	deferrals := []struct {
+ 		name string
+-		// releaseOnSleep releases the held board lock on the first wait, so the retried push lands.
+-		// Otherwise the lock stays held, and the push is still deferred after the retry.
+-		releaseOnSleep bool
++		// releaseOnWait is the wait, counted from one, that releases the held board lock, so the next push lands.
++		// Zero keeps the lock held, and the push is still deferred after the retry.
++		releaseOnWait int
+ 		// claim makes the write a claim, which a push still deferred after its retry leaves committed for the board pusher.
+ 		claim bool
++		// wantWaits is the count of retry waits the write makes.
++		wantWaits int
+ 	}{
+-		{name: "RetriedPushLands", releaseOnSleep: true},
+-		{name: "ClaimPushStillAheadIsKeptForTheBoardPusher", claim: true},
++		{name: "RetriedPushLands", releaseOnWait: 1, wantWaits: 1},
++		{name: "OwnerPushHeldPastItsRetryLandsThroughABoardSync", releaseOnWait: 2, wantWaits: 2},
++		{name: "OwnerSyncWhoseLockStaysHeldIsRetried", releaseOnWait: 3, wantWaits: 3},
++		{name: "ClaimPushStillAheadIsKeptForTheBoardPusher", claim: true, wantWaits: 1},
+ 	}
+ 	for _, tt := range deferrals {
+ 		t.Run("DeferredPush_"+tt.name, func(t *testing.T) {
+@@ -384,7 +388,7 @@ func TestSetOwners(t *testing.T) {
+ 				},
+ 				Sleep: func(d time.Duration) {
+ 					waits = append(waits, d)
+-					if tt.releaseOnSleep {
++					if len(waits) == tt.releaseOnWait {
+ 						release()
+ 					}
+ 				},
+@@ -398,8 +402,8 @@ func TestSetOwners(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("SetOwners() error = %v; want nil", err)
+ 			}
+-			if len(waits) != 1 || waits[0] != time.Second {
+-				t.Errorf("SetOwners() waited %v; want one wait of %v", waits, time.Second)
++			if len(waits) != tt.wantWaits || slices.ContainsFunc(waits, func(d time.Duration) bool { return d != time.Second }) {
++				t.Errorf("SetOwners() waited %v; want %d waits of %v", waits, tt.wantWaits, time.Second)
+ 			}
+ 			if !slices.Equal(got.Recorded, []string{"beamer"}) {
+ 				t.Errorf("SetOwners() Recorded = %v; want [beamer]", got.Recorded)
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 5a09885dc..51de99625 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -21,7 +21,7 @@ const (
+ 	// That driver settles the run, so dobby counts the refusal as no failing pass.
+ 	PassExitDriverLive = 82
+ 	// PassExitBoardPushDeferred is the exit code of a `lym batten run` pass whose catch-up wrote to the board,
+-	// and a held board lock deferred that write's push past its retry.
++	// and a held board lock deferred that write's push past every retry.
+ 	// The pass acted on no run, and dobby counts it as no failing pass.
+ 	// Dobby answers a first pass that exits with it with a board sync and one more start of the task.
+ 	PassExitBoardPushDeferred = 83
