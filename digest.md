@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:27:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:28:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tmuxkit-closure-cut
 
+- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:27 settle by ly:AUTONOMY: started an answerer for question #9088 from ly:tmuxkit-closure-cut:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
