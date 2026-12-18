@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto overnight with no one watching
 
-Rendered 2026-12-18 17:02 UTC; every age below is as of then.
+Rendered 2026-12-18 17:03 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 1d · Lane `fast` · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Code-Burler-Review | neve | `B [2]` | 1d<br>1d | farm, docs, heddle, pattern |
+| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Code-Burler-Fix | neve | `B [2]` | 1d<br>1d | farm, docs, heddle, pattern |
 
 ## Layer A (1)
 
