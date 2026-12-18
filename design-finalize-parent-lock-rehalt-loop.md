@@ -1,6 +1,6 @@
 # Finalize re-halts at the parent lock after each goto/resume the halt note prescribes
 
-`finalize-parent-lock-rehalt-loop` · Task · bug, landing, tender, loom · starting · Open-IDE
+`finalize-parent-lock-rehalt-loop` · Task · bug, landing, tender, loom · running · Preflight
 
 Imported from [issue #500](https://github.com/Knatte18/loomyard/issues/500).
 
