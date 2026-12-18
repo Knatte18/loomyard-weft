@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:54:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:54:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F2 tenting-dotnet-e100cd-decisions
@@ -940,6 +940,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 15:54 settle by ly:triage: the triage agent settled its line: tasks made: `creel-broker-smoke-load-flake` (`creel-broker-smoke-load-flake`), `typing-lag-no-status-job` (`typing-lag-no-status-job`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `typing-lag-no-status-job`, because Each note is its own group (different packages), made a darn light task. typing-lag-no-status-job (T25) was released with its waits set; creel-broker-smoke-load-flake (T24) stays a draft because it is in project gate-speed, so the draft offer releases it with the project.
 - 12-18 15:53 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-broker-smoke-load-flake, typing-lag-no-status-job, because the note-to-task row gives the module the line's notes
 - 12-18 15:45 settle by ly:triage: the triage agent settled its line: tasks made: `bouncer-gate-misses-guards` (`bouncer-gate-misses-guards`), `burler-fix-no-accepted-review` (`burler-fix-no-accepted-review`), `burler-fix-gate-no-comment-lint` (`burler-fix-gate-no-comment-lint`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `bouncer-gate-misses-guards`, `burler-fix-no-accepted-review`, `burler-fix-gate-no-comment-lint`, because Each note touches different packages (gate scoping, shedadapters/burlercli round state, loomshed/shedrecipe gate wiring), so each became its own draft darn task of profile light, then got its waits set and was released. B2 waits on the task made from B1, and B3 on the tasks made from B1 and B2, so the three run in a chain.
 - 12-18 15:43 settle by ly:AUTONOMY: started the triage agent ly:triage over bouncer-gate-misses-guards, burler-fix-no-accepted-review, burler-fix-gate-no-comment-lint, because the note-to-task row gives the module the line's notes
