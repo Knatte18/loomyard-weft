@@ -1166,6 +1166,28 @@
       "body": "Imported from [issue #496](https://github.com/Knatte18/loomyard/issues/496).\n\nWhat happened: in one run, Code-Burler-Review ended stuck and was routed to Code-Burler-Fix, after a goto back to Code-Burler-Review. Code-Burler-Fix then halted failed (anomaly producer-hard-failure), twice in the same run:\n\n```\nshedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree\n```\n\nHistory around it:\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n- Code-Burler-Review / goto\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n\nEarlier the same row halted blocked with \"bounce budget exhausted for Code-Burler-Fix\", so the failures may follow a resume or goto that kept stale round state.\n\nWhy abnormal: the review row routed to the fix row, so the fix row should find that review. The suggested way forward (goto Code-Burler-Review, resume) is the step the run had already taken once.\n\nWhat to do: check how the fix row decides a round has an accepted review after a goto or a resume, and whether a review routed stuck to the fix row is recorded as accepted for that round.\n\nProvenance: loomcli-core-landing-wiring/loom-halt-3.md, loomcli-core-landing-wiring/loom-halt-5.md, loomcli-core-landing-wiring/loom-halt-2.md, loomcli-core-landing-wiring/loom-halt-4.md",
       "created": "2026-12-18T15:42:57Z",
       "revised": "2026-12-18T15:42:57Z"
+    },
+    {
+      "id": 3056,
+      "handle": "B3",
+      "slug": "burler-fix-gate-no-comment-lint",
+      "title": "Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "burler",
+        "lint"
+      ],
+      "issues": [
+        497
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #497](https://github.com/Knatte18/loomyard/issues/497).\n\nWhat happened: an agent fixing code review round 1 wrote hand-wrapped comment lines. `lym loom lint-comments` refused lines broken at a comma inside a sentence, three times, and each refusal cost a second gate run. The gate itself prints that it does not check comments for this gate:\n\n```\ngate test: --gate \"code-burler-fix\" lints no comments, so this call checked none; check them with `lym loom lint-comments --base \u003csha\u003e`\n```\n\nWhy abnormal: the comment lint is a separate step from the gate, so a comment rule failure shows only after a full gate run has passed and costs another.\n\nWhat to do: run the comment lint inside the code-burler-fix gate, or make the fixer prompt run `lym loom lint-comments` before the gate; consider telling the writer the line-break rule at the first refusal with every offending line listed.\n\nProvenance: drift-defer-parent-only/burler-code-r1.md, loomcli-core-landing-wiring/loom-halt.md",
+      "created": "2026-12-18T15:43:06Z",
+      "revised": "2026-12-18T15:43:06Z"
     }
   ],
   "prime_owner": "neve",
