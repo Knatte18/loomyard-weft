@@ -506,7 +506,7 @@
       "isolated": false,
       "brief": "gitrepo branch listing fails on a ref file that is empty for a moment, which halts a remote teardown",
       "body": "## Seen\n\nOn 2026-12-18 the remote teardown of farm-skipped-tests-hide-failures, after its landing b4513d4a4, failed at the archive of its records:\n`list the branches of \".../loomyard-weft\": gitrepo: list branches: ref file is empty`.\nA check moments later found no empty ref file under the weft repository's `.git/refs`,\nso the file was empty only while some other git process wrote it.\nPushing the archive tag by hand and running `lym fabric remove --remote` again finished the teardown.\n\n## Idea\n\ngitrepo's branch listing treats an empty loose ref file as a transient write in progress:\nit retries the read briefly, or lists through `git for-each-ref`, rather than failing the whole teardown.\n",
-      "status": "running · Drift-Recheck",
+      "status": "running · Describe",
       "created": "2026-12-18T18:13:52Z",
       "revised": "2026-12-18T18:14:26Z",
       "released": "2026-12-18T18:14:31Z",
