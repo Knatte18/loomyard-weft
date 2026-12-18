@@ -2,8 +2,6 @@
 
 `trial-step3-rer-1b9c97-decisions` · Note · research, shuttle
 
-Depends on: [`tent-probe-private-home`](design-tent-probe-private-home.md)
-
 Report: `docs/research/trial-step3-rerun-cs-sbone.md`.
 
 Findings that ask for a decision:
