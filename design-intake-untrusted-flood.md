@@ -1,6 +1,6 @@
 # Intake caps a flood of untrusted issues
 
-`intake-untrusted-flood` · Task · bug, board · landing · Finalize
+`intake-untrusted-flood` · Task · bug, board · done
 
 ## Seen
 
