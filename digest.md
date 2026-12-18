@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:28:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:28:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## burler-fix-no-review-on-resume
+
+- 12-18 20:28 landing by ly:DOBBY: burler-fix-no-review-on-resume: landed as 688148afa672
+- 12-18 20:10 settle by ly:RELAY: relayed ly:orch's answer to question #9628 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
+- 12-18 20:09 settle by ly:orch: decision add: No test seam: the merge base d2661462a already fixes the bug, so no test can fail there, because A test that fails before the fix cannot exist on a base that already holds the fix; the landed test is the proof.
+- 12-18 20:09 settle by ly:RELAY: handed question #9628 on to ly:orch, because the answerer escalated: The asker needs a decision recorded: an 'Added after Discussion' entry in the run's decision record. An answerer never records a decision, and the asker's task session cannot run lym loom decision add. Only ly:orch or the operator can add it, so the question goes to the orch. The records read here do not state a decision on a test seam, so nothing in them grants this entry.
+- 12-18 20:09 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 20:09 settle by ly:RELAY: started an answerer for question #9628 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 20:09 settle by ly:RELAY: relayed the answerer's answer to question #9626 to ly:burler-fix-no-review-on-resume:darn, because the answerer answered within the run's records
+- 12-18 20:08 settle by ly:RELAY: started an answerer for question #9626 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #9619 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
+- 12-18 20:06 settle by ly:orch: decision add: Close as overtaken by d2661462a, because The writer traced the only counted-Stuck path from the fix row that archives the review to the gate-failed exit, which d2661462a fixes with a test; no other path is known, so the narrower reading is to close rather than widen scope.
+- 12-18 20:06 settle by ly:RELAY: handed question #9619 on to ly:orch, because the answerer escalated: The records do not answer whether the task is overtaken. The decision record has an empty Scope, Decisions and Acceptance criteria; its Goal repeats the entry body. The Goal's "What to do" offers two fixes: make the fixer find the accepted review, or make the first halt's way forward name goto to Code-Burler-Review. It does not say whether landed commit d2661462a already meets it. Closing the task as overtaken, or naming what remains, is a design and scope choice the record leaves open. The run has no plan under _lym/plan to settle it either. Hand the question to the orch.
+- 12-18 20:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 20:06 settle by ly:RELAY: started an answerer for question #9619 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 20:03 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 18:40 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names and needs nothing it makes.
+- 12-18 16:48 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on
+- 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
+- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
+- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
 
 ## T17 creel-machine-ma-followup-2b2ddd
 
@@ -127,28 +150,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
 - 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
-
-## burler-fix-no-review-on-resume
-
-- 12-18 20:10 settle by ly:RELAY: relayed ly:orch's answer to question #9628 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
-- 12-18 20:09 settle by ly:orch: decision add: No test seam: the merge base d2661462a already fixes the bug, so no test can fail there, because A test that fails before the fix cannot exist on a base that already holds the fix; the landed test is the proof.
-- 12-18 20:09 settle by ly:RELAY: handed question #9628 on to ly:orch, because the answerer escalated: The asker needs a decision recorded: an 'Added after Discussion' entry in the run's decision record. An answerer never records a decision, and the asker's task session cannot run lym loom decision add. Only ly:orch or the operator can add it, so the question goes to the orch. The records read here do not state a decision on a test seam, so nothing in them grants this entry.
-- 12-18 20:09 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 20:09 settle by ly:RELAY: started an answerer for question #9628 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 20:09 settle by ly:RELAY: relayed the answerer's answer to question #9626 to ly:burler-fix-no-review-on-resume:darn, because the answerer answered within the run's records
-- 12-18 20:08 settle by ly:RELAY: started an answerer for question #9626 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #9619 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
-- 12-18 20:06 settle by ly:orch: decision add: Close as overtaken by d2661462a, because The writer traced the only counted-Stuck path from the fix row that archives the review to the gate-failed exit, which d2661462a fixes with a test; no other path is known, so the narrower reading is to close rather than widen scope.
-- 12-18 20:06 settle by ly:RELAY: handed question #9619 on to ly:orch, because the answerer escalated: The records do not answer whether the task is overtaken. The decision record has an empty Scope, Decisions and Acceptance criteria; its Goal repeats the entry body. The Goal's "What to do" offers two fixes: make the fixer find the accepted review, or make the first halt's way forward name goto to Code-Burler-Review. It does not say whether landed commit d2661462a already meets it. Closing the task as overtaken, or naming what remains, is a design and scope choice the record leaves open. The run has no plan under _lym/plan to settle it either. Hand the question to the orch.
-- 12-18 20:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 20:06 settle by ly:RELAY: started an answerer for question #9619 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 20:03 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 18:40 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names and needs nothing it makes.
-- 12-18 16:48 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on
-- 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
 
 ## trial-step3-rerun-cs-sbone
 
