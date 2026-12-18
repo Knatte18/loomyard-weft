@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-18T18:29:40Z",
       "started_at": "2026-12-18T18:29:21Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/round-check-unpadded-card-names/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-18T18:31:36Z",
+      "started_at": "2026-12-18T18:29:43Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-18T18:31:35.273781935Z",
+          "end": "2026-12-18T18:31:35.274045508Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-18T18:31:35.347025631Z",
+          "end": "2026-12-18T18:31:35.347207831Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
