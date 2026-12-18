@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T11:36:32Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/guards-refused-scoper-none/_lym/landing/summary.md",
+      "at": "2026-12-18T11:52:51Z",
+      "started_at": "2026-12-18T11:36:37Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T11:48:39.679328752Z",
+          "end": "2026-12-18T11:48:39.693207983Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T11:48:39.743290851Z",
+          "end": "2026-12-18T11:52:44.558451811Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T11:52:44.617543477Z",
+          "end": "2026-12-18T11:52:49.664455283Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T11:52:49.734460698Z",
+          "end": "2026-12-18T11:52:49.94445522Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T11:52:50.003594204Z",
+          "end": "2026-12-18T11:52:50.004024027Z"
+        }
+      ]
     }
   ],
   "product": {
