@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:34:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:35:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 scoper-none-silent-nested-module
+
+- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## T36 trial-writer-task-profile
 
