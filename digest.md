@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:23:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:23:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-landing-wiring
 
+- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
 - 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
