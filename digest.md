@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:48:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:50:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 dobby-pass-wave-cpu
+
+- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
 
 ## tenting-dotnet-nuget-denied
 
@@ -731,9 +735,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 08:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 08:08 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap. The before/after figures cover the host side, the only part the diff changes; the shim, hooks, socket round trip and broker placement reads are unchanged, so the whole commit's delta equals the host delta, and summary.md says plainly what is left out. The whole-commit measurement with the hooks apart goes to a board note as follow-up. F1, F3, F4 were fixed by the round's fixer; no BLOCKING finding open, live gate not red.
-- 12-17 07:49 settle by ly:AUTONOMY: relayed the answerer's answer to question #8857 to ly:gitshim-faster-commit:darn, because the answerer answered within the run's records
-- 12-17 07:49 settle by ly:AUTONOMY: batched the held-turn notice #8858 of ly:gitshim-faster-commit:darn, because an answerer works on its question #8857
-- 12-17 07:48 settle by ly:AUTONOMY: started an answerer for question #8857 from ly:gitshim-faster-commit:darn, because the answerer-start row gives lym the start at the run's level
 
 ## T18 arras-hint-lacks-motif-reason
 
