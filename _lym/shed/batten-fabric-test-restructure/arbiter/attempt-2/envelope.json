@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 sits at the hard cap with one open BLOCKING decision finding, F9, and the segment's extra round was open.\nF9 offers two choices: one more after run on the final tree, or keeping the 9c7c8085e figures and saying so.\nThe record's entry 'After run moves to the final tree' says \"no further after runs\" once its call (a) is spent.\nCall (a) was the 17:27 run on 9c7c8085e, so the record rules out choice 1 and leaves choice 2: accept the unmeasured gap and disclose it.\nThe base census (.scratch/census-fabriccli-before.jsonl, the HubMutation scenario's remove of push-and-unwire-pair) shows the restored `remove` run starting about 60 git processes.\nThat puts fabriccli's fall on the landing tree at roughly 260, above the 250 bar, so the ruling does not hide a likely miss.\nThe dobby test change is in battencli, which has no target.\nThe fix is one round of text edits in three files, so F9 is one fixer round short of closing.\nI granted the extra round and ruled F9 in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue batten-fabric-test-restructure --extra-round --in-scope F9 --why \"Extra round granted for F9. Ruling on F9: the record's entry 'After run moves to the final tree' allows no further after runs, so the 9c7c8085e figures stand; the fixer rewords docs/research/test-git-call-sources.md, docs/research/README.md and _lym/landing/summary.md to say the after run measured tree 9c7c8085e and that the restored remove run in PushAndUnwireATaskPair and the dobby readings test's template copy came later and no run measured them. One round of text edits closes it.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/batten-fabric-test-restructure/_lym/shed/batten-fabric-test-restructure/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/batten-fabric-test-restructure/_lym/shed/batten-fabric-test-restructure/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step batten-fabric-test-restructure --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F9",
+      "call": "Keep the 9c7c8085e after figures (no new after run, per the record entry 'After run moves to the final tree'). Reword docs/research/test-git-call-sources.md (outcome), docs/research/README.md (index entry) and _lym/landing/summary.md (Measured git processes) to say the after run measured tree 9c7c8085e, not the final tree. They must also say that later commits restored the `remove` run in PushAndUnwireATaskPair, which the before run also counted, and moved the dobby readings test onto a template copy, and that no run measured either, so fabriccli's fall on the tree that lands is somewhat below 321."
+    }
+  ]
+}
