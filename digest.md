@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 15:36 settle by tackler: driver restep at blocked of Finalize: tackler resume, to Finalize
 - 12-18 15:36 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-1
 - 12-18 15:28 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
