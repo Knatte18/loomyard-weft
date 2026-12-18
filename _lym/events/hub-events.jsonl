@@ -9784,3 +9784,4 @@
 {"time":"2026-12-18T20:16:40.507977758Z","id":"591f5f108787c0bf","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T20:16:41.628594664Z","id":"1b06b4258a4abd7b","machine":"neve","actor":"ly:DOBBY","slug":"dobby-pass-wave-followup-5af1cb","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T20:17:12.277761387Z","id":"0b2c3c6803724590","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-18T20:17:27.919810826Z","id":"2ae4635b59a7ccc7","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
