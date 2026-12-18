@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:39:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:39:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 dobby-death-unnoticed
@@ -610,6 +610,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 10:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 08:16 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; removed T9 farm-skipped-tests-run-local
 - 12-18 08:15 settle by ly:triage: the triage agent settled its line: tasks made: `farm-release-swa-followup-73d2f5` (`farm-release-swa-followup-73d2f5`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note E3 a draft darn task of profile solid (T21), since it changes a release-fetch protocol that must stay compatible with older farms. It stays a draft with no depends_on because its project unattended-nights is neither a beam nor the bundled-fixes project, so the draft offer releases it with the project.
 - 12-18 07:57 board-write by operator: changed R1 trial-step3-rerun-cs-sbone: depends_on; changed E2 tent-private-mounts: depends_on; changed F2 tenting-dotnet-e100cd-decisions: depends_on; removed T21 tenting-dotnet-nuget-denied
