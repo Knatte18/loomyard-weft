@@ -21,3 +21,17 @@ Reads:
 - `internal/peercli/verbs.go`: runOffer, offeredHubs, offerLogin, offerDestination, runApprove
 - `internal/peercli/cli.go` lines 50-145: deps and productionDeps
 - `internal/peercli/cli_test.go` lines 40-110: the harness type and newHarness
+
+## Batch 03-pairing-code, attempt 1
+
+Card 3 added peerengine.PairingCode(a, b Offer) (pairing.go).
+Card 4 added the pending store (pending.go): PendingOffer, MarkedKey, Pending, PendingSource, ErrPendingFull, RecordPending, PendingOffers, DiscoveryKey, unmarkKey.
+Lists keep first-arrival order, and "oldest" means earliest in that order; a re-exchanged offer keeps its place.
+MakeOffer now removes the peer's mark; Approve does not yet (card 5 does).
+
+Reads:
+- `lymnet/peerengine/pending.go`: the pending store's types, RecordPending, PendingOffers, DiscoveryKey, unmarkKey
+- `lymnet/peerengine/pairing.go`: PairingCode and its constants
+- `lymnet/peerengine/record.go` lines 103-241: Approval, Approve, checkOffer
+- `lymnet/peerengine/offer.go` lines 100-200: BuildOffer, MakeOffer, OfferLogin
+- `lymnet/peerengine/peerengine_test.go` lines 37-119: machineDirs, offerToken, approveFarmPeer, offeredKey helpers

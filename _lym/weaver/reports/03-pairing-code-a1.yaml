@@ -1,0 +1,21 @@
+status: OK
+head_sha: fc3a4f9acda8f1bbbc12c82faad72e5aed93ce61
+journal: |
+  Card 3 added peerengine.PairingCode(a, b Offer) (pairing.go).
+  Card 4 added the pending store (pending.go): PendingOffer, MarkedKey, Pending, PendingSource, ErrPendingFull, RecordPending, PendingOffers, DiscoveryKey, unmarkKey.
+  Lists keep first-arrival order, and "oldest" means earliest in that order; a re-exchanged offer keeps its place.
+  MakeOffer now removes the peer's mark; Approve does not yet (card 5 does).
+reads:
+  - path: lymnet/peerengine/pending.go
+    holds: "the pending store's types, RecordPending, PendingOffers, DiscoveryKey, unmarkKey"
+  - path: lymnet/peerengine/pairing.go
+    holds: "PairingCode and its constants"
+  - path: lymnet/peerengine/record.go
+    lines: 103-241
+    holds: "Approval, Approve, checkOffer"
+  - path: lymnet/peerengine/offer.go
+    lines: 100-200
+    holds: "BuildOffer, MakeOffer, OfferLogin"
+  - path: lymnet/peerengine/peerengine_test.go
+    lines: 37-119
+    holds: "machineDirs, offerToken, approveFarmPeer, offeredKey helpers"

@@ -17,10 +17,10 @@
 - `internal/peercli/doc.go`
 
 **Uses:**
-- `plan:lymnet/peerengine#PendingOffers`
-- `plan:lymnet/peerengine#RecordPending`
-- `plan:lymnet/peerengine#PairingCode`
-- `plan:lymnet/peerengine#PendingOffer.Digest`
+- `lymnet/peerengine#PendingOffers`
+- `lymnet/peerengine#RecordPending`
+- `lymnet/peerengine#PairingCode`
+- `lymnet/peerengine#PendingOffer.Digest`
 - `lymnet/peerengine#BuildOffer`
 - `plan:lymnet/peerengine#ErrTwoPendingOffers`
 - `lymnet/peerengine#Approve`

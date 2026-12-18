@@ -1,10 +1,10 @@
 # Card 3 — pairing-code
 
 **Create:**
-- `plan:lymnet/peerengine#PairingCode` -> `func PairingCode(a, b Offer) (string, error)`
-- `plan:lymnet/peerengine#pairingCodeChars` -> `const pairingCodeChars = 26`
-- `plan:lymnet/peerengine#pairingCodeGroup` -> `const pairingCodeGroup = 4`
-- `plan:lymnet/peerengine_test#TestBothMachinesDeriveTheSamePairingCode` -> `func TestBothMachinesDeriveTheSamePairingCode(t *testing.T)`
+- `lymnet/peerengine#PairingCode`
+- `lymnet/peerengine#pairingCodeChars`
+- `lymnet/peerengine#pairingCodeGroup`
+- `lymnet/peerengine_test#TestBothMachinesDeriveTheSamePairingCode`
 
 **Edit:**
 - `lymnet/peerengine/doc.go`

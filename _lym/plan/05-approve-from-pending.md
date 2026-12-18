@@ -24,10 +24,10 @@
 - `lymnet/peerengine#requireTrust`
 
 **Uses:**
-- `plan:lymnet/peerengine#PendingOffers`
-- `plan:lymnet/peerengine#RecordPending`
-- `plan:lymnet/peerengine#DiscoveryKey`
-- `plan:lymnet/peerengine#unmarkKey`
+- `lymnet/peerengine#PendingOffers`
+- `lymnet/peerengine#RecordPending`
+- `lymnet/peerengine#DiscoveryKey`
+- `lymnet/peerengine#unmarkKey`
 - `lymnet/peerengine#OfferHub`
 - `lymnet/peerengine#pinHubs`
 - `lymnet/peerengine#RootSteps`

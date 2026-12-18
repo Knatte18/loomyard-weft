@@ -1,21 +1,21 @@
 {
   "runGuid": "8ce3b5e9eb06978dbd24329ab7f23bdf",
   "planRecordsCommit": "2382905ff8692f443ac16e570b2c5b06b4480f7e",
-  "planFingerprint": "1e4da5fac1fd1e176a760443982b8696001fc02582bb79060241a35355b38615",
+  "planFingerprint": "007dee50b900fea1af01590aae7ab9336faf4e4e84680c5d29631205706df7bf",
   "planFileHashes": {
     "00-overview.md": "b4fc9ef04764693e962363e373a06d179e4cd09cd5d7beb4a0b0e0899fd604a8",
     "01-tailnet-status.md": "678d923a12a623637ff97d6ef8e657487982eadc1caebc258d4e1eb9ab85bee8",
     "02-offer-public-data.md": "6b6495d94cf6c0f028d28fc9fb24fe3a35a616ac10620713248519c0fdd4de81",
-    "03-pairing-code.md": "d302bb037434753a743496a0c9e8b98656f625f50272adbc53b6ad1faa280ebc",
-    "04-pending-store.md": "6adddc5d45b73d4a217e612e4c9054e1c37f6dbb8882c2daca05c42fd16a2489",
-    "05-approve-from-pending.md": "cca1966d25a67f98b5f64139ac7f06b945923e13a946d9c4fbde36d675fdf8df",
+    "03-pairing-code.md": "81b4bb20b6057230d8951a8edf8f4ced901a7228264ad538db681db3dde9e76f",
+    "04-pending-store.md": "c25fe690c24f126e3fd8828edc07487959ab3e63e1100a55ff92b9cc8e09709e",
+    "05-approve-from-pending.md": "9df1ad6eb76505618db515bf5a574cfa2872dfd06e928ca057954116ea92bb0f",
     "06-package-lines-name-peer-start.md": "d61ed3ebced3b498314763376b8ae35de8803f6fe50873c8071cc8181944ee91",
     "07-hub-facts-reader.md": "d3f191d91333ed43d73f53cf3dfac317609bb64e28d46ff0c0b6b0a86f85c5d2",
-    "08-offer-exchange.md": "caa42fa0e3cf2b857f82352e13b9279441e69a000dfdd81e16bff0de91068b44",
+    "08-offer-exchange.md": "18c2b6700f3fdb21da55a59c30a8fe48dcb9e4191714af1edf4d75e983333c01",
     "09-peer-service-discovers.md": "56b96d0b0f59b452b31fe45f0da01bfdacdc5b2195f92d5f787a9efcb107ef5d",
     "10-release-link.md": "3946c6872eefcfe1bfea7a48c8f94f8413e376c31e56b0cef93213cc7a61129f",
-    "11-approve-by-pairing-code.md": "f4d00fd7ffde8800307674040608c0b5e3067a4ca292075b5c09dd5623ca1901",
-    "12-peer-join.md": "61ffaccb8c4fa28624ec941895a1a8e6a3394522998d1252df84a2e9691b5811",
+    "11-approve-by-pairing-code.md": "e849bec5539b02352dbf5e584265ad3c6e965d8fcb4ef770af56c50efc4e15e9",
+    "12-peer-join.md": "43427e0fd150a032d3124db50f62bef78d7a16c771daf49488967e57c94b9bbb",
     "13-docs-glossary-pattern.md": "1024f84a0cffaf1ab34efe5de8fa85b70a6943b66efdd27708d93123643bb2bd"
   },
   "planOverviewFrameHash": "fa3369b96edc5652f0baabfc0d12f789a0559530ebe2d83e5fc0e3831b8e99ba",
@@ -112,7 +112,7 @@
         "04-pending-store"
       ],
       "profile": "dag",
-      "estimate": 194172,
+      "estimate": 194256,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -128,13 +128,13 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 17400,
+        "read_union": 17484,
         "cards": [
           {
             "card": 3,
             "card_text": 444,
             "reads": {
-              "file:lymnet/peerengine/doc.go": 984,
+              "file:lymnet/peerengine/doc.go": 1068,
               "package:lymnet/peerengine": 2000,
               "tests:lymnet/peerengine": 2000
             },
@@ -145,7 +145,7 @@
             "card": 4,
             "card_text": 852,
             "reads": {
-              "file:lymnet/peerengine/doc.go": 984,
+              "file:lymnet/peerengine/doc.go": 1068,
               "file:pattern/PATTERN-lym-files.md": 3120,
               "package:lymnet/netdirs": 2000,
               "package:lymnet/peerengine": 2000,
@@ -165,7 +165,7 @@
         "05-approve-from-pending"
       ],
       "profile": "dag",
-      "estimate": 149014,
+      "estimate": 149098,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -181,13 +181,13 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 6028,
+        "read_union": 6112,
         "cards": [
           {
             "card": 5,
             "card_text": 1044,
             "reads": {
-              "file:lymnet/peerengine/doc.go": 984,
+              "file:lymnet/peerengine/doc.go": 1068,
               "package:lymnet/peerengine": 2000,
               "tests:lymnet/peerengine": 2000
             },
@@ -434,7 +434,7 @@
         "12-peer-join"
       ],
       "profile": "dag",
-      "estimate": 165334,
+      "estimate": 165406,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -450,13 +450,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 6760,
+        "read_union": 6832,
         "cards": [
           {
             "card": 11,
             "card_text": 876,
             "reads": {
-              "file:internal/peercli/doc.go": 1032,
+              "file:internal/peercli/doc.go": 1104,
               "package:internal/peercli": 2000,
               "tests:internal/peercli": 2000
             },
@@ -467,7 +467,7 @@
             "card": 12,
             "card_text": 852,
             "reads": {
-              "file:internal/peercli/doc.go": 1032,
+              "file:internal/peercli/doc.go": 1104,
               "package:internal/peercli": 2000,
               "tests:internal/peercli": 2000
             },
@@ -589,6 +589,36 @@
       "cardShas": [
         "d6ca93e9137268bc7d8066d6662a5dcecc91fd8e"
       ]
+    },
+    "3": {
+      "slug": "pairing-code",
+      "cards": [
+        "03-pairing-code",
+        "04-pending-store"
+      ],
+      "cardHashes": {
+        "03-pairing-code": "81b4bb20b6057230d8951a8edf8f4ced901a7228264ad538db681db3dde9e76f",
+        "04-pending-store": "c25fe690c24f126e3fd8828edc07487959ab3e63e1100a55ff92b9cc8e09709e"
+      },
+      "startSha": "d6ca93e9137268bc7d8066d6662a5dcecc91fd8e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T15:25:49Z",
+      "begunAt": "2026-12-18T15:25:49Z",
+      "endedAt": "2026-12-18T15:32:35Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-pairing-code",
+        "status": "done",
+        "head_sha": "fc3a4f9acda8f1bbbc12c82faad72e5aed93ce61",
+        "deviations": [
+          "lymnet/peerengine/dirs.go",
+          "lymnet/peerengine/pending.go"
+        ]
+      },
+      "cardShas": [
+        "fc3a4f9acda8f1bbbc12c82faad72e5aed93ce61"
+      ]
     }
   },
   "attempts": [
@@ -611,11 +641,22 @@
       "strandName": "ly:peer-service-pairing:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T15:16:04Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/weaver/reports/03-pairing-code-a1.yaml",
+      "strandGuid": "3a205009f77fcb67f1a199720f38f2a3",
+      "strandName": "ly:peer-service-pairing:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T15:25:49Z"
     }
   ],
   "batchEnds": {
     "1": "bb5c6a474552bf506e6775758339ff17c79f50db",
-    "2": "d6ca93e9137268bc7d8066d6662a5dcecc91fd8e"
+    "2": "d6ca93e9137268bc7d8066d6662a5dcecc91fd8e",
+    "3": "fc3a4f9acda8f1bbbc12c82faad72e5aed93ce61"
   },
-  "lastEnd": "d6ca93e9137268bc7d8066d6662a5dcecc91fd8e"
+  "lastEnd": "fc3a4f9acda8f1bbbc12c82faad72e5aed93ce61"
 }

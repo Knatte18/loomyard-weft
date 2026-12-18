@@ -41,10 +41,10 @@
 - `lymnet/peerengine#Offer.WithHost`
 - `lymnet/peerengine#OfferLogin`
 - `lymnet/peerengine#SSHDAnswers`
-- `plan:lymnet/peerengine#RecordPending`
-- `plan:lymnet/peerengine#PendingOffers`
-- `plan:lymnet/peerengine#DiscoveryKey`
-- `plan:lymnet/peerengine#ErrPendingFull`
+- `lymnet/peerengine#RecordPending`
+- `lymnet/peerengine#PendingOffers`
+- `lymnet/peerengine#DiscoveryKey`
+- `lymnet/peerengine#ErrPendingFull`
 - `lymnet/peerengine#ReadOffer`
 - `lymnet/peerengine#ReadRecord`
 - `lymnet/peerengine#ReadPolicy`

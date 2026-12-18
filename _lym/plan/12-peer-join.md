@@ -19,7 +19,7 @@
 - `plan:lymnet/peerservice#InWSL`
 - `lymnet/tailnet#Read`
 - `lymnet/tailnet#Status.Discovers`
-- `plan:lymnet/peerengine#PendingOffers`
+- `lymnet/peerengine#PendingOffers`
 - `lymnet/peerengine#LackingRootSteps`
 - `lymnet/peerengine#RecordPeerServiceStarted`
 - `lymnet/farmserve#UnitStarts`

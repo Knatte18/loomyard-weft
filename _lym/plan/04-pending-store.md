@@ -1,24 +1,24 @@
 # Card 4 — pending-store
 
 **Create:**
-- `plan:lymnet/netdirs#PeerPendingName` -> `const PeerPendingName = "pending.json"`
-- `plan:lymnet/peerengine#PendingOffer` -> `type PendingOffer struct`
-- `plan:lymnet/peerengine#MarkedKey` -> `type MarkedKey struct`
-- `plan:lymnet/peerengine#Pending` -> `type Pending struct`
-- `plan:lymnet/peerengine#PendingSource` -> `type PendingSource struct`
-- `plan:lymnet/peerengine#PendingOffer.Digest` -> `func (p PendingOffer) Digest() (string, error)`
-- `plan:lymnet/peerengine#ErrPendingFull` -> `var ErrPendingFull error`
-- `plan:lymnet/peerengine#pendingCap` -> `const pendingCap = 64`
-- `plan:lymnet/peerengine#sourceCap` -> `const sourceCap = 8`
-- `plan:lymnet/peerengine#markedCap` -> `const markedCap = 256`
-- `plan:lymnet/peerengine#pendingExpiry` -> `const pendingExpiry = 7 * 24 * time.Hour`
-- `plan:lymnet/peerengine#Dirs.PendingPath` -> `func (d Dirs) PendingPath() string`
-- `plan:lymnet/peerengine#RecordPending` -> `func RecordPending(dirs Dirs, offer Offer, source PendingSource, now time.Time) error`
-- `plan:lymnet/peerengine#PendingOffers` -> `func PendingOffers(dirs Dirs, machine string, now time.Time) ([]PendingOffer, error)`
-- `plan:lymnet/peerengine#DiscoveryKey` -> `func DiscoveryKey(dirs Dirs, peer string, now time.Time) (string, error)`
-- `plan:lymnet/peerengine#unmarkKey` -> `func unmarkKey(dirs Dirs, peer string) error`
-- `plan:lymnet/peerengine#dropMarkedPastCap` -> `func dropMarkedPastCap(dirs Dirs, pending Pending) (Pending, error)`
-- `plan:lymnet/peerengine_test#TestPendingOffersKeepEachAddressToItsCapAndKeepTheirKeys` -> `func TestPendingOffersKeepEachAddressToItsCapAndKeepTheirKeys(t *testing.T)`
+- `lymnet/netdirs#PeerPendingName`
+- `lymnet/peerengine#PendingOffer`
+- `lymnet/peerengine#MarkedKey`
+- `lymnet/peerengine#Pending`
+- `lymnet/peerengine#PendingSource`
+- `lymnet/peerengine#PendingOffer.Digest`
+- `lymnet/peerengine#ErrPendingFull`
+- `lymnet/peerengine#pendingCap`
+- `lymnet/peerengine#sourceCap`
+- `lymnet/peerengine#markedCap`
+- `lymnet/peerengine#pendingExpiry`
+- `lymnet/peerengine#Dirs.PendingPath`
+- `lymnet/peerengine#RecordPending`
+- `lymnet/peerengine#PendingOffers`
+- `lymnet/peerengine#DiscoveryKey`
+- `lymnet/peerengine#unmarkKey`
+- `lymnet/peerengine#dropMarkedPastCap`
+- `lymnet/peerengine_test#TestPendingOffersKeepEachAddressToItsCapAndKeepTheirKeys`
 
 **Edit:**
 - `lymnet/peerengine#MakeOffer`
