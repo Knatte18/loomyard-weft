@@ -1,6 +1,6 @@
 # lym peer start, sshd's keys command, root steps run once and the restart after a reboot
 
-`peer-start-root-steps` · Task · feature, farm, cwd, docs · running · Ahead-Await
+`peer-start-root-steps` · Task · feature, farm, cwd, docs · running · Drift-Baseline
 
 Decision record: [Sketch](decision-peer-start-root-steps.md)
 
