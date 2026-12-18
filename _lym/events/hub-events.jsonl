@@ -9218,3 +9218,4 @@
 {"time":"2026-12-18T15:39:19.390820931Z","id":"c72588af2736456a","machine":"neve","actor":"ly:RELAY","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T15:39:23.694907401Z","id":"55816636d23f7399","machine":"neve","actor":"ly:RELAY","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T15:39:26.038312746Z","id":"7a11ac36b3b51616","machine":"neve","actor":"ly:orch","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"hold lift","why":""}
+{"time":"2026-12-18T15:39:26.263677584Z","id":"1557e0cd2ceefd52","machine":"neve","actor":"ly:orch","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"goto Finalize","why":""}
