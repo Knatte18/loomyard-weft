@@ -31,7 +31,7 @@ Out:
 
 Decision: The task `tenter-bump-v0-12-0` moves lym to tenter's v0.13.0, which holds the `private` section and the nested start's private temporary directory (tenter's task `nested-start-private-tmp-dir`); this design starts from that.
 The policy changes of D4 to D8, D10 and D11 land first in tenter's `cli/testdata/lym-agent/grants.yaml`, with D11's `size` in tenter's code, in a tenter release after v0.13.0.
-That covers the `${agent_cache}` placeholder and grant, the removed agent Go cache grants, `GOCACHE` and `GOMODCACHE` out of `env.set`, the `env.keep` entries of D5, the toolchain grants, the `except` list, the removed git grants, `required` and the sizes.
+That covers the `${agent_cache}` placeholder and grant, the removed agent Go cache grants, `GOCACHE` and `GOMODCACHE` out of `env.set`, the toolchain grants, the `except` list, the removed git grants, `required` and the sizes.
 This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change.
 
 Rationale: `internal/tenting/agentpolicy_test.go` fails while lym's policy and tenter's fixture differ, so a lym-only edit cannot land.
@@ -40,7 +40,7 @@ Rationale: `internal/tenting/agentpolicy_test.go` fails while lym's policy and t
 
 Decision: A gate call from a tented session stays a nested start.
 Its tools write their temporary files beneath the directory tenter v0.13.0 makes for it and names in `TMPDIR`, and their caches beneath the hub's agent cache of D4.
-Every tool write that would land in the home goes to the agent cache through the row's tent settings of D5, which the nested start's lym sets again and the policy's `env.keep` passes on.
+Every tool write that would land in the home goes to the agent cache through the row's tent settings of D5, which the nested start's lym sets again inside the nested confinement, as D5 sets them for every tented start.
 lym's own writes of a nested start, its session directory and the `${account_dir}` stand-in, stay under lym's temp root through the `lym-temp` grant, among lym's own write grants D4 keeps:
 `startTempDir` takes the caller's `TMPDIR` only when it lies directly under that root, and tenter's nested `TMPDIR` lies under `/tmp`.
 
@@ -64,7 +64,12 @@ It replaces the grants `agent-go-build-cache` and `agent-go-module-cache`.
 Before each start lym creates the cache and, beneath it, each value of its row's tent settings that opens with `{agent_cache}`, in place of creating the directories `env.set` names today;
 it creates no other value a tent setting holds, such as `GOTOOLCHAIN=local` or a host path.
 The creation `createGoCachesAhead` in `internal/shuttleengine/tenter.go` runs before an engine's Prepare takes the same new source, so the per-hub cache exists before Codex's writable roots are read.
-The start's resolution refuses a start whose value is a link or does not lie beneath `~/.cache/lym-agent/`, where it refuses an older policy today.
+Both creation sites, the start's resolution and `createGoCachesAhead`, check each `{agent_cache}` value's components beneath `~/.cache/lym-agent/`, the per-hub directory included, without following links,
+and create nothing beneath a link or outside that root; a link above the root, such as a linked `/home`, is not checked.
+`createGoCachesAhead` skips the creation on a failed check and leaves the refusal to the resolution, which refuses before it creates.
+The start's resolution refuses a start whose value is a link, lies beneath a link below that root or does not lie beneath it, where it refuses an older policy today.
+That refusal names the link or value and its way forward: remove the link from a host shell; a re-approval does not clear it.
+It carries the operator-approval mark through the sentinel D13 names, so the run halts for the operator.
 The Codex engine's Prepare adds the per-hub agent cache that `internal/lymdirs` builds to the writable roots it hands Codex, beside the records checkout and git dirs it adds today,
 only while the hub's tenting is on and once the folder exists, as it leaves out a configured root that does not exist;
 `readyHome` in `internal/shuttleengine/codexengine/codexengine.go` assembles those roots.
@@ -74,10 +79,13 @@ The policy's header names what a session can plant in the cache.
 Bound: a session can plant a build-cache entry, a package, or a tool config file under a tool home the tent block points into the cache:
 NuGet's `NuGet.Config` under `DOTNET_CLI_HOME` and cargo's `config.toml` under `CARGO_HOME`, the tool homes D5's C# and Rust settings place there.
 Such a file can add a package feed or name a program, such as cargo's `build.rustc-wrapper`, that later tented starts and host-started tented code runs of the same hub follow.
+A session can also plant a Go test-result entry that a later `go test` of the same hub reports as a pass, a gate's tier run that reuses Go's test results (a tier with `test_cache` and without `NoCarry`) included,
+so one run's session can make another run's gate pass code whose tests fail; every other tier runs with `-count=1` and reads no such entry.
+Today's machine-wide `GOCACHE` carries the same exposure across every hub.
 Only a start that carries its hub's tent settings looks in the cache; no other hub's start reaches it.
 A Codex session writes only its own hub's cache.
-A subdirectory a session replaced with a link that resolves nowhere fails that hub's later starts until the operator removes it from a host shell;
-one that resolves to a directory takes the tool's writes there, where the tent's grants still bound them.
+A component of a tent setting's value that a session replaced with a link refuses that hub's later starts until the operator removes it from a host shell;
+a link a session plants deeper inside a cache takes the tool's writes where it resolves, where the tent's grants still bound them.
 
 Rationale: it keeps builds warm across runs and shrinks the planting reach from the machine to one hub.
 
@@ -85,8 +93,12 @@ Rationale: it keeps builds warm across runs and shrinks the planting reach from 
 
 Decision: Each language row gains a tent block (new) of settings that `internal/tenting` applies to every tented start it builds, a session's, a host-started code run's and a nested code run's alike, and to no untented process.
 A setting may hold `{agent_cache}` (new), which lym fills with D4's directory, and a leading `~/`; a setting whose value is a host path is set only when that path exists at the start.
-Both policy copies' `env.keep` list every tent setting's variable.
+Every tent setting is set inside the confinement through `Confinement.Env`, so it reaches the tool with no `env.keep` entry; a nested start's lym builds its own confinement and sets them again.
 Where a tent setting and a session setting name the same variable, the tent setting's value replaces the session setting's in a tented start, and an untented session keeps the session setting.
+The tented start enforces it: it drops from the env list it passes to `Confinement.LineWithEnv` every name a tent setting sets,
+since that line writes the list's `NAME="$NAME"` words after `Confinement.Env`, and a name left in it would win.
+Today the row's session settings reach such a list through `hubgeom.EnvEntries`, as in a tented rename check.
+A gate tier's own env entry of the same name is dropped the same way, so the tent setting wins over it too.
 
 - Go: `GOCACHE` and `GOMODCACHE` beneath the agent cache, and `GOTOOLCHAIN=local`.
   `GOPROXY` stays in the policy's `env.set` as the `file://` URL of the host's `~/go/pkg/mod/cache/download` then `proxy.golang.org`, and `go-module-downloads` stays a `read` on that path.
@@ -99,18 +111,21 @@ Where a tent setting and a session setting name the same variable, the tent sett
 - TypeScript: `npm_config_cache` beneath the agent cache; the row's session setting `npm_config_cache=~/.npm/agent-sessions` stays for untented sessions; the tent block's value wins in a tented start.
 - Rust: `CARGO_HOME` beneath the agent cache; no host cache is granted.
 
-Bound: a host cache grant shows every project's packages in that cache to every tent, as `go-module-downloads` does today; the grants stay on the narrowest directories, `cache/download` beneath Go's and the package folder for NuGet.
+Bound: a cargo subcommand installed in `~/.cargo/bin` runs in a tent only when `~/.cargo/bin` is on the start's `PATH`, the one D6 resolves for a launch or a code run and the pane shell's for a revival.
+A host cache grant shows every project's packages in that cache to every tent, as `go-module-downloads` does today; the grants stay on the narrowest directories, `cache/download` beneath Go's and the package folder for NuGet.
 
 Rationale: uv, npm and cargo have no mode that reads a read-only cache and writes elsewhere, so each writes its own per-hub cache; Go's file proxy and NuGet's fallback folders read a host cache and write elsewhere.
-A tent block, not the session settings, keeps untented sessions as they are and reaches the code runs that never read the session settings.
+A tent block, not the session settings, keeps untented sessions as they are and reaches every tented code run, the ones that also read the session settings through hubgeom's env entries included.
 
 ### D6 — Toolchains in the home get `exec` at their default directories, and `PATH` is resolved
 
 Decision: The policy grants `exec` on each home toolchain directory at its default path: `~/.local/share/uv/python`, `~/.local/share/fnm/node-versions`, `~/.rustup` and `~/.cargo/bin`.
 Before a start, lym resolves every link along each `PATH` entry of its own process, keeps the resolved entry, and drops an entry that resolves nowhere.
-It builds the resolved `PATH` in both places a start's `PATH` comes from:
+It builds the resolved `PATH` in both places a launch's or a code run's `PATH` comes from:
 the code-run `PATH` it builds from its own environment (`codeRunPath` in `internal/shuttleengine/tentaccount.go`),
-and the pane line `Confinement.LineWithEnv` writes, where lym writes the resolved value `sessionPath` in `internal/shuttleengine/tentaccount.go` computes in place of the `"$PATH"` the line appends today (`outerPathTail` in `internal/tenting/paneline.go`).
+and a session launch's pane line `Confinement.LineWithEnv` writes, where lym writes the resolved value in place of the `"$PATH"` the line appends today (`outerPathTail` in `internal/tenting/paneline.go`).
+`sessionPath` in `internal/shuttleengine/tentaccount.go` computes that value for a launch (`checkTenterStart` in `internal/shuttleengine/tenter.go`) alone;
+a revival's line (`reviveLine`) keeps the pane shell's `"$PATH"` as today, so a revival takes nothing of the reviving process's `PATH`.
 fnm's entry `/run/user/<uid>/fnm_multishells/<id>/bin` thereby becomes the Node install's `bin` beneath `node-versions`.
 On Neve, `readlink -f /run/user/1000/fnm_multishells/<id>/bin` gives `~/.local/share/fnm/node-versions/v22.24.0/installation/bin`, through the links `fnm_multishells/<id>` → `~/.local/share/fnm/aliases/default` → the install.
 The git shim directory is put first after the rewrite, as today.
@@ -119,6 +134,7 @@ On Neve neither file exists under the fnm install.
 
 Bound: a session reads and runs every toolchain installed at those paths, every Node and CPython version included, whatever its hub's language; a toolchain installed elsewhere is not reached.
 A `PATH` entry the pane shell adds after lym builds the line is not seen.
+A revived session gets the pane shell's unresolved `PATH`, so it reaches fnm's Node only once a later launch rebuilds its line.
 An `etc/npmrc` or `lib/node_modules/npm/npmrc` under any Node install refuses every hub's tented starts on that machine.
 
 Rationale: uv's CPython and fnm's Node are unreachable in a tent today, and `node` is on `PATH` only through a link under `/run`; resolving links needs no per-tool query, and the probe keeps a registry token out of the toolchain read.
@@ -162,6 +178,9 @@ Decision: The shipped policy sets `required: true`, so tenter refuses a start on
 lym's refusal of such a start names the missing layer and the way forward: turn `shuttle.tenting` off for the hub.
 `refusedStart` in `internal/shuttleengine/tenter.go` recognises tenter's line opening `tenter: the grants file sets required: true, and a layer is missing:` (tenter v0.12.0 `cli/command.go:571`),
 and replaces the approval way forward with one naming the layer and `shuttle.tenting`.
+It also recognises tenter's line `tenter: <layer> was enforced when config <dir> was approved and is missing now` (tenter v0.13.0's `approval.Check`, refusal `ErrLayerDropped`),
+which tenter's approval check gives ahead of the `required` check, whether or not the copy sets `required`.
+For that line it gives the way forward naming the layer and `shuttle.tenting` beside the approval one, since a copy approved without `required: true` starts once it is approved again.
 It keeps the `RefusalOperatorApproval` mark, so the run halts for the operator as for any other tenter refusal.
 
 Bound: on a machine missing a layer every tented start of every hub is refused and its run halts until the operator turns tenting off or restores the layer; a nested start counts `namespaces` and `proc` as the outer start's.
@@ -192,6 +211,10 @@ Decision: Once every machine that runs a hub with tenting on has the deploy that
 The copy is tracked in the hub's Bolt checkout and so reaches every machine; the operator then approves it with `lym tenter approve` from a host shell on each such machine.
 Until then the start's resolution refuses a start whose approved copy declares no `agent_cache` placeholder, naming the copy;
 its way forward is the copy and the approval on each machine, once every machine that runs the hub has the deploy.
+That refusal, and D4's refusal of a link or outside cache value, carry the operator-approval mark:
+`forAgent` returns them as an error matching a sentinel of `internal/tenting`,
+and where `codeRunConfinement`, `reviveLine` and `checkTenterStart` in `internal/shuttleengine/tenter.go` wrap a `tentConfinement` error matching it,
+they wrap it with `shedengine.MarkRefusal(shedengine.RefusalOperatorApproval, …)`, so the run halts for the operator.
 
 Bound: tented starts of a hub not yet re-approved are refused, and its runs halt until the operator acts.
 Until a machine is approved, that machine's tented starts of the hub are refused.
@@ -213,7 +236,7 @@ Rationale: The note's Decided section is not a recorded operator decision: its b
 ## Constraints
 
 - `PATTERN-tent-exits` holds unchanged: no new trusted route (D9); the check start's probes gain D6's npmrc probe.
-- `PATTERN-language-table`: a language's cache variables live only in its row's tent block; the policy's `env.keep` lists their names because tenter passes only kept variables, and a test holds `env.keep` to the rows.
+- `PATTERN-language-table`: a language's cache variables live only in its row's tent block.
 - `PATTERN-engine-parity`: a Codex session gets the per-hub cache a Claude session gets (D4).
 - `PATTERN-lym-files`: the agent cache's path is named only in `internal/lymdirs`.
 - `env.set` in tenter takes no placeholder and expands only a leading `~/` or `file://~/` (tenter v0.12.0 grants-file document, Placeholders section); `hubgeom`'s expansion of session settings expands only a leading `~/`.
@@ -240,34 +263,40 @@ Rationale: The note's Decided section is not a recorded operator decision: its b
 ## Open risks
 
 - tenter's task `nested-start-private-tmp-dir` is running; D1 and D2 rest on its landing as its board entry describes, and on the tenter hub taking D1's policy changes and D11's `size` into a release, which the orch asks of the tenter orch.
-- The note `trial-step3-rerun-cs-sbone` records as decided that NuGet's http-cache lands in the private home and that tenter binds `~/.nuget/packages` as the global folder; D5 moves the http-cache to the agent cache and the host folder to a fallback folder. Question for the parent: does this design replace that note's NuGet decisions once it lands, with the trial run against v0.13.0 as the note says?
-- With `CARGO_HOME` moved, cargo finds subcommands installed in `~/.cargo/bin` only through `PATH`; rustup's documentation does not settle what its proxies read of `CARGO_HOME`, and Neve has no Rust to try it on.
 - Follow-up for the parent to file as a note: measure a cold restore's sent bytes in each sandbox hub under `mode: log`, which needs the operator's approval of a measuring policy there.
-- Question for the parent: does this design land as one task or several (ledger Q13)?
 
 ## Acceptance criteria
 
 - D1: lym's policy and tenter's fixture parse equal at the required tenter version: `internal/tenting/agentpolicy_test.go` holds it, unchanged in intent.
-- D2: a nested code run inside a tented start writes its temporary files beneath the `TMPDIR` tenter names and its caches beneath the hub's agent cache: a tier-1 test in `internal/tenting`, beside the tier-1 tenter-start tests in `agentpolicy_hub_linux_test.go`, runs `go test` of a small module nested in a tented start and passes; it is a new behaviour, so a new test is admitted.
+- D2: a nested code run inside a tented start writes its temporary files beneath the `TMPDIR` tenter names and its caches beneath the hub's agent cache:
+  `TestAgentPolicy_CodeATaskSessionStartsWritesTheWorktreeAndNotTheAccount` in `internal/tenting/agentpolicy_hub_linux_test.go`, tier 1, which already runs code in a start nested in a session's,
+  gains assertions that the nested code writes beneath tenter's `TMPDIR` and, through a tent setting's variable, beneath the hub's agent cache.
+  The test stages a language row in the copied hub's gate config, so a tent setting reaches the nested start.
 - D3: Review: the policy names no placeholder whose value a tool's answer fills, and no start runs a tool's cache query.
-- D4: the start fills `${agent_cache}` with a directory beneath `~/.cache/lym-agent/` that differs between two hubs and creates it, and the check start refuses a value that is a link or lies outside it: rows of `TestForAgent` in `internal/tenting/tenting_test.go`, tier 0.
+- D4: the start fills `${agent_cache}` with a directory beneath `~/.cache/lym-agent/` that differs between two hubs and creates it, and the start's resolution refuses a value that is a link, lies beneath a link or lies outside it: rows of `TestForAgent` in `internal/tenting/tenting_test.go`, tier 0.
   One row replaces `CreatesTheGoCachesTheEnvNames` and pins the `${agent_cache}` value, built from the row's hub, and its creation; one row pins the refusal of a link or outside value.
 - D5: a tented session's start and a host-started tented code run both carry the row's tent settings with `{agent_cache}` filled, and a host-path setting is left out when the path is missing:
   rows of `TestForAgent` (session start) and of `TestCodeRunConfinement` in `internal/shuttleengine/tenter_test.go` (host-started code run), both tier 0.
   An untented session carries no tent setting's value, and a TypeScript one keeps its session setting `npm_config_cache=~/.npm/agent-sessions`:
   the row `SwitchOffStartsOutsideAnInstalledTenter` of `TestRunner_StartsSessionsInTenter`, tier 0, holds an untented session's line.
-  Every tent setting's variable is in the policy's `env.keep`: a tier-0 test over the language table and the policy, which stays.
 - D6: a `PATH` entry with a link anywhere along it is replaced by its resolved path, one that resolves nowhere is dropped, and the git shim stays first:
-  rows of `TestCodeRunConfinement` (the code-run `PATH`), of `TestRunner_StartsSessionsInTenter` (a session's resolved `PATH`) and of `TestConfinement_Line` in `internal/tenting/tenting_test.go` (the resolved value written in place of `"$PATH"`), all tier 0.
+  rows of `TestTentAccount` in `internal/shuttleengine/tenter_test.go`, tier 0, beside `ACodeRunStartedWithTheShimDirectoryOnPathGetsAPathWithoutIt`, one for a session launch and one for a code run;
+  `ARevivalTakesNothingFromTheStartingProcesssPath` stays as it is.
+  The session row needs the test's `startTentSession` to take the `PATH` seam the code-run and revival rows already use.
+  One row of `TestConfinement_Line` in `internal/tenting/tenting_test.go`, tier 0, pins only that a literal `PATH` value is written in place of `"$PATH"`.
   The check start refuses a start while a granted Node install holds a readable `etc/npmrc` or `lib/node_modules/npm/npmrc`: a row of `TestConfinement_CheckProbesReads` in `internal/tenting/probe_test.go`, tier 1.
 - D7: Review: the `etc` grant's `except` list names the entries D7 lists, in both policy copies.
 - D8: Review: neither policy copy holds a grant on `~/.gitconfig` or `~/.config/git`.
 - D9: Review: `docs/tenter-network.md` says a refused download shows as a budget event sent to the orch, and that the operator raises the budget.
 - D10: a start refused for a missing layer surfaces a message naming the layer and `shuttle.tenting`: a row beside `ARefusedStartStartsNoSession` in `TestRunner_StartsSessionsInTenter`, `internal/shuttleengine/tenter_test.go`, tier 0, asserting the layer and `shuttle.tenting` in the message.
+  A second row beside it, for tenter's line of a layer enforced at approval and missing now, asserts the layer, `shuttle.tenting` and `tenter approve` in the message.
   Review: both policy copies set `required: true`.
 - D11: Review: both policy copies set D11's sizes on the two places.
 - D12: Review: the study's preamble reads `status: acted-on` and its index entry agrees, so `cmd/lym/researchpreamble_test.go` passes; `docs/overview.md` names the per-hub agent cache in place of `~/.cache/lym-agent/go-build` and `go-mod`, and names tenter's `TMPDIR` for a nested start.
-- D13: the check start refuses a start whose approved copy declares no `agent_cache` placeholder, naming the copy and `lym tenter approve`: a row of `TestForAgent` beside `AnAccountDirWithoutTheLoginFileFailsAsAnOlderPolicy`, tier 0.
+- D13: the start's resolution refuses a start whose approved copy declares no `agent_cache` placeholder, naming the copy and `lym tenter approve`: a row of `TestForAgent` beside `AnAccountDirWithoutTheLoginFileFailsAsAnOlderPolicy`, tier 0.
+  The refusal carries the operator-approval mark: a row beside `ARefusedStartStartsNoSession` in `TestRunner_StartsSessionsInTenter`, tier 0, whose `wantRefusal` is `shedengine.RefusalOperatorApproval` for an old copy.
+  Its hub is a Bolt checkout of its own whose policy declares no `agent_cache`, staged as the test stages `inGitCheckHub`.
+  Every other policy the `internal/shuttleengine` and `internal/tenting` tests stage for a start that resolves declares it, `TestTentAccount`'s included.
 
 ## Notes for the plan writer
 
