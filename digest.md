@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:45:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:45:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T51 answerer-swallows-operator-step
@@ -789,12 +789,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:46 board-write by ly:orch: changed T12 autonomy-full-module: released
 
-## entry-type-rule-set
-
-- 12-17 07:45 landing by ly:DOBBY: entry-type-rule-set: landed as f3a30d6b2335
-
 ## Events with no entry
 
+- 12-18 07:45 settle by ly:triage: the triage agent settled its line: tasks made: `answerer-swallows-operator-step` (`answerer-swallows-operator-step`); notes skipped: `tent-private-mounts`; notes waiting: none; notes gone: none; tasks released: `answerer-swallows-operator-step`, because Made B1 a darn task of profile solid (T51), set its six waits and released it. Set triage_skip on E2 because the note says to weigh it only after the C# tent trial lands.
 - 12-18 07:39 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:39 settle by ly:AUTONOMY: dropped ly:git-lookups-in-process:darn's reply #9105, because its forward has no entry in the relay record
 - 12-18 07:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed F1 neve-gate-paral-150fed-decisions: depends_on; removed T33 neve-gate-parallelism-bench
@@ -876,5 +873,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:57 board-write by operator: changed T13 stall-watch-open-concerns: depends_on; created T4 run-machinery-core (task); created T10 autonomy-two-levels (task); created T24 board-triage-start-verb (task); created T25 run-relay-split (task); created T26 autonomy-board-module (task)
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 07:45 board-write by operator: changed T19 skills-only-load-sources: depends_on; changed T18 one-instruction-per-job: depends_on; changed T13 stall-watch-open-concerns: depends_on; removed T4 entry-type-rule-set
 
