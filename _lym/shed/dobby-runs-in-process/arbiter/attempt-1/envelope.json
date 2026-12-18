@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Budget escalation at Code-Review round 1, below the hard cap, with every input read and a green live gate.\nThe one open BLOCKING ledger entry, inprocess-pass-rewrites-process-pause-gate-slug, tracks review finding F1.\nThe fixer's report marks F1 fixed-differently, not deferred, so the budget facts list no deferred BLOCKING finding and the accept is closed.\nThe continue is open, so by the budget rule of the call rules the segment takes its one more round,\nin which the reviewer judges the fixer's answer to F1: an in-process pass no longer rewrites the gate slug, and the open risks name the gap that remains.\nDecision findings F4 and F6 are not ruled here. The verb refuses --in-scope at a budget cause, and the arbiter lists rulings only at a decision escalation or a granted extra round.\nThey stay open for the next round's escalation or for the parent.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue dobby-runs-in-process --why \"budget escalation at round 1, below the hard cap: BLOCKING F1 (inprocess-pass-rewrites-process-pause-gate-slug) is open and not deferred, the accept is closed and the continue is open, so the segment takes one more round for the reviewer to judge the fixer's fixed-differently answer to F1. Decision findings F4 and F6 are not ruled here: --in-scope and rulings do not apply at a budget cause.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/shed/dobby-runs-in-process/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/shed/dobby-runs-in-process/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dobby-runs-in-process --until-stop --arbiter-attempt 1"
+}
