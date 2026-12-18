@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T15:00:34Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/account-cap-after-quota-reset/_lym/landing/summary.md",
+      "at": "2026-12-18T15:06:16Z",
+      "started_at": "2026-12-18T15:00:41Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T15:04:59.708905707Z",
+          "end": "2026-12-18T15:04:59.726842987Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T15:04:59.799361795Z",
+          "end": "2026-12-18T15:06:10.272487225Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T15:06:10.374886822Z",
+          "end": "2026-12-18T15:06:14.782635674Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T15:06:14.84536335Z",
+          "end": "2026-12-18T15:06:15.017379647Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T15:06:15.075255768Z",
+          "end": "2026-12-18T15:06:15.075390821Z"
+        }
+      ]
     }
   ],
   "product": {
