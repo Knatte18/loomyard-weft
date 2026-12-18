@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Budget escalation at round 1. Every input was read and the live gate is green.
+  One BLOCKING ledger entry is open, orch-role-user-note-pointer-unnamed, which tracks review finding F2.
+  The fixer report does not defer it. It marks it fixed, and commit 06fcd3a68 changes contracts/orchrole/orch-role.md:393
+  so the line names the user note rule of `lym board policy notes`.
+  The budget facts say the accept is closed and the continue is open.
+  By the call-rules budget rule, an open BLOCKING finding that is not deferred, with the continue open, gets a continue.
+  The continue buys one more round, and that round's review checks the F2 fix that is already in place.
+  The task's scope is closed, so no decision was recorded and no rulings are listed.
+verbs:
+  - |-
+    lym loom circling continue skills-only-load-sources

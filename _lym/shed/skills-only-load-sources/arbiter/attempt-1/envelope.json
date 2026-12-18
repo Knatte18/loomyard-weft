@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Budget escalation at round 1. Every input was read and the live gate is green.\nOne BLOCKING ledger entry is open, orch-role-user-note-pointer-unnamed, which tracks review finding F2.\nThe fixer report does not defer it. It marks it fixed, and commit 06fcd3a68 changes contracts/orchrole/orch-role.md:393\nso the line names the user note rule of `lym board policy notes`.\nThe budget facts say the accept is closed and the continue is open.\nBy the call-rules budget rule, an open BLOCKING finding that is not deferred, with the continue open, gets a continue.\nThe continue buys one more round, and that round's review checks the F2 fix that is already in place.\nThe task's scope is closed, so no decision was recorded and no rulings are listed.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue skills-only-load-sources"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/skills-only-load-sources/_lym/shed/skills-only-load-sources/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/skills-only-load-sources/_lym/shed/skills-only-load-sources/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step skills-only-load-sources --until-stop --arbiter-attempt 1"
+}
