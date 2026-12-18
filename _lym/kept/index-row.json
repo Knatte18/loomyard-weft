@@ -1,0 +1,17 @@
+{
+  "slug": "guards-refused-scoper-none",
+  "handle": "T30",
+  "title": "Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "46dab74f33b19ec579e7854b9dbb84636de3f547",
+  "landing_time": "2026-12-18T12:19:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
