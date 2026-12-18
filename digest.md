@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-18T08:57:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## dobby-pass-wave-cpu
+
+- 12-18 08:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 08:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 08:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap, since the per-hour process and CPU figure needs a deployed dobby with about ten runs, and it is filed as a follow-up to measure after deploy. F4 accepted as a gap: the skip covers the go-driven running child, go being the template default driver, and the llm-driven and spent-halted cases are filed as a follow-up. Neither ruling leaves fixer work. The segment continues without in-scope findings because the judge's CONTINUE verdict stands on gating F1, whose round-1 fix (with the F3, F5 and F6 fixes) still needs the round-2 re-review its focus file sets up.
+- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
+- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
+- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
+
 ## E4 dobby-pass-wave-followup-5af1cb
 
 - 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 dobby-pass-wave-followup-004f87
 
 - 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
-
-## dobby-pass-wave-cpu
-
-- 12-18 08:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 08:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap, since the per-hour process and CPU figure needs a deployed dobby with about ten runs, and it is filed as a follow-up to measure after deploy. F4 accepted as a gap: the skip covers the go-driven running child, go being the template default driver, and the llm-driven and spent-halted cases are filed as a follow-up. Neither ruling leaves fixer work. The segment continues without in-scope findings because the judge's CONTINUE verdict stands on gating F1, whose round-1 fix (with the F3, F5 and F6 fixes) still needs the round-2 re-review its focus file sets up.
-- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
-- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
-- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
 
 ## tmuxkit-closure-cut
 
