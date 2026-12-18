@@ -1,52 +1,46 @@
-# Abandoning a paused or cancelled run no longer hangs on waits
+# Stop `fabric remove` and `batten cancel` hanging on a held run
 
-Two waits made it slow to abandon a run held at an agent's question.
+Abandoning a run that was paused, or that waited at a writer's question, could hang or take most of a minute.
+On a paused run, `lym fabric remove` waited out its bound on a run-lock holder it would let pass anyway.
+An unpaused run at a question was not read as quiet at all.
+`lym batten cancel <slug> --remove` blocked on a second background child that needed the first one's lock.
 
-**`lym fabric remove` on a paused run.**
-A paused pair skips the quiet wait.
-The removal then waits for the pair's run lock before it ends the pair's processes.
-That wait ran its full two-minute bound before it judged the lock's holder.
-Under a pause, with no parent lock record naming the pair, the holder always passes at that point.
-A step waiting on its interrupted agent therefore made the removal hang for minutes, though it was going to pass.
-`awaitRunLockOrPass` now judges the holder on its first probe.
-A holder that passes, paused or waiting at the network gate, passes at once.
-Only a holder that would be refused is waited for.
-`lym reed down` shares this wait and gains the same behaviour.
+## What changes
 
-**`lym batten cancel <slug> --remove`.**
-The cancel removed the pair, which hands its origin steps to a detached teardown child that holds the slug's teardown lock.
-It then discarded the task branch through a second teardown child.
-That child waited up to the teardown wait for the same lock, so the cancel blocked until the first child's pushes ended.
-The removal now carries the discard itself.
-`pairteardown.Request.DiscardTaskBranch` routes to the new `Topology.RemoveDiscardingTaskBranch`,
-which sets `DiscardTask` on the removal's remote job.
-The holder of the lock runs the discard last, under the lock it already holds,
-once the job and its follow-up ran with no failure that stopped them.
-When the removal handed its remote steps off, the cancel returns without probing origin or discarding.
-When the removal ran with no hand-off, the cancel discards the branch itself, as before.
-That covers a review pair removed locally and a pair of which nothing was left.
+- A run-lock holder that passes now does so at once.
+  One passes when it is waiting at the network gate,
+  or when a pause stopped the agents and no parent lock record names the slug.
+  Any other holder still gets the bounded wait and is refused if it remains.
+  This applies to `lym reed down` as well as to removal.
+- `lym fabric remove` now also treats a pair whose agents are idle at a question as quiet.
+  It can end a run that is waiting for an answer without pausing it first.
+  A parent lock record naming the slug still keeps a run-lock holder from passing.
+- `lym batten cancel <slug> --remove` returns once the local removal is done.
+  The background child that runs the remote teardown now archives and deletes the task branch as its last step,
+  whether or not the branch's work landed, as the cancel did itself before.
 
-## Design decisions
+## Decisions to know
 
-- A failed discard in the child is one more failed step of the remote teardown.
-  It is logged, mailed with the remote steps' notice, and keeps the pending-teardown record,
-  whose way forward is the cancel's own re-run.
-  That re-run finds the pair gone and discards the branch in process.
-- The child has no topology, so it loads the hub's fabric config afresh for the discard.
-- `DiscardTaskBranch` is ignored in local mode.
-- A cancel whose removal handed its steps off reports no archive tags, since the child makes them after the cancel returns.
-- An unpaused run whose agent sits idle at a question is not yet read as quiet.
-  `fabric remove` still waits its quiet bound, then refuses with the way forward to pause the run.
-  With the change above, a removal after that pause finishes at once.
-  Reading an idle agent as quiet needs the provider-specific pane readings the pause uses,
-  which this change leaves for a separate change.
+- "Idle at a question" means at least one agent is asking, or ended its turn without its run's output files.
+  Every other agent must be dead, or be a loom driver that has parked or only waits on background work.
+  A session state that cannot be read keeps the wait.
+- Only `lym fabric remove` reads a question as quiet (`Request.QuietAtQuestion`).
+  `lym reed down` does not.
+- When the cancel hands the discard to the child, its `archive_tags` is empty, since the tags are made after it returns.
+- The discard is skipped only when a failure stopped the remote job.
+  A delete on origin that reached the repository and failed does not stop the job, so the discard still runs.
+  A failed discard is mailed with the remote steps' notice and names the cancel to run again.
 
 ## To check by hand
 
-- On a live hub, pause a run whose writer waits at a question, then run `lym fabric remove <slug>`.
-  It should finish in seconds.
-- Run `lym batten cancel <slug> --remove` on a run with a task branch on origin.
-  It should return in seconds, and the branch should later be archived and gone from origin.
+None of these was run against a live hub.
+
+- Run `lym fabric remove <slug>` on a run whose writer is idle at a question, and on a paused run.
+  Both should finish in seconds.
+- Run `lym batten cancel <slug> --remove` and check that it returns without waiting on origin,
+  and that the task branch is afterwards archived and deleted, locally and on origin.
+- The teardown child's task-branch discard (`internal/fabricengine/remoteteardown.go`) deletes a branch on origin.
+  Its test runs the discard in process, so check it from a real detached child.
 
 ## Merge danger
 
