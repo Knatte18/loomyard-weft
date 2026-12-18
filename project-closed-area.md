@@ -55,7 +55,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver | Darn-Write | neve | `B [2]` | 1h<br>11m | shuttle |
+| T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver | Drift-Verify | neve | `B [2]` | 1h<br>11m | shuttle |
 
 ## Layer A (1)
 
@@ -67,5 +67,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light |  |  |  | 5m<br>5m | shuttle |
+| T4 | `draft` **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light |  |  |  | 6m<br>5m | shuttle |
 | T5 | `draft` **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid |  |  |  | 5m<br>4m | shuttle |
