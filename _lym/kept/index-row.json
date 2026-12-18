@@ -1,0 +1,16 @@
+{
+  "slug": "finalize-gate-reruns-same-head",
+  "handle": "T9",
+  "title": "Finalize runs the whole landing gate again on a head it already passed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "31bc25c34be85a53b18c10e91d5cc9bb3f23c0a9",
+  "landing_time": "2026-12-18T11:27:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
