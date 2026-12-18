@@ -2,7 +2,7 @@
 
 `account-cap-after-quota-reset` · Task · bug, dobby, claude
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md)
+Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md)
 
 Imported from [issue #481](https://github.com/Knatte18/loomyard/issues/481).
 
