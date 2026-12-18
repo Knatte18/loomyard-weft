@@ -55,19 +55,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | landing · Finalize | neve | `A [1]` | 1d<br>25m |  |
+| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | landing · Finalize | neve | `A [1]` | 1d<br>26m |  |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | `ten:T2`<br>T2 |  |  | 29m<br>23m | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | `ten:T2`<br>T2 |  |  | 30m<br>24m | shuttle, cwd, gate, codex, docs |
 
 ## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | `draft` **Every tented start is refused: the write probe counts the private home as the host**<br>• On tenter v0.13.0 the start check reports ~/.local/state/lym/git-shim as writable, though the write lands in the private tmpfs home | [`tent-probe-private-home`](design-tent-probe-private-home.md) | darn · solid |  |  |  | 13m<br>3m | shuttle |
+| T16 | `draft` **Every tented start is refused: the write probe counts the private home as the host**<br>• On tenter v0.13.0 the start check reports ~/.local/state/lym/git-shim as writable, though the write lands in the private tmpfs home | [`tent-probe-private-home`](design-tent-probe-private-home.md) | darn · solid |  |  |  | 14m<br>4m | shuttle |
 
 ## Features (1)
 
