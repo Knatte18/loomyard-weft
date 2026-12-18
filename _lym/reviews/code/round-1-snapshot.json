@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "bb4c9e9e5070cfc67461abf960ca44875f4c5b19",
+  "added_decisions": [
+    {
+      "title": "Guards in the implementing gates, unrun changed tests named and shown to the review",
+      "digest": "1a3445318128fed52ce763accde676b4a42b1a1d248cb194b99640d5f30d9081"
+    }
+  ]
+}
