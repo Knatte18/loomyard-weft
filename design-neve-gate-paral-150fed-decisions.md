@@ -2,8 +2,6 @@
 
 `neve-gate-paral-150fed-decisions` · Note · feature
 
-Depends on: [`neve-gate-parallelism-bench`](design-neve-gate-parallelism-bench.md)
-
 Report: `docs/research/neve-gate-parallelism-bench.md`.
 
 Three whole-tree `tier2` calls on Neve with `--host local`, under seven other runs:

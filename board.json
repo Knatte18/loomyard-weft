@@ -968,29 +968,6 @@
       "project": "gate-speed"
     },
     {
-      "id": 2996,
-      "handle": "T33",
-      "slug": "neve-gate-parallelism-bench",
-      "title": "Measure gate parallelism on Neve at -p 4, 6 and 8",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Research: does a higher -p and GOMAXPROCS shorten a whole-tree tier2 call on Neve without slowing the agents.",
-      "body": "## Question\n\nNeve runs each gate tier with `-p=4` and `GOMAXPROCS=4` on 12 threads when the farm is not reachable,\nwhich is the common case whenever Septim is down (`docs/research/finalize-webster-gate-time.md`, finding 4).\nFind whether a higher value shortens a whole-tree tier2 call on Neve without slowing the agents' work beside it.\n\n## Caps\n\n- Three settings: `-p=4`/`GOMAXPROCS=4`, `-p=6`/`GOMAXPROCS=6` and `-p=8`/`GOMAXPROCS=8`.\n- One whole-tree tier2 call per setting on Neve with `--host local`, at most one repeat each, six calls at most.\n- The calls run from the run's own worktree, one at a time, at a moment when the hub runs at most two other runs; the report notes how many ran.\n- Times are compared only between these calls on the same machine.\n- No change to the gate's config or code.\n\n## Report\n\nThe report lands under `docs/research/` as the run's commit.\nIt gives each setting's wall time, CPU time and processes from `lym gate report`,\nand the load of other runs during each call, and recommends a value or none.\n",
-      "status": "done",
-      "created": "2026-12-17T15:12:20Z",
-      "revised": "2026-12-17T15:12:20Z",
-      "released": "2026-12-17T15:12:38Z",
-      "profile": "research",
-      "project": "gate-speed"
-    },
-    {
       "id": 2997,
       "handle": "T35",
       "slug": "tmuxkit-closure-cut",
@@ -1243,7 +1220,6 @@
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
-        "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
         "hubforge-pair-templates",
         "git-lookups-in-process",
@@ -1285,7 +1261,6 @@
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
-        "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
         "hubforge-pair-templates",
         "git-lookups-in-process",
@@ -1329,7 +1304,6 @@
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
-        "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
         "hubforge-pair-templates",
         "git-lookups-in-process",
@@ -1575,7 +1549,6 @@
         "gate-package-rat-followup-6a6f0c",
         "farm-own-user-test-leftover",
         "farm-skipped-tests-run-local",
-        "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
         "hubforge-pair-templates",
         "git-lookups-in-process",
@@ -1618,7 +1591,6 @@
         "gate-package-rat-followup-6a6f0c",
         "farm-own-user-test-leftover",
         "farm-skipped-tests-run-local",
-        "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
         "hubforge-pair-templates",
         "git-lookups-in-process",
@@ -1648,9 +1620,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "neve-gate-parallelism-bench"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Report: `docs/research/neve-gate-parallelism-bench.md`.\n\nThree whole-tree `tier2` calls on Neve with `--host local`, under seven other runs:\n`-p=4` took 559 s, `-p=6` 519 s and `-p=8` 441 s, for 1,276, 1,425 and 1,448 s of test-binary CPU.\n\nFindings that ask for a decision:\n\n- `-p=8` cut wall time by 21 %, but its one call failed `internal/creelcli`'s `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` on a 3 s creel socket answer window under a load average of 83.\n  Decide whether to repeat the `-p=8` call to see if the failure recurs,\n  or to widen that 3 s window and then raise Neve's fallback `-p` and `GOMAXPROCS` to 8.\n- `-p=6` saved 7 % on one call, within what load alone could move; the report recommends no change for it alone.\n- `TestTypingLag` failed at every setting: the reed server's status-format lines hold no `#()` job.\n  The finalize key skips it; decide whether it needs its own fix.\n",
