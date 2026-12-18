@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:26:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:27:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## planparser-extensionless-targets
+
+- 12-18 14:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F2 (LOW, decision) accepted as a gap, as the parent's and the round-1 arbiter's rulings in the decision record already settle (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up already on the board as planparser-exten-followup-8869ec). Round 2 is at the hard cap, CONVERGED, no open BLOCKING finding, no refusal, live gate not red; the ruling leaves no fixer work.
+- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
+- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## T14 planparser-exten-followup-8869ec
 
@@ -10,16 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: waits its listing names; the task shares the loom label with each.
 - 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
 - 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
-
-## planparser-extensionless-targets
-
-- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
-- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## autonomy-board-module
 
