@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:44:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:45:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 dobby-catchup-board-ahead
@@ -891,6 +891,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 14:45 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-catchup-board-ahead` (`dobby-catchup-board-ahead`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-catchup-board-ahead`, because B1 waited only on open tasks, so it became a draft darn task of profile light (a bug on dobby and board); its waits were set and the task released.
 - 12-18 14:43 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-catchup-board-ahead, because the note-to-task row gives the module the line's notes
 - 12-18 14:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:41 board-write by operator: changed T13 stall-watch-open-concerns: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T44 stencil-shared-run-calls: depends_on; changed T34 hubforge-batten-beam-board-fab: depends_on; changed T6 pattern-md-at-headroom: depends_on; changed T12 deps-by-touched-paths: depends_on; removed T26 autonomy-board-module
@@ -987,5 +988,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:13 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T15 farm-slots-from-approval: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T34 farm-release-swap-back: depends_on; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; removed T14 lymnet-farm-layer
 - 12-17 15:05 settle by ly:triage: the triage agent settled its line: tasks made: `farm-own-user-test-leftover` (`farm-own-user-test-leftover`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `farm-own-user-test-leftover`, because Made the lone bug note a darn task with profile solid, since its fix removes sub-uid trees under the shared temp root, set the waits the line names and released it; the chain notices are covered by waiting on creel-machine-mail-peer-links and the rest.
 - 12-17 14:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 14:45 board-write by operator: changed F4 test-git-call-sources-decisions: depends_on; removed T9 test-git-call-sources
 
