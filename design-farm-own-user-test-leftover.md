@@ -1,6 +1,6 @@
 # A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup
 
-`farm-own-user-test-leftover` · Task · bug, farm, cleanup
+`farm-own-user-test-leftover` · Task · bug, farm, cleanup · starting · Worktree-Create
 
 Depends on: [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md)
 
