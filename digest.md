@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:30:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:30:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typing-lag-no-status-job
+
+- 12-18 17:30 settle by ly:RELAY: started an answerer for question #9468 from ly:typing-lag-no-status-job:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 17:25 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:48 board-write by ly:orch: changed T25 typing-lag-no-status-job: depends_on
+- 12-18 16:44 board-write by ly:orch: changed T25 typing-lag-no-status-job: touches
+- 12-18 15:54 board-write by ly:triage: changed T25 typing-lag-no-status-job: released, status draft → none, because Release of the task made from note typing-lag-no-status-job; deps set.
+- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
+- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## burler-fix-rerun-no-review
 
@@ -59,16 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
 - 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
-
-## typing-lag-no-status-job
-
-- 12-18 17:25 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:48 board-write by ly:orch: changed T25 typing-lag-no-status-job: depends_on
-- 12-18 16:44 board-write by ly:orch: changed T25 typing-lag-no-status-job: touches
-- 12-18 15:54 board-write by ly:triage: changed T25 typing-lag-no-status-job: released, status draft → none, because Release of the task made from note typing-lag-no-status-job; deps set.
-- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
-- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## weave-batch-skew-misclassed
 
