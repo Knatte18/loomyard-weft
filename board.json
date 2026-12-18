@@ -323,38 +323,6 @@
       "project": "closed-area"
     },
     {
-      "id": 3012,
-      "handle": "T45",
-      "slug": "weave-batch-skew-misclassed",
-      "title": "Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "loom",
-        "webster",
-        "shed"
-      ],
-      "issues": [
-        485,
-        487
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/websterengine",
-        "internal/loomengine/anomaly.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Two webster fixes.\n\n## Cold fixer leaves an edit uncommitted (issue #487)\n\nA card gate's cold fixer edited a file outside the card's work (`choicePeriod` in `farmchoice_test.go`) and left it uncommitted,\nso the edit went into the card's commit.\nIn another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.\n\nAfter the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made,\nor refuse to go on while its edits are uncommitted.\n\n## A build skew in a Weave batch is classed escalation-to-human (issue #485)\n\nA run halted `blocked` at Weave with anomaly `escalation-to-human` for a stencil build skew:\nthe stencil was written by a newer lym build than the running one.\nlym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk,\nbut `loomengine.ClassifyHalt` gives that kind to a `failed` state only.\nThe stop also carries two ways forward: the skew's own (restart the driver) and the generic \"fix what the stop names, then re-step the Weave row\".\n\nCarry the skew class through weaver's batch stop, so a stencil or config skew in a batch is classed `build-skew`.\n",
-      "status": "done",
-      "created": "2026-12-18T06:33:48Z",
-      "revised": "2026-12-18T16:47:50Z",
-      "released": "2026-12-18T06:36:47Z",
-      "profile": "solid"
-    },
-    {
       "id": 3021,
       "handle": "T20",
       "slug": "gate-place-ignores-host-load",
@@ -579,31 +547,6 @@
       "profile": "light"
     },
     {
-      "id": 3050,
-      "handle": "T14",
-      "slug": "planparser-exten-followup-8869ec",
-      "title": "CardPackages lists a path written then removed within one gated card set",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/planparser"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "In internal/planparser/targetdirs.go, CardPackages keeps a target that one card in the gated set writes (writtenTo) and a later card in the same set deletes or moves away (removedFrom). The path is gone at gate time, so it cannot be remapped or recognised from disk, and ./\u003cpath\u003e still reaches go test. An example is cards [edit(\"x/record#\"), deleted(\"x/record#\")] gated together. This applies to an extensionless file and to a removed Go directory alike. One possible rule is to drop an entry whose directory is missing from disk and that a later card's cover or Move source names, whatever writtenTo says. Before building it, check whether a --card gate can run before every named card has run. The run planparser-extensionless-targets accepted this gap as outside its goal (review finding F2, round 1).\n\nThe arbiter of run planparser-extensionless-targets left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: a file that an earlier card in a gated set writes and a later card removes is still listed for go test. This predates the diff and is outside the goal of counting an on-disk extensionless file target for its parent directory, so this run builds no rule for it.\n",
-      "status": "done",
-      "created": "2026-12-18T14:25:29Z",
-      "revised": "2026-12-18T16:47:55Z",
-      "released": "2026-12-18T14:26:11Z",
-      "profile": "light"
-    },
-    {
       "id": 3051,
       "handle": "T15",
       "slug": "dobby-catchup-board-ahead",
@@ -696,7 +639,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
         "farm-skipped-tests-hide-failures",
         "burler-fix-rerun-no-review",
@@ -727,7 +669,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "weave-batch-skew-misclassed",
         "burler-fix-rerun-no-review",
         "circling-continue-ignores-grant",
         "round-check-unpadded-card-names",
@@ -758,7 +699,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
         "farm-skipped-tests-hide-failures",
         "burler-fix-rerun-no-review",
@@ -995,7 +935,6 @@
         "creel-machine-mail-peer-links",
         "peer-service-pairing",
         "farm-own-user-test-leftover",
-        "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
         "farm-release-swa-followup-73d2f5",
         "farm-skipped-tests-hide-failures",
