@@ -15,7 +15,7 @@ A change to any of those 13 packages reached every tested package in the import 
   None of these reaches `lymdirs`, `logger`, `lymcwd`, `fsx`, `dotgit`, `weftname` or `agentname`.
 - **`internal/testkit/tmuxkit` keeps the hermetic tmux servers.**
   It keeps `Socket`, `KillOnCleanup`, `PackageServer`, `ConfigText` and `ServerEnviron`.
-  Only the 16 test packages that start a tmux server import it.
+  Only test packages that start a tmux server import it, directly or through a test-support kit.
 - **Every `TestMain` calls `testmain.Main`.**
   The tests that used the probes, the pusher kill or the stale socket now call them on `testmain`.
 - **`lymtemp` takes its run lock without lym's directory names.**
@@ -83,6 +83,10 @@ A change to `internal/lock` outside `oslock`, such as its tracked-lock paths, no
 - **The limit of the import graph stays.**
   A test package can still break on a change the cut graph no longer links to it, as the gate-time study's section 4.A states.
   A whole-tree run still catches such a break.
+- **`internal/testkit/lymbin`'s measured cost depends on the machine, not on this change.**
+  Where `go build` stamps version-control info, the package's three builds of `./cmd/lym` start 12 git processes, giving 20 processes and 12 git calls.
+  Where it does not, the same tests count 8 and 0.
+  Runs of unrelated branches show the same split, and this branch changes only the package's `TestMain` entry point.
 - The study's preamble and index entry record that its section 5.3 is acted on.
 
 ## Merge danger
