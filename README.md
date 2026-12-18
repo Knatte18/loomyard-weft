@@ -49,8 +49,8 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light |  | 4 |  | 3h<br>3h | loom, landing |
-| T37 | **Build pairs into hubforge templates once per test binary**<br>• Fixture git is 52 percent of seven git-heavy packages, most of it a pair built per test; build pairs into shared templates. | [`hubforge-pair-templates`](design-hubforge-pair-templates.md)<br>[Sketch](decision-hubforge-pair-templates.md) | raddle |  | 5 |  | 19h<br>2h | testkit, fabric, gate |
+| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light |  | 3 |  | 3h<br>3h | loom, landing |
+| T37 | **Build pairs into hubforge templates once per test binary**<br>• Fixture git is 52 percent of seven git-heavy packages, most of it a pair built per test; build pairs into shared templates. | [`hubforge-pair-templates`](design-hubforge-pair-templates.md)<br>[Sketch](decision-hubforge-pair-templates.md) | raddle |  | 4 |  | 19h<br>2h | testkit, fabric, gate |
 
 ### Layer A (2)
 
@@ -100,7 +100,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light |  | 2 |  | 1d<br>1d | farm, gate, config |
+| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light |  | 1 |  | 1d<br>1d | farm, gate, config |
 
 ### Layer A (2)
 
@@ -175,19 +175,19 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T9 | **Finalize runs the whole landing gate again on a head it already passed** | [`finalize-gate-reruns-same-head`](design-finalize-gate-reruns-same-head.md) | darn · solid | starting · Worktree-Create | neve |  | 1h<br>51m | landing, gate |
 | T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | starting · Worktree-Create | neve |  | 1d<br>1d | loom |
 | T14 | **Let the listing hub orch run lym drift defer on a sandbox hub**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) | darn | starting · Worktree-Create | neve |  | 1d<br>4h | drift |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Finalize runs the whole landing gate again on a head it already passed** | [`finalize-gate-reruns-same-head`](design-finalize-gate-reruns-same-head.md) | darn · solid |  | 1 |  | 1h<br>51m | landing, gate |
-| T41 | **Let every stencil include a fragment** | [`stencil-fragment-includes`](design-stencil-fragment-includes.md) | darn |  | 3 |  | 19h<br>19h | stencil |
+| T41 | **Let every stencil include a fragment** | [`stencil-fragment-includes`](design-stencil-fragment-includes.md) | darn |  | 2 |  | 19h<br>19h | stencil |
 
 ### Layer A (3)
 
@@ -263,7 +263,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **The dobby runs in the orch pane scope, is OOM-killed with it, and nobody restarts it**<br>• A dobby started from the orch pane shares its 8 GiB cap with every batten run; at 09:20 the kernel killed it and the queue stood 2h20m. | [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md) |  | 2m<br>0m | dobby, orch |
-| B2 |  | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) |  | 0m<br>0m | gate, landing, darn, dobby |
+| B2 |  | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) |  | 1m<br>1m | gate, landing, darn, dobby |
 | B3 |  | **Burler fork audit fails a run on a push to a bare repository the fork created in the same command** | [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md) |  | 0m<br>0m | burler, process |
 
 ### Enhancements (1)

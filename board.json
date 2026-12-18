@@ -1740,6 +1740,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nRun git-lookups-in-process, Finalize, 2026-12-18, holding the parent lock on `main` from 09:57:\nthe head stayed at d135580de from 09:57:40 on.\n\n- 09:57–10:10: `lym gate test --wait --gate finalize` failed in its test runs.\n- 10:10–10:11: the failed tests ran once more on the same head and passed.\n- 10:11–10:16: the whole finalize gate ran again and passed; the trace logs \"post-merge landing gate passed\".\n- 10:16: `TestCLIForm_EveryCommand` ran alone, then the whole finalize gate started a third time on the same head.\n\nFive other runs waited at Finalize for the same parent lock meanwhile,\nso each landing gate run under the lock adds its wall time to every queued landing.\n\n## Idea\n\nOnce a landing gate passed on a head, Finalize runs no other whole gate on that head while it holds the parent lock.\nA rerun of failed tests that passes settles those tests; the gate goes on from there rather than starting over.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-18T09:20:26Z",
       "revised": "2026-12-18T09:49:57Z",
       "released": "2026-12-16T18:31:56Z",
