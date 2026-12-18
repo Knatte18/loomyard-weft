@@ -1,23 +1,33 @@
-# Skip git's ref lock files in go-git ref listings
+# gitrepo: skip git's ref lock files when listing refs
 
-Listing a repository's branches or tags through gitrepo's go-git reads failed with `ref file is empty` whenever another git process was updating a loose ref at that moment.
-A teardown that listed the branches of a weft repository halted on it, and a run moments later found no empty file under `.git/refs`.
+A ref listing through `internal/gitrepo` failed with `gitrepo: list branches: ref file is empty` while another git process was updating a ref.
+It halted a remote teardown at the archive of its records;
+a repeat run succeeded, since no empty file remained by then.
 
-git updates a loose ref by creating `<ref>.lock`, writing the new value into it and renaming it over the ref.
-go-git's loose-ref walk reads every file under `refs/` as a ref, lock files included:
-on a lock file still empty it fails the whole listing with `ErrEmptyRefFile`,
-and on one already written it lists a branch named `<ref>.lock`.
+## Cause
 
-The go-git handle's filesystem in `internal/gitrepo/gogit.go` now drops every file ending in `.lock` from its listings of `refs/` and the directories under it, as `git for-each-ref` does.
-No valid ref name ends in `.lock`, so no real ref is hidden.
-The fix covers every go-git read that walks the refs, `BranchRefs`, `TagRefs` and the branch and tag tips of the blob reads alike.
+git updates a ref by creating `<ref>.lock`, writing the new value into it and renaming it over the ref.
+The lock file is empty for a moment.
+go-git reads every file under `refs/` as a ref, lock files included, and fails the whole listing on an empty one.
 
-## Design decisions
+## Change
 
-- The fix hides the lock files rather than retrying the read on an empty one.
-  A retry would still list a written lock file as a branch, would hold the object store's read lock while it waited,
-  and would fail for good on a lock file a crashed git process left behind, which git itself ignores.
-- `TestReportReads`'s BranchRefs step gains two lock files, one empty and one holding a commit, and still expects only the real branches.
+The go-git handle's storage now wraps the git directory's filesystem in `refsWithoutLockFiles` (`internal/gitrepo/gogit.go`).
+Its `ReadDir` drops every non-directory entry whose name ends in `.lock` from `refs` and the directories under it.
+Other paths pass through unchanged.
+git's own listing skips lock files the same way, and no valid ref name ends in `.lock`.
+
+A lock file that holds a value is skipped too: it is a value not yet in effect, so the listing returns the ref's current value.
+
+The fix is a filter, not a retry or a `git for-each-ref` call, so a listing stays in-process and never waits.
+Reads of a ref by name are unaffected.
+`internal/gitrepo/doc.go` records the go-git behaviour among its pitfalls.
+
+## Tests
+
+`TestReportReads` in `internal/gitrepo/reportreads_integration_test.go` plants two lock files under `refs/heads`:
+an empty one, as caught before the write, and one holding a commit hash, as caught before the rename.
+`BranchRefs` must list only the real branches.
 
 ## Merge danger
 
