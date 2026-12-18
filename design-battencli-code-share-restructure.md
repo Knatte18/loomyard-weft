@@ -1,6 +1,6 @@
 # Fold battencli verb runs that its census shows as its git bulk
 
-`battencli-code-share-restructure` · Task · enhancement, batten, testkit · landing · Finalize
+`battencli-code-share-restructure` · Task · enhancement, batten, testkit · done
 
 ## Seen
 
