@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:59:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:59:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-writer-task-profile
+
+- 12-18 14:59 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
+- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## stall-watch-open-concerns
 
@@ -32,16 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
 - 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
 - 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
-
-## trial-writer-task-profile
-
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## raddle-approval-twice-to-orch
 
@@ -878,10 +879,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:24 knock-off by ly:DOBBY: knock-off tented-stuck-writer-no-revive Finalize/20261217T152414.417479000Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/tendercli, after merging parent branch "main", so no r; way forward: reply here with how to settle it
 - 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 14:59 settle by ly:orch: resume
-- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 14:59 settle by ly:orch: goto Darn-Write, because landing gate twice: internal/tendercli rose past its cost baseline (CPU 6.6 s over 3.8, 5.7 allowed) through the new stopped_integration_test.go; fold its cases into one broad test or an existing test under PATTERN-test-speed until the package holds to its baseline
-- 12-17 14:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## F3 one-instruction-178ec6-decisions
 
