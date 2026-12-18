@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:52:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:52:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 dobby-pass-panic-containment
+
+- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## B1 dobby-pass-pause-gate
 
