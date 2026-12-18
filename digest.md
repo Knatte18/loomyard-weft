@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:07:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:12:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-v0-12-0
@@ -1135,6 +1135,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:12 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T9 farm-skipped-tests-hide-failures
 - 12-18 17:59 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 17:57 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T10 burler-fix-rerun-no-review
 - 12-18 17:45 settle by ly:triage: the triage agent settled its line: tasks made: `budget-findings-halt-landing` (`budget-findings-halt-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `budget-findings-halt-landing`, because B3 is a lone bug note, made a draft darn task with profile solid and touches, then released with its listed waits set. The waits' tasks record no touches (notices from set-deps), so the orch may fill them in and drop label-only waits.
