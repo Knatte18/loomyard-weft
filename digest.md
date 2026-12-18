@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:14:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:14:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 farm-release-swa-followup-73d2f5
+
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## farm-release-swap-back
 
