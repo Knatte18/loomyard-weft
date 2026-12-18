@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:16:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:23:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T45 weave-batch-skew-misclassed
+
+- 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
+- 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
+- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: touches
+- 12-18 14:07 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
+- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
+- 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
 
 ## farm-skipped-tests-hide-failures
 
@@ -121,16 +132,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
 - 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
 - 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
-
-## weave-batch-skew-misclassed
-
-- 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
-- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: touches
-- 12-18 14:07 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
-- 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
 
 ## T28 burler-fix-no-review-on-resume
 
