@@ -1,0 +1,17 @@
+{
+  "slug": "gate-place-ignores-host-load",
+  "handle": "T20",
+  "title": "Gate placement ignores host load and a farm stuck in trim",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5ff455a1b3d3d984ed9565810db05584183921f1",
+  "landing_time": "2026-12-18T20:49:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
