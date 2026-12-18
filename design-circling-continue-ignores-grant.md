@@ -1,6 +1,6 @@
 # circling continue refuses at the hard cap although an extra-round grant is on record
 
-`circling-continue-ignores-grant` · Task · bug, loom, burler · running · Code-Burler-Review
+`circling-continue-ignores-grant` · Task · bug, loom, burler · running · Code-Burler-Fix
 
 ## Seen
 
