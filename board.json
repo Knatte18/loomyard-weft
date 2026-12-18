@@ -1653,9 +1653,9 @@
       "isolated": false,
       "brief": "Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt",
       "body": "## Seen\n\nIntake keeps an issue from an untrusted account off the board until the operator vets it, so outsiders cannot write notes.\nBut nothing caps how many such issues intake handles.\nEvery timed intake (`beam.intake_interval_min`) lists all open issues page by page,\nand the intake agent's start names each waiting issue's number.\nA flood of thousands of issues on the hub's repository would make every intake slow,\nfill the agent's prompt with numbers, and spend GitHub API calls each hour, unattended nights included.\n\n## Idea\n\n- Name waiting issues by count and the first few numbers only, never the whole list.\n- Above a threshold of untrusted open issues, skip the agent start and post one line to the orch,\n  so a flood costs one notice and no agent run.\n",
-      "status": "draft",
       "created": "2026-12-18T07:38:09Z",
       "revised": "2026-12-18T07:38:53Z",
+      "released": "2026-12-18T07:39:02Z",
       "profile": "light"
     }
   ],
