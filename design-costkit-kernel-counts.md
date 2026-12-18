@@ -1,6 +1,6 @@
 # Count I/O, page faults and context switches per test package
 
-`costkit-kernel-counts` · Task · enhancement, testkit, gate · running · Record-Write
+`costkit-kernel-counts` · Task · enhancement, testkit, gate · running · Drift-Baseline
 
 ## Seen
 
