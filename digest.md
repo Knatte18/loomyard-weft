@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gates-skip-guards-and-new-tests
 
+- 12-18 16:14 settle by ly:RELAY: handed question #9426 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; it holds only the Goal, which copies the entry body, and the run has no plan directory. The entry's "What to do" says the implementing gates run the guards tier, and that every added or changed test runs once or is reported as not run, "so the review sees that". That last clause bears on whether C (a verify-dir file plus a Code-Review prompt and rubric change) is in scope, but the records do not say whether B's stderr lines alone meet it. Choosing between A+B now with C as a note, and A+B+C, also changes how far the run reaches (loomshed, review prompt, rubric), so it may widen the run's scope. Hand it to the orch.
 - 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:14 settle by ly:RELAY: started an answerer for question #9426 from ly:gates-skip-guards-and-new-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
