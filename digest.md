@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:06:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:06:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 trial-step3-rer-1b9c97-decisions
+## trial-step3-rer-1b9c97-decisions
 
+- 12-18 21:06 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: released, status draft → none, because research-note row: release the trial rerun; no operator hold
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: body, profile none → driver, recipe none → darn, title, touches, because Promoted research note: a trial against real sandbox hubs takes profile driver
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: handle R1 → T3, kind note → task, status none → draft, because research-note row: its wait tent-probe-private-home landed as 42084e2a7
