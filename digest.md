@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:19:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:24:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## S1 tent-grants-by-c0d30c-decisions
+
+- 12-18 19:24 board-write by ly:orch: changed S1 tent-grants-by-c0d30c-decisions: depends_on, because Operator chose to wait (2026-12-18): S1 is split only after T23 lands and the full-auto stop fixes, ending with budget-findings-halt-landing, are through.
+- 12-18 18:39 landing by ly:DOBBY: tent-grants-by-c0d30c-decisions: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-grants-by-c0d30c-decisions shows it
+- 12-18 18:39 board-write by operator: changed S1 tent-grants-by-c0d30c-decisions: handle T26 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-18 18:39 board-write by operator: changed T26 tent-grants-by-c0d30c-decisions: discussed, record_body_sha256
+- 12-18 18:32 settle by ly:RELAY: dropped the run-watch item of tent-grants-by-c0d30c-decisions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 18:32 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-18 18:32 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-18 18:32 settle by arbiter: circling continue: Discussion-Bouncer round 2
+- 12-18 18:15 settle by ly:RELAY: dropped the run-watch item of tent-grants-by-c0d30c-decisions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 18:15 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-18 18:15 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-18 18:14 settle by arbiter: circling continue: Discussion-Bouncer round 1
+- 12-18 18:14 settle by arbiter: decision add: D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12), because The note's Decided section is not a recorded operator decision: its body does not state that it records one, and the support log shows no operator turn. The board entry asks this Discussion to settle the tent grant design including the read-only cache kind, and D5 is that settlement for NuGet; it keeps every safety point of the note and moves only the http-cache from the private home to the per-hub agent cache, which D4 makes. The record's scope names no change to another board entry, so the narrower reading leaves the note's trial as written.
+- 12-18 18:14 settle by arbiter: decision add: One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13), because D1 already ties the policy, the fixture and the bump into one change because internal/tenting/agentpolicy_test.go fails while lym's policy and tenter's fixture differ, and Scope In lists the bump with every other part. Splitting would add landing tasks the board entry does not ask for, and only the operator files a task. The narrower reading is the one change the record already describes.
+- 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
+- 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## skills-only-load-sources
 
@@ -204,25 +224,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
 - 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
 - 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
-
-## tent-grants-by-c0d30c-decisions
-
-- 12-18 18:39 landing by ly:DOBBY: tent-grants-by-c0d30c-decisions: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-grants-by-c0d30c-decisions shows it
-- 12-18 18:39 board-write by operator: changed S1 tent-grants-by-c0d30c-decisions: handle T26 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-18 18:39 board-write by operator: changed T26 tent-grants-by-c0d30c-decisions: discussed, record_body_sha256
-- 12-18 18:32 settle by ly:RELAY: dropped the run-watch item of tent-grants-by-c0d30c-decisions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 18:32 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-18 18:32 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-18 18:32 settle by arbiter: circling continue: Discussion-Bouncer round 2
-- 12-18 18:15 settle by ly:RELAY: dropped the run-watch item of tent-grants-by-c0d30c-decisions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 18:15 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-18 18:15 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-18 18:14 settle by arbiter: circling continue: Discussion-Bouncer round 1
-- 12-18 18:14 settle by arbiter: decision add: D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12), because The note's Decided section is not a recorded operator decision: its body does not state that it records one, and the support log shows no operator turn. The board entry asks this Discussion to settle the tent grant design including the read-only cache kind, and D5 is that settlement for NuGet; it keeps every safety point of the note and moves only the http-cache from the private home to the per-hub agent cache, which D4 makes. The record's scope names no change to another board entry, so the narrower reading leaves the note's trial as written.
-- 12-18 18:14 settle by arbiter: decision add: One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13), because D1 already ties the policy, the fixture and the bump into one change because internal/tenting/agentpolicy_test.go fails while lym's policy and tenter's fixture differ, and Scope In lists the bump with every other part. Splitting would add landing tasks the board entry does not ask for, and only the operator files a task. The narrower reading is the one change the record already describes.
-- 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
-- 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## battencli-code-share-restructure
 
