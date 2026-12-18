@@ -1,0 +1,17 @@
+{
+  "slug": "costkit-kernel-counts",
+  "handle": "T39",
+  "title": "Count I/O, page faults and context switches per test package",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b8263aaa387657a71feb0cbaae40deddaa71d05d",
+  "landing_time": "2026-12-18T09:43:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
