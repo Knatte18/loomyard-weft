@@ -1,6 +1,6 @@
 # Raddle proposals refuse a cross-hub depends_on
 
-`raddle-cross-hub-depends` · Task · bug, board
+`raddle-cross-hub-depends` · Task · bug, board · starting · Worktree-Create
 
 Depends on: [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md)
 
