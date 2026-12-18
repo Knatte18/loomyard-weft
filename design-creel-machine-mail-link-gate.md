@@ -1,6 +1,6 @@
 # Creel machine mail passes the send gate over a mail-carrying peer link without Slack
 
-`creel-machine-mail-link-gate` · Task · enhancement, creel, slack, farm, testkit, pattern · starting · Seed-Child
+`creel-machine-mail-link-gate` · Task · enhancement, creel, slack, farm, testkit, pattern · starting · Open-Window
 
 Decision record: [Sketch](decision-creel-machine-mail-link-gate.md)
 
