@@ -152,14 +152,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | Drift-Verify | neve | `A [1]` | 1d<br>7m | loom |
+| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1d<br>7m | loom |
 | T47 | **Fork git guard reads quoted-heredoc data as a git command and fails the review round** | [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md) | darn · light | Darn-Write | neve | `A [1]` | 7h<br>6m | process, burler |
 
 ### Layer A (6)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | T17<br>T26<br>T48 |  |  | 35m<br>34m | pattern, lint |
+| T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | T17<br>T26<br>T48 |  |  | 35m<br>35m | pattern, lint |
 | T12 | **Chain tasks on the paths they change, not on a shared module label**<br>• Tasks record the paths they change; the sibling notice and the chaining rule compare paths, so tasks in the same module but different packages run in parallel | [`deps-by-touched-paths`](design-deps-by-touched-paths.md) | darn · solid | T26 |  |  | 11m<br>11m | board, stencil |
 | T18 | **Arras release refusal names a motif upsert the motif rule refuses**<br>• The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused | [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md) | darn · light | T26 |  |  | 1d<br>1d | board |
 | T23 | **Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) | darn · solid | T16<br>T11 |  |  | 7h<br>7m | gate, parsers, testkit, farm |
