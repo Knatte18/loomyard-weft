@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:54:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:54:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## batten-fabric-test-restructure
 
+- 12-18 16:54 settle by ly:RELAY: dropped the run-post item of batten-fabric-test-restructure, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 16:54 settle by ly:orch: resume
 - 12-18 16:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:54 settle by ly:orch: circling continue: Code-Bouncer round 1, the arbiter's attempt 1 ended
