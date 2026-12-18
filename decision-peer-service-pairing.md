@@ -245,6 +245,30 @@ Decision: Shorten the line; move 'routes holding tokens' and the older lym's mid
 
 Rationale: PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
 
+### Added after Discussion (ahead-align, 2026-12-18): The peer service's policy test lives in farmserve_test
+
+Decision: Card 9 (9-peer-service-discovers) edits `lymnet/farmserve_test#TestThePeerServiceWritesThePolicyOnceItsDirectoryExists` in place of `lymnet/farmserve#TestThePeerServiceWritesThePolicyOnceItsDirectoryExists`. Its change is unchanged: the test builds its `farmserve.PeerService` with a nil `Discovery`. Cards: 9-peer-service-discovers.
+
+Rationale: peer-start-root-steps (c24da7b) landed the test in `lymnet/farmserve/peerservice_test.go`, package `farmserve_test`, where it reaches the service through `farmserve.PeerService` and `farmserve.RunPeerService`; its snapshot plan named it in package `farmserve`.
+
+### Added after Discussion (ahead-align, 2026-12-18): InWSL also reads the kernel release
+
+Decision: Card 9 (9-peer-service-discovers): `peerservice.InWSL` reports a WSL distribution as the landed `peercli#wslDistro` does: by `WSL_DISTRO_NAME`, by the `WSLInterop` file, or by `/proc/sys/kernel/osrelease` naming `microsoft` in any case. `lymnet` imports no lym package, so `peerservice` declares the release path and the mark itself rather than taking `internal/desktoplauncher`'s. Cards: 9-peer-service-discovers.
+
+Rationale: peer-start-root-steps (c24da7b) landed `wslDistro` with a third check, the kernel release, which its snapshot plan lacked; it tells a distribution with interop off, the documented farm's setup, from a session that sets no `WSL_DISTRO_NAME`. The peer service runs under a systemd user unit, which sets no `WSL_DISTRO_NAME`, so without that check a farm distribution with interop off would read as off WSL and listen on no address.
+
+### Added after Discussion (ahead-align, 2026-12-18): peer join reads lacking root steps through peercli's helper
+
+Decision: Card 12 (12-peer-join): `runJoin` reads the lacking root steps through `internal/peercli#lackingRootSteps` with `farmUserPending` false, which hands `peerengine.LackingRootSteps` the distribution name `d.wsl` returns; the card's Uses gains `internal/peercli#lackingRootSteps`. Cards: 12-peer-join.
+
+Rationale: peer-start-root-steps (c24da7b) landed `peerengine.LackingRootSteps(dirs Dirs, record Record, distro string)`, taking the WSL distribution's name, where its snapshot plan took `wsl bool`, and `peercli` wraps the call in `lackingRootSteps`, which every verb's note uses.
+
+### Added after Discussion (ahead-align, 2026-12-18): The lacking-package lines' command lives in farmInstallCommand
+
+Decision: Card 6 (6-package-lines-name-peer-start) edits `internal/gatecli#farmInstallCommand` beside `runFarmPair` and `farmLackingWarning`: the reworded way forward naming `lym peer start` replaces the `sudo apt-get install` command that function returns, which both lines call. Cards: 6-package-lines-name-peer-start.
+
+Rationale: peer-start-root-steps (c24da7b) landed `farmInstallCommand` in `internal/gatecli/farmlacking.go`, outside its snapshot plan, as the one place that writes the `sudo apt-get install --no-install-recommends <packages>` command that `runFarmPair`'s lacking line and `farmLackingWarning` both print.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
