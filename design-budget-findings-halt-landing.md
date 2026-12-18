@@ -1,6 +1,6 @@
 # Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch
 
-`budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm, shed · running · Describe
+`budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm, shed · running · PR-Review
 
 Imported from [issue #499](https://github.com/Knatte18/loomyard/issues/499).
 
