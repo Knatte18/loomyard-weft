@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-runs-in-process
 
+- 12-18 18:41 settle by ly:RELAY: handed question #9518 on to ly:orch, because the answerer escalated: The record leaves the choice open, and the answer needs a view across runs. The Bounds line "The change description names the dobby's resident memory and process count with nine runs, before and after." asks for the figures but does not say whether a derived "before" or a post-landing measurement may stand in for them. The decision record has no Decisions, Constraints or Auto-mode assumptions entries and no `Added after Discussion` entry on this point. Choosing (a) would relax a Bounds line, and choosing (b) needs a measurement on the live hub with nine runs, which is outside this run's records. The run has no plan. This is a design choice the record leaves open, and the answer would change the entry's scope.
 - 12-18 18:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
