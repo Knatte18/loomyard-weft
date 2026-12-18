@@ -3,11 +3,12 @@
      The review step carries it when the round names a fan.
      `clusterRulesBlock` (internal/burlerengine/prompt.go) fills it.
      The result becomes the review step's cluster_rules marker value.
-     It declares three required markers.
-     {{.lens_list}} is the round's lenses as one bullet per lens in fan order;
+     It declares one required marker, {{.lens_list}}, the round's lenses as one bullet per lens in fan order.
+     The fan-fragment-run fragment it includes adds three more:
+     {{.fan_member}} is the word for one member of the fan;
      {{.lens_report_path}} is the path each fork's report is saved at;
      and {{.lens_report_spec_path}} is the deployed spec of that report's format.
-lym-stencil: sha256=e5fb65d8b3260c9c127d0b245d92ad92c034687675cc2bcec83d563ebe95b026 build=7629bfb8451b314ee3c99074de0e0b639b1629c9 time=2026-12-14T12:10:03Z -->
+lym-stencil: sha256=bab07794a993c17a8b90e90ddf15810214b758e2781576582d866373c8b63df4 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 This is a cluster round: after exploring the target fully, spawn ALL of the fork reviewers below in a SINGLE message, one per lens listed here, {{template "engine-fork-spawn"}}.
 
 Lenses for this round:
@@ -24,10 +25,8 @@ Boilerplate:
 
 While the forks run, YOU (the handler) do your own HOLISTIC review: what no lens owns, such as the target against its fasit and its board entry, the rubric's leanness and relocation rules, architecture and PATTERN-fit, reading further only where your review needs it.
 Then prepare the ground truths and the severity rubric you will judge every finding against.
-Write nothing to the review file while any fork is outstanding, whatever an early report says: consolidate only once the last fork has returned, with every finding in view.
-Then wait for the forks: {{template "engine-fork-wait"}}
-
-Once the last fork has returned, and before you consolidate, save each fork's final message verbatim to `{{.lens_report_path}}`, with its lens name for `<lens>`, in the format `{{.lens_report_spec_path}}` defines; a fork that returned no report gets its file too.
+Wait for every fork to return: {{template "engine-fork-wait"}}
+{{template "fan-fragment-run"}}
 These lens reports are part of your write surface, beside the review file, and are one of two exceptions to the "nothing else" and "no other file" of the write-surface rules in your prompt.
 The other is removing each throwaway repository a fork's report names that is still on disk, with `rm -r` on its literal path,
 and, for each lens whose fork returned no report, each `gitcheck-<lens>` and `gitcheck-<lens>-<n>` entry a listing of `.scratch` shows, the same way, by its literal path.

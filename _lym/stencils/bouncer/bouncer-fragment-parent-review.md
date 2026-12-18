@@ -1,14 +1,13 @@
 <!-- This is the parent-review section of the Bouncer's judge prompt, for a round that asked the run's parent orch to review it.
      judgeCall reads it through stencilstore and appends it after the judge template's own text.
-     It carries no markers.
-lym-stencil: sha256=2c1189c029b2d0bed50dc6cc590375df9e5f471913bf1689acfe780bececa3aa build=8998a865c8088e5b677a11810386a593a5b3c20e time=2026-11-19T13:27:43Z -->
+     It carries no markers, and includes the await-ready engine block of the judge's engine.
+lym-stencil: sha256=e4156ff61f6691b0e33329a356ec2f5f8177dd156cc9ec6896c74345de87eaf2 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## The parent orch's review
 
 This round asked the run's parent orch to review the round's review and fixer report beside you.
 Before you write any of the three output files, wait for the parent's answer:
-run `lym loom parent-review await` in the foreground with a shell command timeout above its cap.
-While it answers `ready: false`, run it again in a turn that does nothing else, until it answers `ready: true`.
+run `lym loom parent-review await` {{template "engine-await-ready"}}
 
 When it answers `ready: true` with `state: done`, read the parent's report at the path its `report` names.
 The parent is the operator's delegate, so never overrule it:

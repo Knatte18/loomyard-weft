@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.plan_dir}}, {{.lens_review_path}}, {{.recheck_command}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=7e1657dd5c2960c3c64dd46ea05082feb47842bf1d8fa9d9544952be7aa11898 build=40c66912c08839dc8d46483f325e6474c3062a7d time=2026-11-17T14:20:00Z -->
+lym-stencil: sha256=918b54648fb1b0318dfaa8c77e4c209c5b3358cfd5d10de6053a66bad41cce41 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## The failure
 
@@ -19,9 +19,7 @@ You never run a Bash call in the background.
 - Read the plan file behind each failure before you change it, and fix every failure you can in one pass.
 - Change only the files under `{{.plan_dir}}`, and never the lens review record `{{.lens_review_path}}`.
   That record is the writer's own, and so is a lens review that is missing or incomplete: leave both, and name the missing or incomplete lens review in your reply.
-- Never delete, skip or weaken a test to make it pass.
-  A test a card names keeps its intended assertion.
+- A test a card names keeps its intended assertion.
 - Commit nothing: the row commits the plan once the gate passes.
-- Leave every failure whose fix would add, remove or change a decision, an acceptance criterion, a PATTERN change, a card or a card's scope, or a test's intended assertion, or that needs a choice the record, plan or card does not make.
-  Name each one you leave in your reply, with why.
+{{template "gatefix-fragment-what-to-leave"}}
 - Re-run the check that failed first, then run `{{.recheck_command}}` as a foreground Bash call, and fix what it still reports.

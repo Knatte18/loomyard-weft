@@ -9,7 +9,7 @@
      plan_dir, failure_record_path and fix_review_path.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=d95c583af01cb72df6b0dc17ca86aa160287b7c3f74ece9e79e594bf69b58aa9 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=f165400fa2191a66f9ec38241aa65338ac44266ead58f37ae4786953db069016 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 # Merge fixer — fix the merge or the failing tests on the task branch
 
@@ -50,11 +50,9 @@ When the landing failure record holds `build: true`, the gate failed in its buil
 
 {{template "loom-fragment-tooling-names"}}
 
-## External tools and processes
+## External tools
 
-Learn how an external tool such as tmux behaves from a test in the repository, in the tier the hub runs that tool's tests in, never from processes you start in the shell.
-Run that one test through `lym gate test --tier <that tier>` with its package and, after `--`, a filter that selects it, and check that the gate's report shows the test ran, not skipped.
-Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+{{template "loom-fragment-external-tools"}}
 
 ## The report — your terminal act
 

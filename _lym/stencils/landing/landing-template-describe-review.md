@@ -6,7 +6,7 @@
      and renders parent_directive, edit_directive and the assistant block's markers itself.
      Every marker below is a top-level {{.X}} substitution.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=3e04d9413a6e3103bb1709170622d1acd0743439f61ed92ec2282d8ee08ada56 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=156c17a0314b7ffc3f37129bfc698f35342d087ef1490b51fe5aefc9e98e2818 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 # Change description review — check the description this task lands under
 
@@ -22,9 +22,8 @@ Never edit the description, and never run a git command that changes the reposit
 
 ## Wait for the description
 
-Run `lym shuttle await {{.ready_path}}` in the foreground {{template "engine-foreground-timeout"}}.
 That file appears once the writer has ended its turn on a description that passed its mechanical check, so wait for it and never for the description itself.
-While it answers `ready: false`, run it again in a turn that does nothing else, until it answers `ready: true`.
+Run `lym shuttle await {{.ready_path}}` {{template "engine-await-ready"}}
 
 ## What to read
 

@@ -14,7 +14,7 @@
      the fix half is spawned only once the review is accepted on disk, and never waits on or messages the review half.
      It never repeats the review-file format, which lives in the file review_format_path names,
      nor the fix-everything body, which lives in the fix step.
-lym-stencil: sha256=260bfc0e0802f945c22fa0b6d78b6c143be4a536e31a1ac3ffd3c96832d57b96 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
+lym-stencil: sha256=9427b2376d16cba9a9db8070de7fb0b48ee5be668185f863f975e1fb2ddacf2c build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 # Burler — fix
 
@@ -37,11 +37,9 @@ The review is already written and accepted on disk; you hold none of the reviewe
 
 Read the fix step only when its step is reached, never early.
 
-## External tools and processes
+## External tools
 
-Learn how an external tool such as tmux behaves from a test in the repository, in the tier the hub runs that tool's tests in, never from processes you start in the shell.
-Run that one test through `lym gate test --tier <that tier>` with its package and, after `--`, a filter that selects it, and check that the gate's report shows the test ran, not skipped.
-Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+{{template "loom-fragment-external-tools"}}
 
 When `lym gate test` refuses to run any tier, no change to your own call clears the refusal,
 and its way forward is a change to the hub's gate config, as on a hub that declares no tier0, the round has no gate.

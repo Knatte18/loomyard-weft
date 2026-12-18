@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Codex.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=e47ad9558fa797100a74d39563423253490a5869757b48b67c5c69fb09d1cea7 build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
+lym-stencil: sha256=57ab42abd76b4e29cff6c4a06d026dcdd631a7222723f97a43fa49f4c9ef2508 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## Editing files
 
@@ -13,6 +13,7 @@ an `apply_patch` call also creates a file or replaces one whole.
 A rename across many files is one `apply_patch` call that carries every file's change.
 Read files with shell commands that only read, such as `cat`, `sed -n` or `rg`, and search with `rg` or `grep -rn`.
 A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
 Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
 `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
 `.scratch`, `.lym` and `_lym` hold scratch files and records, never a build:

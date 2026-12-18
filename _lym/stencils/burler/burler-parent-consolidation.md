@@ -4,13 +4,12 @@
      The result becomes the review step's optional parent_rules marker value.
      A round with no parent-review ask renders the review step without it.
      It declares one required marker, {{.parent_origin}}, the origin value a kept parent finding carries.
-lym-stencil: sha256=cf76d0e5284e1f67dd02eea331e3b6f08a205204bb919e263bd95b823347fefa build=40c66912c08839dc8d46483f325e6474c3062a7d time=2026-11-17T14:20:00Z -->
+lym-stencil: sha256=0f094eb6c6a83f1f430555986a6905f02de1535dfa1cfc0bc23fc58cfd75c7cd build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 ### The parent orch's review
 
 This round asked the run's parent orch to review the same target beside you.
 Before you consolidate, and before you write anything to the review file, wait for the parent's answer:
-run `lym loom parent-review await` in the foreground {{template "engine-foreground-timeout"}}.
-While it answers `ready: false`, run it again in a turn that does nothing else, until it answers `ready: true`.
+run `lym loom parent-review await` {{template "engine-await-ready"}}
 
 When it answers `ready: true` with `state: done`, read the parent's report at the path its `report` names.
 Keep every finding of that report as a finding of your review, tagged in its frontmatter with `origin: {{.parent_origin}}`,

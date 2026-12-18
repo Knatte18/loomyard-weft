@@ -3,7 +3,7 @@
      Merriam's Agent-tool fork call tells the fork to read that file and do exactly and only what it says, as a batch's own fork prompt does.
      Its one marker is {{.friction_directive}}, optional (filled via stencil.FillOptional), which renders as nothing when Tier 2 is off.
      It holds no {{if}} or {{range}} conditional.
-lym-stencil: sha256=1122a07718fb8da73e2a7fd6624c3d9dc350a51154f76f047460a99468acc676 build=33cbce98260e0621b44769c00a5f252b764945b2 time=2026-11-23T20:39:02Z -->
+lym-stencil: sha256=4f3a2025f80e4259811eb27390d9f440e0cb6d26c025ccb7459796dac290cdaf build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 # Webster verify-gate fixer fork — fix the recorded failures in source, commit, report
 
@@ -20,11 +20,9 @@ Those are MERRIAM's actions, NOT yours.
 **NEVER run any `lym webster` command**, never poll for a report and never write one: you write no report file.
 You inherit Merriam's instruction to write its two contract files as a final action; that instruction is Merriam's, and the rules below forbid it to you.
 
-## External tools and processes
+## External tools
 
-Learn how an external tool such as tmux behaves from a test in the repository, in the tier the hub runs that tool's tests in, never from processes you start in the shell.
-Run that one test through `lym gate test --tier <that tier>` with its package and, after `--`, a filter that selects it, and check that the gate's report shows the test ran, not skipped.
-Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+{{template "loom-fragment-external-tools"}}
 
 ## Your final action
 
