@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:57:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:57:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-writer-task-profile
+
+- 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
+- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
+- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## hubforge-batten-beam-board-fab
 
@@ -278,14 +287,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
 - 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
 - 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
-
-## T36 trial-writer-task-profile
-
-- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
 
 ## T27 raddle-approval-twice-to-orch
 
@@ -998,5 +999,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 15:13 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T15 farm-slots-from-approval: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T34 farm-release-swap-back: depends_on; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; removed T14 lymnet-farm-layer
 - 12-17 15:05 settle by ly:triage: the triage agent settled its line: tasks made: `farm-own-user-test-leftover` (`farm-own-user-test-leftover`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `farm-own-user-test-leftover`, because Made the lone bug note a darn task with profile solid, since its fix removes sub-uid trees under the shared temp root, set the waits the line names and released it; the chain notices are covered by waiting on creel-machine-mail-peer-links and the rest.
-- 12-17 14:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
