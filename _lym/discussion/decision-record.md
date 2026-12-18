@@ -12,6 +12,12 @@ The arbiter of run tenting-approved-policy-refused left this work outside the ru
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): The probe fix goes to the tenter hub
+
+Decision: Take the Goal's first fix: runNamespacesProbe in the tenter module stops depending on the binary's path. That change belongs to the tenter hub (ten), which the orch hands it to; this run edits no tenter worktree and adds no pane-start retry or stderr pipe. The run makes no code change here and ends with a stop report naming the tenter fix; the go.mod bump to the fixed tenter release is a later task of this board.
+
+Rationale: The narrower reading: (b) would edit another hub's repository from this run, and (c) changes the stderr of every interactive session for a cause whose sound fix is in tenter.
+
 ## Constraints
 
 ## Auto-mode assumptions
