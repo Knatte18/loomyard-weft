@@ -2,7 +2,7 @@
 
 `burler-fix-gate-no-comment-lint` · Task · bug, gate, burler, lint
 
-Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md), [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md), [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md)
+Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md), [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md)
 
 Imported from [issue #497](https://github.com/Knatte18/loomyard/issues/497).
 

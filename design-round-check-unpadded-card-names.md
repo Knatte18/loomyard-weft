@@ -2,8 +2,6 @@
 
 `round-check-unpadded-card-names` · Task · bug, burler, parsers · starting · Seed-Child
 
-Depends on: [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md)
-
 ## Seen
 
 `namedByAmendment` in `internal/burlerengine/roundcheck.go` matches a card an amending decision entry names
