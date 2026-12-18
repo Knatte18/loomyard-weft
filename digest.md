@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:24:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:24:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-gate-reruns-same-head
@@ -748,10 +748,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T5 lens-test-rule-pointer
 
 - 12-17 11:34 board-write by ly:orch: removed T5 lens-test-rule-pointer
-
-## gate-package-ratchet
-
-- 12-17 11:24 landing by ly:DOBBY: gate-package-ratchet: landed as a5749f134903
 
 ## Events with no entry
 
