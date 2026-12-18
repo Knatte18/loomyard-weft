@@ -1,0 +1,17 @@
+{
+  "slug": "tmuxkit-closure-cut",
+  "handle": "T35",
+  "title": "Cut the import closure every test pulls in through tmuxkit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d135580de93da49d6d57d3f31c6a15997b80d0d9",
+  "landing_time": "2026-12-18T08:57:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
