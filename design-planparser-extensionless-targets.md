@@ -2,7 +2,7 @@
 
 `planparser-extensionless-targets` · Task · bug, loom
 
-Depends on: [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md)
+Depends on: [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md)
 
 ## Seen
 

@@ -441,28 +441,6 @@
       "record_body_sha256": "a18a1f3cb1e3cb332eded9125fefae42b0cf975f0ef58df3a5cb94116c43b168"
     },
     {
-      "id": 2963,
-      "handle": "T12",
-      "slug": "raddle-filed-line-false-park",
-      "title": "Raddle filing line claims a parked task when none is",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe raddle filing line in `internal/loomshed/raddlefile.go` always says \"every filed task is released, bar one under a park\",\nwhether or not any filed task stands under a park.\nFor autonomy-full-module (2026-12-17) none of the five filed tasks was parked, and the orch relayed the clause to the operator as a fact once before.\n\n## Idea\n\nName the parked tasks in the line, and leave the clause out when none is parked.\n",
-      "status": "done",
-      "created": "2026-12-17T07:57:27Z",
-      "revised": "2026-12-17T07:57:56Z",
-      "released": "2026-12-17T07:58:05Z",
-      "profile": "light"
-    },
-    {
       "id": 2964,
       "handle": "T27",
       "slug": "raddle-approval-twice-to-orch",
@@ -479,8 +457,7 @@
         "stall-watch-open-concerns",
         "board-triage-start-verb",
         "run-relay-split",
-        "autonomy-board-module",
-        "raddle-filed-line-false-park"
+        "autonomy-board-module"
       ],
       "isolated": false,
       "brief": "",
@@ -711,7 +688,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "raddle-filed-line-false-park",
         "raddle-approval-twice-to-orch",
         "loomcli-core-records-await"
       ],
@@ -796,27 +772,6 @@
       "project": "closed-area"
     },
     {
-      "id": 3003,
-      "handle": "T41",
-      "slug": "stencil-fragment-includes",
-      "title": "Let every stencil include a fragment",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 2 of five that change `contracts/stencils` in series.\n\n## What to build\n\nLet every stencil include a fragment.\n`ReadRubric`, the Bouncer and `internal/shedarbiter` read through `stencilstore.ReadForEngine`,\neach given the engine of the seat it renders for.\nA fragment may include one more level.\n",
-      "status": "done",
-      "created": "2026-12-17T15:21:28Z",
-      "revised": "2026-12-17T15:21:28Z",
-      "released": "2026-12-17T15:22:39Z"
-    },
-    {
       "id": 3004,
       "handle": "T42",
       "slug": "stencil-shared-review-rules",
@@ -828,9 +783,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "stencil-fragment-includes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 3 of five that change `contracts/stencils` in series.\nJob 4, test economy, already landed in a53d6ba5f as the shipped fragment `loom-fragment-test-economy`.\n\n## What to build\n\nState the rules writers and reviewers share once each, as the report's shared texts give them:\njobs 1 to 3, 5 and 6, 20 and 21, with row 10 of its first table.\nEvery stencil that states one of them today includes the shared fragment instead.\n",
@@ -948,7 +901,6 @@
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "hubforge-batten-beam-board-fab",
-        "raddle-filed-line-false-park",
         "raddle-approval-twice-to-orch",
         "planparser-extensionless-targets",
         "scoper-none-silent-nested-module"
@@ -985,7 +937,6 @@
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "hubforge-batten-beam-board-fab",
-        "raddle-filed-line-false-park",
         "raddle-approval-twice-to-orch",
         "planparser-extensionless-targets",
         "scoper-none-silent-nested-module",
