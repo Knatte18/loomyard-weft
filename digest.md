@@ -1,30 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:59:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:59:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## halt-note-flattens-stop-report
-
-- 12-18 19:59 settle by ly:RELAY: relayed ly:orch's answer to question #9610 to ly:halt-note-flattens-stop-report:darn, because the orch answered the forward of the question
-- 12-18 19:59 settle by ly:RELAY: handed question #9610 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record says anything about the CPU cost baseline of internal/loomshed, a baseline raise, or filing a note for a cost outside the bug. The record's Scope, Decisions and Constraints sections are empty, and the run has no plan. The entry's touches are internal/haltnote and internal/loomcli/halt.go, so changing a loomshed baseline would widen the run's scope. Choosing between raising the baseline and filing the cost as a note is a design choice the record leaves open.
-- 12-18 19:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:59 settle by ly:RELAY: started an answerer for question #9610 from ly:halt-note-flattens-stop-report:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 19:46 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: released, status draft → none, because triage agent release: no waits, no overlapping open task found
-- 12-18 19:45 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: handle B2 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task by entry-types
-- 12-18 19:13 landing by ly:DOBBY: halt-note-flattens-stop-report: landed as e11482f81da5
-- 12-18 19:13 board-write by operator: removed T4 halt-note-flattens-stop-report
-- 12-18 19:04 settle by ly:orch: resume
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:03 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-18 19:02 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
-- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: body, handle B1 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 validate-description-subdir into halt-note-flattens-stop-report, because B1 halt-note-flattens-stop-report and B3 validate-description-subdir bundled: both bugs touch internal/loomcli (bundling rule of entry-types); profile solid for a bundle.
 
 ## trial-step3-rerun-cs-sbone
 
+- 12-18 19:59 settle by ly:RELAY: closed the user note step-trial-step3-rerun-99d8c0f5, because the run moved on from where its agent asked for the operator's step
 - 12-18 19:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:56 settle by ly:RELAY: batched the held-turn notice #9603 of ly:trial-step3-rerun-cs-sbone:darn, because its last question was answered at 2026-12-18T19:54:47Z and it has posted nothing since
 - 12-18 19:54 settle by ly:RELAY: relayed ly:orch's answer to question #9595 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
@@ -46,6 +27,26 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
 - 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
+
+## halt-note-flattens-stop-report
+
+- 12-18 19:59 settle by ly:RELAY: relayed ly:orch's answer to question #9610 to ly:halt-note-flattens-stop-report:darn, because the orch answered the forward of the question
+- 12-18 19:59 settle by ly:RELAY: handed question #9610 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record says anything about the CPU cost baseline of internal/loomshed, a baseline raise, or filing a note for a cost outside the bug. The record's Scope, Decisions and Constraints sections are empty, and the run has no plan. The entry's touches are internal/haltnote and internal/loomcli/halt.go, so changing a loomshed baseline would widen the run's scope. Choosing between raising the baseline and filing the cost as a note is a design choice the record leaves open.
+- 12-18 19:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:59 settle by ly:RELAY: started an answerer for question #9610 from ly:halt-note-flattens-stop-report:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 19:46 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: released, status draft → none, because triage agent release: no waits, no overlapping open task found
+- 12-18 19:45 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: handle B2 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task by entry-types
+- 12-18 19:13 landing by ly:DOBBY: halt-note-flattens-stop-report: landed as e11482f81da5
+- 12-18 19:13 board-write by operator: removed T4 halt-note-flattens-stop-report
+- 12-18 19:04 settle by ly:orch: resume
+- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:03 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-18 19:02 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
+- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
+- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: body, handle B1 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 validate-description-subdir into halt-note-flattens-stop-report, because B1 halt-note-flattens-stop-report and B3 validate-description-subdir bundled: both bugs touch internal/loomcli (bundling rule of entry-types); profile solid for a bundle.
 
 ## U2 approve-sandbox-agent-policy
 
