@@ -85,7 +85,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver | Preflight | neve |  | 1h<br>1m | shuttle |
+| T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver | Record-Write | neve |  | 1h<br>1m | shuttle |
 
 ### Layer B (1)
 

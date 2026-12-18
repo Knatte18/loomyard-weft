@@ -552,7 +552,7 @@
       "isolated": false,
       "brief": "Step 3 is still red on cs and sbone; lyt has tenting off",
       "body": "Rerun step 3 of the tenter trial now that 42084e2a7 stops counting writes into tenter's private home as host writes.\nThe last run's report is `docs/research/trial-step3-rerun-cs-sbone.md`.\n\n## Steps\n\n1. Check that the deployed lym holds 42084e2a7.\n2. Turn `shuttle.tenting` on in `cs`, `sbone` and `lyt` with `lym config shuttle --layer default --set tenting=true`, run from each hub's prime; the hubs are sandbox hubs of this one.\n3. Run step 3 on each hub as the earlier report did: one task per hub, one run each, no repeats.\n4. If a tented start is refused again, stop that hub's run, turn `tenting` off on that hub again, and record the refusal text.\n\n## Report\n\nAdd the results to a new report under `docs/research/`, naming each hub's outcome, the refusal text where one came, and the load during each call.\n",
-      "status": "running · Preflight",
+      "status": "running · Record-Write",
       "created": "2026-12-18T19:58:58Z",
       "revised": "2026-12-18T21:06:16Z",
       "released": "2026-12-18T21:06:20Z",
