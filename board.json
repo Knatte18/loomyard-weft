@@ -372,39 +372,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 2958,
-      "handle": "T4",
-      "slug": "run-machinery-core",
-      "title": "Run machinery runs at every level, and the orch settles a run's stops as one rule",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "arbiter",
-        "shed",
-        "orch",
-        "loom",
-        "shuttle",
-        "stencil",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: The Sketch's decision record, and main with stall-watch-fixes (bb0b3edff) and piecer-hold-own-run (8c88345d9) landed: this part carries both onto D2, so a stall standing after its second chase is posted as a knock-off at every level. Where the code differs from the record's file names: persistFailed is in internal/shedengine/persist.go, knockOffHaltLine in internal/dobbyengine/chaseline.go and runNoticeErrorMax in internal/dobbyengine/runnotice.go. The two Bouncer predicates that read the rows are SpentBudgetEscalates and HardCapOperatorAlone in internal/shedrecipe, wired at internal/loomcli/wiring.go:941. tenting-git-policy-missing adds a refusal of a tented start while the hub's host git policy is not approved; that refusal needs the operator's approval too, so it takes the RefusalOperatorApproval mark as well.\nDelivers: D2 but its settings bullets: the rows of the arbiter, landing-rerun, the stall chain, knock-off, the relay's steps (autonomy-route, answerer-start, held-round-hold), beam-drained and file-recurring go, each mechanism runs at every level, and stopclass.Settle takes no level. The rows orch-wake, discussion, raddle-proposal and drift-judge, whose verdict is a setting, stay for autonomy-two-levels. D9 whole. D3's run-stop rows and every accept-held branch go, held leaves the verdict set, and orch-role.md states the one rule. The removed rows join removedAutonomyRows, so a cell a hub still holds on one is skipped and blocks no config write until autonomy-two-levels drops it and names it in its notice. D3's halt classing: RefusalOperatorApproval, its mark in refusedStart, the Refusal field and envelope key, and the operator-step class handed back ahead of the tackler, with the classOf and checkStart test rows; and the knock-off of such a halt carries its way forward whole, with the hold-lift and resume commands. The level off still exists after this part, and today's internal/autonomyengine runs the relay's steps at every level under its present name. The user note, and the command that closes it, are run-relay-split's. The part corrects the docs, stencils and pattern text that name a row it removes.\nExports: shedengine.RefusalOperatorApproval, set by internal/shuttleengine and read by internal/sheddriver in this part; the Stop.Refusal field and the refusal key of the step's error envelope, written by internal/shedverbs and read by internal/sheddriver in this part; stopclass.Settle without a level, called by internal/sheddriver and internal/hubview in this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 150 changed lines)\n- internal/arbiterstop (about 120 changed lines)\n- internal/shedarbiter (about 60 changed lines)\n- internal/shedrecipe (about 20 changed lines)\n- internal/shedadapters (about 20 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- internal/loomcli (about 110 changed lines)\n- internal/sheddriver (about 170 changed lines)\n- internal/shedverbs (about 40 changed lines)\n- internal/shedengine (about 10 changed lines)\n- internal/shuttleengine (about 30 changed lines)\n- internal/dobbyengine (about 430 changed lines)\n- internal/autonomyengine (about 120 changed lines)\n- internal/orchroute (about 15 changed lines)\n- internal/hubview (about 10 changed lines)\n- internal/beamcli (about 20 changed lines)\n- contracts/orchrole (about 45 changed lines)\n- contracts/stencils (about 75 changed lines)\n- pattern (about 15 changed lines)\n- docs (about 35 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:56:52Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "0e944f044aa805294fe32b6eba99dc8d1a62be93212f67206a6b2ed5b2a41292"
-    },
-    {
       "id": 2959,
       "handle": "T10",
       "slug": "autonomy-two-levels",
@@ -430,9 +397,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "run-machinery-core"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-machinery-core landed: the table holds no run-machinery or run-stop row but the four setting rows, and no held verdict. Code facts: the registry of reinterpretations is internal/configreg/configreg.go, the import allowlist of internal/hubreconcile admits internal/dobbyengine and internal/configreg but not internal/stopclass, internal/driftengine or internal/runprofile, so the cell fold lives in internal/dobbyengine beside autonomycells.go; a new worktree's records are made in internal/fabricengine (weftwiring.go and forkrecords.go), which writes D10's tracked marker.\nDelivers: D1 whole. D2's settings bullets: orch-wake, discussion, raddle-proposal and drift-judge go, beam.orch_wake_batched and the four settings decide at every level, and drift.judge_ask_parent defaults to true. D4 whole: the new table with its verdicts operator, orch and module, the note-to-task row in place of the note rows, and the overrides it allows; the code that acted on lym for intake, the triage agent and the tidy removal acts on module from now on, and the orch's role text takes a note step only on a mail. D10 whole, the drift carry with its markers and the one notice included; it lands in the same part as the removal of off, since the config check refuses a layer holding off once the level is gone. D11's renderers, the status bar's and hub view's toggles, the level scan, and the role files' and board-policy skill's use of note-to-task. The glossary lines that name the levels lose off here; D12 as a whole is checked in autonomy-board-module. D11's sentences on the run relay's mail are run-relay-split's, and its Knock-offs rule is autonomy-board-module's.\nExports: stopclass.VerdictModule and the note-to-task action, read in this part by the triage, intake and tidy steps of internal/dobbyengine; the tracked marker's name in internal/fabriclayout, written by internal/fabricengine and read by the carry in this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 250 changed lines)\n- internal/dobbyengine (about 560 changed lines)\n- internal/hubreconcile (about 230 changed lines)\n- internal/configreg (about 15 changed lines)\n- internal/fabricengine (about 65 changed lines)\n- internal/fabriclayout (about 10 changed lines)\n- internal/driftengine (about 120 changed lines)\n- internal/runprofile (about 40 changed lines)\n- internal/loomengine (about 55 changed lines)\n- internal/loomcli (about 50 changed lines)\n- internal/hubgeom (about 40 changed lines)\n- internal/beamsetting (about 15 changed lines)\n- internal/beamcli (about 50 changed lines)\n- internal/reedengine (about 20 changed lines)\n- internal/reedcli (about 10 changed lines)\n- internal/sheddriver (about 30 changed lines)\n- internal/arbiterstop (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/boardengine (about 30 changed lines)\n- internal/viewcli (about 10 changed lines)\n- internal/autonomyengine (about 25 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/pawlengine (about 5 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/specs (about 20 changed lines)\n- internal/heddleengine (about 20 changed lines)\n- pattern (about 20 changed lines)\n- docs (about 60 changed lines)\n",
@@ -496,7 +461,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
         "autonomy-two-levels",
         "board-triage-start-verb"
       ],
@@ -556,7 +520,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
         "autonomy-two-levels"
       ],
       "isolated": false,
@@ -582,7 +545,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-machinery-core",
         "autonomy-two-levels",
         "board-triage-start-verb",
         "run-relay-split",
@@ -614,7 +576,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-machinery-core",
         "autonomy-two-levels",
         "board-triage-start-verb",
         "run-relay-split",
@@ -649,7 +610,6 @@
       "recipe": "darn",
       "depends_on": [
         "farm-slots-from-approval",
-        "run-machinery-core",
         "autonomy-two-levels"
       ],
       "isolated": false,
@@ -698,9 +658,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "run-machinery-core"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off",
       "body": "Reported by the Models hub orch on osl46, 2026-12-17.\n\n## Problem\n\nWith `claude.session_scope` on, `resolveSessionScope` in `internal/shuttleengine/claudeengine/scope.go` turns a plugin on\nonly when the session preloads one of its skills.\n`lym shuttle open` takes `--skill`; `lym shuttle run` has no such flag,\nso a session it starts by hand preloads none and gets every plugin off.\n\nSeen: a darn writer started six sub-orchestrators with `lym shuttle run --model sonnet[medium] --role t2-part-\u003cn\u003e`.\nEach session's `settings.json` held `enabledPlugins` with `scribe@scribe:false` and `ly@loomyard:false`,\nand Skill answered Unknown skill for `scribe:prose`, `scribe:code-quality` and `scribe:csharp-comments`.\nAgent-tool subagents of the writer load the skills, since they inherit the writer's plugins.\n\n## Design\n\n- Give `lym shuttle run` a repeatable `--skill` flag as on `lym shuttle open` (`internal/shuttlecli/open.go`),\n  setting the run spec's `Skills`.\n- Make the same check lym makes for its own roles, that each preloaded skill was loaded.\n",
@@ -723,7 +681,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
         "shuttle-run-no-skill-flag"
       ],
       "isolated": false,
@@ -821,7 +778,6 @@
       "revised": "2026-12-17T10:24:59Z",
       "order": [
         "farm-release-swap-back",
-        "run-machinery-core",
         "autonomy-two-levels",
         "board-triage-start-verb",
         "run-relay-split",
@@ -876,7 +832,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
         "autonomy-two-levels",
         "raddle-filed-line-false-park",
         "raddle-approval-twice-to-orch",
@@ -903,7 +858,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
         "shuttle-run-no-skill-flag",
         "step-loop-idle-s-followup-bb9e53"
       ],
@@ -1267,7 +1221,6 @@
         "hubforge-pair-templates",
         "git-lookups-in-process",
         "costkit-kernel-counts",
-        "run-machinery-core",
         "autonomy-two-levels",
         "raddle-filed-line-false-park",
         "raddle-approval-twice-to-orch",
@@ -1310,7 +1263,6 @@
         "hubforge-pair-templates",
         "git-lookups-in-process",
         "costkit-kernel-counts",
-        "run-machinery-core",
         "autonomy-two-levels",
         "raddle-filed-line-false-park",
         "raddle-approval-twice-to-orch",
@@ -1367,8 +1319,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "autonomy-two-levels",
-        "run-machinery-core"
+        "autonomy-two-levels"
       ],
       "isolated": false,
       "brief": "",
@@ -1396,8 +1347,7 @@
       "recipe": "darn",
       "depends_on": [
         "loomcli-core-landing-wiring",
-        "autonomy-two-levels",
-        "run-machinery-core"
+        "autonomy-two-levels"
       ],
       "isolated": false,
       "brief": "",
@@ -1675,7 +1625,6 @@
       "recipe": "darn",
       "depends_on": [
         "stall-watch-open-concerns",
-        "run-machinery-core",
         "autonomy-two-levels",
         "run-relay-split",
         "autonomy-board-module",
@@ -1688,24 +1637,6 @@
       "revised": "2026-12-18T07:44:56Z",
       "released": "2026-12-18T07:45:07Z",
       "profile": "solid"
-    },
-    {
-      "id": 3026,
-      "handle": "U2",
-      "slug": "approve-t21-nuget-policy",
-      "title": "Approve the NuGet read grants of the C# tent trial",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "tenter approve on the trial policy copy of tenting-dotnet-nuget-denied",
-      "body": "Approve the changed trial policy copy of tenting-dotnet-nuget-denied,\nwhich adds read grants for `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.\n\nRun from a host shell outside any lym session:\n\n```\nTENTER_CONFIG_DIR=/home/knatte/Code/loomyard-LYMHUB/tenting-dotnet-nuget-denied/cs-trial/policy lym tenter approve\n```\n\nThe run then makes its last allowed proof build.\n",
-      "status": "done",
-      "created": "2026-12-18T07:44:24Z",
-      "revised": "2026-12-18T07:44:24Z"
     }
   ],
   "prime_owner": "neve",

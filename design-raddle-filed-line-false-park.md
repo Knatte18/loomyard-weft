@@ -2,7 +2,7 @@
 
 `raddle-filed-line-false-park` · Task · bug, loom
 
-Depends on: [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md)
+Depends on: [`autonomy-two-levels`](design-autonomy-two-levels.md)
 
 ## Seen
 

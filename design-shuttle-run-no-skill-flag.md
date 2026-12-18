@@ -2,8 +2,6 @@
 
 `shuttle-run-no-skill-flag` · Task · bug, shuttle
 
-Depends on: [`run-machinery-core`](design-run-machinery-core.md)
-
 Reported by the Models hub orch on osl46, 2026-12-17.
 
 ## Problem

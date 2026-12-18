@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-autonomy-two-levels.md)
 
-Depends on: [`run-machinery-core`](design-run-machinery-core.md)
-
 Filed from the Sketch `autonomy-full-module`.
 
 Takes: run-machinery-core landed: the table holds no run-machinery or run-stop row but the four setting rows, and no held verdict. Code facts: the registry of reinterpretations is internal/configreg/configreg.go, the import allowlist of internal/hubreconcile admits internal/dobbyengine and internal/configreg but not internal/stopclass, internal/driftengine or internal/runprofile, so the cell fold lives in internal/dobbyengine beside autonomycells.go; a new worktree's records are made in internal/fabricengine (weftwiring.go and forkrecords.go), which writes D10's tracked marker.
