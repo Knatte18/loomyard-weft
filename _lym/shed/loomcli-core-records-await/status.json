@@ -159,7 +159,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-records-await/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-18T14:04:19Z",
-      "started_at": "2026-12-18T14:03:52Z"
+      "started_at": "2026-12-18T14:03:52Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261218T140421.188235754Z-1"
     }
   ],
   "product": {
