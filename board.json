@@ -194,33 +194,6 @@
       "triage_skip": "triage agent 2026-12-18: measuring needs a deployed build under real load on a hub driving about ten runs, which no agent run supplies."
     },
     {
-      "id": 3030,
-      "handle": "T52",
-      "slug": "dobby-pass-wave-followup-5af1cb",
-      "title": "Skip probe passes for llm-driven running and spent-halted children",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/dobbyengine"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "The dobby skips a probe-tick pass only for a running child under a held Go driver lock. Two other unchanged states still start a three-process pass every probe interval. The first is a running child under an llm driver, which holds no Go driver lock. The second is a halted child whose revival this episode is already spent and whose binary re-step is not due. Skipping these needs two process-free readings in the dobby's run listing, one for a live llm driver and one for a spent revival with no due re-step. Neither reading exists today. The ruling on F4 accepted the narrowing and left this work out of the run.\n\nThe arbiter of run dobby-pass-wave-cpu left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the narrowing. The skip covers the running child under a held Go driver lock, the template default driver. The other unchanged states keep their probe passes in this run.\n",
-      "status": "done",
-      "created": "2026-12-18T08:57:54Z",
-      "revised": "2026-12-18T14:08:06Z",
-      "released": "2026-12-18T10:58:03Z",
-      "profile": "solid",
-      "project": "gate-speed"
-    },
-    {
       "id": 3051,
       "handle": "T15",
       "slug": "dobby-catchup-board-ahead",
@@ -233,9 +206,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-pass-wave-followup-5af1cb"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/boardengine",
         "internal/battencli/catchup.go",
@@ -381,7 +352,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-wave-followup-5af1cb",
         "dobby-catchup-board-ahead"
       ],
       "touches": [
@@ -439,8 +409,7 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "budget-findings-halt-landing",
-        "tent-probe-private-home"
+        "budget-findings-halt-landing"
       ],
       "touches": [
         "internal/tenting",
@@ -497,7 +466,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-wave-followup-5af1cb",
         "dobby-catchup-board-ahead",
         "beam-stop-strand-followup-637556"
       ],
@@ -530,7 +498,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-wave-followup-5af1cb",
         "dobby-catchup-board-ahead",
         "beam-stop-strand-followup-637556",
         "dobby-pass-pause-gate"
@@ -567,33 +534,6 @@
       "triage_skip": "triage agent 2026-12-18: it opens with measuring the hold over a day of landings in a deployed dobby, which no agent run supplies, and the change follows only if that measure shows a cost."
     },
     {
-      "id": 3080,
-      "handle": "T16",
-      "slug": "tent-probe-private-home",
-      "title": "Every tented start is refused: the write probe counts the private home as the host",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/tenting"
-      ],
-      "isolated": false,
-      "brief": "On tenter v0.13.0 the start check reports ~/.local/state/lym/git-shim as writable, though the write lands in the private tmpfs home",
-      "body": "With `shuttle.tenting` on, `lym` built from `ef2ddaa2b` and the approved, shipped agent policy, every tented start is refused: `the tenter policy lets a start write ~/.local/state/lym/git-shim ... the approved policy is older than the shipped agent policy`. Seen on `cs` (drift capture) and `sbone` (darn writer) on 2026-12-18; `lyt` has tenting on with the same policy, so it is expected there, not run.\n\nCause: the policy grants `git-shim/\u003chash\u003e` inside the private home, a writable tmpfs, so the parent exists in the tent. `probeScript` in `internal/tenting/writeprobe.go` prints the identity `-` for an existing directory, so `writableOf` counts the write without comparing it with the host directory. A start by hand showed the tent directory with another device and inode, and nothing written on the host. `~/.local/state/lym` itself is also guarded and writable inside the tent the same way, so a fix must cover every existing guarded directory and what the walk beneath it finds.\n\nThe refusal text and its way forward are wrong for this case too.",
-      "status": "done",
-      "created": "2026-12-18T19:57:44Z",
-      "revised": "2026-12-18T20:07:38Z",
-      "released": "2026-12-18T20:28:07Z",
-      "profile": "solid",
-      "project": "closed-area",
-      "filed_by": "trial-step3-rerun-cs-sbone"
-    },
-    {
       "id": 3081,
       "handle": "R1",
       "slug": "trial-step3-rer-1b9c97-decisions",
@@ -604,9 +544,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-probe-private-home"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Step 3 is still red on cs and sbone; lyt has tenting off",
       "body": "Report: `docs/research/trial-step3-rerun-cs-sbone.md`.\n\nFindings that ask for a decision:\n\n- Every tented start is refused on tenter v0.13.0: the write probe takes a directory of the private home for the host directory (note `tent-probe-private-home`).\n- Step 3 is still owed on `cs` and `sbone`, and `lyt` has `shuttle.tenting` off: whether to rerun it, and turn `lyt` on again, once the probe is fixed.",

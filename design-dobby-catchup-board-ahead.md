@@ -2,8 +2,6 @@
 
 `dobby-catchup-board-ahead` · Task · bug, dobby, board · starting · Seed-Child
 
-Depends on: [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md)
-
 ## Seen
 
 On 2026-12-18 a burst of board writes, `lym board set-deps` over many tasks while the dobby and triage also wrote, held the board lock while a write's push was due.
