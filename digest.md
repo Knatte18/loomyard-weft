@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:50:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:51:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-broker-smoke-load-flake
+
+- 12-18 20:51 settle by ly:RELAY: started an answerer for question #9644 from ly:creel-broker-smoke-load-flake:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
+- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## flaky-startcapture-wait-record
 
@@ -79,15 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
 - 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
-
-## creel-broker-smoke-load-flake
-
-- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
-- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## farm-release-swa-followup-73d2f5
 
