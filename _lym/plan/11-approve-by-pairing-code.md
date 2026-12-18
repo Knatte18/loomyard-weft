@@ -28,8 +28,10 @@
 - `internal/testkit/ptykit#Open`
 
 **After:**
+- `2-offer-public-data`
 - `3-pairing-code`
 - `5-approve-from-pending`
+- `7-hub-facts-reader`
 - `8-offer-exchange`
 
 **Intent:** D13's verb: `lym peer approve <machine>` with no `--offer` approves the pending offer by one yes on a terminal after showing the pairing code.
@@ -42,7 +44,7 @@ reads `PendingOffers` for the machine: none is refused naming `lym peer start` o
 builds this machine's own offer for the peer with `BuildOffer` and the code with `PairingCode`;
 a `PairingCode` refusal, the two offers naming different release keys, is refused naming `lym machine release trust` on the machine that trusts the other key and then a fresh `lym peer offer <this machine>` token from the other machine as `--offer`, since the pending offer keeps its key until the next exchange;
 takes the hubs from `--hubs` when given, and otherwise the offer's hubs less those the peer's `Declined` lists with unchanged packages, so a hub the operator declined is not accepted by the next plain yes; `--hubs` stays the way to accept a declined one; each hub carries the packages the offer names;
-shows through `d.confirm` the text `approvalText` makes: the pairing code, each hub by origin with its packages, the slot cap and, when this machine trusts no release key and the offer names one, that key with the sentence that the same yes pins it; and asks for one yes.
+shows through `d.confirm` the text `approvalText` makes: the pairing code, each hub by origin with its packages, which include the libraries its toolchains load (cards 2 and 7), so the yes covers everything the peer setup script installs, the slot cap and, when this machine trusts no release key and the offer names one, that key with the sentence that the same yes pins it; and asks for one yes.
 Any answer but `y` or `yes` is a refusal that changes nothing.
 On a yes it calls `Approve` with `Pending` and the shown offer's `PendingOffer.Digest` as `PendingDigest`, so an offer replaced since the code was shown, whatever its key, is refused; an offered hub the operator left out with `--hubs` is recorded as declined by `Approve` (card 5).
 After `Approve` it calls `peerengine.SyncLinkLine(dirs, peer)` with `runApprove`'s `linkLineRefusal` handling and adds `farmUserNote` on a farm-user machine, as `runApprove` does, and reports as today with `pairing_code`, `pinned_release_key` when it pinned, and, when neither machine trusts a key, a `release_note` that no release travels between the two until both trust one key, which `lym machine release trust` or a new approval after one side has made a key gives.
@@ -64,7 +66,7 @@ on a machine trusting no key, a harness whose release key file the test removes 
 a `no` answer leaves the record and the store unchanged; no terminal is refused naming `--offer`, with the record unchanged; two pending offers are refused naming `--offer` with no question asked;
 the strand and tent table gains `approve septim` with no `--hubs`, refused before any question.
 The existing offer-then-approve row with `--offer` gains the approval back, each machine approving the other's token with no peer service, and both lists name the other approved here, D17's criterion that the token flow still links two machines;
-`approve --offer` with the token of a harness whose live hub names the peer and the packages `git` and `libssl-dev` records those packages with the hub.
+`approve --offer` with the token of a harness whose live hub names the peer, the packages `git` and `libssl-dev` and a farm language whose row names no `SystemPackages` records those packages with the hub.
 
 `doc.go` describes the approval from a pending offer, its question and its refusals.
 

@@ -29,6 +29,9 @@
 - `lymnet/testkit/farmkit#Systemd.SetState`
 - `internal/peercli#wslDistro`
 - `internal/peercli#rootStepsNote`
+- `internal/peercli#lackingRootSteps`
+- `internal/agentname#FormatMachineAddress`
+- `internal/agentname#RoleOrch`
 
 **After:**
 - `8-offer-exchange`
@@ -41,7 +44,7 @@
 `deps` gains `discovers func(ctx context.Context) bool`, which `productionDeps` wires to `discoversHere`: false in a WSL distribution (`peerservice.InWSL`) and when `tailnet.Read` fails, `tailscale` included, and otherwise `Status.Discovers`; `newHarness` sets it true.
 `runJoin`:
 refuses inside a tent, naming the way forward: run it from a shell outside the tent, or have the orch run it; it runs under a strand;
-reads the record, the pending offers of the machine, the peer service's meetings (`ReadMeetings`), the lacking root steps (`LackingRootSteps`, with `d.wsl`) and whether this machine discovers (`d.discovers`);
+reads the record, the pending offers of the machine, the peer service's meetings (`ReadMeetings`), the lacking root steps through `lackingRootSteps` with `farmUserPending` false, which hands `peerengine.LackingRootSteps` the distribution name `d.wsl` returns and whether this machine discovers (`d.discovers`);
 when the record's `PeerService` is set, starts the peer service through `farmserve.UnitStarts.PeerService` over `d.units`, which leaves a running one as it is, and reports the outcome; when it is not set, starts nothing and names `lym peer start` as a lack here.
 `joinLacks` names what each side lacks:
 here, the peer service not started, each lacking root step with its command through `rootStepsNote`, and no pending offer and no approval of the machine;
@@ -49,7 +52,9 @@ there, with no meeting of the machine yet: `lym peer start` on that machine, and
 when this machine does not discover (`discovers` false: no tailscale, a tagged node, or a WSL distribution, which only the other side dials), the token flow in place of the meeting: `lym peer offer <this machine> --ssh …` on that machine and `lym peer approve <machine> --offer <token>` here;
 and a meeting in which it does not approve this machine.
 The output ends with `approvals`: `lym peer approve <machine>` on this machine, unless the record approves it, and `lym peer approve <this machine>` on that one, unless its last meeting approves this one, each named as the operator's at a terminal.
-It names `lym creel post <machine>::ly:orch "<text>"` as the way to ask that machine's orch to run `lym peer start` there, for a machine whose orch takes creel's machine mail.
+It names `lym creel post <machine>::<shortname>:orch "<text>"` as the way to ask that machine's orch to run `lym peer start` there, for a machine whose orch takes creel's machine mail.
+`<machine>` is the peer's name and `<shortname>` stays a placeholder for the hub on that machine, since this repository's shortname is no other hub's;
+the address is composed with `agentname.FormatMachineAddress(peer, "<shortname>:"+agentname.RoleOrch)`, with no literal shortname.
 
 Bound: it approves nothing, writes no record, policy, pending offer or meeting, and starts the peer service only where a `lym peer start` started it before; under a strand it may start that service, which grants nothing (card 8).
 

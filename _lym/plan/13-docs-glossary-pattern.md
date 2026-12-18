@@ -13,6 +13,8 @@
 **Prosa:**
 - `//docs/gate-farm.md`
 - `//docs/overview.md`
+- `//docs/rust-hub.md`
+- `//docs/languages.md`
 - `//internal/heddleengine/glossary.md`
 - `//internal/heddleengine/glossary-core.md`
 
@@ -25,6 +27,7 @@
 it drops the setup script rerun after each approval and every remaining mention of `gate.farm.slots`, and keeps the token flow (`lym peer offer` with `--ssh`, `lym peer approve --offer`) as the path off a tailnet (D17), for tagged nodes and for two WSL distributions;
 Releases over the peer links says the peer service carries releases both ways between linked machines, so a farm-user machine with no hub takes the operator's deploys, and that no release travels until both trust one key.
 `lym peer join` is described as the orch's groundwork verb.
+`docs/gate-farm.md`'s passage on the OS packages of `gate.farm.packages` and the toolchains' libraries, `docs/rust-hub.md`'s sentence on `gcc` and `libc6-dev` and `docs/languages.md`'s line on `system_packages` say that an approval carries those packages into the peer setup script, which `lym peer start` prints, and no longer send the operator to install them by hand with `sudo apt-get install`.
 `docs/overview.md` names the network module, `lymnet`, with the farm as its first consumer, and the new packages `tailnet` and `peerservice` beside `peerengine`.
 `glossary.md` gains D18's three lines, word for word, each in its alphabetical place: **network module**, **pairing code** and **peer service**.
 `glossary-core.md` gains the **pairing code** and **peer service** lines, word for word as in the glossary.

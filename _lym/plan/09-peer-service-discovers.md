@@ -12,7 +12,7 @@
 - `lymnet/farmserve#PeerService`
 - `lymnet/farmserve#RunPeerService`
 - `lymnet/farmserve#runPeerServiceMode`
-- `lymnet/farmserve#TestThePeerServiceWritesThePolicyOnceItsDirectoryExists`
+- `lymnet/farmserve_test#TestThePeerServiceWritesThePolicyOnceItsDirectoryExists`
 - `lymnet/farmserve_test#testHost`
 - `lymnet/farmserve/doc.go`
 - `cmd/lym#farmHost`
@@ -36,7 +36,8 @@ A discovery that returns an error is logged once per episode through `netlog` an
 On each change of the peer record the sync already wakes for, `RunPeerService` calls `Discovery.Kick`, which has the next pass dial at once each peer of the current status that the record approves and holds no link with, and, over each open link, re-check the link's approval and send a fresh offer and link frame (card 10), without waiting out the recheck; `Kick` reaches open links that way and never by dialling; that exchange asks the reader again, so the offer an approval leads to carries the hubs as they are then (D3's each approval), and the link of a newly approved pair opens within the second.
 `Kick` only wakes the loop: a kick while a pass runs is kept for the next, and kicks come no closer than the sync's one-second floor.
 `runPeerServiceMode` builds the discovery: `Dirs` from `Host.Peers`, `Facts` from `Host.HubFacts`, `Machine` from `Host.Machine`, `FarmUser` from `peerengine.HasFarmUser`, `Operator` the current user's login name, `Status` `tailnet.Read`, `WSL` from `InWSL`, and `WSLAddress` `distroAddress`.
-`InWSL` reports a WSL distribution as `peercli`'s `wslDistro` does, by `WSL_DISTRO_NAME` or the `WSLInterop` file, without the name the module does not need.
+`InWSL` reports a WSL distribution as `peercli`'s `wslDistro` does, without the name the module does not need: by `WSL_DISTRO_NAME`, by the `WSLInterop` file, or by `/proc/sys/kernel/osrelease` naming `microsoft` in any case.
+`lymnet` imports no lym package, so `peerservice` declares the release path and the mark itself and takes neither from `internal/desktoplauncher`.
 `distroAddress` returns the first IPv4 address of a non-loopback interface that is up, the address `hostname -I` names first, which D10's port proxy points at.
 
 Bound: discovery runs only in the operator's own peer service, which `lym peer start` started; it grants nothing (card 8), and a kick dials only peers the record already approves and holds no link with, and otherwise acts on open links as card 10 says.
