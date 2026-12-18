@@ -1627,11 +1627,5 @@
       "name": "neve"
     }
   },
-  "foreign_waits": {
-    "ten:namespaces-probe-replaced-binary": {
-      "handle": "T1",
-      "state": "done"
-    }
-  },
   "draft_status": true
 }
