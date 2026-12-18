@@ -1,93 +1,64 @@
-# The autonomy module carries triage, intake and tidy removals
+# Autonomy module carries triage, intake and tidy removals via lym verbs
 
-At `full`, the autonomy module (`internal/autonomyengine`) now does the board work its settlement rows give it:
-it starts the triage agent, runs the timed intake and removes the notes a board tidy reports as done.
-It still acts only through `lym` verbs run as children and its own creel mail to the orch.
-At `halts` nothing of this runs, and the lines go to the orch through the run relay as before.
+At `full` autonomy the autonomy module now takes triage, intake and board-tidy removals.
+It acts only through `lym` child processes and mails the orch the rest.
+At `halts` the dobby's lines still go to the orch through the run relay, with two changes:
+the dobby makes no sweep line there, and its own timed intake step is gone.
 
 ## What changes
 
-**Hand-over from the dobby.**
-While the module runs, the dobby hands it each line it would post the orch for a step a module row covers,
-within its own tick: triage and sweep lines, a triage agent's settle line and hand-on, an intake conclusion and a board-tidy report.
-`Module.Hand` returns an outcome (started, mailed, dropped over a live agent, dropped because every note was left out, or not sent),
-and the dobby sets its triage memory by it.
-The module asks `stopclass.Decide` per item at the item's own level:
-on `module` it runs `lym board triage start`, on `operator` it mails the orch the line with the instruction to put it to the operator.
-The dobby already split triage lines by level and by each note's `note-to-task` verdict, so each line carries one verdict.
-A note titled `Decision for <slug>:` is now left out of a triage line, as it already was out of a sweep line,
-and no sweep line goes while the module does not run.
-
-**The operator's channel.**
-`stopclass.OperatorReach` (new) answers how an instruction puts an item to the operator.
-At `full` that is a user note per entry plus one keyless knock-off line to Slack, both naming the exact commands.
-At `halts` it is the orch's pane.
-The operator instruction of a forward file now names that channel from its own stencil (`autonomy-reach-*`).
-The run relay's and the module's instructions both fill it in.
-
-**Intake timer.**
-The dobby's own timed intake listing is gone.
-On each probe tick the dobby runs the module's timers.
-On a tick of the prime's dobby that schedules, it passes `beam.intake_interval_min`,
-and where the `intake` row reads `module` the module runs `lym board intake start` once per interval.
-The verb takes an optional payload `{"leave_out":[...],"named_waiting":[...]}`:
-issues an agent reported failed stay out while open, and issues already named as waiting stay out while they read untrusted.
-It now prints `left_out`, each left-out issue still open with its trust.
-The module keeps both lists in its never-tracked cache and drops an issue once `left_out` shows it closed or trusted.
-A listing that started no agent owes triage its line, and the module mails the orch each new waiting issue once.
-The dobby still concludes the intake agent at every level, and hands the conclusion to the module while it runs.
-
-**Tidy removals.**
-The board-tidy agent no longer removes notes at any level.
-Its report lists them under `## Removals`, one item per note: `` - `<slug>` revised `<revised>` commit `<commit>` ``.
-At `full` the module reads that list and asks `tidy-remove-note` at each note's own level and cell overrides.
-It reads the note again with `lym board get` and removes it with `lym board remove`, its why naming the commit.
-It removes the note only while it is unparked, no Sketch, with no outsider text and no `recur`, and with the `revised` time the agent read.
-Each removal and skip is written to the cache as it is made, so a report handed again after a failed mail is mailed from that memory.
-The orch then gets the report with what was removed and what was skipped, and takes the rest of the report.
-
-**Board admission.**
-The board admits from `<shortname>:AUTONOMY` (unscoped or beam-scoped) only the removal of a note.
-The removed slug dropping out of other entries' `depends_on` and `ahead_of` counts as part of that removal.
-The program name moves to `agentname.ProgramAutonomy`.
-
-The glossary, the overview's autonomy prose, `PATTERN-autonomy-module`'s background and the orch role's tidy rule say the same.
-
-## Behaviour to know about
-
-- The dobby's state record drops its `intake` memory, which the module's cache now holds.
-  After the upgrade, the first timed listing takes in again an issue an earlier agent reported failed,
-  and names a waiting issue to the orch once more.
-- The release offers and the intake timer run on probe ticks only, no longer on every dobby tick.
-- The module mails the nearest live orch up the beam chain, where a triage line through the relay went to the worktree's own orch alone.
-- A triage line whose start leaves out every note now keeps its notes fresh, logged once per episode,
-  where it used to mark them listed; a later line takes only those the dobby's filters still cover.
-- A beam.yaml that does not read skips the module's intake timer for that tick, not its other timers.
-- `internal/beamcli/dobbyintake_realgithub_test.go` goes with the dobby's own listing it tested.
-  The GitHub issue read keeps its own real GitHub test in `internal/hubissues`.
-
-## Design decisions
-
-- `lym board intake start` takes two lists, not one.
-  A failed issue stays out while it is open,
-  and a named waiting issue only while it reads untrusted, so one vetted since is taken in.
-  One list cannot tell the two apart.
-- The tidy line mailed to the orch uses the orch instruction with the operator's channel added,
-  since the orch takes the report's other steps itself and only a skipped removal over the `tidy-remove-note` row goes to the operator.
-- The module reads Sketch-ness through a `Deps.IsSketch` seam wired to the board's own check,
-  since its import set admits no board package.
-
-## To check by hand
-
-- The module's flow test (`internal/autonomyengine/handover_test.go`) answers `lym board triage start` and `lym board intake start`
-  with outputs it writes in the shape those verbs print.
-  The dobby's tests stand in for the module behind `Deps.Module` the same way.
-  No test drives the module's child processes against the real verbs, so read the two envelopes against `internal/boardcli`.
-- The intake verb's test does not cover a `named_waiting` issue that has since turned trusted, since taking it in starts a real agent.
-- Nothing ran the module at `full` on a live hub.
-  The board-tidy agent writing its `## Removals` section in the form the module reads is held only by its prompt.
+- **Hand-over.**
+  The dobby hands the module, in-process, each triage or sweep line, triage conclusion, tidy report and intake conclusion while the module runs (`autonomyengine.Module.Hand`, `internal/dobbyengine/module.go`).
+  `Hand` returns one outcome (started, mailed, dropped because an agent lives, dropped because the start left out every note, or not sent).
+  The dobby sets its triage memory from it.
+  A dropped or unsent line leaves its notes fresh, so a later tick lines them again.
+- **Triage.**
+  A line whose `note-to-task` verdict is `module` runs `lym board triage start`.
+  The dobby now splits a line by each note's verdict under its cell overrides, so notes that read `operator` go on a line of their own.
+  A `Decision for <slug>:` note is left out of a triage line, as it already was of a sweep line.
+  Sweep lines are made only while the module runs.
+  Other refusals are mailed with the refusal quoted.
+  A refusal over the worktree's own level is put to the operator.
+- **Intake.**
+  The module's timer replaces the dobby's timed intake step and runs `lym board intake start` once per `beam.intake_interval_min`.
+  The verb takes `leave_out` and `named_waiting` and prints the left-out issues a fresh listing still shows open, each marked untrusted where it is.
+  The memory of failed and already-named waiting issues moves from the dobby's state to the module's cache.
+  When no agent starts, each waiting issue is mailed once.
+- **Tidy.**
+  The module reads the board-tidy report's `## Removals` list, re-reads each note with `lym board get`, and removes it with `lym board remove` only when it is still an unparked note, not a Sketch, with no outsider text or `recur`, and with the `revised` the agent read.
+  It then mails the orch what it removed and what the re-check skipped, and keeps that per report so a retried hand-over takes no note twice.
+  A report with no readable list, or a tidy that gave none, is mailed with no removal.
+- **Release.**
+  The module promotes and releases nothing itself.
+  The triage agent it starts promotes notes and releases the tasks it makes.
+  The module offers the orch every other releasable draft, read through `lym board release-offers`, and the orch releases or leaves it.
+  A draft can be held by prose in its body, which Go cannot read, so a mechanical release could start work the operator is holding.
+  The offers' cache now sits beside the intake and tidy memory.
+- **Putting an item to the operator.**
+  `stopclass.Decide` is asked per item, and `stopclass.OperatorReach` answers the channel for the item's level.
+  At `full` that is a user note per entry plus one keyless `[operator] knock-off <slug>:` post to `<shortname>:SLACK` per instruction.
+  At `halts` it is the orch's pane.
+  New stencils word each channel, and `contracts/orchrole/orch-role.md` gains the Knock-offs rule and drops the keyed knock-off clause.
+- **Board guard.**
+  `agentname.ProgramAutonomy` names the module, and `checkModuleWrite` in `internal/boardengine/taskguard.go` refuses every write of that name except the removal of a note.
+  The module's mail is signed `<shortname>:AUTONOMY`, and its verbs run under that unscoped name.
+- **Orch routing.**
+  While the module runs, triage, sweep and triage-conclusion lines are mailed to the worktree's own live orch through a new `Deps.LineOrch` seam.
+  Release offers, intake and tidy mail keep the nearest live orch.
+  A mail that fails because that orch is not live keeps the notes fresh.
+- **Docs and glossary.**
+  `docs/overview.md`, the autonomy pattern entry, the role files and the glossaries carry the two levels, the run relay and the module's board path.
 
 ## Merge danger
 
-**Door:** one-way
-**Blast radius:** dobby
+**Door:** two-way
+**Blast radius:** autonomy
+
+## To check by hand
+
+- Triage lines are mailed to the worktree's own orch rather than an ancestor's, through `LineOrch` in `mailOutcome` (`internal/autonomyengine/handover.go`) and its wiring in the dobby's module setup.
+  Triage, sweep and triage-conclusion mail must go only to the worktree's own live orch, so confirm no other path reaches an ancestor orch.
+- Nothing here ran against a real GitHub repository or a live Slack relay.
+  `internal/beamcli/dobbyintake_realgithub_test.go` is removed with the dobby's intake listing, so the module's real intake listing has no such test.
+- The removal re-check trusts the agent's reading that the named commit landed.
+  The board's history is the only way back from a wrong removal.
