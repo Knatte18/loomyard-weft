@@ -122,19 +122,14 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (3)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | landing · Finalize | neve | `A [1]` | 1d<br>1h | dobby, loom |
 | T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | starting · Worktree-Create | neve |  | 8h<br>1h | gate, farm, testkit |
+| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | starting · Worktree-Create | neve |  | 8h<br>1h | board |
 | T44 | **State the calls on a run once** | [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md) | darn | landing · Finalize | neve | `A [1]` | 1d<br>1d | stencil, orch |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light |  | 1 |  | 8h<br>1h | board |
 
 ### Layer A (6)
 
@@ -168,7 +163,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light | T10<br>T14 |  |  | 51m<br>50m | loom, burler |
+| T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light | T10<br>T14 |  |  | 52m<br>50m | loom, burler |
 | T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T3<br>T46 |  |  | 8h<br>1h | gate, farm |
 
 ### Layer E (3)
@@ -196,7 +191,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 19m<br>17m | burler, shed |
+| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 19m<br>18m | burler, shed |
 
 ### Layer I (1)
 
