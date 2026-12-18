@@ -1,6 +1,6 @@
 # battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates
 
-`hubforge-batten-beam-board-fab` · Task · enhancement, batten, workspaces, board, fabric, docs · running · Code-Burler-Review
+`hubforge-batten-beam-board-fab` · Task · enhancement, batten, workspaces, board, fabric, docs · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-hubforge-batten-beam-board-fab.md)
 
