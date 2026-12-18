@@ -269,6 +269,12 @@ Decision: Card 6 (6-package-lines-name-peer-start) edits `internal/gatecli#farmI
 
 Rationale: peer-start-root-steps (c24da7b) landed `farmInstallCommand` in `internal/gatecli/farmlacking.go`, outside its snapshot plan, as the one place that writes the `sudo apt-get install --no-install-recommends <packages>` command that `runFarmPair`'s lacking line and `farmLackingWarning` both print.
 
+### Added after Discussion (parent, 2026-12-18): An offer carries the toolchain library packages too (F29, choice b)
+
+Decision: Each hub's packages in an offer are gate.farm.packages plus the SystemPackages of the hub's farm language and of gate.farm.toolchains' languages, filled by card 2's liveHubs and card 7's hubFactsReader through Config.Languages.FarmOf, and card 11 shows them on the yes. The peer setup script installs them all, so a lacking line names lym peer start and its printed script alone. This amends D3, which named only gate.farm.packages.
+
+Rationale: C# is the hub's most important language and its farm needs libunwind8 and libicu-dev; with (a) every dotnet or rust farm keeps a hand-run sudo apt-get step beside lym peer start, two routes for one job, while (b) makes the one start step install everything the farm's gates need.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
