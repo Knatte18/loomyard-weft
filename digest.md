@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:46:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:47:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## run-machinery-core
+
+- 12-18 07:47 landing by ly:DOBBY: run-machinery-core: landed as 1cf49012a2a5
+- 12-18 07:29 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
 
 ## autonomy-two-levels
 
@@ -97,13 +105,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
 - 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
 - 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
-
-## run-machinery-core
-
-- 12-18 07:29 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
 
 ## R1 trial-step3-rerun-cs-sbone
 
@@ -605,7 +606,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## lymnet-module-base
 
 - 12-17 10:23 landing by ly:DOBBY: lymnet-module-base: landed as 7e9da9515e0a
-- 12-17 07:47 settle by ly:DOBBY: the stall idle-Plan-Burler-Fix-1797490899 ended after the dobby's nudge #8854 to ly:lymnet-module-base:plan-burler-fix
 
 ## T16 peer-start-root-steps
 
@@ -715,7 +715,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenting-git-policy-missing
 
 - 12-17 08:25 landing by ly:DOBBY: tenting-git-policy-missing: landed as d6867fced2ce
-- 12-17 07:47 run-start by ly:DOBBY: started the run's first pass
 
 ## T8 shuttle-run-no-skill-flag
 
@@ -748,7 +747,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## one-instruction-per-job
 
 - 12-17 08:06 landing by ly:DOBBY: one-instruction-per-job: landed as a4e8d66bbb55
-- 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
 
 ## T30 guards-refused-scoper-none
 
@@ -787,7 +785,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 07:56 settle by ly:AUTONOMY: started an answerer for question #8862 from ly:autonomy-full-module:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-17 07:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
