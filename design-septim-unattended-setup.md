@@ -1,6 +1,6 @@
 # On Septim: keep the farm up overnight with no one watching
 
-`septim-unattended-setup` · Note · user, farm
+`septim-unattended-setup` · Note · user, farm · done
 
 On Septim:
 
