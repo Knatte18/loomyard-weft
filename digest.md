@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:40:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:40:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-fragment-includes
+
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
 
 ## drift-defer-parent-only
 
@@ -440,11 +446,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:22 board-write by ly:orch: changed T42 stencil-shared-review-rules: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T42 stencil-shared-review-rules (task)
-
-## T41 stencil-fragment-includes
-
-- 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
 
 ## T19 skills-only-load-sources
 
