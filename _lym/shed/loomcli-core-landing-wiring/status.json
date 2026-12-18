@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,31 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-18T12:04:32Z",
+      "started_at": "2026-12-18T11:47:16Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T12:02:52.299351026Z",
+          "end": "2026-12-18T12:02:52.312259858Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T12:02:52.35935619Z",
+          "end": "2026-12-18T12:04:31.685934282Z"
+        }
+      ],
+      "routed_to": "Code-Bouncer",
+      "reason": "The verify command's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/landingshed. No rerun or fixer mends it, so the run stops here; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then resume it; each package's budget finding line in the output names what rose. Full log: /home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/.lym/verify/verify-3.log Log tail: eatSettingStencil (0.00s) === CONT  TestLaunchSpecLiterals_AreListed/EmptyTableIsSkipped --- PASS: TestEnforcement_LocationLiterals/predicate/SliceOfPointers (0.00s) === RUN   TestEnforcement_LocationLiterals/predicate/MapOfPointers --- PASS: TestEnforcement_LocationLiterals/predicate/MapOfPointers (0.00s) --- PASS: TestEnforcement_LocationLiterals/predicate (0.00s) --- PASS: TestEnforcement_LocationLiterals (0.17s) PASS --- PASS: TestLaunchSpecLiterals_AreListed/EmptyTableIsSkipped (0.00s) --- PASS: TestLaunchSpecLiterals_AreListed/UnlistedNonEmptyTable (0.00s) === CONT  TestLaunchSpecLiterals_AreListed/TestkitIsSkipped === CONT  TestLaunchSpecLiterals_AreListed/OrchEngineIsSkipped --- PASS: TestLaunchSpecLiterals_AreListed/OrchEngineIsSkipped (0.00s) === CONT  TestLaunchSpecLiterals_AreListed/OrchCLIIsSkipped --- PASS: TestLaunchSpecLiterals_AreListed/OrchCLIIsSkipped (0.00s) --- PASS: TestLaunchSpecLiterals_AreListed/TestkitIsSkipped (0.00s) === CONT  TestLaunchSpecLiterals_AreListed/SpecSettingNoPromptIsSkipped === CONT  TestLaunchSpecLiterals_AreListed/ShuttleCLIIsSkipped --- PASS: TestLaunchSpecLiterals_AreListed/ShuttleCLIIsSkipped (0.00s) --- PASS: TestLaunchSpecLiterals_AreListed/SpecSettingNoPromptIsSkipped (0.00s) === CONT  TestLaunchSpecLiterals_AreListed/ListedSpecIsClear --- PASS: TestLaunchSpecLiterals_AreListed/ListedSpecIsClear (0.00s) lym test cost: {\"processes\":0,\"git_calls\":0,\"tmux_servers\":0,\"sleep_seconds\":0,\"kernel\":{\"read_bytes\":69896644,\"write_bytes\":946720,\"read_calls\":14808,\"write_calls\":436,\"minor_faults\":0,\"major_faults\":0,\"voluntary_switches\":0,\"involuntary_switches\":0},\"user_seconds\":8.131831,\"system_seconds\":0.528778} ok  \tgithub.com/Knatte18/loomyard/internal/lymcwd\t10.041s --- PASS: TestLaunchSpecLiterals_AreListed/RealModule (1.05s) --- PASS: TestLaunchSpecLiterals_AreListed (0.01s) PASS lym test cost: {\"processes\":0,\"git_calls\":0,\"tmux_servers\":0,\"sleep_seconds\":0,\"kernel\":{\"read_bytes\":40189050,\"write_bytes\":9815856,\"read_calls\":13100,\"write_calls\":1768,\"minor_faults\":0,\"major_faults\":0,\"voluntary_switches\":0,\"involuntary_switches\":0},\"user_seconds\":4.396248,\"system_seconds\":0.386177} ok  \tgithub.com/Knatte18/loomyard/internal/shuttleparity\t5.476s gate test: tier0 builds with GOFLAGS=\"-trimpath -p=4\", and -trimpath makes runtime.Caller report module-relative file paths; a test locates its repository from its working directory or go.mod, never from a runtime.Caller path alone gate test: tier0 guard host local wait 0.0s discovered 196 passed 196 failed 0 skipped 0 wall 16.6s exit 0 log /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/gate/runs/20261218T120431Z-tier0-736234.log gate test: started 15 test binaries in guard tier0 gate test: --gate \"code-burler-fix\" lints no comments, so this call checked none; check them with `lym loom lint-comments --base b8263aaa387657a71feb0cbaae40deddaa71d05d` gate test: failure report, every failure of this call: tier1 (exit 1) on the farm machine septim; repeat it there with --host farm, log /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/gate/runs/20261218T120326Z-tier1-736234.log:   gate test: budget finding: tier1 github.com/Knatte18/loomyard/internal/landingshed rose past its cost baseline on septim: processes 2845 over a baseline of 2194 and 2632.8 allowed, git calls 2845 over a baseline of 2194 and 2632.8 allowed; way forward: cut its tests to fewer, broader ones, as PATT... gate test: the change touches cmd/lym/filelength_test.go, docs/research/README.md, docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md, internal/landingshed/finalize_queue_rules_test.go, internal/landingshed/locallanding_rules_test.go, internal/loomcli/aheadawait_integration_test.go, i... gate test: failed runs: tier1 (exit 1); the exit code is tier1's budget findings: github.com/Knatte18/loomyard/internal/landingshed; other failures: none; way forward: act on each named package's budget finding line: cut its tests to fewer, broader ones, as PATTERN-test-speed asks, or, for a cost the change must raise, state why with lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e This round's own fixer report (/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/reviews/code/round-1-fixer-report.md) was written before this gate ran. Rewrite it to reflect the repair you are about to make.",
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {
