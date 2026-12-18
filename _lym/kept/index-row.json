@@ -1,0 +1,17 @@
+{
+  "slug": "stencil-shared-review-rules",
+  "handle": "T42",
+  "title": "State the rules writers and reviewers share once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "42a3895e0192cb67b4e12f0fdeac569a94549765",
+  "landing_time": "2026-12-18T12:12:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
