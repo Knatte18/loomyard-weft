@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:15:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:15:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 beam-stop-strand-followup-637556
+
+- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## beam-stop-strands-runs
 
