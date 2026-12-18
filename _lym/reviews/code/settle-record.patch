@@ -1,0 +1,1594 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 47897e703..97372c59b 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -29,7 +29,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/wire.go":              1699,
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1238,
+-	"internal/boardcli/cli.go":                1455,
++	"internal/boardcli/cli.go":                1444,
+ 	"internal/boardengine/render.go":          1053,
+ 	"internal/boardengine/store.go":           1148,
+ 	"internal/creelengine/verbs.go":           1397,
+diff --git a/contracts/specs/beam-triage-spec.md b/contracts/specs/beam-triage-spec.md
+index fc856cb24..5a3986571 100644
+--- a/contracts/specs/beam-triage-spec.md
++++ b/contracts/specs/beam-triage-spec.md
+@@ -35,6 +35,9 @@ Never take a note the line does not list.
+   a group of one note keeps its note, and a bundle keeps one note and folds the others into it.
+ - Name no status in the write that makes a task, so the board drafts it.
+ - Give the task the recipe and profile `lym board entry-types` gives its notes' types.
++- Give the task `touches` in the same write:
++  the repository-relative directories or files its change is expected to touch.
++  Read them from its notes' bodies and the code.
+ - Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
+   or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
+ - Give every write a `"why"` naming the task's notes and the rule that made it.
+@@ -56,8 +59,13 @@ each task comes back to the orch as the autonomy module's draft offer, whose rul
+ - Before a release, set the task's `depends_on` with `lym board set-deps` to every entry its notes' `depends_on` name,
+   every wait its notes' items name,
+   less a task it bundles itself, with each entry its body says must land first,
+-  and each still open task released since the line was sent, from another line or a draft offer,
+-  that shares a module label with it.
++  and each still open task released since the line was sent, from another line or a draft offer, that overlaps it.
++  Two tasks overlap when a path in one's `touches` is equal to or under a path in the other's.
++  Where either records no `touches`, a wait rests on a shared module label alone.
++  Set the missing `touches` of your own task.
++  Where the other task records none, keep the wait, since a write to a task outside your listing is refused
++  (`triageOutsideRefusal`, reached from `judgeTriageChange` in `internal/boardengine/triageguard.go`).
++  Name that task in your report, so the orch fills its `touches`.
+   A wait an item names on the task made from a note that became no task, or on a task left a draft, is dropped,
+   and one on a note folded into a bundle names the bundle's task.
+   Drop too any wait on a task that already waits on the one you are setting, directly or through others,
+@@ -107,7 +115,7 @@ Its prompt lists its notes and the board writes open to it, and the board refuse
+ - A `[dobby triage-agent]` line asks nothing: it reports the tasks the agent made and, where it held the release write,
+   the tasks it released, their `depends_on` set.
+   Every other draft task the agent made comes back to you as the draft offer, and so does each of yours left a draft.
+-- For a task of the triage agent, count every still open released task that shares a module label with it,
++- For a task of the triage agent, count every still open released task that overlaps it by the rule above,
+   whenever it was released, since the line's waits were read when the agent started.
+ - `digest.md` in the Bolt root, or `lym report digest --important`, lists the calls the triage agent took.
+   Override one you disagree with: clear a `triage_skip` with an empty reason, or change, hold or fold back a task it made.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+index d9c71cce5..19dd15b16 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
++++ b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+@@ -1,6 +1,9 @@
+ A draft offer: one line per draft that stands under no park and could be released,
+ a draft task or a project with its draft member tasks.
+-Each line names what each task depends on, and the tasks sharing a module label with it that run or stand released.
++Each line names what each task depends on, and the tasks that overlap it and run or stand released.
++Two tasks overlap when a path of one is equal to or under a path of the other:
++a task's `touches`, or a started run's own changed paths and plan targets.
++Where either records no paths, the line names the other task on a shared module label alone.
+ Take each draft the offer lists on its own by the rules below.
+ A draft stands as a draft for a reason, so release it only when your reading finds no operator hold.
+ Read the entry with `lym board get <slug>` first, and each member task of a project.
+@@ -13,10 +16,16 @@ Where an entry holds one, leave the draft as it is, write nothing to it, and rep
+ The module offers it again only once the entry changes.
+ Otherwise set its `depends_on` with `lym board set-deps` before the release.
+ set-deps replaces the whole list, so pass every entry the line says it depends on,
+-and add each task the line names as sharing a module label with it and each entry its body says must land first,
++and add each task the line names as overlapping it and each entry its body says must land first,
+ that is still open.
+-Drafts offered together name no wait on each other, so two drafts on one module need an order from you:
+-add each still open draft you released, from this offer or another, that shares a module label with it,
+-and where two member tasks of a project share a module label, make one wait on the other.
++Compare the `touches` of a task the line names with the draft's, with `lym board get`,
++except a task whose status is a run status: its run's own paths named it, or its touches where those paths did not read.
++Add such a task without comparing touches, and where it records none, set them with `lym board upsert`.
++For every other task, where either records none, the name rests on a module label alone.
++That is a prompt to fill `touches`, not a chain:
++set the missing `touches` with `lym board upsert`, then add the task only where the paths meet.
++Drafts offered together name no wait on each other, so two drafts on the same paths need an order from you:
++add each still open draft you released, from this offer or another, whose paths meet its own,
++and where the paths of two member tasks of a project meet, make one wait on the other.
+ Then release it with `lym board set-status '{"slug":"<slug>","status":null}'`, a project in one release with its draft members.
+ Give each write a why naming the offer and the hold you checked for.
+diff --git a/docs/overview.md b/docs/overview.md
+index 62823bb09..728d6a935 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1159,8 +1159,9 @@ User-facing modules each get one `lym <module>` namespace:
+   a line of two or more notes asks so only where the row also gives it
+   at the level of the project `board.bundled_fixes_project` names.
+   Each note then names what its task waits on:
+-  the open tasks sharing a module label with it that run or stand released and do not wait on it,
+-  and the task made from each older note of the line that shares one.
++  the open tasks that run or stand released, do not wait on it and overlap it by paths,
++  or share a module label with it where either has none,
++  and the task made from each older note of the line that overlaps it the same way.
+   Otherwise each task stays a draft and reaches the orch as the autonomy module's draft offer.
+   At `full` the triage also covers enhancement notes, and leaves out a note whose `triage_skip` holds a reason,
+   a `feature` note, which the `feature-note` row keeps for the operator, and a note titled `Decision for <slug>:`.
+@@ -2725,7 +2726,7 @@ Once a draft has waited three windows, every draft whose own entries have stood
+ so a draft edited without end holds back no other.
+ Every draft due at one tick goes out in one `[autonomy] draft-offer` line, which names the slug when it offers one draft.
+ Its forward file holds one line per draft, naming what each task depends on
+-and the running or released tasks sharing one of its module labels.
++and the running or released tasks overlapping it by paths, or sharing one of its module labels where either has none.
+ Its instruction has the orch release the draft only when its body records no operator hold:
+ an `Operator decision` passage that keeps it waiting, a wait on the farm or another machine, or a disabled tool.
+ The module learns the drafts from `lym board release-offers`, a read-only verb it runs as a child at most once a minute,
+diff --git a/internal/autonomyengine/release.go b/internal/autonomyengine/release.go
+index 49b98100d..5c0333b09 100644
+--- a/internal/autonomyengine/release.go
++++ b/internal/autonomyengine/release.go
+@@ -75,7 +75,8 @@ type releaseOffer struct {
+ 	Tasks []string `json:"tasks"`
+ 	// DependsOn maps a task of Tasks to its depends_on, and a task with none is absent.
+ 	DependsOn map[string][]string `json:"depends_on,omitempty"`
+-	// Waits maps a task of Tasks to the tasks sharing a module label with it that run or stand released.
++	// Waits maps a task of Tasks to the tasks that run or stand released and overlap it by paths.
++	// A task sharing a module label with it stands in where either records no paths.
+ 	Waits map[string][]string `json:"waits,omitempty"`
+ 	// Revised maps Slug and each task of Tasks to its revised time, the change that offers the release again.
+ 	Revised map[string]time.Time `json:"revised"`
+@@ -336,7 +337,7 @@ func isUnread(key string) bool {
+ }
+ 
+ // offerLine is the line of offer: the task or project that can be released.
+-// For each task it then names what its depends_on holds and the tasks sharing a module label with it that it lacks.
++// For each task it then names what its depends_on holds and the tasks overlapping it that it lacks.
+ func offerLine(offer releaseOffer) string {
+ 	parts := []string{fmt.Sprintf("draft task %s can be released", offer.Slug)}
+ 	if offer.Project {
+@@ -347,7 +348,7 @@ func offerLine(offer releaseOffer) string {
+ 			parts = append(parts, fmt.Sprintf("%s depends on %s", slug, strings.Join(deps, ", ")))
+ 		}
+ 		if waits, found := offer.Waits[slug]; found {
+-			parts = append(parts, fmt.Sprintf("%s shares a module label with %s, which run or stand released", slug, strings.Join(waits, ", ")))
++			parts = append(parts, fmt.Sprintf("%s overlaps %s, which run or stand released", slug, strings.Join(waits, ", ")))
+ 		}
+ 	}
+ 	return strings.Join(parts, "; ")
+diff --git a/internal/autonomyengine/release_test.go b/internal/autonomyengine/release_test.go
+index 37a505460..be7438f54 100644
+--- a/internal/autonomyengine/release_test.go
++++ b/internal/autonomyengine/release_test.go
+@@ -293,12 +293,12 @@ func TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull(t *testing.T) {
+ 			t.Errorf("offer %d reads:\n%s\nwant the orch verdict", i, forward)
+ 		}
+ 	}
+-	if blocked := forwards[0]; strings.Contains(blocked, "blocked shares a module label") {
+-		t.Errorf("the offer of blocked reads:\n%s\nwant it offered with no module-label wait, since blocker already waits on it", blocked)
++	if blocked := forwards[0]; strings.Contains(blocked, "blocked overlaps") {
++		t.Errorf("the offer of blocked reads:\n%s\nwant it offered with no overlap wait, since blocker already waits on it", blocked)
+ 	}
+ 	if draft := forwards[0]; !strings.Contains(draft,
+-		"draft task draft can be released; draft depends on typed; draft shares a module label with running, which run or stand released") {
+-		t.Errorf("the first offer of draft reads:\n%s\nwant its depends_on and running named as a module-label wait", draft)
++		"draft task draft can be released; draft depends on typed; draft overlaps running, which run or stand released") {
++		t.Errorf("the first offer of draft reads:\n%s\nwant its depends_on and running named as an overlap wait", draft)
+ 	}
+ 	if proj := forwards[1]; !strings.Contains(proj, "project proj can be released with its draft member tasks first, second") {
+ 		t.Errorf("the offer of proj reads:\n%s\nwant the project offered with both its draft members", proj)
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index 1a493230d..c0dda96e5 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -14,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubboard"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -59,7 +60,9 @@ func readTriageNotes(prime, worktree *lymcwd.Location, boardDir string, reads *l
+ // triageNotes reads every open note on the board at boardDir, whatever its labels.
+ // It leaves out a recurring note, whose work is the tasks it files.
+ // Each note carries the beam it belongs to and its labels, its module labels being those vocabulary reports as no type.
+-// It carries the open tasks that share a module label with it, run or stand released and do not wait on it.
++// It carries its touches and the open tasks that overlap it by boardengine.ExpectedOverlap.
++// Those tasks run or stand released and do not wait on it.
++// A started run is judged by its own paths, as the board judges it.
+ // It also carries the beam.autonomy, cell overrides and triage settings its board chain resolves to.
+ // It carries the autonomy reading of the project bundledFixes names, the empty slug naming none.
+ // It carries its issues, whether a driver run's agent filed it, and whether that run is still in flight too.
+@@ -75,6 +78,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 	inFlight := filingRunsInFlight(prime, tasks, isDriverRun, reads)
+ 	bundledReading := bundledFixesReading(prime, tasks, bundledFixes, reads)
+ 	waitsOn := boardengine.NewDependencies(tasks).WaitEdges()
++	expectedPaths := expectedPathsReader(prime)
+ 	var notes []dobbyengine.NoteView
+ 	for _, task := range tasks {
+ 		if task.Kind != boardengine.KindNote || boardengine.IsDoneStatus(task.Status) || task.Recur != "" {
+@@ -99,7 +103,12 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 		var moduleWaits []string
+ 		for _, other := range tasks {
+ 			startable := boardengine.IsRunStatus(other.Status) || boardengine.IsEmptyStatus(other.Status)
+-			if other.Kind != boardengine.KindTask || !startable || len(boardengine.SharedModuleLabels(task, other, vocabulary)) == 0 {
++			if other.Kind != boardengine.KindTask || !startable {
++				continue
++			}
++			overlap := boardengine.ExpectedOverlap(task.Touches, expectedPaths(other),
++				boardengine.ModuleLabels(task, vocabulary), boardengine.ModuleLabels(other, vocabulary))
++			if !overlap.Found() {
+ 				continue
+ 			}
+ 			// The board refuses a cycle, and a promoted note keeps its slug and joins its project's members.
+@@ -117,6 +126,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 			ParentBeam:   boardengine.DrivingBeam(tasks, task.Slug),
+ 			Labels:       slices.Clone(task.Labels),
+ 			ModuleLabels: slices.DeleteFunc(slices.Clone(task.Labels), vocabulary.IsType),
++			Touches:      slices.Clone(task.Touches),
+ 			ModuleWaits:  moduleWaits,
+ 			Sketch:       boardengine.IsSketch(task.Kind, task.Labels),
+ 			OutsiderText: task.OutsiderText,
+@@ -136,6 +146,28 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 	return notes, nil
+ }
+ 
++// expectedPathsReader returns the reader of the paths a task is expected to change over the hub of prime.
++// A task with a run status gives the paths its branch and plan name.
++// Any other task, or a run whose paths do not read, gives its recorded touches.
++// Each started run is read once.
++func expectedPathsReader(prime *lymcwd.Location) func(boardengine.Task) []string {
++	runPaths := hubboard.RunPathsReader(prime)
++	read := map[string][]string{}
++	return func(task boardengine.Task) []string {
++		if runPaths != nil && boardengine.IsRunStatus(task.Status) {
++			paths, seen := read[task.Slug]
++			if !seen {
++				paths = runPaths(task)
++				read[task.Slug] = paths
++			}
++			if len(paths) > 0 {
++				return paths
++			}
++		}
++		return task.Touches
++	}
++}
++
+ // bundledFixesReading returns the autonomy reading of the project slug, which bundled fixes go to, nil for an empty slug.
+ // A chain that does not read is logged once per episode in reads and answers an unread reading.
+ func bundledFixesReading(prime *lymcwd.Location, tasks []boardengine.Task, slug string, reads *logger.EpisodeSet) *stopclass.Reading {
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index c489d1b98..58bd152e9 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -152,7 +152,7 @@ requiring a git repo.
+ 	cmd.RunE = clihelp.GroupRunE
+ 
+ 	cmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
+-		if cmd.Name() == "board" || cmd.Name() == "intake" || cmd.Name() == "triage" {
++		if cmd.Name() == "board" || cmd.Name() == "intake" || cmd.Name() == "triage" || cmd.Name() == depsGroup {
+ 			return nil
+ 		}
+ 
+@@ -199,6 +199,7 @@ requiring a git repo.
+ 			}
+ 		}
+ 		cfg.TriageListing = triageListing(cfg.StrandName, location)
++		cfg.RunPaths = hubboard.RunPathsReader(location)
+ 		config = cfg
+ 		b = boardengine.New(cfg)
+ 		return nil
+@@ -222,7 +223,7 @@ Such a task takes no depends_on, since its run only splits the record and reads
+ stands: a promote that leaves it one is refused, and the parts the run files carry the waits.
+ On an entry that is already a task, a "depends_on" other than its own is refused; change it with
+ "lym board set-deps". An --account other than its own is refused too; change it with "lym board upsert".
+-The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch.
++The "notice" names siblings sharing a new depends_on and paths, or labels where touches are missing; a "warning" names steps left to the operator or orch.
+ Demotion goes through "lym board upsert" with "kind":"note".
+ 
+ Fields:
+@@ -533,7 +534,7 @@ Examples:
+ 		syncCmd,
+ 		intakeCommand(board, hubRepo, intakePlaces),
+ 		triageCommand(&location), releaseOffersCommand(board, &config, &location),
+-		openCommand(func() *lymcwd.Location { return location }),
++		openCommand(func() *lymcwd.Location { return location }), depsCommand(board),
+ 	)
+ 
+ 	return cmd
+@@ -634,11 +635,11 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, origin_branch?, review_pull_request?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, origin_branch?, review_pull_request?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update the task its slug names.
+-A "notice" names siblings sharing a new depends_on and a label, a "warning" steps left to the operator or orch.
++A "notice" names siblings to chain or to give touches; a "warning" lists operator or orch steps.
+ 
+ Required field:
+   "slug"       string — unique task identifier
+@@ -648,6 +649,7 @@ Optional fields:
+   "brief"      string — one-line summary
+   "body"       string — markdown body
+   "depends_on" array  — slugs waited on; <hub shortname>:<slug> for a hub in lym creel hubs
++  "touches"    array  — paths the change touches; [] clears
+   "isolated"   bool   — no dependencies by design
+   "status"     string — lifecycle status
+   "kind"       string — "task", "note" or "project", default "note"
+@@ -664,8 +666,8 @@ Optional fields:
+   "project"    string — slug of its open project; "" leaves none
+   "order"      array  — a project's member slugs, in order
+   "lane"       string — a project's lane, "fast" to start its tasks first; "" clears
+-  "parked", "triage_skip", "motif_reason" string — park, triage-skip and bug-on-motif reasons; "" clears
+-  "recur"      string — a note's "daily", "weekly" or "monthly": a task filed each period; "" clears
++  "parked", "triage_skip", "motif_reason" string — park, triage-skip and motif reasons; "" clears
++  "recur"      string — a note's "daily", "weekly" or "monthly"; "" clears
+ 
+ Example:
+   lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["enhancement"]}'` + slugLimitNote(),
+@@ -733,7 +735,7 @@ Example:
+ 		Long: `Create or update multiple tasks in one atomic write.
+ An absent or empty "tasks" array is an error. Each task element uses the same fields as
+ "lym board upsert" ("slug" required per element).
+-The "notice" names siblings sharing a new depends_on and a label; a "warning" names, per task, steps left to the operator or orch.
++The "notice" names siblings sharing a new depends_on and paths, or labels where touches are missing; a "warning" names, per task, steps left to the operator or orch.
+ 
+ Required wrapper field:
+   "tasks" array — one or more task objects (each with "slug" required)
+@@ -1085,7 +1087,7 @@ Examples:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Remove tasks, upsert a task, and optionally set status in one atomic write.
+ The inner "set_status" object takes what the standalone "set-status" command takes.
+-The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch.
++The "notice" names siblings sharing a new depends_on and paths, or labels where touches are missing; a "warning" names steps left to the operator or orch.
+ 
+ Fields:
+   "remove_slugs" array  — slug strings to remove (optional; omit to skip)
+@@ -1211,7 +1213,7 @@ Example:
+ 		Long: `Replace the full depends_on list for a task or a note wholesale.
+ A note's depends_on names what it waits for on the board; promote keeps it.
+ An absent "depends_on" is an error; an explicit [] clears the list.
+-The "notice" names siblings sharing a new depends_on and a label.
++The "notice" names siblings sharing a new depends_on and paths, or labels where touches are missing.
+ 
+ Fields:
+   "slug"       string  — task slug (one of slug, id or handle)
+@@ -1408,19 +1410,6 @@ func outputSuccess(out io.Writer) int {
+ 	return output.Ok(out, map[string]any{})
+ }
+ 
+-// siblingNotice formats siblings as one line per pair, joined by newlines, and is empty when there are none.
+-// Each line names the written task, the dependencies it newly waits on, and the sibling that waits on them too.
+-// The line also names the module labels the two share.
+-func siblingNotice(siblings []boardengine.Sibling) string {
+-	lines := make([]string, len(siblings))
+-	for i, sibling := range siblings {
+-		lines[i] = fmt.Sprintf(
+-			`%q now waits on %s, which %q also waits on, and the two share module labels %s: chain one after the other with "lym board set-deps", or leave both if they do not overlap`,
+-			sibling.Task, strings.Join(sibling.Deps, ", "), sibling.Sibling, strings.Join(sibling.Labels, ", "))
+-	}
+-	return strings.Join(lines, "\n")
+-}
+-
+ // joinNotices joins its non-empty notices with newlines.
+ func joinNotices(notices ...string) string {
+ 	nonEmpty := make([]string, 0, len(notices))
+diff --git a/internal/boardcli/cli_test.go b/internal/boardcli/cli_test.go
+index cb88e3301..ff9a0e566 100644
+--- a/internal/boardcli/cli_test.go
++++ b/internal/boardcli/cli_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"reflect"
+ 	"strings"
+ 	"testing"
+ 
+@@ -166,8 +167,9 @@ func TestCLI(t *testing.T) {
+ }
+ 
+ // stepSiblingWarning tests the sibling warning in the success envelope's notice:
+-// each write verb that sets depends_on names the sibling, the dependency and the shared label,
++// each write verb that sets depends_on names the sibling, the dependency and the shared paths or label,
+ // and a write without a sibling prints no notice.
++// It also tests that `deps audit` lists a link whose two tasks share no path.
+ func stepSiblingWarning(t *testing.T, f *cliFixture) {
+ 	seed := func(t *testing.T, extra ...string) {
+ 		t.Helper()
+@@ -182,7 +184,7 @@ func stepSiblingWarning(t *testing.T, f *cliFixture) {
+ 	wantSibling := func(t *testing.T, result map[string]any) {
+ 		t.Helper()
+ 		notice, _ := result["notice"].(string)
+-		for _, want := range []string{"X", "Y", "D", "board", "lym board set-deps"} {
++		for _, want := range []string{"X", "Y", "D", "board", "touches"} {
+ 			if !strings.Contains(notice, want) {
+ 				t.Errorf("notice = %q; want it to contain %q", notice, want)
+ 			}
+@@ -212,11 +214,27 @@ func stepSiblingWarning(t *testing.T, f *cliFixture) {
+ 	t.Run("promote names the sibling", func(t *testing.T) {
+ 		seed(t, `{"slug":"N","title":"N","kind":"note","labels":["bug","board"]}`)
+ 		notice, _ := runJSON(t, 0, "promote", `{"slug":"N","depends_on":["D"]}`)["notice"].(string)
+-		want := `"N" now waits on D, which "Y" also waits on, and the two share module labels board: chain one after the other with "lym board set-deps", or leave both if they do not overlap`
++		want := `"N" now waits on D, which "Y" also waits on, and the two share module labels board, but "N" and "Y" record no touches: set touches with "lym board upsert" and judge the pair by paths, rather than chain on the label alone`
+ 		if notice != want {
+ 			t.Errorf("notice = %q; want %q", notice, want)
+ 		}
+ 	})
++	t.Run("touches one under the other ask for a chain", func(t *testing.T) {
++		seed(t, `{"slug":"X","touches":["internal/board"]}`, `{"slug":"Y","touches":["internal/board/siblings.go"]}`)
++		notice, _ := runJSON(t, 0, "set-deps", `{"slug":"X","depends_on":["D"]}`)["notice"].(string)
++		want := `"X" now waits on D, which "Y" also waits on, and the two are expected to change internal/board/siblings.go: chain one after the other with "lym board set-deps"`
++		if notice != want {
++			t.Errorf("notice = %q; want %q", notice, want)
++		}
++	})
++	t.Run("deps audit lists a link whose tasks share no path", func(t *testing.T) {
++		seed(t, `{"slug":"D","touches":["internal/board"]}`, `{"slug":"X","touches":["cmd/lym"],"depends_on":["D"]}`)
++		links, _ := runJSON(t, 0, "deps", "audit")["links"].([]any)
++		want := []any{map[string]any{"task": "X", "dependency": "D", "task_paths": []any{"cmd/lym"}, "dependency_paths": []any{"internal/board"}}}
++		if !reflect.DeepEqual(links, want) {
++			t.Errorf("deps audit links = %v; want %v", links, want)
++		}
++	})
+ 	t.Run("two siblings are two lines", func(t *testing.T) {
+ 		seed(t, `{"slug":"Y2","title":"Y2","kind":"task","labels":["bug","board"],"depends_on":["D"]}`)
+ 		notice, _ := runJSON(t, 0, "set-deps", `{"slug":"X","depends_on":["D"]}`)["notice"].(string)
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 95ba13926..aa827bc6a 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -80,6 +80,15 @@
+ //
+ // `promote` takes `--recipe <name>`, `--account <value>` and an optional `depends_on`, all set in the promotion's write.
+ // The promoted task keeps the note's own `depends_on` unless the payload gives one.
++//
++// A payload's `touches` lists the repository-relative paths the entry's change is expected to touch.
++// The board reads a started run's own paths over them, through a reader this package wires.
++// They are the paths its branch changed since its parent, read through `fabricengine`.
++// They also hold its plan's card targets, read through `planparser`.
++// A run whose worktree is not on this machine reads no paths, and its task keeps its touches.
++// The sibling notice of a write asks for a chain on shared paths;
++// where either task records no paths, it names the shared module labels and asks for touches instead.
++// `deps audit` lists each open task's `depends_on` links whose two tasks share no path, and writes nothing.
+ // `list --text` ends the row of an entry, task or note, that waits on an unmet dependency with `after` and their names:
+ // a slug of this board, or another hub's entry as its shortname and handle, such as `ten:T3`.
+ // It shows an entry's project after the labels, as `project <slug>`, then a project's lane, as `lane <lane>`,
+diff --git a/internal/boardcli/releaseoffers.go b/internal/boardcli/releaseoffers.go
+index 6b34016bc..9ea14d2b1 100644
+--- a/internal/boardcli/releaseoffers.go
++++ b/internal/boardcli/releaseoffers.go
+@@ -33,7 +33,8 @@ A task of a project other than a done project, a beam or the project ` + boardKe
+ is offered only through its project, once every draft member qualifies and the project's own level does too.
+ 
+ Prints {"offers", "drafts", "parked"}. Each offer names its "slug", whether it is a "project", its draft "tasks",
+-each task's "depends_on" and its "waits", the tasks sharing a module label with it that run or stand released,
++each task's "depends_on" and its "waits", the tasks that run or stand released and overlap it by paths,
++or share a module label with it where either has none,
+ and the "revised" time of the slug and of each task, which offers the release again once it changes.
+ "drafts" names every entry that is a draft task or a project with a draft member task,
+ and "parked" each of those a park holds.
+diff --git a/internal/boardcli/touches.go b/internal/boardcli/touches.go
+new file mode 100644
+index 000000000..079970ba9
+--- /dev/null
++++ b/internal/boardcli/touches.go
+@@ -0,0 +1,80 @@
++// touches.go words the sibling notice and builds `lym board deps`.
++
++package boardcli
++
++import (
++	"fmt"
++	"io"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/spf13/cobra"
++)
++
++// depsGroup is the name of the `lym board deps` group.
++const depsGroup = "deps"
++
++// siblingNotice formats siblings as one line per pair, joined by newlines, and is empty when there are none.
++// Each line names the written task, the dependencies it newly waits on, and the sibling that waits on them too.
++// A pair judged on paths names the shared paths and asks for a chain.
++// A pair judged on module labels names the labels and each task with no touches, and asks for touches, not a chain.
++func siblingNotice(siblings []boardengine.Sibling) string {
++	lines := make([]string, len(siblings))
++	for i, sibling := range siblings {
++		waits := fmt.Sprintf(`%q now waits on %s, which %q also waits on`, sibling.Task, strings.Join(sibling.Deps, ", "), sibling.Sibling)
++		if len(sibling.Paths) > 0 {
++			lines[i] = fmt.Sprintf(`%s, and the two are expected to change %s: chain one after the other with "lym board set-deps"`,
++				waits, strings.Join(sibling.Paths, ", "))
++			continue
++		}
++		unpathed := make([]string, len(sibling.Unpathed))
++		for j, slug := range sibling.Unpathed {
++			unpathed[j] = fmt.Sprintf("%q", slug)
++		}
++		records := "records"
++		if len(unpathed) > 1 {
++			records = "record"
++		}
++		lines[i] = fmt.Sprintf(`%s, and the two share module labels %s, but %s %s no %s: set %s with "lym board upsert" and judge the pair by paths, rather than chain on the label alone`,
++			waits, strings.Join(sibling.Labels, ", "), strings.Join(unpathed, " and "), records, boardengine.TouchesKey, boardengine.TouchesKey)
++	}
++	return strings.Join(lines, "\n")
++}
++
++// depsCommand builds the `deps` group, with `audit` beneath it, over the one store board returns.
++func depsCommand(board func() *boardengine.Board) *cobra.Command {
++	group := &cobra.Command{
++		Use:   depsGroup,
++		Short: "audit the depends_on links between tasks",
++		Long:  `deps reads the depends_on links between the board's tasks. audit lists the links whose two tasks share no expected path.`,
++		RunE:  clihelp.GroupRunE,
++	}
++	audit := &cobra.Command{
++		Use:         "audit",
++		Short:       "list depends_on links whose two tasks share no expected path",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `List each open task's depends_on links to an open task of this board whose expected paths
++share none: no path of one is equal to or under a path of the other. A task's expected paths
++are its "` + boardengine.TouchesKey + `", or, once its run has started on this machine, the paths its branch
++changed and its plan's cards target. A link where either task has no paths is left out, and so
++is a link to a project, a note, another hub's entry or a done task. Each link carries both
++tasks' paths. Takes no payload, and writes nothing: a task that builds on another's result
++needs its link whatever paths the two share, so drop a listed link with "lym board set-deps"
++only when the waiting task needs nothing the other makes.
++
++Example:
++  lym board deps audit`,
++		Args: cobra.NoArgs,
++		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
++			links, err := board().PathFreeLinks()
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			return output.Ok(out, map[string]any{"links": links})
++		}),
++	}
++	group.AddCommand(audit)
++	return group
++}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 9e315b09b..ff41dfd02 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -54,6 +54,8 @@ type Board struct {
+ 	foreignEntries func(hub string) ([]Task, error)
+ 	// gateCallRefused reports whether the hub's gate refuses a run's agent a `lym gate test` call; nil refuses none.
+ 	gateCallRefused func(words []string) bool
++	// runPaths reads the paths a started run is expected to change; nil reads none.
++	runPaths func(task Task) []string
+ 	// expected is the entry revision the write section checks, nil for a board that expects none; Expecting sets it.
+ 	expected *expectedRevision
+ 	// why is the reason the hub's event record keeps beside each write; WithWhy sets it.
+@@ -90,6 +92,7 @@ func New(cfg Config) *Board {
+ 		foreignHub:      cfg.ForeignHub,
+ 		foreignEntries:  cfg.ForeignEntries,
+ 		gateCallRefused: cfg.GateCallRefused,
++		runPaths:        cfg.RunPaths,
+ 	}
+ }
+ 
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 0520df0af..586fe76cf 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -99,6 +99,10 @@ type Config struct {
+ 	// A write that leaves a task whose body asks its run for such a call warns, naming the call;
+ 	// nil refuses no call.
+ 	GateCallRefused func(words []string) bool `yaml:"-"`
++	// RunPaths returns the paths the started run of a task is expected to change:
++	// those its branch changed against its parent and those its plan's cards target.
++	// The chaining rule reads them over the task's touches; nil, or none returned, leaves the touches.
++	RunPaths func(task Task) []string `yaml:"-"`
+ }
+ 
+ // Label is one configured label with its description, which is empty when board.yaml gives none.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 88090ab7d..1d9759fef 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -482,14 +482,14 @@
+ // A create write makes one note of the listing a draft task of recipe darn and profile light or solid.
+ // That note is not parked, carries no outsider text and waits on no open note;
+ // a wait on any other entry stays in the task's depends_on, and the queue holds the task until it lands.
+-// It may change the task's body and labels, clear its priority, and keep its project or take a removed note's.
++// It may change the task's body, labels and touches, clear its priority, and keep its project or take a removed note's.
+ // A create write that folds in other notes may also change the task's title, so a bundle's title covers every note in it.
+ // It may remove other notes of the listing without outsider text that wait on no open note.
+ // It folds them in as a merge does: their issues, and in the write's payload their depends_on, join the task's,
+ // and a project order naming one of them names the task in its place.
+ // A skip write sets triage_skip on a note of the listing that carries none, and changes nothing else.
+ // A release write is open while the record's Releases is set.
+-// It changes only the depends_on of a draft task of the listing and that task's release from draft.
++// It changes only the depends_on and touches of a draft task of the listing and that task's release from draft.
+ // A task labelled feature is never released.
+ // Every other change is refused naming its way forward.
+ // So is every write once the record no longer names the strand or marks it ended.
+@@ -593,9 +593,16 @@
+ //
+ // # Siblings
+ //
++// A task or note's touches are the repository-relative paths its change is expected to touch, stored cleaned.
++// A task whose run has started is expected to change the paths Config.RunPaths reads for it, when it reads any:
++// those its branch changed against its parent and those its plan's cards target.
++// The chaining rule judges two tasks by those paths:
++// they overlap when a path of one is equal to or under a path of the other.
++// When either has no paths, they overlap on a shared module label instead, a label the vocabulary reports as no type.
++//
+ // A write that gives an open task a depends_on entry it did not have reports its siblings:
+-// the other open tasks that wait on that same entry while sharing a module label with the written task.
+-// A module label is a label the vocabulary does not report as a type label.
++// the other open tasks that wait on that same entry and overlap the written task by the chaining rule.
++// A sibling judged on labels names the tasks with no paths.
+ // SetDeps, UpsertTaskReporting, UpsertTasksBatch and MergeTasks return the siblings.
+ // The check never refuses, never changes a stored record and returns no siblings for a refused write.
+ //
+diff --git a/internal/boardengine/releaseplan.go b/internal/boardengine/releaseplan.go
+index 1a8a7d393..41e6c3000 100644
+--- a/internal/boardengine/releaseplan.go
++++ b/internal/boardengine/releaseplan.go
+@@ -22,7 +22,7 @@ type ReleaseOffer struct {
+ 	Tasks []string `json:"tasks"`
+ 	// DependsOn maps a task of Tasks to its depends_on, and a task with none is absent.
+ 	DependsOn map[string][]string `json:"depends_on,omitempty"`
+-	// Waits maps a task of Tasks to the tasks sharing a module label with it that run or stand released.
++	// Waits maps a task of Tasks to the tasks that run or stand released and overlap it by ExpectedOverlap.
+ 	// It holds only those its depends_on lacks, and a task with none is absent.
+ 	Waits map[string][]string `json:"waits,omitempty"`
+ 	// Revised maps Slug and each task of Tasks to its revised time, the change that offers the release again.
+@@ -75,7 +75,7 @@ func PlanReleases(board *Board, config Config, beam string, level func(slug stri
+ 		}
+ 		return stopclass.Decide(stopclass.ActionReleaseDraft, reading) == stopclass.VerdictOrch
+ 	}
+-	plan := ReleasePlan{Offers: planOffers(tasks, config.Vocabulary(), config.BundledFixesProject, beam, raddleFiled, offered)}
++	plan := ReleasePlan{Offers: planOffers(tasks, config.Vocabulary(), board.expectedPaths(), config.BundledFixesProject, beam, raddleFiled, offered)}
+ 	parks := NewParks(tasks)
+ 	for _, task := range tasks {
+ 		if !isDraftTask(task) {
+@@ -105,10 +105,11 @@ func PlanReleases(board *Board, config Config, beam string, level func(slug stri
+ // A task in any other project is offered only through its project:
+ // once the project carries no status, stands under no park, offered answers true for the project itself,
+ // and every draft member task qualifies.
+-// Each offered task's waits name every task that shares a module label with it and runs or stands released.
++// Each offered task's waits name every task that runs or stands released and overlaps it by ExpectedOverlap.
++// The overlap reads the paths pathsOf gives and the module labels vocabulary leaves.
+ // A task that waits on it already is left out, since the board refuses a cycle.
+ // It waits directly or through other entries, a project waiting on its member tasks and projects.
+-func planOffers(tasks []Task, vocabulary Vocabulary, bundledFixes, beam string, raddleFiled, offered func(slug string) bool) []ReleaseOffer {
++func planOffers(tasks []Task, vocabulary Vocabulary, pathsOf func(Task) []string, bundledFixes, beam string, raddleFiled, offered func(slug string) bool) []ReleaseOffer {
+ 	bySlug := make(map[string]Task, len(tasks))
+ 	for _, task := range tasks {
+ 		bySlug[task.Slug] = task
+@@ -172,7 +173,8 @@ func planOffers(tasks []Task, vocabulary Vocabulary, bundledFixes, beam string,
+ 			var waits []string
+ 			for _, other := range tasks {
+ 				if other.Slug == slug || other.Kind != KindTask || !isStartable(other) || slices.Contains(task.DependsOn, other.Slug) ||
+-					len(SharedModuleLabels(task, other, vocabulary)) == 0 || Reaches(waitsOn, other.Slug, slug) {
++					!ExpectedOverlap(pathsOf(task), pathsOf(other), ModuleLabels(task, vocabulary), ModuleLabels(other, vocabulary)).Found() ||
++					Reaches(waitsOn, other.Slug, slug) {
+ 					continue
+ 				}
+ 				waits = append(waits, other.Slug)
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index f2a8fe8fb..04f20c267 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -206,6 +206,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "recipe", Get: func(t Task) any { return t.Recipe }, Set: func(dst *Task, src Task) { dst.Recipe = src.Recipe }},
+ 		{Name: "priority", Get: func(t Task) any { return t.Priority }, Set: func(dst *Task, src Task) { dst.Priority = src.Priority }},
+ 		{Name: "depends_on", Get: func(t Task) any { return orEmpty(t.DependsOn) }, Set: func(dst *Task, src Task) { dst.DependsOn = slices.Clone(src.DependsOn) }},
++		{Name: TouchesKey, Get: func(t Task) any { return orEmpty(t.Touches) }, Set: func(dst *Task, src Task) { dst.Touches = slices.Clone(src.Touches) }},
+ 		{Name: "isolated", Get: func(t Task) any { return t.Isolated }, Set: func(dst *Task, src Task) { dst.Isolated = src.Isolated }},
+ 		{Name: "brief", Get: func(t Task) any { return t.Brief }, Set: func(dst *Task, src Task) { dst.Brief = src.Brief }},
+ 		{Name: "body", Get: func(t Task) any { return t.Body }, Set: func(dst *Task, src Task) { dst.Body = src.Body }},
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 81cd65a5f..d3261fab9 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -221,7 +221,7 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // Project, Order and Beam are compared, so a held entry takes no membership or beam change.
+ // Front and OnLand are compared as Kind is: they never change after the filing,
+ // and a run-held entry takes no change to them.
+-// RunSettings, Profile, Account, Lane, OwnerMachine and Discussed are never compared.
++// RunSettings, Profile, Account, Lane, OwnerMachine, Discussed and Touches are never compared.
+ // Nor are RecordBodySHA256, AheadOf, Parked and MotifReason.
+ // A change to any of these fields is no scope change, so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+@@ -288,6 +288,7 @@ func cloneTasks(tasks []Task) []Task {
+ 		task.Labels = slices.Clone(task.Labels)
+ 		task.Issues = slices.Clone(task.Issues)
+ 		task.DependsOn = slices.Clone(task.DependsOn)
++		task.Touches = slices.Clone(task.Touches)
+ 		task.Order = slices.Clone(task.Order)
+ 		task.AheadOf = slices.Clone(task.AheadOf)
+ 		task.RunSettings = cloneSettings(task.RunSettings)
+diff --git a/internal/boardengine/siblings.go b/internal/boardengine/siblings.go
+index e5a33e21c..b133cd481 100644
+--- a/internal/boardengine/siblings.go
++++ b/internal/boardengine/siblings.go
+@@ -1,33 +1,25 @@
+ // siblings.go reports the siblings a depends_on write creates.
+-// A sibling is an open task that shares a module label with the written task and waits on a dependency the write added.
++// A sibling is an open task that waits on a dependency the write added.
++// Its expected changes overlap the written task's by the chaining rule.
+ // A note never runs, so its depends_on makes no sibling.
+ 
+ package boardengine
+ 
+ import "slices"
+ 
+-// Sibling is one reported pair of open tasks that wait on the same dependency and share a module label.
++// Sibling is one reported pair of open tasks that wait on the same dependency and whose expected changes overlap.
+ // Task is the slug of the written task and Sibling the slug of the other task.
+ // Deps are the dependencies that make the pair siblings, each once, in the written task's depends_on order.
+-// Labels are the module labels both carry, in the written task's label order.
+ type Sibling struct {
+ 	Task    string   `json:"task"`
+ 	Sibling string   `json:"sibling"`
+ 	Deps    []string `json:"deps"`
+-	Labels  []string `json:"labels"`
+-}
+-
+-// SharedModuleLabels returns the labels a and b both carry that v does not report as type labels, in a's order.
+-// It returns nil when there are none.
+-func SharedModuleLabels(a, b Task, v Vocabulary) []string {
+-	var shared []string
+-	for _, label := range a.Labels {
+-		if v.IsType(label) || !slices.Contains(b.Labels, label) || slices.Contains(shared, label) {
+-			continue
+-		}
+-		shared = append(shared, label)
+-	}
+-	return shared
++	// Paths are the paths both tasks are expected to change, set when both have paths.
++	Paths []string `json:"paths,omitempty"`
++	// Labels are the module labels both tasks carry, in the written task's label order, set when either has no paths.
++	Labels []string `json:"labels,omitempty"`
++	// Unpathed names each task of the pair that has no paths, Task first; it is set beside Labels.
++	Unpathed []string `json:"unpathed,omitempty"`
+ }
+ 
+ // addedSiblings returns the siblings one write creates.
+@@ -37,12 +29,14 @@ func SharedModuleLabels(a, b Task, v Vocabulary) []string {
+ // X's baseline is the depends_on that X and every before task absent from after held as tasks in before,
+ // so a merge warns only on dependencies none of the merged tasks had,
+ // and a promoted note's own dependencies count as added.
+-// Another task in after is a sibling of X when it is neither done nor abandoned and shares a module label with X.
+-// It must also wait on an entry an added dependency waits on.
++// Another task in after is a sibling of X when it is neither done nor abandoned.
++// It must wait on an entry an added dependency waits on.
++// Its expected changes must also overlap X's by ExpectedOverlap.
++// The overlap reads the paths pathsOf gives and the module labels v leaves.
+ // A dependency on a project waits on the project and on each of its landing members not yet done.
+ // A pair found from both sides is reported once, in the first orientation in after order, with both sides' dependencies.
+ // A write that adds no dependency returns nil.
+-func addedSiblings(before, after []Task, v Vocabulary) []Sibling {
++func addedSiblings(before, after []Task, v Vocabulary, pathsOf func(Task) []string) []Sibling {
+ 	dependencies := NewDependencies(after)
+ 	afterSlugs := make(map[string]Task, len(after))
+ 	for _, task := range after {
+@@ -92,8 +86,12 @@ func addedSiblings(before, after []Task, v Vocabulary) []Sibling {
+ 					shared = append(shared, dep)
+ 				}
+ 			}
+-			labels := SharedModuleLabels(x, y, v)
+-			if len(shared) == 0 || len(labels) == 0 {
++			if len(shared) == 0 {
++				continue
++			}
++			xPaths, yPaths := pathsOf(x), pathsOf(y)
++			overlap := ExpectedOverlap(xPaths, yPaths, ModuleLabels(x, v), ModuleLabels(y, v))
++			if !overlap.Found() {
+ 				continue
+ 			}
+ 			if index, seen := reported[[2]string{y.Slug, x.Slug}]; seen {
+@@ -104,8 +102,17 @@ func addedSiblings(before, after []Task, v Vocabulary) []Sibling {
+ 				}
+ 				continue
+ 			}
++			var unpathed []string
++			for _, side := range []struct {
++				slug  string
++				paths []string
++			}{{x.Slug, xPaths}, {y.Slug, yPaths}} {
++				if len(side.paths) == 0 {
++					unpathed = append(unpathed, side.slug)
++				}
++			}
+ 			reported[[2]string{x.Slug, y.Slug}] = len(siblings)
+-			siblings = append(siblings, Sibling{Task: x.Slug, Sibling: y.Slug, Deps: shared, Labels: labels})
++			siblings = append(siblings, Sibling{Task: x.Slug, Sibling: y.Slug, Deps: shared, Paths: overlap.Paths, Labels: overlap.Labels, Unpathed: unpathed})
+ 		}
+ 	}
+ 	return siblings
+@@ -131,7 +138,7 @@ type WriteReport struct {
+ 
+ // report returns the report of one write, from the entries as loaded and as the write left them.
+ func (b *Board) report(before, after []Task) WriteReport {
+-	return WriteReport{Siblings: addedSiblings(before, after, b.vocab), StepsWarning: addedStepsWarnings(before, after, b.stepsWarning)}
++	return WriteReport{Siblings: addedSiblings(before, after, b.vocab, b.expectedPaths()), StepsWarning: addedStepsWarnings(before, after, b.stepsWarning)}
+ }
+ 
+ // writeReporting runs fn as a board write under the write lock.
+diff --git a/internal/boardengine/siblings_test.go b/internal/boardengine/siblings_test.go
+index 2e75bdf36..710f2f289 100644
+--- a/internal/boardengine/siblings_test.go
++++ b/internal/boardengine/siblings_test.go
+@@ -23,6 +23,11 @@ func siblingEntry(slug string, moduleLabels []string, extra map[string]any) map[
+ 	return fields
+ }
+ 
++// onLabels returns the sibling of a pair judged on module labels because neither task has paths.
++func onLabels(task, sibling string, deps, labels []string) boardengine.Sibling {
++	return boardengine.Sibling{Task: task, Sibling: sibling, Deps: deps, Labels: labels, Unpathed: []string{task, sibling}}
++}
++
+ // TestWriteSiblings pins which tasks a depends_on write reports as siblings, and that a refused write reports none.
+ func TestWriteSiblings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -31,7 +36,12 @@ func TestWriteSiblings(t *testing.T) {
+ 	board := []string{"board"}
+ 	waitsOnD := map[string]any{"depends_on": []string{"D"}}
+ 	running := "running · Webster"
+-	pair := boardengine.Sibling{Task: "X", Sibling: "Y", Deps: []string{"D"}, Labels: []string{"board"}}
++	pair := onLabels("X", "Y", []string{"D"}, board)
++	touching := func(extra map[string]any, paths ...string) map[string]any {
++		fields := map[string]any{"touches": paths}
++		maps.Copy(fields, extra)
++		return fields
++	}
+ 
+ 	setDeps := func(selector string, deps ...string) func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+ 		return func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+@@ -62,8 +72,10 @@ func TestWriteSiblings(t *testing.T) {
+ 	rows := []struct {
+ 		name string
+ 		seed []map[string]any
+-		act  func(b *boardengine.Board) ([]boardengine.Sibling, error)
+-		want []boardengine.Sibling
++		// runPaths maps a slug to the paths its started run reads.
++		runPaths map[string][]string
++		act      func(b *boardengine.Board) ([]boardengine.Sibling, error)
++		want     []boardengine.Sibling
+ 		// stored maps a slug to the depends_on the board must hold after a successful write.
+ 		stored map[string][]string
+ 		// refused expects a non-nil error and no siblings; refusedWith, when set, must also match through errors.Is.
+@@ -104,10 +116,42 @@ func TestWriteSiblings(t *testing.T) {
+ 			name: "two siblings come in board order",
+ 			seed: []map[string]any{siblingEntry("D", nil, nil), siblingEntry("X", board, nil), siblingEntry("Y1", board, waitsOnD), siblingEntry("Y2", board, waitsOnD)},
+ 			act:  setDeps("X", "D"),
+-			want: []boardengine.Sibling{
+-				{Task: "X", Sibling: "Y1", Deps: []string{"D"}, Labels: board},
+-				{Task: "X", Sibling: "Y2", Deps: []string{"D"}, Labels: board},
++			want: []boardengine.Sibling{onLabels("X", "Y1", []string{"D"}, board), onLabels("X", "Y2", []string{"D"}, board)},
++		},
++		{
++			name: "touches one under the other make siblings on the narrower path whatever the labels",
++			seed: []map[string]any{siblingEntry("D", nil, nil), siblingEntry("X", nil, touching(nil, "internal/board")), siblingEntry("Y", []string{"cli"}, touching(waitsOnD, "docs", "internal/board/siblings.go"))},
++			act:  setDeps("X", "D"),
++			want: []boardengine.Sibling{{Task: "X", Sibling: "Y", Deps: []string{"D"}, Paths: []string{"internal/board/siblings.go"}}},
++		},
++		{
++			name: "touches apart make no sibling though a module label is shared",
++			seed: []map[string]any{siblingEntry("D", nil, nil), siblingEntry("X", board, touching(nil, "internal/board")), siblingEntry("Y", board, touching(waitsOnD, "internal/boardcli"))},
++			act:  setDeps("X", "D"),
++		},
++		{
++			name: "one side without touches falls back to the shared module label",
++			seed: []map[string]any{siblingEntry("D", nil, nil), siblingEntry("X", board, touching(nil, "internal/board")), siblingEntry("Y", board, waitsOnD)},
++			act:  setDeps("X", "D"),
++			want: []boardengine.Sibling{{Task: "X", Sibling: "Y", Deps: []string{"D"}, Labels: board, Unpathed: []string{"Y"}}},
++		},
++		{
++			name: "a started run's paths stand over its touches",
++			seed: []map[string]any{
++				siblingEntry("D", nil, nil), siblingEntry("X", board, touching(nil, "internal/board")),
++				siblingEntry("Y", board, touching(map[string]any{"depends_on": []string{"D"}, "status": running}, "internal/board")),
+ 			},
++			runPaths: map[string][]string{"Y": {"internal/boardcli/cli.go"}},
++			act:      setDeps("X", "D"),
++		},
++		{
++			name: "a started run that reads no paths keeps its touches",
++			seed: []map[string]any{
++				siblingEntry("D", nil, nil), siblingEntry("X", board, touching(nil, "internal/board")),
++				siblingEntry("Y", board, touching(map[string]any{"depends_on": []string{"D"}, "status": running}, "internal/board")),
++			},
++			act:  setDeps("X", "D"),
++			want: []boardengine.Sibling{{Task: "X", Sibling: "Y", Deps: []string{"D"}, Paths: []string{"internal/board"}}},
+ 		},
+ 		{
+ 			name: "only the type label shared",
+@@ -152,7 +196,7 @@ func TestWriteSiblings(t *testing.T) {
+ 		{
+ 			name: "only the newly added dependency is reported",
+ 			seed: []map[string]any{siblingEntry("D", nil, nil), siblingEntry("E", nil, nil), siblingEntry("X", board, waitsOnD), siblingEntry("Y", board, map[string]any{"depends_on": []string{"D", "E"}})},
+-			act:  setDeps("X", "D", "E"), want: []boardengine.Sibling{{Task: "X", Sibling: "Y", Deps: []string{"E"}, Labels: board}},
++			act:  setDeps("X", "D", "E"), want: []boardengine.Sibling{onLabels("X", "Y", []string{"E"}, board)},
+ 		},
+ 		{
+ 			name: "upsert without depends_on adding the shared label",
+@@ -168,7 +212,7 @@ func TestWriteSiblings(t *testing.T) {
+ 			name: "labels as the write left them",
+ 			seed: []map[string]any{siblingEntry("D", nil, nil), siblingEntry("X", board, nil), siblingEntry("Y", []string{"cli"}, waitsOnD)},
+ 			act:  upsert(map[string]any{"slug": "X", "depends_on": []string{"D"}, "labels": []string{"bug", "cli"}}),
+-			want: []boardengine.Sibling{{Task: "X", Sibling: "Y", Deps: []string{"D"}, Labels: []string{"cli"}}},
++			want: []boardengine.Sibling{onLabels("X", "Y", []string{"D"}, []string{"cli"})},
+ 		},
+ 		{
+ 			name: "batch reports a pair once with both sides' dependencies",
+@@ -180,7 +224,7 @@ func TestWriteSiblings(t *testing.T) {
+ 				})
+ 				return report.Siblings, err
+ 			},
+-			want: []boardengine.Sibling{{Task: "X", Sibling: "Z", Deps: []string{"D", "E"}, Labels: board}},
++			want: []boardengine.Sibling{onLabels("X", "Z", []string{"D", "E"}, board)},
+ 		},
+ 		{
+ 			name: "merge whose set_status marks the written task done",
+@@ -205,12 +249,12 @@ func TestWriteSiblings(t *testing.T) {
+ 		{
+ 			name: "a dependency on a project whose member an open sibling waits on",
+ 			seed: []map[string]any{siblingEntry("P", nil, map[string]any{"kind": "project"}), siblingEntry("M", nil, map[string]any{"project": "P"}), siblingEntry("X", board, nil), siblingEntry("Y", board, map[string]any{"depends_on": []string{"M"}})},
+-			act:  setDeps("X", "P"), want: []boardengine.Sibling{{Task: "X", Sibling: "Y", Deps: []string{"P"}, Labels: board}},
++			act:  setDeps("X", "P"), want: []boardengine.Sibling{onLabels("X", "Y", []string{"P"}, board)},
+ 		},
+ 		{
+ 			name: "a dependency on a member of a project an open sibling waits on",
+ 			seed: []map[string]any{siblingEntry("P", nil, map[string]any{"kind": "project"}), siblingEntry("M", nil, map[string]any{"project": "P"}), siblingEntry("X", board, nil), siblingEntry("Y", board, map[string]any{"depends_on": []string{"P"}})},
+-			act:  setDeps("X", "M"), want: []boardengine.Sibling{{Task: "X", Sibling: "Y", Deps: []string{"M"}, Labels: board}},
++			act:  setDeps("X", "M"), want: []boardengine.Sibling{onLabels("X", "Y", []string{"M"}, board)},
+ 		},
+ 		{
+ 			name: "a dependency on a project whose member a sibling waits on is done",
+@@ -244,6 +288,7 @@ func TestWriteSiblings(t *testing.T) {
+ 			cfg := boardengine.Config{
+ 				Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-", SkipGit: true,
+ 				Types: testTypes, Labels: []boardengine.Label{{Name: "board"}, {Name: "cli"}},
++				RunPaths: func(task boardengine.Task) []string { return tt.runPaths[task.Slug] },
+ 			}
+ 			b := boardengine.New(cfg)
+ 			for _, fields := range tt.seed {
+@@ -283,3 +328,83 @@ func TestWriteSiblings(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestTouchesAndPathFreeLinks pins the stored form of touches and the paths refused.
++// It also pins which depends_on links PathFreeLinks lists as sharing no expected path.
++func TestTouchesAndPathFreeLinks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	newBoard := func(t *testing.T, runPaths map[string][]string) *boardengine.Board {
++		t.Helper()
++		return boardengine.New(boardengine.Config{
++			Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-", SkipGit: true, Types: testTypes,
++			RunPaths: func(task boardengine.Task) []string { return runPaths[task.Slug] },
++		})
++	}
++
++	t.Run("StoredForm", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name    string
++			fields  map[string]any
++			want    []string
++			refused bool
++		}{
++			{"CleanedOnceInOrder", siblingEntry("X", nil, map[string]any{"touches": []string{" internal/board/ ", "./docs", "internal/board"}}), []string{"internal/board", "docs"}, false},
++			{"EmptyListStoresNone", siblingEntry("X", nil, map[string]any{"touches": []string{}}), nil, false},
++			{"AbsoluteRefused", siblingEntry("X", nil, map[string]any{"touches": []string{"/etc"}}), nil, true},
++			{"ClimbingRefused", siblingEntry("X", nil, map[string]any{"touches": []string{"internal/../../x"}}), nil, true},
++			{"BackslashRefused", siblingEntry("X", nil, map[string]any{"touches": []string{`internal\board`}}), nil, true},
++			{"EmptyPathRefused", siblingEntry("X", nil, map[string]any{"touches": []string{" "}}), nil, true},
++			{"ProjectRefused", map[string]any{"slug": "P", "title": "P", "kind": "project", "labels": []string{"bug"}, "touches": []string{"internal/board"}}, nil, true},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				task, err := newBoard(t, nil).UpsertTask(tt.fields)
++				if tt.refused {
++					if err == nil {
++						t.Errorf("UpsertTask(%v) err = nil; want a refusal", tt.fields)
++					}
++					return
++				}
++				if err != nil {
++					t.Fatalf("UpsertTask(%v): %v", tt.fields, err)
++				}
++				if !reflect.DeepEqual(task.Touches, tt.want) {
++					t.Errorf("touches = %#v; want %#v", task.Touches, tt.want)
++				}
++			})
++		}
++	})
++
++	t.Run("PathFreeLinks", func(t *testing.T) {
++		t.Parallel()
++		running := "running · Darn-Write"
++		b := newBoard(t, map[string][]string{"ran": {"lymnet/farm/serve.go"}})
++		for _, fields := range []map[string]any{
++			siblingEntry("base", nil, map[string]any{"touches": []string{"internal/board"}}),
++			siblingEntry("ran", nil, map[string]any{"touches": []string{"internal/board"}, "status": running}),
++			siblingEntry("unpathed", nil, nil),
++			siblingEntry("finished", nil, map[string]any{"touches": []string{"cmd"}, "status": "done"}),
++			siblingEntry("apart", nil, map[string]any{"touches": []string{"cmd/lym"}, "depends_on": []string{"base", "ran", "unpathed", "finished"}}),
++			siblingEntry("under", nil, map[string]any{"touches": []string{"internal/board/x.go"}, "depends_on": []string{"base"}}),
++		} {
++			if _, err := b.UpsertTask(fields); err != nil {
++				t.Fatalf("seed %v: %v", fields["slug"], err)
++			}
++		}
++		got, err := b.PathFreeLinks()
++		if err != nil {
++			t.Fatalf("PathFreeLinks: %v", err)
++		}
++		want := []boardengine.PathFreeLink{
++			{Task: "apart", Dependency: "base", TaskPaths: []string{"cmd/lym"}, DependencyPaths: []string{"internal/board"}},
++			{Task: "apart", Dependency: "ran", TaskPaths: []string{"cmd/lym"}, DependencyPaths: []string{"lymnet/farm/serve.go"}},
++		}
++		if !reflect.DeepEqual(got, want) {
++			t.Errorf("PathFreeLinks() = %+v; want %+v", got, want)
++		}
++	})
++}
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 72786ea6d..d39b56174 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -428,7 +428,7 @@ type MergeStatusUpdate struct {
+ // "recur" is accepted on a note alone: the period it files a task for, "" clearing it.
+ // "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts, enforced at the store boundary.
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index cd6148119..e98d74281 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -33,6 +33,10 @@ type Task struct {
+ 	Recipe    string   `json:"recipe,omitempty"` // recipe name for the task's child worktree; empty takes board.default_recipe. Resolved (and validated against the recipe vocabulary) at the seeding site, not here.
+ 	Priority  string   `json:"priority,omitempty"`
+ 	DependsOn []string `json:"depends_on"`
++	// Touches are the repository-relative paths, directories or files, the entry's change is expected to touch;
++	// nil when none are recorded.
++	// The chaining rule compares two tasks by them, and a project carries none.
++	Touches   []string `json:"touches,omitempty"`
+ 	Isolated  bool     `json:"isolated"`
+ 	Brief     string   `json:"brief"`
+ 	Body      string   `json:"body"`
+@@ -398,11 +402,12 @@ func CheckAccount(value string) error {
+ // A normal priority and empty run settings are stored as the empty value,
+ // and the dates are stored in whole UTC seconds.
+ // A park's reason and a note's triage skip reason are stored trimmed.
++// Touches are stored cleaned, each once, and a malformed path is refused.
+ // An entry that is not a note holds no triage skip, and one that does not recur holds no recur_filed.
+ // The owner and beam color are cleared unless t is a beam project.
+ // An entry with no run status holds no ahead_of.
+ // Only a project carries order, beam or lane, and a task's recipe is never the project recipe.
+-// A project carries none of depends_on, profile or priority, and a beam project carries no run_settings.
++// A project carries none of depends_on, touches, profile or priority, and a beam project carries no run_settings.
+ // A plain project's run_settings hold only the per-task beam keys other than account.
+ // No entry's run_settings hold beam.task_account, which only the prime's and a beam's beam.yaml set.
+ // An account takes one of its forms, and a beam project carries none.
+@@ -412,6 +417,11 @@ func normalizeTask(t *Task) error {
+ 	if t.Kind != KindTask && t.Kind != KindNote && t.Kind != KindProject {
+ 		return fmt.Errorf("kind %q is not one of %s, %s, %s", t.Kind, KindTask, KindNote, KindProject)
+ 	}
++	touches, err := normalizeTouches(t.Kind, t.Slug, t.Touches)
++	if err != nil {
++		return err
++	}
++	t.Touches = touches
+ 	if t.Priority == PriorityNormal {
+ 		t.Priority = ""
+ 	}
+@@ -528,6 +538,7 @@ func checkProjectFields(t Task) error {
+ 		present bool
+ 	}{
+ 		{"depends_on", len(t.DependsOn) > 0},
++		{TouchesKey, len(t.Touches) > 0},
+ 		{"profile", t.Profile != ""},
+ 		{"priority", t.Priority != ""},
+ 	}
+diff --git a/internal/boardengine/touches.go b/internal/boardengine/touches.go
+new file mode 100644
+index 000000000..5d6244b92
+--- /dev/null
++++ b/internal/boardengine/touches.go
+@@ -0,0 +1,161 @@
++// touches.go holds the paths an entry's change is expected to touch.
++// It also holds the chaining rule that compares two tasks by them.
++// Two tasks overlap when a path of one is equal to or under a path of the other;
++// when either has no paths, they overlap on a module label both carry instead.
++
++package boardengine
++
++import (
++	"fmt"
++	"path"
++	"slices"
++	"strings"
++)
++
++// TouchesKey is the board.json and upsert payload key of Task.Touches.
++const TouchesKey = "touches"
++
++// normalizeTouches returns the touches of the entry slug of kind in their stored form:
++// each path trimmed and cleaned, each once, in the order given, and nil for none.
++// It refuses an empty path, an absolute one and one that climbs out of the repository.
++// It also refuses a path holding a backslash or a colon.
++func normalizeTouches(kind, slug string, touches []string) ([]string, error) {
++	var stored []string
++	for _, raw := range touches {
++		trimmed := strings.TrimSpace(raw)
++		cleaned := path.Clean(trimmed)
++		if trimmed == "" || path.IsAbs(cleaned) || strings.ContainsAny(cleaned, `\:`) || cleaned == ".." || strings.HasPrefix(cleaned, "../") {
++			return nil, fmt.Errorf("%s %q has %s entry %q, and each is a slash-separated path relative to the repository root, such as internal/board or docs/board.md: correct it, or drop it",
++				kind, slug, TouchesKey, raw)
++		}
++		if !slices.Contains(stored, cleaned) {
++			stored = append(stored, cleaned)
++		}
++	}
++	return stored, nil
++}
++
++// pathUnder reports whether the slash-separated repository path p is dir or lies under it; "." holds every path.
++func pathUnder(p, dir string) bool {
++	return dir == "." || p == dir || strings.HasPrefix(p, dir+"/")
++}
++
++// Overlap is what two tasks' expected changes share by the chaining rule.
++// Paths is set when both tasks have paths, and Labels when either has none.
++type Overlap struct {
++	// Paths are the shared paths: of each pair where one task's path is equal to or under the other's, the narrower one.
++	Paths []string
++	// Labels are the module labels both tasks carry, compared because one of them has no paths.
++	Labels []string
++}
++
++// Found reports whether the two tasks overlap.
++func (o Overlap) Found() bool {
++	return len(o.Paths) > 0 || len(o.Labels) > 0
++}
++
++// ExpectedOverlap judges two tasks by the chaining rule from their expected paths and their module labels.
++// When both have paths, they overlap on each pair of paths where one is equal to or under the other;
++// the narrower path of each pair is reported once, in the order a's paths meet b's.
++// When either has none, they overlap on the module labels both carry, each once, in a's order.
++func ExpectedOverlap(aPaths, bPaths, aModuleLabels, bModuleLabels []string) Overlap {
++	var shared []string
++	add := func(value string) {
++		if !slices.Contains(shared, value) {
++			shared = append(shared, value)
++		}
++	}
++	if len(aPaths) == 0 || len(bPaths) == 0 {
++		for _, label := range aModuleLabels {
++			if slices.Contains(bModuleLabels, label) {
++				add(label)
++			}
++		}
++		return Overlap{Labels: shared}
++	}
++	for _, a := range aPaths {
++		for _, b := range bPaths {
++			switch {
++			case pathUnder(a, b):
++				add(a)
++			case pathUnder(b, a):
++				add(b)
++			}
++		}
++	}
++	return Overlap{Paths: shared}
++}
++
++// ModuleLabels returns the labels of t that v does not report as type labels, in t's order.
++func ModuleLabels(t Task, v Vocabulary) []string {
++	return slices.DeleteFunc(slices.Clone(t.Labels), v.IsType)
++}
++
++// expectedPaths returns a reader of the paths each task is expected to change, which reads each started run at most once.
++// A task whose run has started is expected to change the paths Config.RunPaths gives for it, when it gives any.
++// Any other task is expected to change its touches.
++func (b *Board) expectedPaths() func(Task) []string {
++	read := map[string][]string{}
++	return func(task Task) []string {
++		if b.runPaths != nil && IsRunStatus(task.Status) {
++			paths, seen := read[task.Slug]
++			if !seen {
++				paths = b.runPaths(task)
++				read[task.Slug] = paths
++			}
++			if len(paths) > 0 {
++				return paths
++			}
++		}
++		return task.Touches
++	}
++}
++
++// PathFreeLink is one depends_on link between two open tasks whose expected paths share none.
++type PathFreeLink struct {
++	// Task is the slug of the waiting task, and Dependency the slug of the task it waits on.
++	Task       string `json:"task"`
++	Dependency string `json:"dependency"`
++	// TaskPaths and DependencyPaths are the paths each of the two is expected to change.
++	TaskPaths       []string `json:"task_paths"`
++	DependencyPaths []string `json:"dependency_paths"`
++}
++
++// PathFreeLinks lists each depends_on link, in board order, from an open task to an open task of this board.
++// It lists only a link whose two tasks' expected paths share none.
++// It leaves out a link where either task has no paths, since nothing then tells the two apart.
++// It also leaves out a link to a project, a note, another hub's entry or a task that is done or abandoned.
++// A task that builds on another's result needs its link whatever paths the two share,
++// so the list holds candidates for a writer to judge, and the call writes nothing.
++func (b *Board) PathFreeLinks() ([]PathFreeLink, error) {
++	tasks, err := b.ListTasksFull()
++	if err != nil {
++		return nil, err
++	}
++	bySlug := make(map[string]Task, len(tasks))
++	for _, task := range tasks {
++		bySlug[task.Slug] = task
++	}
++	open := func(task Task) bool {
++		return task.Kind == KindTask && !isDone(task) && (task.Status == nil || *task.Status != StatusAbandoned)
++	}
++	pathsOf := b.expectedPaths()
++	links := []PathFreeLink{}
++	for _, task := range tasks {
++		if !open(task) {
++			continue
++		}
++		for _, dependency := range task.DependsOn {
++			other, found := bySlug[dependency]
++			if !found || !open(other) {
++				continue
++			}
++			taskPaths, dependencyPaths := pathsOf(task), pathsOf(other)
++			if len(taskPaths) == 0 || len(dependencyPaths) == 0 || ExpectedOverlap(taskPaths, dependencyPaths, nil, nil).Found() {
++				continue
++			}
++			links = append(links, PathFreeLink{Task: task.Slug, Dependency: dependency, TaskPaths: taskPaths, DependencyPaths: dependencyPaths})
++		}
++	}
++	return links, nil
++}
+diff --git a/internal/boardengine/triageguard.go b/internal/boardengine/triageguard.go
+index 428deef76..e45c47061 100644
+--- a/internal/boardengine/triageguard.go
++++ b/internal/boardengine/triageguard.go
+@@ -175,7 +175,7 @@ func (b *Board) judgeTriageRemove(record TriageRecord, before map[string]Task, t
+ // The labels the write leaves on the task do not change that.
+ // A note that waits on an open note of before, the entries ahead of the write, stays a note;
+ // a wait on any other entry the task carries on, and the queue holds the task until that entry lands.
+-// Its body, labels, kind, recipe, profile and status may change.
++// Its body, labels, touches, kind, recipe, profile and status may change.
+ // Its title may change when the write folds in other notes, so a bundle's title can cover them all.
+ // Its issues may grow by the removed notes' issues, and its depends_on by the removed notes' depends_on.
+ // Its priority may be cleared, and its project may stay or take the project of a removed note.
+@@ -214,7 +214,7 @@ func (b *Board) judgeTriageCreate(before map[string]Task, prior, task Task, remo
+ 	}
+ 	for _, field := range changedFields(prior, task) {
+ 		switch {
+-		case slices.Contains([]string{"kind", "body", "labels", "recipe", "profile", "status"}, field):
++		case slices.Contains([]string{"kind", "body", "labels", TouchesKey, "recipe", "profile", "status"}, field):
+ 		case field == "title" && len(removed) > 0:
+ 		case field == "issues" && sameIssues(task.Issues, carried):
+ 		case field == "depends_on" && !slices.ContainsFunc(task.DependsOn, func(dep string) bool { return !slices.Contains(waits, dep) }):
+@@ -228,7 +228,7 @@ func (b *Board) judgeTriageCreate(before map[string]Task, prior, task Task, remo
+ }
+ 
+ // judgeTriageRelease refuses a change to prior, a task of the listing, unless it is the release write the record opens.
+-// That write changes only a draft task's depends_on and its status, the status from draft to released.
++// That write changes only a draft task's depends_on, its touches and its status, the status from draft to released.
+ // It never releases a task labelled feature, whose release stays the operator's.
+ func (b *Board) judgeTriageRelease(record TriageRecord, prior, task Task) error {
+ 	if !record.Releases {
+@@ -238,10 +238,10 @@ func (b *Board) judgeTriageRelease(record TriageRecord, prior, task Task) error
+ 	for _, field := range changedFields(prior, task) {
+ 		switch field {
+ 		case "released":
+-		case "depends_on":
++		case "depends_on", TouchesKey:
+ 			if !isDraft(prior) {
+-				return fmt.Errorf("the triage strand %s cannot change the depends_on of %q, which is no longer a draft; "+
+-					"way forward: leave a task that is no longer a draft as it stands", b.strandName, task.Slug)
++				return fmt.Errorf("the triage strand %s cannot change the %s of %q, which is no longer a draft; "+
++					"way forward: leave a task that is no longer a draft as it stands", b.strandName, field, task.Slug)
+ 			}
+ 		case "status":
+ 			if !isDraft(prior) || task.Status != nil {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 74517aeef..db82b60f7 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -915,7 +915,8 @@
+ //     A line of two or more notes asks so only where the row also gives the release
+ //     at NoteView.BundledFixesReading, since a bundle may move to that project.
+ //     Each note's item then ends with its waits: NoteView.ModuleWaits,
+-//     and the task made from each older note of the line that shares a module label with it.
++//     and the task made from each older note of the line that overlaps it by paths,
++//     or shares a module label where either has none.
+ //     Otherwise the line asks for draft tasks alone, since each comes back as the autonomy module's draft offer.
+ //     A sweep line, or a line the triage agent hands on, asks the same way.
+ //   - A note enters the seen set, or is recorded as listed due, only once its line goes, and a line not sent is retried.
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 6d1b3b3d0..f4d4d5588 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -62,7 +62,10 @@ type NoteView struct {
+ 	Labels []string
+ 	// ModuleLabels are the labels of Labels the board's vocabulary does not report as type labels.
+ 	ModuleLabels []string
+-	// ModuleWaits are the open tasks that share a module label with the note, run or stand released and do not wait on it.
++	// Touches are the repository-relative paths the note's change is expected to touch, none when it records none.
++	Touches []string
++	// ModuleWaits are the open tasks that overlap the note, run or stand released and do not wait on it.
++	// Two entries overlap on their touches, or on their module labels where either records no touches.
+ 	ModuleWaits []string
+ 	// BundledFixesReading is the autonomy reading of the project bundled fixes go to, nil when the board names none.
+ 	// A task bundled from the note may move there.
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index 482dc92ec..bf7dc9711 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -542,7 +542,7 @@ func (d *daemon) endTriageAgent(agent triageagent.Record) bool {
+ func (note NoteView) TriageNote() triageagent.Note {
+ 	return triageagent.Note{
+ 		Slug: note.Slug, Handle: note.Handle, Created: note.Created, Labels: note.Labels, TriageTypes: note.Triage.Types,
+-		ModuleLabels: note.ModuleLabels, ModuleWaits: note.ModuleWaits,
++		ModuleLabels: note.ModuleLabels, Touches: note.Touches, ModuleWaits: note.ModuleWaits,
+ 	}
+ }
+ 
+diff --git a/internal/hubboard/runpaths.go b/internal/hubboard/runpaths.go
+new file mode 100644
+index 000000000..4b8cc34d9
+--- /dev/null
++++ b/internal/hubboard/runpaths.go
+@@ -0,0 +1,100 @@
++// runpaths.go reads the paths a started run is expected to change, from its branch and its plan.
++
++package hubboard
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// RunPathsReader returns the reader of the paths a started run of the hub at location is expected to change.
++// They are the paths its branch changed since its merge base with its parent branch,
++// and the paths its plan's cards target once the run holds a plan.
++// A run whose worktree is not on this machine, or whose branch or plan does not read, gives the paths that did read,
++// so the caller falls back to the task's touches where none did.
++// A read that fails for any reason but a missing worktree or a missing origin record is logged with the task's slug.
++// It returns nil when location is nil, where no hub resolves.
++func RunPathsReader(location *lymcwd.Location) func(boardengine.Task) []string {
++	if location == nil {
++		return nil
++	}
++	return func(task boardengine.Task) []string {
++		root := fabricengine.WorktreePath(location, task.Slug)
++		if _, err := os.Stat(root); err != nil {
++			if !errors.Is(err, fs.ErrNotExist) {
++				warnRunPathsUnread(task.Slug, "the run's worktree", err)
++			}
++			return nil
++		}
++		peer, err := lymcwd.ResolveWorktree(root)
++		if err != nil {
++			warnRunPathsUnread(task.Slug, "the run's worktree location", err)
++			return nil
++		}
++		return append(branchChangedPaths(location, peer, task.Slug), planTargetPaths(peer)...)
++	}
++}
++
++// warnRunPathsUnread logs that the read of what for the run of slug failed, so its paths fall back to its touches.
++func warnRunPathsUnread(slug, what string, err error) {
++	logger.Warn("hubboard: a started run's paths do not read, so its touches stand in for them", "task", slug, "read", what, "error", err)
++}
++
++// branchChangedPaths returns the paths the branch of the pair slug at peer changed since its merge base with its parent.
++// It returns none when the pair has no origin record or its git history does not read.
++func branchChangedPaths(location, peer *lymcwd.Location, slug string) []string {
++	origin, found, err := fabricengine.ReadOriginFor(location, slug)
++	if err != nil {
++		warnRunPathsUnread(slug, "the pair's origin record", err)
++		return nil
++	}
++	if !found {
++		return nil
++	}
++	pair, err := fabricengine.Open(peer)
++	if err != nil {
++		warnRunPathsUnread(slug, "the pair", err)
++		return nil
++	}
++	base, err := pair.MergeBase(origin.ParentBranch)
++	if err != nil {
++		warnRunPathsUnread(slug, "the merge base with the parent branch", err)
++		return nil
++	}
++	head, err := pair.HeadSHA()
++	if err != nil {
++		warnRunPathsUnread(slug, "the branch head", err)
++		return nil
++	}
++	paths, err := pair.ChangedPaths(base, head)
++	if err != nil {
++		warnRunPathsUnread(slug, "the branch's changed paths", err)
++		return nil
++	}
++	return paths
++}
++
++// planTargetPaths returns the paths the cards of the plan at peer target, none when it holds no plan that parses.
++// The repository root is left out: a target there names no path another path could lie under.
++func planTargetPaths(peer *lymcwd.Location) []string {
++	plan, err := planparser.ParsePlan(planparser.PlanDir(peer.AnchorPath()))
++	if err != nil {
++		return nil
++	}
++	var paths []string
++	for _, card := range plan.Cards {
++		for _, target := range planparser.CardTargetPaths(plan, card) {
++			if target != "." {
++				paths = append(paths, target)
++			}
++		}
++	}
++	return paths
++}
+diff --git a/internal/planparser/targetdirs.go b/internal/planparser/targetdirs.go
+index 3d227b3ed..5943c801d 100644
+--- a/internal/planparser/targetdirs.go
++++ b/internal/planparser/targetdirs.go
+@@ -84,6 +84,44 @@ func CardTargetDirs(plan *Plan, card Card, isFile func(path string) bool) []Targ
+ 	return dirs
+ }
+ 
++// CardTargetPaths returns the worktree-relative path each of the card's targets names, in first-seen order.
++// Each path is slash-separated.
++// A path target is itself, whether it names a file or a directory.
++// A glyph or `plan:` handle is its unit's path, the package directory for a Go package unit.
++// A Rename group contributes its pairs' New side alone.
++// Uses is excluded, since it is read rather than written.
++// A nil plan reads as the default language.
++func CardTargetPaths(plan *Plan, card Card) []string {
++	if plan == nil {
++		plan = &Plan{}
++	}
++	var paths []string
++	add := func(raw string) {
++		unit, fromGlyph, ok := refUnit(plan, raw)
++		if !ok || unit == "" {
++			return
++		}
++		if fromGlyph && plan.GoToolchain() {
++			unit = GoPackageDir(unit)
++		}
++		if cleaned := path.Clean(unit); !slices.Contains(paths, cleaned) {
++			paths = append(paths, cleaned)
++		}
++	}
++	for _, g := range card.TargetGroups {
++		if g.Type == CardTypeRename {
++			for _, p := range g.Pairs {
++				add(p.New)
++			}
++			continue
++		}
++		for _, ref := range g.Refs {
++			add(ref)
++		}
++	}
++	return paths
++}
++
+ // ModulePackages is one module's Go package arguments among a set of cards' targets.
+ type ModulePackages struct {
+ 	// Dir is the module directory relative to the worktree, "." for the root module.
+diff --git a/internal/planparser/targetdirs_test.go b/internal/planparser/targetdirs_test.go
+index ac456de09..ee76408c0 100644
+--- a/internal/planparser/targetdirs_test.go
++++ b/internal/planparser/targetdirs_test.go
+@@ -143,6 +143,26 @@ func TestCardTargetDirs(t *testing.T) {
+ 	})
+ }
+ 
++func TestCardTargetPaths(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	card := planparser.Card{
++		Number: 1,
++		Slug:   "a",
++		TargetGroups: []planparser.TargetGroup{
++			{Type: planparser.CardTypeEdit, Refs: []string{"internal/a/a.go", "internal/b", "internal/a/a.go"}},
++			{Type: planparser.CardTypeRename, Pairs: []planparser.MovePair{{Old: "internal/c/old.go", New: "internal/c/new.go"}}},
++		},
++		Uses: []string{"internal/u/u.go"},
++	}
++	got := planparser.CardTargetPaths(&planparser.Plan{Language: "go"}, card)
++	want := []string{"internal/a/a.go", "internal/b", "internal/c/new.go"}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("CardTargetPaths() = %v; want %v", got, want)
++	}
++}
++
+ func TestRefCovers(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/triageagent/items.go b/internal/triageagent/items.go
+index 1d21cd2d3..bb8e6c26d 100644
+--- a/internal/triageagent/items.go
++++ b/internal/triageagent/items.go
+@@ -23,14 +23,18 @@ type Note struct {
+ 	TriageTypes []string
+ 	// ModuleLabels are the labels of Labels that are no type label.
+ 	ModuleLabels []string
+-	// ModuleWaits are the open tasks that share a module label with the note, run or stand released and do not wait on it.
++	// Touches are the repository-relative paths the note's change is expected to touch, none when it records none.
++	Touches []string
++	// ModuleWaits are the open tasks that overlap the note, run or stand released and do not wait on it.
++	// Two entries overlap on their touches, or on their module labels where either records no touches.
+ 	ModuleWaits []string
+ }
+ 
+ // Items words each note of listed, oldest first, as its handle, slug, labels less its triage types and age.
+ // A note is marked new when fresh holds it and due when due does.
+ // With waits set, each item ends with what the note's task waits on before its release.
+-// That is each task of its ModuleWaits, and the task made from each older note of listed sharing a module label with it.
++// That is each task of its ModuleWaits, and the task made from each older note of listed that overlaps it.
++// Two notes overlap by boardengine.ExpectedOverlap.
+ func Items(listed []Note, fresh, due []string, now time.Time, waits bool) []string {
+ 	listed = oldestFirst(listed)
+ 	items := make([]string, len(listed))
+@@ -72,7 +76,7 @@ func releaseWaits(note Note, older []Note) string {
+ 		waits = append(waits, "`"+task+"`")
+ 	}
+ 	for _, other := range older {
+-		if slices.ContainsFunc(note.ModuleLabels, func(label string) bool { return slices.Contains(other.ModuleLabels, label) }) {
++		if boardengine.ExpectedOverlap(note.Touches, other.Touches, note.ModuleLabels, other.ModuleLabels).Found() {
+ 			waits = append(waits, fmt.Sprintf("the task made from `%s`", other.Slug))
+ 		}
+ 	}
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index f3e6e8ed1..fe006f749 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -305,8 +305,17 @@ and a note's After column from its own; `lym board list --text` shows `after` an
+ followed by `q<n>` for a released task.
+ It drops a finished entry from After, and `prune` strips it;
+ a dependency written as prose goes stale once that entry lands.
++Give a task `touches` when you make or release it:
++the repository-relative directories or files its change is expected to touch, read from its body and the code.
++Two tasks overlap when a path of one is equal to or under a path of the other.
++A task whose run has started is judged by the paths its branch changed and its plan targets, over its `touches`.
+ Whenever you set `depends_on`, check the other tasks waiting on the same entry for overlap, not only the running ones.
+-Act on the `notice` that `set-deps` and the upsert verbs print: chain overlapping tasks with `lym board set-deps`.
++Act on the `notice` that `set-deps` and the upsert verbs print:
++chain the tasks it names on shared paths with `lym board set-deps`.
++A notice on shared module labels alone means a task records no `touches`:
++set them with `lym board upsert` and judge the pair by paths, rather than chain on the label.
++`lym board deps audit` lists the `depends_on` links whose two tasks share no path.
++Drop such a link with `lym board set-deps` only when the waiting task needs nothing the other makes.
+ A note may depend on another note, set with `lym board set-deps`.
+ A task waiting on a note waits until the note becomes a task and lands, or is removed.
+ A body holds an entry's design while it is unbuilt.
