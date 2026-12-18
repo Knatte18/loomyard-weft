@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto overnight with no one watching
 
-Rendered 2026-12-18 09:22 UTC; every age below is as of then.
+Rendered 2026-12-18 09:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 23h · Lane `fast` · Owner `neve`
@@ -14,13 +14,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light | landing · Finalize | neve | `A [1]` | 1d<br>23h | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
+| T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light | halted · Finalize | neve | `A [1]` | 1d<br>23h | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
 
 ## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light |  | 1 |  | 1d<br>22h | farm, gate, config |
+| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light |  | 1 |  | 1d<br>23h | farm, gate, config |
 | T31 | **Resume a StopFailure usage-limit stall at the limit's reset** | [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md) | darn · solid |  | 2 |  | 1d<br>23h | shuttle, claude |
 
 ## Layer A (2)
@@ -72,4 +72,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Tell hubs about the operator-step user note when it is built** | [`autonomy-two-lev-followup-a5f6b1`](design-autonomy-two-lev-followup-a5f6b1.md) |  | 14m<br>14m | dobby, board |
+| E5 |  | **Tell hubs about the operator-step user note when it is built** | [`autonomy-two-lev-followup-a5f6b1`](design-autonomy-two-lev-followup-a5f6b1.md) |  | 24m<br>24m | dobby, board |
