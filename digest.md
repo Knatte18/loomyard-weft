@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:38:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:39:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-grants-by-c0d30c-decisions
 
+- 12-18 19:39 settle by ly:RELAY: relayed ly:orch's answer to question #9544 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
 - 12-18 19:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:31 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:31 board-write by ly:orch: changed T4 tent-grants-by-c0d30c-decisions: depends_on, handle S1 → T4, kind note → task, recipe none → raddle, released, because A raddle run only splits the record and reads the board as it stands; the parts it files carry the waits on T23 and T2 (operator, 2026-12-18)
