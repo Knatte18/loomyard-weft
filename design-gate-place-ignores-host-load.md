@@ -2,7 +2,7 @@
 
 `gate-place-ignores-host-load` · Task · bug, gate, farm
 
-Depends on: [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md)
+Depends on: [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md)
 
 ## Seen
 
