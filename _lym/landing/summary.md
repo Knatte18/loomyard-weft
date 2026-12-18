@@ -32,6 +32,9 @@ Closes #505
   An older binary that reads such an entry quotes it into its own budget halt reason with the breaks in place.
 - The issue's quote also shows a test name cut with `...`.
   No cut of that kind sits on the halt note's path in the current code, so this change makes none.
+- The `internal/loomshed` cost baseline was raised with `lym gate baseline raise`, as the parent answered.
+  Its tier1 CPU time on septim measured 6.9 s with 823 git calls before this change, against a baseline of 4.7 s and 811 git calls.
+  This change adds one in-memory table row and no process or git call.
 
 ## To check by hand
 
