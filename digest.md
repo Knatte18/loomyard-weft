@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:13:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:19:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-package-rat-followup-6a6f0c
+
+- 12-18 12:19 run-start by ly:DOBBY: started the run's first pass
 
 ## stencil-shared-code-rules
 
