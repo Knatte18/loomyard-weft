@@ -41,4 +41,13 @@ Links a task needs because it builds on another's result stay, whatever paths th
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - draft-offer-line-says-module-label (class consistency, severity MEDIUM, open in rounds 1)
+  - draft-offer-stencil-compares-touches-for-started-runs (class consistency, severity MEDIUM, open in rounds 1)
+  - triage-spec-writes-outside-listing (class consistency, severity MEDIUM, open in rounds 1)
+  - triage-waits-ignore-started-run-paths (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
