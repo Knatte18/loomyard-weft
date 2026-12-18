@@ -1,0 +1,16 @@
+{
+  "slug": "tenting-dotnet-nuget-denied",
+  "handle": "T21",
+  "title": "Find why dotnet restore and build fail inside a tent on the C# hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4f95396a324c9c002ddf50eae1e4d197893eea27",
+  "landing_time": "2026-12-18T07:50:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
