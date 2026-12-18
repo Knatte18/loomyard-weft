@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:42:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:43:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## run-watch-stale-escalation
@@ -1014,6 +1014,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 16:43 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; removed T33 intake-untrusted-flood
 - 12-18 16:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:30 settle by ly:triage: the triage agent settled its line: tasks made: `battencli-code-share-restructure` (`battencli-code-share-restructure`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 alone became draft darn task T12 (profile light, touches internal/battencli) by the enhancement rule; it stays in project gate-speed, so no release write applied and the draft offer releases it with its project.
 - 12-18 16:29 settle by ly:AUTONOMY: started the triage agent ly:triage over battencli-code-share-restructure, because the note-to-task row gives the module the line's notes
