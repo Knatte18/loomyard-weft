@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "c020defd5152b8b736a83ae359103e1c869d2442",
+  "added_decisions": [
+    {
+      "title": "No test seam: TestTypingLag is rewritten to the bar reed has had since 59ce71b62",
+      "digest": "15f6e1e0d12b2b6f2e65b397548a67fc7421a51e140ef4bab667ea05e2e02a79"
+    }
+  ],
+  "ruling_digests": [
+    "18e6b71f143421bef62a0e0edbfcca625746471c76751971dc480ea48e5dd493",
+    "c34e6969ed6ae2c738a22ac0e105b7b26a90a666330e632c7921313dd3baa800"
+  ]
+}
