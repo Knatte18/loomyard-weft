@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:53:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:53:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 trial-step3-rerun-cs-sbone
+
+- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
+- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## T25 typing-lag-no-status-job
 
@@ -869,10 +874,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:52 settle by ly:AUTONOMY: started an answerer for question #9048 from ly:neve-gate-parallelism-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-
-## R1 trial-step3-rerun-cs-sbone
-
-- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## beam-to-root-driven
 
