@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-18T10:44:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## bench-never-waits-for-quiet
+
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
+- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
+
 ## drift-defer-parent-only
 
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -251,12 +258,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
-
-## bench-never-waits-for-quiet
-
-- 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
-- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
 
 ## shuttle-run-no-skill-flag
 
