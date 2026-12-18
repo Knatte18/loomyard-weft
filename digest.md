@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-18T10:46:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## board-triage-start-verb
+
+- 12-18 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+
 ## tmuxkit-closure-cut
 
 - 12-18 10:46 landing by ly:DOBBY: tmuxkit-closure-cut: landed as d135580de93d
@@ -213,10 +218,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
 
 ## loomcli-core-landing-wiring
-
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-
-## board-triage-start-verb
 
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
