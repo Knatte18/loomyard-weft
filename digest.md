@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:32:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:33:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 gate-place-ignores-host-load
@@ -719,7 +719,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 08:06 landing by ly:DOBBY: tenter-check-slow-loose-objects: landed as f2aade5692f0
 - 12-17 07:34 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:33 run-start by ly:DOBBY: started the run's first pass
 
 ## one-instruction-per-job
 
@@ -773,10 +772,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 07:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-17 07:37 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F2): the arbiter's round-1 ruling arbiter-r1-ff2a9f, recorded in the decision record's Rulings section, keeps the single triage instruction (contracts/specs/beam-triage-spec.md), lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule, and it settles the finding; the code matches it and no fixer work follows. Round 2 is at the hard cap with no open BLOCKING finding, a green live gate and verdict CONVERGED, so accept.
-- 12-17 07:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 07:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 07:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 07:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the single triage instruction (contracts/specs/beam-triage-spec.md), its verb lym beam triage-rules, the PATTERN-stencil-ownership line and the shared job texts rule; the run's parent widened the task to it mid-run, and it serves the goal that the triage texts point at the rule set and never restate it. No fixer work from the ruling. Continue because the judge's verdict is CONTINUE: the fixes for the open MEDIUM design findings F3-F6 and the rest still need a review round.
 
 ## area-trial-sandboxes-round-3
 
