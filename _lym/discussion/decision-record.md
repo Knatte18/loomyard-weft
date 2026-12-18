@@ -20,6 +20,12 @@ Decision: The fix is network.local_tcp: allow in the shipped agent policy, which
 
 Rationale: The pin test keeps our policy equal to tenter's fixture, so tenter must move first; the tent's own loopback is private to it, so a policy-wide allow opens no host port, and keeping the fix here rather than in T6 lets C# tests run without waiting on budget-findings-halt-landing.
 
+### Added after Discussion (parent, 2026-12-18): Bump to tenter v0.13.1 carrying only the local_tcp fixture change
+
+Decision: Replaces the v0.15.0 entry. tenter tags v0.13.1 from v0.13.0 with only the lym-agent fixture's network.local_tcp: allow and its escape test; this task bumps go.mod to v0.13.1, copies that fixture into internal/tenting/agentpolicy/grants.yaml and adds the red-first assertion in one commit. T6 tent-policy-agent-cache keeps the move to v0.15.0.
+
+Rationale: v0.15.0's fixture also carries T6's agent_cache and private-size work, which lym at this base cannot run, so every tented start would be refused; a patch tag keeps this task narrow and lets it land ahead of T6, which is the record's reason for it.
+
 ## Constraints
 
 ## Auto-mode assumptions
