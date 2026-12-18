@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:49:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:49:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T15 farm-slots-from-approval
+## farm-slots-from-approval
 
+- 12-18 10:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9186 to ly:farm-slots-from-approval:darn, because the orch answered the forward of the question
 - 12-18 10:49 board-write by operator: replaced the decision record of T15 farm-slots-from-approval
 - 12-18 10:49 settle by ly:orch: decision add: farm.slots leaves through a drop entry; machine layers retire it, because It keeps PATTERN-config-layers' Machine layer clause intact, and an explicit Drop entry is still a move table entry, not a silent drop, as the Constraints line asks. The key is already unread, so a leftover machine value costs one warning. The alternative changes a PATTERN entry.
 - 12-18 10:49 settle by ly:AUTONOMY: handed question #9186 on to ly:orch, because the answerer escalated: The record leaves the mechanism open and the question asks a design choice; the answer would also widen the run's scope. D14 says gate.farm.slots leaves every layer, machine layers included, through hubreconcile's move table. The tier0 acceptance line says the move table drops it from a hub layer and a machine layer on reconcile. The Constraints line says it leaves through a move table entry, never by a silent drop. The record does not say how to reconcile this with PATTERN-config-layers' Machine layer clause, nor does it name a new drop form for CrossMoves. The Scope lists lymnet, internal/gateslot, internal/gatecli, internal/configreg, internal/configcli, internal/peercli and cmd/lym. It does not list configengine, configsync, yamlengine or hubreconcile. Either of the asker's options therefore widens Scope: a new drop form needs those packages, and the alternative changes a PATTERN entry. The orch decides between the two.
