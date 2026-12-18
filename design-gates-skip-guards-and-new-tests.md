@@ -1,6 +1,6 @@
 # Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round
 
-`gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom · running · Code-Bouncer
+`gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom · running · Code-Burler-Review
 
 Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).
 
