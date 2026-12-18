@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:01:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:08:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## planparser-exten-followup-8869ec
@@ -1068,6 +1068,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 17:08 board-write by operator: changed T4 beam-stop-strands-runs: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T55 triage-line-undelivered
 - 12-18 16:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:45 settle by ly:AUTONOMY: started the triage agent ly:triage over finalize-parent-lock-rehalt-loop, burler-fix-no-review-on-resume, budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
 - 12-18 16:43 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; removed T33 intake-untrusted-flood
