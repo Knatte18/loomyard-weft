@@ -1,0 +1,20 @@
+{
+  "number": 4,
+  "stop_key": {
+    "current_producer": "Finalize",
+    "history_length": 21,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "Finalize",
+  "snapshot": {
+    "head": "389249584e6fdbf98af1e71fba1b3a5dcd43fd16",
+    "branch": "hubforge-batten-beam-board-fab",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-18T16:37:46.684467016+01:00",
+  "deadline": "2026-12-18T16:47:46.684467016+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/hubforge-batten-beam-board-fab/_lym/shed/hubforge-batten-beam-board-fab/drive-reports/drive-envelope-20261218-163746-3005.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/hubforge-batten-beam-board-fab/_lym/shed/hubforge-batten-beam-board-fab/drive-reports/drive-report-20261218-163746-8451.md",
+  "strand_guid": "a20a9593f9f76ba81748fd8f5b8615bb"
+}
