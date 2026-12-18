@@ -1,0 +1,196 @@
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index ca4ec2d6e..3d5e9258a 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -226,6 +226,7 @@ var intentionallyNil = map[string]string{
+ 	"RaddleFile.File":                     "raddle-only seam, batten runs no raddle row",
+ 	"RaddleFile.CreateBeam":               "raddle-only seam, batten runs no raddle row",
+ 	"RaddleFile.ReleaseParts":             "raddle-only seam, batten runs no raddle row",
++	"RaddleFile.Parked":                   "raddle-only seam, batten runs no raddle row",
+ 	"RaddleFile.Notify":                   "raddle-only seam, batten runs no raddle row",
+ 	"RaddleFile.EndEntry":                 "raddle-only seam, batten runs no raddle row",
+ 	"RaddleFile.Commit":                   "raddle-only seam, batten runs no raddle row",
+diff --git a/internal/loomcli/raddlewiring.go b/internal/loomcli/raddlewiring.go
+index 4cdc2b29b..052a104b7 100644
+--- a/internal/loomcli/raddlewiring.go
++++ b/internal/loomcli/raddlewiring.go
+@@ -268,6 +268,29 @@ func raddleFileDeps(location *lymcwd.Location, slug string) loomshed.RaddleFileD
+ 			}
+ 			return board.ReleaseRaddleParts(slugs)
+ 		},
++		Parked: func(slugs []string) ([]string, error) {
++			board, err := openHubBoard(location)
++			if err != nil {
++				return nil, err
++			}
++			tasks, err := board.ListTasksFull()
++			if err != nil {
++				return nil, err
++			}
++			parks := boardengine.NewParks(tasks)
++			drafts := make(map[string]bool, len(tasks))
++			for _, task := range tasks {
++				drafts[task.Slug] = task.Status != nil && *task.Status == boardengine.StatusDraft
++			}
++			var parked []string
++			for _, slug := range slugs {
++				// A task already released is no longer held back, whatever park a later write set on it.
++				if _, parkedBy := parks.Of(slug); parkedBy != "" && drafts[slug] {
++					parked = append(parked, slug)
++				}
++			}
++			return parked, nil
++		},
+ 		// Notify names the run first, since the orch reads the notices of every run of the hub.
+ 		Notify: func(line string) error {
+ 			_, err := orchcli.NotifyParent(location, loomProgram, fmt.Sprintf("loom %s: %s", slug, line))
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 68c209bfa..89331b04b 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -194,6 +194,7 @@
+ // It releases every task it files, bar one under a park, which the board releases once that park lifts.
+ // So the parent's dobby starts each once its waits have landed;
+ // the beam shape releases its tasks once the project is a beam, and no lifted park releases one before that.
++// Its notice to the parent names each filed task that stands under a park, and claims no park when none does.
+ // A step whose outputs carry the hash of the proposal now approved is skipped,
+ // so a retry after a crash finishes the steps it missed.
+ //
+diff --git a/internal/loomshed/raddlefile.go b/internal/loomshed/raddlefile.go
+index 9ee20eea5..faa887223 100644
+--- a/internal/loomshed/raddlefile.go
++++ b/internal/loomshed/raddlefile.go
+@@ -90,6 +90,8 @@ type RaddleFileDeps struct {
+ 	CreateBeam func(project string) error
+ 	// ReleaseParts releases the filed draft tasks among slugs that stand under no park, in one write.
+ 	ReleaseParts func(slugs []string) error
++	// Parked returns, in their order, the draft tasks among slugs that stand under a park on the board.
++	Parked func(slugs []string) ([]string, error)
+ 	// Notify tells the run's parent what was filed.
+ 	Notify func(line string) error
+ 	// EndEntry ends the run's own board entry.
+@@ -578,7 +580,15 @@ func (p *raddleFile) finish(ctx context.Context, current RaddleState, proposal r
+ 	}
+ 
+ 	if !current.NoticeSent {
+-		if err := p.deps.Notify(raddleFiledNotice(proposal, landed)); err != nil {
++		parts := make([]string, len(proposal.Parts))
++		for i, part := range proposal.Parts {
++			parts[i] = part.Slug
++		}
++		parked, err := p.deps.Parked(parts)
++		if err != nil {
++			return p.halt(ctx, "read the parks over the filed tasks", err)
++		}
++		if err := p.deps.Notify(raddleFiledNotice(proposal, parked, landed)); err != nil {
+ 			return p.halt(ctx, "notify the parent", err)
+ 		}
+ 		if _, err := UpdateRaddleState(p.deps.StatePath, p.deps.StateLockPath, func(stored *RaddleState) { stored.NoticeSent = true }); err != nil {
+@@ -609,10 +619,15 @@ func raddleFiledSlugs(proposal raddleparser.Proposal) []string {
+ 
+ // raddleFiledNotice renders the line that tells the parent what the run filed:
+ // the slugs of the filed entries, and that its tasks are released and start once the tasks they depend on have landed.
++// It names the filed tasks in parked as held back until their park lifts, and claims no park when parked is empty.
+ // When any entries the proposal weighed landed meanwhile, it names them too.
+-func raddleFiledNotice(proposal raddleparser.Proposal, landed []string) string {
++func raddleFiledNotice(proposal raddleparser.Proposal, parked, landed []string) string {
+ 	slugs := raddleFiledSlugs(proposal)
+-	line := fmt.Sprintf("raddle: filed %d entries from the Sketch %s as the %s shape: %s; every filed task is released, bar one under a park, which is released once its park lifts; each starts once the tasks it depends on have landed", len(slugs), proposal.Sketch, proposal.Shape, strings.Join(slugs, ", "))
++	line := fmt.Sprintf("raddle: filed %d entries from the Sketch %s as the %s shape: %s; every filed task is released", len(slugs), proposal.Sketch, proposal.Shape, strings.Join(slugs, ", "))
++	if len(parked) > 0 {
++		line += ", bar those under a park, each released once its park lifts: " + strings.Join(parked, ", ")
++	}
++	line += "; each starts once the tasks it depends on have landed"
+ 	if len(landed) > 0 {
+ 		line += "; entries the proposal weighed that landed meanwhile: " + strings.Join(landed, ", ")
+ 	}
+diff --git a/internal/loomshed/raddlefile_test.go b/internal/loomshed/raddlefile_test.go
+index 88e5ba5d6..104572ece 100644
+--- a/internal/loomshed/raddlefile_test.go
++++ b/internal/loomshed/raddlefile_test.go
+@@ -73,6 +73,8 @@ type raddleFileFixture struct {
+ 	claimed  []string
+ 	// releasedSlugs holds the slugs of the last ReleaseParts call.
+ 	releasedSlugs []string
++	// parked holds the slugs the Parked seam reports as standing under a park.
++	parked []string
+ 
+ 	// entry is the run's board entry the Entry seam reads.
+ 	entry loomshed.RaddleRunEntry
+@@ -129,6 +131,9 @@ func newRaddleFileFixture(t *testing.T, proposal raddleparser.Proposal, mode loo
+ 			f.releasedSlugs = slugs
+ 			return f.seam("release_parts")
+ 		},
++		Parked: func(slugs []string) ([]string, error) {
++			return slices.DeleteFunc(slices.Clone(slugs), func(slug string) bool { return !slices.Contains(f.parked, slug) }), nil
++		},
+ 		Notify: func(line string) error {
+ 			if err := f.seam("notify"); err != nil {
+ 				return err
+@@ -266,6 +271,30 @@ func TestRaddleFile(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("NoticeNamesTheParkedTasksAlone", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name   string
++			parked []string
++			want   string
++		}{
++			{"NoneParked", nil, "raddle: filed 2 entries from the Sketch sketch-x as the tasks shape: part-a, part-b; every filed task is released; each starts once the tasks it depends on have landed"},
++			{"OneParked", []string{"part-b"}, "raddle: filed 2 entries from the Sketch sketch-x as the tasks shape: part-a, part-b; every filed task is released, bar those under a park, each released once its park lifts: part-b; each starts once the tasks it depends on have landed"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				f := newRaddleFileFixture(t, raddleFileProposal(raddleparser.ShapeTasks), loomengine.RaddleModeAuto, false)
++				f.parked = tt.parked
++				outcome, _, err := f.call()
++				requireDone(t, outcome, err)
++				if want := []string{tt.want}; !slices.Equal(f.notices, want) {
++					t.Errorf("notices = %q; want %q", f.notices, want)
++				}
++			})
++		}
++	})
++
+ 	t.Run("EachShapeFilesOnceWithItsStepsInOrder", func(t *testing.T) {
+ 		t.Parallel()
+ 		inOrder := []string{"commit", "file", "notify", "end_entry"}
+diff --git a/internal/shedrecipe/entries_raddle.go b/internal/shedrecipe/entries_raddle.go
+index 12c0ec6ec..d89a9005d 100644
+--- a/internal/shedrecipe/entries_raddle.go
++++ b/internal/shedrecipe/entries_raddle.go
+@@ -123,6 +123,7 @@ func raddleFileEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProdu
+ 		{"RaddleFile.File", deps.File},
+ 		{"RaddleFile.CreateBeam", deps.CreateBeam},
+ 		{"RaddleFile.ReleaseParts", deps.ReleaseParts},
++		{"RaddleFile.Parked", deps.Parked},
+ 		{"RaddleFile.Notify", deps.Notify},
+ 		{"RaddleFile.EndEntry", deps.EndEntry},
+ 		{"RaddleFile.Commit", deps.Commit},
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index 53d83a5e0..8cf7e3f42 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -155,6 +155,7 @@ func validRaddleFileDeps(dir string) loomshed.RaddleFileDeps {
+ 		File:           func(boardengine.RaddleFiling) error { return nil },
+ 		CreateBeam:     func(string) error { return nil },
+ 		ReleaseParts:   func([]string) error { return nil },
++		Parked:         func([]string) ([]string, error) { return nil, nil },
+ 		Notify:         func(string) error { return nil },
+ 		EndEntry:       func() error { return nil },
+ 		Commit:         func() error { return nil },
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index c1ee957a9..f2ae5d43d 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -447,6 +447,7 @@ func raddleFileDeps(dir string) loomshed.RaddleFileDeps {
+ 		File:           func(boardengine.RaddleFiling) error { return nil },
+ 		CreateBeam:     func(string) error { return nil },
+ 		ReleaseParts:   func([]string) error { return nil },
++		Parked:         func([]string) ([]string, error) { return nil, nil },
+ 		Notify:         func(string) error { return nil },
+ 		EndEntry:       func() error { return nil },
+ 		Commit:         func() error { return nil },
