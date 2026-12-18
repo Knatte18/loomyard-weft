@@ -1735,6 +1735,25 @@
       "revised": "2026-12-18T09:49:57Z",
       "released": "2026-12-16T18:31:56Z",
       "profile": "solid"
+    },
+    {
+      "id": 3033,
+      "handle": "B1",
+      "slug": "dobby-death-unnoticed",
+      "title": "A dead dobby goes unnoticed and the queue stands still",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The prime dobby died near 09:20 and nothing restarted it for 2h20m.",
+      "body": "## Seen\n\nOn 2026-12-18 the prime's dobby logged its last line at 08:18Z and was gone by 09:20 local.\nThat was when the orch session was relaunched and the OOM killer hit test processes.\nNothing started it again.\nFor 2h20m the runs already going landed on their own through their batten loops,\nbut no landed run was cleared and no released task started, so the queue stood still.\n`lym beam status` showed `dobby prime: not running` and every landed run still `running · Finalize`.\nThe orch's watcher was live the whole time and raised nothing.\nA manual `lym beam start` brought the dobby back.\n\n## Idea\n\nWhen the prime's dobby is gone, lym notices within minutes and starts it again, or mails the orch once.\nThat check runs in the orch's watcher, which already runs, so the check costs no new process.\nThe dobby's log records why the previous one ended when the cause can be known, such as a signal or an OOM kill.\n",
+      "created": "2026-12-18T10:39:25Z",
+      "revised": "2026-12-18T10:39:25Z"
     }
   ],
   "prime_owner": "neve",
