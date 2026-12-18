@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:43:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:46:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-dotnet-nuget-denied
+
+- 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
+- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
+- 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
+- 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
+- 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
 
 ## gitshim-faster-c-followup-2ceaf8
 
@@ -23,15 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
-
-## tenting-dotnet-nuget-denied
-
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
-- 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
-- 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
-- 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
 
 ## loomcli-test-restructure
 
