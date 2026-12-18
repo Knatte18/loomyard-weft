@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:03:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:04:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-service-pairing
+
+- 12-18 15:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 14:54 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9294 to ly:peer-service-pairing:plan, because the orch answered the forward of the question
+- 12-18 12:53 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:53 settle by ly:orch: decision add: Shorten PATTERN-tent-exits, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-agent-addressing, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-owner-machine, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-gitrepo-client-boundary, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 settle by ly:AUTONOMY: handed question #9294 on to ly:orch, because the answerer escalated: The record's "PATTERN changes" section (decision-record.md, line 266 on) states only one change: the added `PATTERN-peer-join` line. No line, and no "Added after Discussion" entry (lines 212 and 218, F14 and F15), shortens any other PATTERN entry. Choosing which entries to shorten and writing their new wording is a design choice the record leaves open. It also widens the run's scope, since it rewrites PATTERN lines the run doesn't own. The question also asks for a new decision to be recorded, which the answerer may not do. The orch decides, and records it with `lym loom decision add`.
+- 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 stencil-shared-c-followup-992085
 
@@ -82,23 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-
-## T17 peer-service-pairing
-
-- 12-18 14:54 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9294 to ly:peer-service-pairing:plan, because the orch answered the forward of the question
-- 12-18 12:53 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:53 settle by ly:orch: decision add: Shorten PATTERN-tent-exits, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-agent-addressing, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-owner-machine, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-gitrepo-client-boundary, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 settle by ly:AUTONOMY: handed question #9294 on to ly:orch, because the answerer escalated: The record's "PATTERN changes" section (decision-record.md, line 266 on) states only one change: the added `PATTERN-peer-join` line. No line, and no "Added after Discussion" entry (lines 212 and 218, F14 and F15), shortens any other PATTERN entry. Choosing which entries to shorten and writing their new wording is a design choice the record leaves open. It also widens the run's scope, since it rewrites PATTERN lines the run doesn't own. The question also asks for a new decision to be recorded, which the answerer may not do. The orch decides, and records it with `lym loom decision add`.
-- 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## T2 batten-fabric-test-restructure
 
@@ -904,7 +905,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:04 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 15:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 15:04 settle by ly:AUTONOMY: batched the held-turn notice #8998 of ly:lymnet-farm-layer:fixer, because an answerer works on its question #8997
-- 12-17 15:04 settle by ly:AUTONOMY: started an answerer for question #8997 from ly:lymnet-farm-layer:fixer, because the answerer-start row gives lym the start at the run's level
 
 ## F2 finalize-webste-bac171-decisions
 
