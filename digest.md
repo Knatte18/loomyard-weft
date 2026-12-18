@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:45:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:45:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 trial-step3-rerun-cs-sbone
+
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
+- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
+- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## tenter-bump-v0-12-0
 
@@ -610,14 +619,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:09 landing by ly:DOBBY: deps-by-touched-paths: landed as 39b04d1b9382
 - 12-18 14:02 board-write by ly:orch: changed T12 deps-by-touched-paths: released, status draft → none
 - 12-18 14:02 board-write by ly:orch: created T12 deps-by-touched-paths (task)
-
-## R1 trial-step3-rerun-cs-sbone
-
-- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
-- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## hubforge-batten-beam-board-fab
 
