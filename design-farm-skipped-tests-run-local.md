@@ -1,6 +1,6 @@
 # Run locally the tests a farm finalize call skipped
 
-`farm-skipped-tests-run-local` · Task · enhancement, gate, farm · running · Drift-Recheck
+`farm-skipped-tests-run-local` · Task · enhancement, gate, farm · running · Describe
 
 ## Seen
 
