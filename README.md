@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 16:05 UTC; every age below is as of then.
+Rendered 2026-12-18 16:06 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -61,7 +61,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T24 | **Broker smoke test fails under heavy load on its 3 s keep-warm cap** | [`creel-broker-smoke-load-flake`](design-creel-broker-smoke-load-flake.md) | darn · light | T1 |  |  | 12m<br>0m | creel, testkit |
+| T24 | **Broker smoke test fails under heavy load on its 3 s keep-warm cap** | [`creel-broker-smoke-load-flake`](design-creel-broker-smoke-load-flake.md) | darn · light | T1 |  |  | 13m<br>0m | creel, testkit |
 
 ### Layer D (1)
 
@@ -112,11 +112,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research |  | 1 |  | 0m<br>0m | shuttle |
+| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | shuttle |
 
 ### Research (1)
 
@@ -153,7 +153,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | T55 |  |  | 5h<br>1h | dobby |
-| T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light | T2<br>T32 |  |  | 12m<br>11m | reed, testkit |
+| T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light | T2<br>T32 |  |  | 12m<br>12m | reed, testkit |
 | T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | T46 |  |  | 9h<br>1h | gate, loom, webster, shed |
 
 ### Layer C (4)
@@ -191,13 +191,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | T46<br>T45<br>T20<br>T32<br>T53<br>T9<br>T10<br>T13<br>T16 |  |  | 22m<br>21m | gate, burler |
+| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | T46<br>T45<br>T20<br>T32<br>T53<br>T9<br>T10<br>T13<br>T16 |  |  | 23m<br>21m | gate, burler |
 
 ### Layer H (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 22m<br>21m | burler, shed |
+| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 23m<br>21m | burler, shed |
 
 ### Layer I (1)
 
