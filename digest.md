@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:54:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:54:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## batten-fabric-test-restructure
 
+- 12-18 16:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:54 settle by ly:orch: circling continue: Code-Bouncer round 1, the arbiter's attempt 1 ended
 - 12-18 16:26 settle by ly:RELAY: relayed ly:orch's answer to question #9442 to ly:batten-fabric-test-restructure:darn, because the orch answered the forward of the question
 - 12-18 16:26 settle by ly:orch: decision add: After run moves to the final tree, because A commit after call 4 made its tree no longer the final change, so its figures no longer measure what lands; two calls inside the cap cost less than landing a target no one measured.
