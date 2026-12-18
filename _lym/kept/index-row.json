@@ -1,0 +1,17 @@
+{
+  "slug": "triage-line-undelivered",
+  "handle": "T55",
+  "title": "A triage line the dobby starts on a live triage strand can go undelivered",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "100ec7dcd2621dc9dbc023e38f91430344e41bc4",
+  "landing_time": "2026-12-18T17:01:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
