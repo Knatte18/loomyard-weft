@@ -1,6 +1,6 @@
 # loomcli records, history, await and pusher rules into loomcore; package target, builder cap and PATTERN-loom-core
 
-`loomcli-core-records-await` · Task · enhancement, loom, pattern · starting · Seed-IDE
+`loomcli-core-records-await` · Task · enhancement, loom, pattern · starting · Open-IDE
 
 Decision record: [Sketch](decision-loomcli-core-records-await.md)
 
