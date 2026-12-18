@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-18T14:40:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## stencil-shared-run-calls
+
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
+
 ## arras-hint-lacks-motif-reason
 
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
@@ -846,11 +852,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F3 one-instruction-178ec6-decisions
 
 - 12-17 15:23 board-write by ly:orch: removed F3 one-instruction-178ec6-decisions
-
-## T44 stencil-shared-run-calls
-
-- 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
 
 ## F1 area-trial-sand-a8d11e-decisions
 
