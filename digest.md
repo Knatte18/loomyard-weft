@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:16:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:16:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-shared-run-calls
+
+- 12-18 16:16 landing by ly:DOBBY: stencil-shared-run-calls: landed as 35508e5f894d
+- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 16:12 settle by ly:orch: resume
+- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 16:12 settle by ly:orch: goto Finalize
+- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 15:50 settle by ly:orch: resume
+- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 15:50 settle by ly:orch: goto Finalize
+- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## batten-fabric-test-restructure
 
@@ -30,23 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
 - 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: depends_on, because Waits of E3 as the triage line lists them.
 - 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
-
-## stencil-shared-run-calls
-
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:12 settle by ly:orch: resume
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:12 settle by ly:orch: goto Finalize
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:50 settle by ly:orch: resume
-- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:50 settle by ly:orch: goto Finalize
-- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## account-cap-after-quota-reset
 
