@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 12,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T13:56:51.340560723+01:00",
+  "deadline": "2026-12-18T14:26:51.340560723+01:00",
+  "strand_guid": "83c6e4a5f0799eb2b55b8c80e5cde94a",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/_lym/shed/stencil-shared-code-rules/drive-reports/drive-envelope-20261218-135651-9503.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/_lym/shed/stencil-shared-code-rules/drive-reports/drive-report-20261218-135651-1988.md",
+  "snapshot": {
+    "head": "60aa462764a1da4a10c0b21e558480e03876eac4",
+    "branch": "stencil-shared-code-rules",
+    "dirty": {}
+  }
+}

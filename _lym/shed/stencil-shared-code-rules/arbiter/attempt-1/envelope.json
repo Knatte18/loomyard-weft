@@ -1,0 +1,32 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated with cause decision on two decision findings, F4 and F6. The task's scope is closed, so they are ruled, not recorded as decisions.\nThe board entry asks for rows 4 to 6 of the study's first table and for job 12, but does not say which way row 6 goes or whether the writer-fork pair must become one stencil. The decision record holds no decision or ruling on either, and the support log holds no interview.\nF4: the board entry asks for the rules to be stated once. It does not ask for a change to Weaver's behaviour. internal/weaverengine/strand.go records a batch as recordable only when its report is OK and every gate passed. The Weaver batch gate runs only the batch's own packages, and the stencil now states that rule and its reason in one place. Option (b) would change Weaver's Go verdict logic, which goes beyond the entry's goal. Keeping the diff settles row 6 as a stated difference. The study's outcome line already says decision 2 stays open.\nF6: the resume rules, the job-12 text the pair shared, now stand once in twill-fragment-writer-fork-resume. The validator's steps differ in five places, and the stencils use no conditionals. A single stencil with a marker would move instruction text into Go strings that the repeated-line scan cannot read. The 8 remaining shared lines stay pinned in the shrinking repeated-line list, so no new copy can land.\nNeither ruling leaves work for the fixer. F1, the round's only BLOCKING finding, is closed by 89468ff9f according to the round's verification. The escalation reads live_red false, so the round is accepted below the hard cap.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept stencil-shared-code-rules --why \"Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/_lym/shed/stencil-shared-code-rules/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/_lym/shed/stencil-shared-code-rules/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step stencil-shared-code-rules --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F4",
+      "call": "Keep the diff. Weaver stays stricter than Webster: a batch reports OK only when every gate passed, as weaver-template-batch states with its reason. Making Weaver report OK over failures its cards did not cause would change internal/weaverengine's verdict logic, which goes beyond this task's goal of stating each rule once.",
+      "follow_up": {
+        "title": "Settle study decision 2, Weaver OK over unrelated gate failures",
+        "body": "Decision 2 of docs/research/one-instruction-per-job.md asks whether a Weaver batch may report OK over a batch-gate failure its cards did not cause, as a Webster fork does, with each such failure listed. The study recommends yes.\nThe stencil-shared-code-rules run kept Weaver stricter: a batch is recordable only when its report is OK and every gate passed (internal/weaverengine/strand.go). The Weaver batch prompt now states that rule and its reason.\nAdopting the recommendation would change Weaver's verdict logic and the status bullet of weaver-template-batch. The operator decides whether it should.",
+        "labels": [
+          "weaver",
+          "stencil"
+        ]
+      }
+    },
+    {
+      "finding": "F6",
+      "call": "Keep the two stencils, twill-writer-fork and twill-writer-fork-gated. Their resume rules stand once in twill-fragment-writer-fork-resume. The validator's steps differ in five places, and merging them behind a marker would move instruction text into Go strings that the scan cannot read. The 8 remaining shared lines stay pinned in the shrinking repeated-line list."
+    }
+  ]
+}
