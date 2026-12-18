@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:04:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:04:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T50 bench-never-waits-for-quiet
+
+- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
 
 ## neve-gate-parallelism-bench
 
