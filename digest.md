@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:32:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:33:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 battencli-code-share-restructure
+
+- 12-18 18:33 board-write by operator: removed T12 battencli-code-share-restructure
+- 12-18 18:05 settle by ly:RELAY: relayed ly:orch's answer to question #9502 to ly:battencli-code-share-restructure:darn, because the orch answered the forward of the question
+- 12-18 18:04 settle by ly:orch: decision add: One local after-census call, no before run, because The census writes a file on this machine, which a farm run cannot write back, so --host local is the only host that yields it; the entry names its own census as the before figures, so a second checkout and run buys nothing.
+- 12-18 18:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 18:04 settle by ly:RELAY: handed question #9502 on to ly:orch, because the answerer escalated: The entry's Idea line asks to count again with the `-costkit.git-census` flags, so one after-count call is within the entry. The decision record is empty under Scope, Decisions and Constraints; it states no `--host` value and names no local times. `lym gate timed-host-rule` gives a rule, not a value: `--host farm` when a farm peer serves Go, `--host local` otherwise. `lym config --resolved` shows no farm, but the records and the reads allowed here do not settle whether a farm peer serves Go, and the census path is a file on this machine, which a farm run may not write; this is a doubt. The before run on ae6031ec5 needs a checkout of another commit, which is a view across runs, and the entry does not ask for it: it names the census of the earlier run (587, 553, 480; 9,300) as the before figures. The orch should confirm the `--host` value for the after call and whether the before run is wanted.
+- 12-18 18:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 18:04 settle by ly:RELAY: started an answerer for question #9502 from ly:battencli-code-share-restructure:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
+- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## tent-grants-by-c0d30c-decisions
 
@@ -150,21 +166,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 settle by ly:RELAY: started an answerer for question #9479 from ly:tenter-bump-v0-12-0:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
 - 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
-
-## battencli-code-share-restructure
-
-- 12-18 18:05 settle by ly:RELAY: relayed ly:orch's answer to question #9502 to ly:battencli-code-share-restructure:darn, because the orch answered the forward of the question
-- 12-18 18:04 settle by ly:orch: decision add: One local after-census call, no before run, because The census writes a file on this machine, which a farm run cannot write back, so --host local is the only host that yields it; the entry names its own census as the before figures, so a second checkout and run buys nothing.
-- 12-18 18:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 18:04 settle by ly:RELAY: handed question #9502 on to ly:orch, because the answerer escalated: The entry's Idea line asks to count again with the `-costkit.git-census` flags, so one after-count call is within the entry. The decision record is empty under Scope, Decisions and Constraints; it states no `--host` value and names no local times. `lym gate timed-host-rule` gives a rule, not a value: `--host farm` when a farm peer serves Go, `--host local` otherwise. `lym config --resolved` shows no farm, but the records and the reads allowed here do not settle whether a farm peer serves Go, and the census path is a file on this machine, which a farm run may not write; this is a doubt. The before run on ae6031ec5 needs a checkout of another commit, which is a view across runs, and the entry does not ask for it: it names the census of the earlier run (587, 553, 480; 9,300) as the before figures. The orch should confirm the `--host` value for the after call and whether the before run is wanted.
-- 12-18 18:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 18:04 settle by ly:RELAY: started an answerer for question #9502 from ly:battencli-code-share-restructure:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
-- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
-- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
-- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## burler-fix-rerun-no-review
 
