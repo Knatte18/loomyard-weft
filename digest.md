@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:39:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:39:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 pattern-md-at-headroom
 
+- 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: released, status draft → none, because Release of E4 task after its deps are set
 - 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: depends_on, because E4 waits on the three tasks the triage line names, each of which adds a PATTERN entry
 - 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: handle E4 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because E4 alone: enhancement note made a darn light task by the entry-types rule
 - 12-18 13:39 board-write by ly:orch: created E4 pattern-md-at-headroom (note)
