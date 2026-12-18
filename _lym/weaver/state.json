@@ -742,6 +742,30 @@
         "2ec81a9caf9efa6180c3a4ae9e1444398de4def3"
       ]
     },
+    "15": {
+      "slug": "farm-docs",
+      "cards": [
+        "15-farm-docs"
+      ],
+      "cardHashes": {
+        "15-farm-docs": "770b4d2f3d03aa1078faf7b9f229278590c75cca7df921b08be237dd3e0387f5"
+      },
+      "startSha": "2ec81a9caf9efa6180c3a4ae9e1444398de4def3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T14:08:56Z",
+      "begunAt": "2026-12-18T14:08:56Z",
+      "endedAt": "2026-12-18T14:11:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-farm-docs",
+        "status": "done",
+        "head_sha": "4977c9df6ba14c602e3acee963fd67e271af997d"
+      },
+      "cardShas": [
+        "4977c9df6ba14c602e3acee963fd67e271af997d"
+      ]
+    },
     "2": {
       "slug": "policy-public-keys",
       "cards": [
@@ -1059,6 +1083,16 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T13:53:47Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/15-farm-docs-a1.yaml",
+      "strandGuid": "7371b57658ccb24c0f8d1d13ccbb6b8f",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T14:08:56Z"
     }
   ],
   "batchEnds": {
@@ -1067,6 +1101,7 @@
     "12": "e4a92db2dcee10747a96859a1c9514d567939fcb",
     "13": "c085a2fa9c350776b1a39c89975dfdc446546db9",
     "14": "2ec81a9caf9efa6180c3a4ae9e1444398de4def3",
+    "15": "4977c9df6ba14c602e3acee963fd67e271af997d",
     "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
     "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
@@ -1074,5 +1109,5 @@
     "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
     "9": "d576c98d61ccff180fd525df8c8a7374c5e27716"
   },
-  "lastEnd": "2ec81a9caf9efa6180c3a4ae9e1444398de4def3"
+  "lastEnd": "4977c9df6ba14c602e3acee963fd67e271af997d"
 }

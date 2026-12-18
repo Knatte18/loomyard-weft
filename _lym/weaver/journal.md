@@ -197,3 +197,15 @@ Reads:
 - `internal/gatecli/farmssh.go` lines 262-299: askFarmPort
 - `internal/gatecli/farmssh.go` lines 358-411: sshRefusal and entryFailure
 - `lymnet/testkit/farmkit/peers.go` lines 127-165: setPeers, which approves a record's peers for tests
+
+## Batch 15-farm-docs, attempt 1
+
+Card 15 is committed; the card gate passed on tier0 (tier1 to tier4 did not run). Docs only, no code touched.
+docs/gate-farm.md now describes `lym peer start`, the Windows script `lym-farm-setup.cmd` with the `lym farm logon` task, the keys command and the units.
+docs/gate-farm.md still says in a few places "the setup script" for the peer setup script (the Moving a root-paired farm section and the reaching-away passages); they read correctly in context.
+The doc says the farm's `packages` word names `sudo apt-get install --no-install-recommends <packages>`, per the packages decision (RootSteps.Packages empty until D13).
+
+Reads:
+- `docs/gate-farm.md`: the farm setup doc, edited in its opening, Pairing, Peers, Serving peers as your own user and Moving sections
+- `lymnet/peerengine/windowssetup.go` lines 17-138: the Windows script's constants, logon command and numbered steps
+- `lymnet/peerengine/setup.go` lines 307-403: renderSetupScript, the peer setup script's steps
