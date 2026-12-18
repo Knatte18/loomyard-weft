@@ -2,6 +2,8 @@
 
 `cost-baseline-gate-noise-floor` · Task · bug, gate, shed · draft
 
+Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
+
 Imported from [issue #508](https://github.com/Knatte18/loomyard/issues/508).
 
 ## What happened
