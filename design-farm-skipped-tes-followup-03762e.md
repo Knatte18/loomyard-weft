@@ -1,6 +1,6 @@
 # Report the local rerun of farm-skipped tests apart from the farm record
 
-`farm-skipped-tes-followup-03762e` · Note · enhancement, gate, farm
+`farm-skipped-tes-followup-03762e` · Task · enhancement, gate, farm · draft
 
 `lym gate report` folds the counts of the local rerun, which reruns the tests a farm call skipped for a missing host capability, into the farm call's record. So the added cost of that rerun, in tests and test binaries, cannot be read from the report. Run farm-skipped-tests-run-local had to state its Measure as a projection from one call's logs for this reason. Giving the rerun's tests run and test binaries started their own fields in the run record and report would let a later landing read that cost directly.
 
