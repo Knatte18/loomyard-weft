@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:45:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:45:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T56 dobby-death-unnoticed
 
+- 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: released, because It stopped the whole queue
 - 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: released, status draft → none, because Release at once
 - 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: profile none → solid, recipe none → darn, because Process scopes and restart logic need more review
 - 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: handle B1 → T56, kind note → task, status none → draft, because It stopped the whole queue for 2h20m; operator asked how to fix it
