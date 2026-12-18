@@ -1,0 +1,17 @@
+{
+  "slug": "intake-trusted-logins",
+  "handle": "T28",
+  "title": "Intake trusts the operator's other GitHub accounts listed in hub config",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b9ef024ac6c600b3a9c4b1d3b16606354026fe88",
+  "landing_time": "2026-12-18T06:36:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
