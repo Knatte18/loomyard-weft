@@ -1,0 +1,16 @@
+{
+  "slug": "halt-note-flattens-stop-report",
+  "handle": "T4",
+  "title": "Keep a halt note's stop report intact and let loom validate-description run from any worktree folder",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e11482f81da551f5eca3e69fbc8cdc8ada208ec4",
+  "landing_time": "2026-12-18T19:12:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
