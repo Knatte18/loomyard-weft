@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:54:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:54:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 approve-sandbox-agent-policy
+
+- 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status done → none, because Reopened: the commands lacked TENTER_CONFIG_DIR, so the approvals did not reach the hubs' _tenter
+- 12-18 19:51 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator said the approvals are done (2026-12-18)
+- 12-18 19:50 board-write by ly:triage: changed U2 approve-sandbox-agent-policy: triage_skip, because U2 is a user-type note; entry-types makes no task of it and it needs the operator to act from a host shell.
+- 12-18 19:50 board-write by ly:orch: created U2 approve-sandbox-agent-policy (note), because T4 is running and its trial needs the v0.13.0 agent policy approved on the machine; the orch wrote the copies, approval is the operator's
 
 ## U3 step-trial-step3-rerun-99d8c0f5
 
@@ -84,12 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
 - 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
-
-## U2 approve-sandbox-agent-policy
-
-- 12-18 19:51 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator said the approvals are done (2026-12-18)
-- 12-18 19:50 board-write by ly:triage: changed U2 approve-sandbox-agent-policy: triage_skip, because U2 is a user-type note; entry-types makes no task of it and it needs the operator to act from a host shell.
-- 12-18 19:50 board-write by ly:orch: created U2 approve-sandbox-agent-policy (note), because T4 is running and its trial needs the v0.13.0 agent policy approved on the machine; the orch wrote the copies, approval is the operator's
 
 ## T6 tent-policy-agent-cache
 
