@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:23:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:24:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## landing-cpu-baseline-noise-stops
@@ -994,6 +994,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 16:24 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T32 farm-vcs-stamp-cost-split
 - 12-18 16:16 board-write by operator: changed T19 skills-only-load-sources: depends_on; changed T51 answerer-swallows-operator-step: depends_on; removed T44 stencil-shared-run-calls
 - 12-18 16:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
