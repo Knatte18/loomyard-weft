@@ -1,6 +1,6 @@
 # One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates
 
-`hubforge-onerepo-fabric-teardown` · Task · enhancement, testkit, fabric, landing, pattern, docs · starting · Seed-Child
+`hubforge-onerepo-fabric-teardown` · Task · enhancement, testkit, fabric, landing, pattern, docs · starting · Open-Window
 
 Decision record: [Sketch](decision-hubforge-onerepo-fabric-teardown.md)
 
