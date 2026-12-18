@@ -1,0 +1,16 @@
+{
+  "slug": "farm-skipped-tests-hide-failures",
+  "handle": "T9",
+  "title": "Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b4513d4a4682400f2e9e4e203c5d2c0c961d7888",
+  "landing_time": "2026-12-18T18:12:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
