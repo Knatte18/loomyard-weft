@@ -43,3 +43,11 @@ Measure the result as lym process starts and CPU seconds per hour with ten runs 
 - Ruled by arbiter on 2026-12-18, on finding F4, at round 1 at Code-Bouncer of run dobby-pass-wave-cpu: Accept the narrowing. The skip covers the running child under a held Go driver lock, the template default driver. The other unchanged states keep their probe passes in this run.
   Follow-up work outside the run, filed as the board note dobby-pass-wave-followup-5af1cb (Skip probe passes for llm-driven running and spent-halted children).
 <!-- /lym:ruling arbiter-r1-5af1cb -->
+
+<!-- lym:ruling arbiter-r2-3f8dc3 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 2 at Code-Bouncer of run dobby-pass-wave-cpu: Accept the gap, as ruling arbiter-r1-004f87 does. The per-hour figure for process starts and CPU is measured after deploy under board note dobby-pass-wave-followup-004f87, and the run neither waits for it nor delivers it.
+<!-- /lym:ruling arbiter-r2-3f8dc3 -->
+
+<!-- lym:ruling arbiter-r2-1208c0 -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 2 at Code-Bouncer of run dobby-pass-wave-cpu: Accept the narrowing, as ruling arbiter-r1-5af1cb does. The skip covers the running child under a held Go driver lock, and the llm-driven and spent-halted states stay under board note dobby-pass-wave-followup-5af1cb.
+<!-- /lym:ruling arbiter-r2-1208c0 -->
