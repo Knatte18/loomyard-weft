@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:44:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:44:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 dobby-catchup-board-ahead
+
+- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: released, status draft → none, because Release of the darn task made from B1 by triage, deps set.
+- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
+- 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
+- 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
 ## hubforge-batten-beam-board-fab
 
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-
-## T15 dobby-catchup-board-ahead
-
-- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
-- 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
-- 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
 ## autonomy-board-module
 
