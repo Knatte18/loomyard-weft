@@ -94,23 +94,17 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: keep the farm up overnight with no one watching**<br>• On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB | [`septim-unattended-setup`](design-septim-unattended-setup.md) |  | 1d<br>1h | farm |
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (4)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (3)
 
 [`closed-area`](design-closed-area.md) · Age 3w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | landing · Finalize | neve | `A [1]` | 20m<br>20m | shuttle |
-
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light |  | 3 |  | 16m<br>16m | shuttle |
+| T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light |  | 3 |  | 17m<br>17m | shuttle |
 
 ### Research (1)
 
@@ -120,9 +114,9 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 ### Features (1)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md) | T12 |  | 2m<br>2m |  |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md) |  | 2m<br>2m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (25)
 
@@ -144,7 +138,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid |  | 1 |  | 4h<br>9m | burler, shed, gate |
-| T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light |  | 2 |  | 5h<br>8m | dobby, arbiter |
+| T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light |  | 2 |  | 5h<br>9m | dobby, arbiter |
 
 ### Layer A (6)
 
@@ -183,7 +177,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | T46<br>T45<br>T20<br>T53<br>T9<br>T10<br>T13<br>T16 |  |  | 42m<br>41m | gate, burler |
+| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | T46<br>T45<br>T20<br>T53<br>T9<br>T10<br>T13<br>T16 |  |  | 43m<br>41m | gate, burler |
 
 ### Layer F (1)
 
