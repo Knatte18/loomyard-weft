@@ -1,0 +1,1168 @@
+diff --git a/internal/battencli/cancel.go b/internal/battencli/cancel.go
+index 743e74f00..569b83a64 100644
+--- a/internal/battencli/cancel.go
++++ b/internal/battencli/cancel.go
+@@ -159,7 +159,9 @@ type cancelReport struct {
+ 	StrayDirectoryDeleted bool
+ 	// SnapshotTag names the snapshot tag that holds the pair's uncommitted paths, empty when none was taken.
+ 	SnapshotTag string
+-	// ArchiveTags lists the archive tags that hold the deleted task branch tips.
++	// ArchiveTags lists the archive tags that hold the task branch tips the cancel deleted itself.
++	// It is empty when the removal handed the discard to its background teardown child.
++	// That child makes the tags after the cancel returns.
+ 	ArchiveTags []string
+ 	// RecordsRemoved is true when the cancel removed the run's records and scratch, which only --remove does.
+ 	// RecordKept is true when the cancel kept batten's record with its finish.
+@@ -858,19 +860,26 @@ func nothingLeft(slug string) error {
+ }
+ 
+ // removePairAndBranch removes the pair, snapshotting its uncommitted paths first.
+-// It then archives and deletes the task branch while one is left.
++// The removal's remote steps also discard the task branch.
++// A removal that handed those steps to a background child leaves the discard to it, so the cancel waits on neither.
++// Otherwise it archives and deletes the task branch itself while one is left.
+ // A pair with nothing left reads as removed, and an unfinished teardown of it is settled.
+ // A directory that is no worktree at the pair's task worktree path is deleted with the pair.
+ // Left behind, it would block the slug's next run.
+ // A failed delete refuses and names the cancel to run again.
+ func removePairAndBranch(slug, rerun string, report *cancelReport, deps cancelDeps) error {
+-	result, err := deps.RemovePair(pairteardown.Request{Slug: slug, Force: true, Snapshot: true, Remote: true, LeaveClaim: true, ClearStray: true, Rerun: cancelCommand(slug, true)})
++	result, err := deps.RemovePair(pairteardown.Request{
++		Slug: slug, Force: true, Snapshot: true, Remote: true, DiscardTaskBranch: true, LeaveClaim: true, ClearStray: true, Rerun: cancelCommand(slug, true),
++	})
+ 	report.SnapshotTag = result.SnapshotTag
+ 	report.StrayDirectoryDeleted = result.StrayPathDeleted
+ 	if err != nil && !errors.Is(err, fabricengine.ErrPairNotFound) {
+ 		return fmt.Errorf("battencli: removing the pair of %s refused: %w; way forward: fix the cause it names, then run \"lym batten cancel %s --remove\" again", slug, err, slug)
+ 	}
+ 	report.PairRemoved = true
++	if err == nil && result.RemoteHandedOff {
++		return nil
++	}
+ 	if errors.Is(err, fabricengine.ErrPairNotFound) {
+ 		if err := deps.SettleTeardown(); err != nil {
+ 			return fmt.Errorf("battencli: settling the unfinished teardown of %s failed: %w; way forward: fix the cause it names, then run %s again", slug, err, rerun)
+diff --git a/internal/battencli/cancel_test.go b/internal/battencli/cancel_test.go
+index 9ab3db94d..baff80a35 100644
+--- a/internal/battencli/cancel_test.go
++++ b/internal/battencli/cancel_test.go
+@@ -505,8 +505,9 @@ func TestCancelRun(t *testing.T) {
+ 			noCalls:   []string{"FinishCancel"},
+ 			marker:    "removed",
+ 			check: func(t *testing.T, r cancelReport, f *cancelFake) {
+-				want := pairteardown.Request{Slug: cancelSlug, Force: true, Snapshot: true, Remote: true, LeaveClaim: true, ClearStray: true, Rerun: "lym batten cancel " + cancelSlug + " --remove"}
+-				if f.removeRequest.Slug != want.Slug || !f.removeRequest.Force || !f.removeRequest.Snapshot || !f.removeRequest.Remote || !f.removeRequest.LeaveClaim || !f.removeRequest.ClearStray || f.removeRequest.Rerun != want.Rerun {
++				want := pairteardown.Request{Slug: cancelSlug, Force: true, Snapshot: true, Remote: true, DiscardTaskBranch: true, LeaveClaim: true, ClearStray: true, Rerun: "lym batten cancel " + cancelSlug + " --remove"}
++				if f.removeRequest.Slug != want.Slug || !f.removeRequest.Force || !f.removeRequest.Snapshot || !f.removeRequest.Remote || !f.removeRequest.DiscardTaskBranch ||
++					!f.removeRequest.LeaveClaim || !f.removeRequest.ClearStray || f.removeRequest.Rerun != want.Rerun {
+ 					t.Errorf("RemovePair request = %+v; want %+v", f.removeRequest, want)
+ 				}
+ 				if f.endRequest.Keep {
+@@ -787,6 +788,25 @@ func TestCancelRun(t *testing.T) {
+ 			noCalls: append([]string{"TakeMarker", "TaskBranchOnOrigin"}, destructiveCancelCalls...),
+ 			marker:  "none",
+ 		},
++		{
++			name:   "RemovalThatHandedOffItsRemoteStepsLeavesTheDiscardToThem",
++			remove: true,
++			setup: func(f *cancelFake) {
++				f.worktreePresent = true
++				f.status = runningStatus(battenrecipe.NameRunShed)
++				f.parts = fabriclayout.PairParts{TaskWorktree: true, TaskBranch: true}
++				f.onOrigin = true
++				f.removeResult = fabriclayout.RemoveResult{RemoteHandedOff: true}
++			},
++			wantCalls: []string{"EndForCancel", "RemovePair", "RemoveRecords", "ClearClaim"},
++			noCalls:   []string{"TaskBranchOnOrigin", "DiscardTaskBranch"},
++			marker:    "removed",
++			check: func(t *testing.T, r cancelReport, f *cancelFake) {
++				if !f.removeRequest.DiscardTaskBranch || !r.PairRemoved {
++					t.Errorf("RemovePair request DiscardTaskBranch, report pair removed = %v, %v; want true, true", f.removeRequest.DiscardTaskBranch, r.PairRemoved)
++				}
++			},
++		},
+ 		{
+ 			name:   "TaskBranchOnOriginAloneIsLeftToDiscardWithRemove",
+ 			remove: true,
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 4acea1d1e..cf19e0cab 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -31,7 +31,8 @@
+ // Every driving verb refuses on an unfinished intent or a held lock.
+ // A second cancel reads them to finish an interrupted one.
+ // The order is: end the registered processes; take batten's locks; stop the pair's strands and the tackler;
+-// remove the pair and its task branches with --remove; remove the records; leave the claim draft;
++// remove the pair and its task branches with --remove, in a background child for their origin steps;
++// remove the records; leave the claim draft;
+ // lift the slug's own pauses; push; clear a beam's flag with --remove; notify; and release the cancel's lock last.
+ // Without --remove, the pair is kept.
+ // The cancel names "lym batten cancel <slug> --remove" as the step before the slug runs again.
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index bb429b017..5aefeaac7 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -203,9 +203,10 @@ reconcile: the local board decides, as it does when origin is unreachable.
+ A run that origin reads ended, or owned by another machine, is removed locally:
+ no archive tag, no remote branch step and no board write, and a --remote it
+ drops is named in remote_skipped_reason. A run that is paused, or has nothing
+-left to do, skips the quiet wait; its registered processes are ended and each
+-{pid, role} is listed in ended_processes. The removal's network calls pass
+-under any pause.
++left to do, skips the quiet wait, and so does a run not removed locally whose
++agents are idle at a question, asked or left unanswered at the end of a turn.
++Its registered processes are ended and each {pid, role} is listed in
++ended_processes. The removal's network calls pass under any pause.
+ 
+ <slug> names the pair, as given to "lym fabric add".
+ 
+diff --git a/internal/fabriccli/remove.go b/internal/fabriccli/remove.go
+index a2100d170..4487091aa 100644
+--- a/internal/fabriccli/remove.go
++++ b/internal/fabriccli/remove.go
+@@ -56,6 +56,7 @@ type remover struct {
+ // An ended or owned_elsewhere verdict removes the pair locally.
+ // A requested --remote is dropped, and the result names it.
+ // Any other verdict removes it with the quiet wait, passing force and remote through unchanged.
++// A pair whose agents are idle at a question skips that wait.
+ // A refusal or a reconcile error returns before the removal starts.
+ // With remote, a slug of which nothing remains settles the unfinished teardown a pending record names,
+ // and the result's one step is that settling; with no record to settle, the removal's pair-not-found refusal stands.
+@@ -94,11 +95,12 @@ func (r remover) run(ctx context.Context, slug string, force, remote bool) (pair
+ 	var res pairteardown.Result
+ 	if verdict != fabriclayout.EntryEnded && verdict != fabriclayout.EntryOwnedElsewhere {
+ 		res, err = r.teardown(ctx, pairteardown.Request{
+-			Slug:           slug,
+-			Force:          force,
+-			Remote:         remote,
+-			QuietWait:      pairteardown.RemoveQuietWait,
+-			RefuseWhenBusy: true,
++			Slug:            slug,
++			Force:           force,
++			Remote:          remote,
++			QuietWait:       pairteardown.RemoveQuietWait,
++			RefuseWhenBusy:  true,
++			QuietAtQuestion: true,
+ 		})
+ 	} else {
+ 		res, err = r.teardown(ctx, pairteardown.Request{
+diff --git a/internal/fabriccli/remove_test.go b/internal/fabriccli/remove_test.go
+index 4648e9264..58e3e3249 100644
+--- a/internal/fabriccli/remove_test.go
++++ b/internal/fabriccli/remove_test.go
+@@ -152,7 +152,7 @@ func TestRemover(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	ordinary := pairteardown.Request{Slug: "s", Force: true, Remote: true, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true}
++	ordinary := pairteardown.Request{Slug: "s", Force: true, Remote: true, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true, QuietAtQuestion: true}
+ 	endedReport := reportOf(fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryEnded})
+ 	stopped := reportOf(
+ 		fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryStopped},
+@@ -212,7 +212,7 @@ func TestRemover(t *testing.T) {
+ 			teardownErr: nothingLeft,
+ 			settled:     true,
+ 			wantCalls:   []string{"gone", "local", "teardown"},
+-			wantRequest: &pairteardown.Request{Slug: "s", Force: true, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true},
++			wantRequest: &pairteardown.Request{Slug: "s", Force: true, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true, QuietAtQuestion: true},
+ 			wantErr:     "nothing of \"s\" remains",
+ 		},
+ 		{
+diff --git a/internal/fabriccore/removal.go b/internal/fabriccore/removal.go
+index 2108036bc..52e859530 100644
+--- a/internal/fabriccore/removal.go
++++ b/internal/fabriccore/removal.go
+@@ -51,6 +51,8 @@ type RemoveFacts struct {
+ 	// Rerun is the command that retries the removal, empty when its caller named none.
+ 	Rerun        string
+ 	OriginRemote string
++	// DiscardTask has the removal's remote job discard the slug's task branch after its own steps, landed or not.
++	DiscardTask bool
+ 
+ 	// PairRead reports that Pair was read.
+ 	PairRead bool
+@@ -468,6 +470,7 @@ func RemovalJob(snapshot Snapshot) TeardownJob {
+ 		ParentBranch:       facts.ParentBranch,
+ 		DeleteTaskOnOrigin: facts.Remote && ownBranch == "",
+ 		Rerun:              facts.Rerun,
++		DiscardTask:        facts.Remote && facts.DiscardTask,
+ 	}
+ 	if ownBranch != "" {
+ 		job.Then = &TeardownJob{
+diff --git a/internal/fabriccore/removal_test.go b/internal/fabriccore/removal_test.go
+index 6892b949b..8693d1ecd 100644
+--- a/internal/fabriccore/removal_test.go
++++ b/internal/fabriccore/removal_test.go
+@@ -323,6 +323,10 @@ func TestRemoval(t *testing.T) {
+ 	ownRecordsKeptJob.Then.DeleteWeftOnOrigin = false
+ 	ownCodeKept := checkedOutResult("own_sibling_branch")
+ 	ownCodeKept.OwnBranchKeptReason = kept
++	discarding := checkedOut(ownTip)
++	discarding.DiscardTask = true
++	discardingJob := checkedOutJob(ownTip)
++	discardingJob.DiscardTask = true
+ 
+ 	tests := []struct {
+ 		name     string
+@@ -342,6 +346,12 @@ func TestRemoval(t *testing.T) {
+ 		{name: "APairOnAColleaguesBranchAlsoArchivesAndDeletesItsOwnBranches", hub: checkedOut(ownTip), produced: colleagueProduced,
+ 			want:    checkedOutTrace(tagOwn),
+ 			wantJob: checkedOutJob(ownTip), wantResult: bothOwnDeleted},
++		{name: "ADiscardOfARemoteRemovalIsOnTheOuterJobAlone", hub: discarding, produced: colleagueProduced,
++			want: checkedOutTrace(tagOwn), wantJob: discardingJob, wantResult: bothOwnDeleted},
++		{name: "ADiscardWithoutRemoteIsNotOnTheJob", hub: hub(func(f *fabriccore.RemoveFacts) { f.Remote, f.DiscardTask = false, true }),
++			want:       trace(tagArchive),
++			wantJob:    job(func(j *fabriccore.TeardownJob) { j.DeleteWeftOnOrigin, j.DeleteTaskOnOrigin = false, false }),
++			wantResult: result(nil)},
+ 		{name: "ABranchOwnBySuffixBesideOwnBranchesOnlyOnOriginKeepsThatBranchOnOrigin", hub: hub(func(f *fabriccore.RemoveFacts) {
+ 			f.Pair.WarpBranch, f.Pair.OwnBySuffix, f.OwnOriginRead, f.OwnOnOrigin = colleague, true, true, "pair"
+ 		}), produced: colleagueProduced,
+diff --git a/internal/fabriccore/teardownjob.go b/internal/fabriccore/teardownjob.go
+index a3f2a0141..d54375982 100644
+--- a/internal/fabriccore/teardownjob.go
++++ b/internal/fabriccore/teardownjob.go
+@@ -57,6 +57,9 @@ type TeardownJob struct {
+ 	// Then is the job run next under the same lock, nil for none.
+ 	// A removal of a pair a checkout left on another branch sets it to the job of the slug's own branches.
+ 	Then *TeardownJob `json:"then,omitempty"`
++	// DiscardTask asks the holder to archive and delete the slug's task branch, locally and on origin, landed or not.
++	// The discard runs under the same lock once the job and its follow-up ran with no failure that stopped them.
++	DiscardTask bool `json:"discard_task,omitempty"`
+ 	// ExemptPause is set when the command that wrote the job runs exempt from every pause;
+ 	// so the child's remote steps pass under a pause as the command's own did.
+ 	ExemptPause bool `json:"exempt_pause,omitempty"`
+@@ -86,6 +89,8 @@ type TeardownOutcome struct {
+ 	TaskKept string
+ 	// TaskFailed marks TaskKept as a failed lookup, fetch or delete, not a refusal or a moved tip.
+ 	TaskFailed bool
++	// TaskDiscardError is the failure of the task branch's discard the job's DiscardTask asked for.
++	TaskDiscardError string
+ }
+ 
+ // TeardownStepFailure is one failed remote step of a teardown job and the way forward that settles it.
+@@ -165,6 +170,9 @@ func FailedTeardownSteps(job TeardownJob, out TeardownOutcome, push *ArchiveTagP
+ 	if out.TaskFailed {
+ 		failures = append(failures, TeardownStepFailure{"the delete of its task branch on origin", out.TaskKept, rerunWayForward(job)})
+ 	}
++	if out.TaskDiscardError != "" {
++		failures = append(failures, TeardownStepFailure{"the discard of its task branch", out.TaskDiscardError, discardRerunWayForward(job)})
++	}
+ 	return failures
+ }
+ 
+diff --git a/internal/fabriccore/teardownjob_test.go b/internal/fabriccore/teardownjob_test.go
+index ccafc3fb2..db9c4d891 100644
+--- a/internal/fabriccore/teardownjob_test.go
++++ b/internal/fabriccore/teardownjob_test.go
+@@ -86,6 +86,14 @@ func TestFailedTeardownSteps(t *testing.T) {
+ 			line + recordsDelete + ": lease lost; way forward: " + removeAgain + "; and at " + taskDelete + ": ls-remote refused; way forward: " + removeAgain,
+ 			removeAgain,
+ 		},
++		{
++			"RemoveTaskDiscardFailureNamesTheJobsRerun",
++			fabriccore.TeardownJob{Kind: fabriccore.TeardownKindRemove, Slug: "pair", Rerun: "lym batten cancel pair --remove"},
++			fabriccore.TeardownOutcome{TaskDiscardError: "tag push refused"}, nil,
++			[]fabriccore.TeardownStepFailure{{"the discard of its task branch", "tag push refused", "run `lym batten cancel pair --remove` again"}},
++			line + "the discard of its task branch: tag push refused; way forward: run `lym batten cancel pair --remove` again",
++			"run `lym batten cancel pair --remove` again",
++		},
+ 		{"TaskBranchKeptIsNoFailure", removeJob, fabriccore.TeardownOutcome{TaskKept: "3 commit(s) not landed"}, nil, nil, "", ""},
+ 		{"CleanOutcome", removeJob, fabriccore.TeardownOutcome{}, nil, nil, "", ""},
+ 	}
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 39040aef6..14a75a262 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -225,6 +225,7 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ // Remove then fails with ErrArchiveFailed.
+ // A discard of a removed pair's unlanded task branch archives its tip on origin and deletes the branch on both sides.
+ // The removal before it keeps that unlanded branch and reports why.
++// A removal that discards the task branch does the archive and both deletes itself, for a branch already on origin.
+ // A pair a checkout left on a colleague's branch loses the slug's own branches on both sides.
+ // The colleague's branch stays on origin.
+ // That holds too for a colleague's branch ending in "/" and the slug, with the slug's own branches only on origin.
+@@ -507,6 +508,31 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 			t.Errorf("DiscardTaskBranch() LocalDeleted = %v, OriginDeleted = %v; want both", res.LocalDeleted, res.OriginDeleted)
+ 		}
+ 	})
++
++	// The remote steps run in process here, so the discard has run when the removal returns.
++	t.Run("RemoveDiscardingTaskBranchArchivesAndDeletesTheUnlandedBranch", func(t *testing.T) {
++		t.Parallel()
++		const slug = hubforge.TemplatePairSlug
++		h := newBroadPairHub(t)
++		l := h.Location
++		_, branch := pairLocationAndBranch(t, h, slug)
++		tip := commitFile(t, h.PairCodeWorktree(slug), "unlanded.txt", "work no parent holds\n")
++		mustGit(h.PairCodeWorktree(slug), "push", "--quiet", "origin", branch)
++
++		if _, err := h.Topology.RemoveDiscardingTaskBranch(l, slug, false, ""); err != nil {
++			t.Fatalf("RemoveDiscardingTaskBranch(%s) error = %v", slug, err)
++		}
++
++		requireBroadTagOnOrigin(t, h.CodeBare, wantArchiveTag(slug, tip), tip)
++		for _, gone := range []struct{ repo, ref string }{
++			{l.WorktreePath(), "refs/heads/" + branch},
++			{h.CodeBare, "refs/heads/" + branch},
++		} {
++			if got := refAt(t, gone.repo, gone.ref); got != "" {
++				t.Errorf("%s in %s = %s after RemoveDiscardingTaskBranch; want it deleted", gone.ref, gone.repo, got)
++			}
++		}
++	})
+ }
+ 
+ // TestCheckoutAndDetach_SwitchAndRestoreTheCodeSide drives Checkout on a hub's prime and the detach verbs on a pair.
+diff --git a/internal/fabricengine/remoteteardown.go b/internal/fabricengine/remoteteardown.go
+index 0909a2e07..345a38dab 100644
+--- a/internal/fabricengine/remoteteardown.go
++++ b/internal/fabricengine/remoteteardown.go
+@@ -49,14 +49,21 @@ type remoteOutcome struct {
+ 	err             error
+ 	// then is what the job's follow-up did, nil when the job has none or its own steps stopped first.
+ 	then *remoteOutcome
++	// taskDiscardErr is the failure of the task branch's discard the job's DiscardTask asked for.
++	taskDiscardErr error
+ }
+ 
+-// failure returns the failure that stopped the job's steps, else the one that stopped its follow-up's.
++// failure returns the first failure among the job's steps, its follow-up's and the task branch's discard.
+ func (o remoteOutcome) failure() error {
+-	if o.err == nil && o.then != nil {
+-		return o.then.failure()
++	if o.err != nil {
++		return o.err
+ 	}
+-	return o.err
++	if o.then != nil {
++		if err := o.then.failure(); err != nil {
++			return err
++		}
++	}
++	return o.taskDiscardErr
+ }
+ 
+ // teardownChildReadHook, nil in production, runs inside runRemoteTeardown just before the job's snapshot is read.
+@@ -64,6 +71,7 @@ var teardownChildReadHook func()
+ 
+ // runRemoteTeardown runs job's remote steps from the location l of job.Worktree, recording on rec.
+ // The job's follow-up runs next, once the job's own steps ended with no failure that stopped them.
++// The task branch's discard that job.DiscardTask asks for runs last, once neither stopped on a failure.
+ // The caller holds the teardown lock; sleep is called between archive-tag push attempts.
+ func runRemoteTeardown(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) remoteOutcome {
+ 	if teardownChildReadHook != nil {
+@@ -74,9 +82,25 @@ func runRemoteTeardown(rec *Mutations, l *lymcwd.Location, job fabriccore.Teardo
+ 		then := runRemoteTeardownSteps(rec, l, *job.Then, sleep)
+ 		out.then = &then
+ 	}
++	if job.DiscardTask && out.failure() == nil {
++		out.taskDiscardErr = discardTaskBranchHeld(rec, l, job, sleep)
++	}
+ 	return out
+ }
+ 
++// discardTaskBranchHeld archives and deletes the task branch of job's slug, locally and on origin.
++// It runs under the teardown lock its caller holds.
++// It loads the hub's fabric config afresh, since a teardown child is handed no topology.
++func discardTaskBranchHeld(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) error {
++	cfg, err := LoadConfig(ConfigDirs(l))
++	if err != nil {
++		return fmt.Errorf("discard the task branch of %q: load the fabric config: %w", job.Slug, err)
++	}
++	held := &inProcessHold{rec: rec, location: l, release: func() {}, sleep: sleep}
++	_, _, _, err = NewTopology(cfg).discardUnderHold(rec, l, job.Slug, job.Rerun, held)
++	return err
++}
++
+ // runRemoteTeardownSteps runs the remote steps of job alone.
+ func runRemoteTeardownSteps(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) remoteOutcome {
+ 	out := remoteOutcome{ran: true}
+@@ -384,6 +408,9 @@ func teardownFailures(reader *snapshotReader, job fabriccore.TeardownJob, out re
+ 	if out.err != nil {
+ 		outcome.ArchiveError = out.err.Error()
+ 	}
++	if out.taskDiscardErr != nil {
++		outcome.TaskDiscardError = out.taskDiscardErr.Error()
++	}
+ 	failures := fabriccore.FailedTeardownSteps(job, outcome, push)
+ 	if job.Then != nil && out.then != nil {
+ 		failures = append(failures, teardownFailures(reader, *job.Then, *out.then, weftRoot)...)
+diff --git a/internal/fabricengine/remove.go b/internal/fabricengine/remove.go
+index 658c9c378..3a8c2193d 100644
+--- a/internal/fabricengine/remove.go
++++ b/internal/fabricengine/remove.go
+@@ -83,7 +83,17 @@ var ErrStrayPathKept = errors.New("a directory that is no worktree stays at the
+ // it must also finish the teardown once nothing of the pair remains.
+ // An empty rerun names `lym fabric remove <slug>`.
+ func (t *Topology) Remove(l *lymcwd.Location, slug string, force, remote bool, rerun string) (res fabriclayout.RemoveResult, err error) {
+-	return t.removePair(l, slug, force, remote, false, rerun)
++	return t.removePair(l, slug, force, remote, false, false, rerun)
++}
++
++// RemoveDiscardingTaskBranch removes the slug's paired warp and weft worktrees, with their origin steps.
++// Uncommitted changes refuse it unless force is set, and rerun is the command that retries it.
++// A detached child runs the remote steps and then discards the slug's task branch, whether or not its work landed.
++// The discard archives the branch and deletes it, locally and on origin.
++// The child holds the pair's teardown lock, and it discards only when no remote step failed;
++// so the caller waits on neither, and a failed discard is mailed with the remote steps' notice.
++func (t *Topology) RemoveDiscardingTaskBranch(l *lymcwd.Location, slug string, force bool, rerun string) (fabriclayout.RemoveResult, error) {
++	return t.removePair(l, slug, force, true, false, true, rerun)
+ }
+ 
+ // RemoveLocal removes a paired warp and weft worktree without any origin step and without waiting on another writer.
+@@ -95,11 +105,12 @@ func (t *Topology) Remove(l *lymcwd.Location, slug string, force, remote bool, r
+ // It regenerates the hub workspace file with one attempt at its lock and reports WorkspaceSkipped when the lock is held.
+ // The branch deletions keep their gates.
+ func (t *Topology) RemoveLocal(l *lymcwd.Location, slug string, force bool) (res fabriclayout.RemoveResult, err error) {
+-	return t.removePair(l, slug, force, false, true, "")
++	return t.removePair(l, slug, force, false, true, false, "")
+ }
+ 
+ // removePair removes a worktree pair. In localMode it skips every origin step and every wait on another writer.
+-func (t *Topology) removePair(l *lymcwd.Location, slug string, force, remote, localMode bool, rerun string) (res fabriclayout.RemoveResult, err error) {
++// With discardTask its remote job also discards the slug's task branch.
++func (t *Topology) removePair(l *lymcwd.Location, slug string, force, remote, localMode, discardTask bool, rerun string) (res fabriclayout.RemoveResult, err error) {
+ 	rec := NewMutations(l.HubPath)
+ 	defer func() { res.Mutations = rec.Snapshot() }()
+ 
+@@ -108,7 +119,7 @@ func (t *Topology) removePair(l *lymcwd.Location, slug string, force, remote, lo
+ 	if err != nil {
+ 		return fabriclayout.RemoveResult{}, err
+ 	}
+-	run.facts.Rerun = rerun
++	run.facts.Rerun, run.facts.DiscardTask = rerun, discardTask
+ 	// The task worktree's removal reads the pair's anchor, so an unreadable one is refused before any mutation.
+ 	if _, err := lymcwd.NamedWorktree(l.HubPath, slug); err != nil {
+ 		return fabriclayout.RemoveResult{}, fmt.Errorf("read the anchor of %q: %w", slug, err)
+diff --git a/internal/fabricengine/taskbranchdiscard.go b/internal/fabricengine/taskbranchdiscard.go
+index 81a0431d0..b6f64b3bb 100644
+--- a/internal/fabricengine/taskbranchdiscard.go
++++ b/internal/fabricengine/taskbranchdiscard.go
+@@ -47,6 +47,12 @@ func (t *Topology) discardTaskBranch(l *lymcwd.Location, slug, rerun string) (lo
+ 	if err != nil {
+ 		return local, origin, fabriclayout.DiscardResult{}, err
+ 	}
++	return t.discardUnderHold(rec, l, slug, rerun, hold)
++}
++
++// discardUnderHold runs both halves of the discard of slug's task branch under hold, recording on rec.
++// It finishes hold on every return: with the remote half's job once the local half ran, else with none.
++func (t *Topology) discardUnderHold(rec *Mutations, l *lymcwd.Location, slug, rerun string, hold teardownHold) (local, origin fabriccore.Snapshot, res fabriclayout.DiscardResult, err error) {
+ 	var job *fabriccore.TeardownJob
+ 	defer func() {
+ 		if job == nil {
+diff --git a/internal/pairteardown/atquestion.go b/internal/pairteardown/atquestion.go
+new file mode 100644
+index 000000000..1171daaa6
+--- /dev/null
++++ b/internal/pairteardown/atquestion.go
+@@ -0,0 +1,65 @@
++// atquestion.go reads whether the agents of a pair's task worktree are all idle at a question, from their session states.
++
++package pairteardown
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++)
++
++// agentsAtQuestion reports whether the present task worktree's agents are idle at a question.
++// A worktree, config or run record that cannot be read reads false with a Warn, so the pair is still waited for.
++func (t *Teardown) agentsAtQuestion(slug string) bool {
++	readings, err := t.sessionReadings(slug)
++	if err != nil {
++		logger.Warn("pairteardown: could not read the pair's agent sessions, so none is read as idle at a question", "slug", slug, "cause", err)
++		return false
++	}
++	return allAtQuestion(readings)
++}
++
++// sessionReadings returns the session state of each running agent run of the present task worktree.
++func (t *Teardown) sessionReadings(slug string) ([]shuttleengine.RunSessionState, error) {
++	task, err := t.taskLocation(slug)
++	if err != nil {
++		return nil, err
++	}
++	configDirs := fabricengine.ConfigDirs(task)
++	config, err := shuttleengine.LoadConfig(configDirs, "shuttle")
++	if err != nil {
++		return nil, err
++	}
++	engines, err := shuttleengines.New(config, configDirs)
++	if err != nil {
++		return nil, err
++	}
++	return shuttleengine.ReadSessionStates(config, task.AnchorPath(), engines, time.Now())
++}
++
++// allAtQuestion reports whether at least one session is idle at a question and no other one is working.
++// A session is at a question when it asks one or its turn ended without the run's output files.
++// The latter is how an agent with no dialog to open puts its question.
++// Another session is not working when it is dead.
++// Neither is the loom driver when it has parked or only waits on background work, such as its step loop.
++func allAtQuestion(readings []shuttleengine.RunSessionState) bool {
++	asking := false
++	for _, reading := range readings {
++		state := reading.State
++		driverWaits := loomengine.IsDriverStrand(reading.StrandName) &&
++			(state.Name == shuttleengine.SessionIdleDone || (state.Name == shuttleengine.SessionBusy && state.Cause == shuttleengine.SessionCauseBackground))
++		switch {
++		case state.Name == shuttleengine.SessionDead, driverWaits:
++		case state.Name == shuttleengine.SessionAsking,
++			state.Name == shuttleengine.SessionIdleStalled && state.Cause == shuttleengine.SessionCauseNoOutput:
++			asking = true
++		default:
++			return false
++		}
++	}
++	return asking
++}
+diff --git a/internal/pairteardown/atquestion_integration_test.go b/internal/pairteardown/atquestion_integration_test.go
+new file mode 100644
+index 000000000..9192f3f56
+--- /dev/null
++++ b/internal/pairteardown/atquestion_integration_test.go
+@@ -0,0 +1,61 @@
++// atquestion_integration_test.go pins the production wiring that reads a task worktree's runs as idle at a question.
++
++package pairteardown
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestNewReadsAnAgentRunAtAQuestion writes a running run whose turn ended without its output file, then the file.
++func TestNewReadsAnAgentRunAtAQuestion(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub := t.TempDir()
++	taskRoot := filepath.Join(hub, "slug")
++	runDir := filepath.Join(taskRoot, lymdirs.DotLymDirName, "shuttle", "run")
++	if err := os.MkdirAll(runDir, 0o755); err != nil {
++		t.Fatalf("create the run directory: %v", err)
++	}
++	gitkit.MustRun(t, taskRoot, "git", "init")
++
++	events := filepath.Join(runDir, "events.jsonl")
++	output := filepath.Join(runDir, "report.md")
++	record, err := json.Marshal(map[string]any{
++		"strandGuid": "guid", "strandName": "hub:slug:writer", "outcome": "running",
++		"eventsPath": events, "outputFiles": []string{output},
++	})
++	if err != nil {
++		t.Fatalf("encode the run record: %v", err)
++	}
++	for path, data := range map[string][]byte{
++		filepath.Join(runDir, "run.json"): record,
++		events:                            []byte(`{"hook_event_name":"Stop"}` + "\n"),
++	} {
++		if err := os.WriteFile(path, data, 0o644); err != nil {
++			t.Fatalf("write %s: %v", path, err)
++		}
++	}
++
++	td, err := New(&lymcwd.Location{HubPath: hub, AnchorRel: "."})
++	if err != nil {
++		t.Fatalf("New() = %v; want nil", err)
++	}
++	if !td.atQuestion("slug") {
++		t.Errorf("atQuestion() = false for a turn end with no output file; want true")
++	}
++	if err := os.WriteFile(output, []byte("done"), 0o644); err != nil {
++		t.Fatalf("write the output file: %v", err)
++	}
++	if td.atQuestion("slug") {
++		t.Errorf("atQuestion() = true once the output file exists; want false")
++	}
++}
+diff --git a/internal/pairteardown/awaitrunlock_integration_test.go b/internal/pairteardown/awaitrunlock_integration_test.go
+index 390789101..14e052bb5 100644
+--- a/internal/pairteardown/awaitrunlock_integration_test.go
++++ b/internal/pairteardown/awaitrunlock_integration_test.go
+@@ -35,9 +35,12 @@ func TestAwaitRunLockOrPass(t *testing.T) {
+ 		paused, hubEntry bool
+ 		// parentLock records a live parent lock owned by the slug; waiting writes a waiting marker carrying the holder's pid.
+ 		parentLock, waiting bool
+-		wantPass            bool
+-		wantContains        []string
+-		wantNotContains     []string
++		// atQuestion is whether the pair's agents read idle at a question; quietAtQuestion is the request's flag.
++		atQuestion      bool
++		quietAtQuestion bool
++		wantPass        bool
++		wantContains    []string
++		wantNotContains []string
+ 	}{
+ 		{
+ 			name: "HubEntryUnderAParentLockRefusesWithTheNoSlugResume", holdLock: true, paused: true, hubEntry: true, parentLock: true,
+@@ -50,6 +53,8 @@ func TestAwaitRunLockOrPass(t *testing.T) {
+ 		},
+ 		{name: "WaitingMarkerOfTheHoldersPidPassesUnderAParentLock", holdLock: true, parentLock: true, waiting: true, wantPass: true},
+ 		{name: "PausedWithNoParentLockPasses", holdLock: true, paused: true, wantPass: true},
++		{name: "UnpausedAgentAtAQuestionPasses", holdLock: true, atQuestion: true, quietAtQuestion: true, wantPass: true},
++		{name: "AgentAtAQuestionIsRefusedWhenItIsNotReadAsQuiet", holdLock: true, atQuestion: true, wantContains: []string{"lym tender pause slug"}},
+ 		{name: "FreeLockPassesAtOnce", wantPass: true},
+ 	}
+ 	for _, tt := range tests {
+@@ -107,19 +112,20 @@ func TestAwaitRunLockOrPass(t *testing.T) {
+ 
+ 			sleeps := 0
+ 			td := &Teardown{
+-				prime:     prime,
+-				goos:      "linux",
+-				sleep:     func(context.Context, time.Duration) error { sleeps++; return nil },
+-				driverPID: func(string) (int, bool) { return 0, false },
++				prime:      prime,
++				goos:       "linux",
++				sleep:      func(context.Context, time.Duration) error { sleeps++; return nil },
++				driverPID:  func(string) (int, bool) { return 0, false },
++				atQuestion: func(string) bool { return tt.atQuestion },
+ 			}
+-			err = td.awaitRunLockOrPass(context.Background(), "slug", tt.paused, tt.hubEntry, retry)
++			err = td.awaitRunLockOrPass(context.Background(), "slug", tt.paused, tt.hubEntry, tt.quietAtQuestion, retry)
+ 
+ 			if tt.wantPass {
+ 				if err != nil {
+ 					t.Fatalf("awaitRunLockOrPass() = %v; want nil", err)
+ 				}
+-				if !tt.holdLock && sleeps != 0 {
+-					t.Errorf("sleeps = %d; want none for a lock free at once", sleeps)
++				if sleeps != 0 {
++					t.Errorf("sleeps = %d; want none, since a free lock and a holder that passes are both passed at once", sleeps)
+ 				}
+ 				return
+ 			}
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index 4a3417527..19d5d40e3 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -19,11 +19,16 @@
+ //     With the task worktree present, a pair with nothing left to do skips the wait and every driver check.
+ //     Nothing left to do is an ended or owned_elsewhere Request.Verdict,
+ //     a live pause entry covering the slug, a local board entry that reads done,
+-//     or a Finalize Done in the status history with no live registered batten
+-//     (batten still runs Land and deploy after Finalize Done).
+-//     A skipped pair still waits, bounded by runLockWait, for its run lock.
+-//     A holder that remains is refused with ErrDriverBusy and nothing ended,
+-//     unless it is waiting at the network gate or is a step waiting on its interrupted agent under a pause.
++//     a Finalize Done in the status history with no live registered batten
++//     (batten still runs Land and deploy after Finalize Done),
++//     or, with Request.QuietAtQuestion, agents that are idle at a question.
++//     A skipped pair's run lock is then read.
++//     A holder waiting at the network gate passes at once,
++//     and so does a step waiting on an agent that a pause interrupted,
++//     or, with Request.QuietAtQuestion, on one idle at a question,
++//     so such a run is removed with no wait.
++//     Any other holder is waited for, bounded by runLockWait.
++//     One that remains is refused with ErrDriverBusy and nothing ended.
+ //  2. Refusal probe.
+ //     Topology.RemoveRefusal answers whether Remove would refuse, with nothing touched.
+ //     A refusal is returned unchanged and ends no session, strand or registered process.
+@@ -161,6 +166,9 @@
+ // With CancelRequest.Keep the teardown's loop-lock mark is withdrawn; without it the mark stays for the removal.
+ // Every refusal names `lym batten cancel <slug>` as the way to run the phase again.
+ // The removal after a cancel without Keep is RemovePair with Request.LeaveClaim.
++// That removal sets Request.DiscardTaskBranch.
++// The task branch's discard then runs in the removal's teardown child after its other remote steps,
++// and the cancel waits on neither.
+ //
+ // # Origin seams
+ //
+@@ -232,6 +240,10 @@
+ //
+ // A pair is quiet when its run lock and its loop lock are free,
+ // and its driver strand is absent, dead, retiring or parked.
++// With Request.QuietAtQuestion, a pair is also quiet when at least one agent is idle at a question.
++// Every other agent of the pair must then be dead.
++// The one exception is a loom driver that has parked or only waits on background work.
++// An agent is at a question when it asks one, or when its turn ended without its run's output files.
+ // A busy driver's refusal names the slug's live owned processes by role and pid.
+ // It also names the way forward:
+ // retry once the driver has written its report, or `lym tender pause <slug>` and remove again.
+@@ -255,7 +267,7 @@
+ //
+ // # Caller policies
+ //
+-// `fabric remove` passes RemoveQuietWait with Request.RefuseWhenBusy:
++// `fabric remove` passes RemoveQuietWait with Request.RefuseWhenBusy and Request.QuietAtQuestion:
+ // a driver still busy when the bound is spent is never ended, and EndSession returns ErrDriverBusy.
+ // `--force` answers dirtiness only, never the wait.
+ // Batten passes a zero wait without RefuseWhenBusy, since it already waited its own driver exit grace:
+diff --git a/internal/pairteardown/removal.go b/internal/pairteardown/removal.go
+index d50d1c55d..79595d5fd 100644
+--- a/internal/pairteardown/removal.go
++++ b/internal/pairteardown/removal.go
+@@ -16,13 +16,17 @@ import (
+ // pairRemover removes a pair, with its origin steps or locally.
+ type pairRemover interface {
+ 	Remove(l *lymcwd.Location, slug string, force, remote bool, rerun string) (fabriclayout.RemoveResult, error)
++	RemoveDiscardingTaskBranch(l *lymcwd.Location, slug string, force bool, rerun string) (fabriclayout.RemoveResult, error)
+ 	RemoveLocal(l *lymcwd.Location, slug string, force bool) (fabriclayout.RemoveResult, error)
+ }
+ 
+ // removeThrough asks remover for the removal req names.
+ func removeThrough(remover pairRemover, prime *lymcwd.Location, req Request) (fabriclayout.RemoveResult, error) {
+-	if req.Local {
++	switch {
++	case req.Local:
+ 		return remover.RemoveLocal(prime, req.Slug, req.Force)
++	case req.Remote && req.DiscardTaskBranch:
++		return remover.RemoveDiscardingTaskBranch(prime, req.Slug, req.Force, req.Rerun)
+ 	}
+ 	return remover.Remove(prime, req.Slug, req.Force, req.Remote, req.Rerun)
+ }
+diff --git a/internal/pairteardown/removethrough_test.go b/internal/pairteardown/removethrough_test.go
+index e20f6895c..23c7207c0 100644
+--- a/internal/pairteardown/removethrough_test.go
++++ b/internal/pairteardown/removethrough_test.go
+@@ -11,10 +11,12 @@ import (
+ )
+ 
+ // recordingRemover is a pairRemover that records the arguments of its origin removal.
++// It also records whether that removal was asked to discard the task branch.
+ type recordingRemover struct {
+ 	slug          string
+ 	force, remote bool
+ 	rerun         string
++	discard       bool
+ }
+ 
+ func (r *recordingRemover) Remove(_ *lymcwd.Location, slug string, force, remote bool, rerun string) (fabriclayout.RemoveResult, error) {
+@@ -22,6 +24,11 @@ func (r *recordingRemover) Remove(_ *lymcwd.Location, slug string, force, remote
+ 	return fabriclayout.RemoveResult{}, nil
+ }
+ 
++func (r *recordingRemover) RemoveDiscardingTaskBranch(_ *lymcwd.Location, slug string, force bool, rerun string) (fabriclayout.RemoveResult, error) {
++	r.slug, r.force, r.remote, r.rerun, r.discard = slug, force, true, rerun, true
++	return fabriclayout.RemoveResult{}, nil
++}
++
+ func (r *recordingRemover) RemoveLocal(*lymcwd.Location, string, bool) (fabriclayout.RemoveResult, error) {
+ 	return fabriclayout.RemoveResult{}, nil
+ }
+@@ -30,15 +37,32 @@ func TestRemoveThrough_HandsTheRequestToTheOriginRemoval(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	got := &recordingRemover{}
+-	req := Request{Slug: "slug", Force: true, Remote: true, Rerun: "lym batten cancel slug --remove"}
+-
+-	if _, err := removeThrough(got, nil, req); err != nil {
+-		t.Fatalf("removeThrough() error = %v; want nil", err)
++	tests := []struct {
++		name string
++		req  Request
++		want recordingRemover
++	}{
++		{
++			name: "PlainRemoval",
++			req:  Request{Slug: "slug", Force: true, Remote: true, Rerun: "lym fabric remove slug --remote"},
++			want: recordingRemover{slug: "slug", force: true, remote: true, rerun: "lym fabric remove slug --remote"},
++		},
++		{
++			name: "RemovalThatDiscardsTheTaskBranch",
++			req:  Request{Slug: "slug", Force: true, Remote: true, DiscardTaskBranch: true, Rerun: "lym batten cancel slug --remove"},
++			want: recordingRemover{slug: "slug", force: true, remote: true, rerun: "lym batten cancel slug --remove", discard: true},
++		},
+ 	}
+-
+-	want := recordingRemover{slug: "slug", force: true, remote: true, rerun: "lym batten cancel slug --remove"}
+-	if *got != want {
+-		t.Errorf("removeThrough() asked for %+v; want %+v", *got, want)
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := &recordingRemover{}
++			if _, err := removeThrough(got, nil, tt.req); err != nil {
++				t.Fatalf("removeThrough() error = %v; want nil", err)
++			}
++			if *got != tt.want {
++				t.Errorf("removeThrough() asked for %+v; want %+v", *got, tt.want)
++			}
++		})
+ 	}
+ }
+diff --git a/internal/pairteardown/skip.go b/internal/pairteardown/skip.go
+index 78b35d6e4..958bf59d9 100644
+--- a/internal/pairteardown/skip.go
++++ b/internal/pairteardown/skip.go
+@@ -1,7 +1,8 @@
+ // skip.go decides which pairs skip the quiet wait.
+ // It waits for such a pair's run lock before the owned processes are ended.
+-// A holder that a pause or a network-gate wait leaves behind passes the wait;
+-// the owned-process end and the loop end reach it.
++// A holder that a pause or a network-gate wait leaves behind passes at once, with no wait.
++// So does one that an agent's question leaves behind, when the request reads it as quiet.
++// The owned-process end and the loop end reach such a holder.
+ // It also holds EndBeforeSessionDown:
+ // the local-state reading and owned-process end that `lym reed down` runs before it kills a pair's session.
+ 
+@@ -14,6 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+@@ -27,8 +29,9 @@ import (
+ // an ended or owned_elsewhere verdict;
+ // a live pause entry covering the slug;
+ // a board entry that reads done;
+-// or a Finalize Done in the task worktree's status history with no live registered batten:
+-// batten still runs Land and deploy after Finalize Done.
++// a Finalize Done in the task worktree's status history with no live registered batten;
++// or, with req.QuietAtQuestion, agents that are idle at a question.
++// The batten condition holds because batten still runs Land and deploy after Finalize Done.
+ // A read error is returned.
+ func (t *Teardown) driverChecksSkipped(req Request) (bool, error) {
+ 	if req.Verdict == fabriclayout.EntryEnded || req.Verdict == fabriclayout.EntryOwnedElsewhere {
+@@ -49,11 +52,16 @@ func (t *Teardown) driverChecksSkipped(req Request) (bool, error) {
+ 		return true, nil
+ 	}
+ 	landed, err := t.landed(req.Slug)
+-	if err != nil || !landed {
++	if err != nil {
+ 		return false, err
+ 	}
+-	alive, err := t.battenAlive(req.Slug)
+-	return !alive, err
++	if landed {
++		alive, err := t.battenAlive(req.Slug)
++		if err != nil || !alive {
++			return !alive && err == nil, err
++		}
++	}
++	return req.QuietAtQuestion && t.atQuestion(req.Slug), nil
+ }
+ 
+ // ErrRunRunning marks a refusal to end a pair's processes because its run is running and no pause covers it.
+@@ -70,7 +78,8 @@ var ErrRunRunning = errors.New("the run is running and unpaused")
+ // and no registered batten is alive.
+ // For a run judged parked from its committed park mark, only a registered batten process counts as a batten alive.
+ // It then waits for the run lock and ends the registered processes;
+-// a holder that a pause or a network-gate wait leaves behind passes the wait.
++// a holder that a pause or a network-gate wait leaves behind passes at once,
++// and any other holder is waited for, bounded.
+ // A run that is running and unpaused is refused with an error that wraps ErrRunRunning, and nothing is ended.
+ // A refused run-lock wait is returned as it is;
+ // processes that survive the end are returned wrapped with each survivor's pid.
+@@ -90,7 +99,7 @@ func (t *Teardown) EndBeforeSessionDown(ctx context.Context, slug string) ([]run
+ 		return nil, fmt.Errorf("%w: pair %q; pause it with `lym tender pause %s`, then run `lym reed down` again", ErrRunRunning, slug, slug)
+ 	}
+ 
+-	if err := t.awaitOrPass(ctx, slug, covered, hubEntry, "`lym reed down`"); err != nil {
++	if err := t.awaitOrPass(ctx, slug, covered, hubEntry, false, "`lym reed down`"); err != nil {
+ 		return nil, err
+ 	}
+ 	ended, err := t.endOwned(slug, runproc.RoleDobby)
+@@ -171,22 +180,39 @@ func (t *Teardown) pausedIn(slug string) (covered, hubEntry bool, err error) {
+ 	return covered, hubEntry, nil
+ }
+ 
+-// awaitRunLockOrPass waits, bounded by runLockWait, for the present task worktree's run lock to be released.
+-// At the bound it reads the holder: the newest unfinished step's pid, or else the slug's registered driver.
++// awaitRunLockOrPass returns once the present task worktree's run lock is free or its holder passes.
+ // It returns nil when the holder passes:
+-// a waiting marker of the slug names the holder's pid, or the slug is paused and no parent lock record names it.
+-// Any other holder is refused with an error that names retry as the step to run again.
+-func (t *Teardown) awaitRunLockOrPass(ctx context.Context, slug string, paused, hubEntry bool, retry string) error {
++// a waiting marker of the slug names the holder's pid,
++// or the pair's agents are stopped and no parent lock record names the slug.
++// A pause stops them, and so does a question when quietAtQuestion is set.
++// Such a holder is passed at once, with no wait, and left to the owned-process and loop ends.
++// Any other holder is waited for, bounded by runLockWait.
++// One still holding the lock then is refused with an error that names retry as the step to run again.
++func (t *Teardown) awaitRunLockOrPass(ctx context.Context, slug string, paused, hubEntry, quietAtQuestion bool, retry string) error {
+ 	task, err := t.taskLocation(slug)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	lockPath := shedrun.RunLock(task, shedrun.SelfRunID)
++	err = awaitRunLockFree(ctx, lockPath, 0, t.sleep)
++	if !errors.Is(err, errRunLockHeld) {
++		return err
++	}
++	if err := t.judgeRunLockHolder(task, slug, lockPath, paused, hubEntry, quietAtQuestion, retry); !errors.Is(err, ErrDriverBusy) {
++		return err
++	}
+ 	err = awaitRunLockFree(ctx, lockPath, int(runLockWait/quietPollInterval), t.sleep)
+ 	if !errors.Is(err, errRunLockHeld) {
+ 		return err
+ 	}
++	return t.judgeRunLockHolder(task, slug, lockPath, paused, hubEntry, quietAtQuestion, retry)
++}
+ 
++// judgeRunLockHolder reads the holder of the held run lock at lockPath:
++// the newest unfinished step's pid, or else the slug's registered driver.
++// It returns nil when the holder passes, and otherwise the ErrDriverBusy refusal naming retry;
++// a failed read is returned as it is.
++func (t *Teardown) judgeRunLockHolder(task *lymcwd.Location, slug, lockPath string, paused, hubEntry, quietAtQuestion bool, retry string) error {
+ 	holder, holderKnown := shedverbs.RunningStepPID(shedrun.StepsDir(task, shedrun.SelfRunID))
+ 	if !holderKnown {
+ 		holder, holderKnown = t.driverPID(slug)
+@@ -204,7 +230,8 @@ func (t *Teardown) awaitRunLockOrPass(ctx context.Context, slug string, paused,
+ 	if err != nil {
+ 		return err
+ 	}
+-	if runLockHolderPasses(holder, holderKnown, waiting, slug, paused, parentLocked) {
++	stopped := paused || (quietAtQuestion && !parentLocked && t.atQuestion(slug))
++	if runLockHolderPasses(holder, holderKnown, waiting, slug, stopped, parentLocked) {
+ 		return nil
+ 	}
+ 	return runLockRefusal(holder, holderKnown, slug, lockPath, t.goos, retry, paused, hubEntry, parentLocked)
+@@ -213,10 +240,10 @@ func (t *Teardown) awaitRunLockOrPass(ctx context.Context, slug string, paused,
+ // runLockHolderPasses reports whether the run lock's holder is left for the owned-process and loop ends to reach.
+ // It passes when a waiting marker of the slug names the holder's own pid;
+ // that holder is waiting at the network gate.
+-// It also passes when a pause covers the slug and no parent lock record names it;
+-// such a holder is a step waiting on its interrupted agent.
+-// The paused pass applies to a known and an unknown holder alike.
+-func runLockHolderPasses(holder int, holderKnown bool, waiting []pauserecord.WaitingMarker, slug string, paused, parentLocked bool) bool {
++// It also passes when the pair's agents are stopped and no parent lock record names the slug.
++// A pause or a question stops an agent, and such a holder is a step waiting on it.
++// The stopped pass applies to a known and an unknown holder alike.
++func runLockHolderPasses(holder int, holderKnown bool, waiting []pauserecord.WaitingMarker, slug string, stopped, parentLocked bool) bool {
+ 	if holderKnown {
+ 		for _, marker := range waiting {
+ 			if marker.Slug == slug && marker.PID == holder {
+@@ -224,7 +251,7 @@ func runLockHolderPasses(holder int, holderKnown bool, waiting []pauserecord.Wai
+ 			}
+ 		}
+ 	}
+-	return paused && !parentLocked
++	return stopped && !parentLocked
+ }
+ 
+ // runLockRefusal builds the ErrDriverBusy refusal for a run lock holder that does not pass;
+diff --git a/internal/pairteardown/skip_test.go b/internal/pairteardown/skip_test.go
+index aadb8a599..8aca3f0b8 100644
+--- a/internal/pairteardown/skip_test.go
++++ b/internal/pairteardown/skip_test.go
+@@ -1,4 +1,5 @@
+ // skip_test.go pins which run lock holders pass the pre-end wait and the wording of the refusal for those that do not.
++// It also pins which agent session states read as idle at a question.
+ 
+ package pairteardown
+ 
+@@ -8,9 +9,56 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// TestAllAtQuestion pins which sets of agent sessions let a removal end the pair without waiting.
++func TestAllAtQuestion(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	reading := func(name shuttleengine.SessionStateName, cause string) shuttleengine.RunSessionState {
++		return shuttleengine.RunSessionState{State: shuttleengine.SessionState{Name: name, Cause: cause}}
++	}
++	driver := func(name shuttleengine.SessionStateName, cause string) shuttleengine.RunSessionState {
++		state := reading(name, cause)
++		state.StrandName = "hub:slug:driver"
++		return state
++	}
++	asking := reading(shuttleengine.SessionAsking, shuttleengine.SessionCauseAsk)
++	noOutput := reading(shuttleengine.SessionIdleStalled, shuttleengine.SessionCauseNoOutput)
++	dead := reading(shuttleengine.SessionDead, shuttleengine.SessionCauseProcessGone)
++	tests := []struct {
++		name     string
++		readings []shuttleengine.RunSessionState
++		want     bool
++	}{
++		{name: "NoSession"},
++		{name: "Asking", readings: []shuttleengine.RunSessionState{asking}, want: true},
++		{name: "TurnEndedWithNoOutput", readings: []shuttleengine.RunSessionState{noOutput, dead}, want: true},
++		{name: "DeadAlone", readings: []shuttleengine.RunSessionState{dead}},
++		{name: "OneStillWorking", readings: []shuttleengine.RunSessionState{asking, reading(shuttleengine.SessionBusy, shuttleengine.SessionCauseTurn)}},
++		{name: "BackgroundWork", readings: []shuttleengine.RunSessionState{reading(shuttleengine.SessionBusy, shuttleengine.SessionCauseBackground)}},
++		{name: "StalledOnAnAPIError", readings: []shuttleengine.RunSessionState{reading(shuttleengine.SessionIdleStalled, shuttleengine.SessionCauseAPIError)}},
++		{name: "Finished", readings: []shuttleengine.RunSessionState{reading(shuttleengine.SessionIdleDone, shuttleengine.SessionCauseDone)}},
++		{name: "Unknown", readings: []shuttleengine.RunSessionState{asking, reading(shuttleengine.SessionUnknown, shuttleengine.SessionCauseNoSignal)}},
++		{name: "DriverWaitingOnItsLoop", readings: []shuttleengine.RunSessionState{asking, driver(shuttleengine.SessionBusy, shuttleengine.SessionCauseBackground)}, want: true},
++		{name: "DriverParked", readings: []shuttleengine.RunSessionState{asking, driver(shuttleengine.SessionIdleDone, shuttleengine.SessionCauseDone)}, want: true},
++		{name: "DriverInATurn", readings: []shuttleengine.RunSessionState{asking, driver(shuttleengine.SessionBusy, shuttleengine.SessionCauseTurn)}},
++		{name: "DriverWaitingWithNoAgentAsking", readings: []shuttleengine.RunSessionState{driver(shuttleengine.SessionBusy, shuttleengine.SessionCauseBackground)}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			if got := allAtQuestion(tt.readings); got != tt.want {
++				t.Errorf("allAtQuestion() = %v; want %v", got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestRunLockHolderPasses pins the pure rule of the pre-end run-lock wait and, on each refusing row, the refusal's wording.
+ func TestRunLockHolderPasses(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/pairteardown/teardown.go b/internal/pairteardown/teardown.go
+index e7a7cd940..e9f0820b9 100644
+--- a/internal/pairteardown/teardown.go
++++ b/internal/pairteardown/teardown.go
+@@ -52,6 +52,9 @@ type Request struct {
+ 	QuietWait time.Duration
+ 	// RefuseWhenBusy makes a spent quiet wait refuse the teardown with a busy error instead of ending the driver.
+ 	RefuseWhenBusy bool
++	// QuietAtQuestion reads a pair whose agents are idle at a question as quiet, so its quiet wait is not run.
++	// Set it only for a removal the operator asks for, since it ends a run that waits for an answer.
++	QuietAtQuestion bool
+ 	// Landed marks the pair's board entry done after the removal.
+ 	// The caller sets it for a pair whose work landed, or for a review pair whose subject is gone.
+ 	Landed bool
+@@ -66,6 +69,10 @@ type Request struct {
+ 	Snapshot bool
+ 	// LeaveClaim, in origin mode, leaves the pair's board claim to the caller; the removal reads no landed answer.
+ 	LeaveClaim bool
++	// DiscardTaskBranch, with Remote outside local mode, has the removal's remote steps discard the slug's task branch.
++	// The discard archives and deletes it, locally and on origin, whether or not its work landed.
++	// The removal hands that discard to its teardown child with the other remote steps, so no caller waits on it.
++	DiscardTaskBranch bool
+ 	// ClearStray deletes a non-worktree directory at the task worktree's path, such as build output, once the pair is gone.
+ 	// Set it only for the caller's own pair or on operator request; a failed delete wraps fabricengine.ErrStrayPathKept.
+ 	ClearStray bool
+@@ -148,9 +155,12 @@ type Teardown struct {
+ 	driverPID func(slug string) (pid int, found bool)
+ 	// paused reports whether a live pause entry covers the slug, and whether a hub entry is among those covering it.
+ 	paused func(slug string) (covered, hubEntry bool, err error)
++	// atQuestion reports whether the present task worktree's agents are idle at a question.
++	atQuestion func(slug string) bool
+ 	// awaitOrPass waits for the pair's run lock before the owned processes are ended.
+-	// A holder the end reaches passes at the bound; retry names the step the operator runs again, which a refusal names.
+-	awaitOrPass func(ctx context.Context, slug string, paused, hubEntry bool, retry string) error
++	// A holder the end reaches passes at once; retry names the step the operator runs again, which a refusal names.
++	// quietAtQuestion lets a holder pass whose agent is idle at a question.
++	awaitOrPass func(ctx context.Context, slug string, paused, hubEntry, quietAtQuestion bool, retry string) error
+ 	// ownedProcesses lists the slug's live registered processes.
+ 	ownedProcesses func(slug string) ([]runproc.Record, error)
+ 	endSession     func(slug string, gone bool) (ended bool, abandoned string, err error)
+@@ -231,6 +241,7 @@ func New(prime *lymcwd.Location) (*Teardown, error) {
+ 	t.removeRecord = t.removeRunRecord
+ 	t.driverPID = t.driverRecordPID
+ 	t.paused = t.pausedIn
++	t.atQuestion = t.agentsAtQuestion
+ 	t.awaitOrPass = t.awaitRunLockOrPass
+ 	t.ownedProcesses = func(slug string) ([]runproc.Record, error) {
+ 		return runproc.List(fabriclayout.RunProcDir(prime.HubPath), slug)
+@@ -294,8 +305,10 @@ func New(prime *lymcwd.Location) (*Teardown, error) {
+ // then it ends the loop and step tree, waits for the run lock, and ends the session.
+ // A pair with nothing left to do skips the quiet wait.
+ // So does a pair that is paused, ended, owned by another machine, or done locally while batten is not running.
++// With Request.QuietAtQuestion, so does one whose agents are idle at a question.
+ // With the task worktree present, it waits for the run lock first instead,
+ // and a holder that a pause or a network-gate wait leaves is passed on to the owned-process end.
++// With Request.QuietAtQuestion, so is one that an agent's question leaves.
+ // A refusal or a busy driver leaves the session and its strands untouched,
+ // and a refusal ends no registered process.
+ // The registered processes are ended for a present or a gone task worktree.
+@@ -327,7 +340,7 @@ func (t *Teardown) EndSession(ctx context.Context, req Request) (SessionResult,
+ 			if err != nil {
+ 				return res, err
+ 			}
+-			if err := t.awaitOrPass(ctx, req.Slug, covered, hubEntry, "the removal"); err != nil {
++			if err := t.awaitOrPass(ctx, req.Slug, covered, hubEntry, req.QuietAtQuestion, "the removal"); err != nil {
+ 				return res, err
+ 			}
+ 		} else {
+diff --git a/internal/pairteardown/teardown_test.go b/internal/pairteardown/teardown_test.go
+index d39d2b17b..7fe8155a6 100644
+--- a/internal/pairteardown/teardown_test.go
++++ b/internal/pairteardown/teardown_test.go
+@@ -93,6 +93,8 @@ type fakeSubstrates struct {
+ 	paused    bool
+ 	hubEntry  bool
+ 	pausedErr error
++	// atQuestion is whether the pair's agents read idle at a question.
++	atQuestion bool
+ 	// awaitOrPassErr is what the pre-end run-lock wait answers; awaitSeen is what it was last called with.
+ 	awaitOrPassErr error
+ 	awaitSeen      awaitCall
+@@ -121,8 +123,8 @@ type fakeSubstrates struct {
+ 
+ // awaitCall is one call of the pre-end run-lock wait.
+ type awaitCall struct {
+-	paused, hubEntry bool
+-	retry            string
++	paused, hubEntry, quietAtQuestion bool
++	retry                             string
+ }
+ 
+ func (f *fakeSubstrates) teardown() *Teardown {
+@@ -165,11 +167,12 @@ func (f *fakeSubstrates) teardown() *Teardown {
+ 			f.calls = append(f.calls, "parked")
+ 			return f.parked, nil
+ 		},
+-		driverPID: func(string) (int, bool) { return f.driverPID, f.driverFound },
+-		paused:    func(string) (bool, bool, error) { return f.paused, f.hubEntry, f.pausedErr },
+-		awaitOrPass: func(_ context.Context, _ string, paused, hubEntry bool, retry string) error {
++		driverPID:  func(string) (int, bool) { return f.driverPID, f.driverFound },
++		paused:     func(string) (bool, bool, error) { return f.paused, f.hubEntry, f.pausedErr },
++		atQuestion: func(string) bool { return f.atQuestion },
++		awaitOrPass: func(_ context.Context, _ string, paused, hubEntry, quietAtQuestion bool, retry string) error {
+ 			f.calls = append(f.calls, "awaitOrPass")
+-			f.awaitSeen = awaitCall{paused: paused, hubEntry: hubEntry, retry: retry}
++			f.awaitSeen = awaitCall{paused: paused, hubEntry: hubEntry, quietAtQuestion: quietAtQuestion, retry: retry}
+ 			return f.awaitOrPassErr
+ 		},
+ 		ownedProcesses: func(owner string) ([]runproc.Record, error) {
+@@ -489,6 +492,8 @@ func TestTeardown_CallSequence(t *testing.T) {
+ 		pausedErr      error
+ 		awaitOrPassErr error
+ 		owned          []runproc.Record
++		// atQuestion scripts whether the agents read idle at a question.
++		atQuestion bool
+ 		// wantAwait, when set, is what the pre-end run-lock wait must have been called with.
+ 		wantAwait *awaitCall
+ 		// wantEnded and wantSurvivors are the EndedProcesses and Survivors of the returned session result.
+@@ -1076,6 +1081,22 @@ func TestTeardown_CallSequence(t *testing.T) {
+ 			request:     Request{Slug: "slug", RefuseWhenBusy: true},
+ 			wantCalls:   "readClaim,landed," + skippedEnd,
+ 		},
++		{
++			name:       "AgentAtAQuestionSkipsTheQuietWaitWhenTheRequestReadsItQuiet",
++			quiets:     []quietState{busy},
++			atQuestion: true,
++			request:    Request{Slug: "slug", RefuseWhenBusy: true, QuietAtQuestion: true},
++			wantCalls:  reads + skippedEnd,
++			wantAwait:  &awaitCall{quietAtQuestion: true, retry: "the removal"},
++		},
++		{
++			name:       "AgentAtAQuestionIsWaitedForWhenTheRequestDoesNotReadItQuiet",
++			quiets:     []quietState{busy},
++			atQuestion: true,
++			request:    Request{Slug: "slug", RefuseWhenBusy: true},
++			wantErrIs:  ErrDriverBusy,
++			wantCalls:  reads + "quiet",
++		},
+ 		{
+ 			name:           "RunLockRefusalFromTheWaitIsReturnedWithNothingEnded",
+ 			quiets:         []quietState{busy},
+@@ -1121,7 +1142,7 @@ func TestTeardown_CallSequence(t *testing.T) {
+ 				endedProcs: tt.endedProcs, endOwnedErr: tt.endOwnedErr, driverLockHeld: tt.driverLockHeld,
+ 				driverPID: tt.driverPID, driverFound: tt.driverFound, battenAlive: tt.battenAlive,
+ 				paused: tt.paused, hubEntry: tt.hubEntry, pausedErr: tt.pausedErr, awaitOrPassErr: tt.awaitOrPassErr, owned: tt.owned,
+-				runRecord: tt.runRecord, removeCancelledErr: tt.removeCancelledErr,
++				runRecord: tt.runRecord, removeCancelledErr: tt.removeCancelledErr, atQuestion: tt.atQuestion,
+ 			}
+ 			td := f.teardown()
+ 			if tt.goos != "" {

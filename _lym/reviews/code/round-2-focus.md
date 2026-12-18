@@ -1,0 +1,7 @@
+---
+round: 2
+focus:
+  - "The goal says a paused run, or one whose agent is idle at a question, counts as quiet for `fabric remove`. Look at `internal/pairteardown/skip.go` (`driverChecksSkipped`, the quiet wait it gates, `awaitRunLockOrPass`, `awaitOrPass`). Settle whether an unpaused run idle at a question is now read as quiet. If it is, settle whether an active agent can be misread as idle, whether the idle reading is reached without copying it or breaking PATTERN-shuttle-provider-seam, and whether a test row covers it. If it is not, settle whether the decision record carries a ruling or addition that drops the point."
+  - "`runRemoteTeardown` in `internal/fabricengine/remoteteardown.go` runs `discardTaskBranchHeld` when `job.DiscardTask` is set, archiving and deleting the task branch on origin whether or not its work landed. Settle whether tests now drive that discard through `RemoveDiscardingTaskBranch`, the setting of `DiscardTask` in `RemovalJob`, and the `TaskDiscardError` step in `FailedTeardownSteps`, and whether each would fail if the behaviour broke."
+  - "Check these doc comments against the code: `awaitRunLockOrPass` and `EndBeforeSessionDown` in `internal/pairteardown/skip.go`, `cancelReport.ArchiveTags` in `internal/battencli/cancel.go` (empty when the removal hands off the discard), and `RemoveDiscardingTaskBranch` in `internal/fabricengine/remove.go` (must read correctly without knowing any other symbol)."
+---
