@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-prune-heavy-followup-e53fa5
 
+- 12-18 06:40 settle by ly:AUTONOMY: handed question #9024 on to ly:orch, because the answerer escalated: The entry body and the decision record state no limit on measurement calls, so the asker's 4 allowed calls come from outside them. The record has no plan and no Added after Discussion entries. Its Goal line "State the aim and the result in git calls, processes and sleep seconds" asks for a result figure, but it grants no extra call. Allowing a fifth call would grant what the records do not state, and I am in doubt, so the orch decides.
 - 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
