@@ -202,8 +202,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "peer-service-pairing",
-        "stencil-shared-run-calls"
+        "peer-service-pairing"
       ],
       "isolated": false,
       "brief": "",
@@ -322,28 +321,6 @@
       "created": "2026-12-17T15:20:34Z",
       "revised": "2026-12-18T16:08:50Z",
       "project": "closed-area"
-    },
-    {
-      "id": 3006,
-      "handle": "T44",
-      "slug": "stencil-shared-run-calls",
-      "title": "State the calls on a run once",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 5 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the calls on a run once each, as the report's shared texts give them:\njobs 14 to 17 and the orch's side of job 3, with rows 8 and 9 of its first table.\nEvery stencil and orch text that states one of them today includes the shared fragment instead.\nIt is built over the autonomy rules as the tasks filed from the Sketch `autonomy-full-module` leave them.\n",
-      "status": "done",
-      "created": "2026-12-17T15:21:44Z",
-      "revised": "2026-12-17T15:21:44Z",
-      "released": "2026-12-17T15:22:54Z"
     },
     {
       "id": 3008,
@@ -532,9 +509,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "stencil-shared-run-calls"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes",
       "body": "## Seen\n\nOn 2026-12-18 at 08:13 the writer of tenting-dotnet-nuget-denied changed its trial policy copy\nand asked its parent to have the operator run `lym tenter approve` on it.\nThe answerer took the question and told the writer to wait for the approval, which it did.\nNothing reached the operator or the orch: no knock-off, no user note, no chase.\nThe run sat at Darn-Write \"held running\" for 30 minutes until the operator saw it.\n\n## Idea\n\nA question whose answer is a step only the operator can take, such as `lym tenter approve`,\nis the `orch-choice` row's exclusion (\"a step that needs the operator's terminal or hands\").\nThe answerer must hand such a question on to the orch, never answer it,\nand lym must then file it on the board as a `user` note naming the exact command,\nthe way board-policy's Notes section asks for a tenter approval (operator, 2026-12-18),\nand close that note once the step shows done, such as an approval that now passes.\nBeside that, a run held at a writer's row with no agent turn for a stated time\nshould reach the chase and the knock-off, as other stalls do.\n",

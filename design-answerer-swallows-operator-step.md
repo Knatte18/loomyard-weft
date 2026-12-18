@@ -2,8 +2,6 @@
 
 `answerer-swallows-operator-step` · Task · bug, orch, tender
 
-Depends on: [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md)
-
 ## Seen
 
 On 2026-12-18 at 08:13 the writer of tenting-dotnet-nuget-denied changed its trial policy copy
