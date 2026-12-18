@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:37:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:38:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weave-batch-skew-misclassed
 
+- 12-18 17:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 17:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: fixer edits to files the card's uncommitted diff already touches may ride in the card's commit, accepting the change description's design decision (a path-level check cannot tell them from card work; issue #487's defect is an edit outside the card's work, which the diff commits apart or refuses). No ruling leaves fixer work; F1, the only BLOCKING finding, is closed by the verifier and the live gate is not red; F2, F4 and F5 were fixed in round 1.
 - 12-18 17:24 settle by ly:orch: hold lift, because Operator: fix rather than park; the change serves weaver.
 - 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator: no park; the fixes are in weaverengine and gatecli card fixer, used by weaver runs, so the run finishes.
