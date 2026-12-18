@@ -14,8 +14,8 @@
 - `internal/peercli/doc.go`
 
 **Uses:**
-- `plan:lymnet/peerservice#ReadMeetings`
-- `plan:lymnet/peerservice#RecordMeeting`
+- `lymnet/peerservice#ReadMeetings`
+- `lymnet/peerservice#RecordMeeting`
 - `lymnet/peerservice#InWSL`
 - `lymnet/tailnet#Read`
 - `lymnet/tailnet#Status.Discovers`

@@ -116,3 +116,22 @@ Reads:
 - `lymnet/peerservice/discovery.go` lines 39-200: Discovery's fields and seams, Kick, Run, kicked and refresh, where WSLAddress defaults to distroAddress
 - `lymnet/peerservice/wsl.go`: InWSL and distroAddress
 - `lymnet/farmserve/peerservice.go` lines 175-219: runPeerServiceMode, which builds the discovery from Host and runs RunPeerService
+
+## Batch 10-release-link, attempt 1
+
+The link is in lymnet/peerservice/link.go, the release push and receive in release.go, Meeting, ReadMeetings and RecordMeeting in meeting.go.
+A Meeting is {Machine, PublicKey, Met, Approves (the peer approves this machine), Linked}, one per machine.
+A link ends a peer that sends offer or link frames above one a second after a burst of two; frames queued during a release push are credited.
+The peer-service mode takes the operator's home from HOME (os.UserHomeDir), not the passwd entry, so a test's install mirrors no plugin into the real home.
+The new farmlive test makes its newer lym by appending bytes to the production build, so both probe the same commit.
+Its helper approves before it pins: Approve refuses an offer naming another release key than the machine trusts.
+cmd/lym/farm.go is not gofmt-aligned at the Lym field of farmHost; no card of this batch touched it and the card gate passed.
+
+signature change: lymnet/peerservice#Discovery.link: (ctx context.Context, conn *farmwire.Conn, peer peerengine.Offer) error -> (ctx context.Context, conn *farmwire.Conn, peer peerengine.Offer, remote netip.Addr, dialled bool) error (the two-connection tie rule needs which side dialled, and dialling no linked peer needs its address; farmwire.Conn exposes neither)
+
+Reads:
+- `lymnet/peerservice/meeting.go`: Meeting, ReadMeetings, RecordMeeting and the record's path
+- `lymnet/peerservice/link.go` lines 95-175: Discovery.link: the link frame swap, the meeting record and the one-link-per-peer rule
+- `lymnet/peerservice/discovery.go`: Discovery's fields and seams, Kick, Run with ErrInstalled, the dial round
+- `lymnet/farmserve/peerservice.go` lines 180-340: the test-only flags, meetOnTestAddresses and runPeerServiceMode with its restart
+- `internal/farmlive/peerservice_integration_linux_test.go`: two real peer services over loopback: peerMachine, approve, start and linked

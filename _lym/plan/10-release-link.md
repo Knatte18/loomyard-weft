@@ -1,19 +1,19 @@
 # Card 10 — release-link
 
 **Create:**
-- `plan:lymnet/farmwire#FramePeerLink` -> `const FramePeerLink FrameType = 27`
-- `plan:lymnet/farmwire#PeerLink` -> `type PeerLink struct`
-- `plan:lymnet/netdirs#PeerServiceStateName` -> `const PeerServiceStateName = "peer-service.json"`
-- `plan:lymnet/farmlisten#HeldRelease` -> `func HeldRelease(machine lymrelease.Machine) (lymrelease.Signed, lymrelease.Manifest, bool, error)`
-- `plan:lymnet/farmlisten#SendRelease` -> `func SendRelease(conn *farmwire.Conn, signed lymrelease.Signed, pluginTar, lym string) error`
-- `plan:lymnet/peerservice#Meeting` -> `type Meeting struct`
-- `plan:lymnet/peerservice#ReadMeetings` -> `func ReadMeetings(dirs peerengine.Dirs) ([]Meeting, error)`
-- `plan:lymnet/peerservice#RecordMeeting` -> `func RecordMeeting(dirs peerengine.Dirs, meeting Meeting) error`
-- `plan:lymnet/peerservice#ErrInstalled` -> `var ErrInstalled error`
-- `plan:lymnet/peerservice#Discovery.link` -> `func (d *Discovery) link(ctx context.Context, conn *farmwire.Conn, peer peerengine.Offer) error`
-- `plan:lymnet/peerservice#Discovery.receiveRelease` -> `func (d *Discovery) receiveRelease(ctx context.Context, conn *farmwire.Conn, push farmwire.ReleasePush) error`
-- `plan:lymnet/farmserve#peerServiceTestFlags` -> `func peerServiceTestFlags(args []string) (listen, peer string, recheck time.Duration, err error)`
-- `plan:internal/farmlive_test#TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHolds` -> `func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHolds(t *testing.T)`
+- `lymnet/farmwire#FramePeerLink`
+- `lymnet/farmwire#PeerLink`
+- `lymnet/netdirs#PeerServiceStateName`
+- `lymnet/farmlisten#HeldRelease`
+- `lymnet/farmlisten#SendRelease`
+- `lymnet/peerservice#Meeting`
+- `lymnet/peerservice#ReadMeetings`
+- `lymnet/peerservice#RecordMeeting`
+- `lymnet/peerservice#ErrInstalled`
+- `lymnet/peerservice#Discovery.link`
+- `lymnet/peerservice#Discovery.receiveRelease`
+- `lymnet/farmserve#peerServiceTestFlags`
+- `internal/farmlive_test#TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHolds`
 - `internal/farmlive/peerservice_integration_linux_test.go`
 
 **Edit:**
