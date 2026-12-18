@@ -1,57 +1,39 @@
-# Skip probe passes for llm-driven running and quiet halted children
+# Skip dobby probe passes during llm driver steps and for quiet halts
 
-The dobby gave no probe-tick pass to a run whose child was running under its held Go driver lock.
-Two other unchanged states still got a continue pass on every probe interval, though such a pass only finds nothing to do and still starts the pass's step loop processes.
-This change skips them as well.
+A probe tick started a continue pass, a chain of three processes, for every run at Run-Shed
+except one whose child ran under a held Go driver lock.
+Two more states that a pass could not act on now skip it:
 
-## What changes
+- **A running child inside an llm driver's step.**
+  `childDriving` now accepts a held run lock as well as a held Go driver lock.
+- **A blocked or failed child with a quiet halt.**
+  The new `battenshed.HaltQuiet` reads, without starting a process, the records the Run-Shed row keeps.
+  A halt is quiet when a pass has seen it, its driver revive is spent, its notices are sent or dropped,
+  no other machine owns the run, no owner check is due, and its binary re-step is off or not yet due.
+  The dobby reads this as `RunView.ChildHaltQuiet`.
 
-- **A running child under an llm driver.**
-  `RunView.ChildDriving` (`internal/dobbyengine/passes.go`) now also holds when the child's run lock is held, beside its Go driver lock.
-  A step of an llm driver holds the run lock, and a pass already counts that lock as a driver at work.
-  `childDriving` in `internal/battencli/dobbyreads.go` reads both locks without a process.
-- **A blocked or failed child whose halt is quiet.**
-  The new `RunView.ChildHaltQuiet` gives a halted run no pass from a probe tick alone.
-  It is read through the new `battenshed.HaltQuiet` (`internal/battenshed/innerrun_haltquiet.go`).
-  That reader uses only the files the Run-Shed row keeps for the child: its memory record, the halt-warned, revived and notice-episode markers.
-  It reads true when all of these hold:
-  - a pass saw this halt;
-  - no other machine stands as the run's owner, and no owner check is due;
-  - the halt's revive is spent;
-  - the halt's state-changed notice went or was dropped, and so did its driver-dead notice after a failed revive;
-  - the halt's binary re-step is off, or its next check is due after now.
-- Both readings still need no parent lock record naming the run and the batten-watched marker in step, through the shared `passWatchesNothing`.
-  A read that fails keeps the run's probe passes, with one Warn per failure episode.
-- A child status write, a batten status write, a lift, a start or an owed full pass still gives the pass it gave before.
-  The run keeps the loop waking at the probe interval, so the probe tick after its re-step falls due gives the pass.
-
-To make the halt readable from files, the Run-Shed row now records two facts it did not record before:
-
-- The revived marker is also written, with the result `none`, when the halted child has no driver strand to revive.
-  So the Go-driven halt, the template default, reads as spent.
-  A strand found dead after a `none` marker is still revived once.
-- The binary re-step records a blocked or failed halt it never acts on as off under its stop key: the re-step is unwired, or the halt is a hand-back halt.
-  The memory record carries this as `restep.off`.
+Both skips also require that no parent lock record names the run and that the `batten-watched` marker is in step.
+A status write or another trigger still gives the pass, and so does a probe tick once a quiet halt's re-step is due.
 
 ## Design decisions
 
-- The skip stays conservative: any doubt about the child, its locks, its record, the parent lock records or the marker keeps the pass.
-- Between two steps of an llm driver its run lock is free, so the child then reads as not driving and keeps its probe passes.
-  No process-free reading tells a live llm driver strand from a dead one: liveness of a pane needs the multiplexer.
-- A halted child whose driver strand is live has an unspent revive and keeps its probe passes.
-  The pass must still catch that strand's death and revive it once.
-- A quiet halt turns due again when its binary re-step check falls due.
-  That interval starts at the notice probe and doubles up to 30 minutes, so a long quiet halt gets a pass at about that interval.
-- An awaiting child is not covered.
-  A paused child already gets no pass, since the run reads paused.
+- `Shed.Run` and `Shed.Step` now wait up to `lock.ProbeGrace` for the run lock instead of trying once,
+  so the dobby's lock probe does not make them report a busy shed.
+- The revived marker now also records `none`, for a halt whose child had no driver strand.
+  A `none` marker does not count as an attempt: a pass that later finds a dead strand still revives it.
+- A halted child whose driver strand was live when a pass first saw the halt has an unspent revive
+  and keeps its probe passes, so the pass still catches that strand's death and revives it once.
+  A probe tick alone no longer revives a strand that appears after a `none` revived marker:
+  it is revived at the next status write or due re-step, or at a pass another trigger gives, such as a lifted pause.
+  A hand-back halt has no due re-step.
+- The Run-Shed row's memory record gains `restep.off`,
+  set for a blocked or failed halt that the binary re-step never acts on.
 
 ## To check by hand
 
-- No before and after figure of process starts or CPU seconds per hour was measured.
-  The change is not shown to cut the load; measure it on a machine with llm-driven and halted runs in flight.
-- `TestPlanPass` pins the planning rows, and `TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep` pins the halt reading over real passes.
-  The new `stepping` row in `TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn` pins the run-lock reading.
-  No test runs a dobby over a quiet halt across several probe ticks and counts the passes it gives.
+- `childDriving` in `internal/battencli/dobbyreads.go` reads an llm driver only through the run lock a step holds.
+  A live llm driver between two steps therefore reads as not driving and keeps its probe passes;
+  check that this limit is acceptable.
 
 ## Merge danger
 
