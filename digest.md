@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:16:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:16:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 burler-fix-rerun-no-review
+
+- 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
+- 12-18 14:07 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
+- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
+- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## answerer-swallows-operator-step
 
@@ -457,15 +467,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
 - 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
-
-## T10 burler-fix-rerun-no-review
-
-- 12-18 14:07 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
-- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
-- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## T45 weave-batch-skew-misclassed
 
