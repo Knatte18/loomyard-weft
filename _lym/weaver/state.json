@@ -340,7 +340,7 @@
         "09-peer-service-discovers"
       ],
       "profile": "dag",
-      "estimate": 150780,
+      "estimate": 151032,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -356,14 +356,14 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 19428,
+        "read_union": 19680,
         "cards": [
           {
             "card": 9,
             "card_text": 588,
             "reads": {
               "file:lymnet/farmserve/doc.go": 6768,
-              "file:lymnet/peerservice/doc.go": 72,
+              "file:lymnet/peerservice/doc.go": 324,
               "package:cmd/lym": 2000,
               "package:lymnet/farmserve": 2000,
               "package:lymnet/peerservice": 2000,
@@ -382,7 +382,7 @@
         "10-release-link"
       ],
       "profile": "dag",
-      "estimate": 229084,
+      "estimate": 229432,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -398,7 +398,7 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 44800,
+        "read_union": 45148,
         "cards": [
           {
             "card": 10,
@@ -406,8 +406,8 @@
             "reads": {
               "file:lymnet/farmlisten/doc.go": 2688,
               "file:lymnet/farmserve/doc.go": 6768,
-              "file:lymnet/farmwire/doc.go": 2196,
-              "file:lymnet/peerservice/doc.go": 72,
+              "file:lymnet/farmwire/doc.go": 2292,
+              "file:lymnet/peerservice/doc.go": 324,
               "file:pattern/PATTERN-lym-files.md": 3132,
               "file:pattern/PATTERN-lym-release.md": 588,
               "package:internal/farmlive": 2000,
@@ -734,6 +734,21 @@
       "cardShas": [
         "9f4d0c5308324f2e5dea5c59a7f5a1d926770b3f"
       ]
+    },
+    "9": {
+      "slug": "peer-service-discovers",
+      "cards": [
+        "09-peer-service-discovers"
+      ],
+      "cardHashes": {
+        "09-peer-service-discovers": "9c48ddb595d3da836bf75645cd90e283974110e94185e650a1c5f8a291e4817f"
+      },
+      "startSha": "9f4d0c5308324f2e5dea5c59a7f5a1d926770b3f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T16:04:31Z",
+      "begunAt": "2026-12-18T16:04:31Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -806,6 +821,18 @@
       "strandName": "ly:peer-service-pairing:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T15:50:53Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/weaver/reports/09-peer-service-discovers-a1.yaml",
+      "strandGuid": "ef48833378421d8e6d15b6c3f805a639",
+      "strandName": "ly:peer-service-pairing:weaver",
+      "inFlight": true,
+      "outcome": "failed",
+      "cause": "runplan: the post-batch done-checks reported a blocking finding: create-not-done/9-peer-service-discovers[blocking]: Create target \"plan:lymnet/peerservice#distroAddress\" still does not resolve: looked up \"lymnet/peerservice#distroAddress\", quarry answered not_found (the unit exists and the member is missing); quarry searched 5 files of unit lymnet/peerservice; no declaration named distroAddress exists anywhere in the worktree",
+      "beganAt": "2026-12-18T16:04:31Z"
     }
   ],
   "batchEnds": {
@@ -815,7 +842,8 @@
     "5": "4ea2ce3e7a88ebcad515ee4fb03531331a173b7d",
     "6": "4df393cdac86ffc2fd7e0bb22aef598f17967675",
     "7": "b0d01f3459d50c00a83321bc515fc3a312df47cf",
-    "8": "9f4d0c5308324f2e5dea5c59a7f5a1d926770b3f"
+    "8": "9f4d0c5308324f2e5dea5c59a7f5a1d926770b3f",
+    "9": "7a065c3aed64e92eef4a1b32c9c7972b68fad84a"
   },
-  "lastEnd": "9f4d0c5308324f2e5dea5c59a7f5a1d926770b3f"
+  "lastEnd": "7a065c3aed64e92eef4a1b32c9c7972b68fad84a"
 }

@@ -1,0 +1,25 @@
+status: OK
+head_sha: 7a065c3aed64e92eef4a1b32c9c7972b68fad84a
+renames:
+  - old: "lymnet/peerservice#distroAddress"
+    new: "lymnet/peerservice#DistroAddress"
+    reason: "farmserve builds the discovery and sets WSLAddress from it, and an unexported name is unreachable from another package."
+journal: |
+  Card 9 added peerservice InWSL and DistroAddress (wsl.go), Discovery.Kick (kick channel made lazily; Run keeps one timer across kicks),
+  Host.HubFacts, PeerService.Discovery and runDiscovery in farmserve/peerservice.go, which reruns a failed discovery after the recheck.
+  A kick dials each online peer of the current status when the record holds any approved peer; the status maps no address to a machine name,
+  so approval is not checked per peer, and card 10 adds the re-check over open links.
+  A kick while the previous round of dials still runs is dropped, and the minute's pass covers it.
+  The gate's cold fixer rewrapped comments in three files; the commit holds the fixed text.
+  Compile-check lymnet with env -C lymnet go vet ./peerservice ./farmserve.
+reads:
+  - path: lymnet/peerservice/discovery.go
+    holds: "Discovery, Run, loop.refresh, bind, dialAll: where Kick and the kick pass live."
+  - path: lymnet/farmserve/peerservice.go
+    holds: "PeerService, RunPeerService's sync loop and runPeerServiceMode, which builds the discovery."
+  - path: lymnet/farmserve/modes.go
+    lines: 67-90
+    holds: "Host, the facts the program hands the modes."
+  - path: lymnet/farmserve/starthost_test.go
+    lines: 30-41
+    holds: "testHost, the host the farm modes run under in tests."

@@ -87,3 +87,19 @@ Reads:
 - `lymnet/peerengine/record.go` lines 18-135: Mode, AcceptedHub, DeclinedHub, Peer, Record, ReadRecord and Approval
 - `lymnet/farmwire/conn.go` lines 62-100: Handshake, the token-keyed proof both ends of an exchange run
 - `cmd/lym/daemonwakeups_test.go` lines 25-92: unboundedWaitFiles, the list a loop's file joins
+
+## Batch 09-peer-service-discovers, attempt 1
+
+Card 9 added peerservice InWSL and DistroAddress (wsl.go), Discovery.Kick (kick channel made lazily; Run keeps one timer across kicks),
+Host.HubFacts, PeerService.Discovery and runDiscovery in farmserve/peerservice.go, which reruns a failed discovery after the recheck.
+A kick dials each online peer of the current status when the record holds any approved peer; the status maps no address to a machine name,
+so approval is not checked per peer, and card 10 adds the re-check over open links.
+A kick while the previous round of dials still runs is dropped, and the minute's pass covers it.
+The gate's cold fixer rewrapped comments in three files; the commit holds the fixed text.
+Compile-check lymnet with env -C lymnet go vet ./peerservice ./farmserve.
+
+Reads:
+- `lymnet/peerservice/discovery.go`: Discovery, Run, loop.refresh, bind, dialAll: where Kick and the kick pass live.
+- `lymnet/farmserve/peerservice.go`: PeerService, RunPeerService's sync loop and runPeerServiceMode, which builds the discovery.
+- `lymnet/farmserve/modes.go` lines 67-90: Host, the facts the program hands the modes.
+- `lymnet/farmserve/starthost_test.go` lines 30-41: testHost, the host the farm modes run under in tests.
