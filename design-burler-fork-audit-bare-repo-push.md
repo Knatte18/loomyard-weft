@@ -1,6 +1,6 @@
 # Burler fork audit fails a run on a push to a bare repository the fork created in the same command
 
-`burler-fork-audit-bare-repo-push` · Task · bug, burler, process · draft
+`burler-fork-audit-bare-repo-push` · Task · bug, burler, process
 
 Depends on: [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md)
 
