@@ -1,6 +1,6 @@
 # Cut the git calls of loomcli tests through a pure loom core and in-process reads
 
-`loomcli-test-restructure` · Task · sketch, loom, testkit, gate · starting · Worktree-Create
+`loomcli-test-restructure` · Task · sketch, loom, testkit, gate · starting · Seed-Child
 
 Decision record: [Sketch](decision-loomcli-test-restructure.md)
 
