@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:16:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:16:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T53 landing-cpu-baseline-noise-stops
+
+- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: released
+- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
+- 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
+- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
+- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
+- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## T10 burler-fix-rerun-no-review
 
@@ -23,15 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
 - 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
-
-## T53 landing-cpu-baseline-noise-stops
-
-- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
-- 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
-- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
-- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## answerer-swallows-operator-step
 
