@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:39:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:40:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## planparser-extensionless-targets
@@ -868,6 +868,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 14:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T14 planparser-exten-followup-8869ec: depends_on; removed T11 planparser-extensionless-targets; removed T47 fork-git-guard-heredoc-data
 - 12-18 14:26 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-exten-followup-8869ec` (`planparser-exten-followup-8869ec`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-exten-followup-8869ec`, because E4 alone became the darn task planparser-exten-followup-8869ec with profile light, since it is an enhancement note in one package. Its waits were chained after weave-batch-skew-misclassed, which already waits on the others, and it was released.
