@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:40:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:40:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 dobby-pass-wave-followup-004f87
+
+- 12-18 10:40 board-write by ly:triage: changed E3 dobby-pass-wave-followup-004f87: triage_skip, because E3 needs a deployed build and live load outside this machine's agents.
+- 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
 
 ## B1 dobby-death-unnoticed
 
@@ -109,10 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
 - 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
 - 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
-
-## E3 dobby-pass-wave-followup-004f87
-
-- 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
 
 ## tmuxkit-closure-cut
 
