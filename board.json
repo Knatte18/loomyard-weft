@@ -527,7 +527,7 @@
       "isolated": false,
       "brief": "",
       "body": "The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:\n\n- A process a test starts with `exec.Command` outside git and tmux goes uncounted: about 277 lines in test files across more than 20 packages, most in `cmd/lym`, `internal/reedcli` and `internal/proc`.\n- A timer wait inside a `select` or a channel receive goes uncounted.\n\nThe arbiter of that run accepted the gap for the run (finding F11 of round 1 at Code-Bouncer), leaving CPU time as the measure of both.\nThe `costkit` package doc states the gap.\n\n## Work\n\n- Add a counted process start to `internal/testkit` and switch those tests to it.\n- Add a counted wait helper for polls and move the existing polls onto it.\n- Update the package doc that states the gap.\n- Newly counted operations raise package counts over their ratchet baselines; raise those baselines through the stated step the ratchet provides.\n\nA process that production code starts stays out of reach of a test kit.\n",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-17T11:02:08Z",
       "revised": "2026-12-17T11:12:58Z",
       "released": "2026-12-17T11:13:02Z",
