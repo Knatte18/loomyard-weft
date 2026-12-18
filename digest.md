@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:53:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:53:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 typing-lag-no-status-job
+
+- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## B1 creel-broker-smoke-load-flake
 
