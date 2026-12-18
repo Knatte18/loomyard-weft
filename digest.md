@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:42:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:42:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-unattended-setup
+
+- 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
+- 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
+- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
 
 ## pattern-md-at-headroom
 
@@ -604,11 +610,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:03 board-write by ly:orch: removed E2 stencil-shared-c-followup-992085
 - 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
 - 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
-
-## U1 septim-unattended-setup
-
-- 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
-- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
 
 ## stall-watch-open-concerns
 
