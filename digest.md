@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:18:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:20:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gitrepo-empty-ref-race
+
+- 12-18 20:20 run-start by ly:DOBBY: started the run's first pass
+- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: released, status draft → none, because release of the triage task made from B1
+- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: depends_on, because B1 wait on the open cleanup task, per the listing
+- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 gitrepo-empty-ref-race: lone bug note made a draft darn light task by triage rule
+- 12-18 18:13 board-write by ly:orch: created B1 gitrepo-empty-ref-race (note), because A remote teardown of a landed run failed on a transient empty ref; a bug in lym goes on the board.
 
 ## farm-own-user-test-leftover
 
@@ -474,13 +482,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
 - 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
 - 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
-
-## T5 gitrepo-empty-ref-race
-
-- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: released, status draft → none, because release of the triage task made from B1
-- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: depends_on, because B1 wait on the open cleanup task, per the listing
-- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 gitrepo-empty-ref-race: lone bug note made a draft darn light task by triage rule
-- 12-18 18:13 board-write by ly:orch: created B1 gitrepo-empty-ref-race (note), because A remote teardown of a landed run failed on a transient empty ref; a bug in lym goes on the board.
 
 ## farm-skipped-tests-hide-failures
 
