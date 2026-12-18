@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:13:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:14:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 gitrepo-empty-ref-race
@@ -1140,6 +1140,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:14 settle by ly:AUTONOMY: started the triage agent ly:triage over gitrepo-empty-ref-race, because the note-to-task row gives the module the line's notes
 - 12-18 18:12 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T9 farm-skipped-tests-hide-failures
 - 12-18 17:59 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 17:57 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T10 burler-fix-rerun-no-review
