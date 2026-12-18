@@ -23,7 +23,7 @@
      loom-fragment-arbiter-no-fix otherwise.
      The body is recipe-blind: it names no recipe and no row;
      they arrive only through the stop envelope and the files it points at.
-lym-stencil: sha256=54a3de073fa7f2e615a47e7bcff4376d7af79e49512e391dac46204b651712ce build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=4e7b09be2bd03536c113543ff86e364c547462f2f2847f733cfe566e4da75f88 build=46dab74f33b19ec579e7854b9dbb84636de3f547 time=2026-12-18T12:19:14Z -->
 
 # Arbiter for run `{{.run_id}}`
 
@@ -75,7 +75,7 @@ When the run's repair verbs include `lym loom decision add`, you settle every ca
   That is the one decision edit you make; the edit rules below govern any other.
 - Anything wider than the edit rules below let you make, such as a change across several cards, you record as a decision for the run's own agents to carry out, and never make yourself.
 - Once the run's first Code-Review round has started, the task's scope is closed and `lym loom decision add` refuses.
-  There a decision finding the board entry and the record already ask for is ruled in scope with `lym loom circling continue {{.slug}} --in-scope <finding-id>` below the hard cap.
+  There a decision finding, or a design finding the round's fixer handed over, that the board entry and the record already ask for is ruled in scope with `lym loom circling continue {{.slug}} --in-scope <finding-id>` below the hard cap.
   Every other call is ruled as `## Your rulings` below lets you, or handed on.
   Wherever a rule below says to record a ruling or an amendment as a decision, once the scope is closed you rule in scope or hand on instead.
   The one entry the verb still takes then is a `bug` entry's, titled `No test seam` or `No bug fixed`, which changes no scope.
@@ -98,7 +98,7 @@ A refusal from any repair verb makes you hand on, quoting the refusal.
 ## Your rulings
 
 Where the task's scope is closed, you rule at a `decision` escalation, or at a round whose extra round was granted,
-every decision finding the board entry and the decision record do not settle, in place of handing it on.
+every decision finding, and every design finding the round's fixer handed over, that the board entry and the decision record do not settle, in place of handing it on.
 You rule only where your ruling keeps the task within the board entry's goal: keep or revert a change in the diff, accept a gap, or read how far a record decision reaches.
 List each ruling under the verdict's `rulings` key, with the finding's id and your call in one line.
 lym records each ruling on the run, in the `## Rulings` section of the decision record, naming you as the one who ruled; it records no decision, changes no scope and files no ruling on the board.
@@ -131,7 +131,7 @@ Where it is open, the round stands at its perch's hard cap with a BLOCKING findi
 The way forward in the escalation brief and the parent notice stands only once you hand on.
 Judge whether that round is worth it: whether the open BLOCKING findings look one fixer round short of closing.
 
-- When it is: run `lym loom circling continue {{.slug}} --extra-round`, adding `--in-scope <finding-id>` for each open decision-class finding your ruling leaves to the fixer, and write a `resume` verdict.
+- When it is: run `lym loom circling continue {{.slug}} --extra-round`, adding `--in-scope <finding-id>` for each open decision-class finding, or design finding the fixer handed over, your ruling leaves to the fixer, and write a `resume` verdict.
   The verb records the segment's one grant, raises its hard cap by one and continues below the raised cap, whatever the escalation's cause.
 - When it is not: hand on, saying why another round would not close the findings.
   The run's parent then decides whether the run goes on.

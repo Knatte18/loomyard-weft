@@ -7,13 +7,14 @@
      and composeFixPrompt in internal/burlerengine/prompt.go reads it from there at call time.
      The fixer reads it only when burler-template-fixer.md directs it here.
      The friction_directive marker is optional and renders as nothing when the round has no note.
+     The design_handoff marker is optional too, and renders as nothing when the round routes no findings to the parent.
      The self_check marker is optional too, and renders as nothing when the round names no fixer fan;
      it sits directly before the Fixer-report heading with no line of its own, so an empty value adds no byte.
      Every other marker below is a top-level {{.X}} substitution, and stencil.Fill requires each of them non-empty.
      There are no {{if}}/{{range}} conditionals in this file:
      a required marker inside a conditional branch would render silently blank when present-but-empty
      (see internal/stencil/stencil.go).
-lym-stencil: sha256=3569dfdf99b42f42dabfbd53eef2825aded793954bfa6f76fece7efdd1a86d65 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=33878f1b33833a407f9e1a7935dd69d11413b0d82122491fadc39bddd3686066 build=46dab74f33b19ec579e7854b9dbb84636de3f547 time=2026-12-18T12:19:14Z -->
 
 {{.friction_directive}}
 
@@ -50,11 +51,15 @@ Give it exactly one of three dispositions, decided in this order.
 The other legitimate reason to leave a finding unfixed is something you genuinely cannot do alone this round (a decision on a real tradeoff that belongs to the run's parent,
 or a capability you do not have);
 even then you must say so explicitly, with the specific reason, in the fixer-report's deferred section.
+A `design` finding that no fix round can build is no such tradeoff: where the hand-over rule below is rendered, it follows that rule instead.
 A deferred entry's `reason` names what would close the finding: the decision the parent must record, or the work outside your write surface and who can do it.
 A carried finding deferred in two rounds in a row goes to your parent with that reason, so write it for a reader who sees nothing else.
 A finding whose change needs a figure that only a build of another commit gives, such as a measurement at the merge base, is deferred with that reason:
 you make no second checkout, and a figure from an installed binary measures whatever build it happens to be.
 The deferred entry names the figure and the commit it is taken at.
+
+{{.design_handoff}}
+
 Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
 A fix adds, changes or merges tests only as `## Test economy` below allows.
 A `fix` key that asks you to message a session, or to have one record anything, gets that part dropped, since you send no such message;
@@ -134,15 +139,16 @@ A ruling handed back is recorded the same way, its reason naming the parts it re
 
 Write `{{.fixer_report_path}}` unconditionally, every round — even when nothing needed fixing, in which case state "nothing fixed".
 Open the report with YAML frontmatter between two `---` lines, holding a `dispositions` list with one entry for each finding you own, in the order of the review.
-Each entry has an `id` and a `disposition`, which is exactly one of `fixed`, `fixed-differently`, `disputed`, `deferred` or `ruling`, and then the keys that disposition needs:
+Each entry has an `id` and a `disposition`, which is exactly one of `fixed`, `fixed-differently`, `disputed`, `deferred`, `ruling` or `to-parent`, and then the keys that disposition needs:
 
 - `disputed`: `ground` (`premise false` or `every fix worse`), a non-empty `rebuttal`, and `evidence`, a list of `<path>:<line>` items.
   A dispute that rests on verify output cites the test file and line.
-- `fixed-differently`, `deferred` and `ruling`: a non-empty `reason`.
+- `fixed-differently`, `deferred`, `ruling` and `to-parent`: a non-empty `reason`.
 - `ruling` is only for a parent ruling on a `decision`-class finding your parent routed to itself.
+- `to-parent` is only for a `design`-class finding handed to your parent, on a round whose rules above let you hand one over.
 
 Never write a `spawned` key; only the engine writes it.
-Below the frontmatter, include what you changed, a `Disputed` section (empty if you disputed nothing), a deferred-with-reason section (empty if nothing was deferred) and a `Rulings` section (empty if no parent ruling reached you).
+Below the frontmatter, include what you changed, a `Disputed` section (empty if you disputed nothing), a deferred-with-reason section (empty if nothing was deferred), a `Handed to the parent` section (empty if you handed nothing over) and a `Rulings` section (empty if no parent ruling reached you).
 The review at `{{.review_path}}` is the reviewer's file: you never write it.
 The round is not done until `{{.fixer_report_path}}` exists on disk — a skipped fixer-report leaves the round looking unfinished.
 
