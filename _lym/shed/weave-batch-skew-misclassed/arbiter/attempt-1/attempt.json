@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T18:37:02.482207631+01:00",
+  "deadline": "2026-12-18T19:07:02.482207631+01:00",
+  "strand_guid": "7e78cbea8caa22bbeac0f16620dda9e1",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/weave-batch-skew-misclassed/_lym/shed/weave-batch-skew-misclassed/drive-reports/drive-envelope-20261218-183701-b0c2.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/weave-batch-skew-misclassed/_lym/shed/weave-batch-skew-misclassed/drive-reports/drive-report-20261218-183701-e647.md",
+  "snapshot": {
+    "head": "b57b6a09ff4746754ce995b960914b95ee28e13e",
+    "branch": "weave-batch-skew-misclassed",
+    "dirty": {}
+  }
+}

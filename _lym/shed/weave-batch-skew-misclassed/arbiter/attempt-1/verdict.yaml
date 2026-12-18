@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Bouncer escalated with cause decision over one decision finding, F3, and the task's scope is closed.
+  F3 asks whether a cold fixer's edits to files the card's uncommitted diff already touches may ride in the card's commit.
+  The board entry's goal is issue #487: a fixer edit outside the card's work (choicePeriod in farmchoice_test.go) went uncommitted into the card's commit.
+  The diff commits the fixer's edits outside the card's work as fix commits, and the card gate call fails on any it leaves uncommitted.
+  A check by path cannot tell a fixer edit inside a card file from the card's own work, so separating those would be a new hunk-level design, wider than the entry asks for.
+  The narrower reading keeps the change description's design decision, so I accepted that gap as a ruling, which leaves no fixer work.
+  The round's only BLOCKING finding, F1, is closed by the verifier (d1d4b69e9), and the escalation reads live_red false.
+  The fixer reports F2, F4 and F5 fixed in round 1 (b57b6a09f, and the change description).
+  Round 1 is below the hard cap, so by the arbiter rule I accepted the round: a continue would spend a review round on no fixer work.
+  I made no commit and the worktree is clean.
+verbs:
+  - |-
+    lym loom circling accept weave-batch-skew-misclassed --why "Arbiter ruling F3: fixer edits to files the card's uncommitted diff already touches may ride in the card's commit, accepting the change description's design decision (a path-level check cannot tell them from card work; issue #487's defect is an edit outside the card's work, which the diff commits apart or refuses). No ruling leaves fixer work; F1, the only BLOCKING finding, is closed by the verifier and the live gate is not red; F2, F4 and F5 were fixed in round 1."
+rulings:
+  - finding: F3
+    call: Accept the gap. A cold fixer's edits to files the card's uncommitted diff already touches count as the card's work and ride in the card's commit, as the change description's design decision says; only edits outside that diff are committed apart or fail the card gate call.
