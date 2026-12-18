@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:01:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:01:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## intake-untrusted-flood
+
+- 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T33 intake-untrusted-flood: depends_on
+- 12-18 07:39 board-write by ly:triage: changed T33 intake-untrusted-flood: released, status draft → none, because B1 task released per triage release write; waits set.
+- 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: depends_on, because B1 waits per the line plus open board-label tasks.
+- 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
+- 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
 
 ## farm-vcs-stamp-cost-split
 
@@ -406,14 +415,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T3 farm-own-user-test-leftover
 
 - 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
-
-## T33 intake-untrusted-flood
-
-- 12-18 14:07 board-write by ly:orch: changed T33 intake-untrusted-flood: depends_on
-- 12-18 07:39 board-write by ly:triage: changed T33 intake-untrusted-flood: released, status draft → none, because B1 task released per triage release write; waits set.
-- 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: depends_on, because B1 waits per the line plus open board-label tasks.
-- 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
-- 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
 
 ## T51 answerer-swallows-operator-step
 
