@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:08:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:08:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T55 triage-line-undelivered
+
+- 12-18 14:08 board-write by ly:orch: changed T55 triage-line-undelivered: depends_on
+- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: released, status draft → none, because Release of triage-line-undelivered after its waits were set, per the release write.
+- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
+- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
+- 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
 
 ## fork-git-guard-heredoc-data
 
@@ -615,13 +623,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
 - 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
 - 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
-
-## T55 triage-line-undelivered
-
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: released, status draft → none, because Release of triage-line-undelivered after its waits were set, per the release write.
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
-- 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
