@@ -1,0 +1,17 @@
+{
+  "slug": "bench-never-waits-for-quiet",
+  "handle": "T50",
+  "title": "A bench never waits for a quiet machine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f2341abced801b7d93bfa042251ce985231750bc",
+  "landing_time": "2026-12-18T08:15:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
