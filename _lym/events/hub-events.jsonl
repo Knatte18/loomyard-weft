@@ -9714,3 +9714,4 @@
 {"time":"2026-12-18T11:57:20.096464609Z","id":"339e63fff59b1a20","machine":"neve","actor":"arbiter","slug":"board-triage-start-verb","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-18T11:57:20.258256037Z","id":"3a21e96ced3c2552","machine":"neve","actor":"arbiter","slug":"board-triage-start-verb","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-18T11:57:20.541928217Z","id":"79ac3af708c48ae3","machine":"neve","actor":"ly:AUTONOMY","slug":"board-triage-start-verb","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-18T12:03:14.197013497Z","id":"a5ebb60d188c1745","machine":"neve","actor":"ly:DOBBY","slug":"run-relay-split","kind":"run-start","what":"started the run's first pass","why":""}
