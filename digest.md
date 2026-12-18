@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:41:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:43:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 tenting-dotnet-e100cd-decisions
+
+- 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
+- 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
 
 ## tenter-bump-probe-fix
 
@@ -53,10 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
 - 12-18 11:49 board-write by ly:triage: changed U2 tenter-release-probe-fix: triage_skip, because U2 is a user-type note; entry-types makes a user note never a task.
 - 12-18 11:48 board-write by ly:orch: created U2 tenter-release-probe-fix (note)
-
-## F2 tenting-dotnet-e100cd-decisions
-
-- 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
 
 ## peer-service-pairing
 
