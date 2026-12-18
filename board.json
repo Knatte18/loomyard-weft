@@ -537,20 +537,25 @@
       "id": 3081,
       "handle": "T3",
       "slug": "trial-step3-rer-1b9c97-decisions",
-      "title": "Rerun tenter trial step 3 once the write probe is fixed",
+      "title": "Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed",
       "kind": "task",
       "labels": [
         "research",
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "docs/research"
+      ],
       "isolated": false,
       "brief": "Step 3 is still red on cs and sbone; lyt has tenting off",
-      "body": "Report: `docs/research/trial-step3-rerun-cs-sbone.md`.\n\nFindings that ask for a decision:\n\n- Every tented start is refused on tenter v0.13.0: the write probe takes a directory of the private home for the host directory (note `tent-probe-private-home`).\n- Step 3 is still owed on `cs` and `sbone`, and `lyt` has `shuttle.tenting` off: whether to rerun it, and turn `lyt` on again, once the probe is fixed.",
+      "body": "Rerun step 3 of the tenter trial now that 42084e2a7 stops counting writes into tenter's private home as host writes.\nThe last run's report is `docs/research/trial-step3-rerun-cs-sbone.md`.\n\n## Steps\n\n1. Check that the deployed lym holds 42084e2a7.\n2. Turn `shuttle.tenting` on in `cs`, `sbone` and `lyt` with `lym config shuttle --layer default --set tenting=true`, run from each hub's prime; the hubs are sandbox hubs of this one.\n3. Run step 3 on each hub as the earlier report did: one task per hub, one run each, no repeats.\n4. If a tented start is refused again, stop that hub's run, turn `tenting` off on that hub again, and record the refusal text.\n\n## Report\n\nAdd the results to a new report under `docs/research/`, naming each hub's outcome, the refusal text where one came, and the load during each call.\n",
       "status": "draft",
       "created": "2026-12-18T19:58:58Z",
-      "revised": "2026-12-18T20:32:58Z",
+      "revised": "2026-12-18T21:06:16Z",
+      "profile": "driver",
       "project": "closed-area",
       "filed_by": "trial-step3-rerun-cs-sbone"
     },
