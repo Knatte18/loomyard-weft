@@ -1,6 +1,6 @@
 # Bump the tenter module to v0.12.0: private /tmp and home per start
 
-`tenter-bump-v0-12-0` · Task · enhancement, shuttle · starting · Open-Window
+`tenter-bump-v0-12-0` · Task · enhancement, shuttle · starting · Seed-IDE
 
 ## Change
 
