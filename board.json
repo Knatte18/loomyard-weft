@@ -1520,6 +1520,25 @@
       "project": "gate-speed",
       "discussed": true,
       "record_body_sha256": "6223cec45d8166b68fe3a9c1387d67ed655fcc8106296637829f89b80ecdccee"
+    },
+    {
+      "id": 3016,
+      "handle": "B1",
+      "slug": "abandon-held-run-hangs",
+      "title": "Ending a run held at a writer question hangs",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "fabric",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nA darn run stood at Darn-Write with its writer idle, waiting for the parent's answer to a marked question.\n`lym tender pause \u003cslug\u003e` reported the writer `already_idle` and the run paused, yet `lym loom status` still read `held running` at Darn-Write.\n`lym fabric remove \u003cslug\u003e` then hung, past 60 s, waiting for the driver to go quiet, which never came.\nOnly after the writer's claude process was ended by hand did `fabric remove` finish, in seconds, ending the driver itself.\nIt left the batten run standing, and `lym batten cancel \u003cslug\u003e --remove` hung past 25 s as well.\nThe board entry stays claimed as `halted · Darn-Write`, so `lym board remove` refuses it.\n\n## Idea\n\nAbandoning a run must finish in seconds whatever row it stands at:\na paused run, or one whose agent is idle at a question, counts as quiet for `fabric remove`,\nand `batten cancel` ends the run's processes itself rather than waiting on them.\n",
+      "created": "2026-12-18T06:50:58Z",
+      "revised": "2026-12-18T06:50:58Z"
     }
   ],
   "prime_owner": "neve",
