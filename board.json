@@ -917,7 +917,7 @@
       "isolated": false,
       "brief": "273 of 274 test packages import tmuxkit, so a change to lymdirs, fsx or logger runs the whole tree.",
       "body": "## Seen\n\n`docs/research/finalize-webster-gate-time.md` sections 3 and 5:\n273 of 274 tested packages import `internal/testkit/tmuxkit` from their tests,\nand its production closure holds 12 more packages, among them `lymdirs`, `fsx`, `logger`, `lymcwd`, `lock` and `proc`.\nA change to any of these, or to `go.mod` or `go.sum`, runs the whole tree under every diff scope;\n110 of 698 landings since 2026-12-01 did so.\nThis costs most when the gate falls back to Neve, which it does whenever Septim is down.\n\n## What to build\n\nCut the import closure every test package pulls in through `tmuxkit`:\na package whose tests use no tmux imports no tmux kit,\nand what every test binary needs from its `TestMain` comes from a leaf kit that imports as few lym packages as it can.\nAfter the change, a change to `internal/lymdirs` alone reaches only the packages that import it through code they use.\n\n## Bounds\n\n- No test is cut or replaced; the tests that start tmux still start a real tmux server.\n- A package whose `TestMain` sets up shared state keeps it; only what it imports moves.\n- The report names, in the change description, how many tested packages a change to each of the 13 closure packages reaches before and after.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-17T15:12:25Z",
       "revised": "2026-12-17T15:12:25Z",
       "released": "2026-12-17T15:12:41Z",
