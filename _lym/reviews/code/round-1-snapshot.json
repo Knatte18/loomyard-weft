@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "672cac7313ff0036d65c5824b8aee9986a5d7f1d",
+  "added_decisions": [
+    {
+      "title": "Measurement calls and targets for the battencli and fabriccli restructure",
+      "digest": "2511f16fb8a96ad2f71333342470d3ac3c2ec67b6385d738aa2aa519ed255771"
+    },
+    {
+      "title": "After run moves to the final tree",
+      "digest": "ce5115080a2b5611867c4aec152f4e43815baef443aa006b97d93dd91a87266d"
+    }
+  ]
+}
