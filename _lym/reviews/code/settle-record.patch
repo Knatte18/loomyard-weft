@@ -1,0 +1,191 @@
+diff --git a/internal/shedadapters/burlerfix.go b/internal/shedadapters/burlerfix.go
+index 3f9f36bd7..10e83ad42 100644
+--- a/internal/shedadapters/burlerfix.go
++++ b/internal/shedadapters/burlerfix.go
+@@ -37,6 +37,8 @@ const (
+ //
+ // Both hand-backs for judgment, a finished fix and the highest complete round found still unjudged, are BudgetExempt.
+ // Only the gate-failed exit is counted against this row, so its MaxBounces caps the gate-failed rounds of one generation.
++// When that count blocks the run at this row, a resume finds the round the exit retired.
++// It then hands on as the exit would have.
+ // A gate that failed terminally halts the run at this row instead, since no fresh review round mends such a failure.
+ // A budget stop keeps the round for judgment.
+ // Any other stop archives the fixer report alone, so a resume runs the fixer again.
+@@ -243,6 +245,27 @@ func (p *BurlerFixProducer) clearRerun(round int) {
+ 	}
+ }
+ 
++// markGateRetired records in round's snapshot record that a finished fix whose gate failed retired the round.
++// A failed write is logged and never fails the round;
++// a resume of this row then refuses the round as one with no accepted review.
++func (p *BurlerFixProducer) markGateRetired(round int) {
++	if err := updateRoundSnapshot(p.runDir, round, func(rec *roundSnapshot, _ bool) { rec.GateRetired = true }); err != nil {
++		logger.Warn("shedadapters: burler fix could not record that its failed gate retired the round", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "error", err)
++	}
++}
++
++// gateRetired reports whether round's snapshot record marks the round retired by a failed gate.
++// The mark lasts until the next fix over the round starts.
++// A read failure is logged and reads as false.
++func (p *BurlerFixProducer) gateRetired(round int) bool {
++	rec, _, err := readRoundSnapshot(p.runDir, round)
++	if err != nil {
++		logger.Warn("shedadapters: burler fix could not read whether a failed gate retired the round", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "error", err)
++		return false
++	}
++	return rec.GateRetired
++}
++
+ // recordedRerun returns the rerun round's snapshot record keeps for the accepted review whose digest is digest.
+ // It returns the zero rerun when the record keeps none for that review, and logs a read failure the same way.
+ func (p *BurlerFixProducer) recordedRerun(round int, digest string) burlerengine.FixRerun {
+@@ -260,7 +283,10 @@ func (p *BurlerFixProducer) recordedRerun(round int, digest string) burlerengine
+ // Call runs one fix.
+ // It resolves the round to fix from disk.
+ // When the highest complete round is still unjudged, it hands control on without spawning.
+-// It refuses a round with no accepted review.
++// It refuses a round with no accepted review, unless a failed gate retired that round.
++// A resume finds such a round after the gate-failed Stuck spent the row's bounce budget and blocked the run here.
++// The round is handed on BudgetExempt with an empty Path, as that Stuck would have been,
++// so the Bouncer's next round reviews afresh.
+ // On a row told to require fans, it refuses a round whose usage record holds no recorded fan names.
+ // It does so only once no live fixer is found.
+ // The refusal archives the round's review, fixer report and acceptance record.
+@@ -313,6 +339,13 @@ func (p *BurlerFixProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): round %d: %w", p.name, burlerFixEngineLabel, round, err)
+ 	}
+ 	if _, statErr := os.Stat(reviewPath); !accepted || statErr != nil {
++		if p.gateRetired(round) {
++			if cerr := cancelErr(ctx, p.name, burlerFixEngineLabel); cerr != nil {
++				return "", shedengine.OutputPointer{}, cerr
++			}
++			logger.Info("shedadapters: burler fix producer reached with its round retired by a failed gate; handing on for a fresh review", "producer", p.name, "engine", burlerFixEngineLabel, "round", round)
++			return shedengine.Stuck, shedengine.OutputPointer{Reason: fmt.Sprintf("round %d was retired after its fixer's gate failed; handing on for a fresh review", round), BudgetExempt: true}, nil
++		}
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): round %d has no accepted review; %s", p.name, burlerFixEngineLabel, round, p.wayForward())
+ 	}
+ 
+@@ -337,6 +370,11 @@ func (p *BurlerFixProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ 		return outcome, ptr, exitErr
+ 	}
+ 	if unrecorded != nil {
++		// The refusal archives the round, so a mark left by an earlier failed gate must not outlive it:
++		// a resume would otherwise hand the round on instead of refusing it again.
++		if err := updateRoundSnapshot(p.runDir, round, func(rec *roundSnapshot, _ bool) { rec.GateRetired = false }); err != nil {
++			logger.Warn("shedadapters: burler fix could not clear the failed-gate mark of a round refused for its fans", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "error", err)
++		}
+ 		archiveRound()
+ 		if cerr := cancelErr(ctx, p.name, burlerFixEngineLabel); cerr != nil {
+ 			return "", shedengine.OutputPointer{}, cerr
+@@ -345,7 +383,7 @@ func (p *BurlerFixProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ 	}
+ 
+ 	routed := p.opts.DecisionsRouted
+-	err = updateRoundSnapshot(p.runDir, round, func(rec *roundSnapshot, _ bool) { rec.DecisionsRouted = &routed })
++	err = updateRoundSnapshot(p.runDir, round, func(rec *roundSnapshot, _ bool) { rec.DecisionsRouted, rec.GateRetired = &routed, false })
+ 	if err != nil {
+ 		logger.Warn("shedadapters: burler fix could not record whether decisions were routed in the round's snapshot record", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "error", err)
+ 	}
+@@ -463,6 +501,7 @@ func (p *BurlerFixProducer) errorExit(ctx context.Context, round int, token, ver
+ // It serves a spawned, a resumed and a skipped fix alike.
+ //
+ // A fixer gate that failed after its re-prompts archives the review, fixer report and acceptance record.
++// It marks the round retired by its gate in the round's snapshot record.
+ // It returns a counted Stuck with an empty Path, plus the gate's reason and attempts and the gate-attempts cause.
+ // The Bouncer's next round then reviews afresh; a gate exhaustion is a determinate verdict, so it consumes no retry.
+ // Otherwise it merges the fix half's usage, and a twill fixer's lenses and fork count, into the round's usage record.
+@@ -475,6 +514,7 @@ func (p *BurlerFixProducer) fixedExit(ctx context.Context, round int, result bur
+ 	terminal := result.Gate != nil && !result.Gate.Passed && result.Gate.Reason != ""
+ 	if result.Gate != nil && !result.Gate.Passed && !terminal {
+ 		archiveRound()
++		p.markGateRetired(round)
+ 		if cerr := cancelErr(ctx, p.name, burlerFixEngineLabel); cerr != nil {
+ 			return "", shedengine.OutputPointer{}, cerr
+ 		}
+diff --git a/internal/shedadapters/burlerfix_test.go b/internal/shedadapters/burlerfix_test.go
+index 406c1fe1f..f526db1a5 100644
+--- a/internal/shedadapters/burlerfix_test.go
++++ b/internal/shedadapters/burlerfix_test.go
+@@ -1,7 +1,7 @@
+ // burlerfix_test.go tests BurlerFixProducer over shedfake.BurlerHalfRunner.
+ // It covers the refusal of a round with no accepted review and the hand-on of an unjudged round.
+ // It also covers the fix a finished round carries and records, and the decision findings it sends to the parent.
+-// It also covers the gate-failed and changed-review exits with their archive sets.
++// It also covers the gate-failed and changed-review exits with their archive sets, and the row's next call after each.
+ // It also covers every other failure exit and the reason a fixer that runs again is told.
+ // It also covers cancellation, and probe and resume.
+ 
+@@ -400,6 +400,8 @@ func TestBurlerFixProducer_Call_SendsDecisionFindingsToTheParent(t *testing.T) {
+ // a counted Stuck with an empty Path, the gate's reason and attempts.
+ // A changed review is a hard error ending with the way forward;
+ // both exits archive the review, fixer report and acceptance record together and drop the round's rerun record.
++// A resume makes the row's next call once the gate-failed exit's counted Stuck blocked the run.
++// That call hands on BudgetExempt with an empty Path and spawns nothing; after a changed review it still refuses.
+ // A gate that failed terminally halts the run with the gate's stop and log path instead.
+ // A budget stop over a fixer report that parses archives nothing.
+ // The row's next call then hands the kept round on for judgment.
+@@ -577,6 +579,15 @@ func TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound(t
+ 			if snapshot, _, snapErr := readRoundSnapshot(runDir, 1); snapErr != nil || snapshot.FixerRerun != nil {
+ 				t.Errorf("round 1 snapshot rerun = %+v, %v; want none once the round is retired", snapshot.FixerRerun, snapErr)
+ 			}
++			outcome, ptr, err = p.Call(context.Background())
++			if tt.wantStuck {
++				const wantReason = "round 1 was retired after its fixer's gate failed; handing on for a fresh review"
++				if err != nil || outcome != shedengine.Stuck || ptr.Path != "" || !ptr.BudgetExempt || ptr.Reason != wantReason || ptr.StuckCause != "" {
++					t.Errorf("next Call() = %q, %+v, %v; want a BudgetExempt hand-on with an empty Path and reason %q", outcome, ptr, err, wantReason)
++				}
++			} else if err == nil || !strings.Contains(err.Error(), "round 1 has no accepted review; "+wayForwardToReview) {
++				t.Errorf("next Call() error = %v; want the refusal of a round with no accepted review", err)
++			}
+ 			if runner.FixCalls != 1 {
+ 				t.Errorf("Fix calls = %d; want 1, since neither exit is retried", runner.FixCalls)
+ 			}
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 7bf22d544..7dd60e807 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -148,10 +148,14 @@
+ // The exception is a reviewer that could not be stopped, which returns bare with nothing archived.
+ // A review with no acceptance record beside it is an orphan and is reviewed again.
+ // The fix row requires the next round's accepted review.
+-// Without one it is a hard error whose way forward is a goto to the review row and a resume.
++// Without one, and without the gate's mark below, it is a hard error;
++// its way forward is a goto to the review row and a resume.
+ // A finished fix hands on BudgetExempt.
+ // A finished fix whose gate failed archives the round's files and returns a counted Stuck with an empty path,
+ // so the Bouncer's next round reviews afresh.
++// The round's snapshot record marks it retired by its gate until the next fix over it starts.
++// When that Stuck spends the row's bounce budget, the run blocks at the fix row with the round already archived,
++// so a resume finds the mark and hands on BudgetExempt with an empty path, as the Stuck would have.
+ // A gate that failed terminally halts the run at the fix row instead:
+ // such a stop, as a cost baseline is, is one that no fix or review mends.
+ // A budget stop whose fixer report passes its check keeps the round,
+diff --git a/internal/shedadapters/roundsnapshot.go b/internal/shedadapters/roundsnapshot.go
+index af223ed54..29eede792 100644
+--- a/internal/shedadapters/roundsnapshot.go
++++ b/internal/shedadapters/roundsnapshot.go
+@@ -1,6 +1,6 @@
+ // roundsnapshot.go implements the per-round snapshot record, round-<n>-snapshot.json in the run directory.
+ // The review producer writes the round's start into it.
+-// The fix producer adds whether decisions were routed, and why its fixer ran again.
++// The fix producer adds whether decisions were routed, why its fixer ran again, and that a failed gate retired the round.
+ // The record is tracked with the run, and every write goes through internal/state so unknown keys survive.
+ 
+ package shedadapters
+@@ -24,6 +24,8 @@ const roundSnapshotLockSuffix = ".lock"
+ // DecisionsRouted is a pointer so an absent flag is told apart from false.
+ // FixerRerun is nil until a fix exit records why its fixer ran again, and is cleared when its round is retired.
+ // RulingDigests holds one digest per ruling block the decision record held at the round's start.
++// GateRetired is set when a finished fix whose gate failed retired the round.
++// The next fix over the round clears it when it starts.
+ type roundSnapshot struct {
+ 	FixScope        string                `json:"fix_scope"`
+ 	TargetPaths     []string              `json:"target_paths"`
+@@ -33,6 +35,7 @@ type roundSnapshot struct {
+ 	RulingDigests   []string              `json:"ruling_digests,omitempty"`
+ 	DecisionsRouted *bool                 `json:"decisions_routed,omitempty"`
+ 	FixerRerun      *fixerRerunRecord     `json:"fixer_rerun,omitempty"`
++	GateRetired     bool                  `json:"gate_retired,omitempty"`
+ }
+ 
+ // fixerRerunRecord keeps the latest reason a round's fixer ran again, for the next fixer over the same accepted review.
