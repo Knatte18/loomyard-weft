@@ -31,3 +31,8 @@ it was reverted there as out of scope and can serve as the starting point.
 <!-- lym:ruling parent-8b337c -->
 - Ruled by parent on 2026-12-18, on finding F2: Accept the gap (a): a file an earlier card writes and a later card removes is a rare multi-card --card case, the behaviour predates this diff, and building (b) widens the task's scope past the extensionless-target count it fixes.
 <!-- /lym:ruling parent-8b337c -->
+
+<!-- lym:ruling arbiter-r1-8869ec -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 1 at Code-Bouncer of run planparser-extensionless-targets: Accept the gap: a file that an earlier card in a gated set writes and a later card removes is still listed for go test. This predates the diff and is outside the goal of counting an on-disk extensionless file target for its parent directory, so this run builds no rule for it.
+  Follow-up work outside the run, filed as the board note planparser-exten-followup-8869ec (CardPackages lists a path written then removed within one gated card set).
+<!-- /lym:ruling arbiter-r1-8869ec -->
