@@ -1,0 +1,1059 @@
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 3ca060978..30bee3b3c 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -155,10 +155,18 @@ it still goes to the arbiter first, and only the arbiter's `resume` or the orch'
+ ## The `deliberate_stop` key
+ 
+ The loop's stop envelope carries `loop.deliberate_stop`, set to true, only when lym ended the loop on purpose; `lym loom status` carries no such key.
+-It is set when the loop log marks a lym end of the run's processes as the sender of the loop's signal, and for the teardown's mark.
++It is set when the loop log marks, as the sender of the loop's signal, a lym end of the run's processes that does not leave the run to its next driver,
++and for the teardown's mark.
+ A busy stop never carries it.
+ A true key marks a stop every driver hands back, with no re-step and no re-launch.
+ 
++## The `resume_stop` key
++
++The loop's stop envelope carries `loop.resume_stop`, set to true, only when the loop log marks a lym end of the run's processes that leaves the run to its next driver;
++`lym loom status` carries no such key.
++It never appears with `deliberate_stop`, and a busy stop never carries it.
++The run is still written failed, and the Go driver re-steps it.
++
+ ## The `waiting` key
+ 
+ `lym loom status` adds a `waiting` key to its envelope while the run's state is `running` and one of the waits below is present.
+diff --git a/internal/battencli/looparm.go b/internal/battencli/looparm.go
+index 3c9497ec4..4c7ab05c3 100644
+--- a/internal/battencli/looparm.go
++++ b/internal/battencli/looparm.go
+@@ -44,9 +44,9 @@ func battenLoopSpec(location *lymcwd.Location, slug string) shedverbs.LoopSpec {
+ 				logger.Warn("battencli: could not register the loop process", "slug", slug, "error", err.Error())
+ 			}
+ 		},
+-		EndedBy: func() (string, bool) {
++		EndedBy: func() (shedverbs.LoopEnder, bool) {
+ 			notice, found := runproc.ReadOwnEndNotice(fabriclayout.RunProcDir(location.HubPath), slug)
+-			return notice.String(), found
++			return shedverbs.LoopEnder{By: notice.String(), Resumes: notice.Resumes}, found
+ 		},
+ 	}
+ }
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index e50e22df6..7dd68013e 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -491,7 +491,8 @@ its own, ends its dobby, and last ends the orch session's registered Claude proc
+ With no slug it acts on the worktree it runs in, the prime or a beam; the slug "root"
+ names the prime, and any other slug names that beam from anywhere in the hub. Each part
+ stops only when it is live, so a second call stops nothing, and the next
+-"lym beam start" resumes the orch's recorded session.
++"lym beam start" resumes the orch's recorded session. The run loops the dobby drove
++end with it, and the next dobby of the beam resumes those runs.
+ 
+ It refuses a task pair, naming the beam it belongs to, and a slug with no pair here.
+ It prints what it stopped.
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 6980a251e..efecd9005 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -252,6 +252,8 @@
+ //
+ // `stop [slug]` resolves its target as `start` does and calls `orchcli.BeamDown`.
+ // `BeamDown` ends the beam's orch, its dobby and the orch session's provider process.
++// The run loops below the dobby end with it, and the beam's next dobby resumes their runs, as after a pause.
++// Only a cancel or a hand-over to another machine leaves a run halted for its parent.
+ //
+ // `stop --all` takes the hub down on this machine, every worktree whoever owns it, and writes no tracked record.
+ // A slug beside `--all` is refused.
+diff --git a/internal/loomcli/halt_test.go b/internal/loomcli/halt_test.go
+index 76303d04c..cbb97c57f 100644
+--- a/internal/loomcli/halt_test.go
++++ b/internal/loomcli/halt_test.go
+@@ -623,6 +623,14 @@ func TestLoomAfterInterrupt_WritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 			want:        []string{"loom halted failed at Plan-Write", "state: failed"},
+ 			wantAnomaly: loomengine.AnomalyDeliberateStop,
+ 		},
++		{
++			name:        "LoopEndedByLymForResume_DeliberateStop",
++			state:       shedengine.StateFailed,
++			errText:     "shedverbs: step Plan-Write interrupted (loop-ended-by-lym-for-resume); way forward: re-run",
++			cause:       shedverbs.ResumeStopCause + ": loop 1 ended without an envelope",
++			want:        []string{"loom halted failed at Plan-Write", "state: failed"},
++			wantAnomaly: loomengine.AnomalyDeliberateStop,
++		},
+ 		{
+ 			name:       "FailedByTheStop",
+ 			state:      shedengine.StateFailed,
+diff --git a/internal/loomcli/looparm.go b/internal/loomcli/looparm.go
+index c0acb489a..8e9500a28 100644
+--- a/internal/loomcli/looparm.go
++++ b/internal/loomcli/looparm.go
+@@ -59,9 +59,9 @@ func loopSpecFor(loc *lymcwd.Location, runID, executable string, idle time.Durat
+ 		IdleTimeout:   idle,
+ 		Activity:      activity,
+ 		OnStart:       func() { registerRunProcess(loc, loc.WorktreeName, runproc.RoleLoop) },
+-		EndedBy: func() (string, bool) {
++		EndedBy: func() (shedverbs.LoopEnder, bool) {
+ 			notice, found := runproc.ReadOwnEndNotice(fabriclayout.RunProcDir(loc.HubPath), loc.WorktreeName)
+-			return notice.String(), found
++			return shedverbs.LoopEnder{By: notice.String(), Resumes: notice.Resumes}, found
+ 		},
+ 		// Only a Go-driven run has a rule table to settle these; a prompt-driven one keeps the loop's re-step.
+ 		LeavesToDriver: func(class shedengine.TransientClass) bool {
+@@ -302,7 +302,7 @@ func runWaitsOnOperator(loc *lymcwd.Location, runID string) bool {
+ 
+ // loomAfterInterrupt is loom's AfterInterrupt hook and returns the envelope's "friction" key.
+ // It writes a halt note classified as an interrupted stop, with the cause as the reason;
+-// a cause opening with shedverbs.DeliberateStopCause classifies the note as a deliberate stop instead;
++// a cause opening with shedverbs.DeliberateStopCause or shedverbs.ResumeStopCause makes it a deliberate stop instead;
+ // it spawns no reflection, and the note stays in the run's friction directory.
+ // The note records the state the status file holds after the stop, or `failed` when the file is unreadable.
+ // When the file holds an error the stop did not write, such as the child's own producer failure;
+@@ -315,7 +315,7 @@ func (c *loomCLI) loomAfterInterrupt(_ context.Context, producer, cause, traceFi
+ 		Reason:      cause,
+ 		TraceFile:   traceFile,
+ 		Interrupted: true,
+-		Deliberate:  strings.HasPrefix(cause, shedverbs.DeliberateStopCause+":"),
++		Deliberate:  strings.HasPrefix(cause, shedverbs.DeliberateStopCause+":") || strings.HasPrefix(cause, shedverbs.ResumeStopCause+":"),
+ 	}
+ 	if st, found, err := state.ReadJSON[shedengine.Status](c.shedPaths.StatusPath, c.shedPaths.StatusLockPath); err == nil && found {
+ 		note.State = st.State
+diff --git a/internal/orchcli/cli.go b/internal/orchcli/cli.go
+index 81cbbbcbf..ac4548e19 100644
+--- a/internal/orchcli/cli.go
++++ b/internal/orchcli/cli.go
+@@ -135,6 +135,7 @@ type orchCLI struct {
+ 	// dobbyLive reports whether this worktree's dobby holds its lock; nil leaves the dobby alone on a bring-down.
+ 	dobbyLive func() (bool, error)
+ 	// endDobby ends this worktree's dobby and the processes below it, and no other process of the beam.
++	// It marks the loops it ends for resumption by the worktree's next dobby, should one start.
+ 	endDobby func() error
+ 	// registerOrch registers pid as this worktree's orch provider process; nil registers none.
+ 	registerOrch func(pid int) error
+@@ -394,7 +395,7 @@ func wireCLI(c *orchCLI, location *lymcwd.Location) error {
+ 		owner = location.WorktreeName
+ 	}
+ 	c.endDobby = func() error {
+-		_, err := runproc.EndRole(runProcDir, owner, runproc.RoleDobby, os.Getpid())
++		_, err := runproc.SuspendRole(runProcDir, owner, runproc.RoleDobby, os.Getpid())
+ 		return err
+ 	}
+ 	c.registerOrch = func(pid int) error { return runproc.RegisterOrch(runProcDir, owner, pid) }
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index 7c4319fe5..e93b258d9 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -17,7 +17,9 @@
+ // `BeamUpWorktree` brings up a worktree's dobby and its orch for a verb that needs the dobby live.
+ // `BeamUpOptions.SkipOrch` leaves the beam with its dobby and no orch.
+ // `BeamDown` removes the orch strand, ends the worktree's dobby, then the orch session's registered provider process.
+-// Each end goes through `runproc.EndRole`, so no other process of the beam is signalled.
++// Each end is role-scoped, the dobby's through `runproc.SuspendRole` and the orch process's through `runproc.EndRole`,
++// so no other process of the beam is signalled.
++// The dobby's end marks the run loops below it for resumption by the worktree's next dobby, should one start.
+ // A step's failure does not skip the later steps, and every failure is returned.
+ // `OrchLive` is the liveness predicate other modules call.
+ //
+diff --git a/internal/orchcli/enddobby_integration_test.go b/internal/orchcli/enddobby_integration_test.go
+new file mode 100644
+index 000000000..95068e1bd
+--- /dev/null
++++ b/internal/orchcli/enddobby_integration_test.go
+@@ -0,0 +1,123 @@
++// enddobby_integration_test.go proves the wired end of a beam's dobby marks a real process's end as one to resume.
++
++package orchcli
++
++import (
++	"os"
++	"os/signal"
++	"path/filepath"
++	"strconv"
++	"syscall"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// The environment variables of the helper process that stands in for a dobby.
++// They name the directory of the process records, the records' owner and the directory the helper writes its files to.
++const (
++	dobbyHelperProcsEnv = "ORCHCLI_TEST_DOBBY_PROCS"
++	dobbyHelperOwnerEnv = "ORCHCLI_TEST_DOBBY_OWNER"
++	dobbyHelperDirEnv   = "ORCHCLI_TEST_DOBBY_DIR"
++)
++
++// runDobbyHelper runs this binary as the stand-in dobby and reports whether it was started as one.
++// It writes "ready" once it catches SIGTERM, and on that signal writes to "resumes" whether its end notice resumes.
++func runDobbyHelper() (int, bool) {
++	dir := os.Getenv(dobbyHelperDirEnv)
++	if dir == "" {
++		return 0, false
++	}
++	signals := make(chan os.Signal, 1)
++	signal.Notify(signals, syscall.SIGTERM)
++	if err := os.WriteFile(filepath.Join(dir, "ready"), nil, 0o644); err != nil {
++		return 1, true
++	}
++	select {
++	case <-signals:
++	case <-time.After(time.Minute):
++		return 1, true
++	}
++	notice, found := runproc.ReadOwnEndNotice(os.Getenv(dobbyHelperProcsEnv), os.Getenv(dobbyHelperOwnerEnv))
++	if err := os.WriteFile(filepath.Join(dir, "resumes"), []byte(strconv.FormatBool(found && notice.Resumes)), 0o644); err != nil {
++		return 1, true
++	}
++	return 0, true
++}
++
++func TestWireCLI_EndDobbyMarksItsEndForTheNextDriver(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "b"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPairWith(t, h, slug, fabricengine.AddOptions{SkipPush: true})
++	if marked, err := fabricengine.MarkBeam(fabricengine.NewMutations(h.Location.HubPath), h.Location, slug); err != nil || !marked {
++		t.Fatalf("MarkBeam(%q) = (%v, %v); want (true, nil)", slug, marked, err)
++	}
++	beam, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
++	if err != nil {
++		t.Fatalf("ResolveWorktree(%q): %v", slug, err)
++	}
++	c := &orchCLI{}
++	if err := wireCLI(c, beam); err != nil {
++		t.Fatalf("wireCLI(%q): %v", slug, err)
++	}
++
++	procs := fabriclayout.RunProcDir(h.Location.HubPath)
++	dir := t.TempDir()
++	cmd := execkit.Command(os.Args[0])
++	cmd.Env = append(os.Environ(), dobbyHelperDirEnv+"="+dir, dobbyHelperProcsEnv+"="+procs, dobbyHelperOwnerEnv+"="+slug)
++	proc.Detach(cmd)
++	if err := cmd.Start(); err != nil {
++		t.Fatalf("start the stand-in dobby: %v", err)
++	}
++	exited := make(chan struct{})
++	go func() {
++		defer close(exited)
++		_ = cmd.Wait()
++	}()
++	t.Cleanup(func() {
++		_ = cmd.Process.Kill()
++		<-exited
++	})
++	deadline := time.After(30 * time.Second)
++	for {
++		if _, err := os.Stat(filepath.Join(dir, "ready")); err == nil {
++			break
++		}
++		select {
++		case <-deadline:
++			t.Fatal("the stand-in dobby never became ready")
++		case <-time.After(10 * time.Millisecond):
++		}
++	}
++	if err := runproc.Register(procs, slug, runproc.ChildRecord(cmd.Process.Pid, runproc.RoleDobby, cmd.Args)); err != nil {
++		t.Fatalf("Register the stand-in dobby: %v", err)
++	}
++
++	if err := c.endDobby(); err != nil {
++		t.Fatalf("endDobby() = %v; want none", err)
++	}
++
++	select {
++	case <-exited:
++	case <-time.After(30 * time.Second):
++		t.Fatal("the stand-in dobby outlived endDobby")
++	}
++	got, err := os.ReadFile(filepath.Join(dir, "resumes"))
++	if err != nil {
++		t.Fatalf("read what the stand-in dobby saw: %v", err)
++	}
++	if string(got) != "true" {
++		t.Errorf("the end notice of the dobby resumes = %s; want true", got)
++	}
++}
+diff --git a/internal/orchcli/stop.go b/internal/orchcli/stop.go
+index a8d4114ff..13507c346 100644
+--- a/internal/orchcli/stop.go
++++ b/internal/orchcli/stop.go
+@@ -39,6 +39,7 @@ type BeamDownReport struct {
+ // BeamDown takes the worktree at location down.
+ // It removes the orch strand, after which the watcher exits on its own,
+ // and it ends the worktree's dobby when one is live.
++// The dobby's end marks the run loops below it for resumption by the worktree's next dobby, should one start.
+ // As its last step it ends the orch session's registered provider process, which outlives the strand's removal;
+ // the caller and its ancestors are spared.
+ // The strand's removal ends the orch's pane and every process below it, so a caller inside that pane ends there;
+diff --git a/internal/orchcli/testmain_integration_test.go b/internal/orchcli/testmain_integration_test.go
+index d97d34f93..d979183bd 100644
+--- a/internal/orchcli/testmain_integration_test.go
++++ b/internal/orchcli/testmain_integration_test.go
+@@ -20,6 +20,10 @@ import (
+ // so a launch on auto runs on account 1 whatever accounts the machine running the tests registers.
+ // It points both engines' lym binary at a stand-in path, since the test binary is no lym.
+ func TestMain(m *testing.M) {
++	// A binary started as a stand-in process of a test runs that role and no test.
++	if code, ran := runDobbyHelper(); ran {
++		os.Exit(code)
++	}
+ 	gitkit.HermeticGitEnv()
+ 	if err := accountkit.SeedHome(); err != nil {
+ 		fmt.Fprintf(os.Stderr, "orchcli: %v\n", err)
+diff --git a/internal/runproc/doc.go b/internal/runproc/doc.go
+index bfb39756e..1a281ec0f 100644
+--- a/internal/runproc/doc.go
++++ b/internal/runproc/doc.go
+@@ -34,7 +34,7 @@
+ // Where no start time can be read, as on Windows, a record with an empty start time lives while its pid runs.
+ // Owners lists every owner directory the same way.
+ //
+-// End, EndSparing, EndRole, EndRecord, EndSubject and QuitRecord are the only ways registered processes are signalled;
++// End, EndSparing, EndRole, SuspendRole, EndRecord, EndSubject and QuitRecord alone signal a registered process.
+ // End is the base sequence.
+ // For an owner's live records, leaving out the caller and its ancestors, End reads every process once.
+ // Before its first signal it writes an EndNotice for each record it ends and each process below one.
+@@ -59,6 +59,9 @@
+ // EndRole is End for one role.
+ // It ends only the live records of that role under the owner, and the processes below them.
+ // It leaves every other record and the processes below it alone.
++// SuspendRole is EndRole whose notices carry Resumes,
++// so a run whose loop it ends is resumed by the run's next driver instead of left halted.
++// The stop of a beam's dobby uses it.
+ // EndRecord is End for one record.
+ // It ends only the live record of that pid under the owner, and the processes below it.
+ // It leaves every other record, of the same role too, and the processes below them alone.
+@@ -77,7 +80,7 @@
+ // It serves the orphans `lym tender reap` ends and those the Hardener sandbox reaper ends under a sandbox root.
+ //
+ // On Windows no start time can be read and no group can be signalled.
+-// End, EndSparing, EndRole, EndRecord, EndSubject, QuitRecord and EndProcess therefore signal nothing.
++// End, EndSparing, EndRole, SuspendRole, EndRecord, EndSubject, QuitRecord and EndProcess therefore signal nothing.
+ //
+ // The package imports only the standard library and these internal packages:
+ // `internal/proc`, `internal/state`, `internal/logger` and `internal/lymcwd`.
+diff --git a/internal/runproc/end.go b/internal/runproc/end.go
+index 34508d70e..2e4514078 100644
+--- a/internal/runproc/end.go
++++ b/internal/runproc/end.go
+@@ -1,5 +1,5 @@
+ // end.go implements the one end sequence of a run's processes.
+-// It holds End, EndSparing, EndRole, EndRecord and EndSubject for an owner's registered processes.
++// It holds End, EndSparing, EndRole, SuspendRole, EndRecord and EndSubject for an owner's registered processes.
+ // QuitRecord asks one of them for its goroutine stacks before an end.
+ // It also holds EndProcess for one unregistered pid.
+ 
+@@ -82,6 +82,14 @@ func EndRole(dir, owner, role string, callerPID int) ([]Ended, error) {
+ 	return productionEnder().end(dir, owner, callerPID, endsOnlyRole(role))
+ }
+ 
++// SuspendRole ends like EndRole, and its end notices mark the end as one the next driver of each ended run resumes.
++// It serves the stop of a dobby whose runs are to go on under the next dobby, as after a pause.
++func SuspendRole(dir, owner, role string, callerPID int) ([]Ended, error) {
++	e := productionEnder()
++	e.resumes = true
++	return e.end(dir, owner, callerPID, endsOnlyRole(role))
++}
++
+ // EndRecord ends like End, but only the live process registered under owner with the given pid.
+ // The processes below it are ended too.
+ // Every other record of the owner, whatever its role, and every process below such a record, is left alone.
+@@ -185,6 +193,8 @@ type ender struct {
+ 	goos          string
+ 	// callerArgv is the command line an end notice names the caller by.
+ 	callerArgv []string
++	// resumes marks every end notice the sequence writes as an end the ended runs' next driver resumes.
++	resumes bool
+ }
+ 
+ func productionEnder() ender {
+diff --git a/internal/runproc/end_test.go b/internal/runproc/end_test.go
+index dd2dbee93..e078cc486 100644
+--- a/internal/runproc/end_test.go
++++ b/internal/runproc/end_test.go
+@@ -186,6 +186,8 @@ func TestEnd(t *testing.T) {
+ 		wantNotices []int
+ 		// wantOtherNotices lists the pids of otherRecords that hold one under the second owner; nil leaves them unchecked.
+ 		wantOtherNotices []int
++		// resumes runs the end as SuspendRole does, and every notice read must carry Resumes then and only then.
++		resumes bool
+ 	}{
+ 		{
+ 			name:        "a recorded leader ends with one group signal",
+@@ -206,6 +208,18 @@ func TestEnd(t *testing.T) {
+ 			wantNotices:      []int{190, 191},
+ 			wantOtherNotices: []int{191},
+ 		},
++		{
++			name:             "a suspend of a dobby marks the notice of the loop below it, under both owners, for its run's next driver",
++			table:            []proc.StatEntry{entry(192, 1, 5, "1920"), entry(193, 192, 193, "1930")},
++			records:          []Record{{PID: 192, StartTime: "1920", Role: RoleDobby}},
++			otherRecords:     []Record{{PID: 193, PGID: 193, StartTime: "1930", Role: RoleLoop}},
++			role:             RoleDobby,
++			resumes:          true,
++			wantSignals:      []string{"term pid 192", "term group 193"},
++			wantEnded:        []Ended{{192, RoleDobby}, {193, "descendant of dobby"}},
++			wantNotices:      []int{192, 193},
++			wantOtherNotices: []int{193},
++		},
+ 		{
+ 			name:        "a group member that ignores SIGTERM after its leader exits gets the group SIGKILL",
+ 			table:       []proc.StatEntry{entry(12, 1, 12, "120"), entry(13, 12, 12, "130")},
+@@ -467,8 +481,8 @@ func TestEnd(t *testing.T) {
+ 						continue
+ 					}
+ 					pids = append(pids, process.PID)
+-					if notice.CallerPID != tt.caller || !notice.At.Equal(begin) {
+-						t.Errorf("end notice of %d under %s = %+v; want caller %d at %v", process.PID, owner, notice, tt.caller, begin)
++					if notice.CallerPID != tt.caller || !notice.At.Equal(begin) || notice.Resumes != tt.resumes {
++						t.Errorf("end notice of %d under %s = %+v; want caller %d at %v, resumes %v", process.PID, owner, notice, tt.caller, begin, tt.resumes)
+ 					}
+ 				}
+ 				return pids
+@@ -495,6 +509,7 @@ func TestEnd(t *testing.T) {
+ 			}
+ 
+ 			e := w.ender(tt.goos, tt.ancestors)
++			e.resumes = tt.resumes
+ 			var ended []Ended
+ 			var err error
+ 			switch {
+diff --git a/internal/runproc/notice.go b/internal/runproc/notice.go
+index 7d877bf8f..04d7ce7ab 100644
+--- a/internal/runproc/notice.go
++++ b/internal/runproc/notice.go
+@@ -32,6 +32,9 @@ type EndNotice struct {
+ 	CallerArgv []string `json:"caller_argv"`
+ 	// At is when the sequence wrote the notice.
+ 	At time.Time `json:"at"`
++	// Resumes is true when the end marks the signalled process's run for its next driver to resume, as after a pause.
++	// It is false for every other end, such as a teardown or a hand-over to another machine.
++	Resumes bool `json:"resumes,omitempty"`
+ }
+ 
+ // String names the ending process by its pid and command line, and the time of the end.
+@@ -67,7 +70,7 @@ func (e ender) writeNotices(dir, owner string, records, todo []Record, units []u
+ 	if err != nil {
+ 		logger.Warn("runproc: could not list the other owners for the end notices", "owner", owner, "error", err.Error())
+ 	}
+-	notice := EndNotice{CallerPID: callerPID, CallerArgv: e.callerArgv, At: e.now()}
++	notice := EndNotice{CallerPID: callerPID, CallerArgv: e.callerArgv, At: e.now(), Resumes: e.resumes}
+ 	for _, target := range targets {
+ 		rec := Record{PID: target.pid, StartTime: target.startTime}
+ 		writeEndNotice(dir, owner, rec, notice)
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 333812443..46081be39 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -32,6 +32,8 @@
+ //   - a step that reported another holder of the run: exit and leave the run to the holder;
+ //   - an ownership error, or an error with no kind: hand back;
+ //   - a paused run: hold, and hand back;
++//   - a stop the loop's envelope marks `resume_stop`, a loop lym ended for the run's next driver:
++//     re-step, however often, and count that re-step toward no re-step cap;
+ //   - a stop the loop's envelope marks `deliberate_stop`, a loop lym ended on purpose: hand back;
+ //   - a landing halt whose status records a kind the told `Deps.TransientLandingHalt` check marks transient,
+ //     where the row's visit holds no re-run yet,
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index 602dee7a3..1432309d0 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -415,7 +415,7 @@ func (d *goDriver) settleStop(ctx context.Context, stop Stop) (attempt string, e
+ 					return "", true, d.handBackStop(stop, failed, fmt.Errorf("syncing the board before the re-step: %w", err))
+ 				}
+ 			}
+-			d.settle(stop, shedrun.SettlerGoRule, shedrun.SettleRestep, decision.Rule, "")
++			d.appendSettle(SettleRecord{StopKey: stop.Key(), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep, Outcome: decision.Rule, At: d.deps.Now(), ResumeStop: stop.ResumeStop})
+ 			return "", false, nil
+ 		case driveActionLandingRerun:
+ 			d.settle(stop, shedrun.SettlerGoRule, shedrun.SettleLandingRerun, decision.Rule, "")
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index a28ea11ce..12efa670c 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -99,6 +99,10 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		return driveEnvelopeJSON(t, map[string]any{"ok": false, "kind": "interrupted", "error": "the step ended without an envelope"},
+ 			map[string]any{"state": "running", "current_producer": "Build", "history_length": 2, "interrupt_policy": "reinvoke"})
+ 	}
++	resumeStopped := func(t *testing.T) []byte {
++		return driveEnvelopeJSON(t, map[string]any{"ok": false, "kind": "interrupted", "error": "lym ended the loop"},
++			map[string]any{"state": "running", "current_producer": "Build", "history_length": 2, "interrupt_policy": "handback", "resume_stop": true})
++	}
+ 	transientFailure := func(t *testing.T) []byte {
+ 		return driveEnvelopeJSON(t, map[string]any{"ok": false, "kind": "producer", "transient": "api", "error": "the API timed out"},
+ 			map[string]any{"state": "failed", "current_producer": "Build", "history_length": 2})
+@@ -406,10 +410,12 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			wantReports:    2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
+ 		},
+ 		{
+-			name:  "a wake stamp eleven minutes past the last re-step restarts the repair count and re-steps again",
+-			steps: []func(*testing.T) []byte{interrupted, done}, settleSeed: wakeSeed(), wake: &wakeReading{at: lastRestep.Add(11 * time.Minute)},
++			name:  "a wake stamp eleven minutes past the last counted re-step restarts the repair count and re-steps again",
++			steps: []func(*testing.T) []byte{interrupted, done}, wake: &wakeReading{at: lastRestep.Add(11 * time.Minute)},
++			// The later re-step of a stop made for the next driver counts toward no cap, so it restarts no clock.
++			settleSeed:  append(wakeSeed(), SettleRecord{StopKey: runningKey, Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep, At: lastRestep.Add(10 * time.Minute), ResumeStop: true}),
+ 			wantCalls:   []string{"step", "step", "commit-records"},
+-			wantActions: []string{shedrun.SettleRestep, shedrun.SettleRestep, shedrun.SettleRestep}, wantExit: ExitDone,
++			wantActions: []string{shedrun.SettleRestep, shedrun.SettleRestep, shedrun.SettleRestep, shedrun.SettleRestep}, wantExit: ExitDone,
+ 		},
+ 		{
+ 			name:  "a second crash right after that re-step, whose stamp is older than the new record, reaches the tackler",
+@@ -841,6 +847,13 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			name: "interrupted under reinvoke re-steps and writes restep records", steps: []func(*testing.T) []byte{interrupted, interrupted, done},
+ 			wantCalls: []string{"step", "step", "step", "commit-records"}, wantActions: []string{shedrun.SettleRestep, shedrun.SettleRestep}, wantExit: ExitDone,
+ 		},
++		{
++			name:        "stops made for the next driver re-step past the cap and leave a later interrupted stop its own",
++			steps:       []func(*testing.T) []byte{resumeStopped, resumeStopped, resumeStopped, interrupted, done},
++			wantCalls:   []string{"step", "step", "step", "step", "step", "commit-records"},
++			wantActions: []string{shedrun.SettleRestep, shedrun.SettleRestep, shedrun.SettleRestep, shedrun.SettleRestep},
++			wantExit:    ExitDone,
++		},
+ 		{
+ 			name: "a status showing a goto entry re-steps with no note and no park", steps: []func(*testing.T) []byte{blocked, done},
+ 			statuses:  []shedengine.Status{gotoMoved, driveStatusFor(t, done(t))},
+diff --git a/internal/sheddriver/driverules.go b/internal/sheddriver/driverules.go
+index 79b5cf607..e9db7344a 100644
+--- a/internal/sheddriver/driverules.go
++++ b/internal/sheddriver/driverules.go
+@@ -81,6 +81,8 @@ type Stop struct {
+ 	HandBack bool
+ 	// DeliberateStop is true when the loop's envelope marks the stop as one lym made on purpose.
+ 	DeliberateStop bool
++	// ResumeStop is true when the loop's envelope marks the stop as a lym end the run's next driver resumes.
++	ResumeStop bool
+ 	// HaltStamp and HaltKey are the stamps and the halt key a hand-back recorded for the stop, for a recipe's notify seam.
+ 	// Both are empty before the hand-back and for a stop outside the settlement table.
+ 	HaltStamp string
+@@ -116,6 +118,7 @@ func parseDriveStop(envelope []byte) (Stop, error) {
+ 			PauseReason     string `json:"pause_reason"`
+ 			HandBack        bool   `json:"hand_back"`
+ 			DeliberateStop  bool   `json:"deliberate_stop"`
++			ResumeStop      bool   `json:"resume_stop"`
+ 		} `json:"loop"`
+ 	}
+ 	if err := json.Unmarshal(envelope, &decoded); err != nil {
+@@ -148,6 +151,7 @@ func parseDriveStop(envelope []byte) (Stop, error) {
+ 		StderrPath:      decoded.Loop.StderrPath,
+ 		HandBack:        decoded.Loop.HandBack,
+ 		DeliberateStop:  decoded.Loop.DeliberateStop,
++		ResumeStop:      decoded.Loop.ResumeStop,
+ 		Raw:             envelope,
+ 	}, nil
+ }
+@@ -262,23 +266,25 @@ func binaryEligible(stop Stop) bool {
+ 	return stop.Transient != ""
+ }
+ 
+-// repairCount counts the restep settle records of the stop key.
++// repairCount counts the restep settle records of the stop key that count toward the re-step cap.
++// A re-step of a stop made for the run's next driver does not.
+ func repairCount(records []SettleRecord, key StopKey) int {
+ 	count := 0
+ 	for _, record := range records {
+-		if record.Action == shedrun.SettleRestep && record.StopKey == key {
++		if record.Action == shedrun.SettleRestep && record.StopKey == key && !record.ResumeStop {
+ 			count++
+ 		}
+ 	}
+ 	return count
+ }
+ 
+-// lastRestepAt returns the time of the latest restep settle record of the stop key, and whether the key has one.
++// lastRestepAt returns the time of the stop key's latest restep settle record that counts toward the re-step cap.
++// It also reports whether the key has one.
+ func lastRestepAt(records []SettleRecord, key StopKey) (time.Time, bool) {
+ 	var last time.Time
+ 	found := false
+ 	for _, record := range records {
+-		if record.Action == shedrun.SettleRestep && record.StopKey == key && (!found || record.At.After(last)) {
++		if record.Action == shedrun.SettleRestep && record.StopKey == key && !record.ResumeStop && (!found || record.At.After(last)) {
+ 			last, found = record.At, true
+ 		}
+ 	}
+@@ -298,6 +304,8 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 		return driveDecision{Action: driveActionHandBack, Rule: "an ownership error, or an error with no kind: hand back"}
+ 	case state == string(shedengine.StatePaused):
+ 		return driveDecision{Action: driveActionHandBack, Rule: "the run is paused: hold and hand back", FrictionNote: stop.Reason == ""}
++	case stop.ResumeStop:
++		return driveDecision{Action: driveActionRestep, Rule: "lym ended the loop for the run's next driver: re-step"}
+ 	case stop.DeliberateStop:
+ 		return driveDecision{Action: driveActionHandBack, Rule: "lym ended the loop on purpose: hand back"}
+ 	case stop.HandBack && state == string(shedengine.StateBlocked) && facts.LandingRerun:
+diff --git a/internal/sheddriver/driverules_test.go b/internal/sheddriver/driverules_test.go
+index 38bcf721d..f238b85a5 100644
+--- a/internal/sheddriver/driverules_test.go
++++ b/internal/sheddriver/driverules_test.go
+@@ -29,6 +29,8 @@ func TestDecideDrive(t *testing.T) {
+ 	}
+ 	deliberateStop := interruptedStop(shedverbs.InterruptPolicyReinvoke)
+ 	deliberateStop.DeliberateStop = true
++	resumeStop := interruptedStop(shedverbs.InterruptPolicyHandback)
++	resumeStop.ResumeStop = true
+ 	awaitingStop := func(notice string) Stop {
+ 		return Stop{OK: true, State: "awaiting", LoopState: "awaiting", ParentNotice: notice}
+ 	}
+@@ -161,6 +163,8 @@ func TestDecideDrive(t *testing.T) {
+ 			want: driveActionTackler,
+ 		},
+ 		{name: "a deliberate stop under reinvoke on a changed build hands back", stop: deliberateStop, facts: driveFacts{BuildChanged: true}, want: driveActionHandBack},
++		{name: "a stop lym ended for the next driver re-steps under the handback policy on a changed build", stop: resumeStop, facts: driveFacts{BuildChanged: true}, want: driveActionRestep},
++		{name: "a stop lym ended for the next driver re-steps past the interrupted re-step cap", stop: resumeStop, facts: driveFacts{RepairCount: driveRepairCap}, want: driveActionRestep},
+ 		{name: "interrupted under handback hands back", stop: interruptedStop(shedverbs.InterruptPolicyHandback), want: driveActionHandBack},
+ 		{name: "interrupted with an empty policy hands back", stop: interruptedStop(""), want: driveActionHandBack},
+ 		{name: "producer error goes to the tackler", stop: errorStop(shedverbs.KindProducer, ""), want: driveActionTackler},
+@@ -234,6 +238,15 @@ func TestParseDriveStop(t *testing.T) {
+ 			},
+ 			wantKey: StopKey{CurrentProducer: "Plan-Write", HistoryLength: 2, State: "failed"},
+ 		},
++		{
++			name:     "interrupted loop object lym ended for the next driver carries the resume_stop key",
++			envelope: `{"ok":false,"error":"interrupted","kind":"interrupted","state":"failed","loop":{"stop":"interrupted","current_producer":"Worktree-Create","history_length":1,"state":"failed","resume_stop":true}}`,
++			want: Stop{
++				State: "failed", Error: "interrupted", Kind: "interrupted", ResumeStop: true,
++				Stop: "interrupted", CurrentProducer: "Worktree-Create", HistoryLength: 1, LoopState: "failed",
++			},
++			wantKey: StopKey{CurrentProducer: "Worktree-Create", HistoryLength: 1, State: "failed"},
++		},
+ 		{
+ 			name:     "marked landing halt carries the hand_back key",
+ 			envelope: `{"ok":true,"state":"blocked","loop":{"stop":"halted","current_producer":"Finalize","history_length":5,"state":"blocked","hand_back":true}}`,
+diff --git a/internal/shedrun/settle.go b/internal/shedrun/settle.go
+index 67318fea3..32bd2ff55 100644
+--- a/internal/shedrun/settle.go
++++ b/internal/shedrun/settle.go
+@@ -59,6 +59,8 @@ type SettleRecord struct {
+ 	Class string `json:"class,omitempty"`
+ 	// HistoryIndex is the index of the stop's halt entry in the status history, nil for a stop that left none.
+ 	HistoryIndex *int `json:"history_index,omitempty"`
++	// ResumeStop marks a re-step of a stop lym made for the run's next driver, which counts toward no re-step cap.
++	ResumeStop bool `json:"resume_stop,omitempty"`
+ }
+ 
+ // ParseSettleRecords decodes the bytes of a settle-records file into one record per non-blank line, in order.
+diff --git a/internal/shedverbs/doc.go b/internal/shedverbs/doc.go
+index 605e0aa46..262b7b3c2 100644
+--- a/internal/shedverbs/doc.go
++++ b/internal/shedverbs/doc.go
+@@ -118,6 +118,9 @@
+ // So does the teardown's mark, which is a deliberate stop too.
+ // The envelope's loop object then carries deliberate_stop, and its way forward says the loop was ended on purpose.
+ // The run is still written failed, and a driver hands a deliberate stop back.
++// A mark of a lym end that leaves the run to its next driver stops with ResumeStopCause instead.
++// Spec.Loop.EndedBy reports such an end at the signal through LoopEnder.Resumes.
++// Its loop object carries resume_stop and no deliberate_stop, the run is written failed, and a driver re-steps it.
+ // loop.detail names the loop log, the in-flight child, how the loop ended and an excerpt of the child's stderr;
+ // after a failed write it opens with the stop's error.
+ // How the loop ended comes from the marks in the loop log.
+diff --git a/internal/shedverbs/loop.go b/internal/shedverbs/loop.go
+index 505b21a25..9ab7aa351 100644
+--- a/internal/shedverbs/loop.go
++++ b/internal/shedverbs/loop.go
+@@ -126,10 +126,10 @@ type LoopSpec struct {
+ 	Signals func() (<-chan os.Signal, func())
+ 	// Raise ends the loop process by sig once the loop has recorded it in the loop log; nil restores sig's default action and sends it to the process again, and exits with status 128 plus sig's number if the process outlives a second.
+ 	Raise func(sig os.Signal)
+-	// EndedBy names the lym process whose end of the run's processes signalled the loop.
++	// EndedBy names the lym end of the run's processes that signalled the loop.
+ 	// It reports false when no such end named the loop, and nil reports false.
+ 	// The loop's mark of a terminating signal names that sender, or says the signal came from outside lym's ends.
+-	EndedBy func() (string, bool)
++	EndedBy func() (LoopEnder, bool)
+ 	// LockGrace is how long the loop waits for the loop lock before it ends without an envelope.
+ 	// Zero selects the default of a few seconds.
+ 	LockGrace time.Duration
+@@ -140,6 +140,14 @@ type LoopSpec struct {
+ 	LeavesToDriver func(class shedengine.TransientClass) bool
+ }
+ 
++// LoopEnder names a lym end of the run's processes that signalled a loop.
++type LoopEnder struct {
++	// By names the ending process.
++	By string
++	// Resumes is true when the end leaves the run to its next driver, which re-steps it as after a pause.
++	Resumes bool
++}
++
+ // ChildRequest is everything a ChildRunner needs to start one child step.
+ type ChildRequest struct {
+ 	// Argv is the command line, the executable first.
+@@ -189,6 +197,10 @@ const (
+ // A cancel, a teardown or a hand-over to another machine ends a loop that way.
+ const DeliberateStopCause = "loop-ended-by-lym"
+ 
++// ResumeStopCause is the cause of an interrupted stop whose loop lym ended for the run's next driver to resume.
++// The stop of a driving daemon that is no cancel and no hand-over ends a loop that way.
++const ResumeStopCause = "loop-ended-by-lym-for-resume"
++
+ // loopExitedCause is the cause of an interrupted stop whose loop is gone without an envelope.
+ // No lym end signalled such a loop.
+ const loopExitedCause = "loop-exited"
+@@ -197,6 +209,10 @@ const loopExitedCause = "loop-exited"
+ // The name of the ending process follows it.
+ const endedByLymMarkText = " from lym's end of the run's processes by "
+ 
++// resumedByLymMarkText opens the sender clause of a signal mark for a lym end the run's next driver resumes.
++// The name of the ending process follows it.
++const resumedByLymMarkText = " from lym's end of the run's processes for its next driver to resume, by "
++
+ // outsideLymMarkText is the sender clause of the signal mark of a loop that no lym end of the run's processes named.
+ const outsideLymMarkText = " from a sender outside lym's ends of the run's processes, as the host, the operator or a stray kill,"
+ 
+@@ -586,10 +602,14 @@ const signalDeliveryBound = 4 * time.Second
+ 
+ // signalSenderClause returns the clause of a signal mark that names the signal's sender:
+ // the lym process loop.EndedBy reports, or a sender outside lym's ends when it reports none.
++// The clause of an end the run's next driver resumes says so.
+ func signalSenderClause(loop LoopSpec) string {
+ 	if loop.EndedBy != nil {
+-		if by, ok := loop.EndedBy(); ok {
+-			return endedByLymMarkText + by
++		if ender, ok := loop.EndedBy(); ok {
++			if ender.Resumes {
++				return resumedByLymMarkText + ender.By
++			}
++			return endedByLymMarkText + ender.By
+ 		}
+ 	}
+ 	return outsideLymMarkText
+diff --git a/internal/shedverbs/loop_integration_test.go b/internal/shedverbs/loop_integration_test.go
+index 2bc44fb36..666eb3b3d 100644
+--- a/internal/shedverbs/loop_integration_test.go
++++ b/internal/shedverbs/loop_integration_test.go
+@@ -78,9 +78,9 @@ func executeHelperStep(dir string, args []string) int {
+ 			logger.Warn("helper: could not register the loop process", "error", err.Error())
+ 		}
+ 	}
+-	spec.Loop.EndedBy = func() (string, bool) {
++	spec.Loop.EndedBy = func() (LoopEnder, bool) {
+ 		notice, found := runproc.ReadOwnEndNotice(procs, spec.RunID)
+-		return notice.String(), found
++		return LoopEnder{By: notice.String(), Resumes: notice.Resumes}, found
+ 	}
+ 	root.AddCommand(stepCmd(stepTexts(), spec))
+ 	return clihelp.Execute(root, os.Stdout, args)
+diff --git a/internal/shedverbs/loop_test.go b/internal/shedverbs/loop_test.go
+index 91a3d3c74..0ff4e3bb1 100644
+--- a/internal/shedverbs/loop_test.go
++++ b/internal/shedverbs/loop_test.go
+@@ -1599,7 +1599,7 @@ func TestLoop_TerminatingSignalIsMarkedInTheLoopLog(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	tests := []struct {
+ 		name    string
+-		endedBy func() (string, bool)
++		endedBy func() (LoopEnder, bool)
+ 		// late delivers the signal only once the step child has ended and the loop has asked who ended it.
+ 		late bool
+ 		// wantSender is the mark's clause between the signal and the end of the mark.
+@@ -1611,17 +1611,22 @@ func TestLoop_TerminatingSignalIsMarkedInTheLoopLog(t *testing.T) {
+ 		},
+ 		{
+ 			name:       "LymEndNamesNoSender_NamesASenderOutsideLym",
+-			endedBy:    func() (string, bool) { return "", false },
++			endedBy:    func() (LoopEnder, bool) { return LoopEnder{}, false },
+ 			wantSender: " from a sender outside lym's ends of the run's processes, as the host, the operator or a stray kill,",
+ 		},
+ 		{
+ 			name:       "LymEnd_NamesTheEndingProcess",
+-			endedBy:    func() (string, bool) { return "process 77 (lym batten cancel run-1)", true },
++			endedBy:    func() (LoopEnder, bool) { return LoopEnder{By: "process 77 (lym batten cancel run-1)"}, true },
+ 			wantSender: " from lym's end of the run's processes by process 77 (lym batten cancel run-1)",
+ 		},
++		{
++			name:       "LymEndTheNextDriverResumes_SaysSoAndNamesTheEndingProcess",
++			endedBy:    func() (LoopEnder, bool) { return LoopEnder{By: "process 78 (lym beam stop)", Resumes: true}, true },
++			wantSender: " from lym's end of the run's processes for its next driver to resume, by process 78 (lym beam stop)",
++		},
+ 		{
+ 			name:       "LymEndSignalDeliveredAfterTheStepChildEnded_LeavesNoEnvelope",
+-			endedBy:    func() (string, bool) { return "process 77 (lym batten cancel run-1)", true },
++			endedBy:    func() (LoopEnder, bool) { return LoopEnder{By: "process 77 (lym batten cancel run-1)"}, true },
+ 			late:       true,
+ 			wantSender: " from lym's end of the run's processes by process 77 (lym batten cancel run-1)",
+ 		},
+@@ -1644,7 +1649,7 @@ func TestLoop_TerminatingSignalIsMarkedInTheLoopLog(t *testing.T) {
+ 			fx.spec.Loop.EndedBy = tt.endedBy
+ 			if tt.late {
+ 				var deliver sync.Once
+-				fx.spec.Loop.EndedBy = func() (string, bool) {
++				fx.spec.Loop.EndedBy = func() (LoopEnder, bool) {
+ 					deliver.Do(func() { received <- syscall.SIGTERM })
+ 					return tt.endedBy()
+ 				}
+diff --git a/internal/shedverbs/loopenvelope.go b/internal/shedverbs/loopenvelope.go
+index bd5cadb13..1f7b3f288 100644
+--- a/internal/shedverbs/loopenvelope.go
++++ b/internal/shedverbs/loopenvelope.go
+@@ -54,10 +54,12 @@ type loopObject struct {
+ 	StderrPath      string
+ 	PauseReason     string
+ 	DeliberateStop  bool
++	ResumeStop      bool
+ }
+ 
+ // fields renders the object as its envelope keys.
+ // restep is omitted when no re-step ran, and deliberate_stop unless a lym end of the run's processes stopped the loop.
++// resume_stop is omitted unless a lym end the run's next driver resumes stopped it.
+ func (o loopObject) fields() map[string]any {
+ 	fields := map[string]any{
+ 		"steps":            o.Steps,
+@@ -81,6 +83,9 @@ func (o loopObject) fields() map[string]any {
+ 	if o.DeliberateStop {
+ 		fields["deliberate_stop"] = true
+ 	}
++	if o.ResumeStop {
++		fields["resume_stop"] = true
++	}
+ 	return fields
+ }
+ 
+@@ -98,10 +103,14 @@ func loopEnvelope(step map[string]any, loop loopObject) map[string]any {
+ // The envelope and the status file's error both name that way forward.
+ // For DeliberateStopCause the way forward says lym ended the loop on purpose,
+ // so the run is stepped again only when it is meant to go on.
++// For ResumeStopCause it says the run's next driver re-steps the run.
+ func interruptedError(runID, producer, cause string) (string, string) {
+ 	message := fmt.Sprintf("shedverbs: step %s interrupted (%s)", producer, cause)
+-	if cause == DeliberateStopCause {
++	switch cause {
++	case DeliberateStopCause:
+ 		return message, fmt.Sprintf("lym ended the loop on purpose, so re-run lym shed step %s --until-stop only when the run is meant to go on", runID)
++	case ResumeStopCause:
++		return message, fmt.Sprintf("lym ended the loop for the run's next driver, which re-steps it; re-run lym shed step %s --until-stop only when no driver does", runID)
+ 	}
+ 	wayForward := fmt.Sprintf("read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step %s --until-stop", runID)
+ 	return message, wayForward
+diff --git a/internal/shedverbs/loopwait.go b/internal/shedverbs/loopwait.go
+index b0ffddf71..aebcdd123 100644
+--- a/internal/shedverbs/loopwait.go
++++ b/internal/shedverbs/loopwait.go
+@@ -272,13 +272,24 @@ func currentBootID(loop LoopSpec) (string, bool) {
+ 	return loop.BootID()
+ }
+ 
+-// loopEndedByLym reports whether the loop log at logPath marks loop loopID as signalled by a lym end.
+-func loopEndedByLym(logPath, loopID string) bool {
++// lymEndCause returns the stop cause of loop loopID when the loop log at logPath marks it as signalled by a lym end:
++// ResumeStopCause for an end the run's next driver resumes, DeliberateStopCause for any other.
++// It returns "" when no mark names a lym end.
++func lymEndCause(logPath, loopID string) string {
+ 	marks, _, _ := loopLogLinesOf(logPath, loopID)
+ 	prefix := loopLogMarkPrefix + loopID + " received signal "
+-	return slices.ContainsFunc(marks, func(mark string) bool {
+-		return strings.HasPrefix(mark, prefix) && strings.Contains(mark, endedByLymMarkText)
+-	})
++	for _, mark := range marks {
++		if !strings.HasPrefix(mark, prefix) {
++			continue
++		}
++		switch {
++		case strings.Contains(mark, resumedByLymMarkText):
++			return ResumeStopCause
++		case strings.Contains(mark, endedByLymMarkText):
++			return DeliberateStopCause
++		}
++	}
++	return ""
+ }
+ 
+ // loopProcessExitRecorded reports whether the loop log at logPath holds the mark of the exit of loop loopID's process.
+@@ -599,6 +610,7 @@ func awaitLoopProcessExitMark(ctx context.Context, loop LoopSpec, loopID string)
+ // The cause is DeliberateStopCause instead for the teardown's mark,
+ // and when the loop log marks a lym end as the loop's sender.
+ // The envelope's loop object then carries deliberate_stop.
++// For a lym end the run's next driver resumes, the cause is ResumeStopCause and the loop object carries resume_stop.
+ // It first kills what is left of the loop's step tree, then writes the run failed while the status file reads running.
+ // The stop's detail names the step the pid file records in flight, with its trace id.
+ // It also names the status file's step when the status file has moved to another producer since that child started.
+@@ -632,9 +644,7 @@ func deadLoopStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, out io.Wri
+ 			}
+ 		}
+ 		awaitLoopProcessExitMark(ctx, spec.Loop, rec.LoopID)
+-		if loopEndedByLym(spec.Loop.LogPath, rec.LoopID) {
+-			cause = DeliberateStopCause
+-		}
++		cause = cmp.Or(lymEndCause(spec.Loop.LogPath, rec.LoopID), cause)
+ 		detail += loopExitEvidence(spec.Loop, rec.LoopID, rec.BootID)
+ 		if inFlight {
+ 			if _, stderrPath := recordedStopFiles(spec.Loop, rec); stderrPath != "" {
+@@ -661,30 +671,47 @@ func deadLoopStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, out io.Wri
+ 	file := loopEnvelopeFile{LoopID: rec.LoopID, Envelope: envelope}
+ 	if err := writeLoopEnvelopeFile(spec.Loop.EnvelopePath, rec.LoopID, envelope); err != nil {
+ 		logger.Warn("shed: could not write the dead loop's envelope", "loop_id", rec.LoopID, "error", err.Error())
+-		_, _ = out.Write(envelope)
++		// The pid file stays, so the next invocation finds this dead loop again.
++		// A resume stop is re-stepped with no cap, so this one prints as a plain interrupted stop.
++		_, _ = out.Write(withoutResumeStop(envelope))
+ 		return 1
+ 	}
+ 	return deliverEnvelope(spec, out, file)
+ }
+ 
++// withoutResumeStop returns the stop envelope with no resume_stop key on its loop object.
++// An envelope that does not decode is returned as it is.
++func withoutResumeStop(envelope []byte) []byte {
++	var decoded map[string]any
++	if err := json.Unmarshal(envelope, &decoded); err != nil {
++		return envelope
++	}
++	if loop, ok := decoded["loop"].(map[string]any); ok {
++		delete(loop, "resume_stop")
++	}
++	stripped, err := json.Marshal(decoded)
++	if err != nil {
++		return envelope
++	}
++	return append(stripped, '\n')
++}
++
+ // loopExitedEarlyStop reports a loop the waiter spawned that exited before it recorded itself, as an interrupted stop with cause loop-exited.
+-// The cause is DeliberateStopCause instead when the loop log marks a lym end as the loop's sender.
++// The cause is DeliberateStopCause or ResumeStopCause instead when the loop log marks a lym end as the loop's sender.
+ // Its detail names the loop log and how the loop ended, from the loop log.
+ // The waiter saw its own keeper exit, so the keeper's exit mark is already written and no wait for it is needed.
+ // It writes the run failed while the status file reads running, writes no loop envelope and leaves no pid file to retire.
+ func loopExitedEarlyStop(ctx context.Context, spec *Spec, loopID string, out io.Writer) int {
+ 	detail := fmt.Sprintf("loop %s exited before it recorded itself; its output is in %s", loopID, spec.Loop.LogPath) + loopExitEvidence(spec.Loop, loopID, "")
+-	cause := loopExitedCause
+-	if loopEndedByLym(spec.Loop.LogPath, loopID) {
+-		cause = DeliberateStopCause
+-	}
++	cause := cmp.Or(lymEndCause(spec.Loop.LogPath, loopID), loopExitedCause)
+ 	envelope, _ := loopExitStop(ctx, spec, LoopPIDRecord{LoopID: loopID}, cause, detail)
+ 	_, _ = out.Write(envelope)
+ 	return 1
+ }
+ 
+ // loopExitStop writes failed over a run a gone loop left reading running and builds the interrupted envelope of that stop.
+-// cause is the stop's cause, loop-exited or DeliberateStopCause; the latter sets the loop object's deliberate_stop.
++// cause is the stop's cause, loop-exited, DeliberateStopCause or ResumeStopCause;
++// DeliberateStopCause sets the loop object's deliberate_stop, and ResumeStopCause its resume_stop.
+ // The teardown's mark has a way forward of its own, since no re-run steps such a run.
+ // A status file in any other state is left as it is and the stop is reported all the same.
+ // A failed write makes the stop a hard one.
+@@ -729,6 +756,7 @@ func loopExitStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, cause, det
+ 		State:           string(after.State),
+ 		PauseReason:     after.PauseReason,
+ 		DeliberateStop:  cause == DeliberateStopCause,
++		ResumeStop:      cause == ResumeStopCause,
+ 	}
+ 	if unrecorded {
+ 		obj.Detail = "error: " + errText + "\n" + detail
+@@ -748,8 +776,8 @@ func loopExitStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, cause, det
+ 	var buf bytes.Buffer
+ 	if failed.Busy {
+ 		text := fmt.Sprintf("shedverbs: the run lock is held, so the dead loop of run %s is not yet stopped; way forward: re-run lym shed step %s --until-stop once the holder ends", spec.RunID, spec.RunID)
+-		// A busy stop stopped nothing, so it is no deliberate stop.
+-		obj.Stop, obj.Detail, obj.DeliberateStop = LoopStopBusy, text, false
++		// A busy stop stopped nothing, so it is no deliberate stop and no stop to resume.
++		obj.Stop, obj.Detail, obj.DeliberateStop, obj.ResumeStop = LoopStopBusy, text, false, false
+ 		step := map[string]any{"kind": KindBusy, "transient": "", "refusal": "", "run_id": spec.RunID, "trace_file": logger.TraceFile(), "envelope_path": ""}
+ 		output.ErrFields(&buf, text, loopEnvelope(step, obj))
+ 		return buf.Bytes(), true
+diff --git a/internal/shedverbs/loopwait_test.go b/internal/shedverbs/loopwait_test.go
+index 76f2344dc..b6dabceea 100644
+--- a/internal/shedverbs/loopwait_test.go
++++ b/internal/shedverbs/loopwait_test.go
+@@ -527,6 +527,51 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a dead loop a lym end for the next driver signalled stops as a resume stop, still failed, with no deliberate_stop", func(t *testing.T) {
++		w := deadLoopWorld(t)
++		loopLog := loopLogMark("dead-1", loopStartingMark) +
++			loopLogMark("dead-1", "received signal terminated from lym's end of the run's processes for its next driver to resume, by process 78 (lym beam stop) and ends without an envelope") +
++			loopLogMark("dead-1", "process 9 exited: signal: terminated")
++		if err := os.WriteFile(w.spec.Loop.LogPath, []byte(loopLog), 0o644); err != nil {
++			t.Fatalf("write the loop log: %v", err)
++		}
++
++		env, code := w.wait()
++
++		const wantError = "shedverbs: step B interrupted (loop-ended-by-lym-for-resume); way forward: lym ended the loop for the run's next driver, which re-steps it; re-run lym shed step run-1 --until-stop only when no driver does"
++		loop := loopOf(t, env)
++		if code != 1 || env["kind"] != KindInterrupted || env["error"] != wantError || loop["stop"] != string(LoopStopInterrupted) {
++			t.Errorf("exit/kind/error/stop = %d/%v/%v/%v; want the interrupted resume stop", code, env["kind"], env["error"], loop["stop"])
++		}
++		if _, deliberate := loop["deliberate_stop"]; loop["resume_stop"] != true || deliberate {
++			t.Errorf("loop resume_stop = %v, deliberate_stop present %v; want resume_stop true and no deliberate_stop", loop["resume_stop"], deliberate)
++		}
++		if st := w.readStatus(); st.State != shedengine.StateFailed || st.Error != wantError {
++			t.Errorf("status state/error = %s/%q; want failed with the stop's text", st.State, st.Error)
++		}
++	})
++
++	t.Run("a resume stop whose envelope cannot be written carries no resume_stop, since it will be found again", func(t *testing.T) {
++		w := deadLoopWorld(t)
++		loopLog := loopLogMark("dead-1", loopStartingMark) +
++			loopLogMark("dead-1", "received signal terminated from lym's end of the run's processes for its next driver to resume, by process 78 (lym beam stop) and ends without an envelope") +
++			loopLogMark("dead-1", "process 9 exited: signal: terminated")
++		if err := os.WriteFile(w.spec.Loop.LogPath, []byte(loopLog), 0o644); err != nil {
++			t.Fatalf("write the loop log: %v", err)
++		}
++		// The name is short enough to read as absent and too long for the temporary file a write makes beside it.
++		w.spec.Loop.EnvelopePath = filepath.Join(w.stepsDir, strings.Repeat("e", 250))
++
++		env, _ := w.wait()
++
++		if _, resume := loopOf(t, env)["resume_stop"]; resume || env["kind"] != KindInterrupted {
++			t.Errorf("kind = %v, resume_stop present %v; want an interrupted stop with no resume_stop", env["kind"], resume)
++		}
++		if !fileExists(w.spec.Loop.PIDPath) {
++			t.Error("the pid file is gone; want it kept for the next invocation")
++		}
++	})
++
+ 	t.Run("a dead loop's stop hands its in-flight step to OnStepOrphaned and keeps that step's interrupted record", func(t *testing.T) {
+ 		w := newWaitWorld(t)
+ 		w.setStatus("A", shedengine.StateRunning, 0)
+diff --git a/pattern/PATTERN-child-processes.md b/pattern/PATTERN-child-processes.md
+index 07a6d444c..1d25e2c0a 100644
+--- a/pattern/PATTERN-child-processes.md
++++ b/pattern/PATTERN-child-processes.md
+@@ -31,10 +31,10 @@ a failure that repeats each tick logs `Warn` once per episode.
+ 
+ ## Run process owner
+ 
+-Rule: A run's processes: registered in `internal/runproc`, ended or signalled only via `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
++Rule: A run's processes: registered in `internal/runproc`, ended or signalled only via `runproc`'s `End`, `EndSparing`, `EndRole`, `SuspendRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
+ 
+ Every detached or long-lived process lym starts for a run joins one owner record,
+-and a run's processes are ended or signalled only through `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
++and a run's processes are ended or signalled only through `runproc`'s `End`, `EndSparing`, `EndRole`, `SuspendRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
+ 
+ - The record lives in `internal/runproc`, one file per process under the run's slug.
+   A process that belongs to the hub, such as a detached board sync or the Slack relay, sits under `runproc.HubOwner`.
+@@ -42,12 +42,13 @@ and a run's processes are ended or signalled only through `runproc`'s `End`, `En
+   a process that runs for a run registers itself with `runproc.SelfRecord`, under a role the package names.
+ - The orch's start registers the provider process of the worktree's orch session with `runproc.RegisterOrch`.
+   The record sits under the beam's slug, or `runproc.HubOwner` for the prime, since that process runs in its pane.
+-- `End`, `EndSparing`, `EndRole`, `EndRecord` and `EndSubject` end the processes an owner holds,
++- `End`, `EndSparing`, `EndRole`, `SuspendRole`, `EndRecord` and `EndSubject` end the processes an owner holds,
+   and every verb that ends or tears down a run calls one of them with the caller's own pid,
+   so the caller and its ancestors are spared.
+   `QuitRecord`, which signals a process before an end, ends only what an exit on that signal leaves.
+   `EndSparing` leaves named roles alone,
+   and `EndRole` ends one role's records under an owner with `End`'s sequence, so the rest of the owner's processes go on.
++  `SuspendRole` ends like `EndRole`, and its end notices mark the end as one the ended runs' next driver resumes.
+   `EndRecord` ends one record under an owner by its pid the same way, so another record of the same role goes on.
+   `EndSubject` ends every process this machine runs for a subject another machine owns, its runs first and, when the caller asks, its dobby last.
+ - `QuitRecord` sends SIGQUIT to one record under an owner, that process alone, so a Go process prints its goroutine stacks and exits.
+@@ -61,7 +62,7 @@ and a run's processes are ended or signalled only through `runproc`'s `End`, `En
+ ### Enforcement
+ 
+ - `internal/runproc`'s tests pin the record and the end sequence, and its leaf test pins the import set.
+-- Review covers the rest: that each spawn registers, and that each end goes through `End`, `EndSparing`, `EndRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
++- Review covers the rest: that each spawn registers, and that each end goes through `End`, `EndSparing`, `EndRole`, `SuspendRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
+ 
+ ## Reap children
+ 
