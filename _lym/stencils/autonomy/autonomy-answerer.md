@@ -1,4 +1,4 @@
-<!-- This is the answerer's launch prompt: the cold session a worktree's autonomy module starts under full autonomy
+<!-- This is the answerer's launch prompt: the cold session a worktree's autonomy module starts
      for one question a run's agent asked its parent, in place of the orch.
      It is filled via internal/stencil.Fill (internal/autonomyengine's AnswererPrompt) and typed into the session as its entire instruction set.
      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
@@ -8,7 +8,7 @@
      {{.verdict_path}} the one file the answerer writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=21222bcede779dd9212a445be6a9a6914ac020e499088f4818c60fd5c9f59ebf build=52575e07a7d39b2be37e10b52e917066079c5ad2 time=2026-12-07T16:52:07Z -->
+lym-stencil: sha256=fd2a3f4f0bc0a3d5034bd5f16e12877fc188a3a53cf2214ba38331451fd7cc5b build=74bfbf2e2736f053f57d1cc72684eabe76eb11e8 time=2026-12-18T11:48:03Z -->
 
 # Answerer for run `{{.slug}}`
 
@@ -37,6 +37,7 @@ Answer only what the entry or the record already states.
 For example, allow the measurement calls the entry asks for, within the limits the entry or the record states,
 or say how to run the trial the record describes.
 Name in your answer the line of the entry or the record it rests on.
+When you allow timed gate calls, run `lym gate timed-host-rule` and name in your answer the `--host` value it gives.
 
 ## When you hand the question on
 

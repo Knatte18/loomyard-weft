@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=804e1d4cf26322c15abec9bf7a57026b42c35230ec1e31e168b924e1826747bf build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
+lym-stencil: sha256=bf62c4f77fdf6d686cc9b133d3901e153305232fd507cb430defa87e7754eadd build=74bfbf2e2736f053f57d1cc72684eabe76eb11e8 time=2026-12-18T11:48:03Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -35,8 +35,7 @@ lym-stencil: sha256=804e1d4cf26322c15abec9bf7a57026b42c35230ec1e31e168b924e18267
    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
    Run them in this session: no subagent runs them.
-   Pass `--host local` on every timed call, or one `--host` value on every run whose times are compared:
-   times from different hosts do not compare.
+   Follow `lym gate timed-host-rule` on every timed call.
    The gate run after the last edit of each commit still follows for the entry's code or committed results.
    With no parent, or when the post is refused and no strand answers,
    run only the calls an `Added after Discussion` entry of the record allows,
