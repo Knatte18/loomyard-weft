@@ -386,13 +386,13 @@
       ],
       "issues": [],
       "depends_on": [
-        "ten:private-tmp-and-scratch-home"
+        "ten:lym-agent-nuget-in-private-home"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,\nand `shuttle.tenting` is off there for that reason; it is on in `lyt` only.\nThe findings behind step 3 are built, but for the tented `dotnet` build on `cs`.\n`docs/research/tenting-dotnet-nuget-denied.md` found two causes:\nMSBuild's worker-node pipe at `/tmp/MSBuild\u003cpid\u003e`, and NuGet's reads.\n\n## Decided\n\n- Each tent gets a private mount namespace in tenter, with its own `/tmp` and its own scratch home for tool caches.\n  No `/tmp` socket grant is shipped, and `-m:1` is not used.\n- tenter's shipped agent policy grants read-only access to `~/.nuget/packages`, and never to the host's `~/.nuget/NuGet/NuGet.Config`;\n  the scratch home carries its own `NuGet.Config`.\n- NuGet's http-cache writes land in the scratch home, which settles the NU1900 audit warnings;\n  no write grant and no `NuGetAudit=false`.\n\n## Idea\n\nOnce tenter's private-tmp-and-scratch-home and the NuGet grant are released and loomyard bumps the tenter module,\nturn `shuttle.tenting` on in `cs` and `sbone` again\nand rerun step 3 of the trial on both, one run each and at most one repeat.\nOn `cs` the run also proves a tented drift capture and a tented `dotnet test`, which no run has done.\nIf it passes, tenting stays on there; if not, it is turned off again and each new failure is its own note.\n",
       "created": "2026-12-17T15:20:34Z",
-      "revised": "2026-12-18T15:53:58Z",
+      "revised": "2026-12-18T15:54:31Z",
       "project": "closed-area"
     },
     {
@@ -1247,6 +1247,10 @@
     }
   },
   "foreign_waits": {
+    "ten:lym-agent-nuget-in-private-home": {
+      "handle": "T1",
+      "state": "open"
+    },
     "ten:private-tmp-and-scratch-home": {
       "handle": "T1",
       "state": "done"
