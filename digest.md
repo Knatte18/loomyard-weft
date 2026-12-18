@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:39:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:39:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T26 tent-grants-by-c0d30c-decisions
+## S1 tent-grants-by-c0d30c-decisions
 
+- 12-18 18:39 board-write by operator: changed S1 tent-grants-by-c0d30c-decisions: handle T26 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-18 18:39 board-write by operator: changed T26 tent-grants-by-c0d30c-decisions: discussed, record_body_sha256
 - 12-18 18:32 settle by ly:RELAY: dropped the run-watch item of tent-grants-by-c0d30c-decisions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 18:32 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
