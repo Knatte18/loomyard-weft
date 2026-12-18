@@ -24,6 +24,12 @@ Decision: The task lands no code change; the run closes it as overtaken by d2661
 
 Rationale: The writer traced the only counted-Stuck path from the fix row that archives the review to the gate-failed exit, which d2661462a fixes with a test; no other path is known, so the narrower reading is to close rather than widen scope.
 
+### Added after Discussion (parent, 2026-12-18): No test seam: the merge base d2661462a already fixes the bug, so no test can fail there
+
+Decision: The change adds no code and no test. TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound, landed with d2661462a, covers the path.
+
+Rationale: A test that fails before the fix cannot exist on a base that already holds the fix; the landed test is the proof.
+
 ## Constraints
 
 ## Auto-mode assumptions
