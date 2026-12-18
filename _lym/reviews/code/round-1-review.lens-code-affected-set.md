@@ -3,51 +3,36 @@ lens: code-affected-set
 outcome: reported
 ```
 
-Lens: code-affected-set. I traced each change's callers, docs, comments, rule documents and commit trailers.
+I reviewed what the diff's changes force outside the lines they touch (lens code-affected-set). It leaves one member of an affected set wrong, at LOW.
 
-**Per-change affected set**
-
-- **Removed production helpers** (`pawlRecheckLines`, `refusalWays`, `beamUpWarningLine`, `sketchRefusedNotice`) and their tests (`TestPawlRecheckLines`, `TestBeamUpWarningLine`, `TestRowEntry`): nothing outside `_lym`/`.lym` still names them. The only hit is the new `loomcore` `TestBeamUpWarningLine`. Covered.
-- **Removed registrations and templates** (the family-named `*Registration`, `newQueueTemplate`, the `loone`/`batch`/`bisect`/`indexRow` templates, `wiringBackendPairShape`, `recordsLandingBeam`): no stale reference in code, `PATTERN.md`, `pattern/` or `cmd/`. The remaining hits are in `docs/research` measurement data (tsv and json), which is a record of a past run and stays as it was. Covered.
-- **`copyHubTemplate` registers `waitForFixtureProcessesToExit`:**
-  - `hubforge.Copy*` is now called only in `smoke_helpers_test.go:402`.
-  - The direct calls to `waitForFixtureProcessesToExit` left are `fixtureprocesses_integration_linux_test.go:53`, which pins the cleanup, and `smoke_test.go:180`. The second is registered on purpose so it runs after the tmux kill; its comment says so.
-  - The ticker wait matches `costkit.go:14`, which says a channel receive is no sleep.
-  - Covered.
-- **New `internal/loomcore` files:**
-  - They import only the standard library, which `PATTERN-leaf-packages.md:191-194` and `loomcore/doc.go` require.
-  - Every exported function has a production caller in the four wiring files, which `PATTERN-test-only-code` requires.
-  - Covered.
-- **Ratchet entries** in `cmd/lym/filelength_test.go` (1611, 1166): they equal `wc -l` of `wiring.go` and `landingdeps.go`. Covered.
-- **Research report outcome and its index entry**: both carry the same added text, which `PATTERN-research-preamble` requires. Covered.
-- **Commit subject of the pull request record** (`RunCommitSubject(..., slug)`): `slug` is `seedSlug(l.WorktreeName)` at `landingdeps.go:598`, so the subject is unchanged. Every other subject and notice keeps its words. Covered.
-- **Header comments of the changed test files**: they match their steps. For example, the `wiringfamily_pairhub_test.go` header lists the drift verdict, and that step still runs at line 152. One exception is finding 3 below.
-- **Declared PATTERN changes**: the directive declares none, and the diff edits neither `PATTERN.md` nor `pattern/`. Covered.
-- **`Loosened-Check:` trailers on 4f384ace8**: see findings 1 and 2.
+**Per change, the set found and whether it is covered**
+1. **Removed test symbols and template keys.** The diff removes the family-named registrations, `newQueueTemplate`, `beamUpWarningLine`, `pawlRecheckLines`, `refusalWays`, `sketchRefusedNotice`, `TestRowEntry`, the deleted ParentPush, TreeScope, LandingSeams and Autonomy tests, and the old `loomcli-*` keys. A search of the repository's `.go`, `.md`, `.yaml` and `.txt` files finds no reference left. The only hit, `TestBeamUpWarningLine`, is the new loomcore test. Covered.
+2. **Commit subjects and notice texts moved to `loomcore`.**
+   - `RunCommitSubject` gives the same words the `fmt.Sprintf` calls in `wiring.go`, `landingdeps.go` and `aheadwiring.go` gave.
+   - `pullRequestRecordCommitter` now passes `slug`, which `landingdeps.go:592` sets to `seedSlug(l.WorktreeName)`, so the subject is unchanged.
+   - `DropLandedPullRequestSubject`, `BeamYamlWithoutForkedAccountsSubject`, `ParentNoticeLine`, `SketchRefusedNotice` (now fed `refusal.Error()` where `%v` was used) and `BeamUpWarningLine` keep their words.
+   - The tests that read them (`recordsfamily_beam_test.go` and the readsfamily subject assertions) still match. Covered.
+3. **`LandRecheckLines` and `RefusalWays` replacing `pawlRecheckLines` and `refusalWays`.** The only caller is `pawlRecheck` (`pawlwiring.go`, diff 007:488-503). The words and line order are unchanged and the loomcore rows carry the old cases. Covered.
+4. **New ref helpers (`LocalBranchRef`, `OriginTrackingRef`, `FirstParentRevision`).** `landingdeps.go` takes them up. One reader in the four D5 files still spells the local-branch ref by hand (finding 1). Not covered.
+5. **New loomcore files against `PATTERN-leaf-packages`.** That entry says loomcore imports only the standard library and does no I/O (`pattern/PATTERN-leaf-packages.md:191-194`). `aheadreads.go` adds `encoding/json`, which is standard library and does no I/O, and the package `doc.go` still fits. Covered.
+6. **`waitForFixtureProcessesToExit` now waits on a ticker channel.** `internal/testkit/costkit/costkit.go:14` says a channel receive goes uncounted, so the comment at `smoke_helpers_test.go:443` holds. `fixtureprocesses_integration_linux_test.go:24-53` calls the helper directly and copies no hub. Covered.
+7. **`copyHubTemplate` as the only copy path.** The only `hubforge.Copy*` call is `smoke_helpers_test.go:402`. Fixtures that used to register their own cleanup (`bootstrapheal`, `resumerefusal`, `hubevents`, `newBadReedUpFixture`) now get it through the helper. Covered.
+8. **`providerlessPairsRegistration` and the flow pairs.** Its Build is a plain `hubforge.AddPair` per slug (`smoke_helpers_test.go:87-104`), so adding the flow pairs to the copy builds the same pairs. The doc's claim about serial adds still holds, since the flow test adds them before its subtests. Covered.
+9. **File-length ratchet.** `cmd/lym/filelength_test.go` sets 1611 and 1160, and `wc -l` gives the same. Covered.
+10. **Research study (`PATTERN-research-preamble`).** The report preamble's outcome and the index entry in `docs/research/README.md` both carry the new outcome, and their content agrees. Covered.
+11. **File headers and step lists in the changed test files.** The header and order comment of `wiringfamily_pairhub_test.go` match its `t.Run` steps, the drift verdict step `DriftVerdictRendersTheScopeRecord` included, and "Three steps take a hub of their own" matches the steps. The headers of the pairbudget, treescope, readsfamily, parentpush and queue files match their contents. Covered.
+12. **Commit trailers.** No `Pattern-Departure:` trailer appears. The `Loosened-Check:` trailers of `4f384ace8`, and the restated `PairSlugOfAnswersEachWorktree` trailer of `98880ef57`, fall under the parent's ruling on F2. The commit messages match the diff. Covered.
+13. **Declared PATTERN changes.** The directive declares none, and the diff touches neither `PATTERN.md` nor `pattern/`. Nothing to check.
 
 **Findings**
-
-1. **MEDIUM, class `decision`.** Location: commit 4f384ace8, its `Loosened-Check:` trailers.
-   - The three trailers give rule reasons as their cause, such as "no allowed entry injects the tent" or "a direct pairSlugOf call is no allowed entry". None gives a measurement.
-   - D9 in the answer key asks for these removals, and no reachable figure names a cause. So the rubric files this as `decision`: leave the removals in place and defer the finding to the run's parent.
-   - Evidence: `git log` of the range, the body of 4f384ace8.
-
-2. **LOW, class `consistency`.** Location: commit 4f384ace8, its trailer `Loosened-Check: PairSlugOfAnswersThePairAndNotThePrime`.
-   - The trailer names a check that does not exist at the review base. 3c978b4f6 added that name inside the range.
-   - The base check that was loosened is `PairSlugOfAnswersEachWorktree`, and no trailer names it. A trailer excuses only the check it names.
-   - Evidence: `git show b8263aaa:internal/loomcli/wiringfamily_pairhub_test.go:81`, and `git log -S` shows only 3c978b4f6 and 4f384ace8.
-
-3. **NIT, class `consistency`.** Location: `internal/loomcli/wiringfamily_pairhub_test.go`, the doc comment of `TestWiring_SeamsReadConfigAndRecordsOverAPairHub`.
-   - The comment says "Two steps take a hub of their own": the risk budget that follows the change, and the owner verdict.
-   - `WebsterParentBranchReadsThePairsOriginRecord` also runs on a hub of its own, a fake temp hub, so three steps do.
-   - Evidence: `wiringfamily_pairhub_test.go:264` and `:294-295` (`hubLocation(t, "pair", ".")`), and `hubfixture_helper_test.go:96-98`.
+1. LOW · consistency · `internal/loomcli/pawlwiring.go:212`. The diff adds `loomcore.LocalBranchRef` and moves every `"refs/heads/" + branch` in `landingdeps.go` onto it, but `pawlwiring.go:212` keeps `beam.HeadHoldsCommitsNotIn("refs/heads/" + origin.ParentBranch)`. One of the four D5 files still builds the ref name by hand beside the helper meant to own it. Evidence: grep of the four wiring files for `"refs/`; `internal/loomcore/landingreads.go:6-8`. Fix: call `loomcore.LocalBranchRef(origin.ParentBranch)`.
 
 **Tool calls**
+1. Grep of the repository for the removed identifiers and template keys: the manifest had no search for references left outside the diff.
+2. Reads of `costkit.go`'s sleep-sampling note, `fixtureprocesses_integration_linux_test.go`, the builder-cap test and `smoke_helpers_test.go:425-470`: needed to check the ticker wait against the cost counter and the test that pins it.
+3. Grep of `PATTERN-leaf-packages.md` and `cmd/lym` for `loomcore`, and of loomcore for `encoding/json`: the manifest's read of the leaf-packages file was cut off.
+4. Read of the `internal/loomcore` section of `PATTERN-leaf-packages.md`: needed for loomcore's allowed import set.
+5. Read of `smoke_helpers_test.go:84-135` and a grep for `NewHub`/`SharedHub`: needed to confirm that adding the flow pairs to a copy matches the template's Build.
+6. Grep of the `t.Run` steps and drift mentions in `wiringfamily_pairhub_test.go`: needed to check its header and order comment against the steps that remain.
 
-1. A grep across the repository for the removed symbol, registration, key and test names. My context showed only the diff, not what else still references them.
-2. A grep for `waitForFixtureProcessesToExit` and `hubforge.Copy*` calls, sleeps, and docs naming the changed tests. I needed the callers outside the diff.
-3. A read of `smoke_test.go:168-184` and the comments of `fixtureprocesses_integration_linux_test.go`. This was to judge the second cleanup registration, which the diff does not show.
-4. `git log -S` and `git show` at the base, to check that the trailers' check names exist at the review base.
-5. A list of the `t.Run` steps in `wiringfamily_pairhub_test.go`, to check the header comment against the steps the diff left out of view.
-
-I created no throwaway repository.
+No throwaway repository was created.

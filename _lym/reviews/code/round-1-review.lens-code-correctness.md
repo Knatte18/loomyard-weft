@@ -3,103 +3,47 @@ lens: code-correctness
 outcome: reported
 ```
 
-Task: code-correctness lens. I traced each function and branch the diff adds or changes with concrete inputs.
+**Lens code-correctness.** I ran a concrete case through every production function and branch the diff changes. All are correct; there are no findings.
 
-**Per function or branch: case run, verdict**
+| Function / branch | Case run | Result |
+|---|---|---|
+| `aheadwiring.go` `dependencyAwaitDeps.StuckCount` | an empty history gives 0; a matching stuck entry with Repeats=2 gives 3; a non-stuck entry adds nothing | correct, same as base |
+| `dependencyAwaitDeps` landings (`LandingsOf`) | slugs `[a, missing]` gives `a` → its commits, `missing` → nil, as the base loop did | correct |
+| `recordAheadAlignEntries` (`VerbRefusalText`) | `{"error":"x"}` gives `x`; `{"ok":true}` comes back trimmed; empty output gives `""` | correct |
+| `writeThroughDeferredPush` (`RetriesDeferredWrite`) | attempt 1 deferred retries; attempt 4 of 4 deferred returns; attempt 1 not deferred returns. `!(d &amp;&amp; a&lt;n)` equals the base `a==n \|\| !d` | correct |
+| `aheadDependencies` (`StandDependencies`) | an empty DependsOn gives an empty slice; pending holds the slug so it is not landed; otherwise it is landed | correct |
+| `countsAsPlanned` (`PlannedCandidate`) | a note, or an entry with AheadOf, returns false. `RunStatusProducer` now runs before the kind check, but it is only a read of the status string and changes no result | correct |
+| `aheadSnapshot` (`TopLevelPlanFiles`) | nil Files gives an empty map, as the base did | correct |
+| `landingdeps.go` `TaskHead`, `FirstParent`, `HeadHoldsCommitsNotIn` ref names | `refs/heads/&lt;b&gt;`, `&lt;c&gt;^1` | correct |
+| `TaskRemoteTip` (`TrackingTipRead`) | `ErrRefNotFound` gives `"", nil`; another error is kept; success gives the tip | correct |
+| `HoldsCommit` (`HeldCommitRead`) | read error and the commit is gone: false, nil. Read error and the commit exists: error kept. No error: `CommitExists` is never called, so it stays lazy | correct |
+| `UpstreamLacks` | `ErrNoUpstream` gives true, nil; `ErrRefNotFound` gives false, nil; another error gives false, err with no `IsAncestor` call; success gives `!onUpstream`, err | correct, same order as base |
+| `pullRequestRecordCommitter` | a stop: `guardedCommit` returns false, a stop error, so Stopped and nil. A commit error gives Failed. `committed=false` gives nil. In a tent, `tented()` is asked only when committed. A push stop wins over owed | correct. `slug` is the local `seedSlug(l.WorktreeName)` at `landingdeps.go:592`, so the subject is unchanged |
+| `rowEntry` (`RowEntryIndex`) | nil history gives 0; `[Weave, Finalize, Finalize]` gives 1 | correct |
+| `parentLockDeps.PauseRequested` | read error gives false, err; not found gives false, nil; `PauseAfter == CurrentProducer` gives true | correct |
+| `holdsParentLock` (`NextErrorReport`) | the same error twice warns once; success clears lastError and returns held; an error returns false | correct |
+| `loopLockOwner` (`HoldsLockAsLoop`) | a read error warns and the closure is never asked (the zero rec is unused); not found or the teardown ID gives the calling process; a live loop gives `rec.Loop` | correct |
+| `commitRunStatus` (`StatusWithKeptPathspec`, `RunCommitSubject`) | kept dir empty gives the status file only; a held file adds kept | correct |
+| `failingTestsOf` (`FailedTests`) | a package-only failure is dropped; an ID without the package prefix stays whole | correct |
+| `beamLandingRecordSeams` drop subject | byte-identical string | correct |
+| `pawlwiring.go` `landingDobbyWorktree` | `RootDriven` error gives slug, err; not root-driven gives slug; root-driven with a `DriverOf` error gives `"", err` as in base; a driver gives the driver; no driver gives the prime | correct |
+| `landingDobbyStartCommand` | an error gives `lym beam start &lt;slug&gt;`; the prime gives `root`; another worktree gives its name | correct |
+| `pawlRecheck` (`LandRecheckLines`) | a refusal wins over WorkRemains; with no refusal and work, one line; `OwnedElsewhere` is computed eagerly but has no side effect | correct |
+| `surfaceBeamUpWarnings`, `dropForkedAccounts` subject | no warnings gives `""` and returns | correct |
+| `wiring.go` `statusCommitPathspec` | nothing present gives the status file only; the order matches base (reviews, durable, driver, settle, stop, usage, kept, PR) | correct |
+| `planCommitPathspecWith` (`StagesImplementerDirectory`) | holds a file: tracked is not asked. A tracked error keeps the path | correct |
+| `amendmentPathspec` (`StagesAmendmentRecord`) | stat ok gives rel; absent with a tracked error gives nil | correct |
+| `finishesAsSketch` | both `recipeHasEngine` calls now run eagerly; both are pure reads with a tapestry fallback (`arm.go:393`) | correct |
+| `sketchFinish` (`SketchRefusedNotice(slug, refusal.Error())`) | reached only when `errors.Is(refusal, ErrSketchRefused)`, so refusal is never nil (`wiring.go:259-268`) | correct |
+| `NotifyParent`, `CommitWebster`, `CommitParts` and the other commit subjects | text identical to the base format strings | correct |
+| `segmentBounces` (`ClassifyStatusRead`) | a not-exist error is Absent, so nil; another error is Failed, so err; found=false with no error is Absent | correct |
+| `smoke_helpers_test.go` `copyHubTemplate` / ticker poll | the cleanup is registered after `CopyRegistered`'s own, so it runs first (LIFO); the ticker poll runs its first check at once | correct |
+| `landlocally` new `ARefusedPushOfTheParent…` step | `finalize("four")` was already called at line 135, so the step adds no new state; the failure record is cleared even when an assertion fails | correct |
 
-- `dependencyAwaitDeps` stuck count: nil history gives 0. With entries {Dep stuck, repeats 2}, {other row stuck}, {Dep done}, {Dep stuck} it gives 4, the same as the old loop. Correct.
-- `dependencyAwaitDeps` landings: slugs ["a","missing"] give a→commits and missing→nil, the same as before. Correct.
-- `recordAheadAlignEntries` refusal text:
-  - `{"error":"x"}` gives x.
-  - Undecodable output gives the trimmed text.
-  - `{"ok":true}` gives the trimmed text, the same as before.
-  - Correct.
-- `writeThroughDeferredPush`: attempt == max with a deferred push returns err; a non-deferred push on attempt 1 returns err; a deferred push on attempt 1 retries. The condition `!(deferred && attempt<max)` equals the old `attempt==max || !deferred`. Correct.
-- `aheadDependencies`: dependsOn [a,b] with pending [a] gives a judged and b landed, in entry order. Correct.
-- `countsAsPlanned`: a note with a producer, a task with ahead_of, and a status with no producer each give false. `RunStatusProducer` is now called before the kind check, but it is a pure parse, so no read happens earlier. Correct.
-- `aheadSnapshot`: nil Files gives an empty plan map; a nested `plan/archive/x` is excluded. Correct.
-- `landingDeps` TaskHead, FirstParent, TaskRemoteTip and ParentHolds ref strings: `refs/heads/<b>`, `<c>^1` and `refs/remotes/origin/<b>` are identical to the old strings. Correct.
-- `UpstreamLacks`:
-  - ErrNoUpstream gives true, nil.
-  - ErrRefNotFound gives false, nil.
-  - Another error gives false, err.
-  - err nil with IsAncestor true gives false; with IsAncestor failing it gives !onUpstream, err, as before.
-  - The precedence of ErrNoUpstream over ErrRefNotFound is kept.
-  - Correct.
-- `beamLandingRecordSeams` drop subject: identical text. Correct.
-- `pullRequestDepsGuardedBy` TaskHasCommits ref: identical. Correct.
-- `pullRequestRecordCommitter`:
-  - The subject uses the local `slug := seedSlug(l.WorktreeName)` (landingdeps.go:598), the same as before.
-  - A push stop wrapped in err gives Stopped.
-  - A plain err with committed=true gives Failed. `tented()` is now evaluated in that case, but it is only an env read (`tenting.Inside`, tenting.go:210) and its result is ignored there.
-  - committed=false gives Unchanged; tented gives StaysLocal.
-  - Push stopped gives nil; push owed gives nil; any other push result returns err.
-  - Correct.
-- `rowEntry`: an empty history gives 0; [W,F,F] with row F gives 1. Correct.
-- `parentLockDeps` PauseRequested:
-  - A read error returns false, err.
-  - No status file gives false, nil.
-  - pause_after naming the current row gives true.
-  - pause_requested alone gives false.
-  - Correct.
-- `holdsParentLock`:
-  - The first error is logged and returns false, with lastError set.
-  - The same error again is not logged.
-  - A different error is logged.
-  - A success clears lastError and returns held.
-  - Correct.
-- `loopLockOwner`:
-  - An unreadable record is warned and taken as the calling process; the alive probe is not called, so the zero-value record is never touched.
-  - No record gives the calling process.
-  - The teardown mark gives the calling process.
-  - A live loop gives the loop.
-  - Correct.
-- `commitRunStatus`: kept without a file gives the status file alone; kept with a file gives status plus kept. The subject is identical. Correct.
-- `failingTestsOf`: an empty log gives nil; package identities are dropped; the prefix is trimmed. Correct.
-- `landingDobbyWorktree`:
-  - A RootDriven error gives slug, err.
-  - Not root-driven gives slug.
-  - A DriverOf error gives driver, err, the same as before.
-  - A driver gives the driver; no driver gives the prime.
-  - Correct.
-- `landingDobbyStartCommand`: an error gives `lym beam start <slug>`; the prime's worktree gives `root`; any other worktree gives its name. Correct.
-- `pawlDeps` start fallback: identical text. Correct.
-- `dropForkedAccounts` subject: identical. Correct.
-- `surfaceBeamUpWarnings`: nil warnings give no notice. Correct.
-- `pawlRecheck` and `LandRecheckLines`:
-  - A refusal with work remaining gives only the ways forward, the same as before.
-  - With no refusal, remaining work gives one line.
-  - Owned-elsewhere booleans are still computed by `boardengine.OwnedElsewhere`, so an empty owner is unchanged.
-  - The order is kept.
-  - Correct.
-- `statusCommitPathspec`: every presence read is still made, as before, and the order is status, reviews, durable, driver records, settle, stop, usage, kept, PR, unchanged. Correct.
-- `planCommitPathspecWith`:
-  - A directory holding a file is staged without calling tracked, so it stays lazy.
-  - An empty untracked directory is left out.
-  - A tracked error keeps the path.
-  - Correct.
-- `finishesAsSketch`: neither row gives true; either row gives false. Correct.
-- `sketchFinish`: `refusal.Error()` replaces `%v` of a non-nil error and gives the same text. Correct.
-- `amendmentPathspec`: an existing record is kept without calling tracked; an absent, tracked record is kept; a tracked error adds nothing. Correct.
-- The subjects of commitDiscussion, commitDescription, writeCarryOver, CommitWebster, CommitPlan, CommitParts and CommitPartsPlan, and the NotifyParent prefix, are all identical. Correct.
-- `segmentBounces`:
-  - ErrNotExist gives 0, 0, false, nil.
-  - Any other error returns err.
-  - err nil with no file gives nil.
-  - A found file proceeds.
-  - Correct.
-- `waitForFixtureProcessesToExit`: the first scan is immediate and later scans wait on the ticker; `defer Stop` runs on every return path. Correct.
-- `copyHubTemplate`: the cleanup is registered after the copy, so it runs before the temp dir is removed. Correct.
-- New landingshed and runpusher tier0 tests (JoinQueue, LandPrefix, GateChainCommit, GitHub owed push, SettleParent, HasParentWork, ClearRecordedGap): each row's expectation follows from its inputs as written, and no assertion is tautological. Correct.
-- Reworked loomcli flow steps, checked for state leaks from step order:
-  - `readsGatherRunsStep` tolerates an origin record the peers step already removed.
-  - The wiring pair-hub ordering reseeds the darn and gate configs before each step reads them.
-  - No wrong expectation found.
+Findings: none.
 
-**Findings**
+Tool calls:
+1. `prepush.go`: `guardedCommit` and `guardedPush`, the callers of `pullRequestRecordCommitter`, `wiring.go:245-275` (`sketchFinish`) and `arm.go` (`recipeHasEngine`). My context lacked them, and I needed them to check whether `committed` and `err` can co-occur, whether refusal can be nil, and whether eager evaluation has side effects.
+2. `landlocally_integration_test.go`: `parentFixture.finalize` and the uses of `"four"`. My context lacked them, and I needed them to check whether the new step's `finalize("four")` adds state for the later step.
 
-None. Every changed function keeps its inputs, branch order, error and failure-kind branches, and read laziness, and every refusal and notice keeps its words. The one eager evaluation, `tented()` in `pullRequestRecordCommitter` (landingdeps.go:621), is a side-effect-free env read and changes no result, so it is not a defect.
-
-**Tool calls**
-
-None.
+No throwaway repositories created.

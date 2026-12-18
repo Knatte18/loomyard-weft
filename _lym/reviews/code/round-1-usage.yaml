@@ -10,16 +10,16 @@ review:
     engine: claude
     model: opus
     effort: medium
-    start: 2026-12-18T12:23:53Z
-    end: 2026-12-18T13:30:46.267606289+01:00
-    wall_seconds: 413.267606289
+    start: 2026-12-18T12:39:15Z
+    end: 2026-12-18T13:45:15.05437842+01:00
+    wall_seconds: 360.05437842
     tokens_known: true
-    fresh_tokens: 418057
-    cache_read_tokens: 7896608
+    fresh_tokens: 480258
+    cache_read_tokens: 12889323
     forks: 3
-    fork_fresh_tokens: 36516
-    fork_cache_read_tokens: 2798520
-    fork_fresh_share: 0.08734694072817821
+    fork_fresh_tokens: 76561
+    fork_cache_read_tokens: 4295254
+    fork_fresh_share: 0.15941639701993512
 seed:
     - engine: claude
       model: sonnet
