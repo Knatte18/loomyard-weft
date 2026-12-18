@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:38:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:38:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## R1 trial-step3-rer-c9a015-decisions
@@ -1521,6 +1521,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 21:38 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T2 budget-findings-halt-landing
 - 12-18 21:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:27 board-write by operator: changed T9 beam-stop-strand-followup-637556: depends_on; changed T7 raddle-cross-hub-depends: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed F2 trial-step3-rer-c9a015-decisions: depends_on; removed T15 dobby-catchup-board-ahead; removed T3 trial-step3-rer-1b9c97-decisions
 - 12-18 21:24 board-write by ly:orch: changed T4 tent-local-tcp-blocks-vstest: released, status draft → none; changed T5 tent-session-bytes-overrun: released, status draft → none, because Draft offer closed-area: release T4 and T5; no operator hold, farm wait or disabled tool in their bodies
