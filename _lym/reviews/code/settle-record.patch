@@ -1,0 +1,2261 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 677571203..25c32a017 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -105,7 +105,7 @@ Once the farm machine answers `ssh <destination>`, `lym gate farm pair` or `lym
+ and so does any gate call that may send tier runs to the farm while no farm is connected, at most once a minute.
+ A changed host key, a refused key or a failed start on the farm machine is a refusal naming its cause.
+ A start logs in as the hub's chosen peer with this machine's key for that peer, and sends the word `start`.
+-The login's stdin holds the hub's pairing and `gate.farm.slots`.
++The login's stdin holds the hub's pairing.
+ The farm machine's forced command, its login, hands the start to `lym farm entry`,
+ which starts the farm's server in a session of its own, as the farm user, with its output in a log.
+ A start fetches no build.
+@@ -694,21 +694,21 @@ lym config gate --layer machine --set farm.tier_parallel.<farm machine>.tier1=8
+ A run that falls back to the caller's machine, or is rerun there after the farm gave no verdict,
+ keeps the caller's own settings.
+ 
+-The farm's server offers two run slots per 16 hardware threads, and at least one; every paired hub's runs share them.
+-`gate.farm.slots` sets another count, which `lym gate farm start` passes the server it starts, and it takes a machine override:
++The farm's server offers the sum of the slots its machine approves its peers with, and every paired hub's runs share them.
++Each peer's runs take at most its own `--slots`, which the farm machine's operator sets:
+ 
+ ```
+-lym config gate --layer machine --set farm.slots=4
++lym peer approve <machine> --slots 4
+ ```
+ 
+-`lym gate farm start` starts the farm's server while the connected farm offers fewer slots than `gate.farm.slots` names;
+-the running server then drains, ending once its active runs have, and the new server serves with the new count.
+-A start that names fewer slots than the running server offers joins it and leaves its count as it is.
+-So two hubs paired with one farm machine under different counts never replace each other's server: the larger count holds,
+-and `lym gate farm pair` says so.
+-A lower count holds once the running server is stopped with `kill <pid>` as the farm user on the farm machine
+-and started again with `lym gate farm start`.
+-The restart after an update keeps the count the server started with.
++The server reads the sum again at every lease and resizes its pool while it runs,
++so an approval that raises a cap takes effect with no restart, and its queue report names the current pool.
++A pool that shrinks leaves the runs that hold slots alone, and grants nothing new until enough of them end.
++`lym peer approve` prints the sum beside the count that suits the machine's hardware threads, two per 16 and at least one;
++a sum above the machine's threads is named there and never refused.
++No hub's config names a count: `gate.farm.slots` is retired.
++Every reconcile drops it from the hub's gate config, and a machine file that still sets it loads with a warning
++naming `lym config gate --layer machine --unset farm.slots`.
+ 
+ ## Throttling a farm machine for a while
+ 
+@@ -735,7 +735,7 @@ A machine whose throttle record cannot be read is listed with the cause, and `of
+ 
+ The throttle is machine state in the farm machine's directory under the per-user lym state directory, `farm-machines/<host>-<port>/throttle.json`,
+ never a config edit, so ending it leaves no config behind.
+-While no throttle is on, `gate.farm.slots` and `gate.farm.tier_parallel` apply.
++While no throttle is on, the farm machine's approved slots and `gate.farm.tier_parallel` apply.
+ A gate call placed while a throttle is on records its end as `throttled_until` in its placement record,
+ and its summary line says `farm-throttled` after its host.
+ The farm field of reed's status bar shows the throttle and its end, and a click on the field turns it on for 4h, or off.
+diff --git a/docs/overview.md b/docs/overview.md
+index 763dfff57..6fe199a08 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1357,8 +1357,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `gate.farm.transport`, `direct` in the template, has the farm dial the listener; a machine that takes no inbound connection sets `ssh` on its machine layer,
+   and the listener then keeps an SSH session whose reverse forward carries the farm's dial of the port the farm machine pins for the hub, on its loopback, to it.
+   A tier run on the farm takes the tier's `gate.farm.tier_parallel.<farm machine>` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
+-  `gate.farm.slots` is the run slot count a start passes the farm's server, and a running server keeps the larger of its own count and the one a start names;
+-  0, the template's value, keeps two per 16 of the farm's hardware threads.
++  The farm's server offers the sum of the slots its machine approves its peers with, read again at every lease and resized live;
++  `gate.farm.slots` is retired, and every reconcile drops it.
+   `lym gate farm throttle on [--for <duration>] [<farm-machine>]` holds a farm machine at one slot and a parallel of 2 for every hub on this machine
+   until the duration, 4h by default, runs out or `lym gate farm throttle off` ends it; `lym gate farm throttle status` lists each paired farm machine's throttle.
+   The throttle is machine state in the farm machine's directory, never a config edit, and a gate call placed under it says so in its placement record and summary line.
+diff --git a/internal/configengine/doc.go b/internal/configengine/doc.go
+index 8c0a80029..8ef44452b 100644
+--- a/internal/configengine/doc.go
++++ b/internal/configengine/doc.go
+@@ -96,6 +96,7 @@
+ // [Unset] removes an old name as any other key.
+ //
+ // A [Spec]'s `CrossMoves` is the table of keys that move into the module from another module, each a [CrossMove].
++// A Drop entry in it names a key no loader reads any more, of the module or another, which every reconcile removes.
+ // Its `MovedAway` maps each old key that such a table took out of the module to its full new name.
+ // [MovedAwayName] answers that name.
+ // [ValidateLocal] and [Set] refuse such a key, naming the new full name and the set that writes it there.
+diff --git a/internal/configengine/layers.go b/internal/configengine/layers.go
+index b2779d376..e7b8cafbd 100644
+--- a/internal/configengine/layers.go
++++ b/internal/configengine/layers.go
+@@ -109,7 +109,8 @@ const (
+ // the key still loads from the hub layers, and only the run-settings refusal reads the map.
+ // MovedKeys maps each old dotted key the module has moved to its new dotted path;
+ // the local rule, the loads and a set refuse an old name.
+-// CrossMoves is the table of keys other modules hand to this one, each entry naming the old module, key and new path.
++// CrossMoves is the table of keys other modules hand to this one, each entry naming the old module, key and new path;
++// a Drop entry instead names a key, of this module or another, that every reconcile removes.
+ // MovedAway maps each old dotted key that another module's table moved out of this module to its full new name;
+ // the local rule and a set refuse such a key, naming the new full name.
+ // SeedOnly marks the module whose file is the operator's registry: it is seeded whole and never pruned to the template,
+@@ -141,11 +142,31 @@ type Spec struct {
+ // Path is the dotted path in the owning module the key moves to; an empty Path names the owning module's root.
+ // ScalarLeaf is the leaf a non-mapping value at Key lands at under Path, such as `model`;
+ // when it is empty, that value lands at Path itself.
++// Drop removes every leaf under Key from the old module's files, with no new place, so Path and ScalarLeaf are unused;
++// Module may then name the owning module itself.
++// It retires a key whose value no loader reads any more, never one whose value another key takes over.
+ type CrossMove struct {
+ 	Module     string
+ 	Key        string
+ 	Path       string
+ 	ScalarLeaf string
++	Drop       bool
++}
++
++// Leaves expands the move's old area in document to a table mapping each leaf under area to the same leaf under newArea.
++// prefix holds one key per level and leads to the mapping area and newArea are relative to.
++// A non-mapping value at area maps to newArea, joined with ScalarLeaf when that is set.
++// A Drop entry maps every leaf to the empty path, which a key move drops.
++// An absent area yields an empty table, and a document that does not parse is an error.
++func (m CrossMove) Leaves(document []byte, prefix []string, area, newArea string) (map[string]string, error) {
++	table, err := yamlengine.AreaLeafMoves(document, prefix, area, newArea, m.ScalarLeaf)
++	if err != nil || !m.Drop {
++		return table, err
++	}
++	for old := range table {
++		table[old] = ""
++	}
++	return table, nil
+ }
+ 
+ // MovedAwayName reports whether another module's move table took path out of the module.
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 182bffc68..e313ac64c 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -292,7 +292,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 				wantMachineKeys = []string{"hub_max_runs"}
+ 			}
+ 			if m.Name == "gate" {
+-				wantMachineKeys = []string{"farm.listen", "farm.peers", "farm.slots", "farm.ssh", "farm.tier_parallel", "farm.transport", "slots", "tier_parallel"}
++				wantMachineKeys = []string{"farm.listen", "farm.peers", "farm.ssh", "farm.tier_parallel", "farm.transport", "slots", "tier_parallel"}
+ 			}
+ 			if m.Name == "desktop" {
+ 				wantMachineKeys = []string{"buttons", "window_command", "window_placement", "window_wait_ms"}
+diff --git a/internal/configreg/runsettings.go b/internal/configreg/runsettings.go
+index cf2f91940..857523aa1 100644
+--- a/internal/configreg/runsettings.go
++++ b/internal/configreg/runsettings.go
+@@ -367,7 +367,7 @@ func (s *SettingsMover) Move(document []byte, prefix []string) ([]byte, []string
+ // crossMoveTable returns the leaf table of every registered module's cross-module moves.
+ // The table covers the object at prefix of document.
+ // Each CrossMoves entry expands its old area, `<entry.Module>[.<entry.Key>]`, to the leaves document holds under it;
+-// each leaf maps to the same leaf under the new area, `<module>[.<entry.Path>]`.
++// each leaf maps to the same leaf under the new area, `<module>[.<entry.Path>]`, or to the empty path for a Drop entry.
+ // The table's keys are relative to prefix, so it passes to yamlengine.MoveKeys unchanged.
+ // When probed is set, object is the mapping at prefix, nil for none, and an area it lacks is passed over unexpanded.
+ func (s *SettingsMover) crossMoveTable(document []byte, prefix []string, object *yaml.Node, probed bool) (map[string]string, error) {
+@@ -377,7 +377,7 @@ func (s *SettingsMover) crossMoveTable(document []byte, prefix []string, object
+ 		if probed && valueAt(object, area) == nil {
+ 			continue
+ 		}
+-		leaves, err := yamlengine.AreaLeafMoves(document, prefix, area, dottedPath(owned.owner, owned.move.Path), owned.move.ScalarLeaf)
++		leaves, err := owned.move.Leaves(document, prefix, area, dottedPath(owned.owner, owned.move.Path))
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -459,6 +459,8 @@ func moveLines(changes []yamlengine.Move, name func(path string) string) []strin
+ 			lines = append(lines, fmt.Sprintf("dropped %s, which was null", oldName))
+ 		case yamlengine.MoveDroppedNewSet:
+ 			lines = append(lines, fmt.Sprintf("dropped %s, since %s is set", oldName, newName))
++		case yamlengine.MoveDropped:
++			lines = append(lines, fmt.Sprintf("dropped %s, which no loader reads", oldName))
+ 		}
+ 	}
+ 	return lines
+diff --git a/internal/configreg/runsettings_test.go b/internal/configreg/runsettings_test.go
+index bf22f1dc5..b75ad320e 100644
+--- a/internal/configreg/runsettings_test.go
++++ b/internal/configreg/runsettings_test.go
+@@ -497,6 +497,12 @@ func TestMoveSettings(t *testing.T) {
+ 				"moved motif.discussion_max_bounces to motif.discussion.max_bounces",
+ 			},
+ 		},
++		{
++			name:      "a retired gate.farm.slots is dropped and said, and the farm's other keys stay",
++			document:  "{gate: {farm: {slots: 4, enabled: true}}}\n",
++			want:      "{gate: {farm: {enabled: true}}}\n",
++			wantLines: []string{"dropped gate.farm.slots, which no loader reads"},
++		},
+ 		{
+ 			name:      "an old discussion leaf whose motif leaf is set is dropped",
+ 			document:  "{loom: {discussion: {max_bounces: 1}}, motif: {discussion: {max_bounces: 3}}}\n",
+diff --git a/internal/configsync/configsync_test.go b/internal/configsync/configsync_test.go
+index cc2c23ea8..804ac4e5f 100644
+--- a/internal/configsync/configsync_test.go
++++ b/internal/configsync/configsync_test.go
+@@ -1450,6 +1450,15 @@ func TestReconcileHubWideAt_MovesAcrossModules(t *testing.T) {
+ 			},
+ 			files: map[string]string{"tapestry": tapestryPlan, "loom": loomDiscussion, "motif": motifStandard},
+ 		},
++		{
++			crossMoveRow: crossMoveRow{
++				name:      "RetiredFarmSlotsIsDroppedAndTheOtherFarmKeysStay",
++				apply:     true,
++				wantDocs:  map[string]map[string]any{"gate": {"farm": map[string]any{"enabled": true}}},
++				wantMoved: []string{"gate.yaml dropped gate.farm.slots, which no loader reads"},
++			},
++			files: map[string]string{"gate": "farm:\n  slots: 4\n  enabled: true\n"},
++		},
+ 		{
+ 			crossMoveRow: crossMoveRow{
+ 				name:       "RemoveRetiredStubsRemovesTheStub",
+diff --git a/internal/configsync/crossmove.go b/internal/configsync/crossmove.go
+index 44447802d..21b5500d1 100644
+--- a/internal/configsync/crossmove.go
++++ b/internal/configsync/crossmove.go
+@@ -101,13 +101,16 @@ func crossMoveLines(oldFile, oldModule, newModule string, changes []yamlengine.M
+ 			lines = append(lines, fmt.Sprintf("%s dropped %s, which was null", oldFile, oldName))
+ 		case yamlengine.MoveDroppedNewSet:
+ 			lines = append(lines, fmt.Sprintf("%s dropped %s, since %s is set", oldFile, oldName, newName))
++		case yamlengine.MoveDropped:
++			lines = append(lines, fmt.Sprintf("%s dropped %s, which no loader reads", oldFile, oldName))
+ 		}
+ 	}
+ 	return lines
+ }
+ 
+ // moveAcrossModules moves, over layer's files, every key that a registered module's CrossMoves names into that module.
+-// Each old leaf lands at the same leaf path in the owning module's file at the same layer.
++// Each old leaf lands at the same leaf path in the owning module's file at the same layer;
++// the leaves of a Drop entry are removed from the old file and land nowhere.
+ // When that file is absent and a value lands, it starts as the sparse header at a base layer and empty elsewhere.
+ // An old file the move empties becomes the retired stub, the sparse header or nothing, as the layer and module decide.
+ // It returns one Result per file it creates, rewrites, stubs or removes, with the Moved lines on the old file's result.
+@@ -147,7 +150,7 @@ func moveAcrossModules(layer crossLayer, apply bool, pending pendingFiles) ([]Re
+ 			if err != nil {
+ 				return nil, &FileError{Module: errorModule(entry.Module), Path: oldPath, Err: fmt.Errorf("read config for %s: %w", entry.Module, err)}
+ 			}
+-			table, err := yamlengine.AreaLeafMoves(oldDocument, nil, entry.Key, entry.Path, entry.ScalarLeaf)
++			table, err := entry.Leaves(oldDocument, nil, entry.Key, entry.Path)
+ 			if err != nil {
+ 				return nil, &FileError{Module: errorModule(entry.Module), Path: oldPath, Err: fmt.Errorf("move the keys of %s to %s: %w", entry.Module, owner.Name, err)}
+ 			}
+diff --git a/internal/farmlive/ownuser_integration_linux_test.go b/internal/farmlive/ownuser_integration_linux_test.go
+index f86806e00..b3fa9fe58 100644
+--- a/internal/farmlive/ownuser_integration_linux_test.go
++++ b/internal/farmlive/ownuser_integration_linux_test.go
+@@ -37,7 +37,7 @@ func farmUserOptions(t *testing.T, installDir, buildID, runnerBinary string) far
+ 	return farmserve.Options{
+ 		InstallDir: installDir, ToolchainParent: t.TempDir(), StatusDir: t.TempDir(), PolicyFile: policy,
+ 		ToolLines: func() (string, string) { return "", "" }, AnyLoopback: true, StandIns: true,
+-		BuildID: buildID, RunnerBinary: runnerBinary, Machine: "osl46", Slots: 1,
++		BuildID: buildID, RunnerBinary: runnerBinary, Machine: "osl46",
+ 		Timing: farmwire.DefaultTiming(), Backoff: farmserve.DefaultBackoff(),
+ 	}
+ }
+diff --git a/internal/farmlive/update_integration_linux_test.go b/internal/farmlive/update_integration_linux_test.go
+index faf9aaeb0..c78eaee21 100644
+--- a/internal/farmlive/update_integration_linux_test.go
++++ b/internal/farmlive/update_integration_linux_test.go
+@@ -74,8 +74,8 @@ func serveUpdatingFarm(t *testing.T, opts farmlisten.Options, stop func(), insta
+ 			t.Logf("farm server stderr:\n%s", stderr)
+ 		}
+ 	})
+-	argv := append(append([]string{installed, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", farmkit.ShortDir(t), farmwire.SlotsFlag, "1"},
+-		farmkit.ProbeFlags(t)...), flags...)
++	argv := append(append([]string{installed, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", farmkit.ShortDir(t)},
++		farmkit.ProbeFlagsWithPolicy(t, farmkit.PolicyFile(t, farmkit.PeerPolicy(1)))...), flags...)
+ 	server := lymbin.StartFarm(t, argv, farmkit.Pairing(t, farmkit.Token, filepath.Dir(installed), opts.Addr), stderr)
+ 	return updatingFarm{listener: opts, stopListener: stop, server: server, installed: installed}
+ }
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index fa3f8ae17..81b12ab80 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -725,6 +725,24 @@ func farmStatus(location *lymcwd.Location) (map[string]any, error) {
+ 	return farmStatusOf(record, live), nil
+ }
+ 
++// farmPool returns the slot count of farm: the pool of queue, the farm's last queue report.
++// A farm with no report, or one of an earlier build that reports no pool, has the slots its Hello named.
++func farmPool(farm farmlisten.Farm, queue *farmwire.QueueReport) int {
++	if queue != nil && queue.Pool > 0 {
++		return queue.Pool
++	}
++	return farm.Slots
++}
++
++// heldFarmsStatus returns the status objects of farms, whose slots are farmPool of queue.
++func heldFarmsStatus(farms []farmlisten.Farm, queue *farmwire.QueueReport) []map[string]any {
++	var described []map[string]any
++	for _, farm := range farms {
++		described = append(described, map[string]any{"machine": farm.Machine, "slots": farmPool(farm, queue), "build_id": farm.BuildID})
++	}
++	return described
++}
++
+ // farmStatusOf returns the farm object of `lym gate status` for the state record of a listener.
+ // live says whether that listener is running and bound.
+ // A live listener that keeps an SSH forward adds it, with whether it holds and why its last session ended.
+@@ -732,8 +750,9 @@ func farmStatus(location *lymcwd.Location) (map[string]any, error) {
+ func farmStatusOf(record farmlisten.State, live bool) map[string]any {
+ 	farms := []map[string]any{}
+ 	if live {
+-		for _, farm := range record.HeldFarms() {
+-			farms = append(farms, map[string]any{"machine": farm.Machine, "slots": farm.Slots, "build_id": farm.BuildID})
++		farms = append(farms, heldFarmsStatus(record.Farms, record.Queue)...)
++		for _, link := range record.Others {
++			farms = append(farms, heldFarmsStatus(link.Farms, link.Queue)...)
+ 		}
+ 	}
+ 	status := map[string]any{"address": record.Address, "live": live, "farms": farms}
+@@ -792,7 +811,7 @@ func farmStatusOf(record farmlisten.State, live bool) map[string]any {
+ 			status["hold"] = record.Queue.Hold
+ 		}
+ 	}
+-	status["slots"], status["holders"], status["queue"] = farm.Slots, holders, queued
++	status["slots"], status["holders"], status["queue"] = farmPool(farm, record.Queue), holders, queued
+ 	return status
+ }
+ 
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 915ba2f86..1501650a5 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -1088,30 +1088,6 @@ func TestFarmLackingWarning(t *testing.T) {
+ 	})
+ }
+ 
+-func TestOffersSlots(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name  string
+-		farm  farmlisten.Farm
+-		slots int
+-		want  bool
+-	}{
+-		{"TheConfiguredCount", farmlisten.Farm{Slots: 3}, 3, true},
+-		{"FewerSlots", farmlisten.Farm{Slots: 2}, 3, false},
+-		{"MoreSlotsAnotherHubNamed", farmlisten.Farm{Slots: 4}, 3, true},
+-		{"NoConfiguredCount", farmlisten.Farm{Slots: 2}, 0, true},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			if got := offersSlots(tt.farm, tt.slots); got != tt.want {
+-				t.Errorf("offersSlots(%+v, %d) = %v; want %v", tt.farm, tt.slots, got, tt.want)
+-			}
+-		})
+-	}
+-}
+-
+ // interfaceAddrs returns the interface addresses of the IP texts.
+ func interfaceAddrs(ips ...string) []net.Addr {
+ 	addrs := make([]net.Addr, len(ips))
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 245189ffa..04611b2f7 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -93,15 +93,14 @@
+ // The start logs in as the hub's chosen peer and sends the word `start` with a farmwire.Handoff on stdin.
+ // The farm machine's entry starts the farm's server in a session of its own, with its output in a log.
+ // The token, the digest and the candidate addresses travel only on the SSH connection's stdin.
+-// The handoff holds `gate.farm.slots`, which the entry passes to the server's probe and serve modes.
+ // A farm that holds a release swaps to another only by update.
+ // The start fetches no build.
+ // The farm's lym changes by a signed release a connected caller pushes or by a run of the peer setup script.
+ // That script installs the operator's own lym.
+ // A lym there that cannot run answers no login at all, and the peer setup script installs the operator's lym again.
+ // A farm server already running takes a handed pairing beside its others.
+-// It drains instead for a server of another handshake version or of more slots.
+-// So hubs that name different slot counts never replace each other's server, and the larger count holds.
++// It drains instead for a server of another handshake version.
++// Its slots are the sum of the caps the farm machine approves its peers with, which no hub's config names.
+ // A gate call in a hub's own worktree with the farm on and `gate.farm.listen` empty runs pair detached, with no `--ssh`.
+ // It does so once the hub has a chosen peer.
+ // With no `gate.farm.peers` it also does so for a paired farm machine.
+@@ -122,8 +121,6 @@
+ // The way forward is `lym machine start` on that peer, once each machine approves the other.
+ // A hub with several live peers starts the chosen peer's server alone.
+ // A gate call that may send tier runs to the farm starts nothing while its peer is barred.
+-// It also starts one while the connected farm offers fewer slots than `gate.farm.slots` names,
+-// and the running server drains for it.
+ // It refuses outside every hub, with `gate.farm.enabled` false and while `gate.farm.listen` or `gate.farm.ssh` is empty.
+ // It starts the hub's listener first when none runs.
+ // Under `gate.farm.transport` ssh it then waits, within a bound, for the listener's SSH forward to hold.
+diff --git a/internal/gatecli/farmlink_integration_linux_test.go b/internal/gatecli/farmlink_integration_linux_test.go
+index 30bf255e3..44dbf24dd 100644
+--- a/internal/gatecli/farmlink_integration_linux_test.go
++++ b/internal/gatecli/farmlink_integration_linux_test.go
+@@ -28,7 +28,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/farmserve"
+-	"github.com/Knatte18/lymnet/farmwire"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/testkit/farmkit"
+ )
+@@ -152,10 +151,10 @@ func TestAnOwnUserRunnerTakesRunsOverThePeerLink(t *testing.T) {
+ 		},
+ 		farmserve.OwnUserServeArgs(),
+ 		[]string{
+-			farmwire.SlotsFlag, "1", "-test-root", newFarmTestRoot(t), "-test-bound", "1",
++			"-test-root", newFarmTestRoot(t), "-test-bound", "1",
+ 			"-test-backoff", farmTestWait, "-test-hubs-recheck", linkHubsRecheck,
+ 		},
+-		farmkit.ProbeFlags(t),
++		farmkit.ProbeFlagsWithPolicy(t, farmkit.PolicyFile(t, farmkit.PeerPolicy(1))),
+ 	)
+ 	lymbin.StartUnprivilegedFarm(t, argv, nil, stderr)
+ 	pidFile := filepath.Join(installDir, lymdirs.FarmServerPidName)
+diff --git a/internal/gatecli/farmpeerlink_integration_linux_test.go b/internal/gatecli/farmpeerlink_integration_linux_test.go
+index d566f196b..d18cd8dcd 100644
+--- a/internal/gatecli/farmpeerlink_integration_linux_test.go
++++ b/internal/gatecli/farmpeerlink_integration_linux_test.go
+@@ -19,7 +19,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+-	"github.com/Knatte18/lymnet/farmwire"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/testkit/farmkit"
+ )
+@@ -226,11 +225,11 @@ func TestHoldsOnTheFarm(t *testing.T) {
+ 
+ // startFarm pairs the hub and starts the farm server on a policy that accepts the kit's peer for one slot.
+ // It then waits for the server's report.
+-// The server has two slots, so the peer's cap of one is the slot count the listener records.
++// The server's pool is the sum of the policy's caps, so the peer's cap of one is the slot count the listener records.
+ func (l *peerLink) startFarm(t *testing.T) {
+ 	t.Helper()
+ 	l.policyPath = farmkit.PolicyFile(t, peerPolicy(farmkit.Origin, 1))
+-	l.serverFlags = []string{farmwire.SlotsFlag, "2", "-test-policy", l.policyPath, "-test-policy-recheck", "1s"}
++	l.serverFlags = []string{"-test-policy", l.policyPath, "-test-policy-recheck", "1s"}
+ 	l.setKeys(t, "true", "", "[]")
+ 	l.rig.startFarm(t, l.serverFlags...)
+ 	l.awaitAdmitted(t)
+@@ -287,7 +286,7 @@ func (l *peerLink) reachFarmThroughMatchingSSH(t *testing.T) {
+ 	l.reaches(t)
+ 	state, _, err := farmlisten.ReadState(l.rig.paths)
+ 	if err != nil || state.Queue == nil || state.Queue.Slots != 1 {
+-		t.Errorf("listener queue = %+v, %v; want the peer's one slot of the two", state.Queue, err)
++		t.Errorf("listener queue = %+v, %v; want the peer's one slot", state.Queue, err)
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index d46cb7674..209c4832a 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -120,7 +120,8 @@ func (l listenerLeaser) Farm() (farmView, error) {
+ 		return farmView{}, &farmRefusal{since: record.RefusedSince, cause: record.DownReason(live)}
+ 	}
+ 	farm := record.Farms[0]
+-	view := farmView{machine: farm.Machine, queue: farmwire.QueueReport{Slots: farm.Slots}, threads: farm.Threads, since: farm.Since}
++	// The Hello's slot count is the farm's pool, which stands for both counts until the farm's first queue report.
++	view := farmView{machine: farm.Machine, queue: farmwire.QueueReport{Slots: farm.Slots, Pool: farm.Slots}, threads: farm.Threads, since: farm.Since}
+ 	if record.Queue != nil {
+ 		view.queue = *record.Queue
+ 	}
+@@ -341,7 +342,8 @@ func (e *execution) notePlacement(run tierRun, placement gateslot.PlacementRecor
+ 			"local_slots", choice.LocalSlots, "local_holders", len(choice.LocalHolders), "local_waiters", len(choice.LocalWaiters),
+ 			"farm_host", choice.FarmHost, "waiting", choice.Waiting, "priority", choice.Priority, "local_unread", choice.LocalUnread)
+ 		if queue := choice.FarmQueue; queue != nil {
+-			fields = append(fields, "farm_slots", queue.Slots, "farm_holders", len(queue.Holders), "farm_queued", len(queue.Queued), "farm_hold", queue.Hold)
++			fields = append(fields, "farm_slots", queue.Slots, "farm_pool", queue.Pool,
++				"farm_holders", len(queue.Holders), "farm_queued", len(queue.Queued), "farm_hold", queue.Hold)
+ 		}
+ 	}
+ 	if placement.ThrottledUntil != nil {
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 42ff4a98e..3b9cb4671 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -376,6 +376,13 @@ func (r *farmRig) connect(t *testing.T, flags ...string) {
+ 	r.awaitState(t, "the farm is connected", func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+ }
+ 
++// peerCapFlags returns the serve flag that gives the server a policy capping the kit's peer at slots, the farm's pool.
++// A flag given after the kit's own policy flag wins.
++func peerCapFlags(t *testing.T, slots int) []string {
++	t.Helper()
++	return []string{"-test-policy", farmkit.PolicyFile(t, farmkit.PeerPolicy(slots))}
++}
++
+ // reconnect starts a farm server again on the listener the rig paired, once the listener holds no farm.
+ // It waits until the listener holds the new one.
+ func (r *farmRig) reconnect(t *testing.T, flags ...string) {
+@@ -802,8 +809,8 @@ func TestFarmLeaseFlowsOnOneLiveFarm(t *testing.T) {
+ 			}
+ 		}
+ 	})
+-	// Two slots let a stalled run and a run beside it hold the farm at once.
+-	rig.connect(t, farmwire.SlotsFlag, "2")
++	// A policy capping the peer at two slots lets a stalled run and a run beside it hold the farm at once.
++	rig.connect(t, peerCapFlags(t, 2)...)
+ 	t.Run("FarmAttempt", func(t *testing.T) { runAttemptRows(t, rig) })
+ 	t.Run("FallsBackAndRerunsLocally", func(t *testing.T) {
+ 		for _, tt := range cases {
+@@ -815,7 +822,7 @@ func TestFarmLeaseFlowsOnOneLiveFarm(t *testing.T) {
+ 	t.Run("CancelsAStalledClientAndCarriesAPass", rig.cancelAStalledClientAndCarryAPass)
+ 	t.Run("StatusShowsAWaitThatMovesToThisMachine", rig.showAWaitThatMovesToThisMachine)
+ 	t.Run("RerunsLocallyAfterTheServerIsCut", func(t *testing.T) { rig.rerunLocallyAfterTheServerIsCut(t, blocked) })
+-	rig.reconnect(t, farmwire.SlotsFlag, "2")
++	rig.reconnect(t, peerCapFlags(t, 2)...)
+ 	t.Run("EndsARunOfALostListener", rig.endARunOfALostListener)
+ }
+ 
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 0805b6590..5975f79c7 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -577,7 +577,7 @@ func entryFailure(what, destination string, target sshTarget, err error, printed
+ // It refuses while no peer is chosen, with the cause that peerCause words.
+ // It refuses a hub whose prime has no origin remote, since the pairing names the hub's origin.
+ // It logs in as the chosen peer with this machine's key for that peer, and sends the word `start`.
+-// The login's stdin holds a farmwire.Handoff: the hub's pairing and the slot count of gate.farm.slots.
++// The login's stdin holds a farmwire.Handoff with the hub's pairing.
+ // The farm machine's entry starts the farm's server there, which dials the listener.
+ // A farm server already running there takes the pairing instead, and the started one ends.
+ // It fetches no build: the farm's lym changes by a signed release or by the operator's run of the peer setup script.
+@@ -585,9 +585,8 @@ func entryFailure(what, destination string, target sshTarget, err error, printed
+ // It starts the hub's listener first when none runs.
+ // Under the SSH transport it then waits for the listener's SSH forward to hold, through which the server dials.
+ // The login, the wait and the handoff are those of handFarmPairing.
+-// Unless evenIfConnected is set, a connected farm of the chosen peer with cfg's slot count or more gets no start;
++// Unless evenIfConnected is set, a connected farm of the chosen peer gets no start;
+ // set, it hands a connected farm's server the pairing again.
+-// A connected farm that offers fewer slots than cfg names gets a start, so its server drains for the one started.
+ // It returns a line saying what it did, which holds the line the entry printed.
+ // A failed login is an error that entryFailure words.
+ // One wrapping errFarmUnreachable says the farm machine did not answer over SSH.
+@@ -607,7 +606,7 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 		return "", fmt.Errorf("read the farm listener's state: %w; way forward: re-run the same command", err)
+ 	}
+ 	chosen := record.For(peer.Name)
+-	if live && len(chosen.Farms) > 0 && !evenIfConnected && chosen.Farms[0].Peer == peer.Name && offersSlots(chosen.Farms[0], cfg.Farm.Slots) {
++	if live && len(chosen.Farms) > 0 && !evenIfConnected && chosen.Farms[0].Peer == peer.Name {
+ 		return fmt.Sprintf("the farm on %s is connected, so nothing was started", chosen.Farms[0].Machine), nil
+ 	}
+ 	binary, err := selfexec.LymBinary()
+@@ -666,7 +665,7 @@ func handFarmPairing(ctx context.Context, location *lymcwd.Location, cfg gateslo
+ 	if err != nil {
+ 		return "", fmt.Errorf("locate this machine's key for peer %s: %w; way forward: set HOME, or on Windows LOCALAPPDATA, to an absolute path, then re-run the same command", peer.Name, err)
+ 	}
+-	handoff, err := json.Marshal(farmwire.Handoff{HandshakeVersion: farmwire.HandshakeVersion, Pairing: pairing, Slots: cfg.Farm.Slots})
++	handoff, err := json.Marshal(farmwire.Handoff{HandshakeVersion: farmwire.HandshakeVersion, Pairing: pairing})
+ 	if err != nil {
+ 		return "", fmt.Errorf("encode the handoff: %w", err)
+ 	}
+@@ -686,13 +685,6 @@ func handFarmPairing(ctx context.Context, location *lymcwd.Location, cfg gateslo
+ 		cfg.Farm.SSH, strings.TrimSpace(stdout.String())), nil
+ }
+ 
+-// offersSlots reports whether farm, a connected farm, offers at least slots, the run slot count the hub's config names.
+-// A farm that offers more keeps them, since its server keeps the larger count another paired hub names.
+-// A count of 0 keeps the farm's own count, which every farm offers.
+-func offersSlots(farm farmlisten.Farm, slots int) bool {
+-	return farm.Slots >= slots
+-}
+-
+ // farmStartFromHost is the way past a refusal, inside a tent, to start the farm's listener or its server.
+ const farmStartFromHost = "run `lym gate farm start` from a host shell outside any tent"
+ 
+@@ -704,7 +696,7 @@ func farmStartCmd() *cobra.Command {
+ 		Short:       "start the farm's server over SSH unless a farm is connected",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `start reaches the farm machine of the hub's chosen peer over SSH as the farm user, with this machine's key for that peer.
+-It sends the word start, with the hub's pairing and ` + keyName(gateslot.FarmSlotsKey) + ` on stdin, and the farm machine's entry starts the farm's server there.
++It sends the word start, with the hub's pairing on stdin, and the farm machine's entry starts the farm's server there.
+ The chosen peer's destination replaces ` + keyName(gateslot.FarmSSHKey) + `, and start refuses while no peer is chosen, naming the way forward.
+ A hub with several live peers starts the chosen peer's server alone.
+ start refuses a chosen peer that serves as its own user, which dials this machine itself:
+@@ -715,9 +707,8 @@ start keeps this hub's lym build, and removes the kept builds that no connected
+ A farm server already running there takes the pairing beside the ones it serves.
+ Under ` + keyName(gateslot.FarmTransportKey) + ` ssh, start first waits for the listener's SSH forward to hold,
+ since the farm dials through it; a forward that does not hold is a refusal naming its cause.
+-start first starts the hub's listener when none runs, and starts nothing while the chosen peer's farm is connected,
+-unless that farm offers fewer slots than ` + keyName(gateslot.FarmSlotsKey) + ` names:
+-its server then drains, ending once its active runs have, and the server started serves with the new count.
++start first starts the hub's listener when none runs, and starts nothing while the chosen peer's farm is connected.
++The farm's slots are the sum of the caps its machine approves its peers with, which its server reads at every lease.
+ Concurrent starts run one, and a later one answers that a start runs.
+ --repin makes the listener send the farm a repin naming the release key this machine trusts,
+ which is the only way the farm's release pin is replaced.
+diff --git a/internal/gatecli/farmthrottle.go b/internal/gatecli/farmthrottle.go
+index 2a91b30e1..f3645fb9c 100644
+--- a/internal/gatecli/farmthrottle.go
++++ b/internal/gatecli/farmthrottle.go
+@@ -469,7 +469,7 @@ func farmThrottleCmd() *cobra.Command {
+ 		Short: "hold a farm machine at one slot and a parallel of 2 for a while",
+ 		Long: `A throttle holds a farm machine at one run slot and a parallel of 2 for every tier this machine sends there, from every hub on this machine.
+ It is machine state under the per-user lym state directory, never a config edit, so ending it leaves no config behind.
+-While no throttle is on, ` + keyName(gateslot.FarmSlotsKey) + ` and ` + keyName(gateslot.FarmTierParallelKey) + ` apply.
++While no throttle is on, the farm machine's approved slots and ` + keyName(gateslot.FarmTierParallelKey) + ` apply.
+ ` + "`lym gate farm throttle on`" + ` sets one, ` + "`lym gate farm throttle off`" + ` ends it,
+ and ` + "`lym gate farm throttle status`" + ` lists each paired farm machine's.`,
+ 		// ArbitraryArgs lets a mistyped subcommand reach GroupRunE, which names it.
+@@ -500,7 +500,7 @@ func farmThrottleSetCmd(on bool) *cobra.Command {
+ 	var duration time.Duration
+ 	var click throttleClick
+ 	verb, short := reedengine.FarmThrottleOffVerb, "end a farm machine's throttle"
+-	long := `off ends the throttle of the farm machine named, so the gate config's ` + keyName(gateslot.FarmSlotsKey) + ` and ` +
++	long := `off ends the throttle of the farm machine named, so the farm machine's approved slots and the gate config's ` +
+ 		keyName(gateslot.FarmTierParallelKey) + ` apply again to the runs placed after it.`
+ 	if on {
+ 		verb, short = reedengine.FarmThrottleOnVerb, "hold a farm machine at one slot and a parallel of 2 for a while"
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 1a468e917..d103b8869 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -337,9 +337,7 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 	if otherPeer != "" {
+ 		farmStart = otherPeer
+ 	}
+-	farmSlots := farmSlotsLine(cfg.Farm.Slots)
+ 	lines := append([]string{setupLine, farmStart}, furtherPeers...)
+-	lines = append(lines, farmSlots)
+ 	toolchainUnread := anchorToolchainLine(ctx, cfg, location)
+ 	if toolchainUnread != "" {
+ 		lines = append(lines, toolchainUnread)
+@@ -350,7 +348,7 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 	return output.Ok(out, map[string]any{
+ 		"hub": hubName, "listen": address, "sha256": digest, "listen_changed": changed,
+ 		"ssh": cfg.Farm.SSH, "setup_script": setupScript, "farm_trusts_key": trustsKey, "farm_lacks": lacking,
+-		"farm_start": farmStart, "further_peers": furtherPeers, "farm_slots": farmSlots, "toolchain_unread": toolchainUnread,
++		"farm_start": farmStart, "further_peers": furtherPeers, "toolchain_unread": toolchainUnread,
+ 	})
+ }
+ 
+@@ -504,21 +502,6 @@ func pairDialingPeer(ctx context.Context, out io.Writer, location *lymcwd.Locati
+ 	})
+ }
+ 
+-// farmSlotsLine says which run slot count the farm's server offers once a start names slots, the hub's configured count.
+-// A running server keeps the larger of its own count and the named one.
+-// So two hubs that name different counts never replace each other's server.
+-func farmSlotsLine(slots int) string {
+-	key := keyName(gateslot.FarmSlotsKey)
+-	if slots == 0 {
+-		return fmt.Sprintf("%s names no count, so a running farm server keeps its own, "+
+-			"and a server this start starts offers two run slots per 16 hardware threads", key)
+-	}
+-	return fmt.Sprintf("%s is %d: a running farm server keeps the larger of its own count and %d, "+
+-		"so a larger count another paired hub names holds; "+
+-		"a lower count holds once that server is stopped with `kill <pid>` as the farm user on the farm machine and started again with `lym gate farm start`",
+-		key, slots, slots)
+-}
+-
+ // ensureFarmToken returns the token the file at path holds in hex.
+ // With no file it first writes a new token read from random, readable by its owner alone.
+ // Concurrent calls on one path return one token.
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 3d1b0bbf9..7fe5bce56 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -332,11 +332,10 @@ func TestFarmPair(t *testing.T) {
+ 		t.Errorf("LoadConfig().Farm.SSH = %q, %v; want %s", cfg.Farm.SSH, err, other)
+ 	}
+ 
+-	// A start logs in with the word start and hands the farm machine's entry the hub's pairing with the slot count.
++	// A start logs in with the word start and hands the farm machine's entry the hub's pairing and no slot count.
+ 	// The stand-in for sshd runs a program that records the command word and the stdin of that login.
+ 	listen := "127.0.0.1:" + strconv.Itoa(freePort(t))
+ 	setGateKey(t, h, configengine.LayerMachine, gateslot.FarmListenKey, listen)
+-	setGateKey(t, h, configengine.LayerMachine, gateslot.FarmSlotsKey, "3")
+ 	pair()
+ 	recorded := t.TempDir()
+ 	wordFile, handoffFile := filepath.Join(recorded, "word"), filepath.Join(recorded, "handoff")
+@@ -369,8 +368,8 @@ func TestFarmPair(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if handoff.Pairing.Farm != "farm-peer" || handoff.Pairing.Origin != origin || len(handoff.Pairing.Candidates) != 1 || handoff.Pairing.Candidates[0] != listen || handoff.Slots != 3 {
+-		t.Errorf("handoff of the start = %+v; want the chosen peer farm-peer, origin %s, the one candidate %s and 3 slots", handoff, origin, listen)
++	if handoff.Pairing.Farm != "farm-peer" || handoff.Pairing.Origin != origin || len(handoff.Pairing.Candidates) != 1 || handoff.Pairing.Candidates[0] != listen || handoff.Slots != 0 {
++		t.Errorf("handoff of the start = %+v; want the chosen peer farm-peer, origin %s, the one candidate %s and no slot count", handoff, origin, listen)
+ 	}
+ 
+ 	// Under the SSH transport the listener asks the farm machine's entry for the port it pins for the hub, and forwards it.
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 9cbecbff3..183d861b4 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"time"
+ 	"unicode"
+ 
+@@ -136,8 +137,6 @@ type FarmConfig struct {
+ 	// TierParallel holds each farm's parallel for each tier it names: farm machine name to tier name to count.
+ 	// A tier with no entry for the farm a run goes to runs there with that farm machine's thread count.
+ 	TierParallel map[string]map[string]int `yaml:"tier_parallel"`
+-	// Slots is the run slots a start of the farm's server tells it to offer; 0 keeps the count the farm derives itself.
+-	Slots int `yaml:"slots"`
+ 	// Peers are the peer machine names the hub's runs may go to, in preference order; empty when the key is unset.
+ 	Peers []string `yaml:"peers"`
+ }
+@@ -167,7 +166,6 @@ type farmFile struct {
+ 	Packages     []string             `yaml:"packages"`
+ 	Toolchains   []string             `yaml:"toolchains"`
+ 	TierParallel map[string]yaml.Node `yaml:"tier_parallel"`
+-	Slots        int                  `yaml:"slots"`
+ 	Peers        []string             `yaml:"peers"`
+ }
+ 
+@@ -287,7 +285,7 @@ func ConfigPerNameMaps() []string {
+ // ConfigSpec returns gate's layered-load spec.
+ // These keys take a machine override:
+ // `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.transport`.
+-// So do `gate.farm.tier_parallel`, `gate.farm.slots` and `gate.farm.peers`.
++// So do `gate.farm.tier_parallel` and `gate.farm.peers`.
+ // Every key stays closed to the local layer.
+ // `gate.farm.enabled` and `gate.farm.packages` are guard keys, so only the hub file sets them.
+ // So are `gate.package_budget_sec` and `gate.package_budget_exempt`, so no run's agent lifts its own package's budget.
+@@ -299,6 +297,8 @@ func ConfigPerNameMaps() []string {
+ // The gate lists, the scoper, the refused commands and the inert paths switch off or hollow a guard.
+ // `cli_wait_sec`, `go_parallel`, `guard_tier` and `test_map_max_age_days` are retired;
+ // a file that still sets one is refused, naming the key.
++// `gate.farm.slots` is retired as a machine key, which a machine file may still hold;
++// the move table drops it from every other file.
+ // `gate.tiers` and `gate.build` carry the shape their decode gives them.
+ // So `--set` reaches one key inside a tier or the build step, such as `tiers.tier0.env.LYM_TEST_TIER`;
+ // it refuses a key neither holds.
+@@ -345,7 +345,6 @@ func ConfigSpec() configengine.Spec {
+ 			FarmPackagesKey:            configengine.CategoryGuard,
+ 			FarmToolchainsKey:          configengine.CategoryGuard,
+ 			FarmTierParallelKey:        configengine.CategoryMachine,
+-			FarmSlotsKey:               configengine.CategoryMachine,
+ 			FarmPeersKey:               configengine.CategoryMachine,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+@@ -353,7 +352,9 @@ func ConfigSpec() configengine.Spec {
+ 			"go_parallel":           configengine.CategoryMachine,
+ 			"guard_tier":            configengine.CategoryGuard,
+ 			"test_map_max_age_days": configengine.CategoryCrossPair,
++			retiredFarmSlotsKey:     configengine.CategoryMachine,
+ 		},
++		CrossMoves: []configengine.CrossMove{{Module: configModule, Key: retiredFarmSlotsKey, Drop: true}},
+ 	}
+ }
+ 
+@@ -414,9 +415,41 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		var guided guidedError
+ 		return Config{}, classRefusal(dirs, err, files, local, !errors.As(err, &guided))
+ 	}
++	warnRetiredFarmSlots(files)
+ 	return cfg, nil
+ }
+ 
++// warnedRetiredFarmSlots holds each machine file whose retired gate.farm.slots this process has warned of.
++var warnedRetiredFarmSlots sync.Map
++
++// warnRetiredFarmSlots warns when the machine file still sets gate.farm.slots.
++// files are the hub file and, when present, the machine file.
++// No loader reads the key and no reconcile touches a machine file, so the warning names the unset that removes it.
++// It warns once a process per file, so a loader in a poll loop warns once.
++func warnRetiredFarmSlots(files []string) {
++	if len(files) < 2 {
++		return
++	}
++	data, err := os.ReadFile(files[1])
++	if err != nil {
++		return
++	}
++	var machine struct {
++		Farm struct {
++			Slots yaml.Node `yaml:"slots"`
++		} `yaml:"farm"`
++	}
++	if yaml.Unmarshal(data, &machine) != nil || machine.Farm.Slots.Kind == 0 {
++		return
++	}
++	if _, warned := warnedRetiredFarmSlots.LoadOrStore(files[1], true); warned {
++		return
++	}
++	logger.Warn("gate config: the machine file sets "+keyName(retiredFarmSlotsKey)+", which is retired and which no loader reads; "+
++		"a farm's slots are the sum of the caps its peers are approved with",
++		"file", files[1], "way_forward", `run "lym config `+configModule+` --layer machine --unset `+retiredFarmSlotsKey+`" from the prime`)
++}
++
+ // classRefusal returns the config refusal err as a *configengine.NewerBuildError when a newer build reconciled the hub.
+ // Its way forward is the current binary, so it carries no config fix.
+ // Any other refusal is returned with the config's way forward appended when needsWayForward is set.
+@@ -583,9 +616,6 @@ func decodeConfig(data []byte, machineLayerApplies bool, languages langtable.Tab
+ 			return Config{}, fmt.Errorf("config key %q: %q is listed twice; want each peer machine once", keyName(FarmPeersKey), name)
+ 		}
+ 	}
+-	if file.Farm.Slots < 0 {
+-		return Config{}, fmt.Errorf("config key %q: %d; want at least 0, where 0 keeps the farm's own count", keyName(FarmSlotsKey), file.Farm.Slots)
+-	}
+ 	farmParallel, err := decodeFarmTierParallel(file.Farm.TierParallel, tiers, machineLayerApplies)
+ 	if err != nil {
+ 		return Config{}, err
+@@ -593,8 +623,7 @@ func decodeConfig(data []byte, machineLayerApplies bool, languages langtable.Tab
+ 	return Config{
+ 		Farm: FarmConfig{
+ 			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, SSH: file.Farm.SSH, Transport: file.Farm.Transport, Packages: file.Farm.Packages,
+-			Toolchains: file.Farm.Toolchains, TierParallel: farmParallel, Slots: file.Farm.Slots,
+-			Peers: file.Farm.Peers,
++			Toolchains: file.Farm.Toolchains, TierParallel: farmParallel, Peers: file.Farm.Peers,
+ 		},
+ 		Slots:               file.Slots,
+ 		BusyQuitSec:         file.BusyQuitSec,
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index ad2f08a18..ba744bf4c 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -775,12 +775,8 @@ inert_paths: ["*.md", "docs/*"]
+ 			},
+ 		},
+ 		{
+-			name: "a machine farm.slots is decoded as written", hub: baseKeys, machine: "farm:\n  slots: 4\n",
+-			want: hubWith(func(c *Config) { c.Farm.Slots = 4 }),
+-		},
+-		{
+-			name: "a negative machine farm.slots is refused", hub: baseKeys, machine: "farm:\n  slots: -1\n",
+-			wantContains: func(string, string) []string { return []string{`config key "gate.farm.slots": -1; want at least 0`} },
++			name: "a machine farm.slots, a retired key, loads and the config carries no slot count", hub: baseKeys, machine: "farm:\n  slots: -1\n",
++			want: hubWith(func(*Config) {}),
+ 		},
+ 	}
+ 	for _, tc := range machineTests {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 9cce1fb89..dabd695ea 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -129,7 +129,7 @@
+ // The hub-wide `gate` config module lives at `<BoardDir>/_lym/config/gate.yaml`, seeded from template.yaml by reconcile.
+ // These keys take a machine-local override:
+ // `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.transport`.
+-// So do `gate.farm.tier_parallel`, `gate.farm.slots` and `gate.farm.peers`.
++// So do `gate.farm.tier_parallel` and `gate.farm.peers`.
+ // The override's file is `<BoardDir>/.lym/config/gate.machine.yaml`.
+ // The override is never reconciled and is read at every acquire; every other key stays hub-file only.
+ // The machine override of `gate.tier_parallel` is a sibling map and not a path under `gate.tiers`.
+@@ -159,8 +159,10 @@
+ // so a machine file sets every tier count it wants for that farm.
+ // It is empty in the template, and a tier with no entry for its farm runs there with the farm machine's thread count.
+ // An entry under a farm machine that is no mapping of tiers is refused, naming the per-farm form.
+-// `gate.farm.slots` is the run slots a start of the farm's server tells it to offer, 0 in the template.
+-// 0 keeps the count the farm derives from its hardware threads, and LoadConfig refuses a negative count.
++// `gate.farm.slots` is retired: a farm's pool is the sum of the caps its peers are approved with.
++// The spec's move table drops the key from the hub, worktree and local files on every reconcile.
++// No reconcile touches a machine file, so one that still holds it loads.
++// LoadConfig then warns once a process, naming the unset that removes it.
+ // `gate.farm.peers` lists the peer machine names the hub's code may go to, in preference order, empty in the template.
+ // A machine skips its own name, so one list serves every machine of the hub.
+ // LoadConfig refuses an entry that is empty, holds a space or control character, or is listed twice,
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 8f99eb8ab..1727363ce 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -70,9 +70,9 @@ const FarmToolchainsKey = "farm.toolchains"
+ // FarmTierParallelKey is the gate.yaml mapping of each farm machine's parallel for each tier it names.
+ const FarmTierParallelKey = "farm.tier_parallel"
+ 
+-// FarmSlotsKey is the gate.yaml key of the run slots a start of the farm's server names, 0 keeping the farm's own count;
+-// a running server keeps the larger count.
+-const FarmSlotsKey = "farm.slots"
++// retiredFarmSlotsKey is the retired gate.yaml key that named the run slots a start of the farm's server offered.
++// The caps a farm machine approves its peers with size its pool, so no loader reads the key.
++const retiredFarmSlotsKey = "farm.slots"
+ 
+ // The gate.yaml keys of the path risk ranking.
+ const (
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 8c19ab7b5..be208ddf6 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -101,4 +101,3 @@ farm:
+   toolchains: []  # the farm languages besides the hub's own, such as go, dotnet or python, whose toolchains a tier run needs on PATH on the farm, such as [dotnet] for a Go hub whose tests run dotnet; the farm gets this machine's version of each, after the hub's own on PATH, and a run is sent the dependencies the worktree's lock files name in each, but a python entry sends its CPython alone, with no wheels
+   tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
+   peers: []  # the peer machines the hub's runs may go to, in preference order, a machine skipping its own name; the operator or the hub orch sets it from the prime, never a run, and it takes a machine override
+-  slots: 0  # the run slots a start of the farm's server names, at least 0; lym gate farm start passes it to the server it starts, and a server that already runs keeps the larger of its own count and the one a start names; 0 keeps the farm's own count, two per 16 hardware threads and at least one; it takes a machine override
+diff --git a/internal/peercli/cli.go b/internal/peercli/cli.go
+index ade7627a2..fd30696dd 100644
+--- a/internal/peercli/cli.go
++++ b/internal/peercli/cli.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"os/user"
+ 	"path/filepath"
++	"runtime"
+ 
+ 	"github.com/spf13/cobra"
+ 
+@@ -56,6 +57,8 @@ type deps struct {
+ 	machine func() (string, error)
+ 	// farmUser reports whether the farm user exists on this machine.
+ 	farmUser func() bool
++	// threads returns this machine's hardware thread count.
++	threads func() int
+ 	// inTent reports whether this process runs inside a tent.
+ 	inTent func() bool
+ 	// strandName returns the lym strand name this process's environment holds, empty when it names none.
+@@ -99,6 +102,7 @@ func productionDeps() deps {
+ 			_, err := user.Lookup(lymdirs.FarmUserName)
+ 			return err == nil
+ 		},
++		threads:    runtime.NumCPU,
+ 		inTent:     tenting.Inside,
+ 		strandName: func() string { return os.Getenv(agentname.StrandNameEnv) },
+ 		hubFarm:    hubFarmOf,
+@@ -174,7 +178,10 @@ Example:
+ 		Long: `approve records machine as a peer from its offer token, with the hubs this machine
+ accepts work from it for and the most slots its runs take at once. Run without
+ --offer, it changes the hubs and slots of a peer already approved. The link is
+-live only once the other machine approves this one too. For an offer of own-user
++live only once the other machine approves this one too. This machine's farm
++server offers the sum of its peers' slots, which approve prints beside the
++default count for its hardware threads, naming a sum above the threads; the
++sum is never refused. For an offer of own-user
+ mode it also writes the peer's relay key line into the operator's authorized_keys,
+ and an offer of another mode removes it. It refuses inside a tent
+ and in a process whose environment names a lym strand: run it from a shell
+diff --git a/internal/peercli/cli_test.go b/internal/peercli/cli_test.go
+index 4380084af..3d3b3297b 100644
+--- a/internal/peercli/cli_test.go
++++ b/internal/peercli/cli_test.go
+@@ -25,9 +25,11 @@ import (
+ 
+ const (
+ 	releaseSeed = 1
+-	peerHub     = "git@example.com:org/hub.git"
+-	farmSSH     = "ssh://lymfarm@septim.lan:22"
+-	neveSSH     = "ssh://lymfarm@neve.lan:22"
++	// harnessThreads is the hardware thread count the harness's machine reports.
++	harnessThreads = 4
++	peerHub        = "git@example.com:org/hub.git"
++	farmSSH        = "ssh://lymfarm@septim.lan:22"
++	neveSSH        = "ssh://lymfarm@neve.lan:22"
+ 	// foreignKeyLine is a line of the operator's authorized keys that no peer verb may touch.
+ 	foreignKeyLine = "ssh-ed25519 AAAAforeign operator@laptop\n"
+ )
+@@ -71,6 +73,7 @@ func newHarness(t *testing.T, name string, farmUser bool) *harness {
+ 		dirs:       func() (peerengine.Dirs, error) { return dirs, nil },
+ 		machine:    func() (string, error) { return name, nil },
+ 		farmUser:   func() bool { return farmUser },
++		threads:    func() int { return harnessThreads },
+ 		inTent:     func() bool { return false },
+ 		strandName: func() string { return "" },
+ 		hubFarm:    func(string) (hubFarm, bool, error) { return hubFarm{}, false, nil },
+@@ -103,6 +106,26 @@ func (h *harness) offerToken(t *testing.T, peer string, extra ...string) string
+ 	return token
+ }
+ 
++// approvedPool is the pool report an approve prints.
++type approvedPool struct {
++	PoolSlots    int    `json:"pool_slots"`
++	DefaultSlots int    `json:"default_slots"`
++	Threads      int    `json:"threads"`
++	PoolNote     string `json:"pool_note"`
++}
++
++// approvedPoolOf returns the pool report in the output of an approve.
++func approvedPoolOf(t *testing.T, out string) approvedPool {
++	t.Helper()
++	var envelope struct {
++		Peer approvedPool `json:"peer"`
++	}
++	if err := json.Unmarshal([]byte(out), &envelope); err != nil {
++		t.Fatalf("approve output %q is not JSON: %v", out, err)
++	}
++	return envelope.Peer
++}
++
+ // record returns the peer record of the machine.
+ func (h *harness) record(t *testing.T) peerengine.Record {
+ 	t.Helper()
+@@ -163,6 +186,10 @@ func TestPeerVerbs(t *testing.T) {
+ 		if code != 0 || !strings.Contains(out, script) {
+ 			t.Fatalf("approve exit = %d, output %q; want 0 with a note naming the script %s", code, out, script)
+ 		}
++		// A cap of 1 under 4 threads: the default count is 1 and the pool needs no note.
++		if got, want := approvedPoolOf(t, out), (approvedPool{PoolSlots: 1, DefaultSlots: 1, Threads: 4}); got != want {
++			t.Errorf("approve pool report = %+v; want %+v", got, want)
++		}
+ 		code, out = neve.run(t, "list")
+ 		if code != 0 || !strings.Contains(out, "septim") || !strings.Contains(out, "approved here") {
+ 			t.Errorf("list exit = %d, output %q; want it to name septim as approved here", code, out)
+@@ -177,9 +204,14 @@ func TestPeerVerbs(t *testing.T) {
+ 			t.Errorf("list after revoke exit = %d, output %q; want the peer no longer approved", code, out)
+ 		}
+ 
+-		if code, out := neve.run(t, "approve", "septim", "--offer", token, "--hubs", peerHub); code != 0 {
++		code, out = neve.run(t, "approve", "septim", "--offer", token, "--hubs", peerHub, "--slots", "5")
++		if code != 0 {
+ 			t.Fatalf("approve after a revoke exit = %d, output %q; want 0", code, out)
+ 		}
++		// A cap of 5 passes the 4 threads: the pool is named in a note and still approved.
++		if got := approvedPoolOf(t, out); got.PoolSlots != 5 || got.Threads != 4 || !strings.Contains(got.PoolNote, "sum to 5") {
++			t.Errorf("approve of a cap above the threads pool report = %+v; want a pool of 5 over 4 threads with a note", got)
++		}
+ 		code, out = neve.run(t, "list")
+ 		if code != 0 || !strings.Contains(out, "approved here") || strings.Contains(out, "revoked") {
+ 			t.Errorf("list after a second approval exit = %d, output %q; want septim as approved alone", code, out)
+diff --git a/internal/peercli/doc.go b/internal/peercli/doc.go
+index 1fafc76b7..80a00c570 100644
+--- a/internal/peercli/doc.go
++++ b/internal/peercli/doc.go
+@@ -12,6 +12,10 @@
+ // The notes of `offer --ssh`, `approve` and `revoke` end with the way forward: the operator runs `sudo sh <script path>`.
+ // Run in the production seams, they hand peerengine the running lym as the one the script installs.
+ //
++// `approve` prints the farm server's pool, the sum of the approved peers' caps, as `pool_slots`.
++// Beside it are `default_slots`, the count that suits the machine's `threads`,
++// and a `pool_note` when the sum passes the threads; such a sum is the operator's choice and never refused.
++//
+ // `approve` and `revoke` also keep the operator's own `authorized_keys` matching the record:
+ // an approved peer whose offer names own-user mode has one relay key line there, and no other peer has any.
+ // A failure to write it is a refusal that says the record did change.
+diff --git a/internal/peercli/verbs.go b/internal/peercli/verbs.go
+index c19077900..afefa901c 100644
+--- a/internal/peercli/verbs.go
++++ b/internal/peercli/verbs.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/lymnet/farmcore"
++	"github.com/Knatte18/lymnet/farmserve"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/sshdest"
+ )
+@@ -168,6 +169,9 @@ func quoted(text string) string {
+ 
+ // runApprove records peer as approved and returns the exit code.
+ // It refuses inside a tent, under a strand and for a slot count below 1.
++// Its result names the farm server's pool, the sum of the approved peers' caps.
++// Beside it stands the default count for the machine's hardware threads.
++// A pool above the threads is named in a note and never refused.
+ func runApprove(out io.Writer, d deps, peer, token string, hubs []string, slots int) int {
+ 	if refusal := refuseGrant(d); refusal != "" {
+ 		return outputErr(out, "approve", refusal)
+@@ -193,7 +197,16 @@ func runApprove(out io.Writer, d deps, peer, token string, hubs []string, slots
+ 	if err := peerengine.SyncLinkLine(dirs, peer); err != nil {
+ 		return outputErr(out, "approve", linkLineRefusal(dirs, err, ""))
+ 	}
+-	result := map[string]any{"peers": len(record.Peers), "approved": peer}
++	threads := d.threads()
++	pool := record.Pool()
++	result := map[string]any{
++		"peers": len(record.Peers), "approved": peer,
++		"pool_slots": pool, "default_slots": farmserve.DefaultSlots(threads), "threads": threads,
++	}
++	if pool > threads {
++		result["pool_note"] = fmt.Sprintf("the approved peers' slots sum to %d, above this machine's %d hardware threads; "+
++			"the farm server offers them all, and `lym peer approve <machine> --slots <n>` lowers a peer's cap", pool, threads)
++	}
+ 	if farmUser {
+ 		result["note"] = farmUserNote(dirs, record, written, "")
+ 	}
+diff --git a/internal/yamlengine/move.go b/internal/yamlengine/move.go
+index 802c64308..145e84989 100644
+--- a/internal/yamlengine/move.go
++++ b/internal/yamlengine/move.go
+@@ -22,6 +22,8 @@ const (
+ 	MoveDroppedNull MoveOutcome = "dropped-null"
+ 	// MoveDroppedNewSet removed an old key whose new path the document already held, keeping the new path's value.
+ 	MoveDroppedNewSet MoveOutcome = "dropped-new-set"
++	// MoveDropped removed an old key the move maps to the empty path, which names no new place.
++	MoveDropped MoveOutcome = "dropped"
+ )
+ 
+ // Move is one change a key move made: the old and new dotted paths, relative to the prefix moved under, and the outcome.
+@@ -37,6 +39,7 @@ type Move struct {
+ // A moved key keeps its value and comments, and missing mappings on the new path are created in block style.
+ // An alias that a move leaves ahead of its anchor, or without it, is written as a copy of the anchored value.
+ // An old key holding null is dropped, and so is one whose new path is already held.
++// An old key mapped to the empty path is dropped whatever it holds.
+ // An old key that is also the area its new path lies under is left alone while it holds a mapping.
+ // Such keys move before the others, so another key can move into the area they free.
+ // The changes are returned sorted by old key.
+@@ -92,6 +95,8 @@ func MoveKeys(existing []byte, prefix []string, moves map[string]string) ([]byte
+ 
+ 		change := Move{Old: old, New: moves[old], Outcome: MoveDone}
+ 		switch {
++		case change.New == "":
++			change.Outcome = MoveDropped
+ 		case nodeShape(value) == "null":
+ 			change.Outcome = MoveDroppedNull
+ 		case findValueNode(under, change.New) != nil:
+@@ -189,6 +194,7 @@ func collectLeafMoves(mapping *yaml.Node, oldPath, newPath string, table map[str
+ // moves maps each old dotted key in from to its new dotted path in to, both from the root.
+ // A moved key keeps its value and comments, and missing mappings on the new path are created in block style.
+ // An old key holding null is dropped, and so is one whose new path to already holds.
++// An old key mapped to the empty path is dropped whatever it holds.
+ // A mapping that a move leaves empty in from is removed with its key.
+ // An alias that a move leaves without its anchor in the document it lands in is written as a copy of the anchored value.
+ // An absent or empty to starts as an empty mapping.
+@@ -231,6 +237,8 @@ func MoveBetween(from, to []byte, moves map[string]string) (movedFrom, movedTo [
+ 
+ 		change := Move{Old: old, New: moves[old], Outcome: MoveDone}
+ 		switch {
++		case change.New == "":
++			change.Outcome = MoveDropped
+ 		case nodeShape(value) == "null":
+ 			change.Outcome = MoveDroppedNull
+ 		case findValueNode(toRoot, change.New) != nil:
+diff --git a/internal/yamlengine/move_test.go b/internal/yamlengine/move_test.go
+index f0d1b28cd..48ae239a0 100644
+--- a/internal/yamlengine/move_test.go
++++ b/internal/yamlengine/move_test.go
+@@ -28,11 +28,13 @@ func TestMoveBetween(t *testing.T) {
+ 		area       string
+ 		newArea    string
+ 		scalarLeaf string
+-		wantTable  map[string]string
+-		wantFrom   string
+-		wantTo     string
+-		changes    []yamlengine.Move
+-		wantErr    bool
++		// drop maps every leaf of the area to the empty path.
++		drop      bool
++		wantTable map[string]string
++		wantFrom  string
++		wantTo    string
++		changes   []yamlengine.Move
++		wantErr   bool
+ 	}{
+ 		{
+ 			name:      "an area with nested and list leaves moves into an empty document",
+@@ -104,6 +106,21 @@ func TestMoveBetween(t *testing.T) {
+ 			wantTo:    "arras:\n    plan:\n        max_bounces: 5\n",
+ 			changes:   []yamlengine.Move{{Old: "tapestry.plan", New: "arras.plan", Outcome: yamlengine.MoveDroppedNewSet}},
+ 		},
++		{
++			name:      "every leaf of a dropped area is removed, a null or non-null one, and nothing lands",
++			from:      "tapestry:\n    plan: 1\n    parts:\nother: 1\n",
++			to:        "arras:\n    x: 1\n",
++			area:      "tapestry",
++			newArea:   "arras",
++			drop:      true,
++			wantTable: map[string]string{"tapestry.parts": "", "tapestry.plan": ""},
++			wantFrom:  "other: 1\n",
++			wantTo:    "arras:\n    x: 1\n",
++			changes: []yamlengine.Move{
++				{Old: "tapestry.parts", New: "", Outcome: yamlengine.MoveDropped},
++				{Old: "tapestry.plan", New: "", Outcome: yamlengine.MoveDropped},
++			},
++		},
+ 		{
+ 			name:      "an absent area changes nothing",
+ 			from:      "other: 1\n",
+@@ -119,6 +136,11 @@ func TestMoveBetween(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			table, err := yamlengine.AreaLeafMoves([]byte(tt.from), nil, tt.area, tt.newArea, tt.scalarLeaf)
++			if tt.drop {
++				for old := range table {
++					table[old] = ""
++				}
++			}
+ 			var gotFrom, gotTo []byte
+ 			var changes []yamlengine.Move
+ 			if err == nil {
+@@ -236,6 +258,16 @@ func TestMoveKeys(t *testing.T) {
+ 			want:     "keep: 1\n",
+ 			changes:  []yamlengine.Move{{Old: "old", New: "area.new", Outcome: yamlengine.MoveDroppedNull}},
+ 		},
++		{
++			name:     "an old key mapped to the empty path is dropped whatever it holds",
++			existing: "old: 1\nnull_old:\nkeep: 2\n",
++			moves:    map[string]string{"old": "", "null_old": ""},
++			want:     "keep: 2\n",
++			changes: []yamlengine.Move{
++				{Old: "null_old", New: "", Outcome: yamlengine.MoveDropped},
++				{Old: "old", New: "", Outcome: yamlengine.MoveDropped},
++			},
++		},
+ 		{
+ 			name:     "the new path's value wins over the old key's",
+ 			existing: "old: 1\narea:\n    new: 2\n",
+diff --git a/lymnet/farmserve/connection_test.go b/lymnet/farmserve/connection_test.go
+index 98d69dfb9..a13519fb8 100644
+--- a/lymnet/farmserve/connection_test.go
++++ b/lymnet/farmserve/connection_test.go
+@@ -109,10 +109,14 @@ func callerPair(t *testing.T) (farmEnd, callerEnd *farmwire.Conn) {
+ }
+ 
+ // connectionOn returns a connection over farmEnd whose caller's Provisions are met on m.
++// Its scheduler's pool is resized to its policy's at each admission, so a test sets the pool through the policy's caps.
+ func connectionOn(farmEnd *farmwire.Conn, m *machine) *connection {
+ 	return &connection{
+-		dialer: &dialer{opts: Options{Machine: "septim"}, hub: "hub", machine: m},
+-		conn:   farmEnd, ctx: context.Background(), serverCtx: context.Background(),
++		dialer: &dialer{
++			opts: Options{Machine: "septim"}, hub: "hub", machine: m,
++			sched: newScheduler(1, &fakeRoot{free: 1 << 20}, time.Now),
++		},
++		conn: farmEnd, ctx: context.Background(), serverCtx: context.Background(),
+ 		caller: "hub#1", provisioned: make(chan struct{}), runs: map[uint32]*callerRun{},
+ 	}
+ }
+diff --git a/lymnet/farmserve/dial.go b/lymnet/farmserve/dial.go
+index aee16df57..32f8739aa 100644
+--- a/lymnet/farmserve/dial.go
++++ b/lymnet/farmserve/dial.go
+@@ -349,7 +349,8 @@ func (d *dialer) serve(ctx context.Context, conn *farmwire.Conn) {
+ 	defer stop()
+ 
+ 	state := d.machine.state(d.namedPackages())
+-	state.BuildID, state.Protocol, state.Slots, state.Machine = d.opts.BuildID, farmwire.ProtocolVersion, d.opts.Slots, d.opts.Machine
++	d.sched.resize(readPolicy(d.opts.PolicyFile).Pool(), peerShare{})
++	state.BuildID, state.Protocol, state.Slots, state.Machine = d.opts.BuildID, farmwire.ProtocolVersion, d.sched.pool(), d.opts.Machine
+ 	state.Threads = d.opts.Threads
+ 	pairing, _ := d.current()
+ 	state.PeerName = pairing.Farm
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index d402b481c..ea2d90fee 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -37,7 +37,7 @@
+ // A start that finds the lock held reads its pairing and hands it to the running server over that socket, and then ends.
+ // The running server stores the pairing and serves it beside its others, so none of its live runs is cut;
+ // a pairing of a hub it serves already replaces that hub's for the next dial.
+-// A handoff of another handshake version, or one that names more slots than the server offers, makes it drain instead:
++// A handoff of another handshake version makes it drain instead:
+ // it refuses every queued and later lease, and ends once no run holds slots.
+ // The handing start waits for the lock meanwhile, and then serves as any start does.
+ // A start whose handoff the socket answers on none of its tries, a second apart, returns ErrRunning.
+@@ -246,6 +246,11 @@
+ // A lease already granted keeps its grant.
+ // The peer's runs never hold more slots than its cap; a request that would pass it waits,
+ // and the requests of other peers behind it are granted meanwhile.
++// The farm's pool is the sum of the caps of the peers the policy approves, a cap below 1 counting as 1.
++// Every admission and every Hello reads it again and resizes the pool,
++// so an approval that raises the sum grows it at once.
++// A pool that shrinks leaves granted runs their slots and grants nothing new until enough of them end.
++// A sum above the machine's hardware threads is the operator's choice, and the server serves it.
+ // The pairing's peer is the one the forced command of the sender's login names, which RunEntry checks.
+ //
+ // # Entry
+@@ -304,8 +309,8 @@
+ // Each caller is sent the queue's state when it connects, before any lease answer, and whenever it changes.
+ // The state holds the caller's own holders and requests alone, and the slots it can take:
+ // the farm's less those other peers' runs hold, within its cap.
+-// It also holds the refusal the policy gives the peer, empty while it is admitted.
+-// A recheck of the policy sends a state only when that refusal or those slots changed.
++// It also holds the farm's pool, and the refusal the policy gives the peer, empty while it is admitted.
++// A recheck of the policy sends a state only when that refusal, those slots or the pool changed.
+ //
+ // # Status record
+ //
+diff --git a/lymnet/farmserve/entry.go b/lymnet/farmserve/entry.go
+index b6ef6e3b7..1e9f40669 100644
+--- a/lymnet/farmserve/entry.go
++++ b/lymnet/farmserve/entry.go
+@@ -11,7 +11,6 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+-	"strconv"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/lymnet/farmwire"
+@@ -154,9 +153,6 @@ func startEntryServer(opts Options, handoff farmwire.Handoff) (string, error) {
+ 	}
+ 
+ 	arguments := append([]string{farmwire.FarmCommand, farmwire.ServeMode}, opts.Args...)
+-	if handoff.Slots > 0 {
+-		arguments = append(arguments, farmwire.SlotsFlag, strconv.Itoa(handoff.Slots))
+-	}
+ 	// The server outlives this login, so no context of the login binds it.
+ 	cmd := spawn.Command(context.Background(), opts.RunnerBinary, arguments...)
+ 	cmd.Stdin, cmd.Stdout, cmd.Stderr = reader, logFile, logFile
+diff --git a/lymnet/farmserve/entry_integration_linux_test.go b/lymnet/farmserve/entry_integration_linux_test.go
+index ca039d966..8eb82dddd 100644
+--- a/lymnet/farmserve/entry_integration_linux_test.go
++++ b/lymnet/farmserve/entry_integration_linux_test.go
+@@ -128,7 +128,7 @@ func TestFarmEntryServesItsCommandWordsAlone(t *testing.T) {
+ 			}
+ 		})
+ 
+-		handoff := farmkit.Handoff(t, farmkit.Token, installDir, 1, opts.Addr)
++		handoff := farmkit.Handoff(t, farmkit.Token, installDir, opts.Addr)
+ 		stdout, stderr, code := runEntryWithStdin(t, binary, farmkit.Peer, peerengine.EntryStart, entryFlags(t), handoff)
+ 
+ 		if code != 0 || !strings.Contains(stdout, netdirs.FarmStartScriptPrefix+"hub"+netdirs.FarmStartLogSuffix) {
+@@ -225,7 +225,7 @@ func TestFarmEntryServesItsCommandWordsAlone(t *testing.T) {
+ 	t.Run("ACommandOrPeerOutsideItsWordsIsRefused", func(t *testing.T) {
+ 		t.Parallel()
+ 		const otherOrigin = "https://example.invalid/other.git"
+-		foreign := handoffNaming(t, farmkit.Handoff(t, farmkit.Token, t.TempDir(), 1, "127.0.0.1:1"), "intruder")
++		foreign := handoffNaming(t, farmkit.Handoff(t, farmkit.Token, t.TempDir(), "127.0.0.1:1"), "intruder")
+ 		tests := []struct {
+ 			name    string
+ 			peer    string
+diff --git a/lymnet/farmserve/handoff.go b/lymnet/farmserve/handoff.go
+index 07873e2dd..87c793cf1 100644
+--- a/lymnet/farmserve/handoff.go
++++ b/lymnet/farmserve/handoff.go
+@@ -1,6 +1,6 @@
+ // handoff.go holds both ends of the handoff socket.
+ // A start that finds the server lock held hands its pairing to the running server.
+-// The running server joins the pairing or drains for a server of another handshake version or of more slots.
++// The running server joins the pairing or drains for a server of another handshake version.
+ 
+ package farmserve
+ 
+@@ -42,8 +42,6 @@ func handoffSocket(installDir string) string {
+ }
+ 
+ // handOff hands pairing to the server that holds the lock at lockPath, over its handoff socket.
+-// The handoff names the slot count opts says this start named, so a server that offers fewer slots drains for it.
+-// A start that named none sends none.
+ // It returns no lock and no error once that server has joined the pairing.
+ // When that server drains instead, it keeps handing over and waits longer between tries.
+ // It returns the lock held once the lock is free, so this start serves.
+@@ -51,7 +49,7 @@ func handoffSocket(installDir string) string {
+ // It returns ErrRunning, naming the holder, when the socket answers none of handoffAttempts tries.
+ // It takes the lock at once when the holder has ended meanwhile.
+ func handOff(ctx context.Context, opts Options, pairing farmwire.Pairing, lockPath, pidPath string) (*filelock.Lock, error) {
+-	handoff := farmwire.Handoff{HandshakeVersion: pairing.HandshakeVersion, Pairing: pairing, Slots: opts.NamedSlots}
++	handoff := farmwire.Handoff{HandshakeVersion: pairing.HandshakeVersion, Pairing: pairing}
+ 	var last error
+ 	wait := handoffRetry
+ 	draining := false
+@@ -83,8 +81,8 @@ func handOff(ctx context.Context, opts Options, pairing farmwire.Pairing, lockPa
+ 			return nil, nil
+ 		case answer.Draining:
+ 			if !draining {
+-				fmt.Fprintf(opts.Notices, "lym farm: the farm server already running here, %s, speaks another handshake version "+
+-					"or offers fewer slots, so it drains; this server starts once that one has ended its active runs and exited\n", holder)
++				fmt.Fprintf(opts.Notices, "lym farm: the farm server already running here, %s, speaks another handshake version, "+
++					"so it drains; this server starts once that one has ended its active runs and exited\n", holder)
+ 				draining = true
+ 			} else {
+ 				wait = min(2*wait, handoffDrainCeiling)
+@@ -167,22 +165,17 @@ func (s *server) takeHandoff(conn net.Conn) {
+ 
+ // answerHandoff reads one handoff from r and acts on it.
+ // A pairing of this server's handshake version joins the server, which serves it from now on.
+-// It joins when the handoff names no slot count or no more slots than the server offers.
+-// So hubs that name different counts never replace each other's server, which keeps the larger count.
+-// A handoff of another version, or of more slots, makes the server drain.
++// A slot count that a handoff of an earlier build names is ignored, since the policy sizes the pool.
++// A handoff of another version makes the server drain.
+ // The handing start then runs once this server has exited.
+ func (s *server) answerHandoff(r io.Reader) farmwire.HandoffAnswer {
+ 	handoff, err := farmwire.DecodeHandoff(r)
+ 	if err != nil {
+ 		return farmwire.HandoffAnswer{Refusal: err.Error() + "; way forward: run `lym gate farm pair` on the hub's machine, which hands the farm a fresh pairing over SSH"}
+ 	}
+-	switch {
+-	case handoff.HandshakeVersion != s.opts.HandshakeVersion:
++	if handoff.HandshakeVersion != s.opts.HandshakeVersion {
+ 		s.drain(fmt.Sprintf("a server of handshake version %d", handoff.HandshakeVersion))
+ 		return farmwire.HandoffAnswer{Draining: true}
+-	case handoff.Slots > s.opts.Slots:
+-		s.drain(fmt.Sprintf("a server of %d slots, where this one offers %d", handoff.Slots, s.opts.Slots))
+-		return farmwire.HandoffAnswer{Draining: true}
+ 	}
+ 	if err := checkServable(handoff.Pairing, s.opts.HandshakeVersion); err != nil {
+ 		return farmwire.HandoffAnswer{Refusal: err.Error()}
+diff --git a/lymnet/farmserve/handoff_integration_linux_test.go b/lymnet/farmserve/handoff_integration_linux_test.go
+index 9c2d67e1a..f1080c784 100644
+--- a/lymnet/farmserve/handoff_integration_linux_test.go
++++ b/lymnet/farmserve/handoff_integration_linux_test.go
+@@ -81,7 +81,8 @@ func TestHandoff(t *testing.T) {
+ 	t.Run("ASecondStartJoinsItsPairingToTheRunningServerAndExitsLeavingItsLiveRun", func(t *testing.T) {
+ 		t.Parallel()
+ 		binary := farmstart.Install(t)
+-		// The second start names fewer slots than the first server offers, so the larger count holds and the server stays.
++		// The second start names more slots than the first server offers.
++		// A start of the same handshake version joins whatever slot flag it names, and the policy alone sizes the pool.
+ 		first := farmkit.ConnectFarm(t, binary, 2, farmstart.StartFarm)
+ 		lease := leaseOn(t, first)
+ 		runDir := filepath.Dir(lease.Answer().Tree)
+@@ -92,11 +93,15 @@ func TestHandoff(t *testing.T) {
+ 		live := startedAs(readMarker(t, marker))
+ 		waitUntil(t, "the live run's start", func() bool { return len(farmkit.ProcessesWhere(t, live)) > 0 })
+ 
+-		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion, farmwire.SlotsFlag, "1")
++		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion, farmwire.SlotsFlag, "5")
+ 
+ 		if code := exitCode(t, second); code != 0 || !strings.Contains(read(), "serves the pairing of hub two") {
+ 			t.Errorf("second start = exit %d, stderr %q; want exit 0 naming the joined pairing", code, read())
+ 		}
++		if strings.Contains(read(), "so it drains") || !running(first.Server) {
++			t.Errorf("second start stderr %q, first server running %v; want no drain and the first server running",
++				read(), running(first.Server))
++		}
+ 		if record := farmkit.WaitState(t, secondPaths, connected); record.Farms[0].Slots != 2 {
+ 			t.Errorf("second listener's farm slots = %d; want the running server's 2", record.Farms[0].Slots)
+ 		}
+@@ -114,57 +119,37 @@ func TestHandoff(t *testing.T) {
+ 		}
+ 	})
+ 
+-	// The first server offers 1 slot, so the version row's second start names that count and the slot row's more.
+-	drains := []struct {
+-		name    string
+-		version int
+-		flags   []string
+-		// wantSlots is the slot count the second server offers its listener once it serves.
+-		wantSlots int
+-	}{
+-		{
+-			"AHandoffOfAnotherHandshakeVersionDrainsTheRunningServerAndStartsOnceItExits", farmwire.HandshakeVersion + 1,
+-			[]string{"-test-handshake-version", strconv.Itoa(farmwire.HandshakeVersion + 1), farmwire.SlotsFlag, "1"}, 1,
+-		},
+-		{
+-			"AHandoffOfMoreSlotsDrainsTheRunningServerAndStartsOnceItExitsOfferingTheNewCount", farmwire.HandshakeVersion,
+-			[]string{farmwire.SlotsFlag, "2"}, 2,
+-		},
+-	}
+-	for _, tt := range drains {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			binary := farmstart.Install(t)
+-			first := farmkit.ConnectFarm(t, binary, 1, farmstart.StartFarm)
+-			lease := leaseOn(t, first)
++	t.Run("AHandoffOfAnotherHandshakeVersionDrainsTheRunningServerAndStartsOnceItExits", func(t *testing.T) {
++		t.Parallel()
++		binary := farmstart.Install(t)
++		first := farmkit.ConnectFarm(t, binary, 1, farmstart.StartFarm)
++		lease := leaseOn(t, first)
+ 
+-			secondPaths, second, read := startSecond(t, binary, tt.version, tt.flags...)
++		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion+1,
++			"-test-handshake-version", strconv.Itoa(farmwire.HandshakeVersion+1))
+ 
+-			waitUntil(t, "the second start's wait for the drain", func() bool {
+-				return strings.Contains(read(), "so it drains")
+-			})
+-			// The running server's granted lease holds a slot, so it goes on and the second start waits.
+-			if record, _, err := farmlisten.ReadState(secondPaths); err != nil || len(record.Farms) != 0 || !running(first.Server) {
+-				t.Errorf("second listener state = %+v, %v, first server running %v; want no farm while the first server drains",
+-					record, err, running(first.Server))
+-			}
+-			// A draining server turns a start of its own handshake version and slot count away as well.
+-			_, third, readThird := startSecond(t, binary, farmwire.HandshakeVersion, farmwire.SlotsFlag, "1")
+-			if code := exitCode(t, third); code != 1 || !strings.Contains(readThird(), "the farm server is ending") {
+-				t.Errorf("third start = exit %d, stderr %q; want exit 1 naming that the farm server is ending", code, readThird())
+-			}
+-			if err := lease.Release(); err != nil {
+-				t.Fatalf("Release() error = %v", err)
+-			}
+-			if code := exitCode(t, first.Server); code != 0 {
+-				t.Errorf("drained server = exit %d; want 0", code)
+-			}
+-			if record := farmkit.WaitState(t, secondPaths, connected); record.Farms[0].Slots != tt.wantSlots {
+-				t.Errorf("second listener's farm slots = %d; want %d", record.Farms[0].Slots, tt.wantSlots)
+-			}
+-			if !running(second) {
+-				t.Errorf("second server ended; stderr %q", read())
+-			}
++		waitUntil(t, "the second start's wait for the drain", func() bool {
++			return strings.Contains(read(), "so it drains")
+ 		})
+-	}
++		// The running server's granted lease holds a slot, so it goes on and the second start waits.
++		if record, _, err := farmlisten.ReadState(secondPaths); err != nil || len(record.Farms) != 0 || !running(first.Server) {
++			t.Errorf("second listener state = %+v, %v, first server running %v; want no farm while the first server drains",
++				record, err, running(first.Server))
++		}
++		// A draining server turns a start of its own handshake version away as well.
++		_, third, readThird := startSecond(t, binary, farmwire.HandshakeVersion)
++		if code := exitCode(t, third); code != 1 || !strings.Contains(readThird(), "the farm server is ending") {
++			t.Errorf("third start = exit %d, stderr %q; want exit 1 naming that the farm server is ending", code, readThird())
++		}
++		if err := lease.Release(); err != nil {
++			t.Fatalf("Release() error = %v", err)
++		}
++		if code := exitCode(t, first.Server); code != 0 {
++			t.Errorf("drained server = exit %d; want 0", code)
++		}
++		farmkit.WaitState(t, secondPaths, connected)
++		if !running(second) {
++			t.Errorf("second server ended; stderr %q", read())
++		}
++	})
+ }
+diff --git a/lymnet/farmserve/listenersocket_integration_linux_test.go b/lymnet/farmserve/listenersocket_integration_linux_test.go
+index 4e905f6fd..f1111d3cf 100644
+--- a/lymnet/farmserve/listenersocket_integration_linux_test.go
++++ b/lymnet/farmserve/listenersocket_integration_linux_test.go
+@@ -285,6 +285,24 @@ func TestSocketWithAFarm(t *testing.T) {
+ 		waitState(t, farm.Paths, holds(0, 0))
+ 	})
+ 
++	t.Run("AnApprovalThatRaisesTheSumGrowsThePoolAndGrantsTheLeaseThatWaited", func(t *testing.T) {
++		t.Parallel()
++		farm := startFarm(t, 1)
++		waitState(t, farm.Paths, func(s farmlisten.State) bool { return s.Queue != nil && s.Queue.Pool == 1 })
++		grantedLease(t, farm)
++		queued := askLease(context.Background(), farm.Paths.Socket)
++		waitState(t, farm.Paths, holds(1, 1))
++
++		farmkit.WritePolicy(t, farm.PolicyFile, farmkit.PeerPolicy(2))
++
++		waitState(t, farm.Paths, func(s farmlisten.State) bool { return s.Queue != nil && s.Queue.Pool == 2 && len(s.Queue.Holders) == 2 })
++		got := outcomeOf(t, queued)
++		if got.Err != nil {
++			t.Fatalf("queued RequestFarmLease() error = %v; want the grant once the pool grew", got.Err)
++		}
++		got.Lease.Release()
++	})
++
+ 	t.Run("AFarmLostWhileALeaseWaitsFailsTheLease", func(t *testing.T) {
+ 		t.Parallel()
+ 		farm := startFarm(t, 1)
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index 27e69185a..5f7680e89 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -114,7 +114,6 @@ func ModeArgs(args []string) ([]string, bool) {
+ // Once its RAM root is ready it logs to a file there, and before that to its standard error.
+ // A start that finds the lock held hands its pairing to the running server and exits 0 once that server serves it.
+ // That server drains when it speaks another handshake version.
+-// It drains too when the start's -slots names more slots than it offers.
+ // The start then waits for it to exit and serves.
+ // It exits 3 when the running server's handoff socket does not answer.
+ // It exits 4 when the machine fails a start probe, and 1 on any other failure.
+@@ -171,10 +170,8 @@ func ModeArgs(args []string) ([]string, bool) {
+ //
+ // Every mode exits 2 on a command line it does not know.
+ //
+-// The serve and probe modes take `-slots <n>`, the run slots the server offers, which a start passes.
+-// A count of 0 or less, or none, keeps two slots per 16 hardware threads, and at least one.
+-// A start that hands its pairing to a running server leaves that server's count as it is, unless it names more slots.
+-// So hubs that name different counts never replace each other's server: the larger count holds.
++// The server's pool of run slots is the sum of the caps of the peers its policy approves, resized as the policy changes.
++// The serve and probe modes take `-slots <n>` and ignore it, since a server of an earlier build passes it on a restart.
+ //
+ // The serve mode's `-test-` flags exist for tests alone.
+ // Tests run the server inside a user and mount namespace of their own.
+@@ -335,9 +332,9 @@ func runProbeMode(host Host, args []string) int {
+ // On a command line it does not know it prints the refusal and reports false.
+ func serveOptions(host Host, args []string) (Options, string, bool) {
+ 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+-	// A start passes the slot count and tests the rest, so no usage text lists them.
++	// A server of an earlier build passes the slot count, which is ignored, and tests the rest, so no usage text lists them.
+ 	flags.SetOutput(io.Discard)
+-	slots := flags.Int(strings.TrimPrefix(farmwire.SlotsFlag, "-"), 0, "")
++	flags.Int(strings.TrimPrefix(farmwire.SlotsFlag, "-"), 0, "")
+ 	testRoot := flags.String("test-root", "", "")
+ 	testToolchains := flags.String(strings.TrimPrefix(farmwire.TestToolchainsFlag, "-"), "", "")
+ 	testCaches := flags.String(strings.TrimPrefix(farmwire.TestCachesFlag, "-"), "", "")
+@@ -384,7 +381,6 @@ func serveOptions(host Host, args []string) (Options, string, bool) {
+ 		StatusDir:        netdirs.FarmStatusDir,
+ 		RAMRoot:          netdirs.FarmRAMRootDir,
+ 		RAMRootSize:      netdirs.FarmRAMRootSize,
+-		Slots:            DefaultSlots(runtime.NumCPU()),
+ 		Threads:          runtime.NumCPU(),
+ 		Steps:            DefaultMountSteps(),
+ 		Probes:           probes,
+@@ -399,9 +395,6 @@ func serveOptions(host Host, args []string) (Options, string, bool) {
+ 		IDFiles:          idFiles,
+ 		PolicyFile:       filepath.Join(netdirs.FarmPolicyDir, netdirs.FarmPolicyFileName),
+ 	}
+-	if *slots > 0 {
+-		opts.Slots, opts.NamedSlots = *slots, *slots
+-	}
+ 	if *testBackoff > 0 {
+ 		if *testBackoff < testBackoffFloor {
+ 			fmt.Fprintf(os.Stderr, "lym farm: -test-backoff %s is below the floor, so %s stands\n", *testBackoff, testBackoffFloor)
+diff --git a/lymnet/farmserve/ownuser_integration_linux_test.go b/lymnet/farmserve/ownuser_integration_linux_test.go
+index 028c769f9..f81c41ecd 100644
+--- a/lymnet/farmserve/ownuser_integration_linux_test.go
++++ b/lymnet/farmserve/ownuser_integration_linux_test.go
+@@ -81,7 +81,7 @@ func (m ownUserMachine) start(t *testing.T) *exec.Cmd {
+ 	})
+ 	argv := slices.Concat(
+ 		[]string{"env", "HOME=" + m.home, "LYM_STATE_HOME=" + m.stateHome, operatorSecret, m.binary}, OwnUserServeArgs(),
+-		[]string{farmwire.SlotsFlag, "1", "-test-root", t.TempDir(), "-test-bound", "1"}, m.probeFlags)
++		[]string{"-test-root", t.TempDir(), "-test-bound", "1"}, m.probeFlags)
+ 	return farmstart.StartUnprivilegedFarm(t, argv, nil, stderr)
+ }
+ 
+diff --git a/lymnet/farmserve/peers.go b/lymnet/farmserve/peers.go
+index f5f87b0b9..62d77f603 100644
+--- a/lymnet/farmserve/peers.go
++++ b/lymnet/farmserve/peers.go
+@@ -1,4 +1,5 @@
+ // peers.go holds how a server admits a peer's pairing: the peer's share of the slots, its refusals and its queue report.
++// It also sizes the farm's pool from the policy.
+ 
+ package farmserve
+ 
+@@ -42,17 +43,30 @@ func callerNames(caller string) (peer, hub string) {
+ 	return peer, hub
+ }
+ 
++// readPolicy reads the policy at path; a policy that is missing or unreadable approves no peer.
++func readPolicy(path string) peerengine.Policy {
++	policy, err := peerengine.ReadPolicy(path)
++	if err != nil {
++		netlog.Warn("farmserve: the policy file approves no peer", "path", path, "err", err)
++	}
++	return policy
++}
++
+ // admit reads the policy and decides whether this connection's pairing may take a lease now.
+ // It returns the peer's share when the pairing is admitted, and otherwise a refusal naming the cause and its way forward.
+ // It also returns the verdict, so a caller can tell a refusal for a kept-off row from any other.
++// It resizes the farm's pool to the policy's, the sum of the approved peers' caps.
++// It also gives the peer's queued requests its current cap, so an approval takes effect live.
+ // A policy that is missing or unreadable approves no peer.
+ func (c *connection) admit() (peerShare, farmcore.Admission, string) {
+ 	pairing, _ := c.dialer.current()
+-	policy, err := peerengine.ReadPolicy(c.dialer.opts.PolicyFile)
+-	if err != nil {
+-		netlog.Warn("farmserve: the policy file approves no peer", "path", c.dialer.opts.PolicyFile, "err", err)
+-	}
++	policy := readPolicy(c.dialer.opts.PolicyFile)
+ 	entry, approved := policy.Accepts(pairing.Peer)
++	var current peerShare
++	if approved {
++		current = peerShare{name: pairing.Peer, slots: max(entry.Slots, 1)}
++	}
++	c.dialer.sched.resize(policy.Pool(), current)
+ 	origins := make([]string, 0, len(entry.Hubs))
+ 	for _, hub := range entry.Hubs {
+ 		origins = append(origins, hub.Origin)
+@@ -112,6 +126,7 @@ func (c *connection) admit() (peerShare, farmcore.Admission, string) {
+ 
+ // queueReport returns the scheduler's report reduced to this connection's peer, with the peer's cap and refusal.
+ // Its slot count is what the peer can take: the farm's slots less those other peers hold, within the peer's cap.
++// Its pool is the farm's whole slot count.
+ // Its refusal is empty while the pairing is admitted, and a refused peer can take no slot.
+ // It also returns the verdict that report rests on.
+ func (c *connection) queueReport() (farmwire.QueueReport, farmcore.Admission) {
+@@ -128,7 +143,7 @@ func (c *connection) queueReport() (farmwire.QueueReport, farmcore.Admission) {
+ 	return report, admission
+ }
+ 
+-// sameAdmission reports whether two queue reports agree on the refusal and the slots a peer can take.
++// sameAdmission reports whether two queue reports agree on the refusal, the slots a peer can take and the farm's pool.
+ func sameAdmission(a, b farmwire.QueueReport) bool {
+-	return a.Refusal == b.Refusal && a.Slots == b.Slots
++	return a.Refusal == b.Refusal && a.Slots == b.Slots && a.Pool == b.Pool
+ }
+diff --git a/lymnet/farmserve/scheduler.go b/lymnet/farmserve/scheduler.go
+index ae9f75a73..a01a89101 100644
+--- a/lymnet/farmserve/scheduler.go
++++ b/lymnet/farmserve/scheduler.go
+@@ -55,13 +55,14 @@ type rootGauge interface {
+ // a trim then runs, and only free space still under its floor refuses the request, as busy.
+ // It is safe for concurrent use.
+ type scheduler struct {
+-	slots int
+-	root  rootGauge
+-	now   func() time.Time
++	root rootGauge
++	now  func() time.Time
+ 	// ownUser says the farm serves as the operator's own user, which its refusals' way forward follows.
+ 	ownUser bool
+ 
+ 	mu sync.Mutex
++	// slots is the farm's pool, which resize changes while runs hold and wait for it.
++	slots int
+ 	// queue holds the waiting requests in the order they are granted.
+ 	queue   []lease
+ 	holders []lease
+@@ -83,7 +84,7 @@ type scheduler struct {
+ 
+ // drainRefusal is the refusal of every request a draining scheduler answers.
+ const drainRefusal = "the farm server is draining: it ends once its active runs do, " +
+-	"since a farm server of another handshake version or of more slots starts on the farm machine; " +
++	"since a farm server of another handshake version starts on the farm machine; " +
+ 	"way forward: a later run takes the new server once it has connected"
+ 
+ // newScheduler returns a scheduler of slots slots, which weighs root before a grant.
+@@ -93,21 +94,15 @@ func newScheduler(slots int, root rootGauge, now func() time.Time) *scheduler {
+ }
+ 
+ // request queues caller's request and grants it once it is first in the queue and enough slots are free.
+-// A count of 0, or above the farm's, asks for every slot, and a count above share's cap is clipped to it.
++// Its slot count is clipped to the pool and share's cap, as leaseSlots words it.
+ // A request waits while its peer's granted slots plus its own would pass the cap.
+ // Later requests of other peers go by it.
+ // answer is called once, with the grant or the refusal, unless the request is cancelled while it waits.
+ // It is called outside the scheduler's lock, on the goroutine whose call decided it, so it must not block.
+ // A trim the request waits for may run on the calling goroutine.
+ func (s *scheduler) request(caller string, share peerShare, request farmwire.LeaseRequest, answer func(farmwire.LeaseAnswer)) {
+-	slots := request.Slots
+-	if slots <= 0 || slots > s.slots {
+-		slots = s.slots
+-	}
+-	if share.slots > 0 {
+-		slots = min(slots, share.slots)
+-	}
+ 	s.mu.Lock()
++	slots := leaseSlots(request, share, s.slots)
+ 	at := slices.IndexFunc(s.queue, func(queued lease) bool { return queued.request.Priority < request.Priority })
+ 	if at < 0 {
+ 		at = len(s.queue)
+@@ -119,6 +114,51 @@ func (s *scheduler) request(caller string, share peerShare, request farmwire.Lea
+ 	s.grant()
+ }
+ 
++// leaseSlots returns the slots request takes from a pool of pool slots under share's cap.
++// A count of 0, or above the pool, asks for the whole pool, and a count above the cap is clipped to it.
++// A request always asks for at least one slot, so it waits on an empty pool instead of being granted with none.
++func leaseSlots(request farmwire.LeaseRequest, share peerShare, pool int) int {
++	slots := request.Slots
++	if slots <= 0 || slots > pool {
++		slots = pool
++	}
++	if share.slots > 0 {
++		slots = min(slots, share.slots)
++	}
++	return max(slots, 1)
++}
++
++// resize makes pool the farm's slot count and share the cap of every queued request of share's peer.
++// It then grants what fits.
++// The zero share changes no peer's cap.
++// Each queued request's count is clipped again, so none waits for more slots than the pool or its cap holds,
++// and a request queued under a cap an approval has since raised takes the raised cap.
++// Granted runs keep their slots: a pool that shrinks below them grants nothing new until enough of them end.
++// A trim the queue waits for may run on the calling goroutine.
++func (s *scheduler) resize(pool int, share peerShare) {
++	s.mu.Lock()
++	changed := pool != s.slots
++	s.slots = pool
++	for at := range s.queue {
++		queued := &s.queue[at]
++		if share.name != "" && queued.share.name == share.name && queued.share != share {
++			queued.share, changed = share, true
++		}
++		queued.slots = leaseSlots(queued.request, queued.share, pool)
++	}
++	s.mu.Unlock()
++	if changed {
++		s.grant()
++	}
++}
++
++// pool returns the farm's slot count.
++func (s *scheduler) pool() int {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.slots
++}
++
+ // cancel drops caller's queued request of runID, or releases the run when it is granted.
+ func (s *scheduler) cancel(caller string, runID uint32) {
+ 	key := leaseKey{caller, runID}
+@@ -436,7 +476,7 @@ func (s *scheduler) watch() (<-chan struct{}, func()) {
+ // With a peer it keeps the entries of callers whose key starts with `<peer>/`,
+ // and its slot count is the farm's less the slots other peers' runs hold.
+ // With an empty peer it returns the whole farm: every holder and request, and the farm's slot count.
+-// The hold is reported whatever the peer.
++// The hold and the farm's pool are reported whatever the peer.
+ func (s *scheduler) report(peer string) farmwire.QueueReport {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -462,5 +502,7 @@ func (s *scheduler) report(peer string) farmwire.QueueReport {
+ 		}
+ 		return described
+ 	}
+-	return farmwire.QueueReport{Slots: slots, Holders: describe(s.holders), Queued: describe(s.queue), Hold: s.hold}
++	// A pool that shrank below the other peers' holdings leaves this peer none, never a negative count.
++	slots = max(slots, 0)
++	return farmwire.QueueReport{Slots: slots, Pool: s.slots, Holders: describe(s.holders), Queued: describe(s.queue), Hold: s.hold}
+ }
+diff --git a/lymnet/farmserve/scheduler_test.go b/lymnet/farmserve/scheduler_test.go
+index e2b95eb2c..c6389c889 100644
+--- a/lymnet/farmserve/scheduler_test.go
++++ b/lymnet/farmserve/scheduler_test.go
+@@ -334,8 +334,96 @@ func TestScheduler(t *testing.T) {
+ 		got := s.report("")
+ 
+ 		want := farmwire.QueueHolder{RunID: 1, Since: started, Slots: 1, ExpectedSeconds: 90}
+-		if got.Slots != 1 || len(got.Holders) != 1 || got.Holders[0] != want || len(got.Queued) != 1 {
+-			t.Errorf("report() = %+v; want 1 slot, the holder %+v and one queued request", got, want)
++		if got.Slots != 1 || got.Pool != 1 || len(got.Holders) != 1 || got.Holders[0] != want || len(got.Queued) != 1 {
++			t.Errorf("report() = %+v; want 1 slot, a pool of 1, the holder %+v and one queued request", got, want)
++		}
++	})
++
++	t.Run("ARaisedPoolGrantsTheRequestThatWaited", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(1, 8000, nil), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		log.ask(s, 2, 1, 0)
++		checkGrants(t, log, 1)
++
++		s.resize(2, peerShare{})
++
++		checkGrants(t, log, 1, 2)
++		if pool := s.pool(); pool != 2 {
++			t.Errorf("pool() = %d; want 2", pool)
++		}
++	})
++
++	t.Run("AnEmptyPoolGrantsNoQueuedRequestUntilItGrowsAgain", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(1, 8000, nil), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		log.ask(s, 2, 1, 0)
++
++		s.resize(0, peerShare{})
++		s.release("hub", 1)
++
++		checkGrants(t, log, 1)
++		s.resize(1, peerShare{})
++		checkGrants(t, log, 1, 2)
++	})
++
++	t.Run("APeersReportNeverCountsLessThanNoFreeSlot", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(2, 8000, nil), &answerLog{}
++		log.askAs(s, peerShare{name: "b", slots: 2}, 1, 2)
++
++		s.resize(1, peerShare{})
++
++		if got := s.report("a"); got.Slots != 0 {
++			t.Errorf("report(a).Slots = %d; want 0 for a pool below the slots b holds", got.Slots)
++		}
++	})
++
++	t.Run("ARaisedCapGrantsThePeersRequestThatWaitedUnderTheOldCap", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(1, 8000, nil), &answerLog{}
++		old := peerShare{name: "a", slots: 1}
++		log.askAs(s, old, 1, 1)
++		log.askAs(s, old, 2, 1)
++		checkGrants(t, log, 1)
++
++		s.resize(2, peerShare{name: "a", slots: 2})
++
++		checkGrants(t, log, 1, 2)
++	})
++
++	t.Run("ALoweredPoolLeavesGrantedRunsTheirSlotsAndGrantsNothingNewUntilTheyEnd", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(2, 8000, nil), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		log.ask(s, 2, 1, 0)
++
++		s.resize(1, peerShare{})
++		log.ask(s, 3, 1, 0)
++
++		checkGrants(t, log, 1, 2)
++		if got := s.report(""); got.Pool != 1 || len(got.Holders) != 2 || len(got.Queued) != 1 {
++			t.Errorf("report() = %+v; want a pool of 1, both granted runs held and run 3 queued", got)
++		}
++		s.release("hub", 1)
++		checkGrants(t, log, 1, 2)
++		s.release("hub", 2)
++		checkGrants(t, log, 1, 2, 3)
++	})
++
++	t.Run("AQueuedRequestForMoreThanALoweredPoolIsClippedAndStillGranted", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(3, 8000, nil), &answerLog{}
++		log.ask(s, 1, 3, 0)
++		log.ask(s, 2, 3, 0)
++
++		s.resize(2, peerShare{})
++		s.release("hub", 1)
++
++		want := farmwire.LeaseAnswer{RunID: 2, Granted: true, Slots: 2}
++		if len(log.answers) != 2 || !reflect.DeepEqual(log.answers[1], want) {
++			t.Errorf("answers = %+v; want run 2 granted the lowered pool's 2 slots", log.answers)
+ 		}
+ 	})
+ 
+@@ -361,8 +449,8 @@ func TestScheduler(t *testing.T) {
+ 
+ 		got := s.report("a")
+ 
+-		if got.Slots != 1 || len(got.Holders) != 1 || got.Holders[0].RunID != 2 || len(got.Queued) != 0 {
+-			t.Errorf("report(a) = %+v; want one free slot and only a's holder of run 2", got)
++		if got.Slots != 1 || got.Pool != 2 || len(got.Holders) != 1 || got.Holders[0].RunID != 2 || len(got.Queued) != 0 {
++			t.Errorf("report(a) = %+v; want one free slot, the farm's pool of 2 and only a's holder of run 2", got)
+ 		}
+ 	})
+ }
+diff --git a/lymnet/farmserve/serve.go b/lymnet/farmserve/serve.go
+index 886ec736a..cadd5bc6a 100644
+--- a/lymnet/farmserve/serve.go
++++ b/lymnet/farmserve/serve.go
+@@ -60,16 +60,12 @@ type Options struct {
+ 	// It waits on the children the replaced image left, before it starts a child of its own.
+ 	// When its start probes fail, it puts the previous binary back and restarts as it.
+ 	Swapped bool
+-	// BuildID, Machine, Slots and Threads are what the server tells each caller about itself.
++	// BuildID, Machine and Threads are what the server tells each caller about itself, beside its pool.
+ 	// The server changes its build only by a release a caller pushes.
+ 	BuildID string
+ 	Machine string
+-	Slots   int
+ 	// Threads is the machine's hardware thread count, by which a caller sizes the parallelism of its runs.
+ 	Threads int
+-	// NamedSlots is the run slot count the server's start named, 0 when it named none.
+-	// A handoff carries it, so a start that names no count joins a running server whatever count that server offers.
+-	NamedSlots int
+ 	// RunnerBinary is the farm server binary whose runner mode runs each run.
+ 	RunnerBinary string
+ 	// StandIns selects the mode tests run the server in.
+@@ -122,6 +118,7 @@ type Options struct {
+ 	// Now tells the time the redial floor is measured by; nil means time.Now.
+ 	Now func() time.Time
+ 	// PolicyFile is the policy file the server rereads at every lease; an empty path reads as no file and approves no peer.
++	// The sum of the caps of the peers it approves is the server's pool of run slots.
+ 	PolicyFile string
+ 	// PolicyRecheck is a connection's first wait before it rereads the policy to report a change; 0 means 5 seconds.
+ 	// The wait doubles while nothing changes, up to a minute, and is at least a second.
+@@ -148,8 +145,9 @@ func DefaultBackoff() Backoff {
+ 	return Backoff{First: time.Second, Max: farmwire.RedialBackoffCeiling}
+ }
+ 
+-// DefaultSlots returns the number of run slots a machine with threads hardware threads offers when its start names none:
++// DefaultSlots returns the run slots that suit a machine with threads hardware threads:
+ // two per 16 threads, and at least one.
++// It is the count an operator weighs the sum of a machine's approved caps against.
+ func DefaultSlots(threads int) int {
+ 	return max(1, threads/threadsPerSlot)
+ }
+@@ -164,6 +162,7 @@ func BuildID(path string) (string, error) {
+ // It mounts and empties the RAM root.
+ // It stores the pairing opts yields and holds a connection per stored pairing.
+ // Over each connection it runs that caller's runs, and all runs share the farm's slots.
++// Their pool is the sum of the caps of the peers the policy approves, read again at every lease and resized live.
+ // It listens on the handoff socket, through which a later start joins a pairing or makes this server drain.
+ // It holds the toolchain parent's live lock shared while it serves.
+ // When it can take that lock exclusive first, no other live server shares the parent.
+@@ -353,7 +352,7 @@ type server struct {
+ 	// followed holds the names of the senders whose loop runs, and linked the `<sender>/<hub>` keys of the hubs' dial loops.
+ 	followed map[string]struct{}
+ 	linked   map[string]struct{}
+-	// draining is set once the server drains for a server of another handshake version or of more slots.
++	// draining is set once the server drains for a server of another handshake version.
+ 	draining bool
+ 	// closed is set once ctx has ended, after which no dial loop starts.
+ 	closed bool
+@@ -373,7 +372,7 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 	serving, stop := context.WithCancel(ctx)
+ 	defer stop()
+ 	s := &server{
+-		opts: opts, sched: newScheduler(opts.Slots, gauge, opts.Now), root: root,
++		opts: opts, sched: newScheduler(readPolicy(opts.PolicyFile).Pool(), gauge, opts.Now), root: root,
+ 		machine: &machine{
+ 			toolchains: opts.ToolchainParent, dpkgStatus: opts.DpkgStatus, readTools: opts.ToolLines, ownUser: opts.OwnUser != nil,
+ 			floors: opts.Floors,
+diff --git a/lymnet/farmserve/serve_test.go b/lymnet/farmserve/serve_test.go
+index 34c0a92b2..62e42dee7 100644
+--- a/lymnet/farmserve/serve_test.go
++++ b/lymnet/farmserve/serve_test.go
+@@ -223,7 +223,7 @@ func options(t *testing.T, installDir string, pairing io.Reader) farmserve.Optio
+ 		ToolLines:       func() (string, string) { return "", "" },
+ 		Floors:          farmserve.ToolFloors{Git: "2.43.0", Tmux: "3.4"},
+ 		TempDir:         func() (string, error) { return temp, nil },
+-		BuildID:         "build-1", Machine: "septim", Slots: 3,
++		BuildID:         "build-1", Machine: "septim",
+ 		Timing: farmwire.DefaultTiming(), Backoff: farmserve.DefaultBackoff(),
+ 		Now: func() time.Time { return time.Unix(0, 0) },
+ 	}
+diff --git a/lymnet/farmwire/doc.go b/lymnet/farmwire/doc.go
+index f74303c38..7438d30fc 100644
+--- a/lymnet/farmwire/doc.go
++++ b/lymnet/farmwire/doc.go
+@@ -59,6 +59,7 @@
+ // A QueueReport tells the caller who holds and who waits for the farm's slots.
+ // Its slot count is the slots the caller's peer can take,
+ // and its refusal says why the farm takes no new lease of that peer.
++// Its pool is the farm's whole slot count, the sum of the caps of the peers the farm approves.
+ // Every frame of a run carries its run id.
+ //
+ // A LeaseRequest names the language of the caller's runs and the dependencies its worktree names.
+@@ -113,7 +114,8 @@
+ // It takes none when its build differs or its update is refused.
+ // The update's frames and their order are frozen with the handshake, so every farm that sets no Releases takes an update.
+ // SwappedFlag starts a farm server that a server of another build put in place, so it is frozen too.
+-// SlotsFlag names that server's run slots, so it is frozen with it.
++// A server of an earlier build passes SlotsFlag on that restart, so it is frozen with it;
++// a later server ignores its count.
+ //
+ // # Release
+ //
+@@ -154,7 +156,7 @@
+ // ReleaseHeld reports the release a caller holds, ReleasePush opens a push of one, and Repin names a key to pin.
+ // Pairing is what a farm stores of one hub, and Handoff hands a pairing to a server that already runs.
+ // HandoffAnswer says whether that server joined the pairing or drains.
+-// It drains for a server of another handshake version or of more slots.
++// It drains for a server of another handshake version.
+ // DecodePairing is the one parser of a stored pairing, and DecodeHandoff checks a handoff's pairing the same way.
+ //
+ // # Start script of an earlier build
+diff --git a/lymnet/farmwire/messages.go b/lymnet/farmwire/messages.go
+index 817ff3617..cc09a2014 100644
+--- a/lymnet/farmwire/messages.go
++++ b/lymnet/farmwire/messages.go
+@@ -5,7 +5,7 @@ package farmwire
+ import "time"
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 16
++const ProtocolVersion = 17
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+@@ -79,8 +79,9 @@ type Hello struct {
+ 	// BuildID is the SHA-256 of the farm server's own binary, in hex.
+ 	BuildID  string `json:"build_id"`
+ 	Protocol int    `json:"protocol_version"`
+-	Slots    int    `json:"slots"`
+-	Machine  string `json:"machine"`
++	// Slots is the farm's pool when it says Hello: the sum of the caps of the peers it approves.
++	Slots   int    `json:"slots"`
++	Machine string `json:"machine"`
+ 	// PeerName is the caller's name for the farm machine, as the pairing the server dials under names it.
+ 	PeerName string `json:"peer_name,omitempty"`
+ 	// GoVersions are the Go versions the farm holds, as `go env GOVERSION` prints them.
+@@ -203,7 +204,8 @@ type Repin struct {
+ type Handoff struct {
+ 	HandshakeVersion int     `json:"handshake_version"`
+ 	Pairing          Pairing `json:"pairing"`
+-	// Slots is the run slot count the new server would offer; 0, as a server that predates the field sends, names none.
++	// Slots is a run slot count a server of an earlier build named.
++	// A later build sends none and ignores one, since the policy's approved caps size a server's pool.
+ 	Slots int `json:"slots,omitempty"`
+ }
+ 
+@@ -211,7 +213,7 @@ type Handoff struct {
+ type HandoffAnswer struct {
+ 	// Joined says the running server stored the pairing and serves it from now on.
+ 	Joined bool `json:"joined"`
+-	// Draining says the running server speaks another handshake version or offers fewer slots than the handoff names:
++	// Draining says the running server speaks another handshake version than the handoff names:
+ 	// it grants nothing new and exits once its active runs end.
+ 	Draining bool `json:"draining"`
+ 	// Refusal says why the running server took neither step, with the way forward.
+diff --git a/lymnet/farmwire/pairing.go b/lymnet/farmwire/pairing.go
+index 35f79d087..2ba553e56 100644
+--- a/lymnet/farmwire/pairing.go
++++ b/lymnet/farmwire/pairing.go
+@@ -40,11 +40,10 @@ const (
+ // A server of one build passes it to a server of another, so it never changes in a later build.
+ const SwappedFlag = "-swapped"
+ 
+-// SlotsFlag is the serve and probe modes' flag that names the run slots the farm server offers.
+-// A start passes it before its own arguments, as a start script of an earlier build did.
+-// A server started without it derives the count itself.
++// SlotsFlag is the serve and probe modes' flag that named the run slots an earlier build's farm server offered.
+ // A server of one build passes it to a server of another on its restart after an update,
+-// so it never changes in a later build.
++// so it never changes in a later build, and a later server takes it and ignores its count.
++// The policy's approved caps size that server's pool.
+ const SlotsFlag = "-slots"
+ 
+ // TestToolchainsFlag is the serve mode's test flag.
+diff --git a/lymnet/farmwire/pairing_test.go b/lymnet/farmwire/pairing_test.go
+index db31e28c5..04c23d2db 100644
+--- a/lymnet/farmwire/pairing_test.go
++++ b/lymnet/farmwire/pairing_test.go
+@@ -230,7 +230,7 @@ func TestDecodePairing(t *testing.T) {
+ 				"crash_reports,omitempty", "extra_toolchains,omitempty",
+ 			}},
+ 			{farmwire.QueueHolder{}, []string{"run_id", "worktree", "tier", "priority", "since", "slots", "expected_seconds"}},
+-			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty", "refusal,omitempty"}},
++			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty", "refusal,omitempty", "pool,omitempty"}},
+ 			{farmwire.SocketMessage{}, []string{
+ 				"kind", "protocol_version", "lease_request,omitempty", "lease_answer,omitempty",
+ 				"run_request,omitempty", "run_result,omitempty", "queue_report,omitempty", "results_chunk,omitempty",
+diff --git a/lymnet/farmwire/runmessages.go b/lymnet/farmwire/runmessages.go
+index adf3654b0..149b3c2a7 100644
+--- a/lymnet/farmwire/runmessages.go
++++ b/lymnet/farmwire/runmessages.go
+@@ -257,6 +257,8 @@ type QueueReport struct {
+ 	// Refusal says why the server takes no new lease of this connection's peer and hub, apart from Slots and Hold.
+ 	// It is empty while the server takes leases.
+ 	Refusal string `json:"refusal,omitempty"`
++	// Pool is the farm's whole slot count: the sum of the caps of the peers it approves, 0 from a farm of an earlier build.
++	Pool int `json:"pool,omitempty"`
+ }
+ 
+ // SocketMessage is the envelope of every message on the listener's unix socket.
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index 103edc82e..e40c7288f 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -190,6 +190,39 @@ func TestOfferRoundTripsIntoTheApprovingRecord(t *testing.T) {
+ 	})
+ }
+ 
++func TestPoolSumsTheApprovedCapsWithACapBelowOneCountingAsOne(t *testing.T) {
++	tiercheck.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		slots []int
++		want  int
++	}{
++		{"NoPeer", nil, 0},
++		{"OnePeer", []int{3}, 3},
++		{"SeveralPeers", []int{3, 2, 4}, 9},
++		{"ACapOfZero", []int{0, 3}, 4},
++		{"ANegativeCap", []int{-2, 1}, 2},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var policy peerengine.Policy
++			var record peerengine.Record
++			for _, slots := range tt.slots {
++				policy.Peers = append(policy.Peers, peerengine.PolicyPeer{Slots: slots})
++				record.Peers = append(record.Peers, peerengine.Peer{Slots: slots})
++			}
++			if got := policy.Pool(); got != tt.want {
++				t.Errorf("Policy.Pool() over caps %v = %d; want %d", tt.slots, got, tt.want)
++			}
++			if got := record.Pool(); got != tt.want {
++				t.Errorf("Record.Pool() over caps %v = %d; want %d", tt.slots, got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestPolicyFileFollowsEveryChange(t *testing.T) {
+ 	tiercheck.Require(t, 0)
+ 	t.Parallel()
+diff --git a/lymnet/peerengine/policy.go b/lymnet/peerengine/policy.go
+index 05c01e536..7ec57584a 100644
+--- a/lymnet/peerengine/policy.go
++++ b/lymnet/peerengine/policy.go
+@@ -78,6 +78,21 @@ func (p Policy) Accepts(peer string) (PolicyPeer, bool) {
+ 	return p.Peers[index], true
+ }
+ 
++// Pool returns the run slots a farm server serving under the policy offers: the sum of every approved peer's cap.
++// A cap below 1 counts as 1, as the server admits such a peer with one slot.
++func (p Policy) Pool() int {
++	pool := 0
++	for _, peer := range p.Peers {
++		pool += max(peer.Slots, 1)
++	}
++	return pool
++}
++
++// Pool returns the run slots a farm server serving under the record's policy offers.
++func (r Record) Pool() int {
++	return policyOf(r).Pool()
++}
++
+ // policyOf returns the policy the record states.
+ func policyOf(record Record) Policy {
+ 	policy := Policy{ServingOff: record.ServingOff, Peers: make([]PolicyPeer, 0, len(record.Peers)), KeptOff: record.KeptOff}
+diff --git a/lymnet/testkit/farmkit/farmkit.go b/lymnet/testkit/farmkit/farmkit.go
+index c8e21704a..58e2382ce 100644
+--- a/lymnet/testkit/farmkit/farmkit.go
++++ b/lymnet/testkit/farmkit/farmkit.go
+@@ -195,14 +195,14 @@ func Pairing(t testing.TB, token []byte, installDir string, candidates ...string
+ 	return pairing
+ }
+ 
+-// Handoff returns what a farm entry's start reads on stdin: Pairing's value with slots as the slot count beside it.
+-func Handoff(t testing.TB, token []byte, installDir string, slots int, candidates ...string) []byte {
++// Handoff returns what a farm entry's start reads on stdin: Pairing's value under the current handshake version.
++func Handoff(t testing.TB, token []byte, installDir string, candidates ...string) []byte {
+ 	t.Helper()
+ 	var pairing farmwire.Pairing
+ 	if err := json.Unmarshal(Pairing(t, token, installDir, candidates...), &pairing); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	handoff, err := json.Marshal(farmwire.Handoff{HandshakeVersion: farmwire.HandshakeVersion, Pairing: pairing, Slots: slots})
++	handoff, err := json.Marshal(farmwire.Handoff{HandshakeVersion: farmwire.HandshakeVersion, Pairing: pairing})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -252,6 +252,8 @@ type Farm[P any] struct {
+ 	Server P
+ 	// TestRoot is the server's test root, below which it keeps its runs.
+ 	TestRoot string
++	// PolicyFile is the policy file the server reads, whose peer caps set its pool.
++	PolicyFile string
+ }
+ 
+ // ProcessesNaming returns the pids of the live processes whose arguments contain marker.
+@@ -291,9 +293,10 @@ func ProcessesWhere(t testing.TB, holds func(argv []string) bool) []int {
+ }
+ 
+ // ConnectFarm starts a listener and a farm server of slots run slots, and returns once the listener holds the server.
++// The pool is slots because the policy file, which Farm names, caps Peer at slots.
+ // serve starts the built server binary.
+ // binary is installed in a directory of its own, which becomes the server's install directory.
+-// The server runs in the test mode, with the start probes ProbeFlags names.
++// The server runs in the test mode, with the start probes ProbeFlagsWithPolicy names.
+ // Each of configure changes the listener's options before it starts.
+ // The server's stderr is logged when the test fails.
+ func ConnectFarm[P any](
+@@ -313,8 +316,9 @@ func ConnectFarm[P any](
+ 			t.Logf("farm server stderr:\n%s", stderr)
+ 		}
+ 	})
+-	argv := append([]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", testRoot, farmwire.SlotsFlag, strconv.Itoa(slots)}, ProbeFlags(t)...)
++	policyFile := PolicyFile(t, PeerPolicy(slots))
++	argv := append([]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", testRoot}, ProbeFlagsWithPolicy(t, policyFile)...)
+ 	server := serve(t, argv, Pairing(t, Token, filepath.Dir(binary), opts.Addr), stderr)
+ 	WaitState(t, opts.Paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+-	return Farm[P]{Paths: opts.Paths, Server: server, TestRoot: testRoot}
++	return Farm[P]{Paths: opts.Paths, Server: server, TestRoot: testRoot, PolicyFile: policyFile}
+ }
+diff --git a/lymnet/testkit/farmkit/probes.go b/lymnet/testkit/farmkit/probes.go
+index 12488e89d..c24d37fc3 100644
+--- a/lymnet/testkit/farmkit/probes.go
++++ b/lymnet/testkit/farmkit/probes.go
+@@ -91,20 +91,31 @@ func WritePolicy(t testing.TB, path string, policy peerengine.Policy) {
+ 	writePolicyThroughRecord(t, path, policy)
+ }
+ 
++// PeerPolicy returns a policy that approves Peer for Origin with a cap of slots, which is also the pool it offers.
++func PeerPolicy(slots int) peerengine.Policy {
++	return peerengine.Policy{Peers: []peerengine.PolicyPeer{{
++		Name: Peer, Hubs: []peerengine.AcceptedHub{{Origin: Origin}}, Slots: slots,
++	}}}
++}
++
+ // ProbeFlags returns the serve mode's flags that point its start probes at a machine set up as a farm wants:
+ // the recordings NoSwaps, SeptimMounts and SeptimWSLConf.
+ // It also names a policy that approves Peer for Origin, so a server started with the kit's pairing admits it.
++// The policy's cap is high enough to bound no test.
+ // The policy flag takes effect beside the test root flag, which every caller of the kit passes.
+ func ProbeFlags(t testing.TB) []string {
++	t.Helper()
++	return ProbeFlagsWithPolicy(t, PolicyFile(t, PeerPolicy(kitPeerSlots)))
++}
++
++// ProbeFlagsWithPolicy returns ProbeFlags' flags with the policy file at policyFile in place of its own policy.
++func ProbeFlagsWithPolicy(t testing.TB, policyFile string) []string {
+ 	t.Helper()
+ 	recordings := Probes(t)
+-	policy := peerengine.Policy{Peers: []peerengine.PolicyPeer{{
+-		Name: Peer, Hubs: []peerengine.AcceptedHub{{Origin: Origin}}, Slots: kitPeerSlots,
+-	}}}
+ 	return []string{
+ 		"-test-swaps", recordings.NoSwaps,
+ 		"-test-mounts", recordings.SeptimMounts,
+ 		"-test-wsl-conf", recordings.SeptimWSLConf,
+-		"-test-policy", PolicyFile(t, policy),
++		"-test-policy", policyFile,
+ 	}
+ }
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 90cd7a002..40313755d 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -4,7 +4,7 @@ Changing config: layers only via `configengine`; a hub base file holds only tune
+ 
+ ## Layers
+ 
+-Rule: Loading config: only `configengine` reads, stacks, locates and judges layers against the template; callers use `Load` or `LoadOrTemplate`, bar `runprofile` and the per-task lookup; only `hubreconcile.Ensure` reconciles on a binary change; no step removes an unknown base-layer key but the operator's `lym config reconcile` or `lym config <module> --unset <key>`, save that every reconcile, the hub walk included, moves a key that any module's move table names, across modules too, or drops it when it is null or its new path is set.
++Rule: Loading config: only `configengine` reads, stacks, locates and judges layers against the template; callers use `Load` or `LoadOrTemplate`, bar `runprofile` and the per-task lookup; only `hubreconcile.Ensure` reconciles on a binary change; no step removes an unknown base-layer key but the operator's `lym config reconcile` or `lym config <module> --unset <key>`, save that every reconcile, the hub walk included, moves a key that any module's move table names, across modules too, or drops it when it is null, its new path is set or its entry is a drop entry.
+ 
+ Only `internal/configengine` reads or stacks a module's layer files and forms their paths.
+ The hub's prime has no worktree layer: its tracked config is the Bolt checkout's file of each module, which is P0's,
+@@ -89,6 +89,8 @@ Reconciling a hub's config after a binary change goes only through `hubreconcile
+ Only the operator removes a key the running template lacks, from a hub base or worktree file,
+ save a key that a module's move table names, which may move it across modules.
+ Every reconcile, the hub walk included, moves such a key, or drops it when it is null or its new path is set.
++A drop entry in the table names a key no loader reads any more, which every reconcile drops from the files it reconciles;
++a machine file keeps it, so the module retires the key as a machine key, and its loader may warn of it with the unset as the way forward.
+ A move across modules runs ahead of every module's own move and prune in the same reconcile.
+ A retired module's hub base file then stays as a header-only stub until the operator's `lym config reconcile --layer default --apply`.
+ Until then the load refuses it, naming that layer's reconcile command as the way forward,
