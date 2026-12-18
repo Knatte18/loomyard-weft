@@ -1,35 +1,38 @@
 # Measure typing lag against reed's job-free status bar
 
-`TestTypingLag` (`docs/research/reed/typing-lag`) failed every time it ran.
-It required reed's status-format lines to hold `#()` jobs, but `59ce71b62` removed those jobs on purpose.
-Since then the bar draws only options that the hub's watchdog pushes, and `TestStatusFormats_RunNoJob` checks that no line holds a job.
-Because the test ran only on demand, nothing noticed the failure.
+`TestTypingLag` (`docs/research/reed/typing-lag`) failed because it required reed's status-format lines to hold `#()` jobs.
+`59ce71b62` removed those jobs on purpose, so that a redraw starts no process.
+The bar now draws options that the hub's watchdog pushes, and `TestStatusFormats_RunNoJob` checks that no line holds a job.
+The failure went unnoticed because no landing ran the test.
 
 ## What changes
 
 - The test measures typing lag against the status bar reed pins now.
-  The job assertion and the `reed_no_jobs` case, which measured the bar with its jobs removed, are gone.
-  The helpers only that case used are gone too: `statusFormats`, `setStatusFormats`, `statusLines` and `statusJobPattern`.
-  The other cases are unchanged: plain tmux, reed as it boots, the mouse off, extra sessions, busy windows and mouse motion.
-- The test's `//lym:only` marker now names `finalize` as well as `darn-write`, so the test runs again before a change lands.
-  A break in its setup now fails a landing instead of going unseen.
+  The job assertion and the `reed_no_jobs` case, which measured the bar with its jobs cut out, are gone,
+  along with the code only they used.
+- Each case types 60 keys instead of 200, which keeps the package within the 60 s budget.
+  New runs are not comparable with the 200-key figures in `report.md`,
+  and with 60 samples the logged p99 equals the max.
+- The test's `//lym:only` marker adds `finalize`, so it runs before a change lands and a break in its setup shows.
 
 ## Design decisions
 
 - The test is rewritten rather than the jobs restored, because the bar runs no jobs by design.
-  `59ce71b62` made a redraw start no process.
-- No production code changes, so the rewritten test passes on the parent's code as well.
-  No test can fail before this fix and pass after it.
-- The study's report (`report.md`) is left as it was.
-  It records the measurements of its own run, when the bar still had the jobs, and this change does not act on its findings.
+- No production code changes.
+  The rewritten test would pass on the code before this change too, so no test fails before the fix and passes after it.
+- `report.md` is unchanged: it records its own runs, made while the bar still had the jobs.
 
 ## To check by hand
 
-The rewritten test has not been run.
-It is a tier 2 tmux test that types into a pty for a few minutes:
-`lym gate test --tier 2 --host local ./docs/research/reed/typing-lag -- -run '^TestTypingLag$' -v`.
+- `typinglag_linux_test.go:35`, package time at `finalize`: with 200 keys per case the package took about 100 s,
+  over the 60 s budget.
+  With 60 keys, one run of `TestTypingLag` passed with the package at 38.7 s.
+  Check that the time stays within budget on a loaded machine.
+- `typinglag_linux_test.go:479`, real-time bound at `finalize`: the test fails when more than a tenth of a case's keys
+  are not echoed within 2 s, and a loaded enough machine could reach that.
+  The bound is kept as it was: the largest single-key echo time in `report.md`'s results is 1299.26 ms, in `plain_busy`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** landing
