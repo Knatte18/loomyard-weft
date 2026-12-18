@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:48:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:49:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-slots-from-approval
 
+- 12-18 10:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:48 settle by ly:AUTONOMY: started an answerer for question #9186 from ly:farm-slots-from-approval:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 
