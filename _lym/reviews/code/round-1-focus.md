@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/battencli/lifecycle_integration_test.go, TestBattenIntegration_Rows: for each step, settle which hub it now runs on. Does any step in a group without sharedHub still read the group hub (nil there), and does any step still on a shared hub depend on a pair, branch, record, board file or cleanup that an earlier step used to leave behind and now leaves on its own copy? Does the doc comment's account of the groups match the table?"
+  - "internal/battencli lifecycle, records and startguard tests: distinct per-step slugs became task1, and pairs are now built before the step's own setup (seedBoardTask, wiring, board commands) instead of after it. For each moved step, does every assertion and precondition still tell apart what it did before, and did removing the writeBoardBattenCommands cleanup or moving copyRegistered ahead of boardkit.InstallReplay change what a test checks?"
+  - "internal/boardengine originreconcile and pushreplay tests: rows that used slugs owned/stale, active/done and neve now use task/finished, and PairPushesAgainstOriginsBoard moved from one sequential hub to per-scenario copies. Did any scenario rely on slug order, on state another scenario left, or on the pair being added or pushed after a step the template now precedes? Do the surrounding comments still describe the code?"
+  - "internal/fabriccli anchor_integration_test.go and hubpull_integration_test.go: the view-action test now makes the beam before sub/ is tracked and pushed, the reverse of before, and uses slug beam in place of helm. Does the test still exercise the beam case it names?"
+  - "internal/beamcli: check the three templates and their copiers (dobbytrace now adds b after task1, ownerarchive takes the review pair from beamRunHub, dobbyrunwatch changed slug). Does each moved test still start from the state it needs, and does every writing test take its own copy?"
+  - "Across the four packages: does every new registration have at least two copiers (tests or table rows, counted at the actual call sites, beamRunHub and fabriccli beamHub included), and is there a test or row left building per test a hub that an existing or obvious two-copy template would hold, within D4 and D1? Check the takes-named helpers addPublishedPair/newReconcileHub, addPushedPair, addLandedPair and the direct AddPair/AddPairWith sites. The D3 second clones stay per test, and fabriccli has no D7 target (parent's added ruling)."
+  - "docs/research/test-git-call-sources.md and docs/research/README.md: does the outcome meet D9's final form, agree between preamble and index, state nothing the diff does not bear out for all seven packages, and leave other changes' items intact?"
+---
+
+Seed focus for round 1, set from the decision record and the diff `e9d3b762..HEAD`.
+The diff is test-only plus two docs, so the main risk is a moved test that still passes while checking less than before.
