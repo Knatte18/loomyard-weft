@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:44:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:44:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T55 triage-line-undelivered
 
+- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: released, status draft → none, because Release of triage-line-undelivered after its waits were set, per the release write.
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
 - 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
