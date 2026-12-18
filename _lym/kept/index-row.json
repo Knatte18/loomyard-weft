@@ -1,0 +1,17 @@
+{
+  "slug": "finalize-parent-lock-rehalt-loop",
+  "handle": "T27",
+  "title": "Finalize re-halts at the parent lock after each goto/resume the halt note prescribes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "dc29f47b408777b982e9d4e78b6199091bf51997",
+  "landing_time": "2026-12-18T18:34:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
