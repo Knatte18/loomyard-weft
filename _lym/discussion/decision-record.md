@@ -46,3 +46,9 @@ Nothing names the sessions counted, so the operator cannot see what to close.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-97d39e -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run account-cap-after-quota-reset: Keep the code as it is. The existing activeSpan exclusion meets the idle-orch goal point, because an orch idle at awaiting-input runs no hooks that touch its activity stamp, so it leaves the account count ten minutes after its last tool call.
+<!-- /lym:ruling arbiter-r1-97d39e -->
