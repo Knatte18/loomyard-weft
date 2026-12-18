@@ -2,7 +2,7 @@
 
 `pattern-md-at-headroom` · Task · enhancement, pattern, lint
 
-Depends on: [`peer-service-pairing`](design-peer-service-pairing.md), [`autonomy-board-module`](design-autonomy-board-module.md)
+Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 
 ## Seen
 

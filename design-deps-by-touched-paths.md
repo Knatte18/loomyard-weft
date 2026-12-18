@@ -2,8 +2,6 @@
 
 `deps-by-touched-paths` · Task · enhancement, board, stencil · starting · Worktree-Create
 
-Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
-
 ## Seen
 
 The board's sibling notice (`internal/boardengine/siblings.go`) reports two open tasks as siblings

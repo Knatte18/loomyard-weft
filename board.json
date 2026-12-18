@@ -282,9 +282,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "autonomy-board-module"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe landing of `stall-watch-fixes` (bb0b3edff) ran no integration run or live chase,\nand its commit lists open concerns under \"To check by hand\":\n\n- `internal/dobbyengine/chaseline.go`, `contracts/orchrole/role-chases.md`: the chase stencils know no repeat or wait.\n- `contracts/orchrole/role-chases.md`, `internal/beamcli/chasewait.go`: the gate stall key holds a `|` and is unquoted in the wait command a chase line could suggest.\n- `internal/dobbyengine/knockoff_test.go`, `internal/dobbyengine/runstall_test.go`: chase-count tests were loosened and could hide a repeat.\n- `internal/dobbyengine/pausestall.go`: a lym pause stall keeps `HeldAt` after another pause covered it.\n- `internal/dobbyengine/runnotice.go`: the child of a paused batten run may still go unread in some states.\n- `internal/tenderengine/pause.go`: a plain pause leaves the lym reason on a live entry in some paths.\n- `internal/dobbyengine/template.yaml`: the halt-chase minutes text may be stale.\n- `internal/dobbyengine/knockoff.go`: a wait silences other stalls at the same place.\n- `internal/hibernateengine/wake.go`: a wake-hold pause may carry no lym reason in some paths.\n\n## Idea\n\nOnce the autonomy module rework lands, check each concern against the code as it then stands,\nand fix those that still hold in one run; drop those the rework removed.\n",
@@ -294,37 +292,6 @@
       "released": "2026-12-17T07:26:45Z",
       "profile": "light",
       "project": "unattended-nights"
-    },
-    {
-      "id": 2962,
-      "handle": "T26",
-      "slug": "autonomy-board-module",
-      "title": "The autonomy module carries triage, intake and tidy removals through lym verbs",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "board",
-        "orch",
-        "stencil",
-        "heddle",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-relay-split's module frame, which runs only at full and carries the release offers, the run relay that takes every line the module does not, and board-triage-start-verb's lym board triage start and its record. Code facts: the triage and sweep lines are in internal/dobbyengine/triage.go, the intake step and its memory in intake.go, and the tidy conclusion in tidy.go (settleTidy, tidyRemovesNotes); the intake verb is internal/boardcli/intakestart.go; the board has no admission by program name but the one run-relay-split adds for the relay.\nDelivers: D6's rest: stopclass.Decide per item and its three verdicts, stopclass.OperatorReach, the instructions that put an item to the operator by user note and keyless knock-off, dropped and failed verbs, and the board's admission of the module's name for its own steps only. D7's rest: the in-process hand-over of triage and sweep lines, a triage agent's conclusion, a tidy report and an intake conclusion, with its outcomes and the triage memory; the split of a line by each note's verdict; the Decision title check; sweep lines only while the module runs; and the intake timer in place of the dobby's timed step. D8's rest: the module runs lym board triage start in place of the dobby's own step and takes the hand-on while it runs, the intake verb's left-out issues and the issue memory moved to the module's cache, and the tidy report's removal list with the re-check before each removal. D11's Knock-offs rule in orch-role.md. D12 whole, with the lines earlier parts already corrected checked against it. The docs on the split's work as a whole: the autonomy prose of docs/overview.md.\nExports: The module's hand-over of a line and its outcome, called by the dobby's tick through internal/beamcli in this part; stopclass.OperatorReach, called by internal/autonomyengine and by the run relay's operator instruction in this part; the leave-out list of lym board intake start, passed by internal/autonomyengine in this part.\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 800 changed lines)\n- internal/dobbyengine (about 560 changed lines)\n- internal/beamcli (about 140 changed lines)\n- internal/boardcli (about 150 changed lines)\n- internal/boardengine (about 80 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils (about 30 changed lines)\n- internal/heddleengine (about 15 changed lines)\n- pattern (about 10 changed lines)\n- docs (about 40 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:57:04Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "a18a1f3cb1e3cb332eded9125fefae42b0cf975f0ef58df3a5cb94116c43b168"
     },
     {
       "id": 2964,
@@ -389,9 +356,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "autonomy-board-module"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused",
       "body": "Seen in the entry-type-rule-set landing (f3a30d6b2), under To check by hand, and in the board tidy of 2026-12-17.\n\n`checkArrasReleases` in `internal/boardengine/arrasrelease.go` names `lym board upsert` with `\"recipe\":\"motif\"` as the way forward.\nThe motif rule now refuses that upsert on a `bug` or `enhancement` task that carries no `motif_reason`, so the named step fails.\n\nIdea: the way forward names `motif_reason` when the task's type needs one, or names darn as the route for a bug or light enhancement, as `lym board entry-types` gives it.",
@@ -461,7 +426,6 @@
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
       "order": [
-        "autonomy-board-module",
         "stall-watch-open-concerns",
         "account-cap-after-quota-reset",
         "peer-start-root-steps",
@@ -529,9 +493,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "autonomy-board-module"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 5 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the calls on a run once each, as the report's shared texts give them:\njobs 14 to 17 and the orch's side of job 3, with rows 8 and 9 of its first table.\nEvery stencil and orch text that states one of them today includes the shared fragment instead.\nIt is built over the autonomy rules as the tasks filed from the Sketch `autonomy-full-module` leave them.\n",
@@ -1055,9 +1017,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "autonomy-board-module"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `hubforge-pair-templates`.\n\nTakes: hubforge-onerepo-fabric-teardown landed: the one-repository mark on hubforge.Shape and its build branch, the shared-template moves of internal/fabricengine, internal/pairteardown and internal/landingshed, and the study's outcome naming them. This part builds the record's D6 parts 3 and 4 in that order, as one run: D6's 'part 3' and 'part 4' both mean this part, and the D6 and D7 criteria's 'each part's change description' means this part's one change description, naming both record parts' packages. D7's before and after runs name this part's packages together: lym gate test --tier 2 --host local --no-carry ./internal/battencli ./internal/beamcli ./internal/boardengine ./internal/fabriccli. D9 for this part is record part 4's final update: status: open, the template recommendation acted on in all seven packages by both part slugs with second clones still built per test, the battencli and fabriccli restructure named as left to batten-fabric-test-restructure, the item git-lookups-in-process wrote kept; the D9 criterion's 'after part 4' applies to this part. Code facts the record does not state: internal/battencli already declares registrations in hubtemplates_integration_test.go (taskHub) and beamguard_integration_test.go:27; its one-pair group of about 24 tests matches taskHub but for the slug. internal/beamcli declares none and builds every hub with CopyHub(Shape{Anchor: \".\"}) plus AddPair or AddPairWith; its beam pair 'b' with SkipPush and Beam (about 9 tests) and plain pair 'task1' (about 8 tests) match battencli's shapes, and each package declares its own registration under its own key. internal/boardengine adds pairs through addPublishedPair and newReconcileHub (originreconcile_integration_test.go) and addPushedPair (pushreplay_integration_test.go:68). internal/fabriccli adds pairs through addLandedPair (removelanding_integration_test.go:39) and direct AddPair or AddPairWith calls. None of the four packages has a builder cap.\nDelivers: D1, D3, D4 and D5 for internal/battencli, internal/beamcli, internal/boardengine and internal/fabriccli: their tests on shared registrations kept in each package's own test files under D4's two-copy floor, every writing test on its own copy, the D3 second clones at anchor_integration_test.go:272, hubpull_integration_test.go:97 and boltreplay_integration_test.go:537 left per test. D7 for those four packages. D9 for record parts 3 and 4: the study's outcome and index entry in their final form as takes states.\nExports: No symbol: registrations and copy helpers stay in each package's own test files, called by that package's tests in this part.\n\nThe part changes these packages:\n\n- internal/battencli (about 100 changed lines)\n- internal/beamcli (about 100 changed lines)\n- internal/boardengine (about 60 changed lines)\n- internal/fabriccli (about 80 changed lines)\n- docs/research (about 10 changed lines)\n",
@@ -1181,8 +1141,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "peer-service-pairing",
-        "autonomy-board-module"
+        "peer-service-pairing"
       ],
       "isolated": false,
       "brief": "Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one",
@@ -1205,9 +1164,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "autonomy-board-module"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Tasks record the paths they change; the sibling notice and the chaining rule compare paths, so tasks in the same module but different packages run in parallel",
       "body": "## Seen\n\nThe board's sibling notice (`internal/boardengine/siblings.go`) reports two open tasks as siblings\nwhen they wait on a common entry and share a module label such as `dobby`, `gate` or `farm`.\nThe `ly:board` skill tells the writer to chain such tasks with `lym board set-deps`,\nso triage and the orch chain every new task behind every earlier one with the same label.\nA label covers many packages, so tasks that change different files wait on each other:\non 2026-12-18 three runs worked while about thirty released tasks waited in chains,\none of them behind nine others.\n\n## Design\n\n- A task carries an optional `touches` field: the repository-relative paths, directories or files, its change is expected to touch.\n  Paths, not Go packages, so the rule holds for a C# or any other hub.\n  Triage fills it from the body and the code when it makes or releases a task; the orch may correct it.\n- For a task whose run has started, the board takes the paths its task branch changed against its parent,\n  and the targets its plan cards name once a plan exists, over the recorded estimate.\n- The sibling notice reports a pair only when their paths overlap: one path equal to or under the other.\n  When either task has no `touches` and no run, it falls back to the shared module label, and says so in the notice.\n- A verb, such as `lym board deps audit`, lists each open task's `depends_on` links whose two ends share no path,\n  so a writer can drop chains that no longer hold.\n  It never removes a link itself.\n- The `ly:board` skill's chaining rule and triage's stencil say: chain tasks the notice names on shared paths;\n  a label-only notice is a prompt to fill `touches`, not to chain.\n\n## Out of scope\n\nLinks a task needs because it builds on another's result stay, whatever paths they share; the audit marks only path-free links as candidates.\n",

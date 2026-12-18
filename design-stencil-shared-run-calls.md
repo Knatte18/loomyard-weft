@@ -2,8 +2,6 @@
 
 `stencil-shared-run-calls` · Task · enhancement, stencil, orch · starting · Worktree-Create
 
-Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
-
 ## Source
 
 `docs/research/one-instruction-per-job.md`, task 5 of five that change `contracts/stencils` in series.

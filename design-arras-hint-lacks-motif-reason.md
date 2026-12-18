@@ -2,8 +2,6 @@
 
 `arras-hint-lacks-motif-reason` · Task · bug, board · starting · Worktree-Create
 
-Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
-
 Seen in the entry-type-rule-set landing (f3a30d6b2), under To check by hand, and in the board tidy of 2026-12-17.
 
 `checkArrasReleases` in `internal/boardengine/arrasrelease.go` names `lym board upsert` with `"recipe":"motif"` as the way forward.
