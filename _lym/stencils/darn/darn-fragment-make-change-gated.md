@@ -8,7 +8,7 @@
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      or blank on a hub that declares no test tier, where item 3 says no run exists,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=5f61f0d8d8c763f051663de5e460af4e0ecb0be3e06624110886dd1420ba4366 build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
+lym-stencil: sha256=36899de5c8aa30d047324e5899462776fcad26792f75fcf62bcd2cbfe6095c49 build=74bfbf2e2736f053f57d1cc72684eabe76eb11e8 time=2026-12-18T11:48:03Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -69,8 +69,7 @@ lym-stencil: sha256=5f61f0d8d8c763f051663de5e460af4e0ecb0be3e06624110886dd1420ba
    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
    Run them in this session: no subagent runs them.
-   Pass `--host local` on every timed call, or one `--host` value on every run whose times are compared:
-   times from different hosts do not compare.
+   Follow `lym gate timed-host-rule` on every timed call.
    The verify gate's test of your committed tree is none of these calls and still runs.
    With no parent, or when the post is refused and no strand answers,
    run only the calls an `Added after Discussion` entry of the record allows,
