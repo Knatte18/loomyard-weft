@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:59:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:00:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-unattended-setup
+
+- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
+- 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
 
 ## stencil-repeats-settle
 
@@ -580,10 +585,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 area-trial-sand-a8d11e-decisions
 
 - 12-17 15:20 board-write by ly:orch: removed F1 area-trial-sand-a8d11e-decisions
-
-## U1 septim-unattended-setup
-
-- 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
