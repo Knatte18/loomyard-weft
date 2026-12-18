@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:36:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:36:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fork-git-guard-heredoc-data
+
+- 12-18 14:36 landing by ly:DOBBY: fork-git-guard-heredoc-data: landed as 835eeab5fdc9
+- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T47 fork-git-guard-heredoc-data: depends_on
+- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: depends_on, because Waits of B5 as the triage line lists them.
+- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: body, handle B5 → T47, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one, B5: darn light, the fork command check.
 
 ## burler-fork-audit-bare-repo-push
 
@@ -93,14 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
 - 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
-
-## fork-git-guard-heredoc-data
-
-- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T47 fork-git-guard-heredoc-data: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: depends_on, because Waits of B5 as the triage line lists them.
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: body, handle B5 → T47, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one, B5: darn light, the fork command check.
 
 ## T32 farm-vcs-stamp-cost-split
 
