@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · running · Preflight
+`stencil-fragment-includes` · Task · enhancement, stencil · running · Record-Write
 
 ## Source
 
