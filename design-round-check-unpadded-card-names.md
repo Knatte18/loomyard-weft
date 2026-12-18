@@ -1,6 +1,6 @@
 # The round check misses cards an amendment names without zero padding
 
-`round-check-unpadded-card-names` · Task · bug, burler, parsers · starting · Worktree-Create
+`round-check-unpadded-card-names` · Task · bug, burler, parsers · starting · Seed-Child
 
 Depends on: [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md)
 
