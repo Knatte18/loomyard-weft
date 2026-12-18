@@ -21,9 +21,13 @@ The operator runs it from home, where every machine is on one LAN.
 
 ## Steps
 
-1. On Septim under WSL2: install the release, run the own-user start probe, and record each of its named checks.
-   The operator sets up subuid and subgid and the sshd drop-in by hand where the peer setup script asks for it.
-2. Approve the peers on both sides (`lym peer approve`), and record the offer and the peer record each side holds.
+1. On each of Neve and Septim, Septim under WSL2: install the release, then run `lym peer start`,
+   and record its mode, SSH port and each root step it names as missing.
+   The operator takes those root steps by hand, such as subuid and subgid and the sshd drop-in, where the peer setup script asks for it,
+   then runs `lym peer start` again until it names none; on Septim, also run the own-user start probe and record each of its named checks.
+2. Run `lym peer join` on each machine naming the other, and record what it says each side lacks.
+   Then approve the peers on both sides with `lym peer offer` and `lym peer approve`,
+   and record the offer and the peer record each side holds (`lym peer list`).
 3. From Neve, run one tier 1 `lym gate test --host farm` on a named package with Septim as its farm peer,
    and record where it ran, its time and its result.
    Without `--host farm` the call weighs Neve too and may run there.
