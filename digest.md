@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:40:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:40:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T52 dobby-pass-wave-followup-5af1cb
+
+- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
+- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## unattended-nights
 
@@ -103,10 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
 - 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
 - 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
-
-## E4 dobby-pass-wave-followup-5af1cb
-
-- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## E3 dobby-pass-wave-followup-004f87
 
