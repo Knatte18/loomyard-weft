@@ -1,6 +1,6 @@
 # Account cap on sessions holds every run right after a quota reset
 
-`account-cap-after-quota-reset` · Task · bug, dobby, claude · starting · Open-Window
+`account-cap-after-quota-reset` · Task · bug, dobby, claude · starting · Seed-IDE
 
 Imported from [issue #481](https://github.com/Knatte18/loomyard/issues/481).
 
