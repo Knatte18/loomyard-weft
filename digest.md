@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:40:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:40:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## unattended-nights
+
+- 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
 
 ## costkit-kernel-counts
 
