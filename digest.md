@@ -736,6 +736,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 10:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T2 batten-fabric-test-restructure: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; created T10 hubforge-onerepo-fabric-teardown (task); created T34 hubforge-batten-beam-board-fab (task)
 - 12-18 10:47 settle by ly:triage: the triage agent settled its line: tasks made: `beam-stop-strands-runs` (`beam-stop-strands-runs`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-stop-strands-runs`, because Made the lone bug note B1 a draft darn task of profile light, set its nine waits in depends_on, and released it.
