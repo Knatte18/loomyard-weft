@@ -50,3 +50,7 @@ A rerun of failed tests that passes settles those tests; the gate goes on from t
 <!-- lym:ruling parent-68b15d -->
 - Ruled by parent on 2026-12-18, on finding F3: Keep the whole gate on every prefix shorter than the chain, even after its probe passes: the entry's Idea skips a whole gate only on a head where one already passed, so take the narrower reading and give up that part of the saving
 <!-- /lym:ruling parent-68b15d -->
+
+<!-- lym:ruling parent-e0ae63 -->
+- Ruled by parent on 2026-12-18, on finding F3: Withdraws ruling parent-68b15d: the arbiter's accept of 11:23:05 stands; a prefix whose passing probe holds every chain-gate failure lands without its own whole gate, as the F1 fix guards it
+<!-- /lym:ruling parent-e0ae63 -->
