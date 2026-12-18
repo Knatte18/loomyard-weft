@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:01:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:01:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-5af1cb
+
+- 12-18 21:01 landing by ly:DOBBY: dobby-pass-wave-followup-5af1cb: landed as a39616c1cecb
+- 12-18 20:54 settle by ly:RELAY: dropped the run-watch item of dobby-pass-wave-followup-5af1cb, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 20:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 20:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-18 20:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F1 (carries round-1 F2) accepted as the narrowing the arbiter ruled at round 1 (ruling arbiter-r1-0ae4d0); the between-steps liveness reading is already on the board as note dobby-pass-wave-followup-0ae4d0. Round 2 holds no BLOCKING finding, and its consistency finding F2 is answered by the round-2 fixer's narrowed design bullet in the change description. Round is at the hard cap, so accept.
+- 12-18 20:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 20:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 20:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note.
+- 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
+- 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
+- 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
+- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
+- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## T1 dobby-pass-wave-followup-0ae4d0
 
@@ -54,23 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: depends_on, because B1 wait on the open cleanup task, per the listing
 - 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 gitrepo-empty-ref-race: lone bug note made a draft darn light task by triage rule
 - 12-18 18:13 board-write by ly:orch: created B1 gitrepo-empty-ref-race (note), because A remote teardown of a landed run failed on a transient empty ref; a bug in lym goes on the board.
-
-## dobby-pass-wave-followup-5af1cb
-
-- 12-18 20:54 settle by ly:RELAY: dropped the run-watch item of dobby-pass-wave-followup-5af1cb, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 20:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 20:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F1 (carries round-1 F2) accepted as the narrowing the arbiter ruled at round 1 (ruling arbiter-r1-0ae4d0); the between-steps liveness reading is already on the board as note dobby-pass-wave-followup-0ae4d0. Round 2 holds no BLOCKING finding, and its consistency finding F2 is answered by the round-2 fixer's narrowed design bullet in the change description. Round is at the hard cap, so accept.
-- 12-18 20:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 20:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note.
-- 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
-- 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
-- 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
-- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## halt-note-flattens-stop-report
 
