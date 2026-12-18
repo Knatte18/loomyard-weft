@@ -1,6 +1,6 @@
 # Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs
 
-`burler-fix-gate-no-comment-lint` · Task · bug, gate, burler, lint · draft
+`burler-fix-gate-no-comment-lint` · Task · bug, gate, burler, lint
 
 Depends on: [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md), [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md), [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md), [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md), [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md)
 
