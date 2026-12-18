@@ -206,6 +206,21 @@ Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - docs-claim-script-installs-language-packages (class consistency, severity MEDIUM, open in rounds 1)
+  - keeplinger-fails-for-unlogged-nonlingering-user (class design, severity MEDIUM, open in rounds 1)
+  - ownuser-walkthrough-missing-peer-start (class consistency, severity MEDIUM, open in rounds 1)
+  - ownuser-wsl-told-it-lacks-windows-script (class design, severity MEDIUM, open in rounds 1)
+  - powershell51-tailscale-stderr-ends-retry (class design, severity MEDIUM, open in rounds 1)
+  - setup-order-offer-before-peer-start (class design, severity MEDIUM, open in rounds 1)
+  - windows-script-path-not-printed (class design, severity MEDIUM, open in rounds 1)
+  - windows-script-test-checks-dropped (class consistency, severity MEDIUM, open in rounds 1)
+  - wsl-shutdown-way-forward-leaves-farm-down (class design, severity MEDIUM, open in rounds 1)
+  - wsl-undetected-without-distro-env (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D6, D8: a `tier1` test logs in to the container's sshd as an approved peer through the keys command and reaches the entry's word `forward`;
