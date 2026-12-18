@@ -1144,9 +1144,9 @@
       "isolated": false,
       "brief": "namedByAmendment matches a padded file stem or bare slug, so 6-… and 9-… names in amending entries do not match cards 1 to 9",
       "body": "## Seen\n\n`namedByAmendment` in `internal/burlerengine/roundcheck.go` matches a card an amending decision entry names\nby its zero-padded file stem (`06-…`) or its bare slug.\nRun peer-service-pairing's entries, 2026-12-18, wrote cards 6 and 9 as `6-…` and `9-…`,\nso the round check refused fixes to those card files: findings F25, F26, F28 and F29 stayed tied to the overview line instead.\nIt affects cards 1 to 9 in any run.\n\n## Idea\n\nMatch a card number with or without its leading zero, so `6-slug` and `06-slug` name the same card.\n",
-      "status": "draft",
       "created": "2026-12-18T15:10:31Z",
       "revised": "2026-12-18T15:11:32Z",
+      "released": "2026-12-18T15:11:41Z",
       "profile": "light"
     }
   ],
