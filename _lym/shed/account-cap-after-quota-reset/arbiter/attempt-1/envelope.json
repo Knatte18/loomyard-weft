@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one finding, F3 (idle orchs at awaiting-input in the account count). The task's scope is closed and the decision record holds no decision on it, so I ruled it under the rulings rules.\nThe code bears out the change description's claim. A launched session's ledger activity is the modification time of its activity stamp (claudeengine.go statusLineLaunch activity, sessionledger.go launchActivity). Only the session's PostToolUse, PreCompact and PostCompact hooks touch that stamp (settings.go activityStampHook). The cap counts a launch only while activeOn holds, which means its last activity lies within activeSpan, ten minutes (forecast.go forecastAccount).\nSo an orch idle at awaiting-input leaves the count ten minutes after its last tool call. Stopping an orch that has already left the count lowers nothing, which matches the issue's report. The goal point is met by the existing behaviour, and the refusal now names each counted session.\nThe ruling leaves no fixer work. The round has no BLOCKING finding, its gate is not red (live_red false), the judge's verdict is CONVERGED, and the fixer fixed F1, F2 and F4. The round is below its hard cap, so I accepted it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept account-cap-after-quota-reset --why \"Arbiter ruling on F3: the existing activeSpan exclusion satisfies the idle-orch goal point. Every launched session's activity is its activity stamp, touched only by its PostToolUse, PreCompact and PostCompact hooks, so an orch idle at awaiting-input leaves the count ten minutes after its last tool call; stopping one already out of the count lowers nothing, which matches the issue's report. The ruling leaves no fixer work; the round has no BLOCKING finding and no red gate, and F1, F2 and F4 are fixed.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/account-cap-after-quota-reset/_lym/shed/account-cap-after-quota-reset/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/account-cap-after-quota-reset/_lym/shed/account-cap-after-quota-reset/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step account-cap-after-quota-reset --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Keep the code as it is. The existing activeSpan exclusion meets the idle-orch goal point, because an orch idle at awaiting-input runs no hooks that touch its activity stamp, so it leaves the account count ten minutes after its last tool call."
+    }
+  ]
+}

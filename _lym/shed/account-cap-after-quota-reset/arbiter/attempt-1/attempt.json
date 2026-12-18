@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T16:47:27.987157695+01:00",
+  "deadline": "2026-12-18T17:17:27.987157695+01:00",
+  "strand_guid": "3c6587c8634a18f1da4e5ed795fa4e4a",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/account-cap-after-quota-reset/_lym/shed/account-cap-after-quota-reset/drive-reports/drive-envelope-20261218-164727-4212.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/account-cap-after-quota-reset/_lym/shed/account-cap-after-quota-reset/drive-reports/drive-report-20261218-164727-6b6b.md",
+  "snapshot": {
+    "head": "a025ece949c74b3bd997abd80af2386e59af04c9",
+    "branch": "account-cap-after-quota-reset",
+    "dirty": {}
+  }
+}
