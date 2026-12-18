@@ -762,21 +762,14 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "peer-watch-relea-followup-e1f1b8",
-        "creel-machine-mail-peer-links",
-        "peer-start-root-steps",
-        "peer-service-pairing",
         "farm-own-user-test-leftover",
-        "hubforge-batten-beam-board-fab",
-        "scoper-none-silent-nested-module",
-        "gates-skip-guards-and-new-tests",
-        "weave-batch-skew-misclassed"
+        "gates-skip-guards-and-new-tests"
       ],
       "isolated": false,
       "brief": "A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim",
       "body": "## Seen\n\nA finalize gate's whole-tree tier 2 run in run-machinery-core, started 2026-12-18 08:11 on Neve, stayed local.\nIts placement trace (`local_finish_s`, `farm_finish_s`) shows why:\n\n- local estimate 323 s, with no wait;\n- farm estimate 528 s, since its wait was put at 204 s: Septim's farm stood in trim,\n  \"the caches hold 8211 MB, over their bound of 8192 MB; new runs wait for the active runs to end\".\n\nThe run took more than 17 minutes on Neve, whose load stood near 50 with other gates and runs.\nSeptim's farm had 8 slots, 2 held.\n\n## Idea\n\nTwo separate faults, one note each would also do:\n\n- The local estimate takes the package costs as they ran on a quiet machine.\n  Scale it by the host's present load, or by how the last local runs overran their estimate,\n  so a loaded Neve stops winning against a farm that waits a few minutes.\n- A farm whose caches pass their bound by a few MB holds every new run until the active ones end.\n  Today the scheduler (`lymnet/farmserve/scheduler.go`) trims only once no run holds slots,\n  so that no trim removes a cache file a running build reads.\n  Trim continuously instead: start a trim of what no granted run uses once the caches pass a lower mark,\n  such as 80 % of the bound, while runs keep starting,\n  so the farm reaches the hold at the bound only when the trim cannot keep up (operator, 2026-12-18).\n",
       "created": "2026-12-18T07:28:47Z",
-      "revised": "2026-12-18T10:56:11Z",
+      "revised": "2026-12-18T14:07:45Z",
       "released": "2026-12-16T18:31:57Z",
       "profile": "solid"
     },
