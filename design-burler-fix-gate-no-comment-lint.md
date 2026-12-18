@@ -2,7 +2,7 @@
 
 `burler-fix-gate-no-comment-lint` · Task · bug, gate, burler, lint
 
-Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md)
+Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md)
 
 Imported from [issue #497](https://github.com/Knatte18/loomyard/issues/497).
 
