@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:03:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:04:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## run-relay-split
-
-- 12-18 12:03 run-start by ly:DOBBY: started the run's first pass
 
 ## board-triage-start-verb
 
+- 12-18 12:04 landing by ly:DOBBY: board-triage-start-verb: landed as 63427a5e6cd7
 - 12-18 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 11:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -19,6 +16,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6 (unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree, since D8 has the dobby conclude the agent from the record and only the prime's or a beam's dobby does, and D8 reads notes under the worktree's beam; it leaves no fixer work. Continue rather than accept: the judge's verdict is CONTINUE and the fixer answered F3, F4 and F7 differently and F2 and F5 with new code, so round 2 re-reviews them under its focus.
 - 12-18 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+
+## run-relay-split
+
+- 12-18 12:03 run-start by ly:DOBBY: started the run's first pass
 
 ## timed-calls-on-farm
 
