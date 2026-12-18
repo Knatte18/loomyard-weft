@@ -301,6 +301,14 @@ Rationale: C# is the hub's most important language and its farm needs libunwind8
   - lacking-lines-promise-installs-offer-never-carries (class decision, severity BLOCKING, open in rounds 4)
 <!-- /lym:carry-over Plan-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F10 (class decision, severity LOW, open in rounds 2)
+  - link-opens-on-claimed-name-and-key (class design, severity MEDIUM, open in rounds 1, 2)
+  - production-peer-service-test-flags-bind-loopback (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D2: `farmwire`'s route test keeps holding that tier runs reach the farm only from the listener to the server, with the moved packages and the peer service on its allowed list; `tier0`.
