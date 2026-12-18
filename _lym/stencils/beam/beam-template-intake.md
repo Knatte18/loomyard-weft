@@ -1,11 +1,12 @@
-<!-- This is the intake agent's launch prompt: the cold session `lym board intake start` or the dobby starts in its own window
+<!-- This is the intake agent's launch prompt: the cold session `lym board intake start` starts, run by the orch or the autonomy module's intake timer, in its own window
      to take the hub repository's open issues onto the board.
      It is filled via internal/stencil.Fill (internal/intakeagent's Prompt) and typed into the agent's session as its entire instruction set.
      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
-     {{.issues}} is the bulleted list of the numbers of the issues the agent works, {{.report_path}} the one file the agent writes,
+     {{.issues}} is the bulleted list of the numbers of the trusted issues the agent works,
+     with one bullet naming those that wait for the operator's vetting by count and first numbers, {{.report_path}} the one file the agent writes,
      {{.parent_directive}} the parent directive rendered by internal/parentdirective, naming the nearest live orch when there is one,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=c1b37eb13f4db882c5b50d920f3ff47510811dc69fb978193dc20559df7d0881 build=b9ef024ac6c600b3a9c4b1d3b16606354026fe88 time=2026-12-18T06:36:19Z -->
+lym-stencil: sha256=db7c18ebb5ad780c3f700feaf7132876b9129a113943f35f0ae97d7c0990e011 build=be48b9a1441de665b54fdb14ea30e54de6d4d72a time=2026-12-18T16:41:54Z -->
 
 # Intake
 
@@ -58,9 +59,10 @@ The board lets you write only the four outcomes below, and only for these issues
    that issue gets its `failed` line at once, with the refusal and the `close` payload.
    This holds for a close as noise or as already fixed, and for an import whose error is that refusal.
 6. Write the report to `{{.report_path}}`, then end your turn.
-   It holds one line per issue: the number, then the new slug, the note folded into, `closed` or `failed`,
+   It holds one line per issue you took to an outcome or failed: the number,
+   then the new slug, the note folded into, `closed` or `failed`,
    then the labels, close reason or error, then the slug of each note split from a comment.
-   The line of an issue that waits for the operator's vetting is the number and `waiting`.
+   An issue that waits for the operator's vetting gets no line.
    Its last line is `done`.
 
 ## What you never do
