@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:03:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:03:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## run-relay-split
@@ -786,6 +786,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 12:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:51 board-write by operator: changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T8 dobby-runs-in-process: depends_on; changed T31 run-watch-stale-escalation: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T56 dobby-death-unnoticed; removed T12 timed-calls-on-farm
 - 12-18 11:49 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-release-probe-fix`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, a step only the operator can take, and the rule set makes a user note never a task, so I set a triage_skip on it.
 - 12-18 11:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
