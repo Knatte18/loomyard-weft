@@ -948,15 +948,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "stall-watch-open-concerns",
-        "autonomy-board-module",
-        "raddle-approval-twice-to-orch",
-        "account-cap-after-quota-reset",
-        "abandon-held-run-hangs",
-        "batten-fabric-test-restructure",
-        "landing-cpu-baseline-noise-stops",
-        "triage-line-undelivered",
-        "beam-stop-strands-runs",
         "dobby-runs-in-process",
         "hubforge-batten-beam-board-fab"
       ],
@@ -964,7 +955,7 @@
       "brief": "",
       "body": "The dobby skips a probe-tick pass only for a running child under a held Go driver lock. Two other unchanged states still start a three-process pass every probe interval. The first is a running child under an llm driver, which holds no Go driver lock. The second is a halted child whose revival this episode is already spent and whose binary re-step is not due. Skipping these needs two process-free readings in the dobby's run listing, one for a live llm driver and one for a spent revival with no due re-step. Neither reading exists today. The ruling on F4 accepted the narrowing and left this work out of the run.\n\nThe arbiter of run dobby-pass-wave-cpu left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the narrowing. The skip covers the running child under a held Go driver lock, the template default driver. The other unchanged states keep their probe passes in this run.\n",
       "created": "2026-12-18T08:57:54Z",
-      "revised": "2026-12-18T10:57:40Z",
+      "revised": "2026-12-18T14:08:06Z",
       "released": "2026-12-18T10:58:03Z",
       "profile": "solid",
       "project": "gate-speed"
