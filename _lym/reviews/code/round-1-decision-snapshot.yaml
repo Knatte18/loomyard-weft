@@ -1,0 +1,5 @@
+titles:
+    - 'D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10)'
+    - Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11)
+    - Aim 2 answered by D8; engine reads stay out
+    - D, E and F wait on run-machinery-core and autonomy-two-levels
