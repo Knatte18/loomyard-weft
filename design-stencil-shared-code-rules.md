@@ -1,6 +1,6 @@
 # State the rules for changing code once
 
-`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · running · Code-Burler-Review
+`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · running · Code-Burler-Fix
 
 ## Source
 
