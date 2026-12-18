@@ -18,7 +18,7 @@ Findings merged across lenses:
 
 - existing-paths 1 and 2, walkthrough 1 (BLOCKING): session settings miss host-started code runs and reach untented sessions. Fixed: D5 puts the cache variables in a new tent block per row, applied by `internal/tenting` to every tented start and to no untented one.
 - walkthrough 2, bound-breaker 1: `GOPROXY`'s `file://~/` is not expanded by session settings. Fixed: `GOPROXY` stays in `env.set`.
-- bound-breaker 2, walkthrough 7, interactions F5: `env.keep` drops the new variables. Fixed: D5 lists them in `env.keep`, held to the rows by a tier-0 test; Constraints state the language-table fit.
+- bound-breaker 2, walkthrough 7, interactions F5: `env.keep` drops the new variables. Fixed: D5 lists them in `env.keep`, held to the rows by a tier-0 test; Constraints state the language-table fit. Superseded in review round 2: D5 sets the tent settings through `Confinement.Env`, and the `env.keep` entries and their test are dropped.
 - walkthrough 3, bound-breaker 3: fnm's `PATH` entry is no link itself. Fixed: D6 resolves every link along the entry.
 - existing-paths 6: the git shim's place in `PATH`. Fixed: D6 keeps it first after the rewrite.
 - bound-breaker 8: the npmrc probe refuses every hub. Fixed: stated in D6's bound.
@@ -34,7 +34,7 @@ Findings merged across lenses:
 - existing-paths 5, bound-breaker 9: the Codex template keeps the machine-wide caches. Fixed: D4 and Scope.
 - existing-paths 3 and 4: `docs/overview.md` goes false; `createGoCaches` reads `env.set`. Fixed: D12's Review bullet and D4's creation source.
 - existing-paths 7: the not-enforced paths go unreached. Rejected: they still serve a hub whose own policy lacks `required`.
-- interactions F3: `CARGO_HOME` and cargo subcommands. Fixed: an Open risks line.
+- interactions F3: `CARGO_HOME` and cargo subcommands. Fixed: an Open risks line. Superseded in review round 2: a Bound in D5 replaces the line.
 - walkthrough 8: NuGet needs an absolute path. Fixed: D5's settings expand `~/`.
 - leanness 1, 3, 4, 5, 6, 7: rationales re-arguing rejected options, repeated lists and restatements. Fixed: rationales cut to the positive reason, the change list kept in D1 alone, the restating lines cut.
 - leanness 2: Scope Out restates D1 and D2's owners. Fixed: the Out line points at D1 and D2.
@@ -73,5 +73,5 @@ _No rounds yet._
 - Q9 (resolved, auto-pick): a start without `namespaces`? Refused through `required: true` (D10).
 - Q10 (resolved, auto-pick): a place's memory? A size per place, 8 GiB and 1 GiB (D11).
 - Q11 (resolved, auto-pick): the policy's rollout to tented hubs? The operator re-approves after the deploy; an old copy is refused (D13).
-- Q12 (open, for the parent): does this design replace the NuGet decisions on note `trial-step3-rerun-cs-sbone`? Open risks names it.
-- Q13 (open, for the parent): one landing task or several, and filing the restore-measurement note.
+- Q12 (resolved, parent entry): does this design replace the NuGet decisions on note `trial-step3-rerun-cs-sbone`? D5 replaces only the http-cache placement; the note's trial is unchanged.
+- Q13 (resolved, parent entry): one landing task or several? One landing change; filing the restore-measurement note stays in Open risks.
