@@ -57,7 +57,23 @@ Every fork returned a report.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1 (BLOCKING): the post and reply criterion moves from `creelfake` rows in creelengine to one `TestCreelCLI` row on a real `slackBridge`; a Constraint records `PATTERN-test-stand-ins`.
+  The reply half holds: a carrier program's client delivers an inbound machine message in that harness, as its `DeliverMachine` row does.
+- F2 (MEDIUM): Open risks states the stale meeting record with its writers; D1's Bound accepts it, since a lock probe would disturb a starting peer service.
+- F3 (MEDIUM): `lym peer list` gains each approved peer's `linked` and `mail` state; Scope and a Constraint record it.
+- F4 (MEDIUM): D4 names the receiving side's step and both causes of an unsettled return; a Constraint pins `PeerMail.Deliver`.
+- F5 (LOW): D2 splits its link step by meeting state.
+- F6 (LOW): D5 and Scope add the post help and the two daemon field comments.
+- F7 (NIT): the geometry Constraint names what `SlackGeometry` reads and when it fails.
+
+### Round 2
+
+- F1 (MEDIUM): the D1 refused cases hold a linked, mail-taking meeting for another machine, so a gate that ignores the machine fails them; the reply half gains a refused twin, and the row uses `newSlackBridge`'s seams.
+- F2 (MEDIUM): D4's first check says what `lym peer join` reports and that it refuses in a tent, sends a not-linked or no-mail link to D2's steps, and drops the claim that the first check clears a stale record.
+- F3 (LOW): D1's Bound replaces the lock-probe reason of round 1's F2 with the hour bound, and accepts a revoke made while the peer service is down.
+- F4 (LOW): D2's steps name the operator for `lym peer approve`, `lym peer join` where this machine already approves, this machine's own service for a meeting not linked, and both machines for a link not taking mail.
 
 ## Question ledger
 
