@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The stop is a decision escalation at Code-Bouncer round 1, below the hard cap, with the task's scope closed and no refusal named.\nIts one decision finding, F3, is not settled by the board entry or the decision record, so it is ruled within the board entry's goal.\nOption (a) is taken: a keep that finds the peer's deploy lock held keeps nothing, and the next Hello fetches again until the other hub's deploy and check end.\nThat gap is accepted. The keepFetched doc already says it keeps nothing while another deploy holds the lock, and the keepRunning doc says the next Hello acts once a release is kept, so the ruling leaves no fixer work.\nOption (b) would hold the hub-wide offer claim, and so every other farm's offer, for the length of another hub's deploy, which is a wider cost than the goal asks for.\nThe round has no open BLOCKING finding, its live gate is not red, and the fixer's gate on ./lymnet/farmlisten and ./lymnet/farmwire passed after F1, F2, F4 and F5 were fixed, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-release-swa-followup-73d2f5 --why \"Arbiter ruling on F3: option (a), accept the repeated fetch while the peer's deploy lock is held, bounded by the other hub's deploy and check; the keepFetched and keepRunning docs already say it keeps nothing under a held lock and that the next Hello acts again, so no fixer work remains. Option (b) would hold the hub-wide offer claim, and so every other farm's offer, for another hub's deploy. No BLOCKING finding is open and the gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5/_lym/shed/farm-release-swa-followup-73d2f5/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swa-followup-73d2f5/_lym/shed/farm-release-swa-followup-73d2f5/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-release-swa-followup-73d2f5 --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Option (a) - accept the repeated fetch of the running release while another hub holds the peer's deploy lock, bounded by that hub's deploy and check; keep keepFetched taking the lock without waiting, and add no doc change, since the keepFetched and keepRunning docs already state the behaviour."
+    }
+  ]
+}
