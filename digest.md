@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:46:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:46:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bouncer-gate-misses-guards
+
+- 12-18 20:46 landing by ly:DOBBY: bouncer-gate-misses-guards: landed as 3485b5b8e5d5
+- 12-18 19:18 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
+- 12-18 19:17 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: released, status draft → none, because Release of the task made from B1.
+- 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: depends_on, because Waits of B1 bouncer-gate-misses-guards, per the line.
+- 12-18 15:43 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note, darn light by entry-types; its packages differ from B2 and B3, so no bundle.
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -350,14 +359,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 19:31 landing by ly:DOBBY: peer-watch-relea-followup-e1f1b8: landed as 3b57302d689c
 - 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
-
-## T11 bouncer-gate-misses-guards
-
-- 12-18 19:18 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
-- 12-18 19:17 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: released, status draft → none, because Release of the task made from B1.
-- 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: depends_on, because Waits of B1 bouncer-gate-misses-guards, per the line.
-- 12-18 15:43 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note, darn light by entry-types; its packages differ from B2 and B3, so no bundle.
 
 ## T22 burler-fix-gate-no-comment-lint
 
