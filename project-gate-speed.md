@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-18 12:08 UTC; every age below is as of then.
+Rendered 2026-12-18 12:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 1d · Lane `fast` · Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 5h<br>5h | loom, landing |
+| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 5h<br>5h | loom, landing |
 
 ## Layer A (2)
 
