@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 11:18 UTC; every age below is as of then.
+Rendered 2026-12-18 11:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -52,6 +52,12 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T10 | **One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates** | [`hubforge-onerepo-fabric-teardown`](design-hubforge-onerepo-fabric-teardown.md)<br>[Sketch](decision-hubforge-onerepo-fabric-teardown.md) | darn · light | Darn-Write | neve | `A [1]` | 22m<br>22m | testkit, fabric, landing, pattern, docs |
 | T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | Darn-Write | neve | `B [2]` | 4h<br>4h | loom, landing |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T12 | **Timed gate calls go to the farm, not --host local**<br>• The darn stencils send every timed gate call to the hub machine; send them to the farm when one serves the package | [`timed-calls-on-farm`](design-timed-calls-on-farm.md) | darn · solid |  | 1 |  | 0m<br>0m | gate, farm, pattern |
+
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -81,12 +87,6 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T5<br>T2<br>T56<br>T53<br>T55<br>T4<br>T8<br>T34 |  |  | 2h<br>21m | dobby, batten |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | `draft` **Timed gate calls go to the farm, not --host local**<br>• The darn stencils send every timed gate call to the hub machine; send them to the farm when one serves the package | [`timed-calls-on-farm`](design-timed-calls-on-farm.md) | darn · solid |  |  |  | 0m<br>0m | gate, farm, pattern |
 
 ### Enhancements (1)
 
@@ -169,7 +169,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **tenter namespaces probe survives a replaced binary** | [`tenting-approved-followup-6eea60`](design-tenting-approved-followup-6eea60.md) | darn · light | T31 |  |  | 20h<br>3h | shuttle |
+| T22 | **tenter namespaces probe survives a replaced binary** | [`tenting-approved-followup-6eea60`](design-tenting-approved-followup-6eea60.md) | darn · light | T31 |  |  | 20h<br>4h | shuttle |
 
 ### Research (1)
 
@@ -276,7 +276,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T56<br>T53<br>T55 |  |  | 32m<br>31m | dobby |
+| T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T56<br>T53<br>T55 |  |  | 32m<br>32m | dobby |
 
 ### Layer N (1)
 
@@ -288,7 +288,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 11d<br>3d | codex, shuttle |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 12d<br>3d | codex, shuttle |
 
 ### Features (1)
 
