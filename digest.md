@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:09:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:14:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-shared-review-rules
+
+- 12-18 11:14 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T42 stencil-shared-review-rules: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T42 stencil-shared-review-rules (task)
 
 ## stencil-fragment-includes
 
@@ -110,7 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-speed
 
 - 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of gate-speed in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-17 11:12 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## unattended-nights
 
@@ -583,11 +588,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
 
-## T42 stencil-shared-review-rules
-
-- 12-17 15:22 board-write by ly:orch: changed T42 stencil-shared-review-rules: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T42 stencil-shared-review-rules (task)
-
 ## T19 skills-only-load-sources
 
 - 12-17 15:22 board-write by ly:orch: changed T19 skills-only-load-sources: body
@@ -734,11 +734,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-package-ratchet
 
 - 12-17 11:24 landing by ly:DOBBY: gate-package-ratchet: landed as a5749f134903
-
-## T6 gate-package-rat-followup-6a6f0c
-
-- 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: released, status draft → none
-- 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: depends_on
 
 ## Events with no entry
 
