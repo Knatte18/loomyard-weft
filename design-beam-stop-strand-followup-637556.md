@@ -1,6 +1,6 @@
 # Dobby resumes a run already failed by a beam stop's resumable end
 
-`beam-stop-strand-followup-637556` · Task · enhancement, dobby
+`beam-stop-strand-followup-637556` · Task · enhancement, dobby · starting · Worktree-Create
 
 Depends on: [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md)
 
