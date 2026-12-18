@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:40:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:40:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-v0-12-0
 
+- 12-18 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:40 settle by ly:RELAY: started an answerer for question #9479 from ly:tenter-bump-v0-12-0:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
 - 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
