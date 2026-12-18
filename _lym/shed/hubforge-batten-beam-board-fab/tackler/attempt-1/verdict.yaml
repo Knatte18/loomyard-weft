@@ -1,0 +1,4 @@
+verdict: resume
+reason: >-
+  The stop is a blocked row at Finalize (state blocked, outcome stuck). The landing gate passed: the verify failed two tier2 tests (TestGateTest_LiveFlowsOverOneHub, TestSmokeSelvage), but the rerun on the same head passed, so the failures were flaky and no fixer is needed (driver.log lines 17-23). The row then halted while waiting for the parent lock on main, held by scoper-none-silent-nested-module, because a "lym loom pause --after Finalize" had been requested (driver.log lines 24-28; envelope reason). The stuck reason names the fix the run can make: move back to Finalize with lym loom goto --to Finalize, then lym loom resume. Re-running Finalize from the start with the lock wait is a plain move back, and it settles the stop without a design choice.
+goto: Finalize
