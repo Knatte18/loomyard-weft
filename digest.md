@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:44:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:44:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-local-tcp-blocks-vstest
 
+- 12-18 21:44 settle by ly:RELAY: handed question #9708 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and either option widens scope. The decision record's "Added after Discussion (parent, 2026-12-18)" entry fixes v0.15.0 as the tag to bump to and says "copies the fixture into internal/tenting/agentpolicy/grants.yaml". It does not cover a v0.13.1 tag from tenter, nor folding this task into T6. Option (a) needs ten:orch to cut a new tag from v0.13.0, which only ly:orch can ask for. Option (b) ends this task and retargets T6, a cross-run change. Recording the choice with lym loom decision add replaces the parent's entry, so the orch decides it.
 - 12-18 21:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:44 settle by ly:RELAY: started an answerer for question #9708 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:30 settle by ly:RELAY: relayed ly:orch's answer to question #9683 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
