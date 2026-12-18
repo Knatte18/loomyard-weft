@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-slots-from-approval
 
+- 12-18 10:49 settle by ly:AUTONOMY: handed question #9186 on to ly:orch, because the answerer escalated: The record leaves the mechanism open and the question asks a design choice; the answer would also widen the run's scope. D14 says gate.farm.slots leaves every layer, machine layers included, through hubreconcile's move table. The tier0 acceptance line says the move table drops it from a hub layer and a machine layer on reconcile. The Constraints line says it leaves through a move table entry, never by a silent drop. The record does not say how to reconcile this with PATTERN-config-layers' Machine layer clause, nor does it name a new drop form for CrossMoves. The Scope lists lymnet, internal/gateslot, internal/gatecli, internal/configreg, internal/configcli, internal/peercli and cmd/lym. It does not list configengine, configsync, yamlengine or hubreconcile. Either of the asker's options therefore widens Scope: a new drop form needs those packages, and the alternative changes a PATTERN entry. The orch decides between the two.
 - 12-18 10:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:48 settle by ly:AUTONOMY: started an answerer for question #9186 from ly:farm-slots-from-approval:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
