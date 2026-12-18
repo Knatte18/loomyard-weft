@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:54:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:57:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hubforge-batten-beam-board-fab
+
+- 12-18 14:57 settle by ly:RELAY: started an answerer for question #9353 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 14:53 settle by ly:RELAY: relayed ly:orch's answer to question #9348 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
+- 12-18 14:53 board-write by operator: replaced the decision record of T34 hubforge-batten-beam-board-fab
+- 12-18 14:53 settle by ly:orch: decision add: fabriccli's D7 target moves to batten-fabric-test-restructure, because Under D4's two-copy floor fabriccli cannot reach half its target, and reordering its scenarios here would widen the run into the task that already waits on it; holding the run to an unreachable target or widening it both cost more than moving the target to the restructure that owns the work.
+- 12-18 14:53 settle by ly:RELAY: handed question #9348 on to ly:orch, because the answerer escalated: Neither point is answered by the entry or the record, and both fall under the hand-on cases. (1) D7 ends "A package that falls short of either fails", where the two measures are the target reached with the named census git calls and the measured fall alone reaching half the target. The asker says fabriccli's measured fall cannot reach half of its 500 target under D4. The record gives no way to leave fabriccli short: the plan to keep it and name the failure contradicts the D7 line and acceptance criterion D7. Lowering fabriccli's target needs a recorded decision, which is a design choice the record leaves open. Reordering or splitting its scenario tests would widen the run's scope: the entry's Delivers line keeps fabriccli's tests under D4's two-copy floor, and D9 names that restructure as left to batten-fabric-test-restructure. (2) D7 states two runs, the before run and the after run, and no spare run. An extra after run beyond the two is not granted by the entry or the record, and granting it is the orch's call.
+- 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## T17 peer-service-pairing
 
@@ -26,17 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
 - 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
 - 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
-
-## hubforge-batten-beam-board-fab
-
-- 12-18 14:53 settle by ly:RELAY: relayed ly:orch's answer to question #9348 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
-- 12-18 14:53 board-write by operator: replaced the decision record of T34 hubforge-batten-beam-board-fab
-- 12-18 14:53 settle by ly:orch: decision add: fabriccli's D7 target moves to batten-fabric-test-restructure, because Under D4's two-copy floor fabriccli cannot reach half its target, and reordering its scenarios here would widen the run into the task that already waits on it; holding the run to an unreachable target or widening it both cost more than moving the target to the restructure that owns the work.
-- 12-18 14:53 settle by ly:RELAY: handed question #9348 on to ly:orch, because the answerer escalated: Neither point is answered by the entry or the record, and both fall under the hand-on cases. (1) D7 ends "A package that falls short of either fails", where the two measures are the target reached with the named census git calls and the measured fall alone reaching half the target. The asker says fabriccli's measured fall cannot reach half of its 500 target under D4. The record gives no way to leave fabriccli short: the plan to keep it and name the failure contradicts the D7 line and acceptance criterion D7. Lowering fabriccli's target needs a recorded decision, which is a design choice the record leaves open. Reordering or splitting its scenario tests would widen the run's scope: the entry's Delivers line keeps fabriccli's tests under D4's two-copy floor, and D9 names that restructure as left to batten-fabric-test-restructure. (2) D7 states two runs, the before run and the after run, and no spare run. An extra after run beyond the two is not granted by the entry or the record, and granting it is the orch's call.
-- 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-start-root-steps
 
