@@ -1569,6 +1569,26 @@
       "body": "## Seen\n\nA finalize gate's whole-tree tier 2 run in run-machinery-core, started 2026-12-18 08:11 on Neve, stayed local.\nIts placement trace (`local_finish_s`, `farm_finish_s`) shows why:\n\n- local estimate 323 s, with no wait;\n- farm estimate 528 s, since its wait was put at 204 s: Septim's farm stood in trim,\n  \"the caches hold 8211 MB, over their bound of 8192 MB; new runs wait for the active runs to end\".\n\nThe run took more than 17 minutes on Neve, whose load stood near 50 with other gates and runs.\nSeptim's farm had 8 slots, 2 held.\n\n## Idea\n\nTwo separate faults, one note each would also do:\n\n- The local estimate takes the package costs as they ran on a quiet machine.\n  Scale it by the host's present load, or by how the last local runs overran their estimate,\n  so a loaded Neve stops winning against a farm that waits a few minutes.\n- A farm whose caches pass their bound by a few MB holds every new run until the active ones end.\n  Trim while runs keep starting, or raise the bound, so one tight cache bound does not send whole-tree runs back to Neve.\n",
       "created": "2026-12-18T07:28:47Z",
       "revised": "2026-12-18T07:28:47Z"
+    },
+    {
+      "id": 3022,
+      "handle": "B2",
+      "slug": "farm-vcs-stamp-cost-split",
+      "title": "Package costs differ by host through VCS stamping",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve",
+      "body": "## Seen\n\n`internal/testkit/lymbin` costs 20 processes and 12 git calls on Septim's farm and 8 and 0 on Neve, on every branch.\nIts tests build `./cmd/lym` three times.\nOn Septim each build stamps VCS info and runs git about four times, and costkit counts each git start as a process too.\nThe package baseline in `_bolt/.lym/gate/package-baselines.json` was recorded on Neve,\nso every farm run of the package fails its budget; tmuxkit-closure-cut raised the baseline on 2026-12-18 to get past it.\n\n## Idea\n\nMake a package's cost the same on every host:\nbuild the test binaries of lym with `-buildvcs=false` (or the same VCS setting on every host),\nso a farm run counts what a local run counts.\nThen lower the raised baseline back to the counts a farm run and a local run share.\n",
+      "created": "2026-12-18T07:28:53Z",
+      "revised": "2026-12-18T07:28:53Z"
     }
   ],
   "prime_owner": "neve",
