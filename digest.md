@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:16:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:16:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-lookups-in-process
 
+- 12-18 08:16 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 08:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F3 keeps the stamp-guarded process-wide parse cache, since one gitexec call reads one directory and only a keep across calls reaches across worktrees; the fixer names the one-tick bound where the worktree listing documents its read. F4 accepts the recorded baselines as the before figures; the fixer restates the Result section to say so and to give the excess over the 10,807 counted lookups its known cause, or name it as possible baseline drift. F1, F2, F5, F6 were fixed this round and go to round 2's re-review.
