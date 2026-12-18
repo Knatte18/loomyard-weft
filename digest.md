@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:17:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:18:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## burler-fix-no-accepted-review
+
+- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
+- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: depends_on, because Waits of B2 burler-fix-no-accepted-review, per the line.
+- 12-18 15:43 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: handle B2 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone: bug note, darn light by entry-types; shedadapters/burlercli differ from B1 and B3, so no bundle.
 
 ## farm-own-user-test-leftover
 
@@ -33,13 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: released, status draft → none, because Release of the task made from B3.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: depends_on, because Waits of B3 burler-fix-gate-no-comment-lint, per the line.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because B3 alone: bug note, darn light by entry-types; loomshed/shedrecipe gate wiring differs from B1 and B2, so no bundle.
-
-## T18 burler-fix-no-accepted-review
-
-- 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
-- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: depends_on, because Waits of B2 burler-fix-no-accepted-review, per the line.
-- 12-18 15:43 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: handle B2 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone: bug note, darn light by entry-types; shedadapters/burlercli differ from B1 and B3, so no bundle.
 
 ## T11 bouncer-gate-misses-guards
 
