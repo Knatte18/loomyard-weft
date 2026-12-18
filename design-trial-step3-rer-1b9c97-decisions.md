@@ -1,6 +1,6 @@
 # Rerun tenter trial step 3 once the write probe is fixed
 
-`trial-step3-rer-1b9c97-decisions` · Note · feature
+`trial-step3-rer-1b9c97-decisions` · Note · research, shuttle
 
 Depends on: [`tent-probe-private-home`](design-tent-probe-private-home.md)
 
