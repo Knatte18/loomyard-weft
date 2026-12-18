@@ -2,8 +2,6 @@
 
 `batten-fabric-test-restructure` · Task · enhancement, batten, fabric, testkit · starting · Worktree-Create
 
-Depends on: [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)
-
 ## Seen
 
 The study `docs/research/test-git-call-sources.md` found that in `internal/battencli` and `internal/fabriccli` the code under test, not fixture setup, spawns the larger share of their tier2 git processes: 57 and 60 percent.

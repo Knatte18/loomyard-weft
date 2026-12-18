@@ -2,8 +2,6 @@
 
 `gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom · starting · Worktree-Create
 
-Depends on: [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md)
-
 Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).
 
 ## What happened
