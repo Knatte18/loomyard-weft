@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T46 gates-skip-guards-and-new-tests
+
+- 12-18 14:07 board-write by ly:orch: changed T46 gates-skip-guards-and-new-tests: depends_on
+- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: depends_on, because Waits of E3 as the triage line lists them.
+- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
 
 ## T3 farm-own-user-test-leftover
 
@@ -778,12 +785,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
 - 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
 - 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
-
-## T46 gates-skip-guards-and-new-tests
-
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: depends_on, because Waits of E3 as the triage line lists them.
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
 
 ## tented-stuck-writer-no-revive
 
