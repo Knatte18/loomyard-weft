@@ -1637,6 +1637,24 @@
       "revised": "2026-12-18T07:44:56Z",
       "released": "2026-12-18T07:45:07Z",
       "profile": "solid"
+    },
+    {
+      "id": 3026,
+      "handle": "F2",
+      "slug": "tenting-dotnet-e100cd-decisions",
+      "title": "Decide how a tented .NET build gets its worker-node pipe and NuGet reads",
+      "kind": "note",
+      "labels": [
+        "feature"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Report: `docs/research/tenting-dotnet-nuget-denied.md`.\n\nA tented `dotnet build` on `cs` fails for two causes, one behind the other:\nMSBuild's worker nodes bind their pipe at `/tmp/MSBuild\u003cpid\u003e` (whatever `TMPDIR` says), which the shipped agent policy does not grant,\nso every node dies and the build ends after 10 minutes with 0 errors;\nbehind that, NuGet cannot read `~/.nuget/NuGet/NuGet.Config`.\nA `/tmp` `[socket]` grant plus `[read]` on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages` let restore and build pass.\n\nFindings that ask for a decision:\n\n- **How to cure the worker-node pipe.** A `socket` grant on `/tmp` cures it, but it reaches `/tmp/tmux-1000`,\n  so a tented program could replace a tmux server's socket; the report advises against shipping it.\n  The choices: a private `/tmp` per start in tenter, `-m:1` in .NET hubs' build and tier commands (not tried),\n  or the grant despite the risk.\n- **Whether the shipped agent policy grants read on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.**\n  They hold while every package is already in the host cache; a `NuGet.Config` with feed credentials would hand them to the tent.\n- **What to do about the NU1900 audit warnings** (no write on `~/.local/share/NuGet/http-cache`):\n  leave them, grant the write, or set `NuGetAudit=false` in .NET hubs.\n- **Whether to prove the tented drift capture and `dotnet test`** once a fix lands; neither was run tented.\n",
+      "created": "2026-12-18T07:47:29Z",
+      "revised": "2026-12-18T07:47:29Z",
+      "filed_by": "tenting-dotnet-nuget-denied"
     }
   ],
   "prime_owner": "neve",
