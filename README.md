@@ -140,7 +140,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Chain tasks on the paths they change, not on a shared module label**<br>• Tasks record the paths they change; the sibling notice and the chaining rule compare paths, so tasks in the same module but different packages run in parallel | [`deps-by-touched-paths`](design-deps-by-touched-paths.md) | darn · solid | Drift-Await | neve |  | 40m<br>40m | board, stencil |
+| T12 | **Chain tasks on the paths they change, not on a shared module label**<br>• Tasks record the paths they change; the sibling notice and the chaining rule compare paths, so tasks in the same module but different packages run in parallel | [`deps-by-touched-paths`](design-deps-by-touched-paths.md) | darn · solid | Drift-Expect | neve |  | 40m<br>40m | board, stencil |
 | T18 | **Arras release refusal names a motif upsert the motif rule refuses**<br>• The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused | [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md) | darn · light | starting · Worktree-Create | neve |  | 1d<br>1d | board |
 | T44 | **State the calls on a run once** | [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md) | darn | starting · Open-IDE | neve |  | 23h<br>23h | stencil, orch |
 | T54 | **Burler fork audit fails a run on a push to a bare repository the fork created in the same command** | [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 4h<br>35m | burler, process |
@@ -155,7 +155,7 @@ Owner `neve`
 | T23 | **Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) | darn · solid | T16 |  |  | 8h<br>35m | gate, parsers, testkit, farm |
 | T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | T13 |  |  | 1d<br>36m | dobby, loom |
 | T36 | **Let a run session set the profile of a task it files on a sandbox hub**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) | darn | T18 |  |  | 1d<br>36m | board |
-| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | T13<br>T44 |  |  | 6h<br>35m | orch, tender |
+| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | T13<br>T44 |  |  | 6h<br>36m | orch, tender |
 
 ### Layer B (4)
 

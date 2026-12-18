@@ -1,6 +1,6 @@
 # Chain tasks on the paths they change, not on a shared module label
 
-`deps-by-touched-paths` · Task · enhancement, board, stencil · running · Drift-Await
+`deps-by-touched-paths` · Task · enhancement, board, stencil · running · Drift-Expect
 
 ## Seen
 
