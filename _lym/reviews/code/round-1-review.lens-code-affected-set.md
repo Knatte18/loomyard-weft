@@ -3,59 +3,44 @@ lens: code-affected-set
 outcome: reported
 ```
 
-Task: code-affected-set lens. I looked for callers, docs and rule files that the diff's changed behaviour leaves wrong.
+**Lens: code-affected-set.** Checked whether each change's callers, tests, docs and PATTERN files were updated with it.
 
-**Per change, the set found**
+**Per change: the set found, covered or not**
+- **Lacking-package way forward** (now `lym peer start` plus the approve command, replacing the apt-get line)
+  - Set found: `gatecli` (`farmInstallCommand`, `farmLackingWarning`, `pair.go`, `doc.go`, `farmdoc.go`), `farmserve/provision.go`, the config comments (`gateslot` `config.go`, `doc.go`, `template.yaml`; `langtable`), `farmserve` `language.go` and `doc.go`, and `docs/{gate-farm,languages,rust-hub,overview}.md`.
+  - Result: covered. A repo-wide grep finds no `apt-get install --no-install-recommends` left outside `_lym` and `.lym`.
+  - Checked but not stale: `gatecli/pair_integration_linux_test.go:245` asserts the pair line `Run \`lym peer start\` in the farm machine's distribution`, which the diff does not touch.
+- **MakeOffer and approve no longer refuse a machine that trusts no key**
+  - Set found: `peerengine` tests, `peercli` offer help, the list way-forward, `gatecli/farmpeer.go` `peerCause`, `farmroute_test`, and the docs.
+  - Result: covered.
+  - Checked but not stale: the remaining `trusts no release key` hits in `gatecli/farmssh.go:559` and `gatecli/farmdoc.go:121` belong to a different verb, so they are unaffected.
+- **Offer shape** (hubs, `SSHUser`/`SSHPort`, optional release key)
+  - Set found: `ReadOffer`, `checkOffer`, and the `peercli` offer and approve paths. `docs/gate-farm.md` and `peerengine/doc.go` describe the token.
+  - Result: covered.
+- **New files and farmwire frames**
+  - Set found: the `pending.json` and `peer-service.json` names, the `farmwire` frame values 25 to 27, and the `farmwire` route test.
+  - Result: covered. `pattern/PATTERN-lym-files.md`, `PATTERN-network-module.md`, `PATTERN-test-stand-ins.md`, `PATTERN-daemon-wakeups.md` and `PATTERN-lym-release.md` carry the additions. `TestFarmRunRoute`, `networkLayerPackages` and `daemonwakeups_test` are updated.
+- **Declared PATTERN changes**
+  - `PATTERN.md` carries `PATTERN-peer-join` verbatim and the four shortened lines verbatim, and `pattern/PATTERN-peer-join.md` exists.
+  - Each dropped clause is present in its background file: raw git, the shim and the freeze, and the git-output parse rule in `gitrepo-client-boundary`; the Finalize, registry and pusher clauses in `owner-machine`; the cross-hub, Slack relay and tented-to-untented clauses in `agent-addressing`; the routes and the older lym's write in `tent-exits`.
+  - The test names cited in `PATTERN-peer-join` exist: `TestAPeersLoginIsHeldToItsForcedCommandAndPorts` and `TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot`.
+  - Result: covered.
+- **Glossaries and `docs/overview.md`**
+  - Both glossaries carry the three terms, and `peer service` and `pairing code` are in the core glossary.
+  - `overview.md` names `lymnet`, `peerservice`, `tailnet` and `join`.
+  - Result: covered.
+- **Retired `gate.farm.slots` removed from `docs/gate-farm.md`**
+  - `gateslot` code and tests still drop the key with a warning.
+  - The record's acceptance criterion asks for the docs to drop it, so this is consistent and not a finding.
+  - Result: covered.
 
-| Change | Set and coverage |
-|---|---|
-| Offer may carry no release key or host, and carries hubs and packages | `peerengine/doc`, `peercli/doc`, `offer` Long, `unlinkedWayForward`, `peerCause` and the tests are covered. `gate-farm.md` token description is not (F6). |
-| `approve` takes a pending offer, default hubs, pin on yes | approve Long and `peercli/doc` are covered. The `--hubs` flag help is wrong (F1). `gate-farm.md` hub defaults are stale (F2). |
-| New verb `peer join` | Long and `peercli/doc` are covered, and so is `gate-farm.md`. The `overview.md` peercli line is not (F4). |
-| Packages travel to the setup script, lacking lines reworded | gatecli, gateslot, template, langtable, farmserve, `rust-hub.md`, `languages.md` and `gate-farm.md` are covered. `overview.md` is not (F3). |
-| New unbounded waits (discovery, link) | `unboundedWaitFiles` covers both. The daemon-wakeups background covers discovery only (F5). |
-| New frames 25–27 and farmwire speaker | `farmwire/doc`, `TestDecodePairing` and `TestFarmRunRoute` are covered. |
-| New packages, files and interface | The layer list, network-module, lym-files, stand-ins, lym-release and `overview.md` tree are covered. |
-| Declared PATTERN changes | All five `PATTERN.md` lines match the declared text, and the dropped clauses are present in the backgrounds. The new peer-join background has a false statement (F7). |
-| Commit trailers | The three `Loosened-Check` trailers are present. No `Pattern-Departure`. No stencil changes. |
+**Findings:** none. I found no member of the affected set left stale.
 
-**Findings**
-
-- **F1. MEDIUM, design.** `internal/peercli/cli.go`, `approve --hubs` flag help.
-  - The help says "default: the offer's hubs the peer's record does not list as declined".
-  - That default exists only on the pending path (`approvePending`, which calls `undeclinedHubs`).
-  - With `--offer` and no `--hubs`, `runApprove` passes nil hubs. `Approve` then accepts no hub and records every offered hub as `Declined` (`lymnet/peerengine/record.go:218-223`, `:241`).
-  - An operator who trusts the help gets no grant, and `needsApproval` then treats those hubs as answered.
-
-- **F2. MEDIUM, consistency.** `docs/gate-farm.md:210` and `:436`.
-  - Line 210 says "`--hubs` lists the origin repositories of the hubs whose runs this machine takes, none without it".
-  - Line 436 says "since an approval takes no hub without it".
-  - Both are false for `lym peer approve <machine>` with no `--offer`, which accepts all the offer's undeclined hubs.
-  - Line 436 sits in steps that say "`lym peer offer` and `lym peer approve`".
-
-- **F3. MEDIUM, consistency.** `docs/overview.md:1403`.
-  - It still says of the `gate.farm.packages` names "which the farm machine's operator installs in its distribution".
-  - The diff moves installation into the peer setup script and fixes the same sentence in `gate-farm.md`, `rust-hub.md` and `languages.md`, but not here.
-
-- **F4. LOW, consistency.** `docs/overview.md:419`.
-  - The `internal/peercli/` line lists the `lym peer` verbs (`start`, `offer`, `approve`, …, `link`) and omits the new `join`.
-
-- **F5. MEDIUM, consistency.** `pattern/PATTERN-daemon-wakeups.md:169-171`.
-  - The diff adds `lymnet/peerservice/link.go` to `unboundedWaitFiles` in `cmd/lym/daemonwakeups_test.go`.
-  - The background's list of unbounded waits gets no entry for it. It has a link's `Receive` loop, a `writeLink` loop woken by rechecks and kicks, and the one-second `sendFloor`.
-  - The discovery entry also omits `Kick` wakes and the accept loop.
-
-- **F6. LOW, consistency.** `docs/gate-farm.md:181-182` and `:196`.
-  - "The token names …" omits the hubs and their OS packages, and the login user and port a WSL token carries in place of a destination.
-  - "the release key it trusts" does not say a token may carry none.
-
-- **F7. MEDIUM, consistency.** `pattern/PATTERN-peer-join.md:22-23`.
-  - It says "a pairing with such a machine, or between two distributions, takes the token flow", where "such a machine" is a WSL distribution.
-  - A single WSL machine does pair through discovery, because the other side dials it (D12).
-  - `TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending` pairs a WSL "beta", and `gate-farm.md` says "the other machine dials it". Only two distributions need the token flow.
-  - Line 11 of the same file also says a "machine of another user … run[s] no discovery". Such a machine runs discovery; it is just neither dialled nor answered.
+**Not verified:** the commit-trailer checks (`Loosened-Check`, `Pattern-Departure`) and the stencil-wording check, which I did not search for.
 
 **Tool calls**
-1. grep for offer, approve, trust and start wording across `docs`, `pattern`, `internal` and `lymnet`: the manifest had only narrower word searches.
-2. grep for "peer service", plus spans of `overview.md` and `gate-farm.md`: those unchanged passages were not in my context.
-3. `overview.md` peercli lines, `cli.go` start Long, the daemon-wakeups list and `gate-farm.md` approval spans: not in my context.
+1. A grep for `apt-get install --no-install-recommends`, the two PATTERN-cited test names, and `trusts no release key` (my context lacked the other callers).
+2. A grep for `gate.farm.slots`, `.md` files naming `peerengine` or `peercli`, and `machine release trust` (stale references outside the diff).
+3. A grep for stale install-wording and a check that `PATTERN.md` carries the `peer-join` line.
+
+No throwaway repositories were created.

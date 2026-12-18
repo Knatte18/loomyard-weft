@@ -3,106 +3,58 @@ lens: code-correctness
 outcome: reported
 ```
 
-Task: code-correctness lens, running the diff's functions and error paths against concrete inputs.
-
-## Cases run
-
-| Function or branch | Case run | Result |
-|---|---|---|
-| `checkPackages` / `packageNamePattern`, setup script install | name `openssh-server-` | **wrong, F1** |
-| `ReadOffer` | origin holding newline or ESC bytes | **wrong, F2** |
-| `Discovery.link`, `exchange` | a third tailnet host replaying an approved peer's name and public key | **wrong, F3** |
-| `approvePending`, `Approve` offered path | accepted hub missing from the new offer | **wrong, F4** |
-| `approvePending` / `approvalText` | `--hubs` value with a leading space or credentials | **wrong, F5** |
-| `removePending`, `runApprove` routing | `--offer` approval while a pending offer exists | **wrong, F6** |
-| `joinLacks` | `discovers=false` with a meeting that does not approve | **wrong, F7** |
-| `joinApprovals` | approved peer with a pending hub-added offer | **wrong, F8** |
-| `Approve` steps after the record update | `WritePin` fails | **incomplete, F9** |
-| `link` conn timing | 10 s silence against a 5 s heartbeat | **fragile, F10** |
-| `Discovery.refresh` with open links | peer becomes tagged or leaves the status | **wrong, F11** |
-| `Kick` / `dialAll` | kick while a dial round runs | **wrong, F12** |
-| `undeclinedHubs` against `hubAnswered` | declined hub's packages reordered | **wrong, F13** |
-| `noteExchange` | one failing peer beside one succeeding peer | **wrong, F14** |
-| `PairingCode` | swapped order, one or no release key, two different keys | correct |
-| `RecordPending` | same key, ninth from one source, 65th shared or unshared | correct |
-| `DiscoveryKey`, `dropMarkedPastCap`, `removePeerKey` | existing key, 257th mark | correct |
-| `takePending` | zero, one, two offers, stale digest | correct |
-| `BuildOffer`, `EncodeOffer`, `MakeOffer`, `WithHost`, `OfferLogin`, `SSHDAnswers` | no trusted key, hostless, no port, no sshd | correct |
-| `Start`, `LackingRootSteps`, `approvedPackages` | bad name, no packages | correct |
-| `needsApproval` | new key, hub added, package added, trusting none | correct |
-| `ownOffer`, `recordWhenNeeded`, `readPeerOffer` | WSL, hub reader error, full store, name mismatch | correct |
-| `Run`, `bind`, `accept`, `stop` | changed address, failed read, listen error, full slots, install | correct |
-| `pushRelease`, `ownLinkFrame`, `receiveRelease`, `spoolPart`, `frameRate` | no release, wrong key, dev build, bad offset | correct |
-| `dropLink`, `ReadMeetings`, `RecordMeeting` | replaced link, absent file | correct |
-| `tailnet.Read`, `Parse`, `Discovers`, `Dials`, `Admits` | no program, failed run, no address, tagged | correct |
-| `InWSL`, `distroAddress` | interop off, no interface | correct |
-| `peerServiceTestFlags`, `runPeerServiceMode` restart, `runDiscovery` | non-loopback, one flag, `ErrInstalled` | correct |
-| `runOffer`, `offeredHubs`, `offerPackages`, `hubFactsReader.Hubs` | WSL, unreadable hub | correct |
-| `runJoin` service start | not started, inactive unit | correct |
-| gatecli wording functions | lacking list | correct |
+Task: code-correctness lens over the diff. For each function and branch I ran one concrete case against the code in context.
 
 ## Findings
 
-**F1. MEDIUM, design.** `lymnet/peerengine/offer.go` (`packageNamePattern`), installed by `setup.go:361`.
-- The pattern admits a trailing `-`, which `apt-get install` reads as "remove".
-- A peer's offer naming `openssh-server-` passes `ReadOffer`, `checkOffer` and `approvedPackages`. dpkg lacks a package of that name, so it lands in `$missing`. The root script then runs `apt-get install -y … openssh-server-`, which removes `openssh-server`.
-- `.` and `+` can also make apt treat an unknown name as a pattern (from apt's behaviour, not run here).
-- Evidence: `setup.go:357-361`, pattern at the diff's `offer.go`.
+1. **MEDIUM, design, `lymnet/peerservice/link.go` `link`/`approvesPeer` (lines ~462-512)**
+   - **Summary:** A link opens on a machine name and public key the peer claims in its offer. The frames are keyed with the public `discoveryToken` (exchange.go:44), so nothing proves the peer holds the private key of the approved entry.
+   - **Evidence:** In a WSL distribution any tailnet member the port proxy lets in is admitted (discovery.go `admits`). Any host of the operator's own user is admitted off WSL. Either can claim an approved peer's name and public key, get `Linked: true` recorded, receive pushed releases and send fresh offers. D12 says a link stays open only between approved peers, and the code establishes that by claim only.
+   - **Fix (decision):** Either accept this as inside the same-user trust bound and say so in `PATTERN-peer-join` and `doc.go`, or build a proof of key possession into the link step.
 
-**F2. MEDIUM, design.** `lymnet/peerengine/offer.go` (`ReadOffer`), shown by `internal/peercli/approve.go` (`approvalText`).
-- Hub origins from the other machine are only trimmed and stripped of credentials. Newlines and terminal escapes survive.
-- `approvalText` prints them with `%s`, so a crafted origin can erase or fake hub and package lines in what the operator says yes to.
-- `ReleaseKey` also survives embedded newlines, since Go's base64 decoder ignores them.
-- Evidence: `record.go:413-425` (`cleanOrigins`), `approve.go` `approvalText`.
+2. **LOW, design, `lymnet/tailnet/status.go` `Status.Discovers` / `ownUntagged`**
+   - **Summary:** If `UserID` is absent or 0 in both Self and a peer, they compare equal. `Dials` and `Admits` then treat every untagged peer as the operator's own user, which fails open.
+   - **Evidence:** I ran a status where the field is missing; the contract test only checks that the field exists in the real output.
+   - **Fix:** Make `Discovers()` require `Self.UserID != 0`, and have `ownUntagged` refuse `UserID == 0`. Add a tier0 row.
 
-**F3. MEDIUM, design.** `lymnet/peerservice/link.go` (`link`), `exchange.go`.
-- A link opens on the peer's claimed name and public key alone. The token is public and nothing proves possession of the private key.
-- An approved peer's public key can be had by saying hello to that peer under this machine's name.
-- Any admitted host (in WSL, anyone the port proxy lets in) can then hold a link as the approved peer. It can replace the real link, take release pushes and send releases, which are still signature-checked.
-- This breaks D12's "A link stays open only between approved peers".
-- Evidence: `exchange.go` (`discoveryToken`, handshake), `link.go` `approvesPeer` and held-link replacement.
+3. **LOW, design, `lymnet/peerservice/discovery.go` `refresh` (~lines 232-236)**
+   - **Summary:** A failed status read other than `ErrNoTailscale` returns `statusRetry` and leaves the old status, listeners and links in place.
+   - **Evidence:** A peer that left the tailnet stays admitted, and its link stays open, for as long as reads keep failing. D12 re-reads on failure but does not say what holds meanwhile.
+   - **Fix:** Either close links and clear the admit status after N consecutive failed reads, or document that the last good status stands.
 
-**F4. MEDIUM, design.** `internal/peercli/approve.go` (`approvePending`, `undeclinedHubs`), `record.go:212-239`.
-- Without `--hubs`, the accepted set is the offer's hubs only. An already accepted hub absent from the offer is dropped and its port parked, and the text shown never says so.
-- A hub can be absent because the other side's config or origin did not read at that moment, or because it was accepted by `--hubs` without being offered.
-- With `--hubs` naming such a hub, its recorded packages are also erased.
+4. **LOW, consistency, `lymnet/peerengine/offer.go:106` `packageNamePattern` against `internal/langtable/machine.go` `debianPackagePattern`**
+   - **Summary:** The first requires at least 2 characters and the second accepts 1. A one-character package name passes `langtable.IsDebianPackageName` but `BuildOffer` and `ReadOffer` refuse it.
+   - **Fix:** Use one pattern in both places.
 
-**F5. LOW, design.** `approve.go` (`approvalText`).
-- `--hubs` values are matched against offer origins before `cleanOrigins`.
-- `--hubs "a, b"` shows `b: none`, yet `Approve` trims it and records b's packages for the root step.
+5. **LOW, design, `lymnet/peerengine/offer.go` `BuildOffer` via `checkPackages`**
+   - **Summary:** One hub with an invalid package name makes `BuildOffer` fail for every hub and every peer. Each discovery exchange then fails ("build this machine's offer") and `lym peer offer` is refused.
+   - **Evidence:** This is inconsistent with `hubFactsReader`, which leaves a broken hub out so it hides no other.
+   - **Fix:** Skip the offending hub in `Discovery.ownOffer` with a warning, and keep the refusal for `lym peer offer`.
 
-**F6. LOW, design.** `record.go:273-277`.
-- Only a pending-path approval removes the pending offer. After `approve --offer`, the offer stays for up to 7 days.
-- `approve <m> --slots 2` then takes the pending path with the stale offer. In the two-pending case it keeps refusing with `ErrTwoPendingOffers`.
+6. **LOW, design, `lymnet/peerengine/pending.go` `DiscoveryKey` against `MakeOffer`/`unmarkKey`**
+   - **Summary:** `MakeOffer` creates the key outside the pending lock and unmarks it afterwards. Between the two, a discovery exchange can see the key missing, then find it created, and still append a mark.
+   - **Evidence:** If `unmarkKey` already ran, the key of a handed-out token stays marked and the 256 cap can later remove it. The window is small.
+   - **Fix:** Have `MakeOffer` create the key and unmark under the pending lock.
 
-**F7. LOW, design.** `internal/peercli/join.go` (`joinLacks`).
-- `case !discovers` comes before `!meetings[met].Approves`. A WSL machine, which its peers dial and which records meetings, never gets "does not approve this machine yet".
-- It is also told to use the token flow after a meeting. Card 12 lists the non-approval lack independently.
+7. **LOW, design, `lymnet/peerengine/offer.go` `ReadOffer`**
+   - **Summary:** The number of hubs and packages and the length of each package name are bounded only by the frame cap.
+   - **Evidence:** A received offer can hold a very large hub list, and 64 of them are kept in `pending.json`, which is rewritten on every exchange. The focus asked for every field to be bounded.
+   - **Fix:** Cap the hub count, the packages per hub and the name length in `ReadOffer`.
 
-**F8. LOW, design.** `join.go` (`joinApprovals`).
-- A peer approved in the record with a pending offer (hub or package added) gets no approval named, although D13 asks for one.
+## Cases that came out correct
 
-**F9. LOW, design.** `record.go:266-277`, `approve.go`, `verbs.go` (`runApprove`).
-- When `pinWhenTrustingNone` fails, `Approve` returns before `unmarkKey` and `removePending`, and both verbs skip `SyncLinkLine`.
-- The named way forward (`release trust`) repairs none of these. The mark can later evict an approved peer's key once its pending offer expires.
+- `RecordPending`: all four paths give the specified result.
+  - Replace of the same machine and key.
+  - Own-address cap evicts that address's oldest offer.
+  - Full store with a new address returns `ErrPendingFull`.
+  - Shared source evicts index 0.
+  - The stale `oldestOfSource` index is unreachable after the cap delete.
+- `PairingCode`: the same code results with one-sided, both-sided and no release key, and it differs when a key is replaced. It errors on two different keys.
+- `Approve` from pending: digest mismatch, two offers and no offer all refuse. The pin happens only when no key is trusted, and the failure join returns the record.
+- `approvePending`: the revoked-hub display matches what `Approve` records.
+- `link` replace rule: it keeps the connection dialled by the machine whose name sorts first, and `dropLink` is skipped when a replacement took over.
+- `Run` installed path (frames lock, cancel, `ErrInstalled`) → `runDiscovery` → `syscall.Exec` with args correct.
+- `tailnet` `Dials`, `Admits` and the tag cases are correct.
+- `OfferLogin`, `runOffer` WSL hostless branch, `readPeerOffer` with `WithHost`, `needsApproval` / `hubAnswered`, `joinLacks` / `joinApprovals`, `spoolPart` and `frameRate.admit` are correct.
 
-**F10. LOW, design.** `exchange.go` (`exchangeSilence`), carried into `link.go`.
-- The long-lived link keeps the exchange's 10 s silence bound with a 5 s heartbeat.
-- `heartbeats` skips a tick after any sent frame, so the quiet gap can reach about 10 s, plus jitter. A loaded machine then drops the link. `DefaultTiming` uses a minute for this reason.
-- Evidence: `farmwire/heartbeat.go:29-50`.
-
-**F11. LOW, design.** `discovery.go` (`refresh`, `bind`), `link.go` (`stillApproves`).
-- An open link is checked only against the record. A peer that becomes tagged or leaves the status, or a self that becomes tagged, keeps its link and is still answered, against D12's tagged bound.
-
-**F12. LOW, design.** `discovery.go` (`dialAll`, `Kick`).
-- A kick during a running dial round is dropped by the `dialling` flag, although `Kick`'s comment says it is kept for the next pass. A new approval then waits up to a minute.
-
-**F13. LOW, design.** `approve.go` (`undeclinedHubs`).
-- It compares declined packages with `slices.Equal`, while `hubAnswered` compares sorted.
-- After a reorder of `gate.farm.packages`, the next plain yes accepts the declined hub.
-
-**F14. LOW, design.** `discovery.go` (`noteExchange`).
-- All peers share the `exchange` warning key. A succeeding peer ends the episode, so a persistently failing peer warns at every recheck.
-
-## Tool calls
-- `grep` around `apt-get install -y` in `peerengine/setup.go`: my context had only the single line, not how `$missing` is built.
+I made no tool calls and created no throwaway repositories.
