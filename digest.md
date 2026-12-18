@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-18T06:50:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 loomcli-test-restructure
+## loomcli-test-restructure
 
+- 12-18 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:50 board-write by operator: changed T5 loomcli-test-restructure: status running · Raddle-File → done
 - 12-18 06:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9039 to ly:loomcli-test-restructure:raddle, because the orch answered the forward of the question
 - 12-18 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
