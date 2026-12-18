@@ -2,6 +2,8 @@
 
 `tenter-bytes-notice-names-no-run` · Task · bug, shuttle, creel · draft
 
+Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md), [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md), [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md), [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)
+
 Imported from [issue #510](https://github.com/Knatte18/loomyard/issues/510).
 
 ## What was seen
