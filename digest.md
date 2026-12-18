@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:10:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:10:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-release-swa-followup-73d2f5
+
+- 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
+- 12-18 20:06 settle by ly:RELAY: dropped the run-watch item of farm-release-swa-followup-73d2f5, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 20:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: option (a), accept the repeated fetch while the peer's deploy lock is held, bounded by the other hub's deploy and check; the keepFetched and keepRunning docs already say it keeps nothing under a held lock and that the next Hello acts again, so no fixer work remains. Option (b) would hold the hub-wide offer claim, and so every other farm's offer, for another hub's deploy. No BLOCKING finding is open and the gate is green.
+- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## gate-place-ignores-host-load
 
@@ -68,21 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T16 tent-probe-private-home
 
 - 12-18 20:07 board-write by ly:triage: changed T16 tent-probe-private-home: handle B1 → T16, kind note → task, labels, priority, profile none → solid, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a darn task, solid since the fix spans every guarded directory and the refusal text (entry-types rule).
-
-## farm-release-swa-followup-73d2f5
-
-- 12-18 20:06 settle by ly:RELAY: dropped the run-watch item of farm-release-swa-followup-73d2f5, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 20:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: option (a), accept the repeated fetch while the peer's deploy lock is held, bounded by the other hub's deploy and check; the keepFetched and keepRunning docs already say it keeps nothing under a held lock and that the next Hello acts again, so no fixer work remains. Option (b) would hold the hub-wide offer claim, and so every other farm's offer, for another hub's deploy. No BLOCKING finding is open and the gate is green.
-- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## burler-fix-no-accepted-review
 
