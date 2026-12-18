@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:24:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:28:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-board-module
+
+- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
 
 ## run-relay-split
 
@@ -831,10 +835,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 13:30 landing by ly:DOBBY: farm-boot-restart: landed as f0ded52f7042
 
-## drift-config-stale-reinterpret
-
-- 12-17 13:24 landing by ly:DOBBY: drift-config-stale-reinterpret: landed as 42fdabfadb85
-
 ## Events with no entry
 
 - 12-18 13:20 board-write by operator: changed T44 stencil-shared-run-calls: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T43 stencil-shared-code-rules
@@ -928,5 +928,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:47 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-extensionless-targets` (`planparser-extensionless-targets`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-extensionless-targets`, because The lone bug note B1 became the darn task planparser-extensionless-targets (T11) with profile light, released behind the waits its triage item names, which also chain it after every task the board notices named.
 - 12-17 13:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 13:30 board-write by operator: changed T16 peer-start-root-steps: depends_on; changed P3 unattended-nights: order; removed T33 farm-boot-restart
-- 12-17 13:24 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed P3 unattended-nights: order; removed T21 drift-config-stale-reinterpret
 
