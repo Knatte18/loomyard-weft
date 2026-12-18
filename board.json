@@ -153,7 +153,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nCreel mail between machines goes through a Slack relay.\nThe `lymnet` network module, planned by the Sketch `farm-own-boundary`, is to hold the direct peer links between machines,\nand creel is one of its intended consumers.\nThe Sketch kept creel machine mail on the Slack relay to bound its scope.\n\n## Idea\n\nSend creel mail to another machine over a `lymnet` peer link when one reaches that machine,\nand over the Slack relay when none does.\nThe Slack relay stays as the route that reaches every machine,\nsuch as one outside the tailnet or one whose peer link is down.\n\nOperator decision (2026-12-17): the Slack relay is never retired for creel machine mail; it stays the fallback.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-16T19:17:26Z",
       "revised": "2026-12-18T19:17:24Z",
       "released": "2026-12-16T20:13:08Z",
