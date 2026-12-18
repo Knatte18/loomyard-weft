@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:45:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:50:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## scoper-none-silent-nested-module
+
+- 12-18 14:50 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T23 scoper-none-silent-nested-module: depends_on
+- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: depends_on, because Waits of E2, B1 and B3 as the triage line lists them; waits on the tasks of E3 and B2 dropped, they would close a cycle.
+- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## T15 dobby-catchup-board-ahead
 
@@ -211,13 +219,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: depends_on, because waits the triage line names for farm-own-user-test-leftover
 - 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of bug note farm-own-user-test-leftover alone: a bug becomes a darn task, profile solid since the fix removes sub-uid trees under the shared temp root (data risk)
 - 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
-
-## T23 scoper-none-silent-nested-module
-
-- 12-18 14:07 board-write by ly:orch: changed T23 scoper-none-silent-nested-module: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: depends_on, because Waits of E2, B1 and B3 as the triage line lists them; waits on the tasks of E3 and B2 dropped, they would close a cycle.
-- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## T33 intake-untrusted-flood
 
@@ -884,10 +885,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 finalize-webste-bac171-decisions
 
 - 12-17 15:12 board-write by ly:orch: removed F2 finalize-webste-bac171-decisions
-
-## test-git-call-sources
-
-- 12-17 14:45 landing by ly:DOBBY: test-git-call-sources: landed as 8487cdd3e27e
 
 ## Events with no entry
 
