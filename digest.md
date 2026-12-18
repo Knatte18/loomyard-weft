@@ -684,6 +684,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 10:44 settle by ly:triage: the triage agent settled its line: tasks made: `triage-line-undelivered` (`triage-line-undelivered`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `triage-line-undelivered`, because The one note became a draft darn task of profile light, since it is a bug in the dobby package only. I set its waits to the seven entries the line named and released it. The chain notices name only entries the task already waits on.
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:triage-2: the triage agent settled its line: tasks made: `landing-cpu-baseline-noise-stops` (`landing-cpu-baseline-noise-stops`), `burler-fork-audit-bare-repo-push` (`burler-fork-audit-bare-repo-push`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-cpu-baseline-noise-stops`, `burler-fork-audit-bare-repo-push`, because Both bug notes sit in different packages, so each became its own darn task, and each was released with its waits set. landing-cpu-baseline-noise-stops is profile solid, since it needs several gate and landing changes; burler-fork-audit-bare-repo-push is profile light.
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
