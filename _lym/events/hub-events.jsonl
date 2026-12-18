@@ -9875,3 +9875,4 @@
 {"time":"2026-12-18T21:17:00.001215261Z","id":"ea1af65f3501692b","machine":"neve","actor":"ly:DOBBY","slug":"budget-findings-halt-landing","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T21:18:12.538201019Z","id":"5dc6d410af1c43f0","machine":"neve","actor":"operator","kind":"board-write","what":"changed T2 budget-findings-halt-landing: depends_on; removed T22 burler-fix-gate-no-comment-lint","why":""}
 {"time":"2026-12-18T21:18:12.723257453Z","id":"6ef1fb0f0dd7ff0d","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"gate.gates.code-burler-fix.lints [tiers] → [tiers comments] in the default layer","why":""}
+{"time":"2026-12-18T21:18:12.982495534Z","id":"9890de7d1046a902","machine":"neve","actor":"ly:DOBBY","slug":"burler-fix-gate-no-comment-lint","kind":"landing","what":"burler-fix-gate-no-comment-lint: landed as 345b070cf8ee","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
