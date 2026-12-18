@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto overnight with no one watching
 
-Rendered 2026-12-18 18:56 UTC; every age below is as of then.
+Rendered 2026-12-18 18:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 1d · Lane `fast` · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>1d | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | Drift-Verify | neve | `B [2]` | 2d<br>1d | farm, deploy |
 
 ## Layer D (1)
 
