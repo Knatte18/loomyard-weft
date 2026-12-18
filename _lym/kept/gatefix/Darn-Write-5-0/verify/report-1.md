@@ -1,6 +1,6 @@
 The verify command failed with exit code 1.
 
-Full log: /home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-peer-links/.lym/verify/verify-1.log
+Full log: /home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-peer-links/.lym/verify/verify-2.log
 
 Failures:
 
