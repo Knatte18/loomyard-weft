@@ -1,0 +1,32 @@
+{
+  "verdict": "resume",
+  "reason": "A decision escalation at round 1, below the hard cap, with no refusal named and the task's scope closed.\nThe board entry's goal, sending creel mail over a lymnet peer link when one reaches the machine, settles F1:\nlymnet imports no lym package, so the peer service can reach creel's mail only through an interface lym implements,\nas it already reaches the hub facts through peerservice.HubFacts. The third interface stays, and the rule's\ncount of two interfaces is stale text the background list already corrects. F1 is ruled in scope so the next\nround's fixer rewords the Rule line and the PATTERN.md index line to \"its interfaces\".\nF6 is a design choice the board entry leaves open, and it touches the trust gate on who may post to another\nmachine; the narrower reading keeps the slack-button gate and the daemon's Slack bridge, so the gap is accepted\nand the Slack-less case goes to a board note. F2 to F11 were fixed by the round's fixer, and round 2's\nreviewers check those fixes, so a continue is the right close.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue creel-machine-mail-peer-links --in-scope F1 --why \"\u003cthe F1 and F6 rulings below\u003e\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-peer-links/_lym/shed/creel-machine-mail-peer-links/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-peer-links/_lym/shed/creel-machine-mail-peer-links/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step creel-machine-mail-peer-links --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep peerservice.MachineMail, which the goal needs; the fixer rewords \"its two interfaces\" in the Rule line of pattern/PATTERN-network-module.md and \"two interfaces\" in its PATTERN.md line to \"its interfaces\"."
+    },
+    {
+      "finding": "F6",
+      "call": "Accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge, so the trust gate on cross-machine posts stays as it is.",
+      "follow_up": {
+        "title": "Creel machine mail over a peer link without Slack",
+        "body": "Two machines that a mail-carrying peer link joins exchange no creel mail unless both have Slack set up:\na post still needs SendReady, meaning the orch's slack button and Slack readiness, and DeliverMachine needs the\ndaemon's Slack bridge. Letting a post to a machine that a mail-carrying link reaches pass without Slack\nreadiness, and letting a link's letter be delivered in a daemon without the Slack bridge, changes who may post\nacross machines, so it needs its own design of that gate. The run that added peer-link mail kept the narrower reading.",
+        "labels": [
+          "creel",
+          "farm"
+        ]
+      }
+    }
+  ]
+}

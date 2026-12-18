@@ -1,0 +1,31 @@
+verdict: resume
+reason: |-
+  A decision escalation at round 1, below the hard cap, with no refusal named and the task's scope closed.
+  The board entry's goal, sending creel mail over a lymnet peer link when one reaches the machine, settles F1:
+  lymnet imports no lym package, so the peer service can reach creel's mail only through an interface lym implements,
+  as it already reaches the hub facts through peerservice.HubFacts. The third interface stays, and the rule's
+  count of two interfaces is stale text the background list already corrects. F1 is ruled in scope so the next
+  round's fixer rewords the Rule line and the PATTERN.md index line to "its interfaces".
+  F6 is a design choice the board entry leaves open, and it touches the trust gate on who may post to another
+  machine; the narrower reading keeps the slack-button gate and the daemon's Slack bridge, so the gap is accepted
+  and the Slack-less case goes to a board note. F2 to F11 were fixed by the round's fixer, and round 2's
+  reviewers check those fixes, so a continue is the right close.
+verbs:
+  - |-
+    lym loom circling continue creel-machine-mail-peer-links --in-scope F1 --why "<the F1 and F6 rulings below>"
+rulings:
+  - finding: F1
+    call: Keep peerservice.MachineMail, which the goal needs; the fixer rewords "its two interfaces" in the Rule line of pattern/PATTERN-network-module.md and "two interfaces" in its PATTERN.md line to "its interfaces".
+  - finding: F6
+    call: Accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge, so the trust gate on cross-machine posts stays as it is.
+    follow_up:
+      title: Creel machine mail over a peer link without Slack
+      body: |-
+        Two machines that a mail-carrying peer link joins exchange no creel mail unless both have Slack set up:
+        a post still needs SendReady, meaning the orch's slack button and Slack readiness, and DeliverMachine needs the
+        daemon's Slack bridge. Letting a post to a machine that a mail-carrying link reaches pass without Slack
+        readiness, and letting a link's letter be delivered in a daemon without the Slack bridge, changes who may post
+        across machines, so it needs its own design of that gate. The run that added peer-link mail kept the narrower reading.
+      labels:
+        - creel
+        - farm

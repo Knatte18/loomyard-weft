@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T21:13:03.688550959+01:00",
+  "deadline": "2026-12-18T21:43:03.688550959+01:00",
+  "strand_guid": "87fc28b73c34503604c33fc752c0197d",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-peer-links/_lym/shed/creel-machine-mail-peer-links/drive-reports/drive-envelope-20261218-211303-df51.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-peer-links/_lym/shed/creel-machine-mail-peer-links/drive-reports/drive-report-20261218-211303-6d4b.md",
+  "snapshot": {
+    "head": "6ca74dd4da41aec9a9e38005f084a554fbd069eb",
+    "branch": "creel-machine-mail-peer-links",
+    "dirty": {}
+  }
+}
