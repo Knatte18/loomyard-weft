@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:30:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:30:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 tenter-bump-probe-fix
 
+- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## tenting-approved-followup-6eea60
