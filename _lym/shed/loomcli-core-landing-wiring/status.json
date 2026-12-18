@@ -267,7 +267,11 @@
         }
       ],
       "budget_capped": true,
-      "stuck_cause": "gate-attempts"
+      "stuck_cause": "gate-attempts",
+      "class": "bounce-budget",
+      "settle": "operator",
+      "halts_at_row": 3,
+      "halt": "Code-Burler-Fix/20261218T123701.735021080Z-4"
     }
   ],
   "product": {
