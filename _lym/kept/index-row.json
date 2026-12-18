@@ -1,0 +1,16 @@
+{
+  "slug": "trial-step3-rer-1b9c97-decisions",
+  "handle": "T3",
+  "title": "Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "529159ce1fbf3e1353e145f13fa4c8319b3ba30f",
+  "landing_time": "2026-12-18T21:23:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
