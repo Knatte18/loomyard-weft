@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:10:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:11:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 tent-local-tcp-blocks-vstest
+
+- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## creel-broker-smoke-load-flake
 
