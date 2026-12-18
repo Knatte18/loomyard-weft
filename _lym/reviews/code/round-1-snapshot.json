@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "e35dfa5291227b082cc6d60b890f1c49e40eb30a",
+  "added_decisions": [
+    {
+      "title": "F25: D8 stands; the module promotes and releases through the triage agent",
+      "digest": "bc384e8e5aa7d7b456f69e65cf088f12ede9a0a8e183a7cd16ebe25bfb43bfe2"
+    },
+    {
+      "title": "Operator-only steps at full reach the operator, never only the orch",
+      "digest": "24b0fd726bec6a6a04584acecabe6ffb818cdf8b6e13a72e21d585ceda8c21dc"
+    },
+    {
+      "title": "F13: D2's deferred-round clause states the arbiter prompt's order, not RuleBudget",
+      "digest": "fdeb000f85314b151f62b99f0ad099361823aa1ff3f2ffa0c8c094693a415cfb"
+    }
+  ]
+}
