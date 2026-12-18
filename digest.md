@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:36:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:36:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T47 fork-git-guard-heredoc-data
+
+- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: body, handle B5 → T47, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one, B5: darn light, the fork command check.
 
 ## T46 gates-skip-guards-and-new-tests
 
