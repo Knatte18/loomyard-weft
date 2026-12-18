@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:28:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:28:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 tent-probe-private-home
+
+- 12-18 20:28 board-write by ly:orch: changed T16 tent-probe-private-home: released, status draft → none, because Draft offer: release closed-area with T16 tent-probe-private-home; no operator hold, farm wait or disabled tool in the bodies
+- 12-18 20:07 board-write by ly:triage: changed T16 tent-probe-private-home: handle B1 → T16, kind note → task, labels, priority, profile none → solid, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a darn task, solid since the fix spans every guarded directory and the refusal text (entry-types rule).
 
 ## T6 tent-policy-agent-cache
 
@@ -169,10 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
 - 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
-
-## T16 tent-probe-private-home
-
-- 12-18 20:07 board-write by ly:triage: changed T16 tent-probe-private-home: handle B1 → T16, kind note → task, labels, priority, profile none → solid, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a darn task, solid since the fix spans every guarded directory and the refusal text (entry-types rule).
 
 ## burler-fix-no-accepted-review
 
