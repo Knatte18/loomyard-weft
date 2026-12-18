@@ -1,6 +1,6 @@
 # Count direct process starts and timer waits in tests
 
-`gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · running · PR-Review
+`gate-package-rat-followup-6a6f0c` · Task · enhancement, testkit, gate · landing · Finalize
 
 The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:
 
