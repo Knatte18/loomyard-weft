@@ -25,3 +25,9 @@ it was reverted there as out of scope and can serve as the starting point.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-8b337c -->
+- Ruled by parent on 2026-12-18, on finding F2: Accept the gap (a): a file an earlier card writes and a later card removes is a rare multi-card --card case, the behaviour predates this diff, and building (b) widens the task's scope past the extensionless-target count it fixes.
+<!-- /lym:ruling parent-8b337c -->
