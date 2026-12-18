@@ -171,34 +171,6 @@
       "triage_skip": "triage agent 2026-12-18: measuring needs a deployed build under real load on a hub driving about ten runs, which no agent run supplies."
     },
     {
-      "id": 3051,
-      "handle": "T15",
-      "slug": "dobby-catchup-board-ahead",
-      "title": "The dobby stops scheduling when a deferred board push leaves the board ahead of origin",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/boardengine",
-        "internal/battencli/catchup.go",
-        "internal/dobbyengine"
-      ],
-      "isolated": false,
-      "brief": "A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand",
-      "body": "## Seen\n\nOn 2026-12-18 a burst of board writes, `lym board set-deps` over many tasks while the dobby and triage also wrote, held the board lock while a write's push was due.\nThe push was deferred, and the board stayed ahead of origin.\nTwice that afternoon the next step then refused:\nthe dobby's start of a task (`batten run: the catch-up failed`) and later the dobby's whole catch-up from origin,\nboth with \"a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`\".\nThe dobby scheduled nothing until the orch ran `lym board sync` by hand.\n\n## Idea\n\nA deferred push is the board's own pending work, not a conflict.\nThe catch-up, and the write that held the lock once it releases it, push the pending board commit themselves,\nthe way `lym board sync` does, and refuse only when that push fails.\n",
-      "status": "done",
-      "created": "2026-12-18T14:43:33Z",
-      "revised": "2026-12-18T14:44:04Z",
-      "released": "2026-12-18T14:44:11Z",
-      "profile": "light"
-    },
-    {
       "id": 3065,
       "handle": "T2",
       "slug": "budget-findings-halt-landing",
@@ -269,9 +241,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-catchup-board-ahead"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/dobbyengine"
       ],
@@ -296,9 +266,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-catchup-board-ahead"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/raddleparser",
         "internal/loomshed/raddlefile.go"
@@ -388,7 +356,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-catchup-board-ahead",
         "beam-stop-strand-followup-637556"
       ],
       "touches": [
@@ -420,7 +387,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-catchup-board-ahead",
         "beam-stop-strand-followup-637556",
         "dobby-pass-pause-gate"
       ],
@@ -454,33 +420,6 @@
       "created": "2026-12-18T19:52:32Z",
       "revised": "2026-12-18T19:52:32Z",
       "triage_skip": "triage agent 2026-12-18: it opens with measuring the hold over a day of landings in a deployed dobby, which no agent run supplies, and the change follows only if that measure shows a cost."
-    },
-    {
-      "id": 3081,
-      "handle": "T3",
-      "slug": "trial-step3-rer-1b9c97-decisions",
-      "title": "Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed",
-      "kind": "task",
-      "labels": [
-        "research",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "docs/research"
-      ],
-      "isolated": false,
-      "brief": "Step 3 is still red on cs and sbone; lyt has tenting off",
-      "body": "Rerun step 3 of the tenter trial now that 42084e2a7 stops counting writes into tenter's private home as host writes.\nThe last run's report is `docs/research/trial-step3-rerun-cs-sbone.md`.\n\n## Steps\n\n1. Check that the deployed lym holds 42084e2a7.\n2. Turn `shuttle.tenting` on in `cs`, `sbone` and `lyt` with `lym config shuttle --layer default --set tenting=true`, run from each hub's prime; the hubs are sandbox hubs of this one.\n3. Run step 3 on each hub as the earlier report did: one task per hub, one run each, no repeats.\n4. If a tented start is refused again, stop that hub's run, turn `tenting` off on that hub again, and record the refusal text.\n\n## Report\n\nAdd the results to a new report under `docs/research/`, naming each hub's outcome, the refusal text where one came, and the load during each call.\n",
-      "status": "done",
-      "created": "2026-12-18T19:58:58Z",
-      "revised": "2026-12-18T21:06:16Z",
-      "released": "2026-12-18T21:06:20Z",
-      "profile": "driver",
-      "project": "closed-area",
-      "filed_by": "trial-step3-rerun-cs-sbone"
     },
     {
       "id": 3082,
@@ -525,7 +464,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-catchup-board-ahead",
         "beam-stop-strand-followup-637556",
         "dobby-pass-panic-containment"
       ],
@@ -607,9 +545,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "trial-step3-rer-1b9c97-decisions"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "cs is red at the tented tests; sbone and lyt are green with tenting left on",
       "body": "Report: `docs/research/trial-step3-rer-1b9c97-decisions.md`.\n\nFindings that ask for a decision:\n\n- No .NET test runs inside a tent: the shipped policy denies the loopback bind vstest needs (filed as `tent-local-tcp-blocks-vstest`).\n- A tented session overruns the `session_bytes` budget, as the `cs` orch reported (filed as `tent-session-bytes-overrun`).\n- Step 3 is still owed on `cs`, whose tenting is off and whose cancelled run keeps its pair: whether to rerun it once the tent lets the test host bind.\n- `sbone` and `lyt` are left with tenting on: whether they stay so.",

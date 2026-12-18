@@ -2,7 +2,7 @@
 
 `dobby-pass-pause-gate` · Task · bug, dobby, tender
 
-Depends on: [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md), [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md)
+Depends on: [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md)
 
 ## Seen
 
