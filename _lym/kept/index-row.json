@@ -1,0 +1,16 @@
+{
+  "slug": "farm-own-user-test-leftover",
+  "handle": "T3",
+  "title": "A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cc2d0bfff4bbf78fccd74273ed22e8e8c300cee3",
+  "landing_time": "2026-12-18T20:10:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
