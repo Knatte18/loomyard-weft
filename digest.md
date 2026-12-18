@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:15:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:15:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 farm-release-swa-followup-73d2f5
+
+- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## farm-release-swap-back
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:12 board-write by ly:orch: changed T34 farm-release-swap-back: depends_on
 - 12-17 09:11 board-write by ly:orch: changed T34 farm-release-swap-back: released, status draft → none
 - 12-17 09:11 board-write by ly:orch: created T34 farm-release-swap-back (task)
-
-## E3 farm-release-swa-followup-73d2f5
-
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## costkit-kernel-counts
 
