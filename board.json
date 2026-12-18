@@ -515,30 +515,6 @@
       "lane": "fast"
     },
     {
-      "id": 2986,
-      "handle": "T6",
-      "slug": "gate-package-rat-followup-6a6f0c",
-      "title": "Count direct process starts and timer waits in tests",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:\n\n- A process a test starts with `exec.Command` outside git and tmux goes uncounted: about 277 lines in test files across more than 20 packages, most in `cmd/lym`, `internal/reedcli` and `internal/proc`.\n- A timer wait inside a `select` or a channel receive goes uncounted.\n\nThe arbiter of that run accepted the gap for the run (finding F11 of round 1 at Code-Bouncer), leaving CPU time as the measure of both.\nThe `costkit` package doc states the gap.\n\n## Work\n\n- Add a counted process start to `internal/testkit` and switch those tests to it.\n- Add a counted wait helper for polls and move the existing polls onto it.\n- Update the package doc that states the gap.\n- Newly counted operations raise package counts over their ratchet baselines; raise those baselines through the stated step the ratchet provides.\n\nA process that production code starts stays out of reach of a test kit.\n",
-      "status": "done",
-      "created": "2026-12-17T11:02:08Z",
-      "revised": "2026-12-17T11:12:58Z",
-      "released": "2026-12-17T11:13:02Z",
-      "profile": "solid",
-      "project": "gate-speed"
-    },
-    {
       "id": 2991,
       "handle": "T11",
       "slug": "planparser-extensionless-targets",
@@ -676,7 +652,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "hubforge-batten-beam-board-fab",
         "peer-watch-relea-followup-e1f1b8",
@@ -710,7 +685,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "hubforge-batten-beam-board-fab",
         "raddle-approval-twice-to-orch",
@@ -744,7 +718,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "hubforge-batten-beam-board-fab",
         "raddle-approval-twice-to-orch",
@@ -787,32 +760,6 @@
       "profile": "light"
     },
     {
-      "id": 3014,
-      "handle": "T28",
-      "slug": "loomcli-core-landing-wiring",
-      "title": "loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "landing"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `loomcli-test-restructure`.\n\nTakes: run-machinery-core and autonomy-two-levels landed, with their changes to wiring.go, pawlwiring.go, wiringfamily_autonomy_test.go and wiringfamily_pairhub_test.go. This part builds the record's tasks A, B, C and D of D1 in that order, as one run: the criteria's 'A's, B's, C's and D's change description' all mean this part's change description, which states every figure each of those criteria asks for. D1 clauses built here: A first; each new internal/landingshed or internal/runpusher row in a new test file of this part's own; B and C leave landingdeps.go to the D step; export_test.go and builderbudget_test.go change only under D2 here and under D10 in loomcli-core-records-await. D10 clauses built here: the landing lowers the baselines its change beats (tier1 has none yet, so this landing sets it), states no lym gate baseline raise for internal/loomcli, and a family over its bar drops further steps of its own family. The cleanup of D2 waits on a timer inside a select; today waitForFixtureProcessesToExit (smoke_helpers_test.go:428-471) waits in time.Sleep, so this part changes that wait.\nDelivers: D2 whole: one registered template per hub shape, one copy helper that every hubforge.Copy* call of the package's test files goes through, tier2 files included, with waitForFixtureProcessesToExit registered on each copy. D3 whole: the queue family keeps four flows, with tier0 rows in a new internal/landingshed test file for any rule a dropped subtest alone asserted. D4 whole: parent push keeps two flows and local landing its real-merge steps, with tier0 rows in a new internal/runpusher and a new internal/landingshed test file first. D5 whole: the rules of wiring.go, landingdeps.go, aheadwiring.go and pawlwiring.go move into new internal/loomcore files with tier0 rows, aheadCheckGotoGuard and codeBranchHoldsOwnCommit stay, the readsfamily_*, wiringfamily_* and wiring_* tests keep one step per seam kind, and the ratchet entries of wiring.go and landingdeps.go in cmd/lym/filelength_test.go drop to the new lengths. D8 and D9 hold for every test this part keeps or cuts.\nExports: The copy helper in internal/loomcli's test files, called by every family's fixtures in this part and in loomcli-core-records-await. The new internal/loomcore functions of D5, each called from the wiring.go, landingdeps.go, aheadwiring.go or pawlwiring.go code it leaves, in this part. No production symbol is added to internal/landingshed or internal/runpusher: their new rows test rules already there.\n\nThe part changes these packages:\n\n- internal/loomcli (about 460 changed lines)\n- internal/loomcore (about 800 changed lines)\n- internal/landingshed (about 130 changed lines)\n- internal/runpusher (about 50 changed lines)\n- cmd/lym (about 5 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-18T06:49:58Z",
-      "revised": "2026-12-18T06:49:58Z",
-      "released": "2026-12-18T06:49:58Z",
-      "profile": "light",
-      "project": "gate-speed",
-      "discussed": true,
-      "record_body_sha256": "192c3fd7ca12d059903d1ab8bcdcae76a74deada92bc38891605ea065b9b75b8"
-    },
-    {
       "id": 3015,
       "handle": "T48",
       "slug": "loomcli-core-records-await",
@@ -825,9 +772,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "loomcli-core-landing-wiring"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `loomcli-test-restructure`.\n\nTakes: loomcli-core-landing-wiring landed: the copy helper and shared hub shapes of D2, the D5 rules in internal/loomcore and the lowered ratchet entries of wiring.go and landingdeps.go in cmd/lym/filelength_test.go. This part builds the record's tasks E, F and G of D1 in that order, as one run: the criteria's 'E's, F's and G's change description' all mean this part's change description, which states every figure each of those criteria asks for. D1 clauses built here: E's ratchet entry of decision.go lowered after D's; export_test.go and builderbudget_test.go change only under D10. The approve and seed row tables D6 names have no table of that name in the code; the nearest candidates are resolveSeedDriver, resolveSeedRecipe, loomSeedFor and bootstrapCommitPaths in sharedbootstrap.go, seedRecipe and planApprovedReader in decision.go, and approveDiscussion and seedDiscussedRecord in discussionrecord.go, which this part reads first and moves where they decide over read values.\nDelivers: D6 whole: the decisionWay* choice of decision.go, the record-replace trailer reading of projectrecord.go with recordhistory_test.go's tier0 rows, and the approve and seed rules move into new internal/loomcore files; ruling.go, driftwiring.go and decisionreplace_test.go change for their use alone; the recordsfamily_* and historyfamily_* tests, arrasrecord_integration_test.go, bootstrapheal_integration_test.go, stencilpins_integration_test.go and sharedbootstrap_test.go keep the steps needing a real commit, rename detection or a merge base; decision.go's ratchet entry drops. D7 whole: the strand and park choices of resume.go, gotoresume.go, start.go and parkwait.go and the pause and skip verdicts of pusher.go and prepush.go move into new internal/loomcore files; the await and pusher tests keep the real-merge and real-push steps; the four tier2 tests' steps stay. D10 whole: further cuts while the package is over D10's tier1 figures, the unused export_test.go exports removed, and builderCallCap set to the scan's count. D11 whole: PATTERN-loom-core in PATTERN.md with its background file pattern/PATTERN-loom-core.md. D8 and D9 hold for every test this part keeps or cuts.\nExports: The new internal/loomcore functions of D6 and D7, each called from the decision.go, projectrecord.go, sharedbootstrap.go, resume.go, gotoresume.go, start.go, parkwait.go, pusher.go or prepush.go code it leaves, in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 330 changed lines)\n- internal/loomcore (about 1260 changed lines)\n- cmd/lym (about 5 changed lines)\n- pattern (about 40 changed lines)\n- . (about 3 changed lines)\n",
@@ -908,7 +853,6 @@
         "creel-machine-mail-peer-links",
         "peer-start-root-steps",
         "peer-service-pairing",
-        "gate-package-rat-followup-6a6f0c",
         "farm-own-user-test-leftover",
         "hubforge-batten-beam-board-fab",
         "scoper-none-silent-nested-module",
@@ -942,7 +886,6 @@
         "creel-machine-mail-peer-links",
         "peer-start-root-steps",
         "peer-service-pairing",
-        "gate-package-rat-followup-6a6f0c",
         "farm-own-user-test-leftover",
         "hubforge-batten-beam-board-fab",
         "scoper-none-silent-nested-module",
@@ -1186,12 +1129,10 @@
         "autonomy-board-module",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
-        "gate-package-rat-followup-6a6f0c",
         "hubforge-batten-beam-board-fab",
         "scoper-none-silent-nested-module",
         "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
-        "loomcli-core-landing-wiring",
         "gate-place-ignores-host-load",
         "farm-vcs-stamp-cost-split"
       ],
@@ -1396,7 +1337,6 @@
         "creel-machine-mail-peer-links",
         "peer-start-root-steps",
         "peer-service-pairing",
-        "gate-package-rat-followup-6a6f0c",
         "farm-own-user-test-leftover",
         "scoper-none-silent-nested-module",
         "gates-skip-guards-and-new-tests",
