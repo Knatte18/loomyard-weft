@@ -1,58 +1,46 @@
-# Count I/O, page faults and context switches per test package
+# costkit: count I/O, page faults and context switches per package
 
-CPU time, the one machine-dependent figure in a test package's cost, rises with the machine's load.
-This change adds counts the kernel keeps, which need no root and hardly move with load,
-so a later change can hold packages to baselines that compare across loads and machines.
+CPU time rises with the machine's load, so a package can read well over its baseline while its git calls barely move.
+`internal/tendercli` read 6.6 CPU seconds over a baseline of 3.8 while its git calls rose from 1,228 to 1,235.
+`internal/testkit/costkit` now also reports counts the kernel keeps, which need no root.
 
 ## What changes
 
-- `internal/testcost`: `Counts` gains `Kernel *KernelCounts`, serialized as `kernel` in the `lym test cost:` line.
-  It holds `rchar`, `wchar`, `syscr` and `syscw` from `/proc/self/io`, as read and write bytes and calls,
-  and minor and major page faults and voluntary and involuntary context switches from `getrusage(RUSAGE_CHILDREN)`.
-  It is nil where the binary could not read them, as off Linux.
-  `KernelCounts.Add` sums two packages' binaries, and `KernelCounts.Lower` keeps the lower of each count.
-- `internal/testkit/costkit` reads the counts on Linux (`kernel_linux.go`; `kernel_other.go` reads none).
-  `DiscountBuild` also takes a build's page faults and context switches off the run's.
-  A build's I/O stays in, since the kernel keeps no reaped child's I/O apart.
-- On Linux, `Start` makes the test binary a child subreaper (`PR_SET_CHILD_SUBREAPER`),
-  so a daemon such as a tmux server is reparented to the binary and its figures join the binary's once it is reaped.
-- `internal/gateslot`: a baseline keeps the lowest of each kernel count.
-  A baseline recorded before this change has no kernel counts and takes the first ones measured,
-  so an old record never pins them at zero.
-  `package-baselines.json` and `lym gate report`'s `package_costs` carry the counts through the existing structs.
-- The ratchet judges no kernel count: they are recorded and reported only.
+On Linux the cost line carries a new `kernel` object in `testcost.Counts`, a `*KernelCounts`, nil off Linux:
 
-## Design decisions
+- `read_bytes`, `write_bytes`, `read_calls` and `write_calls` come from `/proc/self/io` (`rchar`, `wchar`, `syscr`, `syscw`).
+  They cover the binary and every child it reaped.
+- `minor_faults`, `major_faults`, `voluntary_switches` and `involuntary_switches` come from `getrusage(RUSAGE_CHILDREN)`.
+- `Cost.Add` sums the counts, and `gateslot`'s baseline lowers each one on its own (`KernelCounts.Lower`).
+  A measurement without kernel counts keeps the baseline's, and a baseline without them takes the first ones measured.
+- The counts ride in `Counts`, so they reach `lym test cost:` lines, `package-baselines.json` and `lym gate report`'s `package_costs`.
+  `internal/gatecli` gains only a comment in `ratchet.go` and a doc line in `doc.go`, and no code.
+- The ratchet's `costCounts` does not list them: they are recorded and reported, and no call is judged against them.
+  CPU time stays a count compared on the same machine only.
 
-- **Which children the reaper takes.**
-  Reaping an adopted orphan must never take a child some test or kit started from that child's own `Wait`:
-  os/exec would then return ECHILD.
-  The kernel hands an orphan to the subreaper's first live thread, the main thread.
-  `costkit` locks the main goroutine to the main thread in `init`, so no other goroutine forks from it.
-  `testing` runs every test on a goroutine of its own, so while the kit measures,
-  the main thread's only children are adopted orphans.
-  On each SIGCHLD the kit reaps the main thread's exited children, and nothing else.
-  Reaping stops at `Report`, since `tmuxkit.Main`'s sweep then starts children from the main goroutine.
-  A first design reaped every exited child that no pidfd of the binary named.
-  It failed `internal/reedengine`'s `TestDown_ForceKillsHangupImmunePaneChildren`:
-  `proc.IsAlive` calls `os.FindProcess`, which opens a pidfd, so an orphan a test polled stayed a zombie and read as alive.
-  The test passes with the main-thread rule, and the kit's own test holds an `os.FindProcess` handle on its orphan.
-- **Where the binary is no subreaper.**
-  Where the kernel lists no thread's children, a pass cannot find the exited orphans.
-  The binary then stays no subreaper, and an orphan goes to whichever process adopts it, as before.
-- **The child-process rule.** `pattern/PATTERN-child-processes.md` says no lym process is a child subreaper.
-  The test binary is no lym process, and the background now states this one exception and its bound.
-  `PATTERN-test-isolation` and `PATTERN-test-speed` state the subreaper and the new counts.
-- **Not gated yet.**
-  The counts are recorded and reported until their spread is known.
-  The spread is now measured, and gating is left to a later change.
+## Reaping daemons
 
-## Spread measurement
+A daemon a test starts, such as a tmux server, is reparented away from its starter, and its figures went to init.
+`costkit.Start` now makes the binary a child subreaper (`PR_SET_CHILD_SUBREAPER`), so the binary adopts such an orphan and counts it once reaped.
 
-`docs/research/speed/kernel-count-spread-2026-12-18.md` reports ten tier2 runs of `internal/reedengine` on one machine,
-all on the final reaper code, under varying load.
-The package starts 44 tmux servers, which only the subreaper counts.
-All ten passed; two earlier runs on the first reaper design are not among them, and one of those failed as described above.
+- The kernel hands an orphan to the subreaper's main thread.
+  A package-level `init` locks the main goroutine to that thread, and no test runs on the main goroutine.
+  So every child of the main thread is an adopted orphan.
+- On each `SIGCHLD` until `Report`, the kit reaps the main thread's exited children, read from `/proc/<pid>/task/<pid>/children`.
+  It never reaps a child a test started, so that child's own `Wait` still gets its status.
+- The reap uses a new `proc.IsZombie`, which `proc.IsRunning` now calls.
+  It reports false on Windows.
+- Where the kernel lists no thread's children, the binary does not become a subreaper.
+  A failed `prctl` says so on stderr.
+- `DiscountBuild` also takes the build's page faults and context switches off the run's.
+  The build's I/O stays in, since the kernel keeps no reaped child's I/O apart.
+
+## Measurement
+
+`docs/research/speed/kernel-count-spread-2026-12-18.md` records ten tier2 calls of `internal/reedengine` on one machine with `--host local`, with its spread per count beside CPU time's.
+Two earlier calls measured an older build of the kit, whose reaper let an orphan stay a zombie while a test polled it, and one of them failed on that.
+They are not among the ten, and the ten all passed.
+The calls ran under different loads: wall time ranged from 7.3 to 33.3 seconds.
 
 | count | coefficient of variation | largest over smallest |
 |---|---|---|
@@ -60,31 +48,30 @@ All ten passed; two earlier runs on the first reaper design are not among them, 
 | minor faults | 0.2 % | 1.005 |
 | write calls | 0.3 % | 1.010 |
 | read bytes | 0.8 % | 1.023 |
-| read calls | 1.9 % | 1.056 |
 | voluntary switches | 1.7 % | 1.055 |
+| read calls | 1.9 % | 1.056 |
 | write bytes | 2.7 % | 1.084 |
 | major faults | 28.1 % | 2.233 |
 | involuntary switches | 31.9 % | 2.661 |
 
-Six of the eight counts move far less than CPU time does.
-Involuntary switches and major faults move with load and should stay unjudged.
+Six counts moved far less than CPU time; major faults and involuntary switches moved more, so they stay unjudged.
+The study's gating suggestions are open and nothing acts on them here.
 
-## Tests
+## To check by hand
 
-- `internal/testkit/costkit`: `TestMeasurement` checks the kernel counts before its `Report`, since reaping stops there.
-  On Linux it starts a child and leaves it unwaited until it is a zombie.
-  It then makes the binary adopt an orphan that copies 8 MiB with `dd`, holding an `os.FindProcess` handle on it.
-  The check asserts the read and written bytes and the page faults rise by the orphan's,
-  and that the unwaited child's late `Wait` still succeeds.
-  Off Linux it asserts the kit reports no kernel counts.
-- `internal/gateslot`: `TestPackageBaselines` gains a subtest for how kernel counts follow a baseline down:
-  one without them takes the first measured, each count lowers on its own, and a measurement without them keeps the baseline's.
+- The kernel counts are one package on one machine.
+  A package dominated by git processes, and a second machine such as Septim, were not measured, and the study says gating waits on them.
+- The reaping and the new `proc.IsZombie` ran only on Linux.
+  The non-Linux files (`kernel_other.go`, `kernel_other_test.go`, `proc_windows.go`) were not built or run on macOS or Windows.
+- The change reaches past `costkit`:
+  every test binary that links it now locks its main goroutine to the main thread and becomes a subreaper,
+  `testcost.Counts` gains a field that changes the shape of the cost line, `package-baselines.json` and `lym gate report`'s `package_costs`,
+  `gateslot`'s `lowerCounts` runs on every baseline update,
+  and every caller of `proc.IsRunning` now runs through `proc.IsZombie`.
+- After `Report` the binary stays a subreaper, so an orphan that exits later stays a zombie until the binary exits.
+  `stopReaping`'s comment states this.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
-
-A wrong reaper takes a child from its `Wait` or leaves an orphan unreaped, failing test packages across the repository;
-production code does not import `costkit`.
-The new `kernel` key in `package-baselines.json` and the run records is read tolerantly by older binaries, which drop it.
+**Blast radius:** testcost
