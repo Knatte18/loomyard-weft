@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:44:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:44:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 budget-findings-halt-landing
 
+- 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: released, status draft → none, because triage agent: release of the task made from B3 by the release write.
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: depends_on, because triage agent: waits the B3 listing names; B3 became this task.
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
 - 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
