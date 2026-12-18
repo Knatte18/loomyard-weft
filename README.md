@@ -112,7 +112,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | T23 |  | 1d<br>36m |  |
+| R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | T23 |  | 1d<br>37m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (27)
 
@@ -186,7 +186,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | `draft` **Finalize re-halts at the parent lock after each goto/resume the halt note prescribes** | [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md) | darn · solid | T46<br>T45<br>T51<br>T53<br>T14<br>T13 |  |  | 2m<br>0m | landing, tender, loom |
-| T28 | `draft` **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light |  |  |  | 2m<br>0m | burler, shed |
+| T28 | `draft` **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11<br>T18<br>T22 |  |  | 2m<br>0m | burler, shed |
 
 ### Bugs (1)
 

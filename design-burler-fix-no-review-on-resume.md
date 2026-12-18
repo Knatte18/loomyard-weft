@@ -2,6 +2,8 @@
 
 `burler-fix-no-review-on-resume` · Task · bug, burler, shed · draft
 
+Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md), [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md), [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md), [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
+
 Imported from [issue #501](https://github.com/Knatte18/loomyard/issues/501).
 
 What happened: a run halted `bounce-budget-exhausted` at Code-Burler-Fix, and the way forward the note names (`lym loom resume`, which grants the row one more budget) was followed. The next halt was `failed` / `producer-hard-failure` at the same row:
