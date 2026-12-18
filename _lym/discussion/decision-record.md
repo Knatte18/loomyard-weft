@@ -295,6 +295,12 @@ Rationale: C# is the hub's most important language and its farm needs libunwind8
 - `peer-watch-relea-followup-e1f1b8` depends on this task and extends D16 to the farm user's server; its body cites `internal/farmserve` paths that D2 moves.
 - The live trial note `peer-machines-live-trial` describes the token flow and the peer setup script after each approval; it needs a revision once this lands, which adds D10's check that the logon task sets the port proxy with no prompt.
 
+<!-- lym:carry-over Plan-Review -->
+- Plan-Review, round 4: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/plan/round-4-review.md; fixer report: _lym/reviews/plan/round-4-fixer-report.md.
+  - lacking-lines-promise-installs-offer-never-carries (class decision, severity BLOCKING, open in rounds 4)
+<!-- /lym:carry-over Plan-Review -->
+
 ## Acceptance criteria
 
 - D2: `farmwire`'s route test keeps holding that tier runs reach the farm only from the listener to the server, with the moved packages and the peer service on its allowed list; `tier0`.
