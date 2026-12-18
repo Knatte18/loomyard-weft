@@ -1,33 +1,35 @@
-# Relay drops a halt line whose escalated round is already decided
+# Drop halt lines for an escalated round that already holds a decision
 
-A run-watch line saying a run is halted at a review escalation could reach the orch after the arbiter had already decided that round.
-The orch then acted on a stop nobody was waiting at, and its ruling contradicted the arbiter's accept.
+A run whose escalated round holds a recorded circling decision still reads as awaiting until its row runs again.
+A run-watch halt line saying the run awaits at the Bouncer row misleads its reader once that decision is on record.
+The relay now drops such a line.
 
-The relay already reads a run's state again before it forwards a review escalation or a run-watch halt line,
-and drops the item when the run has left that stop.
-That re-read judged the stop by the run's status state alone.
-Between the arbiter recording its circling decision and the review row running again, the status still reads `awaiting`,
-so a halt line handed in that window went out.
+## What changes
 
-What changes:
-
-- `shedadapters.DecidedEscalation` reports whether a review run directory's latest round is escalated and holds a circling decision, settled or not.
-- `relayengine.RunStatus` gains `EscalationDecided`, and the relay's settled-stop check treats a run awaiting at such a round as having left the stop.
-  Both a run-watch halt line and a review or budget escalation post or notice about it are dropped, with the same hub event as any other drop.
-- The dobby's run-state read (`pairRunState` in `internal/beamcli/dobbyrelay.go`) fills the new field for a run awaiting at a Bouncer row.
-  A decision file or escalation record that does not read is an error there, so the item goes out unjudged, as before.
-- The relay's package doc and `docs/overview.md` describe the added drop.
+- `shedadapters.DecidedEscalation` reports whether a run directory's latest round is escalated and holds a circling decision, settled or not.
+  A run directory with no round, or a latest round with no escalation record, is not decided.
+  A malformed escalation record or decision file comes back as an error.
+- `relayengine.RunStatus` gains `EscalationDecided`.
+  `Relay.settledStop` now treats a run-watch halt line as settled while its run awaits and `EscalationDecided` is set, so the line is dropped.
+  Escalation posts and notices are not judged by the decision, so an arbiter's hand-back still reaches the receiving session.
+- `pairRunState` in `internal/beamcli/dobbyrelay.go` fills `EscalationDecided` for a run awaiting at a Bouncer row, from the row's review directory.
+  A recipe or decision that does not read is logged once per slug, with a recovery line when it reads again, and leaves the round undecided.
+  That keeps the line going out, as every state that does not read already does.
+- `docs/overview.md` and the `relayengine` package doc describe the new drop.
 
 ## Design decisions
 
-- A recorded decision counts whether or not it is settled.
-  The Bouncer marks an accept `settled: true` only when the row runs again, seconds after the arbiter's resume;
-  the line in the reported case went out in between, so checking `settled: true` alone would not have stopped it.
-  A pending continue likewise means the round is decided and its resume is due.
-- The dropped item is replaced by nothing rather than by a line naming the arbiter's decision.
-  The arbiter's own records already show the settle, and a drop keeps the orch's mail to stops that still await it.
-- The check sits in the relay, which now forwards run-watch lines, rather than in the run watch itself.
-  The relay already re-reads the run just before the forward, which is the latest point the decision can be seen.
+- Any recorded decision drops the halt line, `settled: false` included.
+  The run's status shows the resume only once the row runs again, so a halt line for a round with a decision is stale either way.
+- Only run-watch halt lines are dropped on the decision.
+  The escalation post stays, because an arbiter that handed on is exactly what the receiving session must hear.
+- `pairRunState` now returns early when the status does not read or does not exist, instead of building a reading from a zero status.
+
+## To check
+
+- `TestPairRunState_ReadsWhetherTheEscalatedRoundOfAnAwaitingBouncerHoldsADecision` covers the read, and `TestRelay_DropsAForwardWhoseRunLeftItsStop` covers the drop with a stubbed state.
+  No test in the diff covers both together.
+- Run a halted review escalation with a recorded decision end to end, and confirm no halt line reaches the receiving session while the escalation post does.
 
 ## Merge danger
 
