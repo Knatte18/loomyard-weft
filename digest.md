@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:52:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:52:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T17 peer-service-pairing
+## peer-service-pairing
 
+- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-agent-addressing, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
 - 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
 - 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-owner-machine, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
 - 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
