@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:00:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:00:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gates-skip-guards-and-new-tests
 
+- 12-18 17:00 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 17:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:59 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep the darn-guards marker and leave the template's default gates without darn-guards (option b would turn the guard pass on for every new hub, wider than the entry's goal); the fixer takes option (a), stating in pattern/PATTERN-test-only-code.md after the marker line that every hub of this repository declares gate.gates.darn-guards, since a marker naming an undeclared key refuses the gate. Continue also re-reviews the round-1 fix of the gating F1.
