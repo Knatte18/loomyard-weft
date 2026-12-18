@@ -2,7 +2,7 @@
 
 ## Goal
 
-Cut the fixture git of seven git-heavy test packages by building their pairs, one-repository hubs and second clones into `internal/hubforge` templates once per test binary,
+Cut the fixture git of seven git-heavy test packages by building their pairs and one-repository hubs into `internal/hubforge` templates once per test binary,
 so a test copies a hub that already holds them instead of building them per test.
 The packages are `internal/fabricengine`, `internal/pairteardown`, `internal/landingshed`, `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`.
 The source is `docs/research/test-git-call-sources.md`, whose first recommendation this task acts on.
@@ -11,7 +11,7 @@ The source is `docs/research/test-git-call-sources.md`, whose first recommendati
 
 In:
 
-- `internal/hubforge`: a one-repository base for a registration and a second clone held in a template (D2, D3).
+- `internal/hubforge`: a one-repository base for a registration (D2).
 - The seven packages' tests, moved onto shared templates by the grouping rule of D4 and D5.
 - Each package's cost figures and builder cap (D7, D8).
 - `internal/hubforge/doc.go`, the background `pattern/PATTERN-test-isolation.md` and the study's preamble and index entry (D9).
@@ -22,6 +22,7 @@ Out:
 - The per-package code-side restructure of `internal/battencli` and `internal/fabriccli` the study puts after this one.
 - `internal/loomcli`: the tasks `loomcli-core-landing-wiring` and `loomcli-core-records-await` own its templates.
 - Every other package that calls `hubforge.AddPair` or `hubforge.NewOneRepoHub`.
+- A second clone held in a template (D3).
 - Any recording, snapshot or replay in place of git, a hub or a repository.
 
 ## Decisions
@@ -32,38 +33,37 @@ A template's pairs, anchors and pair options are declared with `hubforge.Registr
 A pair added with plain options is listed in the registration's base shape;
 a pair that needs options, such as a beam pair, a parent or a skipped push, is added in the registration's build function through `hubforge.AddPairWith`.
 `hubforge.Shape`'s pair list keeps its type, and no new pair-declaration type is added.
-D2 and D3 only add to `hubforge.Shape` and `hubforge.Registration`; no existing field changes meaning, so every existing registration and caller keeps compiling and behaving as before.
+D2 only adds to `hubforge.Shape`; no existing field changes meaning, so every existing registration and caller keeps compiling and behaving as before.
 Rationale: the mechanism already builds pairs under fixed slugs once per binary and relocates them per copy,
-and `internal/battencli` and `internal/loomcli` already rely on it; what is missing is its use in the seven packages and the two hub kinds of D2 and D3.
+and `internal/battencli` and `internal/loomcli` already rely on it; what is missing is its use in the seven packages and the one-repository hub kind of D2.
 
 ### D2 — A registration can be built on a one-repository hub
 
-A shape gains a one-repository mark, and the mark is part of the shape's name, which keys the template slot and names the fixture in failures,
-so a one-repository base never shares a key with the two-origin base of the same anchor and pairs.
+A shape gains a one-repository mark.
+The mark is part of the shape's name, so `hubforge.CopyHub` and `hubforge.SharedHub` refuse a one-repository shape as outside the closed set,
+never hand back the two-origin template of the same anchor and pairs.
+A registration's `Key` keys its template slot, so a one-repository registration takes a key of its own.
 A registration whose base carries it builds its template through the clone `hubforge.NewOneRepoHub` drives today, over one origin copied from the code bare into the template root.
 The template build's check that the board's HEAD is its branch's tip, and the copy's fold of the relocated warp binding, follow the board's own upstream in that origin,
 since a one-repository hub keeps its board under origin's `refs/lym/` (`PATTERN-single-repo-hub`), never under `refs/heads/`.
 The closed shape set of `hubforge.Shapes` does not change.
 `hubforge.NewOneRepoHub` stays for a one-off hub and for a test that needs a non-default branch.
 Bound: a template carries no default-branch option.
-Bound: a copy of a two-origin template runs the same git commands per copy as today, so no package that copies today pays for this change.
+Bound: a build or a copy of a two-origin template runs the same git commands as today, so no package that copies today pays for this change.
 Rationale: one-repository hubs are built per test today, and `internal/fabricengine` builds several through one helper.
 
-### D3 — A template can hold a second clone
+### D3 — Second clones stay built per test
 
-A registration can declare a second clone.
-Its template build clones the second hub from the template's own bares, after the build function has run and before the packing, into a container under the template root,
-the one-URL clone `hubforge.CloneSecond` makes for a one-repository base and the two-origin clone otherwise.
-A clone's walk may push a board commit, so after the second clone the build brings the first hub's board up to the board's upstream tip,
-then checks that both boards' HEADs are that tip.
-A copy hands the test both hubs; both stand under the copy's root, and their remotes name the copy's bares.
-The copy folds the relocated binding into the first hub's board and pushes it as today, keeping every commit both clones made, since the first board's HEAD is the tip;
-it then brings the second hub's board to that pushed tip, so both boards are clean against their upstream.
-On a one-repository base every one of these steps follows the board's own upstream, as D2's do.
-The copy registers the junction teardown for both hubs.
-Bound: state a test needs on the second hub alone is made per test.
-Bound: `hubforge.CloneSecond` called from a build function fails, because it takes its container from `TempDir` and registers a `Cleanup`, both of which a build's TB refuses; a package declares the second clone on the registration instead.
-Rationale: `hubforge.CloneSecond` clones per test today, and the second clone's board shares the first's records bare, so two independent folds would undo one another on one branch.
+No template holds a second clone, and `hubforge.CloneSecond` stays the way a test gets one.
+Under D4's two-copy floor no second-clone start hub in the seven packages has a second copier:
+- `internal/fabricengine/broadsquash_test.go:59`, in `squashBoardFlow`, whose two callers (lines 36 and 39) start from different hub kinds.
+- `internal/fabriccli/anchor_integration_test.go:272`, one row.
+- `internal/fabriccli/hubpull_integration_test.go:97`, in `TestCommand_PullHub`.
+- `internal/pairteardown/runread_integration_test.go:42`, whose second clone follows a per-test status write.
+- `internal/boardengine/boltreplay_integration_test.go:537`, one row.
+
+Rationale: a template one test copies costs its build plus a copy and saves nothing,
+so a second clone in a template would add hubforge code, a two-board catch-up and a fold over two boards that no registration in scope uses.
 
 ### D4 — Tests are grouped by the hub they start from
 
@@ -83,23 +83,33 @@ Rationale: a copy costs about seven git processes against the hundreds a pair bu
 
 ### D6 — The work splits into four parts, heaviest first
 
-The motif run files four parts, each landed before the next starts:
+The record splits the work into four parts, each landed before the next starts:
 
-1. hubforge's D2 and D3 with their tests and doc, then `internal/fabricengine`.
-2. `internal/pairteardown` and `internal/landingshed`.
-3. `internal/battencli` and `internal/beamcli`, which share the beam-pair shapes.
-4. `internal/boardengine` and `internal/fabriccli`, then the study's preamble and index entry (D9).
+1. hubforge's D2 with its tests and doc, then `internal/fabricengine`, then the study's outcome update of D9.
+2. `internal/pairteardown` and `internal/landingshed`, then the study's outcome update of D9.
+3. `internal/battencli` and `internal/beamcli`, which share the beam-pair shapes, then the study's outcome update of D9.
+4. `internal/boardengine` and `internal/fabriccli`, then the study's final outcome update of D9.
 
-Rationale: the first part proves the hubforge changes on the package with the most pair builds; the rest follow by saving, grouped by shared hub shapes.
+Rationale: the first part proves the hubforge change on the package with the most pair builds; the rest follow by saving, grouped by shared hub shapes.
+Part 4 merges into no other part: each part moves at most two git-heavy packages,
+so each part's change stays small enough to review as one and a missed target points at two packages at most.
 
 ### D7 — Each package is judged by its tier 2 `package_costs` figures
 
 Each part measures its packages' `git_calls`, `processes` and `sleep_seconds` at tier 2, never wall seconds,
-in two uncached `lym gate test` runs of the packages at tier 2:
-the before run on the part's merge base, ahead of its first change, and the after run on the part's final tree.
-Each figure is the `latest` entry of the package's tier 2 row in `lym gate report`'s `package_costs` right after that run;
-a `measured` time from that run shows the run reached the tests instead of Go's test cache, which would replay an old cost line.
-Each package's `git_calls` falls by at least its target below; `processes` falls by at least as much, and `sleep_seconds` does not rise.
+in two runs of `lym gate test --tier 2 --host local --no-carry <the part's packages>`, as the study's method ran:
+the before run ahead of the part's first change, and the after run on the part's final change, before the part's branch next catches up onto its parent,
+so both runs stand on one base and differ only by the part's own change.
+A catch-up after the after run leaves both figures standing.
+A catch-up between the two runs moves the base under the after run alone;
+the part then names, in its change description, the landings the catch-up brought in,
+and a package whose fall one of those landings could account for is judged by the parent.
+Each figure is the `latest` entry of the package's tier 2 row in `package_costs` of `lym gate report --slug <the part's slug>`, read right after that run;
+the entry counts only when its `host` is this machine and its `measured` time falls between the call and the read,
+which shows the gate ran the part's own call instead of carrying an earlier pass.
+Each package's `git_calls` falls by at least its target below; `processes` falls by at least as much,
+and `sleep_seconds` rises by no more than the gate's own sampling allowance, `gateslot.SleepSlack` of the before figure,
+which is 3 times the square root of one more than the before figure.
 
 | package | target fall in `git_calls` |
 |---|---|
@@ -111,33 +121,53 @@ Each package's `git_calls` falls by at least its target below; `processes` falls
 | `internal/landingshed` | 650 |
 | `internal/fabriccli` | 500 |
 
-A package that misses its target names, in the part's change description, the tests whose hub D4 leaves built per test, with the git calls each still builds.
+A package that misses its target names, in the part's change description, the tests whose hub D4 leaves built per test, with the git calls each still builds,
+each taken from one census run on the after tree, `lym gate test --tier 2 --host local --no-carry ./internal/<package> -- -parallel 1 -costkit.git-census=<file> -costkit.git-census-env=LYM_FIXTURE_GIT`,
+counting the fixture git processes whose place is that test and whose root process starts git by an absolute path or with `-c core.hooksPath=…`,
+the study's per-test builds through production verbs, so a bare `git` direct exec and its children are left out;
+its measured fall plus those named git calls reaches the target, and its measured fall alone reaches half the target.
+A package that falls short of either fails.
 No part raises a baseline with `lym gate baseline raise`.
 Rationale: each target is about 40 percent of the study's per-test pair-build column for the package, below the study's ceiling of that column less seven processes a copy.
-A before run of the merge base in the part's own run measures the code the part changes, whatever another landing does to the stored baselines meanwhile.
+A before run of the part's own base in the part's own run measures the code the part changes, whatever another landing does to the stored baselines meanwhile.
 
 ### D8 — A builder cap never rises
 
 A package with a fixture builder cap, such as `internal/fabricengine`'s `builderCallCap`, keeps its count of call sites at or under the cap.
 A part whose registrations' build functions and copy calls would push the count over the cap folds those calls into the package's existing helpers instead of raising it.
 Once the count falls below the cap, the part lowers the cap to the count.
-Rationale: `scankit.RequireFixtureBuilderCap` counts call sites in source; moving a per-test pair add into one build function removes more sites than it adds when tests share the template.
+Rationale: in `internal/fabricengine` the pair adds already sit in one helper, and the copies in `newBroadHub` and one direct `hubforge.CopyHub` call in `broadreconcile_test.go`,
+so registrations add call sites;
+the part routes every copy through one package helper and has each build function call the package's existing add helper, widened to take a `testing.TB`, so the count does not rise.
+The package's current count against `builderCallCap` is unverified: this record took no count of its call sites.
+The builder-cap test prints the count only when it is over the cap,
+so part 1 reads it from a run of that test with the cap lowered to 1, then restores the cap, before it adds a registration.
 
 ### D9 — The docs follow the change
 
-Part 1 updates `internal/hubforge/doc.go` and the Hub fixtures section of `pattern/PATTERN-test-isolation.md` for the one-repository base and the second clone.
-Part 4 updates the study's yaml preamble and its index entry in `docs/research/README.md` to `acted-on`, naming this task for the template recommendation and leaving the other recommendations to their own entries.
-Rationale: `PATTERN-research-preamble` requires the update in the change that acts on a study; the last part is when the recommendation is fully acted on.
+Part 1 updates `internal/hubforge/doc.go` and the Hub fixtures section of `pattern/PATTERN-test-isolation.md` for the one-repository base.
+Part 1 also updates the study's yaml preamble `outcome` and its index entry in `docs/research/README.md`, keeping `status: open`,
+to say this task's parts are acting on the template recommendation and which packages part 1 moved.
+Parts 2 and 3 each extend that outcome, in the preamble and the index entry, with the packages they moved.
+Part 4 keeps `status: open` and records that the template recommendation was acted on in all seven packages, with second clones still built per test.
+Every part, part 1 included, edits only the outcome's items for this task's parts and names each with the landing part's slug.
+It keeps every item another change wrote, rewording only a clause of one that states the template recommendation still open,
+and drops the placeholder that nothing has yet acted on the study.
+The outcome names the `internal/battencli` and `internal/fabriccli` restructure as open and left to `batten-fabric-test-restructure`.
+It keeps the item `git-lookups-in-process` wrote for the git-lookup recommendation,
+and names that recommendation as left to it only while no such item stands.
+Rationale: `PATTERN-research-preamble` requires the update in each change that acts on a study; every part acts on it,
+and the study's status turns `acted-on` only when its last open recommendation is acted on, which is no part of this task.
 
 ## Constraints
 
 - `PATTERN-test-stand-ins`: a copy of a template the same test binary built is a real hub; no part adds a recording, snapshot or replay of git, a hub or a repository.
-- `PATTERN-test-isolation`, Hub fixtures: every template is a `fabriccli.CloneAndWire` hub plus its build steps, never a copy of another template, and a build function makes no process-wide change. The second clone of D3 is a second `CloneAndWire` against the template's own bares, which keeps that rule.
+- `PATTERN-test-isolation`, Hub fixtures: every template is a `fabriccli.CloneAndWire` hub plus its build steps, never a copy of another template, and a build function makes no process-wide change.
 - `PATTERN-test-isolation`: no test package wraps hubforge in its own fixture type; registrations and helpers return a `*hubforge.Hub`.
 - `PATTERN-test-speed`: a moved test keeps its tier, and the template calls stay out of `tier0` files.
 - Fact, from `internal/fabriccore/cloneflow.go` at this worktree's base: a one-repository clone writes the warp binding into its board, naming its one origin, so D2's copy has a binding to fold.
 - Fact, from `pattern/PATTERN-single-repo-hub.md` and `internal/hubforge/template.go` at this worktree's base: a one-repository hub's board lives under origin's `refs/lym/`, while the template check reads `refs/heads/<branch>` of the records bare and the fold runs `git push --force origin HEAD`, whose command-line refspec overrides the remote's configured push refspec. On a one-repository copy that push would force the board commit onto origin's code branch, so D2's change is required, not optional.
-- Fact, from `internal/hubforge/hub.go` at this worktree's base: every clone hubforge makes pushes its walk's board commit right after `fabriccli.CloneAndWire`, which is why D3 brings the first board up to the tip after the second clone.
+  Observed under git 2.53.0: in a repository whose `remote.origin.push` is `refs/heads/*:refs/lym/heads/*`, `git push origin HEAD` and `git push --force origin HEAD` on branch `main` both updated origin's `refs/heads/main` and left `refs/lym/heads/main` absent.
 - Fact, from the hub's `gate.yaml`: the tier 2 gate run selects tiers 0 to 2 together, so a package's tier 2 row covers its tier 0 and tier 1 tests too.
 
 ## Auto-mode assumptions
@@ -147,20 +177,20 @@ Rationale: `PATTERN-research-preamble` requires the update in the change that ac
 
 ## Open risks
 
-- `git-lookups-in-process` changes the production git layer and lowers every package's git count; D7's before run of each part's merge base keeps a part's fall its own.
+- `git-lookups-in-process` changes the production git layer and lowers every package's git count; D7 takes both runs on one base, and a catch-up between them goes to the parent, so a part's fall stays its own.
 
 ## Acceptance criteria
 
 - D1, D4, D5: each of the seven packages' tests passes on its new templates, every test that writes takes its own copy, and every registration this task adds is copied by at least two tests or table rows. Review: no moved test lost an assertion.
-- D1, D2: a new `tier1` row in `internal/hubforge/template_test.go` copies a registration on a one-repository base holding a pair, beside a two-origin registration of the same anchor and pairs in the same binary: each copy gets its own template, the one-repository copy's code and records share one origin under the copy's root, its board is clean against its upstream, and nothing in it names the template root.
-- D3: a new `tier1` row copies a registration with a second clone: both hubs stand under the copy's root, both boards are clean against their upstream and hold the same tip, and a commit the first hub pushes is fetched by the second.
+- D1, D2: a new `tier1` row in `internal/hubforge/template_test.go` copies a registration on a one-repository base holding a pair: the copy's code and records share one origin under the copy's root, its board is clean against its upstream, origin's `refs/heads/main` stays at the code commit, and nothing in it names the template root.
+- D3 Review: no registration this task adds holds a second clone, and each site D3 lists still gets its second clone from `hubforge.CloneSecond` in its own test.
 - D6: each part's change description names its part and the packages it moved.
-- D7: each part's change description states, for each of its packages, the tier 2 `git_calls`, `processes` and `sleep_seconds` of the before run and the after run with each run's `measured` time, and each package meets its target or names the tests D7 asks for.
+- D7: each part's change description states, for each of its packages, the tier 2 `git_calls`, `processes` and `sleep_seconds` of the before run and the after run with each run's `host` beside its `measured` time, both runs made with `lym gate test --tier 2 --host local --no-carry <the part's packages>` on one base as D7 names, or the landings a catch-up between them brought in; each package meets its target, or names the tests D7 asks for with each test's production-verb fixture git count from that census run, its measured fall plus their git calls reaches the target and its measured fall alone reaches half the target.
 - D7: no part runs `lym gate baseline raise` for one of the seven packages.
-- D2: part 1's change description states the tier 2 `git_calls` of one package it does not move that already copies registrations, `internal/battencli`, before and after, and the after figure is no higher.
+- D2 Review: the build and copy paths of a two-origin template in `internal/hubforge/template.go` start the same git commands as before the change; any command the one-repository base needs sits on a branch only a one-repository template takes.
 - D8: `internal/fabricengine`'s `builderCallCap` and any other touched cap are no higher after the change than before, and the package's builder-cap test passes.
-- D9 Review: `internal/hubforge/doc.go` and `pattern/PATTERN-test-isolation.md` describe the one-repository base and the second clone.
-- D9 Review: the study's preamble reads `status: acted-on`, and its index entry in `docs/research/README.md` agrees and names this task.
+- D9 Review: `internal/hubforge/doc.go` and `pattern/PATTERN-test-isolation.md` describe the one-repository base.
+- D9 Review: after each of parts 1 to 3, the study's preamble reads `status: open` with an outcome naming the template work and the packages moved so far, and its index entry in `docs/research/README.md` agrees; after part 4, both still read `status: open`, name the part slugs for the template recommendation, name `batten-fabric-test-restructure` for the restructure, and keep any item `git-lookups-in-process` wrote, naming it for the git lookups either way; after every part, no item another change wrote is removed or reworded, but for a clause that states the template recommendation still open.
 
 ## Notes for the plan writer
 
