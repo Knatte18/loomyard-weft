@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:18:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:18:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-own-user-test-leftover
+
+- 12-18 19:18 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, because Both touch internal/gatecli (its farmlink test under bouncer-gate-misses-guards package dir); chain on the shared path, bouncer first for full auto.
+- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
 
 ## burler-fix-no-accepted-review
 
@@ -10,12 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
 - 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: depends_on, because Waits of B2 burler-fix-no-accepted-review, per the line.
 - 12-18 15:43 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: handle B2 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone: bug note, darn light by entry-types; shedadapters/burlercli differ from B1 and B3, so no bundle.
-
-## farm-own-user-test-leftover
-
-- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
 
 ## T28 burler-fix-no-review-on-resume
 
