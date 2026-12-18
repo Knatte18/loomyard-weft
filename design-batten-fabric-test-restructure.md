@@ -1,6 +1,6 @@
 # Restructure the battencli and fabriccli tests after the hub templates
 
-`batten-fabric-test-restructure` · Note · enhancement, batten, fabric, testkit
+`batten-fabric-test-restructure` · Task · enhancement, batten, fabric, testkit · draft
 
 Depends on: [`hubforge-pair-templates`](design-hubforge-pair-templates.md)
 
