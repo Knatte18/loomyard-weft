@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 farm-skipped-tests-hide-failures
+
+- 12-18 14:07 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
+- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: released, status draft → none
+- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
+- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: profile none → solid, recipe none → darn
+- 12-18 11:41 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: handle B2 → T9, kind note → task, status none → draft, because B2+B3 bundle (gatecli gate output) by the same-package rule, full auto
+- 12-18 11:41 board-write by ly:orch: changed B2 farm-skipped-tests-hide-failures: body, issues; merged B3 gate-tier-spelling-carried-pass into farm-skipped-tests-hide-failures, because B2 and B3 both change internal/gatecli gate output: one bundle by the same-package rule
 
 ## T53 landing-cpu-baseline-noise-stops
 
@@ -306,14 +315,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:04 settle by ly:AUTONOMY: relayed the answerer's answer to question #9231 to ly:hubforge-onerepo-fabric-teardown:darn, because the answerer answered within the run's records
 - 12-18 11:03 settle by ly:AUTONOMY: started an answerer for question #9231 from ly:hubforge-onerepo-fabric-teardown:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:01 run-start by ly:DOBBY: started the run's first pass
-
-## T9 farm-skipped-tests-hide-failures
-
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: released, status draft → none
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: profile none → solid, recipe none → darn
-- 12-18 11:41 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: handle B2 → T9, kind note → task, status none → draft, because B2+B3 bundle (gatecli gate output) by the same-package rule, full auto
-- 12-18 11:41 board-write by ly:orch: changed B2 farm-skipped-tests-hide-failures: body, issues; merged B3 gate-tier-spelling-carried-pass into farm-skipped-tests-hide-failures, because B2 and B3 both change internal/gatecli gate output: one bundle by the same-package rule
 
 ## finalize-gate-reruns-same-head
 
