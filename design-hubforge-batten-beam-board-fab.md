@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-hubforge-batten-beam-board-fab.md)
 
-Depends on: [`hubforge-onerepo-fabric-teardown`](design-hubforge-onerepo-fabric-teardown.md), [`autonomy-board-module`](design-autonomy-board-module.md)
+Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
 
 Filed from the Sketch `hubforge-pair-templates`.
 
