@@ -11,5 +11,6 @@
       "title": "Bump to v0.13.0 instead of v0.12.0",
       "digest": "6291a957c9846df1fc099efc276f2ede8f81d89f8eff1f6ad72e11172cbc57bc"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
