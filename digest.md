@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:15:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:15:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T21 farm-release-swa-followup-73d2f5
@@ -744,6 +744,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 08:15 settle by ly:triage: the triage agent settled its line: tasks made: `farm-release-swa-followup-73d2f5` (`farm-release-swa-followup-73d2f5`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note E3 a draft darn task of profile solid (T21), since it changes a release-fetch protocol that must stay compatible with older farms. It stays a draft with no depends_on because its project unattended-nights is neither a beam nor the bundled-fixes project, so the draft offer releases it with the project.
 - 12-18 07:57 board-write by operator: changed R1 trial-step3-rerun-cs-sbone: depends_on; changed E2 tent-private-mounts: depends_on; changed F2 tenting-dotnet-e100cd-decisions: depends_on; removed T21 tenting-dotnet-nuget-denied
 - 12-18 07:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 07:51 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-cpu` (`dobby-pass-wave-cpu`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 was a lone bug note with no outsider_text or park, so I made it a draft darn task of profile solid. It stays in the open project gate-speed, so I set no depends_on and released nothing; the draft offer releases it with its project.
