@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:19:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:19:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-package-rat-followup-6a6f0c
@@ -786,6 +786,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 12:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:13 board-write by operator: changed T43 stencil-shared-code-rules: depends_on; removed T42 stencil-shared-review-rules
 - 12-18 12:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:03 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T25 run-relay-split: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T5 abandon-held-run-hangs: depends_on; changed T33 intake-untrusted-flood: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T55 triage-line-undelivered: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T24 board-triage-start-verb
