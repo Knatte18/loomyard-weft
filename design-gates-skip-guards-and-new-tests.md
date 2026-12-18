@@ -2,7 +2,7 @@
 
 `gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom
 
-Depends on: [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md)
+Depends on: [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md)
 
 Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).
 
