@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:23:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:24:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T45 weave-batch-skew-misclassed
+## weave-batch-skew-misclassed
 
+- 12-18 17:24 settle by ly:orch: hold lift, because Operator: fix rather than park; the change serves weaver.
 - 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator: no park; the fixes are in weaverengine and gatecli card fixer, used by weaver runs, so the run finishes.
 - 12-18 17:23 settle by ly:orch: hold: Operator: no time on webster now; awaiting word on cancel or finish., because Operator said no work on webster today.
 - 12-18 17:23 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
