@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:19:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:19:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 tent-private-mounts
@@ -773,7 +773,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:19 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 07:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 07:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 07:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F4: the board entry keeps shuttle.tenting on only unless a step is red. Step 3 is red on cs and sbone, so the fixer sets shuttle.tenting to false in the default layer of both hubs, leaves lyt on, and makes the report and the change description say so.
 
 ## sandbox-verb-broker
 
