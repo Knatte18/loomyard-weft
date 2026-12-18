@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:23:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:24:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 burler-fix-rerun-no-review
+
+- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## loomcli-core-landing-wiring
 
