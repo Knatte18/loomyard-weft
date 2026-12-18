@@ -7,5 +7,6 @@
       "title": "fabriccli's D7 target moves to batten-fabric-test-restructure",
       "digest": "a9d170c3162abae4709f8c17b5ea10be90a2a2784a451a409ddc413a06225074"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
