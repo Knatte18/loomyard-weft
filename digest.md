@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T09:32:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T09:49:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 finalize-gate-reruns-same-head
+
+- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
+- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## autonomy-two-levels
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
 - 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
-
-## B1 finalize-gate-reruns-same-head
-
-- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
@@ -579,8 +580,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 11:27 settle by ly:AUTONOMY: started an answerer for question #8933 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 11:23 run-start by ly:DOBBY: started the run's first pass
-- 12-17 09:33 board-write by ly:orch: changed T9 host-step-one-confinement: released, status draft → none
-- 12-17 09:33 board-write by ly:orch: created T9 host-step-one-confinement (task)
 
 ## lym-dir-outside-anchor
 
@@ -611,7 +610,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 11:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 11:01 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter: F1-F5 verified closed, live gate green. Ruling on F11: the gap is accepted for this run. Counts cover git, the kits' own processes, tmux servers and time.Sleep, and CPU time covers the rest. A follow-up board note routes direct process starts and timer waits through internal/testkit.
-- 12-17 09:49 run-start by ly:DOBBY: started the run's first pass
 
 ## T6 gate-package-rat-followup-6a6f0c
 
@@ -662,11 +660,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 09:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 09:55 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: internal/gatecli over the 60 s bar is accepted for this run under the parent's 2026-12-17 entry (finish the pruning in hand, measure, land; the cuts go as smaller tasks); the round's fixer already applied F1 and F3, no BLOCKING finding is open and the live gate is green
-- 12-17 09:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8898 to ly:test-prune-heavy-packages:darn, because the orch answered the forward of the question
-- 12-17 09:33 settle by ly:orch: decision add: Prune only; the host confinement change is its own task, because The serial tenter chain (HostMerge, HostGitRequest, HostGit) sets a floor of about 60 s that pruning cannot pass; parallelising it is fragile under process-wide HOME, XDG_STATE_HOME, PATH and gitexec.StopReflogs. The operator judged this task too big for one darn: the cuts go as a series of smaller tasks.
-- 12-17 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 09:32 settle by ly:AUTONOMY: handed question #8898 on to ly:orch, because the answerer escalated: The asker wants a design choice the record leaves open: (a) restructure the fabricengine host tests to run in parallel, or (b) file a production change as a board note and stop after measuring. The board entry asks to "merge narrow tests into broad ones, drop tests whose coverage another test already holds, and move slow tests to a later tier", and says "The run stops once `internal/fabricengine` runs within 30 s on Neve and the next two heaviest packages within the 60 s budget." It names neither (a) nor (b), and stopping short of 30 s would change the run's stop condition. The decision record's Scope, Decisions and Acceptance criteria sections are empty. For the orch: the entry's third lever, moving slow tests to a later tier, is not addressed in the question. PATTERN-test-speed says `finalize` runs scope `all` and lists `tier4` on that key, so whether such a move lowers the Neve whole-tree figure depends on the tiers the hub's gate.yaml lists there, which I did not check. The question also asks leave for three one-at-a-time foreground `lym gate test --host local --tier 2` calls (fabricengine, creelcli, gatecli). Neither the entry nor the decision record states a measurement limit, so that leave is handed on with the scope call. The asker asked for the answer to be recorded with `lym loom decision add`; I record nothing.
-- 12-17 09:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## T31 step-loop-idle-s-followup-bb9e53
 
@@ -763,6 +756,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:56 settle by ly:triage: the triage agent settled its line: tasks made: `test-prune-heavy-followup-e53fa5` (`test-prune-heavy-followup-e53fa5`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn task with profile light (T32), left unreleased with no depends_on set, because it is in project gate-speed, which the triage rules leave to the draft offer. Before release it needs waits on lymnet-module-base, lymnet-farm-layer, farm-slots-from-approval, guards-refused-scoper-none, gate-package-ratchet, test-prune-heavy-packages and host-step-one-confinement.
 - 12-17 09:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 09:50 board-write by operator: changed P2 gate-speed: order; changed T5 lens-test-rule-pointer: depends_on; removed T32 test-rule-one-place
-- 12-17 09:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 09:34 settle by ly:AUTONOMY: dropped ly:test-prune-heavy-packages:darn's reply #8907, because its forward has no entry in the relay record
 
