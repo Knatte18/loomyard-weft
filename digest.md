@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:08:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:08:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T31 run-watch-stale-escalation
+
+- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
+- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## T52 dobby-pass-wave-followup-5af1cb
 
@@ -415,13 +423,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: depends_on, because The waits the triage line names for tenting-approved-followup-6eea60: open tasks sharing the shuttle label.
 - 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: handle E5 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone enhancement note E5 (tenting-approved-followup-6eea60) becomes a darn task of profile light by the entry-types rule; buildable in this repository by routing pane starts through the replacement retry.
 - 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
-
-## T31 run-watch-stale-escalation
-
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
-- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## step-loop-idle-s-followup-bb9e53
 
