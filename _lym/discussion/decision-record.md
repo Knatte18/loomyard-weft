@@ -20,6 +20,12 @@ Remove any lym-side grant or workaround the private `/tmp` and home make needles
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): The bump waits for tenter to give a nested start a writable temp dir
+
+Decision: Option C: change no code yet. The bump waits until tenter's lym-agent fixture gives a nested start a temp dir it may write and exec in. The orch asks ten:orch for it and holds this run until a tenter tag carries it; the run then bumps to that tag.
+
+Rationale: Option A breaks lym gate test and card-verify from every tented session, which is how runs gate; option B leaves a host dir that persists between starts and that a session can plant in for later builds.
+
 ## Constraints
 
 ## Auto-mode assumptions
