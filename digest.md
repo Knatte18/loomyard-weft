@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:20:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:22:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 creel-machine-ma-followup-2b2ddd
+
+- 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
+- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
+- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
+- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
+- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
+- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
 ## dobby-catchup-board-ahead
 
@@ -200,15 +210,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: released, status draft → none, because Release of the task made from B1.
 - 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: depends_on, because Waits of B1 bouncer-gate-misses-guards, per the line.
 - 12-18 15:43 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note, darn light by entry-types; its packages differ from B2 and B3, so no bundle.
-
-## creel-machine-ma-followup-2b2ddd
-
-- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
-- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
-- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
-- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
-- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
 ## farm-release-swa-followup-73d2f5
 
