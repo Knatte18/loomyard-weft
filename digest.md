@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-18T20:27:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## closed-area
+
+- 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
+
 ## dobby-runs-in-process
 
 - 12-18 20:21 landing by ly:DOBBY: dobby-runs-in-process: landed as 0dbcebed4928
