@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:47:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:47:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-core-landing-wiring
+
+- 12-18 10:47 settle by ly:AUTONOMY: started an answerer for question #9183 from ly:loomcli-core-landing-wiring:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## T4 beam-stop-strands-runs
 
@@ -223,10 +228,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## unattended-nights
 
 - 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
-
-## loomcli-core-landing-wiring
-
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## T20 gate-place-ignores-host-load
 
