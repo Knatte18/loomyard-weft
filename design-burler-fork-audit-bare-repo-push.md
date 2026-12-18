@@ -2,8 +2,6 @@
 
 `burler-fork-audit-bare-repo-push` · Task · bug, burler, process · running · Darn-Write
 
-Depends on: [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md)
-
 Imported from [issue #491](https://github.com/Knatte18/loomyard/issues/491).
 
 ## What happened

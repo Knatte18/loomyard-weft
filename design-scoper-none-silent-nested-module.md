@@ -2,7 +2,7 @@
 
 `scoper-none-silent-nested-module` · Task · enhancement, bug, gate, parsers, testkit, farm
 
-Depends on: [`peer-start-root-steps`](design-peer-start-root-steps.md), [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md)
+Depends on: [`peer-start-root-steps`](design-peer-start-root-steps.md)
 
 Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.
 
