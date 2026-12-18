@@ -7,7 +7,7 @@
      Every marker below is a top-level {{.X}} substitution, and stencil.Fill requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=03fade4517f1acd16908fa2b4f18cf7057948e429692b91446c239e047f1ae01 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=2ac42ef2cf89023d038b925b27f6e39f1bdd3d73ec0468ef800ec790c49db810 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 # Conflict resolution — resolve each listed path in place
 
@@ -44,8 +44,6 @@ Never run `git` in any form — resolving a path means editing its file content,
 
 Edit a file outside the listed paths only when the merged tree would otherwise stop building or its tests would fail, and only to keep it building and passing.
 Create no new file: a file you add is never part of the merge, and it halts the merge as stuck.
-
-Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
 
 {{template "loom-fragment-tooling-names"}}
 

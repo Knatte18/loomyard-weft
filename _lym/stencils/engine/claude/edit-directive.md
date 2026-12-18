@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Claude.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=795250461b9c0f0fc66c95826491fda3f3de332c3bb12e5ee87ff944bfa9f37d build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
+lym-stencil: sha256=ee915057250eeb183fa1531c1d66a8c6d375738f8eeddad8fe63cef8af7bf60e build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## Editing files
 
@@ -13,6 +13,7 @@ Write creates a file or replaces one whole.
 A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
 Read a file with Read and search files with grep.
 A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
 Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
 `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
 `.scratch`, `.lym` and `_lym` hold scratch files and records, never a build:

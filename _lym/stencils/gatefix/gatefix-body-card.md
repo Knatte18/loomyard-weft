@@ -1,9 +1,9 @@
 <!-- This is the job body of the cold fixer for a Webster card gate's red `lym gate test --gate card` call.
      internal/gatefixer's RenderPrompt joins it behind the shared cold frame gatefix-frame-cold and fills it via internal/stencil.
-     Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.card_ids}}, {{.gate_call}}, {{.earlier_commits}}),
-     and stencil.FillOptional requires each to be non-empty.
+     Its markers are required top-level {{.X}} substitutions ({{.card_ids}}, {{.gate_call}}, {{.earlier_commits}}),
+     and stencil.FillOptional requires each to be non-empty; the fix-rules fragment it includes adds {{.worktree_root}}.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=b5289815bb724aa78e1c4448709560ec7d7fbd618181d7b0c4d26f00389d29e4 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=40ac92d460c3303069a137d96d3d5446c5f51b50f4d2e4cc6ab843292589b672 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## The failure
 
@@ -22,18 +22,9 @@ Read such a commit with `git show <commit>` before you change the code it touche
 
 ## The rules
 
-Your session's working directory already is the worktree root, `{{.worktree_root}}`: run every Bash command from there, give the paths in Bash commands worktree-relative, and follow the gate rule in {{template "engine-standing-instructions"}} for `cd` and for quick checks.
-{{template "engine-absolute-paths"}}
-You never run a Bash call in the background.
-
+{{template "gatefix-fragment-fix-rules"}}
 - Read the card file or files under `_lym/plan/` that the ids name, and the worktree's uncommitted diff, before you change anything: the card says what the change is for, and the diff says what the fork has done so far.
-- Read the source behind each failure before you change it, and fix every failure you can in one pass.
-- Change source only, and never a path under `_lym` other than the reply file this prompt names.
-- Never delete, skip or weaken a test to make it pass: no `t.Skip`, no loosened assertion, no removed case.
-  A test that is wrong is fixed to assert what its behavior intends, never to assert less.
 - Commit nothing: the fork commits the card, and your uncommitted change stays in the worktree for it to read.
-- Leave every failure whose fix would add, remove or change a decision, an acceptance criterion, a PATTERN change, a card or a card's scope, or a test's intended assertion, or that needs a choice the plan or the card does not make.
-  Name each one you leave in your reply, with why.
 - Re-run only each check that failed, as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
   The report heads each failed run with its label, such as `tier0`, `vet tier1`, `build` or `lint comments`, and the label decides the re-run:
   - A failed C# test of a `tier<N>` run: `lym gate test --tier <N> <its test project> -- --filter 'FullyQualifiedName~<its name without arguments>'`.

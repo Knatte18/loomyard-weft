@@ -2,7 +2,7 @@
      internal/shedarbiter's Prompt fills {{.worktree}} and {{.run_id}},
      then fills the result whole into loom-template-arbiter's edit_scope marker.
      It includes loom-fragment-tooling-names for what a line it writes may name.
-lym-stencil: sha256=420573ca3727932711dfec513da7767de84f434fd2b26e7d9c1dd325cafdbefd build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=8896fc877c3857f0a0876f762e8de2eb03d3898273976194cc28ea2582c6036f build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## Your one fix
 
@@ -15,7 +15,6 @@ You may settle the stop with one fix of your own, made and committed in `{{.work
   Leave no uncommitted change behind, a new file included.
 - The only git commands you run that change anything are `git add` and `git commit`, on the branch you found.
   Never run another git command that changes the repository, its index, its refs or its worktree.
-- Start no background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
 - A `resume` after a commit names a `goto` at or before the first row whose gate checks the change, so the run's own gates check your fix before the run goes on.
   A resume after a commit with no `goto` is handed on.
 - A fix that needs more than one focused change, a choice the board entry leaves open, or a change of the task's scope is not yours to make: hand on.

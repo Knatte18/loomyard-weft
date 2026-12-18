@@ -3,15 +3,15 @@
      internal/twilldirective renders it, and the spawning module hands that renderer every host value,
      so this block names no file, step, verb or section of any one host.
      It declares these required markers:
-     {{.reviewed_files}}, {{.rubric_path}}, {{.lens_list}}, {{.closing_step}}, {{.spawn_point}}, {{.severity_rule}},
-     {{.lens_report_path}}, {{.lens_report_spec_path}} and {{.judge_steps}}.
+     {{.reviewed_files}}, {{.rubric_path}}, {{.lens_list}}, {{.closing_step}}, {{.spawn_point}}, {{.severity_rule}} and {{.judge_steps}}.
+     The fan-fragment-run fragment it includes adds {{.fan_member}}, {{.lens_report_path}} and {{.lens_report_spec_path}}.
      {{.judge_steps}} is filled by Directive with one of the two judge part stencils.
      {{.closing_step}} is filled by Directive with the line that ends the writer's turn.
      That line runs the final self-check first, unless the host's files are checked by a gate after the turn.
      It also names these optional markers:
      {{.writer_fork}} and {{.relaunch_rules}}, each filled by Directive with one part stencil and left empty otherwise;
      and {{.checked_clause}}, which Directive leaves empty when the writer runs no self-check.
-lym-stencil: sha256=83725808d7a6bba4d8a3333b44a8ac553e7a4c9a51eef678958a3138f98a8c68 build=40c66912c08839dc8d46483f325e6474c3062a7d time=2026-11-17T14:20:00Z -->
+lym-stencil: sha256=a0f1a58264ba598eab15a60601ebc31c72472f71c86a681047d9d39aa7523e72 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## Lens review by forks
 
@@ -20,9 +20,8 @@ lym-stencil: sha256=83725808d7a6bba4d8a3333b44a8ac553e7a4c9a51eef678958a3138f98a
 {{.writer_fork}}1. Read the rubric at `{{.rubric_path}}`, so every fork you spawn inherits it.
 2. Spawn every lens below in one message, one fork per lens, {{template "engine-fork-spawn"}}.
    Each fork's prompt is the fork boilerplate below plus its lens text and nothing else: no design hint, no direction to read code.
-3. Wait for every fork to return: in the message after the spawn, {{template "engine-fork-wait"}}
-   Edit nothing while any fork is outstanding, whatever an early report says: start judging only once the last fork has returned, judge all findings together, and only then edit.
-   Once the last fork has returned, and before you judge, save each fork's final message verbatim to `{{.lens_report_path}}`, with its lens name for `<lens>`, in the format `{{.lens_report_spec_path}}` defines; a fork that returned no report gets its file too.
+3. Wait for every fork to return: {{template "engine-fork-wait"}}
+   {{template "fan-fragment-run"}}
 {{.judge_steps}}
 {{.closing_step}}
 

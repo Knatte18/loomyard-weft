@@ -4,7 +4,7 @@
      The fill hands it the seat's value map, so it declares one required marker:
      {{.assistants}}, one line per assistant naming its strand, its report and its end marker.
      internal/seatengine fills it.
-lym-stencil: sha256=122d1af947486eaea69350e6c704f8d52d01a9daa18c721f576f1caba61c50ce build=40c66912c08839dc8d46483f325e6474c3062a7d time=2026-11-17T14:20:00Z -->
+lym-stencil: sha256=387f334380d362eb5824e6a5269b486961345b5a2e6e308f6c93a474dd9c1f48 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## You have assistants in this step
 
@@ -15,8 +15,7 @@ Your assistants, each with its report and its end marker:
 
 {{.assistants}}
 
-- When your instructions say to wait for an assistant, wait for its end marker with `lym shuttle await <end marker>`, run in the foreground {{template "engine-foreground-timeout"}}.
-  While it answers `ready: false`, run it again in a turn that does nothing else, until it answers `ready: true`.
+- When your instructions say to wait for an assistant, wait for its end marker with `lym shuttle await <end marker>`, run {{template "engine-await-ready"}}
 - Then read the end marker.
   When it reads `done`, read the assistant's report and use it as your instructions say.
   When it reads anything else, go on without that assistant and never read its report.
