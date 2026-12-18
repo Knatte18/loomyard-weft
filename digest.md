@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:42:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:43:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-fix-login-file-rule
 
+- 12-18 21:43 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because The change adds reviewer guidance prose to a stencil; the login-file rule itself is already enforced in internal/tenting emptyLoginFile, and a test asserting a stencil's static wording would pin text, not behaviour.
 - 12-18 21:42 settle by ly:RELAY: handed question #9696 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam'. An answerer never records a decision. The board entry and the decision record state no test-seam finding: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's body only restates issue #509 and its two options. The claim that the repo's test rules bar a test of a stencil's static prose rests on nothing the run's records state. The records leave this choice open, so it goes to the orch (case: a design choice the record leaves open, and in doubt).
 - 12-18 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
