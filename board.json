@@ -1099,7 +1099,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Source\n\n`docs/research/one-instruction-per-job.md` lists the jobs lym's agent texts state more than once and gives one shared text for each.\nThis is its task 1 of five that change `contracts/stencils`, which run in series.\n\n## Operator decisions (2026-12-17)\n\n- The rule on a whole tmux-tier run may stand in two places, one for the stencils and one for the orch.\n- Weaver reports `OK` over a batch gate failure its cards did not cause, as Webster does, and lists each such failure.\n- The orch files a lym bug in LoomYard's own hub on the board, never with `lym selfreport create`.\n- The 72-character title cap holds for every change description, stated in the spec and checked by `lym loom validate-description`.\n- The scan against new copies starts from a list of today's repeats that may only shrink.\n\n## What to build\n\nSettle the plain disagreements: fix rows 1, 2, 3, 7 and 11 of the report's first table in place, by the decisions above where they apply.\nAdd the PATTERN entry and the repeated-line check with its shrinking list.\nAdd the phrase table, with the edit rule as its first row.\nIt comes first so that no new copy lands while the other tasks run.\n",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-17T15:21:23Z",
       "revised": "2026-12-17T15:21:23Z",
       "released": "2026-12-17T15:22:33Z"
