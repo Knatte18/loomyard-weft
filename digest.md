@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:44:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:44:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 battencli-code-share-restructure
 
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
 - 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
 - 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
