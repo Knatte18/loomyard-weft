@@ -1,0 +1,30 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap, with no refusal, no BLOCKING finding and the fixer's gate green.
+  The task's scope is closed, so both decision findings are ruled rather than recorded.
+  F2: the change description already states the narrowing openly, and no record the dobby can read without a process tells a live llm driver strand from a dead one between steps.
+  The run lock held inside a step is the only such sign today, so the gap is accepted. Accepting it leaves no fixer work, and the work goes to a board note.
+  F4: the delay is accepted, because the case is narrow: a strand that appears after a `none` marker and then dies while the child stays halted.
+  The change description's design bullet still claims more than the code does, so the next round's fixer narrows it, and the finding is ruled in scope.
+  A strand-aware HaltQuiet would need the child's driver-strand record, which battenshed may not reach without a process. That work goes to a board note.
+  The continue is recorded, so the run resumes into round 2.
+verbs:
+  - |-
+    lym loom circling continue dobby-pass-wave-followup-5af1cb --in-scope F4 --why "Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note."
+rulings:
+  - finding: F2
+    call: Accept the narrowing. Only a child whose run lock is held inside an llm driver's step reads as driving, and between steps a live llm driver keeps its probe passes, as the change description already says. No fixer work is left.
+    follow_up:
+      title: Process-free liveness reading of an llm driver strand between steps
+      body: The dobby skips probe passes for an llm-driven running child only while a step holds the child's run lock. Between steps, a live llm driver still gets a three-process pass on every probe interval, because the only way to read strand liveness today goes through the multiplexer. Skipping those passes needs a record that the dobby can read without a process and that tells a live llm driver strand from a dead one, such as a heartbeat the driver writes. The arbiter's ruling on F2 in run dobby-pass-wave-followup-5af1cb accepted this gap and left the work out of the run.
+      labels:
+        - dobby
+        - batten
+  - finding: F4
+    call: Accept the delay. The next round's fixer narrows the change description's design bullet that begins `A halted child whose driver strand is live has an unspent revive` so it holds only for a strand present when the pass first saw the halt, and says that a strand appearing after a `none` revived marker is revived only at the next status write or due re-step, which never comes for a hand-back halt. No code change.
+    follow_up:
+      title: Revive a driver strand that appears after a none revived marker in a quiet halt
+      body: HaltQuiet treats a `none` revived marker as a spent revive. Suppose a driver strand appears later in the same halt and then dies. Its once-per-episode revive then waits for a status write or a due binary re-step, and for a hand-back halt that never comes. A fix would have HaltQuiet treat `none` as spent only while the child's recorded driver-strand state still shows no strand, read from a file. It is not yet verified that battenshed can reach that record without a process, because the strand reading is the DriverStrand seam wired in battencli. The arbiter's ruling on F4 in run dobby-pass-wave-followup-5af1cb accepted the delay and left this work out of the run.
+      labels:
+        - dobby
+        - batten
