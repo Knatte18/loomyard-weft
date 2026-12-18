@@ -650,7 +650,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 4 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the rules for changing code once each, as the report's shared texts give them:\njobs 7 to 13, with rows 4 to 6 of its first table.\nEvery stencil that states one of them today, the arbiter's and the Bouncer's copies included, includes the shared fragment instead.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-17T15:21:39Z",
       "revised": "2026-12-17T15:21:39Z",
       "released": "2026-12-17T15:22:49Z"
