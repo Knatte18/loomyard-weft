@@ -2,6 +2,8 @@
 
 `burler-fix-rerun-no-review` · Task · bug, burler, shed · draft
 
+Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md), [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md)
+
 ## Seen
 
 On run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix ran round 1 at 12:04:32Z, writing its fixer report and acceptance.

@@ -1480,13 +1480,18 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "gates-skip-guards-and-new-tests",
+        "weave-batch-skew-misclassed",
+        "fork-git-guard-heredoc-data",
+        "burler-fork-audit-bare-repo-push"
+      ],
       "isolated": false,
       "brief": "Code-Burler-Fix ran round 1 twice and the second pass halted with no accepted review",
       "body": "## Seen\n\nOn run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix ran round 1 at 12:04:32Z, writing its fixer report and acceptance.\nAt 12:23:26Z the same row ran round 1 again, wrote a second fixer report and acceptance, and halted with\n`shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review`.\nThe way forward, `lym loom goto`, is refused for a batten run: `lym shed goto \u003cslug\u003e --to Code-Burler-Review` from the task worktree worked, and `lym loom resume` then found the run already running.\n\n## Idea\n\nFind why the fix row reran a round it had finished instead of moving to the next review,\nand make the halt's way forward name the verb that serves the run's recipe.\n",
       "status": "draft",
       "created": "2026-12-18T12:24:09Z",
-      "revised": "2026-12-18T12:24:23Z",
+      "revised": "2026-12-18T12:24:27Z",
       "profile": "solid"
     }
   ],
