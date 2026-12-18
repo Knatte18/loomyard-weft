@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:26:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:27:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## run-watch-stale-escalation
+
+- 12-18 17:27 landing by ly:DOBBY: run-watch-stale-escalation: landed as d4a07616b484
+- 12-18 16:42 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: released
+- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
+- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
+- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## typing-lag-no-status-job
 
@@ -215,17 +227,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
 - 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
-
-## run-watch-stale-escalation
-
-- 12-18 16:42 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: released
-- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
-- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
-- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## gate-speed
 
