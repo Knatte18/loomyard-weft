@@ -1,6 +1,6 @@
 # Build pairs into hubforge templates once per test binary
 
-`hubforge-pair-templates` · Task · enhancement, testkit, fabric, gate · running · Discussion-Bouncer
+`hubforge-pair-templates` · Note · sketch, testkit, fabric, gate
 
 Decision record: [Sketch](decision-hubforge-pair-templates.md)
 
