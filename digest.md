@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:05:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:09:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-dotnet-nuget-denied
+
+- 12-18 07:09 settle by ly:AUTONOMY: started an answerer for question #9062 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:47 settle by ly:AUTONOMY: batched the held-turn notice #9035 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T06:47:00Z and it has posted nothing since
+- 12-18 06:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9032 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
+- 12-18 06:46 settle by ly:AUTONOMY: handed question #9032 on to ly:orch, because the answerer escalated: The entry and record state the trial's caps but not what the question asks. (a) The Caps lines "The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane" and "At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each" allow the builds. They do not say that the trial's run overrides the asker's standing rule against starting processes from its shell, and the record has no Added after Discussion entry that does. Whether a run's body wins over such a rule is not for the records to settle. (b) The entry never mentions a fresh tree. The only worktree artifact it names is "a policy copy inside the run's own worktree". The plan extracts commit 93bbb45 of `cs` into the run's worktree and builds there, while the Caps say "The trial runs on `cs`". That is a checkout of another commit from another repository, a view across runs, and a choice of where the trial builds that the record leaves open. Cases: the question asks a design choice the record leaves open, it needs a checkout of another commit, and I am in doubt.
+- 12-18 06:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
+- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
+- 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
+- 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
+- 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
 
 ## neve-gate-parallelism-bench
 
@@ -127,20 +142,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
 - 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
 - 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
-
-## tenting-dotnet-nuget-denied
-
-- 12-18 06:47 settle by ly:AUTONOMY: batched the held-turn notice #9035 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T06:47:00Z and it has posted nothing since
-- 12-18 06:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9032 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
-- 12-18 06:46 settle by ly:AUTONOMY: handed question #9032 on to ly:orch, because the answerer escalated: The entry and record state the trial's caps but not what the question asks. (a) The Caps lines "The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane" and "At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each" allow the builds. They do not say that the trial's run overrides the asker's standing rule against starting processes from its shell, and the record has no Added after Discussion entry that does. Whether a run's body wins over such a rule is not for the records to settle. (b) The entry never mentions a fresh tree. The only worktree artifact it names is "a policy copy inside the run's own worktree". The plan extracts commit 93bbb45 of `cs` into the run's worktree and builds there, while the Caps say "The trial runs on `cs`". That is a checkout of another commit from another repository, a view across runs, and a choice of where the trial builds that the record leaves open. Cases: the question asks a design choice the record leaves open, it needs a checkout of another commit, and I am in doubt.
-- 12-18 06:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
-- 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
-- 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
-- 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
 
 ## beam-to-root-driven
 
@@ -731,16 +732,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 07:46 run-start by ly:DOBBY: started the run's first pass
 - 12-17 07:46 board-write by ly:orch: changed T12 autonomy-full-module: released
-- 12-17 07:09 board-write by ly:orch: changed T12 autonomy-full-module: handle S1 → T12, kind note → task, recipe none → raddle, released
-- 12-17 07:08 landing by ly:DOBBY: autonomy-full-module: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-full-module shows it
-- 12-17 07:08 board-write by operator: changed S1 autonomy-full-module: handle T12 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-17 07:08 board-write by operator: changed T12 autonomy-full-module: discussed, record_body_sha256
-- 12-17 07:08 settle by ly:orch: resume
-- 12-17 07:08 settle by ly:orch: circling accept: Discussion-Bouncer round 4
-- 12-17 07:07 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:07 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:07 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## entry-type-rule-set
 
@@ -774,10 +765,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T1 creel-machine-mail-peer-links
 
 - 12-17 07:15 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: body, title
-
-## finalize-webster-gate-time
-
-- 12-17 07:09 landing by ly:DOBBY: finalize-webster-gate-time: landed as 0c6f6f677c87
 
 ## Events with no entry
 
@@ -860,6 +847,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:27 settle by ly:triage: the triage agent settled its line: tasks made: `stall-watch-open-concerns` (`stall-watch-open-concerns`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stall-watch-open-concerns`, because Made the one listed bug note a darn task with profile light and released it, waiting on autonomy-full-module and entry-type-rule-set. Left the chain notice against one-instruction-per-job unchained, since that task is a read-only study that only commits a report.
 - 12-17 07:25 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 07:21 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-17 07:09 board-write by operator: changed F2 finalize-webste-bac171-decisions: depends_on; removed T20 finalize-webster-gate-time
-- 12-17 07:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
