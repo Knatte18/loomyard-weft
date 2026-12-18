@@ -1,12 +1,12 @@
 {
-  "current_producer": "Land",
-  "state": "failed",
-  "error": "shedverbs: step Land interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step farm-release-swap-back --until-stop only when the run is meant to go on",
+  "current_producer": "Worktree-Teardown",
+  "state": "running",
+  "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Land",
-    "last": "Close-Window → done",
-    "wait": "shedverbs: step Land interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step farm-release-swap-back --until-stop only when the run is meant to go on"
+    "now": "Worktree-Teardown",
+    "last": "Land → done",
+    "wait": ""
   },
   "history": [
     {
@@ -96,6 +96,15 @@
       "output": "",
       "at": "2026-12-18T10:41:28Z",
       "started_at": "2026-12-18T10:41:26Z",
+      "machine": "neve"
+    },
+    {
+      "producer": "Land",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-18T10:55:03Z",
+      "started_at": "2026-12-18T10:54:47Z",
+      "by": "restart",
       "machine": "neve"
     }
   ]
