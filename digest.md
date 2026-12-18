@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:16:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:16:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 beam-stop-strand-followup-637556
@@ -1162,6 +1162,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:16 settle by ly:triage: the triage agent settled its line: tasks made: `beam-stop-strand-followup-637556` (`beam-stop-strand-followup-637556`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-stop-strand-followup-637556`, because Made E2 a draft darn task of profile light (touches internal/dobbyengine), set its four waits, and released it. Orch: dobby-catchup-board-ahead records no touches, so the shared-path check with it rests on the dobby label alone; please fill its touches.
 - 12-18 18:15 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-stop-strand-followup-637556, because the note-to-task row gives the module the line's notes
 - 12-18 18:14 settle by ly:triage: the triage agent settled its line: tasks made: `gitrepo-empty-ref-race` (`gitrepo-empty-ref-race`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `gitrepo-empty-ref-race`, because B1 was a lone bug note in package gitrepo; made it a darn light task with touches, set its wait on farm-own-user-test-leftover, and released it.
 - 12-18 18:14 settle by ly:AUTONOMY: started the triage agent ly:triage over gitrepo-empty-ref-race, because the note-to-task row gives the module the line's notes
