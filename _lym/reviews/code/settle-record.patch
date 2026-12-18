@@ -1,0 +1,573 @@
+diff --git a/contracts/stencils/gatefix/gatefix-body-card.md b/contracts/stencils/gatefix/gatefix-body-card.md
+index cd1923502..4032b08c8 100644
+--- a/contracts/stencils/gatefix/gatefix-body-card.md
++++ b/contracts/stencils/gatefix/gatefix-body-card.md
+@@ -23,7 +23,14 @@ Read such a commit with `git show <commit>` before you change the code it touche
+ 
+ {{template "gatefix-fragment-fix-rules"}}
+ - Read the card file or files under `_lym/plan/` that the ids name, and the worktree's uncommitted diff, before you change anything: the card says what the change is for, and the diff says what the fork has done so far.
+-- Commit nothing: the fork commits the card, and your uncommitted change stays in the worktree for it to read.
++- Commit only each edit you make to a file outside the fork's uncommitted diff, the files `git status` listed before your first edit.
++  Stage those files by path with `git add <path>...`, never with `-A`, `-u` or a directory:
++  those take the fork's card work into your commit.
++  The fork's card commit then holds only the card's work,
++  and an edit you leave uncommitted outside that diff fails the card gate call.
++{{template "gatefix-fragment-commit-subject"}}
++- Leave uncommitted each edit you make to a file the fork's uncommitted diff already touches:
++  it is the card's work, which the fork reads and commits.
+ - Re-run only each check that failed, as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
+   The report heads each failed run with its label, such as `tier0`, `vet tier1`, `build` or `lint comments`, and the label decides the re-run:
+   - A failed C# test of a `tier<N>` run: `lym gate test --tier <N> <its test project> -- --filter 'FullyQualifiedName~<its name without arguments>'`.
+diff --git a/contracts/stencils/gatefix/gatefix-fragment-commit-rules.md b/contracts/stencils/gatefix/gatefix-fragment-commit-rules.md
+index d57f242fa..aea68d446 100644
+--- a/contracts/stencils/gatefix/gatefix-fragment-commit-rules.md
++++ b/contracts/stencils/gatefix/gatefix-fragment-commit-rules.md
+@@ -3,9 +3,7 @@
+      The job body of each such fixer includes it after its own rules, with no pipeline.
+      It declares no marker and no engine block. -->
+ 
+-- Commit each fix with normal git from your working directory, with the subject `fix: <summary>`, where `<summary>` says what the fix repairs.
+-  Never commit a path under `_lym`.
+-- A fix that departs from a PATTERN entry because the entry forbids the way the failures call for records the departure as a `Pattern-Departure:` trailer in that `fix:` commit, in the shape the `## Pattern-Departure trailer` section of `loom-plan-spec.md` defines.
++{{template "gatefix-fragment-commit-subject"}}
+ - Commit each fix before you run a wider check: the gate judges only the committed tree, and a fix left uncommitted when your time runs out is lost to it.
+ - A failure a wider check reports that the report does not list, and that your own edits did not cause, is not yours to fix:
+   name it in your reply, with its test or file, and do not chase it: fix the listed failures and any your edits caused, then write your reply.
+diff --git a/contracts/stencils/gatefix/gatefix-fragment-commit-subject.md b/contracts/stencils/gatefix/gatefix-fragment-commit-subject.md
+new file mode 100644
+index 000000000..302fff1fd
+--- /dev/null
++++ b/contracts/stencils/gatefix/gatefix-fragment-commit-subject.md
+@@ -0,0 +1,7 @@
++<!-- This is what every gate fixer says about the commits it makes: their subject, their path limit and the departure trailer.
++     gatefix-fragment-commit-rules includes it, and so does the card fixer's job body, which commits only some of its edits.
++     It declares no marker and no engine block. -->
++
++- Commit each fix with normal git from your working directory, with the subject `fix: <summary>`, where `<summary>` says what the fix repairs.
++  Never commit a path under `_lym`.
++- A fix that departs from a PATTERN entry because the entry forbids the way the failures call for records the departure as a `Pattern-Departure:` trailer in that `fix:` commit, in the shape the `## Pattern-Departure trailer` section of `loom-plan-spec.md` defines.
+diff --git a/contracts/stencils/jobtexts_test.go b/contracts/stencils/jobtexts_test.go
+index cf1a1710f..7886f42aa 100644
+--- a/contracts/stencils/jobtexts_test.go
++++ b/contracts/stencils/jobtexts_test.go
+@@ -103,8 +103,8 @@ var jobPhraseRows = []jobPhraseRow{
+ 	},
+ 	{
+ 		job:     "a gate fixer's commits",
+-		owner:   "gatefix-fragment-commit-rules",
+-		owns:    ownedBy("gatefix-fragment-commit-rules"),
++		owner:   "gatefix-fragment-commit-subject",
++		owns:    ownedBy("gatefix-fragment-commit-subject"),
+ 		phrases: []string{"says what the fix repairs"},
+ 	},
+ 	{
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 1129cb323..6aed7d9ce 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -103,6 +103,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"gatefix-fragment-fix-rules", GatefixFragmentFixRules, nil},
+ 		{"gatefix-fragment-what-to-leave", GatefixFragmentWhatToLeave, nil},
+ 		{"gatefix-fragment-commit-rules", GatefixFragmentCommitRules, nil},
++		{"gatefix-fragment-commit-subject", GatefixFragmentCommitSubject, nil},
+ 		{"implementer-fragment-card", ImplementerFragmentCard, []string{"rename_tools"}},
+ 		{"implementer-fragment-report-fields", ImplementerFragmentReportFields, nil},
+ 		{"webster-template-plan-fix", WebsterTemplatePlanFix, []string{"edit_directive", "friction_directive", "parent_directive", "plan_dir", "record_path", "reply_path", "specs_dir", "worktree_root"}},
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index bee243e6a..837032ce7 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -1127,6 +1127,12 @@ var GatefixFragmentWhatToLeave []byte
+ //go:embed gatefix/gatefix-fragment-commit-rules.md
+ var GatefixFragmentCommitRules []byte
+ 
++// GatefixFragmentCommitSubject is the subject, the path limit and the departure trailer of a gate fixer's commits.
++// The commit-rules fragment includes it, and so does the job body of a fixer that commits only some of its edits.
++//
++//go:embed gatefix/gatefix-fragment-commit-subject.md
++var GatefixFragmentCommitSubject []byte
++
+ // ImplementerFragmentCard is the rules every implementer follows for each card it builds, from its reads to its commit.
+ // The Webster implementer body and the Weaver batch prompt include it.
+ //
+@@ -1480,6 +1486,7 @@ var entries = []registryEntry{
+ 	{"gatefix-fragment-fix-rules", &GatefixFragmentFixRules},
+ 	{"gatefix-fragment-what-to-leave", &GatefixFragmentWhatToLeave},
+ 	{"gatefix-fragment-commit-rules", &GatefixFragmentCommitRules},
++	{"gatefix-fragment-commit-subject", &GatefixFragmentCommitSubject},
+ 	{"autonomy-verdict-orch", &AutonomyVerdictOrch},
+ 	{"autonomy-verdict-operator", &AutonomyVerdictOperator},
+ 	{"autonomy-verdict-info", &AutonomyVerdictInfo},
+diff --git a/contracts/stencils/webster/webster-fragment-card-fixer.md b/contracts/stencils/webster/webster-fragment-card-fixer.md
+index 52e067394..945e31ea1 100644
+--- a/contracts/stencils/webster/webster-fragment-card-fixer.md
++++ b/contracts/stencils/webster/webster-fragment-card-fixer.md
+@@ -3,6 +3,9 @@
+      when the hub's card gate key carries a fixer and the worktree has a pair slug.
+      It declares no marker and must stay marker-free.
+      Its lines carry the three-space indent of the step-3 text it follows. -->
+-   A card gate call that fails has already been through a cold fixer before it answers you: the report you read carries the fixer's reply under `## Cold fixer reply`, and the fixer's edits are uncommitted in the worktree.
+-   Read that reply and the uncommitted diff (`git status`, then `git diff`) before you commit the card, since that read is what judges the fixer's edits.
++   A card gate call that fails has already been through a cold fixer before it answers you: the report you read carries the fixer's reply under `## Cold fixer reply`.
++   The fixer commits its edits to files outside your uncommitted diff as their own `fix:` commits,
++   and leaves its edits to files your diff touches uncommitted in the worktree.
++   Read that reply, the fixer's commits (`git log`) and the uncommitted diff (`git status`, then `git diff`) before you commit the card,
++   since that read is what judges the fixer's edits.
+    Fix what the report still lists yourself, under the self-fix cap below.
+diff --git a/internal/gatecli/cardfixer_test.go b/internal/gatecli/cardfixer_test.go
+index 6abdb1c42..45eb6eae1 100644
+--- a/internal/gatecli/cardfixer_test.go
++++ b/internal/gatecli/cardfixer_test.go
+@@ -434,6 +434,63 @@ func TestRunWithFixer(t *testing.T) {
+ 		}
+ 	})
+ 
++	for _, tt := range []struct {
++		name string
++		// cardWork is the dirty paths of the tree the red run judged.
++		cardWork []string
++		want     detachExit
++		// wantLine reports whether stderr names the fixer's uncommitted edit outside the card's work.
++		wantLine bool
++		// wantGoneLine reports whether stderr names card work the fixer committed or reverted.
++		wantGoneLine bool
++	}{
++		{name: "FixerEditLeftUncommittedOutsideTheCardsWorkFailsAPassingRerun", cardWork: nil, want: detachExit{Code: 1}, wantLine: true},
++		{name: "FixerEditInsideTheCardsWorkLeavesThePassStanding", cardWork: []string{"fixed.go"}, want: detachExit{}},
++		{name: "CardWorkTheFixerCommittedOrRevertedFailsAPassingRerun", cardWork: []string{"fixed.go", "gone.go"}, want: detachExit{Code: 1}, wantGoneLine: true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			rig := newFixerRig(t, 1, 0)
++			rig.run.rewriteTreeIdentity(treeRecord{Tree: "tree-before-fix", Dirty: tt.cardWork})
++
++			if exit := rig.runRequest(request); exit != tt.want {
++				t.Errorf("exit = %+v; want %+v", exit, tt.want)
++			}
++			line := "the cold fixer left edits uncommitted outside the card's uncommitted work: `fixed.go`"
++			if got := strings.Contains(rig.stderr(), line); got != tt.wantLine {
++				t.Errorf("stderr holds %q = %v; want %v:\n%s", line, got, tt.wantLine, rig.stderr())
++			}
++			goneLine := "the cold fixer committed or reverted the card's uncommitted work: `gone.go`"
++			if got := strings.Contains(rig.stderr(), goneLine); got != tt.wantGoneLine {
++				t.Errorf("stderr holds %q = %v; want %v:\n%s", goneLine, got, tt.wantGoneLine, rig.stderr())
++			}
++		})
++	}
++
++	t.Run("LiveFixerOfAnEarlierRunLeavingEditsOutsideTheCardsWorkEndsTheCall", func(t *testing.T) {
++		t.Parallel()
++		rig := newFixerRig(t, 0)
++		earlier := detachRun{dir: filepath.Join(rig.keyDir, "run-0")}
++		if err := os.Mkdir(earlier.dir, 0o755); err != nil {
++			t.Fatal(err)
++		}
++		earlier.rewriteTreeIdentity(treeRecord{Tree: "tree-before-fix", Dirty: []string{"card.go"}})
++		earlierRecord := &gatefixer.Record{StrandGUID: "old-strand", SpawnedAt: "2026-01-01T00:00:00Z", ReportPath: earlier.path(fixerReportFile)}
++		if err := rig.store.Save(earlierRecord); err != nil {
++			t.Fatal(err)
++		}
++		if exit := rig.runRequest(request); exit != (detachExit{Code: 1}) {
++			t.Errorf("exit = %+v; want exit 1", exit)
++		}
++		if rig.calls.Load() != 0 {
++			t.Errorf("gate calls = %d; want the gate not to run over a fixer's uncommitted edits", rig.calls.Load())
++		}
++		line := "the cold fixer left edits uncommitted outside the card's uncommitted work: `fixed.go`"
++		if stderr := rig.stderr(); !strings.Contains(stderr, line) {
++			t.Errorf("stderr = %q; want it to hold %q", stderr, line)
++		}
++	})
++
+ 	t.Run("SpawnErrorEndsWithTheFirstVerdict", func(t *testing.T) {
+ 		t.Parallel()
+ 		rig := newFixerRig(t, 3)
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index bf33dfd0b..4847112db 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -11,6 +11,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"sync/atomic"
+ 	"time"
+@@ -164,6 +165,8 @@ func (d detachRun) endedBudgetOnly() bool {
+ // It stops the record's strand when the record cannot be attached to: the card fixer is off or the wait failed.
+ // It marks the record dead only once that stop succeeded.
+ // A failed stop ends the call with exit 1 and the way forward, and leaves the record live.
++// A wait that ended marks the record terminal.
++// It then ends the call with exit 1 when the fixer's tree breaks the card's commit apart from the fixer's own.
+ // It reports true with the exit to write when the call ends here.
+ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, seams detachSeams, kit cardFixerKit, on bool, store keyFixerStore) (detachExit, bool) {
+ 	live, err := store.Live()
+@@ -188,6 +191,12 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ 		if err := store.markTerminal(outcome.status, outcome.deadReason); err != nil {
+ 			logger.Warn("gate run-detached: could not mark the fixer record terminal", "dir", d.dir, "cause", err)
+ 		}
++		if live.ReportPath != "" {
++			before, _ := readRunFile[treeRecord](filepath.Join(filepath.Dir(live.ReportPath), treeFile))
++			if d.appendFixerTreeFindings(before, seams.treeIdentity(kit.worktreeRoot)) {
++				return detachExit{Code: 1}, true
++			}
++		}
+ 		d.writePhase(runPhase{State: phaseStarting})
+ 		return detachExit{}, false
+ 	}
+@@ -211,6 +220,9 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ // The phase is `phaseFixing` from before the spawn until the re-run starts.
+ // The report the fixer reads is the first run's stderr with its budget line left out,
+ // so a fixer handed test failures beside budget findings never acts on the findings.
++// A fixer edit left uncommitted outside the caller's uncommitted work fails the call, with a line naming the paths;
++// the caller's card commit would otherwise take that edit in.
++// So does a path of the caller's uncommitted work that the fixer committed or reverted.
+ // A launch that cannot be built or started ends with the first run's exit and a stderr line saying no fixer ran.
+ // A passed lease or a terminating signal during the phase stops the fixer and ends the call abandoned.
+ // It marks the fixer's record dead only once the stop succeeded.
+@@ -253,7 +265,9 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 		outcome = fixerOutcome{status: gatefixer.StatusDead, deadReason: gatefixer.DeadReasonDied}
+ 	}
+ 
+-	d.rewriteTreeIdentity(seams.treeIdentity(kit.worktreeRoot))
++	before, _ := readRunFile[treeRecord](d.path(treeFile))
++	after := seams.treeIdentity(kit.worktreeRoot)
++	d.rewriteTreeIdentity(after)
+ 	d.writePhase(runPhase{State: phaseStarting})
+ 	rerun := d.runRequest(ctx, request, gateTree, seams.leaseRead())
+ 	// Marked only once the re-run has a result over the fixer's finished tree;
+@@ -261,12 +275,71 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 	if err := store.markTerminal(outcome.status, outcome.deadReason); err != nil {
+ 		logger.Warn("gate run-detached: could not mark the fixer record terminal", "dir", d.dir, "cause", err)
+ 	}
+-	if !rerun.Abandoned {
+-		d.appendStderr("\n## Cold fixer reply\n\n" + outcome.note() + "\n")
++	if rerun.Abandoned {
++		return rerun
++	}
++	d.appendStderr("\n## Cold fixer reply\n\n" + outcome.note() + "\n")
++	if d.appendFixerTreeFindings(before, after) {
++		rerun.Code = max(rerun.Code, 1)
+ 	}
+ 	return rerun
+ }
+ 
++// appendFixerTreeFindings compares before, the tree a red run judged, with after, the tree a cold fixer left.
++// It appends a stderr line for each way the fixer's change breaks the card's commit apart from the fixer's own.
++// One line names the paths the fixer left uncommitted outside the card's uncommitted work.
++// The other names the card's uncommitted paths the fixer committed or reverted.
++// It reports whether it appended any line.
++func (d detachRun) appendFixerTreeFindings(before, after treeRecord) bool {
++	left := uncommittedOutsideCardWork(before, after)
++	gone := cardWorkGone(before, after)
++	if len(left) > 0 {
++		d.appendStderr(fmt.Sprintf("\ngate test: the cold fixer left edits uncommitted outside the card's uncommitted work: `%s`; the card's commit would take them in; "+
++			"way forward: commit those paths on their own, staged by path with `git add`, with the subject `fix: <what they repair>`, then run the same gate call again\n",
++			strings.Join(left, "`, `")))
++	}
++	if len(gone) > 0 {
++		d.appendStderr(fmt.Sprintf("\ngate test: the cold fixer committed or reverted the card's uncommitted work: `%s`; "+
++			"way forward: inspect the fixer's fix commits with `git log` and `git show`, restore the card's work, then run the same gate call again\n",
++			strings.Join(gone, "`, `")))
++	}
++	return len(left)+len(gone) > 0
++}
++
++// uncommittedOutsideCardWork returns the paths dirty in after that were clean in before, sorted as after holds them.
++// before is the tree the red run judged, whose dirty paths are the caller's uncommitted card work;
++// after is the tree the fixer left, so each such path is an edit of the fixer's that it did not commit.
++// It returns none when either identity could not be read.
++func uncommittedOutsideCardWork(before, after treeRecord) []string {
++	if before.Tree == "" || after.Tree == "" {
++		return nil
++	}
++	var left []string
++	for _, path := range after.Dirty {
++		if !slices.Contains(before.Dirty, path) {
++			left = append(left, path)
++		}
++	}
++	return left
++}
++
++// cardWorkGone returns the paths dirty in before that are clean in after, sorted as before holds them.
++// before is the tree the red run judged, whose dirty paths are the caller's uncommitted card work;
++// a path clean in after, the tree the fixer left, was committed or reverted by the fixer.
++// It returns none when either identity could not be read.
++func cardWorkGone(before, after treeRecord) []string {
++	if before.Tree == "" || after.Tree == "" {
++		return nil
++	}
++	var gone []string
++	for _, path := range before.Dirty {
++		if !slices.Contains(after.Dirty, path) {
++			gone = append(gone, path)
++		}
++	}
++	return gone
++}
++
+ // cardFixerSpec builds the launch of the fixer of request's red call.
+ // It renders the card body into the shared cold frame.
+ // The body fills in the gate call and the card ids named by the call's arguments.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ecdd55548..527f7b3a4 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -851,6 +851,9 @@
+ // so a fixer sees a move that left a guard's allowlist entry stale.
+ // It then runs the gate again.
+ // It appends the fixer's reply or the dead note to the re-run's stderr under `## Cold fixer reply`.
++// The fixer commits its edits outside the caller's uncommitted card work, so the card's commit holds only the card.
++// An edit it left uncommitted there, a path dirty after it that the red run's tree had clean, fails the call:
++// a line names the paths and the way forward, and the exit is the re-run's or 1 when the re-run passed.
+ // A pass, an abandoned exit, a `card-verify` request and a refusal end with the first run's result.
+ // So does a failed spawn.
+ // So does a red verdict holding the line of a runner crash, a memory pressure stop or a lost prebuilt binary:
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 92b70fd91..a23288c1e 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -18,6 +18,8 @@
+ //     Its "stuck" outcome and its run-entry refusals are Stuck.
+ //     A Stuck from a "stuck" outcome consults the plan-conflict record and may ask for a reroute (OutputPointer.Reroute).
+ //     Any other outcome value is an engine-level error.
++//     So is a WeaverProducer run error wrapping weaverengine.ErrBuildSkew:
++//     the row's failed halt then keeps the skew's class.
+ //     WebsterProducer records every Stuck's final reason in the conflict directory (runplan.WriteHaltReason),
+ //     and its Done removes the record.
+ //     The plan segment's review row reads it, so the reviewer sees why the run was sent back.
+diff --git a/internal/shedadapters/weaver.go b/internal/shedadapters/weaver.go
+index 9714427d5..591edab48 100644
+--- a/internal/shedadapters/weaver.go
++++ b/internal/shedadapters/weaver.go
+@@ -6,6 +6,7 @@ package shedadapters
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -66,6 +67,8 @@ func NewWeaverProducer(name string, run WeaverRunner, deps weaverengine.RunDeps)
+ // A stuck result consults the plan-conflict record the run left, through claimConflict,
+ // so a new conflict asks for a reroute to plan review and a repeat does not.
+ // A busy run and a fault in Weaver's config or state map to Stuck with the error's text, which names its way forward.
++// A build skew, an error wrapping weaverengine.ErrBuildSkew, is returned as the call's error,
++// so the row halts failed and the halt keeps the skew's class.
+ // A cancellation replaces every other non-success verdict with the context error.
+ func (p *WeaverProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	if err := entryErr(ctx, p.name, weaverEngineLabel); err != nil {
+@@ -77,6 +80,9 @@ func (p *WeaverProducer) Call(ctx context.Context) (shedengine.Outcome, shedengi
+ 		if cerr := cancelErr(ctx, p.name, weaverEngineLabel); cerr != nil {
+ 			return "", shedengine.OutputPointer{}, cerr
+ 		}
++		if errors.Is(err, weaverengine.ErrBuildSkew) {
++			return "", shedengine.OutputPointer{}, err
++		}
+ 		return shedengine.Stuck, shedengine.OutputPointer{Reason: err.Error()}, nil
+ 	}
+ 
+diff --git a/internal/shedadapters/weaver_test.go b/internal/shedadapters/weaver_test.go
+index c0f5b7c2f..c1dbe3698 100644
+--- a/internal/shedadapters/weaver_test.go
++++ b/internal/shedadapters/weaver_test.go
+@@ -130,6 +130,19 @@ func TestWeaverProducer(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("BuildSkewIsTheCallsError", func(t *testing.T) {
++		t.Parallel()
++		skew := fmt.Errorf("%w: batch 01-a stopped: %w", weaverengine.ErrBuildSkew, errors.New("stencil written by a newer build"))
++		var calls int
++		p := NewWeaverProducer("loom", weaverRunner(weaverengine.RunResult{}, skew, &calls), weaverDeps(t))
++
++		outcome, _, err := p.Call(context.Background())
++
++		if outcome != "" || !errors.Is(err, weaverengine.ErrBuildSkew) {
++			t.Errorf("Call() = %q, %v; want no outcome and the skew as the error", outcome, err)
++		}
++	})
++
+ 	t.Run("UnrecognizedOutcomeIsAnError", func(t *testing.T) {
+ 		t.Parallel()
+ 		var calls int
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index f7deb55a8..0fc08eb7e 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -68,7 +68,10 @@
+ // Run is the row's producer body, holding `run.lock` in the scratch directory for its whole call.
+ // A failed attempt climbs a rung, and a lost one is retried once on its rung first.
+ // A failure on the last rung, a needs-parent report and a verify that no fixer clears each stop the row.
+-// Every stop is returned as a stuck result.
++// Every stop is returned as a stuck result, except one whose cause is a build skew:
++// a board stencil or a hub config that a lym build newer than the running one wrote.
++// Such a stop is returned as an error wrapping ErrBuildSkew.
++// The row then halts failed with the skew's class and the skew's own way forward, a driver of the newer build.
+ // Only a Done return writes `outcome.yaml` and `summary.md`, and Run removes both on entry.
+ // The summary names each batch's files changed outside its targets and its `Pattern-Departure:` trailers.
+ //
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index 652a00c16..5a4dab296 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -1,5 +1,6 @@
+ // run.go holds Run, the row's producer body: every batch in Go, then the plan-level verify and its fixers.
+-// A stop of any kind is returned as a stuck result, which carries the reason shed's stop chain reads.
++// A stop is returned as a stuck result, which carries the reason shed's stop chain reads;
++// a build skew's stop is returned as an error.
+ 
+ package weaverengine
+ 
+@@ -137,6 +138,7 @@ func checkDeps(deps RunDeps) error {
+ // After the last batch it runs the plan-level verify and its fixers.
+ // A pass writes the summary and the outcome and commits.
+ // Every stop is returned as a stuck result.
++// The exception is a stop whose cause is a build skew, returned as an error wrapping ErrBuildSkew.
+ // A seam that was never told is an error.
+ func Run(deps RunDeps) (RunResult, error) {
+ 	if err := checkDeps(deps); err != nil {
+@@ -168,7 +170,7 @@ func Run(deps RunDeps) (RunResult, error) {
+ 
+ 	st, err := LoadState(geom.RunDir, geom.ScratchDir)
+ 	if err != nil {
+-		return stuck(stopReason(deps, &State{}, "the run state", err.Error())), nil
++		return stopOn(deps, &State{}, "the run state", err)
+ 	}
+ 	if st == nil {
+ 		guid, err := newRunGUID()
+@@ -183,7 +185,7 @@ func Run(deps RunDeps) (RunResult, error) {
+ 
+ 	resumed, err := resumeStrands(deps, st)
+ 	if err != nil {
+-		return stuck(stopReason(deps, st, resumeLabel, err.Error())), nil
++		return stopOn(deps, st, resumeLabel, err)
+ 	}
+ 	if resumed.Stuck != "" {
+ 		return stuck(resumed.Stuck), nil
+@@ -192,11 +194,11 @@ func Run(deps RunDeps) (RunResult, error) {
+ 	if st.Stop != nil && !st.Stop.Reentered {
+ 		plan, err := planparser.ParsePlan(geom.PlanDir)
+ 		if err != nil {
+-			return stuck(stopReason(deps, st, reentryLabel, err.Error())), nil
++			return stopOn(deps, st, reentryLabel, err)
+ 		}
+ 		re, err := reenter(deps, st, plan)
+ 		if err != nil {
+-			return stuck(stopReason(deps, st, reentryLabel, err.Error())), nil
++			return stopOn(deps, st, reentryLabel, err)
+ 		}
+ 		if re.Verify {
+ 			return finishRun(deps, st)
+@@ -217,7 +219,7 @@ func Run(deps RunDeps) (RunResult, error) {
+ 			}
+ 			return stuck(stopReason(deps, st, fmt.Sprintf("batch %02d", conflict.Batch), conflict.Error())), nil
+ 		case err != nil:
+-			return stuck(stopReason(deps, st, "the batch begin", err.Error())), nil
++			return stopOn(deps, st, "the batch begin", err)
+ 		case finished:
+ 			return finishRun(deps, st)
+ 		}
+@@ -236,7 +238,7 @@ func Run(deps RunDeps) (RunResult, error) {
+ 		start = firstAttempt{}
+ 		end, err := runBatch(deps, st, plan, batch, rung, reentryAttempt)
+ 		if err != nil {
+-			return stuck(stopReason(deps, st, fmt.Sprintf("batch %02d-%s", number, slug), err.Error())), nil
++			return stopOn(deps, st, fmt.Sprintf("batch %02d-%s", number, slug), err)
+ 		}
+ 		if !end.Done {
+ 			return stuck(end.Reason), nil
+@@ -818,7 +820,7 @@ func finishRun(deps RunDeps, st *State) (result RunResult, err error) {
+ 	for evaluation := 1; ; evaluation++ {
+ 		out, err := runVerify(deps, st, evaluation, &spans)
+ 		if err != nil {
+-			return stuck(stopReason(deps, st, "the plan-level verify", err.Error())), nil
++			return stopOn(deps, st, "the plan-level verify", err)
+ 		}
+ 		if out.Passed {
+ 			flaky = append(flaky, out.Flaky...)
+@@ -854,7 +856,7 @@ func finishRun(deps RunDeps, st *State) (result RunResult, err error) {
+ 		}
+ 		stopCause, err := runFixer(deps, st, fixer, &spans)
+ 		if err != nil {
+-			return stuck(stopReason(deps, st, "the plan-level verify", err.Error())), nil
++			return stopOn(deps, st, "the plan-level verify", err)
+ 		}
+ 		if stopCause != "" {
+ 			return verifyStop(fixer.Rung, stopCause), nil
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index 674fa36b6..0b2e298b6 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+@@ -339,6 +340,26 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("BuildSkewInABatchIsAnErrorCarryingTheSkew", func(t *testing.T) {
++		t.Parallel()
++		fx := newRunFixture(t, 1, "one")
++		skew := &configengine.NewerBuildError{ReconciledBy: "newer", Running: "running", Err: errors.New(`config key "gate.gates.card": unknown`)}
++		fx.deps.Geom.GateConfig = func() (gateslot.Config, error) { return gateslot.Config{}, skew }
++
++		result, err := weaverengine.Run(fx.deps)
++
++		var newer *configengine.NewerBuildError
++		if !errors.Is(err, weaverengine.ErrBuildSkew) || !errors.As(err, &newer) || result.Outcome != "" {
++			t.Fatalf("Run() = %+v, %v; want no result and an error wrapping ErrBuildSkew and the config refusal", result, err)
++		}
++		if msg := err.Error(); !strings.Contains(msg, "batch 01-one stopped") || strings.Contains(msg, "fix what the stop names") {
++			t.Errorf("Run() error = %q; want it to name the batch and carry no way forward but the skew's own", msg)
++		}
++		if got := len(fx.runner.specs); got != 0 {
++			t.Errorf("strands started = %d; want none", got)
++		}
++	})
++
+ 	failures := []struct {
+ 		name string
+ 		// first scripts the failing first attempt.
+diff --git a/internal/weaverengine/skew.go b/internal/weaverengine/skew.go
+new file mode 100644
+index 000000000..db6f059c6
+--- /dev/null
++++ b/internal/weaverengine/skew.go
+@@ -0,0 +1,29 @@
++// skew.go turns a stop whose cause is a build skew into Run's error, so the row's halt keeps the skew's class.
++
++package weaverengine
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
++)
++
++// ErrBuildSkew marks a Run error whose cause is a build skew:
++// a board stencil or a hub config that a lym build newer than the running one wrote.
++// Such a stop needs a driver of the newer build, never a fix of what the stop names, so Run returns it as an error.
++// The error wraps the skew's own error, whose message carries the skew's way forward.
++var ErrBuildSkew = errors.New("weaver: build skew")
++
++// stopOn returns the end of a call that stopped at label on err.
++// A build skew in err's chain is returned as an error wrapping ErrBuildSkew and err;
++// any other err is a stuck result whose reason quotes it.
++func stopOn(deps RunDeps, st *State, label string, err error) (RunResult, error) {
++	var newerStencil *stencilstore.NewerBoardCopyError
++	var newerConfig *configengine.NewerBuildError
++	if errors.As(err, &newerStencil) || errors.As(err, &newerConfig) {
++		return RunResult{}, fmt.Errorf("%w: %s stopped: %w", ErrBuildSkew, label, err)
++	}
++	return stuck(stopReason(deps, st, label, err.Error())), nil
++}
