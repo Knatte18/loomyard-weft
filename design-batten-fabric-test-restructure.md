@@ -16,3 +16,7 @@ group tests by the hub they need, fold repeated verb runs into a few broad tests
 Plan it in steps, one package at a time, as the `internal/fabricengine` restructure was.
 
 Operator decision 2026-12-18: the `-costkit.git-census` flags stay, so each restructure can repeat the count.
+
+## fabriccli's target
+hubforge-batten-beam-board-fab moved its D7 target for `internal/fabriccli` here (decision added after its Discussion, 2026-12-18): fabriccli's tier2 git calls fall by the target that run's record set, at least half of it from the measured fall alone.
+Its pair builds sit in single-test scenarios, such as `TestCommand_RemoveScenario` and the anchor test's pair-move group, so this restructure reorders or splits those scenarios to share hubs.
