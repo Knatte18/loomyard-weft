@@ -1,17 +1,21 @@
-# Burler fix row reruns a round and halts
+# A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise
 
-`burler-fix-rerun-no-review` · Task · bug, burler, shed
+`burler-fix-rerun-no-review` · Task · bug, burler, shed, gate
 
 Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md), [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md)
 
 ## Seen
 
-On run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix ran round 1 at 12:04:32Z, writing its fixer report and acceptance.
-At 12:23:26Z the same row ran round 1 again, wrote a second fixer report and acceptance, and halted with
-`shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review`.
-The way forward, `lym loom goto`, is refused for a batten run: `lym shed goto <slug> --to Code-Burler-Review` from the task worktree worked, and `lym loom resume` then found the run already running.
+On run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix stopped at 12:04:32Z because its verify call's only failure was a cost baseline:
+`internal/landingshed` went from 2194 to 2845 git calls, since the run added two rules test files to that package.
+The row says no rerun or fixer mends such a stop, yet the run went on through Code-Bouncer and another Code-Burler-Review,
+and each later Fix pass on round 1 ended in either `round 1 has no accepted review` or an exhausted bounce budget.
+None of those halts named the cost baseline or `lym gate baseline raise`, the step that settles it.
+The way forward they named, `lym loom goto`, is refused for a batten run; `lym shed goto <slug> --to Code-Burler-Review` works.
+The orch found the cause in the run's shed history and settled it with `lym gate baseline raise`.
 
 ## Idea
 
-Find why the fix row reran a round it had finished instead of moving to the next review,
-and make the halt's way forward name the verb that serves the run's recipe.
+When a verify call fails only on a cost baseline, halt at once with the package, its measured and allowed counts,
+and `lym gate baseline raise` as the way forward for the run's parent, instead of rerunning review and fix rounds.
+Make every halt's way forward name the verb that serves the run's recipe.
