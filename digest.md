@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:19:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:20:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 timed-calls-on-farm
+## timed-calls-on-farm
 
+- 12-18 11:20 run-start by ly:DOBBY: started the run's first pass
 - 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released
 - 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released, status draft → none
 - 12-18 11:18 board-write by ly:orch: created T12 timed-calls-on-farm (task)
