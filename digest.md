@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:48:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:48:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 tenter-bump-probe-fix
+
+- 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
+- 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
+- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## U2 tenter-release-probe-fix
 
@@ -69,13 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
 - 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
-
-## B1 tenter-bump-probe-fix
-
-- 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
-- 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
-- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## guards-refused-scoper-none
 
