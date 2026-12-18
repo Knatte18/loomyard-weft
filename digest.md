@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:12:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:13:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## costkit-kernel-counts
 
+- 12-18 08:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9119 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
 - 12-18 08:12 settle by ly:AUTONOMY: started an answerer for question #9119 from ly:costkit-kernel-counts:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 07:15 settle by ly:AUTONOMY: relayed the answerer's answer to question #9074 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
 - 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
