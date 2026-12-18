@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:45:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:45:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-two-levels
+
+- 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
+- 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
 
 ## T51 answerer-swallows-operator-step
 
@@ -660,10 +665,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T24 board-triage-start-verb
 
 - 12-17 09:57 board-write by ly:orch: changed T24 board-triage-start-verb: project none → unattended-nights
-
-## T10 autonomy-two-levels
-
-- 12-17 09:56 board-write by ly:orch: changed T10 autonomy-two-levels: project none → unattended-nights
 
 ## T17 peer-service-pairing
 
