@@ -1,6 +1,6 @@
 # Run-watch forwards an escalation the arbiter already settled
 
-`run-watch-stale-escalation` · Note · bug, dobby, arbiter
+`run-watch-stale-escalation` · Task · bug, dobby, arbiter · draft
 
 On 2026-12-18 the code review of `finalize-gate-reruns-same-head` escalated with cause `decision` at 11:23:02.
 The run's arbiter accepted the round at 11:23:05 and the run went on to Describe.
