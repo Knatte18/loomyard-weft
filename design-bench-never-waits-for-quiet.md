@@ -1,6 +1,6 @@
 # A bench never waits for a quiet machine
 
-`bench-never-waits-for-quiet` · Task · enhancement, heddle · starting · Seed-IDE
+`bench-never-waits-for-quiet` · Task · enhancement, heddle · starting · Open-IDE
 
 ## Seen
 
