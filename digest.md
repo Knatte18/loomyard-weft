@@ -3,6 +3,17 @@
 The important events of the 24 hours up to 2026-12-18T10:44:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## finalize-gate-reruns-same-head
+
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:39 run-start by ly:DOBBY: started the run's first pass
+- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, because Operator: first in the queue
+- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, status draft → none, because Operator asked to fix it
+- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: profile none → solid, project gate-speed → none, recipe none → darn, because Landing logic needs more review; operator wants it first in the root queue, not the fast lane
+- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
+- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
+
 ## drift-defer-parent-only
 
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
@@ -11,16 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
 - 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
-
-## finalize-gate-reruns-same-head
-
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:39 run-start by ly:DOBBY: started the run's first pass
-- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, because Operator: first in the queue
-- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, status draft → none, because Operator asked to fix it
-- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: profile none → solid, project gate-speed → none, recipe none → darn, because Landing logic needs more review; operator wants it first in the root queue, not the fast lane
-- 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
-- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## T54 burler-fork-audit-bare-repo-push
 
