@@ -49,3 +49,7 @@ Rationale: A commit after call 4 made its tree no longer the final change, so it
 - Ruled by parent on 2026-12-18, on finding F1: Accept the gap: battencli gets a before/after report with no target, as decided at #9427; task battencli-code-share-restructure carries its restructure
   Follow-up work outside the run, filed as the board note battencli-code-share-restructure.
 <!-- /lym:ruling parent-5f950f -->
+
+<!-- lym:ruling arbiter-r2-d673d8 -->
+- Ruled by arbiter on 2026-12-18, on finding F9, at round 2 at Code-Bouncer of run batten-fabric-test-restructure: Keep the 9c7c8085e after figures (no new after run, per the record entry 'After run moves to the final tree'). Reword docs/research/test-git-call-sources.md (outcome), docs/research/README.md (index entry) and _lym/landing/summary.md (Measured git processes) to say the after run measured tree 9c7c8085e, not the final tree. They must also say that later commits restored the \`remove\` run in PushAndUnwireATaskPair, which the before run also counted, and moved the dobby readings test onto a template copy, and that no run measured either, so fabriccli's fall on the tree that lands is somewhat below 321.
+<!-- /lym:ruling arbiter-r2-d673d8 -->
