@@ -2,8 +2,6 @@
 
 `stall-watch-open-concerns` · Task · bug, dobby, orch, tender, hibernate · starting · Worktree-Create
 
-Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
-
 ## Seen
 
 The landing of `stall-watch-fixes` (bb0b3edff) ran no integration run or live chase,
