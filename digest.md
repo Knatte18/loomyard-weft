@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-release-swap-back
 
+- 12-18 08:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 08:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F4): option (a), keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md, as ruling arbiter-r1-73d2f5 already reads; its premises hold (update.go report calls keepServed when the farm runs the caller's held serial; farmserve offerRelease offers only a release above the caller's held serial). The follow-up is already filed as board note farm-release-swa-followup-73d2f5. No fixer work, no open BLOCKING finding, live gate not red, round at the hard cap.
 - 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
