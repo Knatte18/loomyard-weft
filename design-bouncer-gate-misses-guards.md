@@ -2,8 +2,6 @@
 
 `bouncer-gate-misses-guards` · Task · bug, gate, burler
 
-Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md)
-
 Imported from [issue #498](https://github.com/Knatte18/loomyard/issues/498).
 
 What happened: two runs reached Code-Burler-Fix with failures the earlier code-review rows never showed. One note says a reachability guard in `cmd/lym` failed because `sandboxhub.Permits` had lost its only production caller. The other says tests in `internal/burlerengine` failed because `template_test.go` lacked include entries for two fragments added to burler stencils. Both notes say the review did not raise it, and the second says it surfaced only when a finding's fix pulled the package into the gate.
