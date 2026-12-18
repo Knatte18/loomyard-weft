@@ -7,5 +7,12 @@
     }
   ],
   "verdict": "ahead",
-  "merged_tip": "c24da7b619d274cdafbb034f4e25e552bde5dd5b"
+  "merged_tip": "c24da7b619d274cdafbb034f4e25e552bde5dd5b",
+  "realigned": true,
+  "realigned_titles": [
+    "The peer service's policy test lives in farmserve_test",
+    "InWSL also reads the kernel release",
+    "peer join reads lacking root steps through peercli's helper",
+    "The lacking-package lines' command lives in farmInstallCommand"
+  ]
 }

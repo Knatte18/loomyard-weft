@@ -1,0 +1,6 @@
+titles:
+    - The peer service's policy test lives in farmserve_test
+    - InWSL also reads the kernel release
+    - peer join reads lacking root steps through peercli's helper
+    - The lacking-package lines' command lives in farmInstallCommand
+written_at: 2026-12-18T14:54:16.659569371Z
