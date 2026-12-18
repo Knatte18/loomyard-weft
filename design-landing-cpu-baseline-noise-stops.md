@@ -1,6 +1,6 @@
 # Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise
 
-`landing-cpu-baseline-noise-stops` · Task · bug, gate, landing, dobby · draft
+`landing-cpu-baseline-noise-stops` · Task · bug, gate, landing, dobby
 
 Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`hubforge-pair-templates`](design-hubforge-pair-templates.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md), [`finalize-gate-reruns-same-head`](design-finalize-gate-reruns-same-head.md)
 
