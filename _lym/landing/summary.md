@@ -1,25 +1,25 @@
-# Build test lym binaries without VCS stamping
+# lymbin: build lym without VCS stamping so its cost matches across hosts
 
-Tests that build `./cmd/lym` through `internal/testkit/lymbin` now pass `-buildvcs=false` to `go build`.
+`lymbin` now passes `-buildvcs=false` to its `go build` of `./cmd/lym`,
+so the test binary it builds carries no VCS information and the build starts no git.
 
-With the default `-buildvcs=auto`, a build from a module root inside a git checkout stamps VCS information and starts git about four times to read it.
-The test cost counter counts each of those git starts as a git call and as a process.
-So the same package cost 20 processes and 12 git calls on a host whose test tree is a git checkout, against 8 and 0 on a host where the starts went uncounted.
-One recorded per-package baseline could not fit both, and every run on the other host failed its budget.
-With no stamping, a build starts no git, and the package's counts are the same on every host.
+By default `go build` starts git to stamp VCS information when the module root lies in a checkout with a `.git` directory,
+and starts none from any other root, such as a linked worktree.
+The process and git-call counts of `lymbin`'s tests therefore depended on the host:
+20 processes and 12 git calls on a host that stamped, against 8 and 0 on one that did not, before this change.
 
-The existing build test now also asserts that the built binary's build info holds no `vcs` setting.
-That assertion fails without the fix only on a host whose module root is a git checkout:
-elsewhere go stamps nothing either way, and the build always runs from the module root the test binary starts in.
+The recorded process and git-call budget for `lymbin` had been raised to get past that difference.
+It is kept outside the repository, so the diff does not lower it.
+It is set to be reset to the counts measured when this change lands;
+check after the merge that it came down to counts both kinds of host share.
 
-## Design decisions
-
-- The flag sits in lymbin's one build call, not in the environment of every test run:
-  it changes only the binaries the tests build, and leaves stamping of release builds alone.
-- No test relies on a lymbin-built binary carrying VCS information.
-- The package's raised cost baseline was reopened so the landing records the lower counts the hosts now share.
+The build-identity test now also asserts that the binary's build info holds no `vcs` setting.
+That assertion can fail only on a host whose checkout `go` would stamp from;
+elsewhere it passes with or without the flag.
+There is no test seam that forces stamping,
+since it would take a copy of the whole module in a repository of its own for each test.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** testkit
+**Blast radius:** tests
