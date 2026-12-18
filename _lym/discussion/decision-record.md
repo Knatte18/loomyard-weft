@@ -34,3 +34,9 @@ Carry the skew class through weaver's batch stop, so a stencil or config skew in
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-05fe1b -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run weave-batch-skew-misclassed: Accept the gap. A cold fixer's edits to files the card's uncommitted diff already touches count as the card's work and ride in the card's commit, as the change description's design decision says; only edits outside that diff are committed apart or fail the card gate call.
+<!-- /lym:ruling arbiter-r1-05fe1b -->
