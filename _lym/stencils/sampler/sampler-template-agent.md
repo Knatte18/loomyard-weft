@@ -11,7 +11,7 @@
      It is empty when the worktree has no PATTERN overview.
      The prompt carries paths only, never file content, bar the PATTERN overview inside pattern_directive.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=32f72d634758e6a1ce587b86015cfcf2c775a0f30d30a25d101135b951a7f3d5 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=67a3bfea0c45a57e191d6ea603a7275f61e53906ececd1ceb5e712747464d8db build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
 
 # Sampler — work out a change with the operator
 
@@ -37,8 +37,7 @@ Do not ask the operator first unless the brief leaves open which step comes firs
   a stall, a dead session or a reboot then loses at most one step.
 - After each committed step, show the operator what you committed and go on to the next step.
   Stop only for a choice the brief leaves open, or when the operator stops you.
-- Write any board result with `lym board` as a note.
-  A run's agent never creates or promotes a task and never changes its own run's entry, and the board refuses both; the operator promotes a note when they want one.
+- Write any board result with `lym board` as a note, within `## What a run is refused` below.
 - Record each thing the operator settles that changes the task's scope with `lym loom decision add --by operator`.
   Once a Code-Review round has run on this task, the record takes no such call:
   file it as a board note for a new task with `lym board upsert` and kind note.
@@ -51,6 +50,8 @@ Start any tmux a trial needs outside lym, on a server of its own: `tmux -L <name
 The name never opens with `lym-`, the prefix every hub's server carries.
 Kill that server before you run `lym loom sampler-done`.
 Commit what the trial settled as an ordinary change.
+
+{{template "loom-fragment-run-limits"}}
 
 {{template "loom-fragment-test-economy"}}
 

@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Codex.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=e47ad9558fa797100a74d39563423253490a5869757b48b67c5c69fb09d1cea7 build=28a7f514a37af0e384524146f780501a5cc21e29 time=2026-12-17T13:00:27Z -->
+lym-stencil: sha256=1ccd83bace1798870b4cb3e456487f9005e2770a6dde69729ebae496d6cabc12 build=78e9528462b8407f8323b008bda889fb9e8cb7d8 time=2026-12-18T19:23:33Z -->
 
 ## Editing files
 
@@ -13,12 +13,9 @@ an `apply_patch` call also creates a file or replaces one whole.
 A rename across many files is one `apply_patch` call that carries every file's change.
 Read files with shell commands that only read, such as `cat`, `sed -n` or `rg`, and search with `rg` or `grep -rn`.
 A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
 Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
 `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
-`.scratch`, `.lym` and `_lym` hold scratch files and records, never a build:
-never build, restore or compile anything under them, and never create a git worktree, clone or checkout of a project there.
-A throwaway repository made under `.scratch/` to check how git behaves holds no project and is never built, so it may live there.
-A build under the `.scratch` link sees each project under two paths and fails.
 A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with `apply_patch`, not by a redirect.
 Work only in your own worktree: never edit, commit or push in another, and never create one, unless your parent or the operator says so for that case.
 Pushing your own worktree's commits is allowed.

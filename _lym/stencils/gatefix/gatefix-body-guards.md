@@ -1,9 +1,9 @@
 <!-- This is the job body of the cold fixer for the Weave row's guard pass.
      internal/gatefixer's RenderPrompt joins it behind the shared cold frame gatefix-frame-cold and fills it via internal/stencil.
-     Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.decision_record_path}}, {{.guards_gate}}),
-     and stencil.FillOptional requires each to be non-empty.
+     Its markers are required top-level {{.X}} substitutions ({{.decision_record_path}}, {{.guards_gate}}),
+     and stencil.FillOptional requires each to be non-empty; the fix-rules fragment it includes adds {{.worktree_root}}.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=a2c8ebcfbff5e8c46907aba9453523780544e2e921996b8c9137ab529323f859 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=377628dfe7bb5ce84f8ac9bf7085a8d6fd28c4c3b989874afc6d322a4d8692fb build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 ## The failure
 
@@ -14,24 +14,10 @@ The decision record at `{{.decision_record_path}}` and the plan are not yours: y
 
 ## The rules
 
-Your session's working directory already is the worktree root, `{{.worktree_root}}`: run every Bash command from there, give the paths in Bash commands worktree-relative, and follow the gate rule in {{template "engine-standing-instructions"}} for `cd` and for quick checks.
-{{template "engine-absolute-paths"}}
-You never run a Bash call in the background.
-
-- Read the source behind each failure before you change it, and fix every failure you can in one pass.
-- Change source only, and never a path under `_lym` other than the reply file this prompt names.
-- Never delete, skip or weaken a test to make it pass: no `t.Skip`, no loosened assertion, no removed case.
-  A guard test that is wrong is fixed to assert what its behavior intends, never to assert less.
-- Commit each fix with normal git from your working directory, with the subject `fix: <summary>`, where `<summary>` says what the fix repairs.
-  Never commit a path under `_lym`.
+{{template "gatefix-fragment-fix-rules"}}
 - A decision recorded in `{{.decision_record_path}}` wins over a finding it forbids fixing: leave that finding.
-- Leave every failure whose fix would add, remove or change a decision, an acceptance criterion, a PATTERN change, a card or a card's scope, or a test's intended assertion, or that needs a choice the record or plan does not make.
-  Name each one you leave in your reply, with why.
-- Run `{{.guards_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}} once your fixes are committed, and fix what it still reports of the failures the report lists:
-  the guard pass judges only the committed tree, and a fix left uncommitted when your time budget runs out is lost to it.
-- A failure `{{.guards_gate}}` reports that the report does not list, and that your own edits did not cause, is not yours to fix:
-  name it in your reply, with its test or file, and do not chase it: fix the listed failures and any your edits caused, then write your reply.
-- Leave the worktree clean: no uncommitted change may remain when you write your reply.
+- Run `{{.guards_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}} once your fixes are committed, and fix what it still reports of the failures the report lists.
+{{template "gatefix-fragment-commit-rules"}}
 
 {{template "gatefix-fragment-stale-allowlist"}}
 

@@ -10,7 +10,7 @@
      and render as nothing when their own tier is inactive.
      parent_directive is also optional, rendered by internal/parentdirective.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=8316b6ef764d566909aa006901ed83ea9a9f72e58f9a91e122bb68cade6dcb89 build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
+lym-stencil: sha256=e9c1d2b2de9d3bdd9ae746ee1c966f8293c75ad3753ab47b0474e3cb59248369 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 # Cold gate fixer — starting COLD, inheriting nothing
 
@@ -35,10 +35,9 @@ Your time budget is {{.time_budget}}, counted from your start: a fixer still wor
 A finding of comment lines that wrap at a fixed column or run too long is checked with `lym loom lint-comments`.
 It lints the working tree, your uncommitted edits included; give it the `--base` the report names, the commit the gate lints from.
 
-## External tools and processes
+## External tools
 
-Learn how an external tool such as tmux behaves from a test in the repository that the gate runs, never from processes you start in the shell.
-Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+{{template "loom-fragment-external-tools"}}
 
 ## Your final action
 

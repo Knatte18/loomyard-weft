@@ -98,683 +98,15 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "peer-service-pairing"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Prove the OS pieces the fakes stand in for, on two real machines at home",
-      "body": "A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.\nThe fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:\nsubordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,\nthe sshd drop-in, the forced commands and `permitlisten` lines in `authorized_keys`, and one machine's gate tier run served by the other.\n\nThe operator runs it from home, where every machine is on one LAN.\n\n## Machines\n\n- **Neve** (Kubuntu laptop): the sending hub. Runs lym with Claude, has SSH in and out, Tailscale and the Slack bridge.\n- **Septim** (Windows 11 desktop, lym under WSL2): the serving machine; it already runs the server farm.\n  Today's lym is untested under WSL2, so the trial's first step checks that `lym version`, `lym machine start`\n  and an own-user start probe work there before any peer step.\n- **OSL46** (Ubuntu work laptop): reachable over SSH on the LAN, no Tailscale; runs lym with Claude and the Slack bridge.\n  A second sender once Neve and Septim pass; its Cortex XDR holds each new binary about 10 s and scans every file opened,\n  so record its timings apart.\n\n## Steps\n\n1. On Septim under WSL2: install the release, run the own-user start probe, and record each of its named checks.\n   The operator sets up subuid and subgid and the sshd drop-in by hand where the peer setup script asks for it.\n2. Approve the peers on both sides (`lym peer approve`), and record the offer and the peer record each side holds.\n3. From Neve, run one tier 1 `lym gate test --host farm` on a named package with Septim as its farm peer,\n   and record where it ran, its time and its result.\n   Without `--host farm` the call weighs Neve too and may run there.\n4. Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward.\n\n## Cap\n\nOne pair of machines, one package, one gate call per step, no repeats.\nThe operator runs the steps on Septim from a host shell; the run's writer runs the Neve steps from its pane\nand commits a report of what ran and what it recorded.\n",
+      "body": "A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.\nThe fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:\nsubordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,\nthe sshd drop-in, the forced commands and `permitlisten` lines in `authorized_keys`, and one machine's gate tier run served by the other.\n\nThe operator runs it from home, where every machine is on one LAN.\n\n## Machines\n\n- **Neve** (Kubuntu laptop): the sending hub. Runs lym with Claude, has SSH in and out, Tailscale and the Slack bridge.\n- **Septim** (Windows 11 desktop, lym under WSL2): the serving machine; it already runs the server farm.\n  Today's lym is untested under WSL2, so the trial's first step checks that `lym version`, `lym machine start`\n  and an own-user start probe work there before any peer step.\n- **OSL46** (Ubuntu work laptop): reachable over SSH on the LAN, no Tailscale; runs lym with Claude and the Slack bridge.\n  A second sender once Neve and Septim pass; its Cortex XDR holds each new binary about 10 s and scans every file opened,\n  so record its timings apart.\n\n## Steps\n\n1. On each of Neve and Septim, Septim under WSL2: install the release, then run `lym peer start`,\n   and record its mode, SSH port and each root step it names as missing.\n   The operator takes those root steps by hand, such as subuid and subgid and the sshd drop-in, where the peer setup script asks for it,\n   then runs `lym peer start` again until it names none; on Septim, also run the own-user start probe and record each of its named checks.\n2. Run `lym peer join` on each machine naming the other, and record what it says each side lacks.\n   Then approve the peers on both sides with `lym peer offer` and `lym peer approve`,\n   and record the offer and the peer record each side holds (`lym peer list`).\n3. From Neve, run one tier 1 `lym gate test --host farm` on a named package with Septim as its farm peer,\n   and record where it ran, its time and its result.\n   Without `--host farm` the call weighs Neve too and may run there.\n4. Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward.\n\n## Cap\n\nOne pair of machines, one package, one gate call per step, no repeats.\nThe operator runs the steps on Septim from a host shell; the run's writer runs the Neve steps from its pane\nand commits a report of what ran and what it recorded.\n",
       "created": "2026-12-16T07:50:26Z",
-      "revised": "2026-12-16T20:02:26Z",
+      "revised": "2026-12-18T19:11:52Z",
       "project": "peer-machines",
       "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
-    },
-    {
-      "id": 2921,
-      "handle": "T7",
-      "slug": "peer-watch-relea-followup-e1f1b8",
-      "title": "Farm-user server follows the operator's verified release",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "deploy"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "peer-service-pairing"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "In farm-user mode the farm server at /var/lib/lymfarm/lym starts no followInstalled loop (lymnet/farmserve/serve.go serveStored runs it only when opts.OwnUser != nil). A deploy on a farm-user serving machine therefore reaches a machine that only sends runs to it only after a caller pushes a newer release or the peer setup script runs again. Closing this needs a verified-release directory that the farm user can read, which tools/deploy and the operator's state directory do not provide today, and a design for how the farm user's server follows it under PATTERN-lym-release. The peer-watch-release-docs run accepted the gap (review finding F3) because its record adds no release channel.\n\nThe arbiter of run peer-watch-release-docs left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap. A farm user's server takes a new lym only from a caller's push or the next run of the peer setup script, as docs/gate-farm.md states. A farm-user server that follows the operator's verified release is left to a later task.\n",
-      "created": "2026-12-16T18:31:00Z",
-      "revised": "2026-12-17T15:16:43Z",
-      "released": "2026-12-16T18:31:58Z",
-      "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
-      "id": 2925,
-      "handle": "T1",
-      "slug": "creel-machine-mail-peer-links",
-      "title": "Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "creel",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "peer-watch-relea-followup-e1f1b8",
-        "farm-slots-from-approval",
-        "peer-start-root-steps",
-        "peer-service-pairing"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nCreel mail between machines goes through a Slack relay.\nThe `lymnet` network module, planned by the Sketch `farm-own-boundary`, is to hold the direct peer links between machines,\nand creel is one of its intended consumers.\nThe Sketch kept creel machine mail on the Slack relay to bound its scope.\n\n## Idea\n\nSend creel mail to another machine over a `lymnet` peer link when one reaches that machine,\nand over the Slack relay when none does.\nThe Slack relay stays as the route that reaches every machine,\nsuch as one outside the tailnet or one whose peer link is down.\n\nOperator decision (2026-12-17): the Slack relay is never retired for creel machine mail; it stays the fallback.\n",
-      "created": "2026-12-16T19:17:26Z",
-      "revised": "2026-12-17T07:15:36Z",
-      "released": "2026-12-16T20:13:08Z",
-      "profile": "solid",
-      "project": "peer-machines"
-    },
-    {
-      "id": 2936,
-      "handle": "T15",
-      "slug": "farm-slots-from-approval",
-      "title": "The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-release-swap-back"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record and lymnet-farm-layer's farm server in lymnet. Code facts the record does not state: the pool is sized once at start from `-slots` (cmd/lym/farm.go:362 and :375, farmserve serve.go:146 DefaultSlots, newScheduler at serve.go:369); the handoff carries farmwire.Handoff{Slots} (handoff.go:54) and the entry forwards SlotsFlag (entry.go:157); handoff.go:183 drains and restarts a farm that offers fewer slots; gate.farm.slots is FarmSlotsKey in internal/gateslot/keynames.go:75, declared in gateslot/config.go:332 and :565 and template.yaml:102, read in gatecli pair.go, farmthrottle.go, farmssh.go, farmdoc.go and farmroute.go, and listed in configreg_test.go:299 and configcli_test.go; the move table is configengine.Spec.CrossMoves (internal/configengine/layers.go:112-133), applied by hubreconcile, with no entry for the key today.\nDelivers: D14 whole: the server's pool is the sum of the policy's caps, read at every lease and resized live, its queue report carrying the current pool; the handoff carries no count and the start no longer drains for fewer slots; gate.farm.slots removed from every layer through a CrossMoves entry in gateslot's spec, never a silent drop; `lym peer approve` prints the sum of the caps beside the server's default count for its threads; gate.farm.tier_parallel and `lym gate farm throttle` unchanged.\nExports: The pool-from-policy sizing and the queue report's pool field, called by the farm server and read by gatecli's farm route in this part; the CrossMoves entry, applied by hubreconcile in this part.\n\nThe part changes these packages:\n\n- lymnet (about 350 changed lines)\n- internal/gateslot (about 120 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/configreg (about 10 changed lines)\n- internal/configcli (about 30 changed lines)\n- internal/peercli (about 60 changed lines)\n- cmd/lym (about 40 changed lines)\n",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-17T10:25:34Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "56dce8d4e98c3ed1d94c5cd8d2380c5c805263b9f1ed1b2ab46a4bef2951a3e3"
-    },
-    {
-      "id": 2937,
-      "handle": "T16",
-      "slug": "peer-start-root-steps",
-      "title": "lym peer start, sshd's keys command, root steps run once and the restart after a reboot",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "cwd",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [
-        "farm-slots-from-approval"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record, lymnet-farm-layer's sshd container and farm-slots-from-approval's handoff with no count. Code facts the record does not state: today the peer setup script is renderSetupScript and writeSetupScript in peerengine setup.go (243, 104) and writes setup-applied (lymdirs.PeerSetupAppliedName, read by peercli setupNote at verbs.go:61); the hub side renders lymfarm-setup.cmd in gatecli farmssh.go:289 and writes it in farmmachine.go:77; Approve, pinHubs, Revoke and withRevokedPorts sit in peerengine record.go (120-204, 265-304, 322-354, 355); the policy is written by policy.go:92 writePolicy and read by :55 ReadPolicy under lymdirs.FarmPolicyDir; the forward word is peerengine.EntryForward, served in farmserve entry.go:53; peercli's verbs are runOffer, runApprove, runRevoke, runKeepOff and runServe in verbs.go, refuseGrant at :39-50; the own-user server starts in machinecli farmserver.go:40-73 from start.go:176.\nDelivers: D8 whole: the keys farm mode and its root-owned wrapper, the Match User drop-in, the policy with each peer's public key in the operator-owned policy directory written by approve, revoke, serve and keep-off, the record-to-policy sync by `lym peer start` and the peer service, parked ports by boot with the setup record, a key change revoking the old key's ports, the forward word's minute recheck, an empty root-owned authorized_keys. D9 whole: both root steps written by the farm machine's own lym, lym-farm-setup.cmd with no hub data and the hub side no longer writing it, the peer setup script installing lym and checking the keys mode before the drop-in, the setup revision under a new file name with its boot, reruns only for a new revision, a package or a port. D10 whole: the logon task, the systemd user units and lingering, starts through a unit once one exists, the own-user server's restart policy and exit statuses. D11 whole: `lym peer start` with its modes, ports and WSL exception, and `lym machine start` starting the peer service once peer start did. The peer service as a long-lived lym farm mode with its unit and its D8 policy sync; discovery, offers, release carrying and the hub facts reader are peer-service-pairing's, which adds them to this mode. D12's offer SSH destination clause (login user, tailnet address when known, D11's port, and `lym peer offer` with no --ssh), which D11's criterion reads. D18's step for docs/gate-farm.md's sections this part makes stale: the setup reruns per approval, the hub-side Windows script and the start by hand.\nExports: The keys farm mode, run by sshd through the wrapper the peer setup script writes in this part; the peer service farm mode, started by `lym peer start`, `lym machine start` and the units in this part; `lym peer start`, a cobra command of peercli run by the Windows script's last step in this part; the setup record and the parked-port entry with boot, read by the keys mode, approve and peer start in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2600 changed lines)\n- internal/peercli (about 700 changed lines)\n- internal/machinecli (about 250 changed lines)\n- internal/gatecli (about 200 changed lines)\n- cmd/lym (about 150 changed lines)\n- internal/lymdirs (about 30 changed lines)\n- docs (about 150 changed lines)\n",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-17T10:15:01Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "solid",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "35e47f8b7a230a4a82864fc0363cc2b0b90e79835a5b1082eed27462c613f3a6"
-    },
-    {
-      "id": 2938,
-      "handle": "T17",
-      "slug": "peer-service-pairing",
-      "title": "The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "docs",
-        "heddle",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [
-        "peer-start-root-steps"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record, peer-start-root-steps' peer service mode, setup record, policy and offer SSH destination, and lymnet-farm-layer's job stand-in. Code facts the record does not state: offer tokens are MakeOffer and ReadOffer in peerengine offer.go (73, 104), with ensurePeerKey :157 and requireTrust :139; no Go file reads tailscale today; the release push is farmlisten/update.go (FrameReleasePush) to farmserve push.go (takeReleasePush :161, verifyPushed :90) and release.go's releaseStore, with lymrelease Install at install.go:48; the glossaries are internal/heddleengine/glossary.md and glossary-core.md.\nDelivers: D12 whole but the offer SSH destination peer-start-root-steps builds: the tailscale status reader, the listener on tailnet addresses alone with the UserID and tag checks, the WSL listen and fill-in of the dialled address, the offer exchange with hubs and packages, the pending store with its caps, expiry and marked keys. D13 whole: approve from the pending offer, the pairing code, the one yes on a terminal, the release-key pin, offers with no release key. D15 whole: `lym peer join`. D16 whole: the peer service pushing and installing releases. D17's paths kept and tested. D3's hub facts reader, its stand-in and the contract test with both halves, lymnet-farm-layer having built the job half's stand-in. D2's admission of the peer service in farmwire's route test. D18 whole: docs/gate-farm.md, docs/overview.md and both glossaries. PATTERN-peer-join.\nExports: Discovery, the pending store and the offer exchange, run by the peer service mode in this part; the pairing code, called by `lym peer approve` in this part; the hub facts reader interface, implemented by cmd/lym on hubregistry and configengine and called by the peer service at each exchange and approval in this part; `lym peer join`, a cobra command of peercli; the release channel, run by the peer service in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2700 changed lines)\n- internal/peercli (about 900 changed lines)\n- cmd/lym (about 450 changed lines)\n- docs (about 250 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- . (about 10 changed lines)\n- pattern (about 30 changed lines)\n",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-17T09:56:38Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "solid",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "342f69ba7181320dc31e29d4bca0a7025a4c5d5b30839aac5bc3ec4ebbc76af1"
-    },
-    {
-      "id": 2942,
-      "handle": "T19",
-      "slug": "skills-only-load-sources",
-      "title": "Content a skill and a stencil both need lives in one shared file, which each loads",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "heddle",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "peer-start-root-steps",
-        "peer-service-pairing"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe operator finds the board-policy skill far too long, and dislikes a skill being the source of anything (2026-12-16).\nToday board-policy is rendered from `internal/heddleengine/board-policy.md` and holds the rules themselves, and ly:board holds the board verbs documentation.\nStencils often need what a skill holds, and today they cannot read it from one place.\n\n## Idea\n\nContent that more than one kind of reader needs, such as a skill and a stencil, lives in one shared shipped file or in code;\neach skill and stencil that needs it loads or points at that file, and never holds its own copy.\nA skill whose content only that skill's readers need may keep it.\nSplit board-policy into short shipped files by topic, each loaded only where needed, and cut what lym already enforces in code.\n\nOperator decision (2026-12-17): no universal rule that a skill is never a source;\nthe rule is that content a stencil or another reader also needs moves to a shared place.\n\n\n## The board texts from the instruction study\n\nThe report `docs/research/one-instruction-per-job.md` gives jobs 18, 19 and 22, the board texts, to this task:\nstate each once, as its shared texts give them.\n",
-      "created": "2026-12-16T20:24:19Z",
-      "revised": "2026-12-17T15:21:58Z",
-      "released": "2026-12-16T20:24:48Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2947,
-      "handle": "T21",
-      "slug": "tenting-dotnet-nuget-denied",
-      "title": "Find why dotnet restore and build fail inside a tent on the C# hub",
-      "kind": "task",
-      "labels": [
-        "research",
-        "dotnet"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Research: name what the tent refuses a dotnet build on cs and the smallest grant that cures it, with no policy change.",
-      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`.\nOn the C# sandbox hub `cs`, a tented drift capture failed with `The build failed` and no compiler error,\nand the run gate build of the same solution failed with 0 errors after 10 minutes.\nThe hub orch read the cause as the shipped agent policy granting no `~/.nuget`; that is not proven.\n\n## What to find\n\nEstablish why `dotnet restore` and `dotnet build` fail inside a tent on `cs` while they pass outside it.\nName the path, syscall or network reach the tent refuses, from the tent's own refusal records and the build's diagnostic output,\nand show that granting it, and only it, lets restore and build pass.\n\n## Caps\n\n- One solution, the one the failed capture built on `cs`.\n- At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each.\n- The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane.\n- No change to the shipped agent policy, to the tenter module or to `cs`'s config.\n  A grant tried for the proof lives only in a policy copy inside the run's own worktree and is removed after.\n  When that copy needs `lym tenter approve`, the run asks the operator for it,\n  and without the approval it reports the cause named from the refusal records alone.\n\n## Report\n\nThe report lands under `docs/research/` as the run's commit.\nIt names the cause and proposes the smallest grant, or other fix, that cures it.\nThe operator decides whether that grant goes into the shipped policy; that change is a task of its own.\n",
-      "created": "2026-12-17T07:05:43Z",
-      "revised": "2026-12-17T14:16:03Z",
-      "released": "2026-12-17T14:16:06Z",
-      "profile": "research",
-      "filed_by": "area-trial-sandboxes-round-3"
-    },
-    {
-      "id": 2950,
-      "handle": "T14",
-      "slug": "drift-defer-parent-only",
-      "title": "Let the listing hub orch run lym drift defer on a sandbox hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "drift"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A run session of a listing hub is admitted, tented or not; the orch stays refused",
-      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`: the writer and the loomyard orch were both refused `lym drift defer`,\nso the step waited on a mail chain.\nSince f42e5fb54, `drift defer` admits a run session of a hub that lists the run's hub in `creel.sandbox_hubs`,\nand `lym sandbox` carries it on the host.\nSince ee6c43ed7, a tented run session reaches `lym sandbox` through the strand broker.\nThe orch of the listing hub is still refused: the permit covers run sessions only, and the broker refuses an orch and a strand of the prime.\n\n## Operator decision (2026-12-17)\n\nThe orch of a hub that lists a sandbox hub in `creel.sandbox_hubs` may run `lym drift defer` on that sandbox hub.\n\n## What to build\n\nAdmit the orch role of the listing hub, `orch` and a numbered orch role, to the sandbox permit for `drift defer`, on the host and through the strand broker.\nEvery other strand of the prime stays refused, and the permit reaches no hub the listing hub does not list.\n",
-      "created": "2026-12-17T07:05:48Z",
-      "revised": "2026-12-17T15:20:12Z",
-      "released": "2026-12-17T15:22:03Z",
-      "filed_by": "area-trial-sandboxes-round-3"
-    },
-    {
-      "id": 2954,
-      "handle": "T36",
-      "slug": "trial-writer-task-profile",
-      "title": "Let a run session set the profile of a task it files on a sandbox hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Every trial task ran on the default profile, as in both earlier trials",
-      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`.\nA trial run by a writer files tasks on a sandbox hub, but the board refuses the writer's session a task profile,\nso every trial task ran on the default profile and the hub orch had to set each one.\n\n## Operator decision (2026-12-17)\n\nA run session may set the profile of a task it files on a hub that its own hub lists in `creel.sandbox_hubs`.\n\n## What to build\n\nThe board admits `profile` in the writes a run session may make to a task on such a sandbox hub, on create and on a later upsert.\nOn its own hub, and on any hub not listed, a run session still sets no profile.\nA profile whose block sets `beam.autonomy` stays refused to a run session everywhere.\n",
-      "created": "2026-12-17T07:14:19Z",
-      "revised": "2026-12-17T15:20:18Z",
-      "released": "2026-12-17T15:22:13Z",
-      "filed_by": "area-trial-sandboxes-round-3"
-    },
-    {
-      "id": 2956,
-      "handle": "T13",
-      "slug": "stall-watch-open-concerns",
-      "title": "Check the open concerns the stall watch landing left",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "orch",
-        "tender",
-        "hibernate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "autonomy-board-module"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe landing of `stall-watch-fixes` (bb0b3edff) ran no integration run or live chase,\nand its commit lists open concerns under \"To check by hand\":\n\n- `internal/dobbyengine/chaseline.go`, `contracts/orchrole/role-chases.md`: the chase stencils know no repeat or wait.\n- `contracts/orchrole/role-chases.md`, `internal/beamcli/chasewait.go`: the gate stall key holds a `|` and is unquoted in the wait command a chase line could suggest.\n- `internal/dobbyengine/knockoff_test.go`, `internal/dobbyengine/runstall_test.go`: chase-count tests were loosened and could hide a repeat.\n- `internal/dobbyengine/pausestall.go`: a lym pause stall keeps `HeldAt` after another pause covered it.\n- `internal/dobbyengine/runnotice.go`: the child of a paused batten run may still go unread in some states.\n- `internal/tenderengine/pause.go`: a plain pause leaves the lym reason on a live entry in some paths.\n- `internal/dobbyengine/template.yaml`: the halt-chase minutes text may be stale.\n- `internal/dobbyengine/knockoff.go`: a wait silences other stalls at the same place.\n- `internal/hibernateengine/wake.go`: a wake-hold pause may carry no lym reason in some paths.\n\n## Idea\n\nOnce the autonomy module rework lands, check each concern against the code as it then stands,\nand fix those that still hold in one run; drop those the rework removed.\n",
-      "created": "2026-12-17T07:26:07Z",
-      "revised": "2026-12-17T09:57:06Z",
-      "released": "2026-12-17T07:26:45Z",
-      "profile": "light",
-      "project": "unattended-nights"
-    },
-    {
-      "id": 2958,
-      "handle": "T4",
-      "slug": "run-machinery-core",
-      "title": "Run machinery runs at every level, and the orch settles a run's stops as one rule",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "arbiter",
-        "shed",
-        "orch",
-        "loom",
-        "shuttle",
-        "stencil",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: The Sketch's decision record, and main with stall-watch-fixes (bb0b3edff) and piecer-hold-own-run (8c88345d9) landed: this part carries both onto D2, so a stall standing after its second chase is posted as a knock-off at every level. Where the code differs from the record's file names: persistFailed is in internal/shedengine/persist.go, knockOffHaltLine in internal/dobbyengine/chaseline.go and runNoticeErrorMax in internal/dobbyengine/runnotice.go. The two Bouncer predicates that read the rows are SpentBudgetEscalates and HardCapOperatorAlone in internal/shedrecipe, wired at internal/loomcli/wiring.go:941. tenting-git-policy-missing adds a refusal of a tented start while the hub's host git policy is not approved; that refusal needs the operator's approval too, so it takes the RefusalOperatorApproval mark as well.\nDelivers: D2 but its settings bullets: the rows of the arbiter, landing-rerun, the stall chain, knock-off, the relay's steps (autonomy-route, answerer-start, held-round-hold), beam-drained and file-recurring go, each mechanism runs at every level, and stopclass.Settle takes no level. The rows orch-wake, discussion, raddle-proposal and drift-judge, whose verdict is a setting, stay for autonomy-two-levels. D9 whole. D3's run-stop rows and every accept-held branch go, held leaves the verdict set, and orch-role.md states the one rule. The removed rows join removedAutonomyRows, so a cell a hub still holds on one is skipped and blocks no config write until autonomy-two-levels drops it and names it in its notice. D3's halt classing: RefusalOperatorApproval, its mark in refusedStart, the Refusal field and envelope key, and the operator-step class handed back ahead of the tackler, with the classOf and checkStart test rows; and the knock-off of such a halt carries its way forward whole, with the hold-lift and resume commands. The level off still exists after this part, and today's internal/autonomyengine runs the relay's steps at every level under its present name. The user note, and the command that closes it, are run-relay-split's. The part corrects the docs, stencils and pattern text that name a row it removes.\nExports: shedengine.RefusalOperatorApproval, set by internal/shuttleengine and read by internal/sheddriver in this part; the Stop.Refusal field and the refusal key of the step's error envelope, written by internal/shedverbs and read by internal/sheddriver in this part; stopclass.Settle without a level, called by internal/sheddriver and internal/hubview in this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 150 changed lines)\n- internal/arbiterstop (about 120 changed lines)\n- internal/shedarbiter (about 60 changed lines)\n- internal/shedrecipe (about 20 changed lines)\n- internal/shedadapters (about 20 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- internal/loomcli (about 110 changed lines)\n- internal/sheddriver (about 170 changed lines)\n- internal/shedverbs (about 40 changed lines)\n- internal/shedengine (about 10 changed lines)\n- internal/shuttleengine (about 30 changed lines)\n- internal/dobbyengine (about 430 changed lines)\n- internal/autonomyengine (about 120 changed lines)\n- internal/orchroute (about 15 changed lines)\n- internal/hubview (about 10 changed lines)\n- internal/beamcli (about 20 changed lines)\n- contracts/orchrole (about 45 changed lines)\n- contracts/stencils (about 75 changed lines)\n- pattern (about 15 changed lines)\n- docs (about 35 changed lines)\n",
-      "status": "running · Darn-Write",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:56:52Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "0e944f044aa805294fe32b6eba99dc8d1a62be93212f67206a6b2ed5b2a41292"
-    },
-    {
-      "id": 2959,
-      "handle": "T10",
-      "slug": "autonomy-two-levels",
-      "title": "Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "reconcile",
-        "config",
-        "drift",
-        "loom",
-        "profiles",
-        "fabric",
-        "board",
-        "reed",
-        "shed",
-        "arbiter",
-        "orch",
-        "heddle",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "run-machinery-core"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-machinery-core landed: the table holds no run-machinery or run-stop row but the four setting rows, and no held verdict. Code facts: the registry of reinterpretations is internal/configreg/configreg.go, the import allowlist of internal/hubreconcile admits internal/dobbyengine and internal/configreg but not internal/stopclass, internal/driftengine or internal/runprofile, so the cell fold lives in internal/dobbyengine beside autonomycells.go; a new worktree's records are made in internal/fabricengine (weftwiring.go and forkrecords.go), which writes D10's tracked marker.\nDelivers: D1 whole. D2's settings bullets: orch-wake, discussion, raddle-proposal and drift-judge go, beam.orch_wake_batched and the four settings decide at every level, and drift.judge_ask_parent defaults to true. D4 whole: the new table with its verdicts operator, orch and module, the note-to-task row in place of the note rows, and the overrides it allows; the code that acted on lym for intake, the triage agent and the tidy removal acts on module from now on, and the orch's role text takes a note step only on a mail. D10 whole, the drift carry with its markers and the one notice included; it lands in the same part as the removal of off, since the config check refuses a layer holding off once the level is gone. D11's renderers, the status bar's and hub view's toggles, the level scan, and the role files' and board-policy skill's use of note-to-task. The glossary lines that name the levels lose off here; D12 as a whole is checked in autonomy-board-module. D11's sentences on the run relay's mail are run-relay-split's, and its Knock-offs rule is autonomy-board-module's.\nExports: stopclass.VerdictModule and the note-to-task action, read in this part by the triage, intake and tidy steps of internal/dobbyengine; the tracked marker's name in internal/fabriclayout, written by internal/fabricengine and read by the carry in this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 250 changed lines)\n- internal/dobbyengine (about 560 changed lines)\n- internal/hubreconcile (about 230 changed lines)\n- internal/configreg (about 15 changed lines)\n- internal/fabricengine (about 65 changed lines)\n- internal/fabriclayout (about 10 changed lines)\n- internal/driftengine (about 120 changed lines)\n- internal/runprofile (about 40 changed lines)\n- internal/loomengine (about 55 changed lines)\n- internal/loomcli (about 50 changed lines)\n- internal/hubgeom (about 40 changed lines)\n- internal/beamsetting (about 15 changed lines)\n- internal/beamcli (about 50 changed lines)\n- internal/reedengine (about 20 changed lines)\n- internal/reedcli (about 10 changed lines)\n- internal/sheddriver (about 30 changed lines)\n- internal/arbiterstop (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/boardengine (about 30 changed lines)\n- internal/viewcli (about 10 changed lines)\n- internal/autonomyengine (about 25 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/pawlengine (about 5 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/specs (about 20 changed lines)\n- internal/heddleengine (about 20 changed lines)\n- pattern (about 20 changed lines)\n- docs (about 60 changed lines)\n",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:56:57Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "b13bbccbca5d7081c538f574075f962d7fab29c5688144ff4959df67d62e257e"
-    },
-    {
-      "id": 2960,
-      "handle": "T24",
-      "slug": "board-triage-start-verb",
-      "title": "lym board triage start and lym board release-offers, with the triage record the dobby concludes from",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "dobby",
-        "batten",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "autonomy-two-levels"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: autonomy-two-levels landed: note-to-task, release-draft and the verdict module are in the table. Code facts: the start of the triage agent is in internal/dobbyengine/triageagent.go, its record and strand guard in internal/boardengine/triageguard.go, and internal/boardcli/intakestart.go with internal/intakeagent and battencli.IntakeShuttle is the shape to follow; the import allowlist of internal/dobbyengine (seam_enforcement_test.go) needs a line for internal/triageagent. The raddle store's drafts and the offer planning are in internal/autonomyengine/release.go.\nDelivers: D8's triage bullet: internal/triageagent (new) holds the agent's prompt, spec and start, taken out of internal/dobbyengine; lym board triage start (new) with its payload, record, refusals and left-out notes; the dobby concludes the agent from that record, with the deadline, the owed and mailed hand-on marks, the ended mark checkTriageStrand reads, the older build's records, and no triage agent entry of its own. Until autonomy-board-module lands, the dobby's own triage step runs the verb as a child where note-to-task answers module, and the hand-on goes out by the path it takes today; the module's hand-over of a line and of a hand-on is that part's. D8's release bullet: lym board release-offers (new), and the offer compared by revised. Today's offer step in internal/autonomyengine reads the verb as a child, and converts each fingerprint its record holds to the revised values of its first read, so no standing draft is offered again. The intake and tidy bullets are autonomy-board-module's.\nExports: lym board triage start, run as a child by the triage step of internal/dobbyengine in this part; lym board release-offers, run as a child by the offer step of internal/autonomyengine in this part; internal/triageagent's start, called by internal/boardcli in this part, and its record reading, called by internal/dobbyengine in this part.\n\nThe part changes these packages:\n\n- internal/triageagent (about 420 changed lines)\n- internal/boardcli (about 570 changed lines)\n- internal/boardengine (about 250 changed lines)\n- internal/dobbyengine (about 400 changed lines)\n- internal/battencli (about 70 changed lines)\n- internal/autonomyengine (about 120 changed lines)\n- internal/beamcli (about 70 changed lines)\n- internal/hubgeom (about 10 changed lines)\n- docs (about 20 changed lines)\n- pattern (about 5 changed lines)\n",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:56:59Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "db0a1d7406dd6761a37e8ab526ca3f2a63e072208e372c1fc7f915384d9df980"
-    },
-    {
-      "id": 2961,
-      "handle": "T25",
-      "slug": "run-relay-split",
-      "title": "The run relay as its own core package, with the user note for an operator-only step",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "orch",
-        "creel",
-        "board",
-        "stencil",
-        "heddle",
-        "cwd",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "run-machinery-core",
-        "autonomy-two-levels",
-        "board-triage-start-verb"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-machinery-core's halt classing and whole way forward, and board-triage-start-verb's lym board release-offers and offers kept by revised. Code facts: every file of internal/autonomyengine but release.go belongs to the relay and moves by git mv; orchroute/runpost.go, creelcli/daemon.go, orchcli/notify.go, beamcli/dobbyautonomy.go and shuttleparity/producers_test.go name its symbols; agentname.FormatScopedProgram takes RELAY with no new code; a scoped RELAY name reads as a run agent's to boardengine.IsRunAgentSession today, so the note's admission goes in internal/boardengine/taskguard.go and covers every board write verb.\nDelivers: D5 whole: internal/relayengine at every level signed RELAY, routing, fallback and tended mark, the takeover of the old record and of the AUTONOMY mailbox, and the removal of the old autonomy/tick.json. D3's relay steps: the hold's reason naming the step, one user note per halt, the board's admission of the relay's name for a user note only, and the note-closing command in the knock-off, which run-machinery-core left out. D6's frame: internal/autonomyengine rebuilt as the module the dobby runs only at full, read each tick, acting through lym children under the unscoped AUTONOMY name, with its own creel client, its cache and its pinned import set; in this part it carries one step, the release offers. D7's once-a-tick call for the release offers with the minute's bound and the read of each draft before its mail. The takeover hands Offered and Pending to the module's cache, and converts an entry a build older than board-triage-start-verb left. Lines for triage, intake and tidy still go to the orch through the relay until autonomy-board-module. D11's role text on the run relay's mail beside the module's, and the glossary lines for the run relay and the answerer.\nExports: relayengine's hand-over of a line, its tick and its tick record, called by internal/beamcli, internal/orchroute and internal/creelcli in this part; the rebuilt module's per-tick call, made by the dobby's wiring in internal/beamcli in this part; lymdirs' relay directory name, read by internal/relayengine in this part.\n\nThe part changes these packages:\n\n- internal/relayengine (about 560 changed lines)\n- internal/autonomyengine (about 300 changed lines)\n- internal/beamcli (about 170 changed lines)\n- internal/orchroute (about 35 changed lines)\n- internal/creelcli (about 30 changed lines)\n- internal/orchcli (about 15 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- internal/boardengine (about 120 changed lines)\n- internal/shuttleparity (about 5 changed lines)\n- internal/dobbyengine (about 130 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils (about 35 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- pattern (about 60 changed lines)\n- docs (about 40 changed lines)\n",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:57:02Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "c9c11a1b3b5d008e47509313f296b5b7b9ee702176d30925aed257cc194f93ae"
-    },
-    {
-      "id": 2962,
-      "handle": "T26",
-      "slug": "autonomy-board-module",
-      "title": "The autonomy module carries triage, intake and tidy removals through lym verbs",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "board",
-        "orch",
-        "stencil",
-        "heddle",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "run-relay-split"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-full-module`.\n\nTakes: run-relay-split's module frame, which runs only at full and carries the release offers, the run relay that takes every line the module does not, and board-triage-start-verb's lym board triage start and its record. Code facts: the triage and sweep lines are in internal/dobbyengine/triage.go, the intake step and its memory in intake.go, and the tidy conclusion in tidy.go (settleTidy, tidyRemovesNotes); the intake verb is internal/boardcli/intakestart.go; the board has no admission by program name but the one run-relay-split adds for the relay.\nDelivers: D6's rest: stopclass.Decide per item and its three verdicts, stopclass.OperatorReach, the instructions that put an item to the operator by user note and keyless knock-off, dropped and failed verbs, and the board's admission of the module's name for its own steps only. D7's rest: the in-process hand-over of triage and sweep lines, a triage agent's conclusion, a tidy report and an intake conclusion, with its outcomes and the triage memory; the split of a line by each note's verdict; the Decision title check; sweep lines only while the module runs; and the intake timer in place of the dobby's timed step. D8's rest: the module runs lym board triage start in place of the dobby's own step and takes the hand-on while it runs, the intake verb's left-out issues and the issue memory moved to the module's cache, and the tidy report's removal list with the re-check before each removal. D11's Knock-offs rule in orch-role.md. D12 whole, with the lines earlier parts already corrected checked against it. The docs on the split's work as a whole: the autonomy prose of docs/overview.md.\nExports: The module's hand-over of a line and its outcome, called by the dobby's tick through internal/beamcli in this part; stopclass.OperatorReach, called by internal/autonomyengine and by the run relay's operator instruction in this part; the leave-out list of lym board intake start, passed by internal/autonomyengine in this part.\n\nThe part changes these packages:\n\n- internal/autonomyengine (about 800 changed lines)\n- internal/dobbyengine (about 560 changed lines)\n- internal/beamcli (about 140 changed lines)\n- internal/boardcli (about 150 changed lines)\n- internal/boardengine (about 80 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils (about 30 changed lines)\n- internal/heddleengine (about 15 changed lines)\n- pattern (about 10 changed lines)\n- docs (about 40 changed lines)\n",
-      "created": "2026-12-17T07:57:01Z",
-      "revised": "2026-12-17T09:57:04Z",
-      "released": "2026-12-17T07:57:01Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "a18a1f3cb1e3cb332eded9125fefae42b0cf975f0ef58df3a5cb94116c43b168"
-    },
-    {
-      "id": 2963,
-      "handle": "T12",
-      "slug": "raddle-filed-line-false-park",
-      "title": "Raddle filing line claims a parked task when none is",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "run-machinery-core",
-        "autonomy-two-levels"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe raddle filing line in `internal/loomshed/raddlefile.go` always says \"every filed task is released, bar one under a park\",\nwhether or not any filed task stands under a park.\nFor autonomy-full-module (2026-12-17) none of the five filed tasks was parked, and the orch relayed the clause to the operator as a fact once before.\n\n## Idea\n\nName the parked tasks in the line, and leave the clause out when none is parked.\n",
-      "created": "2026-12-17T07:57:27Z",
-      "revised": "2026-12-17T07:57:56Z",
-      "released": "2026-12-17T07:58:05Z",
-      "profile": "light"
-    },
-    {
-      "id": 2964,
-      "handle": "T27",
-      "slug": "raddle-approval-twice-to-orch",
-      "title": "A raddle approval question reaches the orch twice, once through the answerer",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "stall-watch-open-concerns",
-        "run-machinery-core",
-        "autonomy-two-levels",
-        "board-triage-start-verb",
-        "run-relay-split",
-        "autonomy-board-module",
-        "raddle-filed-line-false-park"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn 2026-12-17 the raddle agent of autonomy-full-module asked for approval of its proposal.\nThe orch got it twice: once as a run post (#8861) saying the proposal waits for approval,\nand once more (#8866) after the answerer took the question and handed it on, since a raddle approval is the orch's alone.\n\n## Idea\n\nRoute a question the answerer may never settle, such as a raddle approval, straight to the orch,\nand send the orch one item per question rather than a run post beside it.\n",
-      "created": "2026-12-17T07:58:22Z",
-      "revised": "2026-12-17T07:59:00Z",
-      "released": "2026-12-17T07:59:04Z",
-      "profile": "light"
-    },
-    {
-      "id": 2965,
-      "handle": "T29",
-      "slug": "account-cap-after-quota-reset",
-      "title": "Account cap on sessions holds every run right after a quota reset",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "claude"
-      ],
-      "issues": [
-        481
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "stall-watch-open-concerns",
-        "run-machinery-core",
-        "autonomy-two-levels",
-        "board-triage-start-verb",
-        "run-relay-split",
-        "autonomy-board-module",
-        "raddle-approval-twice-to-orch"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #481](https://github.com/Knatte18/loomyard/issues/481).\n\n## What happens\n\nRight after the weekly and five-hour windows reset, the dobby starts no released task.\nBoth tasks of the Models hub wait with `waits on account room on A [1]`, and `lym beam status` gives the reason:\n\n```\nA [1]  5h  1% · forecast 1% · resets in 4h 53m\n       7d  0% · forecast 0% · resets in 6d 18h\nnext auto: A [1]: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet,\nand 4 sessions run or are reserved on it, the most an account without one takes\n```\n\nThe account is at 0 % of its weekly quota and 1 % of its five-hour window, yet no run starts.\nThe hub's own limits allow more: `beam.hub_max_runs` 8, and `beam.max_runs` 4 for the prime, which drives no task run.\n\n## Why it is wrong\n\nThe cap on sessions for an account without a measured rate binds exactly when there is the most room: just after a reset.\nThe rate is unmeasured then because nothing has run yet, and nothing runs because the rate is unmeasured.\n\nThe count is also hard to follow. `lym tender status` across the hubs on the machine shows one busy session in this hub, the orch,\none busy darn session in another hub, and several orchs idle at `awaiting-input`.\nStopping one idle orch elsewhere did not lower the count of 4.\nNothing names the sessions counted, so the operator cannot see what to close.\n\n## What would help\n\n- With the windows near empty, admit sessions on the room left, and treat an unmeasured rate as no reason to hold them.\n- Leave idle orchs waiting for input out of the count, or count them at their real cost.\n- Name the sessions counted in `lym beam status`, beside the count.",
-      "created": "2026-12-17T07:59:16Z",
-      "revised": "2026-12-17T09:57:09Z",
-      "released": "2026-12-17T08:00:01Z",
-      "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
-      "id": 2966,
-      "handle": "T30",
-      "slug": "guards-refused-scoper-none",
-      "title": "Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "burler",
-        "shed"
-      ],
-      "issues": [
-        482,
-        483
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-slots-from-approval",
-        "run-machinery-core",
-        "autonomy-two-levels"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Two fixes in the burler fix half (`internal/burlerengine`).\n\n## The guard instruction under a scoper that refuses it\n\nImported from [issue #482](https://github.com/Knatte18/loomyard/issues/482).\n\nThe `source` fix-scope rules (`fixScopeRules` in `internal/burlerengine/prompt.go`) tell every fixer\nthat green is a passing `lym gate test --guards` call.\n`lym gate test` refuses `--guards` under any `gate.scoper` but `go`.\nThe rules add \"Under a scoper that refuses `--guards`, run the call without it\",\nyet a fixer on a hub with scoper `none` still hit the refusal and reported it.\n\nRender the rules by the hub's scoper, so a fixer under a scoper that refuses `--guards` is told a call without it.\n\n## A design finding no fix round can build\n\nImported from [issue #483](https://github.com/Knatte18/loomyard/issues/483).\n\nA fixer that gets a `design` finding it cannot resolve, such as one whose premise does not hold for this codebase\nor whose fix is a redesign, has only `disputed` (on its two grounds) or `deferred`.\nOnly `decision`-class findings are routed to the run's parent for a ruling.\nA carried finding deferred in two rounds in a row already escalates (`redeferredCarriedDetail`\nin `internal/shedadapters/bouncerstalemate.go`),\nbut a finding deferred once can close with no ruling.\n\nGive the fixer a way to hand such a finding and its reason to the run's parent, and record the parent's ruling.\nBuild it on the existing routing of `decision`-class findings and its rulings.\n\nEvidence, quoted from the fixer's friction note:\n\n\u003e F1 asked for a port of a reference's hoisting limit as if it were a change at the string top, but the reference's limit lives in two extra cells of its banded solve and a PID-driven motor, which Models' chain has none of; no fix round can build that, and the finding class `design` gave no way to hand it to the parent but deferral.\n",
-      "created": "2026-12-17T07:59:22Z",
-      "revised": "2026-12-17T08:01:19Z",
-      "released": "2026-12-17T08:01:27Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2968,
-      "handle": "T28",
-      "slug": "intake-trusted-logins",
-      "title": "Intake trusts the operator's other GitHub accounts listed in hub config",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nIntake trusts only the GitHub account of the hub's token (`internal/boardengine/intakeguard.go`):\nan issue any other account wrote to waits for the operator's vetting and stays off the board.\nThe operator files many issues from a second account of their own, a work account and the heaviest daily user of lym,\nand those issues waited as if an outsider wrote them (#481, #482, #483 on 2026-12-17).\n\n## Idea\n\nA hub config key lists further GitHub logins that intake trusts as the operator's own, such as `board.intake_trusted_logins`.\nAn issue whose author and commenters are all the token's account or a listed login is imported like the hub's own, with no vetting;\nany other account still waits for the vetting.\nSetting the key is the operator's step: a run session or an agent cannot add a login to it.\n\nOperator decision (2026-12-17): issues from the operator's work account are always taken in.\n",
-      "status": "landing · Finalize",
-      "created": "2026-12-17T07:59:44Z",
-      "revised": "2026-12-17T07:59:44Z",
-      "released": "2026-12-17T07:59:49Z",
-      "run_settings": {
-        "beam": {
-          "land_notice": "on"
-        }
-      },
-      "profile": "light"
-    },
-    {
-      "id": 2969,
-      "handle": "T2",
-      "slug": "gitshim-faster-c-followup-2ceaf8",
-      "title": "Measure the whole brokered commit step by step",
-      "kind": "task",
-      "labels": [
-        "research",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Measure the whole brokered `git commit -m` of one changed file, split step by step, so the next cut targets the largest remaining step.\n\n## Background\n\nThe board entry for making a commit through the git shim fast asked to measure where the time goes step by step, with the hooks apart from the broker.\nThe change that started tenter once in place of three times measured only the host side (393.7 ms before, 140.2 ms after, on Neve).\nThe arbiter of that run left the whole-commit measurement outside it.\n\n## What to measure\n\nAt the current tip, under one setup, time each of these for one brokered `git commit -m` of one changed file:\n\n- the shim's steps inside the tent, its rev-parse and git config lookups;\n- the repository's commit hooks;\n- the socket round trip;\n- the broker's placement reads: tmux pane listing, git worktree list, identity records and config reads;\n- the host part, the tenter start included.\n\n## Caps and who runs it\n\n- The writer runs every timing from its own pane, inside its tent, in the task's own worktree.\n- One input: a commit of one changed text file in the task's worktree, on the machine the run is on.\n- 10 repeats of the whole commit, plus 3 warm-up commits that are not counted.\n- No model calls are part of the measurement.\n- The writer keeps scratch files under the worktree's `.scratch/`, and keeps every other rule and shell guard.\n\n## Report\n\nA report under `docs/research/` with a table of each step's median and spread over the 10 repeats, the largest step named, and one proposal for cutting it.\nThe run changes no code.\n",
-      "created": "2026-12-17T08:09:11Z",
-      "revised": "2026-12-17T08:10:00Z",
-      "released": "2026-12-17T08:10:03Z",
-      "profile": "research",
-      "project": "closed-area"
-    },
-    {
-      "id": 2970,
-      "handle": "T18",
-      "slug": "arras-hint-lacks-motif-reason",
-      "title": "Arras release refusal names a motif upsert the motif rule refuses",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "autonomy-two-levels",
-        "board-triage-start-verb",
-        "run-relay-split",
-        "autonomy-board-module",
-        "intake-trusted-logins"
-      ],
-      "isolated": false,
-      "brief": "The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused",
-      "body": "Seen in the entry-type-rule-set landing (f3a30d6b2), under To check by hand, and in the board tidy of 2026-12-17.\n\n`checkArrasReleases` in `internal/boardengine/arrasrelease.go` names `lym board upsert` with `\"recipe\":\"motif\"` as the way forward.\nThe motif rule now refuses that upsert on a `bug` or `enhancement` task that carries no `motif_reason`, so the named step fails.\n\nIdea: the way forward names `motif_reason` when the task's type needs one, or names darn as the route for a bug or light enhancement, as `lym board entry-types` gives it.",
-      "created": "2026-12-17T08:09:36Z",
-      "revised": "2026-12-17T08:10:14Z",
-      "released": "2026-12-17T08:10:20Z",
-      "profile": "light"
-    },
-    {
-      "id": 2971,
-      "handle": "T8",
-      "slug": "shuttle-run-no-skill-flag",
-      "title": "lym shuttle run has no --skill, so a hand-started session loses every plugin",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "run-machinery-core"
-      ],
-      "isolated": false,
-      "brief": "With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off",
-      "body": "Reported by the Models hub orch on osl46, 2026-12-17.\n\n## Problem\n\nWith `claude.session_scope` on, `resolveSessionScope` in `internal/shuttleengine/claudeengine/scope.go` turns a plugin on\nonly when the session preloads one of its skills.\n`lym shuttle open` takes `--skill`; `lym shuttle run` has no such flag,\nso a session it starts by hand preloads none and gets every plugin off.\n\nSeen: a darn writer started six sub-orchestrators with `lym shuttle run --model sonnet[medium] --role t2-part-\u003cn\u003e`.\nEach session's `settings.json` held `enabledPlugins` with `scribe@scribe:false` and `ly@loomyard:false`,\nand Skill answered Unknown skill for `scribe:prose`, `scribe:code-quality` and `scribe:csharp-comments`.\nAgent-tool subagents of the writer load the skills, since they inherit the writer's plugins.\n\n## Design\n\n- Give `lym shuttle run` a repeatable `--skill` flag as on `lym shuttle open` (`internal/shuttlecli/open.go`),\n  setting the run spec's `Skills`.\n- Make the same check lym makes for its own roles, that each preloaded skill was loaded.\n",
-      "created": "2026-12-17T08:25:12Z",
-      "revised": "2026-12-17T08:25:44Z",
-      "released": "2026-12-17T08:25:48Z",
-      "profile": "light"
-    },
-    {
-      "id": 2973,
-      "handle": "T31",
-      "slug": "step-loop-idle-s-followup-bb9e53",
-      "title": "Resume a StopFailure usage-limit stall at the limit's reset",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "run-machinery-core",
-        "shuttle-run-no-skill-flag"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "A session whose turn ends on the provider's usage limit reads as idle-stalled with cause api-error. Claude's event parser yields no held turn end from a StopFailure line, so Wait never starts its usage-limit wait for such a stall. The session then stands until the run deadline, and nothing gives it the resume line at the reset.\nStart the usage-limit wait from the API-error session signal when the transcript shows a usage limit, so the stall is held until the reset and then re-sent once, as a held turn end's limit already is.\nThe ruling on finding F9 left this out of the stall-bound change because it widens that change into the usage-limit wait machinery.\n\nThe arbiter of run step-loop-idle-stalled-unbounded left this work outside the run when it ruled finding F9 of round 1 at Code-Bouncer: Accept the gap. A usage-limit stall stays out of the API-error stall bound, since no re-send or end before the limit's reset mends it, and the run deadline still bounds it. Keep the code as it is.\n",
-      "created": "2026-12-17T09:03:27Z",
-      "revised": "2026-12-17T09:57:12Z",
-      "released": "2026-12-17T09:04:04Z",
-      "profile": "solid",
-      "project": "unattended-nights"
     },
     {
       "id": 2976,
@@ -796,75 +128,6 @@
       "lane": "fast"
     },
     {
-      "id": 2977,
-      "handle": "T34",
-      "slug": "farm-release-swap-back",
-      "title": "The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "deploy",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A deploy copies the verified lym to the farm through a login path that runs no lym, starts the server, checks it serves, and restores the previous lym when it does not",
-      "body": "## Aim\n\nA farm machine and the machines linked to it run overnight under full autonomy with no one watching.\nA new lym on the farm must never strand it until the operator runs the peer setup script by hand.\n\n## What holds today\n\nThe calling machine reaches the farm over SSH, but the login's forced command is the farm's own `lym`\n(`lymnet/peerengine/linkline.go`), and a new release reaches the farm through that same `lym`.\nA `lym` there that starts but cannot serve, or cannot take the next release, leaves no way in:\nthe fix the caller pushes next goes through the broken binary.\n`PATTERN-lym-release`'s probe catches only a `lym` that fails to start.\n\n## What to build\n\nThe calling machine drives the update, not the farm:\n\n- The farm's login gets one path that runs no `lym`: a small root-owned script, written by the peer setup script,\n  that takes a binary on stdin from the paired caller's key, checks it against the release signature the farm trusts,\n  installs it beside the old one and swaps it in.\n- On a deploy, the caller copies its verified release over that path, starts the farm server on it,\n  and checks that the server serves within a bounded time: it starts, accepts the caller's peer link and reports its release.\n- When the check fails, the caller copies back the release the farm ran before, which it keeps, and starts the server on it.\n  It posts the failed release and the swap back to its hub's orch as a status line,\n  and pushes no release older than or equal to the failed one to that farm again.\n- The path takes only a release the farm's trusted key signed and runs nothing else,\n  so it grants no more than the login already does.\n- `docs/gate-farm.md` and `PATTERN-lym-release` describe the caller-driven update and the swap back.\n\n## Tests\n\nExtend the existing broad swap tests in `internal/farmlive`,\n`TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` and `TestAProbedReleaseIsInstalled`,\nwith a release whose server starts but fails the caller's check, and one that is unsigned.\n",
-      "status": "running · Darn-Write",
-      "created": "2026-12-17T09:11:51Z",
-      "revised": "2026-12-17T15:16:46Z",
-      "released": "2026-12-16T18:31:56Z",
-      "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
-      "id": 2978,
-      "handle": "U1",
-      "slug": "septim-unattended-setup",
-      "title": "On Septim: keep the farm up overnight with no one watching",
-      "kind": "note",
-      "labels": [
-        "user",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "On Septim: pause Windows updates, start WSL at boot, give WSL 48 GB",
-      "body": "On Septim:\n\n1. Settings → Windows Update → Pause updates, for as long as Septim stands on overnight, so no update restarts it at night.\n2. In `%UserProfile%\\.wslconfig`, under `[wsl2]`, set `memory=48GB`; WSL takes half the 64 GB by default, and swap is 0.\n   Then run `wsl --shutdown`.\n3. Run the farm setup script there once more, with any open `lymfarm SSH` window still open.\n   It registers the scheduled task `lymfarm SSH`, which starts WSL at boot with no one logged on and points the port proxy at WSL's address,\n   so no task is made by hand.\n   Check that the window closes, the task is registered and running, and the port answers.\n   This helps only when the password asked at boot is the Windows sign-in; a BitLocker PIN before Windows starts holds every start.\n4. Run the script a second time: one `wsl.exe -u root -e sleep infinity` runs, and no second keeper `powershell.exe` is left.\n5. Reboot, log on to nothing, and run `ssh` to the farm port from Neve.\n   If the farm does not answer, read `%ProgramData%\\lymfarm\\keeper.log`; a missing log may mean the task cannot write there or did not start.\n   If `wsl.exe` does not start under the task's S4U logon, set the task to run with the account's stored password in Task Scheduler.\n\nThe setup script's boot start was never run on Windows before this; steps 3 to 5 are its first check.\nWith Septim down, every gate call falls back to Neve, slower but still running.\n",
-      "created": "2026-12-17T09:16:06Z",
-      "revised": "2026-12-17T15:20:07Z",
-      "project": "unattended-nights",
-      "triage_skip": "triage agent 2026-12-17: a user step only the operator can take on Septim; a user note is never a task."
-    },
-    {
-      "id": 2981,
-      "handle": "T32",
-      "slug": "test-prune-heavy-followup-e53fa5",
-      "title": "Cut internal/gatecli test cost in git calls, processes and sleep",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`internal/gatecli`'s tests cost about 4 100 git calls, 4 200 processes and 23 s of sleep at tier 2,\nby `lym gate report`'s `package_costs` on 2026-12-17.\nPart of that is the package's farm tests, which move out with the lymnet farm layer.\n\nOnce that move lands, read the package's counts again,\nand cut the tests that repeat coverage by merging, dropping or moving them to a later tier, as PATTERN-test-speed asks.\nThe sleep goes first: a test that waits on a timer waits on the event instead.\n\nState the aim and the result in git calls, processes and sleep seconds, never in wall seconds.\nNo test is replaced by a recording, snapshot or replay of git, a hub or a repository (PATTERN-test-stand-ins).\n",
-      "status": "running · Darn-Write",
-      "created": "2026-12-17T09:56:15Z",
-      "revised": "2026-12-17T13:21:28Z",
-      "released": "2026-12-17T10:15:50Z",
-      "profile": "light",
-      "project": "gate-speed"
-    },
-    {
       "id": 2982,
       "handle": "P3",
       "slug": "unattended-nights",
@@ -884,363 +147,359 @@
       "body": "",
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
-      "order": [
-        "farm-release-swap-back",
-        "run-machinery-core",
-        "autonomy-two-levels",
-        "board-triage-start-verb",
-        "run-relay-split",
-        "autonomy-board-module",
-        "stall-watch-open-concerns",
-        "account-cap-after-quota-reset",
-        "step-loop-idle-s-followup-bb9e53",
-        "farm-slots-from-approval",
-        "peer-start-root-steps",
-        "peer-service-pairing",
-        "peer-watch-relea-followup-e1f1b8",
-        "septim-unattended-setup"
-      ],
       "lane": "fast"
     },
     {
-      "id": 2986,
-      "handle": "T6",
-      "slug": "gate-package-rat-followup-6a6f0c",
-      "title": "Count direct process starts and timer waits in tests",
+      "id": 3029,
+      "handle": "E3",
+      "slug": "dobby-pass-wave-followup-004f87",
+      "title": "Measure dobby pass process starts and CPU per hour after deploy",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Once the change that gives no probe-tick pass to a run whose child is driving is deployed, measure the lym process starts and CPU seconds per hour on a hub whose dobby drives about ten runs. Compare the figures with the pre-change waves seen on Neve on 2026-12-18, which were about 30 processes and about a minute of CPU every 30 seconds. The change's run could not give the figure because it needs a deployed build under real load, so the ruling on F2 accepted the gap.\n\nThe arbiter of run dobby-pass-wave-cpu left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap. The before-and-after per-hour figure for process starts and CPU cannot come from a branch, so it is measured after deploy, and the run neither waits for it nor delivers it.\n\nThe change of run dobby-runs-in-process also needs its after figure here: once it is deployed, the dobby runs every batten pass inside its own process, one goroutine per pass, instead of one lym batten run process per pass. Measure with ps the resident memory and process count of the prime dobby and its lym batten run children while it drives nine runs. Compare with the before figure that run recorded on 2026-12-18 on the installed build: the loomyard dobby at about 361 MiB with four lym batten run children at about 287 to 313 MiB each, five processes and about 1536 MiB in all; the entry derived about 300 MB per pass process for nine runs.\n",
+      "created": "2026-12-18T08:57:52Z",
+      "revised": "2026-12-18T18:42:16Z",
+      "project": "gate-speed",
+      "triage_skip": "triage agent 2026-12-18: measuring needs a deployed build under real load on a hub driving about ten runs, which no agent run supplies."
+    },
+    {
+      "id": 3066,
+      "handle": "F1",
+      "slug": "recurring-friction-one-entry",
+      "title": "Keep one board entry per recurring friction, with a count of the runs it stopped",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "board",
+        "selfreport",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board",
+      "body": "## Seen\n\nOn 2026-12-18 the hub landed 55 tasks on `main`, and a large share were lym fixing friction from its own runs.\nEach run reflection becomes a GitHub issue, then a note, then a task.\nWhen the same stop comes back, it reads as a new thing:\nnothing on the board says that a stop has happened five times or which runs it stopped.\nWith triage at `immediate`, triage sees one note at a time, so it rarely bundles.\nIt makes one more task and chains it behind the others.\nAn example on that day: six burler tasks in `internal/shedadapters` stood in one chain\n(burler-fix-rerun-no-review, burler-fix-no-review-on-resume, burler-fix-no-accepted-review,\nburler-fix-gate-no-comment-lint, bouncer-gate-misses-guards, round-check-unpadded-card-names).\n\n## Idea\n\n- One entry per friction.\n  When a new reflection or issue names the same stop as an open entry, it is folded into that entry instead of becoming its own.\n  lym code decides \"the same stop\" from the row, the cause and the packages, never an LLM.\n- The entry counts the times it was seen and lists the runs it stopped.\n  `lym board list --text` shows the count, so the friction that stops the most runs reads first.\n- Triage folds a new note into a released task that has not started and touches the same packages,\n  instead of making a task of its own, keeping `beam.triage_cadence` at `immediate`.\n\n## Open\n\nThe operator is weighing the design (2026-12-18); nothing is built until they decide.\n",
+      "created": "2026-12-18T17:15:46Z",
+      "revised": "2026-12-18T17:15:46Z"
+    },
+    {
+      "id": 3068,
+      "handle": "T9",
+      "slug": "beam-stop-strand-followup-637556",
+      "title": "Dobby resumes a run already failed by a beam stop's resumable end",
       "kind": "task",
       "labels": [
         "enhancement",
-        "testkit",
-        "gate"
+        "dobby"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/dobbyengine"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "A run whose loop lym beam stop ended for resumption is re-stepped when the next dobby's pass is the first to find the dead loop.\nIf a caller outside a Go driver reports the dead loop first, the run is written failed with cause loop-ended-by-lym-for-resume.\nThe next dobby's pass then skips the run and leaves it halted.\nThe dobby's pass should pick up a failed run whose stop cause is the resumable lym end and re-step it, as the driver's resume_stop row does.\nThe run beam-stop-strands-runs accepted this gap as narrower than its goal.\n\nThe arbiter of run beam-stop-strands-runs left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Accept the gap and keep the code. A run whose beam-stopped loop was reported failed, by a caller outside a Go driver, before the next dobby's pass stays halted, and the summary's Design decisions bullet records it.\n",
+      "status": "running · Code-Burler-Review",
+      "created": "2026-12-18T18:15:32Z",
+      "revised": "2026-12-18T18:16:17Z",
+      "released": "2026-12-18T18:16:28Z",
+      "profile": "light"
+    },
+    {
+      "id": 3069,
+      "handle": "T7",
+      "slug": "raddle-cross-hub-depends",
+      "title": "Raddle proposals refuse a cross-hub depends_on",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "board"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/raddleparser",
+        "internal/loomshed/raddlefile.go"
+      ],
+      "isolated": false,
+      "brief": "raddle-propose finds depends-unknown for a \u003chub\u003e:\u003cslug\u003e wait the board itself holds",
+      "body": "## Seen\n\nThe raddle run of `tent-grants-by-c0d30c-decisions` (2026-12-18) needed its part to wait on the tenter hub's `ten:release-v0-14-0`.\n`raddle-propose` reported `depends-unknown`.\nIts parser resolves a `depends_on` only against the proposal's parts, this board's entries and `board_checked` entries,\nand `lym board get` returns no task for a `ten:` slug.\nListing the entry in `board_checked` passes the check, but Raddle-File then drops a `depends_on` on a `board_checked` entry that is not on the board, so the edge vanishes silently.\nThe run filed the part without the wait, and the orch added it with `lym board set-deps`.\nThat leaves a window where the part can start before the release exists.\n\n## Idea\n\nLet a proposal's `depends_on` take an entry of a hub `lym creel hubs` lists, named `\u003chub shortname\u003e:\u003cslug\u003e`, as `lym board set-deps` already does.\nCheck it against that hub's board, and have Raddle-File write it through unchanged.\n",
+      "status": "landing · Finalize",
+      "created": "2026-12-18T19:41:13Z",
+      "revised": "2026-12-18T19:41:47Z",
+      "released": "2026-12-18T19:41:52Z",
+      "profile": "solid"
+    },
+    {
+      "id": 3070,
+      "handle": "T6",
+      "slug": "tent-policy-agent-cache",
+      "title": "One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "shuttle",
+        "cwd",
+        "gate",
+        "codex",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "tent-local-tcp-blocks-vstest",
+        "tent-session-bytes-overrun"
+      ],
+      "touches": [
+        "internal/tenting",
+        "internal/langtable",
+        "internal/lymdirs",
+        "internal/hubgeom",
+        "internal/shuttleengine",
+        "internal/gatecli",
+        "docs",
+        "go.mod"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `tent-grants-by-c0d30c-decisions`.\n\nTakes: tenter's release after v0.13.0 carrying D1's fixture changes (the ${agent_cache} placeholder and grant, the removed agent Go cache grants, GOCACHE and GOMODCACHE out of env.set, the toolchain exec grants, the etc except list, the removed git grants, required: true) and D11's size key with 8 GiB on /tmp and 1 GiB on the home; lym at tenter v0.13.0 as tenter-bump-v0-12-0 lands it; per the record's added decision on one landing change, the plan names that release once tenter has cut it, and the run does not start before it exists: that release is tenter's v0.14.0, which the tenter hub's task ten:release-v0-14-0 tags, and the orch adds that cross-hub edge with lym board set-deps after filing.\nDelivers: every step of D1 to D13 in one landing change: go.mod at the new release with its fixture copied into internal/tenting/agentpolicy/grants.yaml (D1, D3, D7, D8, D9 budgets unchanged, D10, D11); the per-hub agent cache path in internal/lymdirs, ${agent_cache} filled and created by forAgent and by createGoCachesAhead from the row's {agent_cache} values, with the no-follow-links check beneath ~/.cache/lym-agent/ and its refusal (D4); Codex's readyHome adding the per-hub cache root only while tenting is on and the folder exists, and template.yaml dropping the go-build and go-mod roots (D4); a tent block per language row in internal/langtable/languages.yaml set through Confinement.Env for session starts, host-started code runs (hubgeom, shuttleengine.CodeRunConfinement) and nested starts, with tent names dropped from the LineWithEnv env list and from gatecli's confinedEnv (D2, D5); the resolved PATH for code runs and launches, the revival line unchanged, and the npmrc read probe (D6); refusedStart's two layer lines (D10); the old-copy refusal and the sentinel that codeRunConfinement, reviveLine and checkTenterStart mark with RefusalOperatorApproval (D13); docs/overview.md, docs/tenter-network.md, docs/languages.md, the study's preamble and its README index entry (D12).\nExports: a per-hub agent cache path function in internal/lymdirs, called by internal/tenting's start resolution, by createGoCachesAhead in internal/shuttleengine/tenter.go and by readyHome in internal/shuttleengine/codexengine; the language row's tent block in internal/langtable, read by internal/hubgeom, internal/shuttleengine and internal/gatecli; a sentinel of internal/tenting for operator-approval refusals, matched in codeRunConfinement, reviveLine and checkTenterStart; a PATH resolver called by codeRunPath and sessionPath in internal/shuttleengine/tentaccount.go; every caller lands in this part.\n\nThe part changes these packages:\n\n- internal/tenting (about 450 changed lines)\n- internal/tenting/agentpolicy (about 80 changed lines)\n- internal/langtable (about 170 changed lines)\n- internal/lymdirs (about 30 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/shuttleengine (about 320 changed lines)\n- internal/shuttleengine/codexengine (about 40 changed lines)\n- internal/gatecli (about 45 changed lines)\n- docs (about 40 changed lines)\n- docs/research (about 12 changed lines)\n- . (about 4 changed lines)\n",
+      "created": "2026-12-18T19:41:19Z",
+      "revised": "2026-12-18T21:24:48Z",
+      "released": "2026-12-18T19:41:19Z",
+      "profile": "solid",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "2c5d9b5561aefa52fc21d507f55ebd2f75a5c4f702793f1c1a4f12d5a64d71e5"
+    },
+    {
+      "id": 3071,
+      "handle": "R3",
+      "slug": "cold-restore-sent-bytes",
+      "title": "Measure a cold restore's sent bytes in each sandbox hub",
+      "kind": "note",
+      "labels": [
+        "research",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [
+        "tent-policy-agent-cache"
+      ],
+      "isolated": false,
+      "brief": "Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log",
+      "body": "## Why\n\nOnce each hub has one agent cache, a hub's first restore with a cold cache fetches every package.\nEvery request line and header counts against tenter's `session_bytes`.\nIf a hub's first cold restore sends more than that, tenter refuses it, and the restore fails until the operator raises the budget and approves the copy again on each machine.\nOn the record's figures that would hold for every TypeScript hub.\n\n## Work\n\nIn each sandbox hub (`lyt`, `cs`, `sbone`), start a tented session with an empty agent cache and run the language's restore under a tenter policy with `mode: log`.\nRecord the sent bytes the log reports against `session_bytes`.\nThe orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.\nReport a table of hub, language, sent bytes and the budget, and a proposed budget for each language whose restore passes the budget.\n",
+      "created": "2026-12-18T19:41:49Z",
+      "revised": "2026-12-18T19:41:49Z"
+    },
+    {
+      "id": 3076,
+      "handle": "T13",
+      "slug": "dobby-pass-pause-gate",
+      "title": "Hold an in-process pass's network calls under a pause",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "dobby",
+        "tender"
       ],
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-slots-from-approval",
-        "guards-refused-scoper-none",
-        "test-prune-heavy-followup-e53fa5"
+        "beam-stop-strand-followup-637556"
+      ],
+      "touches": [
+        "internal/pauserecord",
+        "internal/gitexec",
+        "internal/githubclient",
+        "internal/gitrepo",
+        "internal/fabricengine"
       ],
       "isolated": false,
-      "brief": "",
-      "body": "The gate ratchet (task `gate-package-ratchet`) counts the processes a test starts and its waits through `internal/testkit`, and leaves out two things:\n\n- A process a test starts with `exec.Command` outside git and tmux goes uncounted: about 277 lines in test files across more than 20 packages, most in `cmd/lym`, `internal/reedcli` and `internal/proc`.\n- A timer wait inside a `select` or a channel receive goes uncounted.\n\nThe arbiter of that run accepted the gap for the run (finding F11 of round 1 at Code-Bouncer), leaving CPU time as the measure of both.\nThe `costkit` package doc states the gap.\n\n## Work\n\n- Add a counted process start to `internal/testkit` and switch those tests to it.\n- Add a counted wait helper for polls and move the existing polls onto it.\n- Update the package doc that states the gap.\n- Newly counted operations raise package counts over their ratchet baselines; raise those baselines through the stated step the ratchet provides.\n\nA process that production code starts stays out of reach of a test kit.\n",
-      "created": "2026-12-17T11:02:08Z",
-      "revised": "2026-12-17T11:12:58Z",
-      "released": "2026-12-17T11:13:02Z",
-      "profile": "solid",
-      "project": "gate-speed"
+      "brief": "No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process",
+      "body": "## Seen\n\nWith passes running inside the dobby (`dobby-runs-in-process`), the dobby starts in the hub root, so `InstallNetworkGate` installs no gate.\nA hub-wide pause, a run's pause, an adopt's Bolt hold and a hibernate refuse a new pass, but a running pass's own git and GitHub calls go on, unmarked as in flight.\nA gate on the whole dobby process was tried and backed out: it holds the dobby's catch-up under a hibernate's own pause, which only the hibernate carrier, run after the catch-up, lifts.\n\n## Idea\n\nCarry the pass's slug and context on the call's context, and have `pauserecord.Network` and `Admit` read it before the installed gate's slug,\nthrough the `gitexec`, `githubclient`, `gitrepo` and `fabricengine` callers.\nThe gate wait ends when the pass's context ends, so a cancel frees a held pass, and the dobby's own loop stays ungated.\n",
+      "created": "2026-12-18T19:52:24Z",
+      "revised": "2026-12-18T19:53:10Z",
+      "released": "2026-12-18T19:53:23Z",
+      "profile": "solid"
     },
     {
-      "id": 2987,
-      "handle": "T20",
-      "slug": "beam-to-root-driven",
-      "title": "Make a self-driven beam root-driven again",
+      "id": 3077,
+      "handle": "T14",
+      "slug": "dobby-pass-panic-containment",
+      "title": "Contain a panic in a goroutine an in-process pass starts",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "dobby",
+        "batten"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "beam-stop-strand-followup-637556",
+        "dobby-pass-pause-gate"
+      ],
+      "touches": [
+        "internal/battencli",
+        "internal/fabricengine"
+      ],
+      "isolated": false,
+      "brief": "A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held",
+      "body": "## Seen\n\n`RunPassInProcess` recovers a panic only on the pass's own goroutine, so a panic in a goroutine the pass starts, such as `stopOnCancel`'s watcher in `internal/battencli/inprocess.go`, ends the dobby and every run it drives.\nA recovered panic leaves every file lock the pass held without a defer, such as the board write lock `fabricengine.Bolt.runPull` takes inside `runRule`, held by the long-lived dobby; a process exit used to free it.\nThe dobby gives a panicking run another pass on each probe tick, so it is retried, not halted.\n\n## Idea\n\nAdd a deferred recover to every goroutine the batten and shed pass path starts.\nAfter a recovered pass panic, halt that run with a mark the probe tick does not re-pass, and re-exec the dobby once no other pass is in flight, so the panicked pass's locks are freed.\n",
+      "created": "2026-12-18T19:52:28Z",
+      "revised": "2026-12-18T19:53:18Z",
+      "released": "2026-12-18T19:53:28Z",
+      "profile": "solid"
+    },
+    {
+      "id": 3078,
+      "handle": "E2",
+      "slug": "dobby-reexec-hold-bound",
+      "title": "Bound how long a replaced binary holds every pass",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Once a replaced lym binary is seen, no pass starts until every pass in flight ends",
+      "body": "## Seen\n\nWith passes in the dobby's process, the binary check re-execs onto a changed lym binary only once no pass is in flight, and no pass starts until then.\nA deploy follows every landing, so each landing holds every run's next pass until the longest pass in flight ends.\n\n## Idea\n\nMeasure how long the hold stands after a deploy, from the dobby's log, over a day of landings.\nIf it costs runs real time, let passes start again once the hold has stood past a set time, and re-exec at the next moment with no pass in flight.\n",
+      "created": "2026-12-18T19:52:32Z",
+      "revised": "2026-12-18T19:52:32Z",
+      "triage_skip": "triage agent 2026-12-18: it opens with measuring the hold over a day of landings in a deployed dobby, which no agent run supplies, and the change follows only if that measure shows a cost."
+    },
+    {
+      "id": 3083,
+      "handle": "T1",
+      "slug": "dobby-pass-wave-followup-0ae4d0",
+      "title": "Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive",
       "kind": "task",
       "labels": [
         "enhancement",
         "dobby",
-        "orch",
-        "cli"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The reverse of lym adopt: stop the beam dobby and orch and hand its tasks to the dobby above.",
-      "body": "`lym adopt \u003cslug\u003e` makes a root-driven beam self-driven: it records an owner, and `lym beam start` then runs the beam's own dobby and orch.\nNothing does the reverse, so a self-driven beam stays self-driven for the rest of its life.\n\n## Work\n\n- Add a verb that makes a self-driven beam root-driven again, run from the machine that owns it.\n- It stops the beam's dobby and orch, clears the beam's owner and sets the root-driven mark.\n  Then the dobby and orch of the nearest self-driven worktree above it drive its tasks and ask its landing, as for a new beam.\n- Runs in flight keep going and are picked up by the driving dobby above; nothing is restarted or lost.\n- It refuses, naming the way forward, on a machine that does not own the beam, and on a beam that is already root-driven.\n- Update the beam docs where they say only `lym adopt` changes how a beam is driven.\n\n## Tests\n\nOne test takes a self-driven beam with a released task to root-driven and shows the dobby above it starting that task.\n",
-      "created": "2026-12-17T11:33:55Z",
-      "revised": "2026-12-17T11:33:55Z",
-      "released": "2026-12-17T11:34:01Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2988,
-      "handle": "T5",
-      "slug": "loomcli-test-restructure",
-      "title": "Cut the git calls of loomcli tests through a pure loom core and in-process reads",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "loom",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Restructure internal/loomcli the way fabricengine was cut: rules into loomcore, reads in process, broad flow tests",
-      "body": "`internal/loomcli`'s tests run about 21 700 git calls at tier 2 and 19 400 at tier 1,\nby the package costs `lym gate report` prints.\nFolding its tier1 tests into broad family tests over hub templates (2e40ce8b3) left those counts high.\nEarlier single-run cuts of test packages have not held.\n\n## Aim\n\nCut the git calls of `internal/loomcli`'s tests by restructuring the package, the way `internal/fabricengine` was cut:\n\n1. Rules move into a pure core, `internal/loomcore`, as functions over a snapshot of what loom has read,\n   each with table-driven tests that run no git.\n   The CLI keeps the reads and the side effects and calls the core for each decision\n   (as in 3fbf277ca through 7a38ba6ea, and 836cd4121, for fabric).\n2. Reads of refs, HEAD, branches, worktrees and config run in process through `internal/dotgit` and `internal/gitrepo`'s go-git reads,\n   in place of a git process, as fabric's shared snapshot reader does (13a9cfabe).\n3. The remaining CLI tests are broad flow tests that drive only the exported verbs,\n   and a test that asserts a rule a core row decides is deleted.\n   The builder call-site cap in `internal/loomcli/builderbudget_test.go` drops to the count left.\n\nNo test is replaced by a recording, snapshot or replay of git, a hub or a repository (PATTERN-test-stand-ins).\n\n## Discussion settles\n\n- Which rules, read or decided in `internal/loomcli` today, move into `internal/loomcore`, grouped into tasks of one family each.\n- Which git reads move in process, and which must stay git processes.\n- Where the git calls come from now: a count per test family, taken through the package's cost line, decides the order of the tasks.\n- The target for the package at each tier in git calls, processes and sleep seconds, never in wall seconds,\n  held by the cost ratchet once reached.\n- What the split's tasks are, with their `depends_on`, so no two parallel tasks change the same files.\n\n## Done when\n\nThe decision record holds the plan; the tasks it splits into build it.\n",
-      "created": "2026-12-17T13:09:15Z",
-      "revised": "2026-12-17T14:04:10Z",
-      "released": "2026-12-17T14:04:10Z",
-      "project": "gate-speed",
-      "discussed": true,
-      "record_body_sha256": "cc60a2217db52d4091a01e5558b87fd8b5b4bd3f53dd3ab84a867d4c7f300f2b",
-      "motif_reason": "New design: which rules move into loomcore and which reads move in process is open, and the work splits into several tasks as the fabric restructure did"
-    },
-    {
-      "id": 2991,
-      "handle": "T11",
-      "slug": "planparser-extensionless-targets",
-      "title": "Count an extensionless card target for its parent directory",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom"
+        "batten"
       ],
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
-        "autonomy-two-levels",
-        "raddle-filed-line-false-park",
-        "raddle-approval-twice-to-orch",
-        "loomcli-test-restructure"
+        "beam-stop-strand-followup-637556",
+        "dobby-pass-panic-containment"
+      ],
+      "touches": [
+        "internal/battenshed",
+        "internal/battencli",
+        "internal/dobbyengine"
       ],
       "isolated": false,
-      "brief": "planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it.",
-      "body": "## Seen\n\nIn run lymnet-farm-layer, card 16 renamed extensionless data files such as `lymnet/farmserve/testdata/dpkg/neve-status`\nand the probes under `lymnet/testkit/farmkit/probes/`.\nThe card verify gate listed each of them as a Go package and failed.\n\n## Idea\n\n`internal/planparser` counts a card target that is an extensionless file for its parent directory, as it does for a file with an extension.\nThe run's commit 2c34bc1ec held such a fix in `internal/planparser/targetdirs.go` with a test in `cardpackages_test.go`;\nit was reverted there as out of scope and can serve as the starting point.\n",
-      "created": "2026-12-17T13:46:54Z",
-      "revised": "2026-12-17T13:47:17Z",
-      "released": "2026-12-17T13:47:23Z",
-      "profile": "light"
+      "brief": "",
+      "body": "Both parts need one thing: a record of an llm driver's strand state that battenshed reads from a file, without a process, telling a live driver strand from a dead one, such as a heartbeat the driver writes.\nThe strand reading today is the DriverStrand seam wired in battencli, through the multiplexer.\n\n## Skip idle probe passes\n\nThe dobby skips probe passes for an llm-driven running child only while a step holds the child's run lock.\nBetween steps, a live llm driver still gets a three-process pass on every probe interval,\nbecause the only way to read strand liveness today goes through the multiplexer.\nWith the record, the dobby skips those passes too.\n\nThe arbiter of run dobby-pass-wave-followup-5af1cb left this outside the run when it ruled finding F2 of round 1 at Code-Bouncer.\n\n## Late strand after a `none` revived marker\n\nHaltQuiet treats a `none` revived marker as a spent revive.\nWhen a driver strand appears later in the same halt and then dies,\nits once-per-episode revive waits for a status write or a due binary re-step, which never comes for a hand-back halt.\nThe fix: HaltQuiet treats `none` as spent only while the child's recorded driver-strand state still shows no strand, read from the record above.\n\nThe arbiter of run dobby-pass-wave-followup-5af1cb left this outside the run when it ruled finding F4 of round 1 at Code-Bouncer.\n",
+      "created": "2026-12-18T20:48:46Z",
+      "revised": "2026-12-18T21:00:43Z",
+      "released": "2026-12-18T21:00:48Z",
+      "profile": "solid",
+      "project": "gate-speed"
     },
     {
-      "id": 2992,
-      "handle": "F4",
-      "slug": "test-git-call-sources-decisions",
-      "title": "Decide on the fixture and git-layer findings of the git call sources study",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Pairs built per test and the git layer lookups carry most of seven heavy packages git calls",
-      "body": "The study `docs/research/test-git-call-sources.md` splits the tier2 git processes of `internal/battencli`, `internal/fabricengine`, `internal/boardengine`, `internal/pairteardown`, `internal/fabriccli`, `internal/beamcli` and `internal/landingshed` into fixture setup and code under test: 28,497 of 54,578, 52 percent, are fixture setup.\n\nFindings that ask for a decision:\n\n1. **Build pairs into hub templates once per test binary.** 70 percent of the fixture git, 19,828 processes or 36 percent of all seven packages' git, is pairs and one-repository or second-clone hubs built per test through production verbs (`hubforge.AddPair`, `AddPairWith`, `NewOneRepoHub`, `CloneSecond`). The study recommends one shared `hubforge` restructure that lets a test copy a hub already holding the pairs it needs. It saves only where tests share a template, as `internal/loomcli`'s move showed, so tests are first grouped by the hub they need.\n2. **The production git layer's lookups.** `gitexec`'s `remote get-url` before each remote command and its `config --list` per directory are 20 percent of all git processes, on both sides; `gitrepo.Repo.HasUnpushed` adds 2,149 more. Cutting them, such as by reading the URL and config in process, is a production change and needs a decision.\n3. **`internal/battencli` and `internal/fabriccli`.** Their code side is the larger, 57 and 60 percent; the study puts a per-package restructure after `internal/loomcli`'s pattern after the template restructure.\n4. **Keep the census flags.** `internal/testkit/costkit`'s opt-in `-costkit.git-census` flags landed with the study so the count can be repeated after a restructure; decide whether to keep them.\n",
-      "created": "2026-12-17T14:23:02Z",
-      "revised": "2026-12-17T14:23:06Z",
-      "project": "gate-speed",
-      "filed_by": "test-git-call-sources"
-    },
-    {
-      "id": 2993,
-      "handle": "T22",
-      "slug": "tenting-approved-followup-6eea60",
-      "title": "tenter namespaces probe survives a replaced binary",
+      "id": 3084,
+      "handle": "T4",
+      "slug": "tent-local-tcp-blocks-vstest",
+      "title": "A tent denies local TCP, so no .NET test runs in it",
       "kind": "task",
       "labels": [
-        "enhancement",
+        "bug",
+        "shuttle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/tenting"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "The shipped agent policy in `internal/tenting/agentpolicy/grants.yaml` sets `network.local_tcp: deny`.\nvstest's test host binds a loopback socket to talk to its runner, and the tent denies the bind with `SocketException` 13,\nso tier0 in a tented Darn-Write on `cs` ran no tests (run cs-quantity-isnegative, 2026-12-18).\nUnder the older policy, cs-quantity-iszero's tests passed in a tent on 2026-12-17.\n\nA fix lets a tented start bind and connect on loopback for the language rows that need it, at least C#,\nwithout opening other local TCP.\n",
+      "status": "running · Darn-Write",
+      "created": "2026-12-18T21:11:25Z",
+      "revised": "2026-12-18T21:11:46Z",
+      "released": "2026-12-18T21:24:50Z",
+      "profile": "light",
+      "project": "closed-area"
+    },
+    {
+      "id": 3085,
+      "handle": "T5",
+      "slug": "tent-session-bytes-overrun",
+      "title": "Tented sessions overrun the 16384 session_bytes budget",
+      "kind": "task",
+      "labels": [
+        "bug",
         "shuttle"
       ],
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "run-machinery-core",
-        "shuttle-run-no-skill-flag",
-        "step-loop-idle-s-followup-bb9e53"
+        "tent-local-tcp-blocks-vstest"
+      ],
+      "touches": [
+        "internal/tenting/agentpolicy",
+        "docs/tenter-network.md"
       ],
       "isolated": false,
       "brief": "",
-      "body": "tenter v0.10.0's runNamespacesProbe (cli/namespace_linux.go) mounts its own binary by the path /proc/self/exe gives. Once an install renames a new lym over the running binary, that path reads \"\u003cpath\u003e (deleted)\" and cannot be mounted. A start under way then reports an enforced namespaces layer as missing.\nlym now starts tenter again for the check starts and the git runner (internal/tenting StartThroughReplacement). A session's own start in a pane, launched or revived through Confinement.Argv in internal/claudecli/machine.go, can still be refused in that window.\nEither make the probe independent of the binary's path in the tenter module, for example by mounting through /proc/self/exe or an fd to the open binary, or route pane starts through the same retry. Arbiter ruling on F1 of task tenting-approved-policy-refused.\n\nThe arbiter of run tenting-approved-policy-refused left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: The gap is accepted. Starting tenter again in the starts lym waits on, when its binary was replaced during the start, meets the Goal's \"fix that cause\" for the brokered commit within this repository. The probe's dependence on the binary's path, which also exposes pane launches and revivals, is left to the follow-up.\n",
-      "created": "2026-12-17T14:23:09Z",
-      "revised": "2026-12-17T14:23:41Z",
-      "released": "2026-12-17T14:23:48Z",
-      "profile": "light"
-    },
-    {
-      "id": 2994,
-      "handle": "T3",
-      "slug": "farm-own-user-test-leftover",
-      "title": "A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "cleanup"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "peer-watch-relea-followup-e1f1b8",
-        "creel-machine-mail-peer-links",
-        "farm-slots-from-approval",
-        "peer-start-root-steps",
-        "peer-service-pairing",
-        "farm-release-swap-back"
-      ],
-      "isolated": false,
-      "brief": "TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-\u003cuid\u003e when killed, and every lym cleanup --apply fails on it.",
-      "body": "## Seen\n\nIn run lymnet-farm-layer, two cleanupcli tests failed at the landing gate.\nThe cleanup verb's temp segment sweeps the shared `/tmp/lym-1000` root,\nand it could not remove `/tmp/lym-1000/r24hl/TestAnOwnUserRunnerTakesRunsOverThePeerLink…/010/lym/farm-own-user/stores/neve`,\nowned by sub-uid 100000 with mode 0700.\nA killed run of that farm test left it, since its `t.Cleanup` never ran.\nUntil the tree is removed with `unshare --map-auto --map-root-user rm -rf`, every `lym cleanup --apply` on the machine fails on it.\n\n## Idea\n\nThe cleanup verb's temp sweep removes a dead run's sub-uid tree itself, through the same user namespace mapping the test used,\nor the own-user farm test creates its store so that the user who owns `/tmp/lym-\u003cuid\u003e` can remove it.\nCleanup tests never depend on what other runs left in the shared temp root.\n",
-      "created": "2026-12-17T15:05:14Z",
-      "revised": "2026-12-17T15:05:42Z",
-      "released": "2026-12-17T15:05:48Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2995,
-      "handle": "T9",
-      "slug": "farm-skipped-tests-run-local",
-      "title": "Run locally the tests a farm finalize call skipped",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A finalize call on a farm peer leaves out the Landlock, subuid and toolchain tests; the landing runs them on the local machine.",
-      "body": "## Seen\n\n`docs/research/finalize-webster-gate-time.md` section 1:\na finalize call on Septim skips 32 tests that Neve runs, the Landlock, subordinate id mapping and toolchain tests,\nabout 195 s of Neve's package time.\nNothing runs them before a landing unless the call falls back to Neve.\nSeptim is not always reachable, so the gate cannot rely on either machine alone.\n\n## What to build\n\nWhen a finalize call ran on a farm peer, the landing also runs on the local machine the tests that call skipped for the peer's missing capabilities,\nand the landing waits on both results.\nThe tests are chosen by the skip reason each test gives, never by a list kept by hand.\nA call that already ran on the local machine runs nothing more.\n\n## Measure\n\nState the added cost per landing in processes and tests run, read from `lym gate report`, never in wall seconds.\n",
-      "created": "2026-12-17T15:12:15Z",
-      "revised": "2026-12-17T15:12:15Z",
-      "released": "2026-12-17T15:12:34Z",
-      "project": "gate-speed"
-    },
-    {
-      "id": 2996,
-      "handle": "T33",
-      "slug": "neve-gate-parallelism-bench",
-      "title": "Measure gate parallelism on Neve at -p 4, 6 and 8",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Research: does a higher -p and GOMAXPROCS shorten a whole-tree tier2 call on Neve without slowing the agents.",
-      "body": "## Question\n\nNeve runs each gate tier with `-p=4` and `GOMAXPROCS=4` on 12 threads when the farm is not reachable,\nwhich is the common case whenever Septim is down (`docs/research/finalize-webster-gate-time.md`, finding 4).\nFind whether a higher value shortens a whole-tree tier2 call on Neve without slowing the agents' work beside it.\n\n## Caps\n\n- Three settings: `-p=4`/`GOMAXPROCS=4`, `-p=6`/`GOMAXPROCS=6` and `-p=8`/`GOMAXPROCS=8`.\n- One whole-tree tier2 call per setting on Neve with `--host local`, at most one repeat each, six calls at most.\n- The calls run from the run's own worktree, one at a time, at a moment when the hub runs at most two other runs; the report notes how many ran.\n- Times are compared only between these calls on the same machine.\n- No change to the gate's config or code.\n\n## Report\n\nThe report lands under `docs/research/` as the run's commit.\nIt gives each setting's wall time, CPU time and processes from `lym gate report`,\nand the load of other runs during each call, and recommends a value or none.\n",
-      "created": "2026-12-17T15:12:20Z",
-      "revised": "2026-12-17T15:12:20Z",
-      "released": "2026-12-17T15:12:38Z",
-      "profile": "research",
-      "project": "gate-speed"
-    },
-    {
-      "id": 2997,
-      "handle": "T35",
-      "slug": "tmuxkit-closure-cut",
-      "title": "Cut the import closure every test pulls in through tmuxkit",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "273 of 274 test packages import tmuxkit, so a change to lymdirs, fsx or logger runs the whole tree.",
-      "body": "## Seen\n\n`docs/research/finalize-webster-gate-time.md` sections 3 and 5:\n273 of 274 tested packages import `internal/testkit/tmuxkit` from their tests,\nand its production closure holds 12 more packages, among them `lymdirs`, `fsx`, `logger`, `lymcwd`, `lock` and `proc`.\nA change to any of these, or to `go.mod` or `go.sum`, runs the whole tree under every diff scope;\n110 of 698 landings since 2026-12-01 did so.\nThis costs most when the gate falls back to Neve, which it does whenever Septim is down.\n\n## What to build\n\nCut the import closure every test package pulls in through `tmuxkit`:\na package whose tests use no tmux imports no tmux kit,\nand what every test binary needs from its `TestMain` comes from a leaf kit that imports as few lym packages as it can.\nAfter the change, a change to `internal/lymdirs` alone reaches only the packages that import it through code they use.\n\n## Bounds\n\n- No test is cut or replaced; the tests that start tmux still start a real tmux server.\n- A package whose `TestMain` sets up shared state keeps it; only what it imports moves.\n- The report names, in the change description, how many tested packages a change to each of the 13 closure packages reaches before and after.\n",
-      "created": "2026-12-17T15:12:25Z",
-      "revised": "2026-12-17T15:12:25Z",
-      "released": "2026-12-17T15:12:41Z",
+      "body": "The shipped agent policy sets the proxy budget `session_bytes: 16384`.\nDuring run cs-quantity-isnegative on `cs`, tenter reported six `session_bytes` overruns of about 16.7k between 21:09 and 21:10 UTC on 2026-12-18.\nThe run kept going.\nA fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless.\n",
+      "created": "2026-12-18T21:11:30Z",
+      "revised": "2026-12-18T21:24:45Z",
+      "released": "2026-12-18T21:24:50Z",
       "profile": "solid",
-      "project": "gate-speed"
+      "project": "closed-area"
     },
     {
-      "id": 2998,
+      "id": 3086,
       "handle": "R1",
-      "slug": "trial-step3-rerun-cs-sbone",
-      "title": "Rerun step 3 of the tenter trial on cs and sbone",
+      "slug": "trial-step3-rer-c9a015-decisions",
+      "title": "Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind",
       "kind": "note",
       "labels": [
-        "research"
+        "research",
+        "shuttle"
       ],
       "issues": [],
       "depends_on": [
-        "tenting-dotnet-nuget-denied"
+        "tent-local-tcp-blocks-vstest"
       ],
       "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,\nand `shuttle.tenting` is off there for that reason; it is on in `lyt` only.\nThe findings behind step 3 are built, but for the tented `dotnet` build on `cs`, which `tenting-dotnet-nuget-denied` studies.\n\n## Idea\n\nOnce that study lands and any grant it proposes is decided, turn `shuttle.tenting` on in `cs` and `sbone` again\nand rerun step 3 of the trial on both, one run each and at most one repeat.\nIf it passes, tenting stays on there; if not, it is turned off again and each new failure is its own note.\n",
-      "created": "2026-12-17T15:20:34Z",
-      "revised": "2026-12-17T15:20:34Z"
+      "brief": "cs is red at the tented tests; sbone and lyt are green with tenting left on",
+      "body": "Rerun step 3 of the tenter trial on `cs` once `tent-local-tcp-blocks-vstest` has landed and its release is deployed.\nThe last report is `docs/research/trial-step3-rer-1b9c97-decisions.md`: `cs` was red because no .NET test ran in a tent, while `sbone` and `lyt` were green and keep tenting on.\n\n## Steps\n\n1. Check that the deployed lym holds the policy with `network.local_tcp: allow`.\n2. Remove the cancelled run `cs-quantity-isnegative` and its pair on `cs`.\n3. Turn `shuttle.tenting` on in `cs` with `lym config shuttle --layer default --set tenting=true` from its prime.\n4. Run step 3 on `cs` as the earlier report did: one task, one run, no repeats.\n5. If the tented tests fail again, turn `tenting` off on `cs` and record the failure.\n\n## Report\n\nA new report under `docs/research/` naming the outcome, any refusal or test failure text, and the load during each call.\n",
+      "created": "2026-12-18T21:16:55Z",
+      "revised": "2026-12-18T21:30:49Z",
+      "project": "closed-area",
+      "filed_by": "trial-step3-rer-1b9c97-decisions"
     },
     {
-      "id": 2999,
-      "handle": "T37",
-      "slug": "hubforge-pair-templates",
-      "title": "Build pairs into hubforge templates once per test binary",
+      "id": 3087,
+      "handle": "T3",
+      "slug": "creel-machine-mail-link-gate",
+      "title": "Creel machine mail passes the send gate over a mail-carrying peer link without Slack",
       "kind": "task",
       "labels": [
         "enhancement",
+        "creel",
+        "slack",
+        "farm",
         "testkit",
-        "fabric",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "motif",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Fixture git is 52 percent of seven git-heavy packages, most of it a pair built per test; build pairs into shared templates.",
-      "body": "## Seen\n\n`docs/research/test-git-call-sources.md`: across seven git-heavy test packages\n(`fabricengine`, `battencli`, `boardengine`, `pairteardown`, `fabriccli`, `beamcli`, `landingshed`),\nfixture setup ran 28,497 of 54,578 git processes, 52 percent.\nMost of it is a pair built per test through `fabricengine.Add`, 19,828 processes, 36 percent of all their git.\nThe study recommends one restructure of the shared fixture code, not one per package.\n\n## Aim\n\nTests get a copied hub that already holds the pairs, anchors and options they need,\nbuilt once per test binary by `internal/hubforge` through the repository's real code,\nin place of a copy followed by `AddPair` or `AddPairWith`.\nThe same goes for hubs from `NewOneRepoHub` and `CloneSecond`.\nA copy of a template the same binary built is a real hub, which `pattern/PATTERN-test-stand-ins.md` allows;\nno test replaces git, a hub or a repository with a recording, a snapshot or a replay.\n\n## What Discussion settles\n\n- How a package's tests are grouped by the hub they need, so that each template is shared by several tests;\n  a template only one test copies saves nothing,\n  as `internal/loomcli`'s move of pairs into templates showed (git 16,334 against 15,587 before).\n- How a template declares its pairs and options, and how a test that changes a pair still gets one of its own.\n- The order of the packages, and the steps the work splits into.\n- The target per package in git calls, processes and sleep seconds from `lym gate report`'s `package_costs`, never in wall seconds.\n",
-      "created": "2026-12-17T15:20:44Z",
-      "revised": "2026-12-17T15:20:44Z",
-      "released": "2026-12-17T15:22:18Z",
-      "project": "gate-speed",
-      "motif_reason": "A restructure of the shared fixture code across seven packages, planned in steps, as the fabricengine cut was."
-    },
-    {
-      "id": 3000,
-      "handle": "T38",
-      "slug": "git-lookups-in-process",
-      "title": "Read remote URLs and repository config in process",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "git",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "git config --list and remote get-url are 20 percent of the heavy test packages git processes, and run in production too.",
-      "body": "## Seen\n\n`docs/research/test-git-call-sources.md`: `git config --list` and `git remote get-url`,\nwhich the production git layer (`internal/gitexec`, `internal/gitrepo`) starts before the call it was asked for,\nare 20 percent of all git processes in seven git-heavy test packages, on the fixture side and the code side alike.\nThey run in production too.\n\n## What to build\n\nThe production git layer reads a remote's URL and a repository's config in process, through go-git or `internal/dotgit`,\nand keeps a config read across the worktrees of one repository for the life of one call where that is safe.\nEvery write of config and every network call stays with git.\nA read in process gives the same answer git does, including `include` and `includeIf` sections and the worktree's own config.\n\n## Measure\n\nState the result in git calls and processes of the seven packages from `lym gate report`'s `package_costs`, never in wall seconds.\n",
-      "created": "2026-12-17T15:20:49Z",
-      "revised": "2026-12-17T15:20:49Z",
-      "released": "2026-12-17T15:22:23Z",
-      "project": "gate-speed"
-    },
-    {
-      "id": 3001,
-      "handle": "T39",
-      "slug": "costkit-kernel-counts",
-      "title": "Count I/O, page faults and context switches per test package",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "CPU time rises with load; add kernel child counts that hold across machines and loads to costkit.",
-      "body": "## Seen\n\n`internal/testkit/costkit` holds each test package to its baseline in git calls, processes, tmux servers, sleep seconds and CPU time.\nCPU time rises with the machine's load: in run `tented-stuck-writer-no-revive`,\n`internal/tendercli` read 6.6 CPU seconds over a baseline of 3.8 while its git calls rose only from 1,228 to 1,235,\nand the same tests' tier1 run cost 3.86 s.\nWall and CPU time also differ between Neve, Septim and OSL46.\n\n## What to build\n\ncostkit adds counts the kernel keeps for a process's children, with no root and on every Linux and WSL2 machine:\nbytes and calls of read and write from `/proc/self/io` (`rchar`, `wchar`, `syscr`, `syscw`),\nminor and major page faults and voluntary and involuntary context switches from `getrusage(RUSAGE_CHILDREN)`.\nThe test binary makes itself a child subreaper with `PR_SET_CHILD_SUBREAPER`, so a daemonized child such as a tmux server is reaped and counted.\n`lym test cost:` lines, `package-baselines.json` and `lym gate report`'s `package_costs` carry the new counts.\nCPU time stays a count compared on the same machine only.\n\n## Measure\n\nRun one package's tier2 ten times on Neve with `--host local`, at most once more if a run fails,\nand report each count's spread across the ten runs beside CPU time's, under `docs/research/`.\nGate the new counts only once their spread is known; until then they are recorded and reported, not gated.\n",
-      "created": "2026-12-17T15:20:55Z",
-      "revised": "2026-12-17T15:20:55Z",
-      "released": "2026-12-17T15:22:28Z",
-      "project": "gate-speed"
-    },
-    {
-      "id": 3002,
-      "handle": "T40",
-      "slug": "stencil-repeats-settle",
-      "title": "Settle the stencil texts that disagree and guard against new copies",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil",
         "pattern"
       ],
       "issues": [],
@@ -1248,101 +507,105 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md` lists the jobs lym's agent texts state more than once and gives one shared text for each.\nThis is its task 1 of five that change `contracts/stencils`, which run in series.\n\n## Operator decisions (2026-12-17)\n\n- The rule on a whole tmux-tier run may stand in two places, one for the stencils and one for the orch.\n- Weaver reports `OK` over a batch gate failure its cards did not cause, as Webster does, and lists each such failure.\n- The orch files a lym bug in LoomYard's own hub on the board, never with `lym selfreport create`.\n- The 72-character title cap holds for every change description, stated in the spec and checked by `lym loom validate-description`.\n- The scan against new copies starts from a list of today's repeats that may only shrink.\n\n## What to build\n\nSettle the plain disagreements: fix rows 1, 2, 3, 7 and 11 of the report's first table in place, by the decisions above where they apply.\nAdd the PATTERN entry and the repeated-line check with its shrinking list.\nAdd the phrase table, with the edit rule as its first row.\nIt comes first so that no new copy lands while the other tasks run.\n",
-      "created": "2026-12-17T15:21:23Z",
-      "revised": "2026-12-17T15:21:23Z",
-      "released": "2026-12-17T15:22:33Z"
+      "body": "Filed from the Sketch `creel-machine-ma-followup-2b2ddd`.\n\nTakes: The decision record whole. The send check `MachineBridge.SendReady` in internal/creelengine/crossmachine.go takes the sender's name only; `postMachine` and `replyAcrossMachinesLocked` call it, and a reply has `original.SendingMachine` at hand. The relay's handover `(*bridgeSender).linkCarriedMachines` in internal/slackengine/bridgeout.go holds the one copy of the linked-and-mail rule today, over `peerservice.ReadMeetings`. `runList` in internal/peercli/list.go prints `link: \"approved here\"` and reads no meeting; `join.go` in the same package already imports peerservice. The way forward of a held or returned machine message is `machineHoldWayForward` in internal/creelengine/machinemail.go.\nDelivers: D1 whole: `SendReady` takes the receiving machine, both callers in crossmachine.go hand it (the address's machine for a post, the original's sending machine for a reply), and creelcli's `slackBridge` passes the hub's or a beam's orch to an orch on a linked, mail-taking meeting with only the shortname from `hubgeom.SlackGeometry`, falling back to the Slack readiness check otherwise and on a record that does not read; creelfake's `Bridge` follows the new signature. D2 whole: every Slack-route refusal with no link names the link step of its meeting state, and the refusal of a sender that is no hub or beam orch names no slack button. D3 whole: one function in lymnet/peerservice beside `ReadMeetings` answers the machines a linked, mail-taking meeting reaches, and both the gate and `linkCarriedMachines` call it, each keeping its own answer to a record that does not read. D4 whole: `machineHoldWayForward` names the peer link steps for `bridge-unsettled` and `button-off`, and `lym peer list` prints each approved peer's `linked` and `mail` from `peerservice.ReadMeetings`. D5 whole: the wording in crossmachine.go, creelengine doc.go, `Options.Bridge` in server.go, `bridge` in pool.go, slackengine doc.go, the post verb's help in creelcli cli.go and the Across machines rule of pattern/PATTERN-agent-addressing.md; the PATTERN.md overview line keeps its text.\nExports: The shared reader of mail-carrying linked machines in lymnet/peerservice, called in production by creelcli's `slackBridge.SendReady` and slackengine's `linkCarriedMachines`, both in this part; the receiving-machine parameter of `MachineBridge.SendReady`, called by `postMachine` and `replyAcrossMachinesLocked` in this part; the meeting-record seam on creelcli's `slackBridge`, filled by `newSlackBridge` in this part; the `linked` and `mail` fields of `lym peer list`, read by the operator and named by D4's way forward in this part.\n\nThe part changes these packages:\n\n- internal/creelcli (about 510 changed lines)\n- internal/creelengine (about 120 changed lines)\n- internal/testkit/creelfake (about 10 changed lines)\n- internal/slackengine (about 30 changed lines)\n- lymnet/peerservice (about 30 changed lines)\n- internal/peercli (about 75 changed lines)\n- pattern (about 5 changed lines)\n",
+      "status": "running · Code-Burler-Review",
+      "created": "2026-12-18T21:28:24Z",
+      "revised": "2026-12-18T21:28:24Z",
+      "released": "2026-12-18T21:28:24Z",
+      "profile": "light",
+      "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "559807e6c09cbd3cc52c24191bf2765acff96b31658b63be6186143194fe5693"
     },
     {
-      "id": 3003,
-      "handle": "T41",
-      "slug": "stencil-fragment-includes",
-      "title": "Let every stencil include a fragment",
+      "id": 3088,
+      "handle": "T2",
+      "slug": "cost-baseline-gate-noise-floor",
+      "title": "Cost-baseline gate halts a run for a 0.1 s CPU overshoot",
       "kind": "task",
       "labels": [
-        "enhancement",
+        "bug",
+        "gate",
+        "shed"
+      ],
+      "issues": [
+        508
+      ],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-policy-agent-cache"
+      ],
+      "touches": [
+        "internal/gatecli",
+        "internal/gateslot"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #508](https://github.com/Knatte18/loomyard/issues/508).\n\n## What happened\n\nTwo runs halted `blocked` (anomaly `escalation-to-human`) because a tier1 package passed all its tests but rose a fraction of a CPU second past its cost baseline.\nLym stopped with \"No rerun or fixer mends it\" and sent the run to a human.\n\nRun `halt-note-flattens-stop-report`, Darn-Write:\n\n```\ntier1 github.com/Knatte18/loomyard/internal/loomshed rose past its cost baseline on septim: CPU seconds 7.2, 0.1 past the 7.1 a baseline of 4.7 allows\n```\n\nThe same run's log shows `PASS`, `ok ... internal/loomshed 25.242s` and `lym test cost: {... \"user_seconds\":4.8014,\"system_seconds\":3.078087}`, and the gate line reads `discovered 1220 passed 1220 failed 0`.\n\nRun `dobby-runs-in-process`, Code-Burler-Fix round 2, four packages at once:\n\n```\ninternal/battencli: CPU seconds 46.8, 2.9 past the 43.8 a baseline of 29.2 allows\ninternal/beamcli: CPU seconds 18.8, 0.4 past the 18.4 a baseline of 12.3 allows\ninternal/fabriccli: CPU seconds 23.3, 0.1 past the 23.2 a baseline of 15.5 allows\ninternal/shedverbs: CPU seconds 3.1, 0.1 past the 3.0 a baseline of 2.0 allows\n```\n\n## Why it is abnormal\n\nThree of the five overshoots are 0.1 s, and the largest is 2.9 s on a 43.8 s allowance.\nCPU seconds are a noisy measure on a loaded shared host, and the budget check fails the run on the first sample past the allowance.\nA halt to a human for a 0.1 s overshoot of a measured, noisy quantity costs a whole review or fix round and a manual `lym loom resume`.\nThe `dobby-runs-in-process` run was already in its second fix round when this stopped it.\n\n## What to do\n\n- Re-measure a package that is over its allowance by a small margin before it fails the gate, and fail it only when the repeated samples stay over.\n- Or give the allowance a noise floor, such as an absolute slack in CPU seconds added to the ratio.\n- Say in the halt note which of the two applies, so the operator can tell a real rise from noise.\n\nProvenance: halt-note-flattens-stop-report/loom-halt.md, dobby-runs-in-process/loom-halt.md\n",
+      "created": "2026-12-18T21:38:17Z",
+      "revised": "2026-12-18T21:39:50Z",
+      "released": "2026-12-18T21:39:56Z",
+      "profile": "light"
+    },
+    {
+      "id": 3089,
+      "handle": "T8",
+      "slug": "tenter-bytes-notice-names-no-run",
+      "title": "Tenter session_bytes notice names no program, run or hub, and repeats every few seconds",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "shuttle",
+        "creel"
+      ],
+      "issues": [
+        510
+      ],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-policy-agent-cache",
+        "tent-local-tcp-blocks-vstest",
+        "tent-session-bytes-overrun",
+        "creel-machine-mail-link-gate"
+      ],
+      "touches": [
+        "internal/dobbyengine"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #510](https://github.com/Knatte18/loomyard/issues/510).\n\n## What was seen\n\nBetween 2026-12-18T21:09:02Z and 21:11:28Z the orch of hub `lym-test` got nine relay notices of this form, roughly one every 10 to 20 seconds:\n\n```\n[tenter] a tented program passed its session_bytes budget of 16384 with 16695; enforced; at 2026-12-18T21:09:02Z\n```\n\nThe figures vary between 16486 and 16711.\nThe forward's sender line is empty (`Message from , quoted as data:`).\n\n`lym tenter events --from 10m --summary ~/.local/state/tenter/lym-agent-events.jsonl` showed 112 connections and 104,101 bytes up to `api.nuget.org`, so a .NET restore in tented starts most likely spends the budget.\nThe events file is shared by every hub on the `lym-agent` key, so the orch cannot tell which hub, run or program it is.\n\n## What is wrong\n\n1. The notice names no program, strand, run or hub, so the orch that gets it cannot act on it or tell whether one of its runs is stalled.\n2. Repeated notices at this rate suggest a start that retries after each enforced cut, which spends tokens with no way to finish.\n   `docs/research/tent-grants-by-tool-query.md` item 7 already says 16384 bytes per start is too low for downloads; this is that case live.\n3. The relay forward carries an empty sender.\n\n## Idea\n\nPut the strand or run slug and hub in the notice, send it only to the orch of the hub whose start it is, and send one notice per start rather than one per overrun.\n",
+      "created": "2026-12-18T21:38:25Z",
+      "revised": "2026-12-18T21:39:53Z",
+      "released": "2026-12-18T21:40:00Z",
+      "profile": "solid"
+    },
+    {
+      "id": 3090,
+      "handle": "T10",
+      "slug": "review-fix-login-file-rule",
+      "title": "Review fix proposed a login-file placement that tenter refuses",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "burler",
         "stencil"
       ],
-      "issues": [],
+      "issues": [
+        509
+      ],
       "recipe": "darn",
-      "depends_on": [
-        "stencil-repeats-settle"
+      "depends_on": [],
+      "touches": [
+        "contracts/stencils/burler"
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 2 of five that change `contracts/stencils` in series.\n\n## What to build\n\nLet every stencil include a fragment.\n`ReadRubric`, the Bouncer and `internal/shedarbiter` read through `stencilstore.ReadForEngine`,\neach given the engine of the seat it renders for.\nA fragment may include one more level.\n",
-      "created": "2026-12-17T15:21:28Z",
-      "revised": "2026-12-17T15:21:28Z",
-      "released": "2026-12-17T15:22:39Z"
-    },
-    {
-      "id": 3004,
-      "handle": "T42",
-      "slug": "stencil-shared-review-rules",
-      "title": "State the rules writers and reviewers share once",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "stencil-fragment-includes"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 3 of five that change `contracts/stencils` in series.\nJob 4, test economy, already landed in a53d6ba5f as the shipped fragment `loom-fragment-test-economy`.\n\n## What to build\n\nState the rules writers and reviewers share once each, as the report's shared texts give them:\njobs 1 to 3, 5 and 6, 20 and 21, with row 10 of its first table.\nEvery stencil that states one of them today includes the shared fragment instead.\n",
-      "created": "2026-12-17T15:21:34Z",
-      "revised": "2026-12-17T15:21:34Z",
-      "released": "2026-12-17T15:22:44Z"
-    },
-    {
-      "id": 3005,
-      "handle": "T43",
-      "slug": "stencil-shared-code-rules",
-      "title": "State the rules for changing code once",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil",
-        "arbiter"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "stencil-shared-review-rules"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 4 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the rules for changing code once each, as the report's shared texts give them:\njobs 7 to 13, with rows 4 to 6 of its first table.\nEvery stencil that states one of them today, the arbiter's and the Bouncer's copies included, includes the shared fragment instead.\n",
-      "created": "2026-12-17T15:21:39Z",
-      "revised": "2026-12-17T15:21:39Z",
-      "released": "2026-12-17T15:22:49Z"
-    },
-    {
-      "id": 3006,
-      "handle": "T44",
-      "slug": "stencil-shared-run-calls",
-      "title": "State the calls on a run once",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "stencil-shared-code-rules",
-        "autonomy-board-module"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Source\n\n`docs/research/one-instruction-per-job.md`, task 5 of five that change `contracts/stencils` in series.\n\n## What to build\n\nState the calls on a run once each, as the report's shared texts give them:\njobs 14 to 17 and the orch's side of job 3, with rows 8 and 9 of its first table.\nEvery stencil and orch text that states one of them today includes the shared fragment instead.\nIt is built over the autonomy rules as the tasks filed from the Sketch `autonomy-full-module` leave them.\n",
-      "created": "2026-12-17T15:21:44Z",
-      "revised": "2026-12-17T15:21:44Z",
-      "released": "2026-12-17T15:22:54Z"
+      "body": "Imported from [issue #509](https://github.com/Knatte18/loomyard/issues/509).\n\n## What happened\n\nA fixer for code review round 1 of a tenter bump reported this friction note:\n\n```\nF1's proposed fix put the stand-in login file under lym's temp root, which tenter refuses because the policy grants that root.\nThe `fix` named the login-file rule as unverified only for reads by a nested start, not for where the file may lie,\nso finding this took a read of tenter's protected-file check.\n```\n\n## Why it is abnormal\n\nA review finding's proposed fix carried a placement that tenter's policy refuses.\nThe finding flagged only one part of the login-file rule as unverified, so the fixer learned the placement was refused only by reading tenter's protected-file check.\nNothing the review or fixer has on hand states where a login file may lie under the tenter policy.\n\n## What to do\n\n- Make the review stage state the login-file placement rule as a fact it checks, so a proposed fix does not put the file under a root the policy grants.\n- Or surface the protected-file rule to review and fix agents, for example in the tenter section of their stencils.\n\nProvenance: tenter-bump-v0-12-0/burler-code-r1.md\n",
+      "status": "running · Code-Burler-Review",
+      "created": "2026-12-18T21:38:32Z",
+      "revised": "2026-12-18T21:39:41Z",
+      "released": "2026-12-18T21:40:04Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",

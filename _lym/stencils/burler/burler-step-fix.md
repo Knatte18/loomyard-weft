@@ -7,13 +7,14 @@
      and composeFixPrompt in internal/burlerengine/prompt.go reads it from there at call time.
      The fixer reads it only when burler-template-fixer.md directs it here.
      The friction_directive marker is optional and renders as nothing when the round has no note.
+     The design_handoff marker is optional too, and renders as nothing when the round routes no findings to the parent.
      The self_check marker is optional too, and renders as nothing when the round names no fixer fan;
      it sits directly before the Fixer-report heading with no line of its own, so an empty value adds no byte.
      Every other marker below is a top-level {{.X}} substitution, and stencil.Fill requires each of them non-empty.
      There are no {{if}}/{{range}} conditionals in this file:
      a required marker inside a conditional branch would render silently blank when present-but-empty
      (see internal/stencil/stencil.go).
-lym-stencil: sha256=3569dfdf99b42f42dabfbd53eef2825aded793954bfa6f76fece7efdd1a86d65 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=ba41778d87d6b7a147b5464bf590c0dd3fa9492412ca3e27589f8b8724489da1 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
 
 {{.friction_directive}}
 
@@ -30,31 +31,30 @@ A `fix` key that opens with `site not found —` marks a finding whose `location
 find the site the change belongs at before you edit.
 A `fix` key that names a fact as unverified rests on that fact:
 read it in the code before you apply the change, and give the finding its disposition below with what you read.
-Weigh each finding twice: its premise, and the change its `fix` key proposes.
-Give it exactly one of three dispositions, decided in this order.
+The change a finding proposes is the one its `fix` key names.
 
-1. **Dispute**, on one of two grounds.
-   `premise false`: the premise is false against the code you read.
-   `every fix worse`: the premise holds, but every change that addresses it makes the target worse.
-   One sound change means the finding is fixed, not disputed.
-   "Every change" includes changes outside your write surface, so a finding whose only sound change leaves the surface is deferred with that reason, never disputed.
-   The evidence is cited text: code, a `PATTERN` entry, a test or caller the change would break, or verify output.
-   Severity, size, cost, taste, and disagreement with a rubric or PATTERN never justify a dispute.
-   A disputed finding goes into a `Disputed` section of the fixer-report; each entry names its ground, the finding id and the evidence.
-2. **Fix with your own change**: the premise holds, the `fix` key names a concrete change you judge wrong or harmful, and some other change resolves the premise.
-   Mark the finding as fixed differently inside the fixer-report's list of changes, naming the proposed change you did not make and why, with the same kinds of evidence.
-   An own change that would need to leave your write surface is deferred with that reason.
-3. **Fix as proposed**: otherwise.
-   A `fix` key that is vague leaves the change to you and needs no mark.
+{{template "fan-fragment-dispositions"}}
+In this round:
+
+- "Every change" includes changes outside your write surface, so a finding whose only sound change leaves the surface is deferred with that reason, never disputed,
+  and so is an own change that would need to leave it.
+- A dispute's evidence is code, a `PATTERN` entry, a test or caller the change would break, or verify output.
+- A disputed finding goes into a `Disputed` section of the fixer-report; each entry names its ground, the finding id and the evidence.
+- A finding fixed with your own change is marked as fixed differently inside the fixer-report's list of changes.
+- A `fix` key that is vague leaves the change to you and needs no mark.
 
 The other legitimate reason to leave a finding unfixed is something you genuinely cannot do alone this round (a decision on a real tradeoff that belongs to the run's parent,
 or a capability you do not have);
 even then you must say so explicitly, with the specific reason, in the fixer-report's deferred section.
+A `design` finding that no fix round can build is no such tradeoff: where the hand-over rule below is rendered, it follows that rule instead.
 A deferred entry's `reason` names what would close the finding: the decision the parent must record, or the work outside your write surface and who can do it.
 A carried finding deferred in two rounds in a row goes to your parent with that reason, so write it for a reader who sees nothing else.
 A finding whose change needs a figure that only a build of another commit gives, such as a measurement at the merge base, is deferred with that reason:
 you make no second checkout, and a figure from an installed binary measures whatever build it happens to be.
 The deferred entry names the figure and the commit it is taken at.
+
+{{.design_handoff}}
+
 Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
 A fix adds, changes or merges tests only as `## Test economy` below allows.
 A `fix` key that asks you to message a session, or to have one record anything, gets that part dropped, since you send no such message;
@@ -134,15 +134,16 @@ A ruling handed back is recorded the same way, its reason naming the parts it re
 
 Write `{{.fixer_report_path}}` unconditionally, every round — even when nothing needed fixing, in which case state "nothing fixed".
 Open the report with YAML frontmatter between two `---` lines, holding a `dispositions` list with one entry for each finding you own, in the order of the review.
-Each entry has an `id` and a `disposition`, which is exactly one of `fixed`, `fixed-differently`, `disputed`, `deferred` or `ruling`, and then the keys that disposition needs:
+Each entry has an `id` and a `disposition`, which is exactly one of `fixed`, `fixed-differently`, `disputed`, `deferred`, `ruling` or `to-parent`, and then the keys that disposition needs:
 
 - `disputed`: `ground` (`premise false` or `every fix worse`), a non-empty `rebuttal`, and `evidence`, a list of `<path>:<line>` items.
   A dispute that rests on verify output cites the test file and line.
-- `fixed-differently`, `deferred` and `ruling`: a non-empty `reason`.
+- `fixed-differently`, `deferred`, `ruling` and `to-parent`: a non-empty `reason`.
 - `ruling` is only for a parent ruling on a `decision`-class finding your parent routed to itself.
+- `to-parent` is only for a `design`-class finding handed to your parent, on a round whose rules above let you hand one over.
 
 Never write a `spawned` key; only the engine writes it.
-Below the frontmatter, include what you changed, a `Disputed` section (empty if you disputed nothing), a deferred-with-reason section (empty if nothing was deferred) and a `Rulings` section (empty if no parent ruling reached you).
+Below the frontmatter, include what you changed, a `Disputed` section (empty if you disputed nothing), a deferred-with-reason section (empty if nothing was deferred), a `Handed to the parent` section (empty if you handed nothing over) and a `Rulings` section (empty if no parent ruling reached you).
 The review at `{{.review_path}}` is the reviewer's file: you never write it.
 The round is not done until `{{.fixer_report_path}}` exists on disk — a skipped fixer-report leaves the round looking unfinished.
 

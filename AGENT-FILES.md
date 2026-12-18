@@ -79,3 +79,16 @@ Never `cd`: reach another directory through an absolute path, `git -C <dir>` or 
 ```
 
 </details>
+
+<details>
+<summary><code>lym-build-places</code> — Build nothing under `.scratch`, `.lym` or `_lym`</summary>
+
+```markdown
+## Build nothing under `.scratch`, `.lym` or `_lym`
+
+- `.scratch`, `.lym` and `_lym` hold scratch files and records, never a build: never build, restore or compile anything under them, and never create a git worktree, clone or checkout of a project there.
+- A throwaway repository made under `.scratch/` to check how git behaves holds no project and is never built, so it may live there.
+- A build under the `.scratch` link sees each project under two paths and fails.
+```
+
+</details>
