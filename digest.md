@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:03:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:04:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## costkit-kernel-counts
+
+- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## neve-gate-parallelism-bench
 
@@ -263,11 +269,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T40 stencil-repeats-settle (task)
-
-## T39 costkit-kernel-counts
-
-- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
 
 ## T19 skills-only-load-sources
 
