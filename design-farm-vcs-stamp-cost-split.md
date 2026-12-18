@@ -1,6 +1,6 @@
 # Package costs differ by host through VCS stamping
 
-`farm-vcs-stamp-cost-split` · Task · bug, gate, farm, testkit
+`farm-vcs-stamp-cost-split` · Task · bug, gate, farm, testkit · starting · Worktree-Create
 
 Depends on: [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md)
 
