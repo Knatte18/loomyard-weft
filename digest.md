@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:46:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:47:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## round-check-unpadded-card-names
+
+- 12-18 18:47 landing by ly:DOBBY: round-check-unpadded-card-names: landed as 670fd1b75213
+- 12-18 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: released, status draft → none, because Release of the task made from note B2 by the triage release write.
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Chain after the B1 task, which already waits on the rest of its note waits.
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Waits its note B2 named, the last being the task made from B1.
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: handle B2 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B2 made a darn task by the bug rule of lym board entry-types; it touches burlerengine apart from B1.
+- 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
 
 ## B2 restore-recipe-missing-path
 
@@ -165,15 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
 - 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
 - 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
-
-## round-check-unpadded-card-names
-
-- 12-18 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: released, status draft → none, because Release of the task made from note B2 by the triage release write.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Chain after the B1 task, which already waits on the rest of its note waits.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Waits its note B2 named, the last being the task made from B1.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: handle B2 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B2 made a darn task by the bug rule of lym board entry-types; it touches burlerengine apart from B1.
-- 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
 
 ## typing-lag-no-status-job
 
