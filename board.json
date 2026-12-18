@@ -843,6 +843,27 @@
       "body": "Imported from [issue #504](https://github.com/Knatte18/loomyard/issues/504).\n\n## What happened\n\nAn agent at Darn-Write built a base and a head side of a change for comparison with a recipe built on `git restore --source=\u003crev\u003e -- \u003cpaths\u003e`.\nThe recipe fails as a whole when one listed path is missing at that revision, for example a moved file.\nThe agent's note:\n\n\u003e The base/head build recipe (`git restore --source=\u003crev\u003e -- \u003cpaths\u003e`) fails as a whole when one path is missing at that revision, as a moved file is.\n\u003e My first restart and head builds were therefore base code; I caught it and rebuilt each side with the paths it has.\n\n## Why it is abnormal\n\nThe failure left the first builds as base code under a head label, so the comparison was silently wrong until the agent noticed.\nThe note does not say whether the recipe comes from lym guidance or from the agent; if lym supplies it, it should handle paths absent at a revision, or say how to list the paths each side has.\n\n## What to do\n\nCheck whether a lym stencil or skill hands agents this recipe.\nWhen it does, make it skip or report paths missing at the revision, and make a failed restore stop the build instead of leaving the old tree.\n\ncopies-follow-graph/Darn-Write.md\n",
       "created": "2026-12-18T18:45:01Z",
       "revised": "2026-12-18T18:45:01Z"
+    },
+    {
+      "id": 3071,
+      "handle": "B3",
+      "slug": "validate-description-subdir",
+      "title": "loom validate-description refuses from a subfolder of the worktree",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "cwd"
+      ],
+      "issues": [
+        502
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #502](https://github.com/Knatte18/loomyard/issues/502).\n\n## What happened\n\nAn agent changed into a subfolder of its worktree early in the session.\nThe shell stayed there for the rest of the session.\n`lym loom validate-description` later refused to run from that folder.\nIt ran only when called through `env -C \u003canchor\u003e`, with the anchor being the folder the task's solution lives in.\n\nThe agent's note:\n\n\u003e One early `cd` into a subfolder of the working directory stuck for the rest of the session,\n\u003e and `lym loom validate-description` later refused to run until called through `env -C` at the anchor.\n\n## Why it is abnormal\n\nOther lym verbs resolve the task from the worktree, so a verb that needs the exact anchor as its working directory is the odd one out.\nAn agent that did not stray from the anchor would never see the refusal, and one that did gets no hint of the cause.\n\n## What to do\n\nMake `lym loom validate-description` find the anchor from any folder inside the worktree.\nWhen it must keep refusing, make the refusal name the folder it expects and the `env -C` way forward.\n\ntrip-in-faster-than-openlab/Darn-Write.md\n",
+      "created": "2026-12-18T18:45:11Z",
+      "revised": "2026-12-18T18:45:11Z"
     }
   ],
   "prime_owner": "neve",
