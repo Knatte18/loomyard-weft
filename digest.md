@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:54:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:54:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## trial-step3-rerun-cs-sbone
@@ -1340,6 +1340,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 19:54 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rerun-99d8c0f5, because the note-to-task row gives the module the line's notes
 - 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hold-bound`; notes waiting: none; notes gone: none; tasks released: none, because E2 opens with measuring the re-exec hold over a day of landings in a deployed dobby, which no agent run supplies, so I set a `triage_skip` on it, as was done for the sibling measure note E3.
 - 12-18 19:53 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hold-bound, because the note-to-task row gives the module the line's notes
 - 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-gate` (`dobby-pass-pause-gate`), `dobby-pass-panic-containment` (`dobby-pass-panic-containment`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-gate`, `dobby-pass-panic-containment`, because Each note touches different packages, so each became its own darn task with profile solid, then both were released. The panic-containment task also waits on the pause-gate task because both change internal/fabricengine.
