@@ -1558,6 +1558,27 @@
       "revised": "2026-12-18T07:01:04Z",
       "profile": "light",
       "project": "gate-speed"
+    },
+    {
+      "id": 3019,
+      "handle": "T50",
+      "slug": "bench-never-waits-for-quiet",
+      "title": "A bench never waits for a quiet machine",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "heddle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nA bench task's body capped its calls to run only \"when the hub runs at most two other runs\".\nOn a busy hub that never happens, so the run stood still waiting for a quiet machine.\nOther runs have stalled the same way on waits for a quiet machine.\n\n## Change\n\nAdd one rule to the \"Benches and measurements\" section of `internal/heddleengine/board-policy.md`:\n\n- A bench, trial or measurement never waits for a quiet machine, a load threshold or a count of other runs:\n  its calls run at once, and its report states the load during each call, such as the other runs going and the load average.\n\nOperator decision 2026-12-18: never wait for a quiet machine.\n",
+      "status": "draft",
+      "created": "2026-12-18T07:04:51Z",
+      "revised": "2026-12-18T07:04:51Z",
+      "profile": "speed"
     }
   ],
   "prime_owner": "neve",
