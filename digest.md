@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:14:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:14:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-grants-by-c0d30c-decisions
+
+- 12-18 18:14 settle by arbiter: decision add: One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13), because D1 already ties the policy, the fixture and the bump into one change because internal/tenting/agentpolicy_test.go fails while lym's policy and tenter's fixture differ, and Scope In lists the bump with every other part. Splitting would add landing tasks the board entry does not ask for, and only the operator files a task. The narrower reading is the one change the record already describes.
+- 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
+- 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## T5 gitrepo-empty-ref-race
 
@@ -139,12 +146,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: depends_on, because triage agent: waits the B3 listing names; B3 became this task.
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
 - 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
-
-## tent-grants-by-c0d30c-decisions
-
-- 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
-- 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## gates-skip-guards-and-new-tests
 
