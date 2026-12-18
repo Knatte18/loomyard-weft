@@ -890,6 +890,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 14:52 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:51 board-write by operator: changed T17 peer-service-pairing: ahead_of, depends_on; changed P3 unattended-nights: order; changed T23 scoper-none-silent-nested-module: depends_on; removed T16 peer-start-root-steps
 - 12-18 14:45 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-catchup-board-ahead` (`dobby-catchup-board-ahead`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-catchup-board-ahead`, because B1 waited only on open tasks, so it became a draft darn task of profile light (a bug on dobby and board); its waits were set and the task released.
 - 12-18 14:43 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-catchup-board-ahead, because the note-to-task row gives the module the line's notes
