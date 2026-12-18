@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-two-levels
 
+- 12-18 09:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 09:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 09:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, round 2, cause decision: F1 accepted as a gap, as ruling arbiter-r1-6cca84 already reads (drift is registered HubWide in internal/configreg/configreg.go, so no hub worktree holds a tracked drift.yaml layer to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file). F3 accepted as a gap, as ruling arbiter-r1-a5f6b1 already reads (operatorStepLine names the hold and Slack post this build makes; D3's user note is outside this part's Delivers, follow-up board note autonomy-two-lev-followup-a5f6b1). Neither ruling leaves fixer work; the round holds no BLOCKING finding, its judge verdict is CONVERGED and its live gate is green. Note for landing: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes.
 - 12-18 09:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
