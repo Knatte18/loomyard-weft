@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-18 12:28 UTC; every age below is as of then.
+Rendered 2026-12-18 12:29 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -64,7 +64,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T16<br>T17<br>T6<br>T3<br>T34<br>T23<br>T46<br>T45 |  |  | 4h<br>1h | gate, farm |
+| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T16<br>T17<br>T6<br>T3<br>T34<br>T23<br>T46<br>T45 |  |  | 5h<br>1h | gate, farm |
 | T54 | **Burler fork audit fails a run on a push to a bare repository the fork created in the same command** | [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md) | darn · light | T46<br>T47 |  |  | 1h<br>1h | burler, process |
 
 ## Layer H (2)
@@ -72,13 +72,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Burler fix row reruns a round and halts**<br>• Code-Burler-Fix ran round 1 twice and the second pass halted with no accepted review | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T46<br>T45<br>T47<br>T54 |  |  | 4m<br>4m | burler, shed |
-| T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T16<br>T17<br>T6<br>T3<br>T34<br>T23<br>T46<br>T45<br>T2<br>T20 |  |  | 4h<br>1h | gate, farm, testkit |
+| T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T16<br>T17<br>T6<br>T3<br>T34<br>T23<br>T46<br>T45<br>T2<br>T20 |  |  | 5h<br>1h | gate, farm, testkit |
 
 ## Layer I (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T25<br>T26<br>T27<br>T29<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>46m | gate, landing, dobby, farm |
+| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T25<br>T26<br>T27<br>T29<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>47m | gate, landing, dobby, farm |
 
 ## Layer J (2)
 
@@ -109,7 +109,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Tag a tenter release that carries the namespaces probe fix** | [`tenter-release-probe-fix`](design-tenter-release-probe-fix.md) |  | 39m<br>39m | shuttle |
+| U2 |  | **Tag a tenter release that carries the namespaces probe fix** | [`tenter-release-probe-fix`](design-tenter-release-probe-fix.md) |  | 40m<br>40m | shuttle |
 
 ## Enhancements (1)
 
