@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:28:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:35:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## scoper-none-silent-nested-module
+
+- 12-18 15:35 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 14:50 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T23 scoper-none-silent-nested-module: depends_on
+- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: depends_on, because Waits of E2, B1 and B3 as the triage line lists them; waits on the tasks of E3 and B2 dropped, they would close a cycle.
+- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## hubforge-batten-beam-board-fab
 
@@ -143,14 +152,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 14:52 landing by ly:DOBBY: peer-start-root-steps: landed as c24da7b619d2
 - 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
-
-## scoper-none-silent-nested-module
-
-- 12-18 14:50 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T23 scoper-none-silent-nested-module: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: depends_on, because Waits of E2, B1 and B3 as the triage line lists them; waits on the tasks of E3 and B2 dropped, they would close a cycle.
-- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## T15 dobby-catchup-board-ahead
 
@@ -649,7 +650,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
-- 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
 
 ## costkit-kernel-counts
 
@@ -866,11 +866,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 06:37 landing by ly:DOBBY: intake-trusted-logins: landed as b9ef024ac6c6
 
-## tented-stuck-writer-no-revive
-
-- 12-17 15:32 landing by ly:DOBBY: tented-stuck-writer-no-revive: landed as 8f35ed38e8c4
-- 12-17 15:31 board-write by operator: removed T23 tented-stuck-writer-no-revive
-
 ## Events with no entry
 
 - 12-18 15:11 settle by ly:triage: the triage agent settled its line: tasks made: `circling-continue-ignores-grant` (`circling-continue-ignores-grant`), `round-check-unpadded-card-names` (`round-check-unpadded-card-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `circling-continue-ignores-grant`, `round-check-unpadded-card-names`, because B1 and B2 touch different packages (loomcli and shedadapters versus burlerengine), so each became its own darn task of profile light; both were released, chained B2 after B1 and B1 after the last of its listed waits.
@@ -973,5 +968,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:37 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; removed T28 intake-trusted-logins
 - 12-18 06:34 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-18 06:32 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
