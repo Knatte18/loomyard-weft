@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:54:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:55:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gitrepo-empty-ref-race
@@ -1452,6 +1452,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 20:55 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:50 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T20 gate-place-ignores-host-load
 - 12-18 20:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:49 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-0ae4d0, dobby-pass-wave-followup-ea1338, because the note-to-task row gives the module the line's notes
