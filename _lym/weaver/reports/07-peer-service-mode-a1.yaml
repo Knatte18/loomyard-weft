@@ -1,0 +1,23 @@
+status: OK
+head_sha: 57a5dd11caa8ee9005b0feccb40f2851c5c305d4
+journal: |
+  Card 7 is committed. `lym farm peer-service` runs `farmserve.RunPeerService` in lymnet/farmserve/peerservice.go.
+  RunMode dispatches it to runPeerServiceMode, which takes the full args and refuses any beyond the mode word.
+  The service makes the peers directory when it is missing, since it holds its lock and watch there.
+  A test that wants the service alone to write the policy file approves through a Dirs copy whose PolicyFile lies in a missing directory;
+  Approve itself writes the policy whenever the directory exists.
+  The test waits on the policy file by polling, since a watch event on the record can also wake the service.
+  peerengine.SyncPolicy and HasFarmUser now have a production caller; peercli still does its own user.Lookup.
+reads:
+  - path: lymnet/farmserve/modes.go
+    lines: 28-34, 207-245
+    holds: "mode words, RunMode dispatch and refuseUnknownMode"
+  - path: lymnet/peerengine/policy.go
+    lines: 154-191
+    holds: "HasFarmUser and SyncPolicy"
+  - path: lymnet/farmserve/connection.go
+    lines: 150-215
+    holds: "the watch.Watch pattern of a policy recheck loop"
+  - path: lymnet/farmserve/sshd_integration_linux_test.go
+    lines: 34-90
+    holds: "loginMachine, loginOffer and how a test approves a farm-user peer"

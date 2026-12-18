@@ -1,13 +1,13 @@
 # Card 7 — peer-service-mode
 
 **Create:**
-- `plan:lymnet/farmwire#PeerServiceMode` -> `const PeerServiceMode = "peer-service"`
-- `plan:lymnet/netdirs#PeerServiceLockName` -> `const PeerServiceLockName = "peer-service.lock"`
-- `plan:lymnet/farmserve#PeerService` -> `type PeerService struct`
-- `plan:lymnet/farmserve#RunPeerService` -> `func RunPeerService(ctx context.Context, service PeerService) error`
-- `plan:lymnet/farmserve#runPeerServiceMode` -> `func runPeerServiceMode(host Host, args []string) int`
-- `plan:lymnet/farmserve#peerServiceRecheck` -> `const peerServiceRecheck = time.Minute`
-- `plan:lymnet/farmserve#TestThePeerServiceWritesThePolicyOnceItsDirectoryExists` -> `func TestThePeerServiceWritesThePolicyOnceItsDirectoryExists(t *testing.T)`
+- `lymnet/farmwire#PeerServiceMode`
+- `lymnet/netdirs#PeerServiceLockName`
+- `lymnet/farmserve#PeerService`
+- `lymnet/farmserve#RunPeerService`
+- `lymnet/farmserve#runPeerServiceMode`
+- `lymnet/farmserve#peerServiceRecheck`
+- `lymnet/farmserve_test#TestThePeerServiceWritesThePolicyOnceItsDirectoryExists`
 
 **Edit:**
 - `lymnet/farmserve#RunMode`

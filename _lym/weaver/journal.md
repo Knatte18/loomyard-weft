@@ -72,3 +72,19 @@ Reads:
 - `lymnet/farmserve/entry.go` lines 24-128: RunEntry, holdForward and hubPorts
 - `lymnet/farmserve/sshd_integration_linux_test.go`: loginMachine, loginOffer, the login test and the held-forward test
 - `lymnet/testkit/farmstart/sshd_linux.go` lines 38-100: the SSHD options, StartSSHD, Dial and ProxyCommand
+
+## Batch 07-peer-service-mode, attempt 1
+
+Card 7 is committed. `lym farm peer-service` runs `farmserve.RunPeerService` in lymnet/farmserve/peerservice.go.
+RunMode dispatches it to runPeerServiceMode, which takes the full args and refuses any beyond the mode word.
+The service makes the peers directory when it is missing, since it holds its lock and watch there.
+A test that wants the service alone to write the policy file approves through a Dirs copy whose PolicyFile lies in a missing directory;
+Approve itself writes the policy whenever the directory exists.
+The test waits on the policy file by polling, since a watch event on the record can also wake the service.
+peerengine.SyncPolicy and HasFarmUser now have a production caller; peercli still does its own user.Lookup.
+
+Reads:
+- `lymnet/farmserve/modes.go` lines 28-34, 207-245: mode words, RunMode dispatch and refuseUnknownMode
+- `lymnet/peerengine/policy.go` lines 154-191: HasFarmUser and SyncPolicy
+- `lymnet/farmserve/connection.go` lines 150-215: the watch.Watch pattern of a policy recheck loop
+- `lymnet/farmserve/sshd_integration_linux_test.go` lines 34-90: loginMachine, loginOffer and how a test approves a farm-user peer
