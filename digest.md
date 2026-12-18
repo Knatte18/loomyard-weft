@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:38:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:39:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T26 tent-grants-by-c0d30c-decisions
 
+- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
 - 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## T12 battencli-code-share-restructure
