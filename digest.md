@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:56:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:56:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hubforge-pair-templates
+## T37 hubforge-pair-templates
 
+- 12-18 10:56 board-write by operator: changed T37 hubforge-pair-templates: status running · Raddle-File → done
 - 12-18 10:54 settle by ly:AUTONOMY: started an answerer for question #9198 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
 - 12-18 10:53 settle by ly:AUTONOMY: batched the held-turn notice #9196 of ly:hubforge-pair-templates:raddle, because its last question was answered at 2026-12-18T10:53:56Z and it has posted nothing since
 - 12-18 10:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9192 to ly:hubforge-pair-templates:raddle, because the orch answered the forward of the question
