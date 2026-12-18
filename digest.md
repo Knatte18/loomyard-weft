@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:58:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:58:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## account-cap-after-quota-reset
+
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T29 account-cap-after-quota-reset: depends_on
 
 ## raddle-approval-twice-to-orch
 
@@ -284,10 +289,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: depends_on, because B1 waits per the line plus open board-label tasks.
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
 - 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
-
-## T29 account-cap-after-quota-reset
-
-- 12-18 14:07 board-write by ly:orch: changed T29 account-cap-after-quota-reset: depends_on
 
 ## T51 answerer-swallows-operator-step
 
