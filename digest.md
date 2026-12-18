@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:36:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:39:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## planparser-extensionless-targets
@@ -715,7 +715,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:47 landing by ly:DOBBY: run-machinery-core: landed as 1cf49012a2a5
 - 12-18 07:29 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
 
 ## U2 approve-t21-nuget-policy
 
@@ -867,10 +866,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 14:45 landing by ly:DOBBY: test-git-call-sources: landed as 8487cdd3e27e
 
-## tenting-approved-policy-refused
-
-- 12-17 14:37 landing by ly:DOBBY: tenting-approved-policy-refused: landed as 1886d6e76f55
-
 ## Events with no entry
 
 - 12-18 14:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T14 planparser-exten-followup-8869ec: depends_on; removed T11 planparser-extensionless-targets; removed T47 fork-git-guard-heredoc-data
@@ -963,6 +958,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:05 settle by ly:triage: the triage agent settled its line: tasks made: `farm-own-user-test-leftover` (`farm-own-user-test-leftover`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `farm-own-user-test-leftover`, because Made the lone bug note a darn task with profile solid, since its fix removes sub-uid trees under the shared temp root, set the waits the line names and released it; the chain notices are covered by waiting on creel-machine-mail-peer-links and the rest.
 - 12-17 14:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 14:45 board-write by operator: changed F4 test-git-call-sources-decisions: depends_on; removed T9 test-git-call-sources
-- 12-17 14:37 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; removed T3 tenting-approved-policy-refused
-- 12-17 14:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
