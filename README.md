@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates** | [`hubforge-onerepo-fabric-teardown`](design-hubforge-onerepo-fabric-teardown.md)<br>[Sketch](decision-hubforge-onerepo-fabric-teardown.md) | darn · light | starting · Seed-IDE | neve |  | 6m<br>6m | testkit, fabric, landing, pattern, docs |
+| T10 | **One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates** | [`hubforge-onerepo-fabric-teardown`](design-hubforge-onerepo-fabric-teardown.md)<br>[Sketch](decision-hubforge-onerepo-fabric-teardown.md) | darn · light | starting · Open-IDE | neve |  | 6m<br>6m | testkit, fabric, landing, pattern, docs |
 | T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | Darn-Write | neve | `B [2]` | 4h<br>4h | loom, landing |
 
 ### Layer A (1)
@@ -253,7 +253,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T6<br>T3<br>T34<br>T23<br>T46<br>T45 |  |  | 3h<br>6m | gate, farm |
-| T54 | **Burler fork audit fails a run on a push to a bare repository the fork created in the same command** | [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md) | darn · light | T30<br>T46<br>T47 |  |  | 22m<br>18m | burler, process |
+| T54 | **Burler fork audit fails a run on a push to a bare repository the fork created in the same command** | [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md) | darn · light | T30<br>T46<br>T47 |  |  | 22m<br>19m | burler, process |
 
 ### Layer J (1)
 
