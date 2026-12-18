@@ -961,6 +961,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 16:08 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:08 board-write by operator: changed P3 unattended-nights: order; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T2 batten-fabric-test-restructure: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T55 triage-line-undelivered: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T27 raddle-approval-twice-to-orch; removed T29 account-cap-after-quota-reset; removed T34 hubforge-batten-beam-board-fab
 - 12-18 16:04 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:02 board-write by operator: changed T3 farm-own-user-test-leftover: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T33 intake-untrusted-flood: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T36 trial-writer-task-profile; removed T23 scoper-none-silent-nested-module; removed T12 deps-by-touched-paths
