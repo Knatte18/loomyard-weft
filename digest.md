@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:36:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:36:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T47 fork-git-guard-heredoc-data
+
+- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: depends_on, because Waits of B5 as the triage line lists them.
+- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: body, handle B5 → T47, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one, B5: darn light, the fork command check.
 
 ## T45 weave-batch-skew-misclassed
 
@@ -28,11 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
 - 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
 - 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
-
-## T47 fork-git-guard-heredoc-data
-
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: depends_on, because Waits of B5 as the triage line lists them.
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: body, handle B5 → T47, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one, B5: darn light, the fork command check.
 
 ## T36 trial-writer-task-profile
 
