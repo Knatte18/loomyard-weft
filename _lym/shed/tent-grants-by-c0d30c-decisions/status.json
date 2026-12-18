@@ -175,7 +175,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/reviews/discussion/round-2-bouncer-ledger.md",
       "at": "2026-12-18T18:32:00Z",
-      "started_at": "2026-12-18T18:31:22Z"
+      "started_at": "2026-12-18T18:31:22Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Discussion-Bouncer/20261218T183202.812625311Z-2"
     }
   ],
   "product": {
