@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:07:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:07:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 tent-probe-private-home
+
+- 12-18 20:07 board-write by ly:triage: changed T16 tent-probe-private-home: handle B1 → T16, kind note → task, labels, priority, profile none → solid, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a darn task, solid since the fix spans every guarded directory and the refusal text (entry-types rule).
 
 ## farm-release-swa-followup-73d2f5
 
