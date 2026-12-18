@@ -1,6 +1,6 @@
 # Build pairs into hubforge templates once per test binary
 
-`hubforge-pair-templates` · Task · sketch, testkit, fabric, gate · running · Raddle-Write
+`hubforge-pair-templates` · Task · sketch, testkit, fabric, gate · running · Raddle-File
 
 Decision record: [Sketch](decision-hubforge-pair-templates.md)
 
