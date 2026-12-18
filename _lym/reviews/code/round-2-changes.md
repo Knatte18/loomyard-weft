@@ -1,0 +1,9 @@
+internal/gatecli/carddependents_integration_test.go
+internal/gatecli/cardtiers.go
+internal/gatecli/changereach.go
+internal/gatecli/doc.go
+internal/gatecli/guardscan.go
+internal/gatecli/scope.go
+internal/gatecli/scopes_integration_test.go
+internal/gatecli/stepsdoc.go
+internal/shedrecipe/entries_burlerhalves_test.go
