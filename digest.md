@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:11:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:11:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 round-check-unpadded-card-names
+
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Waits its note B2 named, the last being the task made from B1.
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: handle B2 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B2 made a darn task by the bug rule of lym board entry-types; it touches burlerengine apart from B1.
+- 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
 
 ## T13 circling-continue-ignores-grant
 
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: depends_on, because Waits its note B1 named.
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B1 made a darn task by the bug rule of lym board entry-types.
 - 12-18 15:10 board-write by ly:orch: created B1 circling-continue-ignores-grant (note)
-
-## T16 round-check-unpadded-card-names
-
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: handle B2 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B2 made a darn task by the bug rule of lym board entry-types; it touches burlerengine apart from B1.
-- 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
 
 ## peer-service-pairing
 
