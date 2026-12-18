@@ -14,5 +14,6 @@
       "title": "D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12)",
       "digest": "75bf67a2c380e05fa1f59e267ef42ff250f6d7156ca042596f81c501980e519e"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
