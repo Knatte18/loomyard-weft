@@ -29,3 +29,14 @@ Operator decision (2026-12-17): the Slack relay is never retired for creel machi
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-4d76c2 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run creel-machine-mail-peer-links: Keep peerservice.MachineMail, which the goal needs; the fixer rewords "its two interfaces" in the Rule line of pattern/PATTERN-network-module.md and "two interfaces" in its PATTERN.md line to "its interfaces".
+<!-- /lym:ruling arbiter-r1-4d76c2 -->
+
+<!-- lym:ruling arbiter-r1-2b2ddd -->
+- Ruled by arbiter on 2026-12-18, on finding F6, at round 1 at Code-Bouncer of run creel-machine-mail-peer-links: Accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge, so the trust gate on cross-machine posts stays as it is.
+  Follow-up work outside the run, filed as the board note creel-machine-ma-followup-2b2ddd (Creel machine mail over a peer link without Slack).
+<!-- /lym:ruling arbiter-r1-2b2ddd -->
