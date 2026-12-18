@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:34:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:35:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-machine-mail-peer-links
 
+- 12-18 20:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 20:34 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, decision escalation at round 2 at the hard cap. F3 ruled as the record's ruling arbiter-r1-2b2ddd already settles it: accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge; its follow-up is the existing board note creel-machine-ma-followup-2b2ddd. F1 and F2 were fixed in commits 17ad48e7d, 99c56beca and f1f713371 and closed by the round's verifier, so no BLOCKING finding is open and the live gate is not red.
 - 12-18 20:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
