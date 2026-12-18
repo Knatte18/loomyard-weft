@@ -123,6 +123,12 @@ and names that recommendation as left to it only while no such item stands.
 Rationale: `PATTERN-research-preamble` requires the update in each change that acts on a study; every part acts on it,
 and the study's status turns `acted-on` only when its last open recommendation is acted on, which is no part of this task.
 
+### Added after Discussion (parent, 2026-12-18): fabriccli's D7 target moves to batten-fabric-test-restructure
+
+Decision: internal/fabriccli is measured in this run's after run and census but carries no D7 target here: its pair builds sit in single-test scenarios that only a reorder or split can share, which D9 leaves to batten-fabric-test-restructure. That task takes fabriccli's target. The change description names the per-test builds and the move. The other packages keep D7 as recorded.
+
+Rationale: Under D4's two-copy floor fabriccli cannot reach half its target, and reordering its scenarios here would widen the run into the task that already waits on it; holding the run to an unreachable target or widening it both cost more than moving the target to the restructure that owns the work.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: a copy of a template the same test binary built is a real hub; no part adds a recording, snapshot or replay of git, a hub or a repository.
