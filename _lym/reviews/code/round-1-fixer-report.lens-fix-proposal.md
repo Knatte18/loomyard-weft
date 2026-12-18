@@ -3,16 +3,15 @@ lens: fix-proposal
 outcome: reported
 ```
 
-Task: challenge the reviewer's proposals the fix carried out (F1, F3, F4, F5, F6).
+Task: challenge the reviewer's proposals that the fix carried out (F1 and F3).
 
 no findings
 
-- **F1:** The status write happens in the first step of `TestReadsFamily_OverAPairHub`, and its cleanup runs before any later step reads the template pair. `skipsCheck` returns true for a running Finalize status, and `pullRequest.CommitRecord` is not overridden for the tapestry recipe.
-- **F3:** `HeldCommitRead` and `TrackingTipRead` return the same results as the inline code they replace, in every input case.
-- **F4:** Both bullets agree with the files and the test comments I hold.
-- **F5:** `PairSlugOfAnswersEachWorktree` exists at the base (`wiringfamily_pairhub_test.go:81` at b8263aaa).
-- **F6:** Three steps do run on hubs of their own.
+What I tried against each:
 
-I created no throwaway repositories.
+- **F1, a wrong answer could still pass:** `darn.yaml` is seeded with no tree at that point, so a scoped `./tools/...` answer can only come from `hardener.yaml`. The red check with the hardener branch disabled failed on exactly this assertion.
+- **F1, the extra `tools/h.go` commit could disturb later steps:** the later tree-scope step still commits `tools/a.go`, and its diff stays wholly under `tools/`. The risk-budget step ranks `core/`, which `tools/h.go` does not touch. The full tier 1 run of `internal/loomcli` passed.
+- **F1, the base's second assertion (after `darn.yaml` changes) is not restored:** the one restored assertion already fails when `recipeTrees` reads `darn.yaml` for a hardener run, so I found no concrete break that only the second one would catch.
+- **F3:** `loomcore.LocalBranchRef(branch)` returns `"refs/heads/" + branch`, so behaviour is unchanged. My parent's earlier search showed no other hand-built join of this kind in the package's non-test files.
 
-Tool calls: one. It read `readsfamily_pairhub_test.go` for the step order, grepped the base commit for the F5 check name, and read the `finalize` helper behind the step F4 names. None of these were in my context.
+I made no tool calls and created no throwaway repositories.

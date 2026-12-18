@@ -3,13 +3,13 @@ lens: fix-code-correctness
 outcome: reported
 ```
 
-Task: fix-code-correctness check of the F1, F3 and F5/F6 changes.
+Task: check the correctness of the F1 and F3 fix changes.
 
 no findings
 
-- `HeldCommitRead` matches the replaced branch for a successful read, a failed read of a pruned commit and a failed read of an existing commit. `commitExists` is still asked only after a failure, and the `fabricengine.Open` error path is unchanged.
-- `TrackingTipRead` matches the replaced branch for a present ref, an absent ref and any other failure.
-- The new rows for both rules failed against the pass-through stubs in the parent's gate run.
-- In the F1 step, `deps.PullRequest` reads the Finalize status at call time and `skipsCheck` skips on it. The push stays on, no assertion changed, and the cleanup removes the status file before later steps.
+- **F3** (`internal/loomcli/pawlwiring.go`): `loomcore.LocalBranchRef` returns `"refs/heads/" + branch`, so `HeadHoldsCommitsNotIn` gets the same argument as before for any `origin.ParentBranch`. The error paths around it are unchanged, no signature changed, and the file already imports `loomcore`.
+- **F1** (`wiringHardenerRecipe`):
+  - With the hardener branch of `recipeTrees` disabled, the new assertion failed with `"", false, <nil>`, which is the defect it is meant to catch.
+  - `gitkit.CommitFile` uses `tools/h.go`, so it does not collide with the later step's `tools/a.go`. The later steps passed in the full tier 1 run of `./internal/loomcli`.
 
-No tool calls made, and no throwaway repository created.
+Tool calls: none.
