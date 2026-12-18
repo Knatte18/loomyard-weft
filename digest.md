@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:54:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:54:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U3 step-trial-step3-rerun-99d8c0f5
+
+- 12-18 19:54 board-write by ly:triage: changed U3 step-trial-step3-rerun-99d8c0f5: triage_skip, because U3 is a user note; entry-types makes no task of it, and it needs the operator.
 
 ## trial-step3-rerun-cs-sbone
 
