@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:17:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:18:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-own-user-test-leftover
+
+- 12-18 20:18 landing by ly:DOBBY: farm-own-user-test-leftover: landed as cc2d0bfff4bb
+- 12-18 19:18 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, because Both touch internal/gatecli (its farmlink test under bouncer-gate-misses-guards package dir); chain on the shared path, bouncer first for full auto.
+- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
 
 ## dobby-pass-wave-followup-5af1cb
 
@@ -308,13 +316,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: released, status draft → none, because Release of the task made from B1.
 - 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: depends_on, because Waits of B1 bouncer-gate-misses-guards, per the line.
 - 12-18 15:43 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note, darn light by entry-types; its packages differ from B2 and B3, so no bundle.
-
-## T3 farm-own-user-test-leftover
-
-- 12-18 19:18 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, because Both touch internal/gatecli (its farmlink test under bouncer-gate-misses-guards package dir); chain on the shared path, bouncer first for full auto.
-- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
 
 ## T22 burler-fix-gate-no-comment-lint
 
