@@ -3,6 +3,26 @@
 The important events of the 24 hours up to 2026-12-18T06:40:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## loomcli-test-restructure
+
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 14:04 board-write by ly:orch: changed T5 loomcli-test-restructure: handle S1 → T5, kind note → task, recipe none → raddle, released
+- 12-17 14:04 landing by ly:DOBBY: loomcli-test-restructure: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get loomcli-test-restructure shows it
+- 12-17 14:03 board-write by operator: changed S1 loomcli-test-restructure: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
+- 12-17 13:54 settle by ly:orch: decision add: D, E and F wait on run-machinery-core and autonomy-two-levels, because Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
+- 12-17 13:54 settle by ly:orch: decision add: Aim 2 answered by D8; engine reads stay out, because Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
+- 12-17 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-17 13:54 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-17 13:54 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-17 13:53 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 and F11 are answered by two arbiter decisions from the board entry and the record; the next round applies their edits and checks the fixes of F1 and F2
+- 12-17 13:53 settle by arbiter: decision add: Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11), because The entry asks for `depends_on` set so no two parallel tasks change the same files. `run-machinery-core` removes the accept-held branches and the beam-drained row, which `internal/loomcli/wiring.go` and `pawlwiring.go` read, both files of D. The rows that test them, and the level off that `autonomy-two-levels` removes, sit in `wiringfamily_autonomy_test.go` and `wiringfamily_pairhub_test.go`, which A edits for its copy helper and D cuts. So the overlap starts at A, not at D, and one edge on A covers D, E and F. The edge goes on this split because those two tasks are filed and released already, while the tasks of this split are not filed yet. The files of F use nothing of the settlement table, so F needs no edge of its own.
+- 12-17 13:53 settle by arbiter: decision add: D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10), because The entry asks the Discussion to settle which git reads move in process and which must stay git processes, so "none" is an answer it allows when the code shows it. The code does: `ResolveSHA`, `RefSHA`, `HeadRef`, `CurrentBranch`, `CurrentSHA`, `UpstreamSHA` and `Upstream` of `internal/gitrepo` already read through go-git, and `IsAncestor` and `CommitsNotIn` are history walks. PATTERN-gitrepo-client-boundary keeps a walk that grows with the history, and a ref, config or worktree listing, as a git process, so the listings beneath the verbs may not move either. The entry restructures `internal/loomcli`; the engines are other packages.
+- 12-17 13:23 run-start by ly:DOBBY: started the run's first pass
+- 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
+- 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
+- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
+
 ## beam-to-root-driven
 
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
@@ -282,25 +302,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 - 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
-
-## T5 loomcli-test-restructure
-
-- 12-17 14:04 board-write by ly:orch: changed T5 loomcli-test-restructure: handle S1 → T5, kind note → task, recipe none → raddle, released
-- 12-17 14:04 landing by ly:DOBBY: loomcli-test-restructure: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get loomcli-test-restructure shows it
-- 12-17 14:03 board-write by operator: changed S1 loomcli-test-restructure: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-17 14:03 board-write by operator: changed T5 loomcli-test-restructure: discussed, record_body_sha256
-- 12-17 13:54 settle by ly:orch: decision add: D, E and F wait on run-machinery-core and autonomy-two-levels, because Both tasks are released ahead in the queue and their bodies name lines in wiring.go; moving rules out from under them would leave them stale. The restructure parts move rules after they land.
-- 12-17 13:54 settle by ly:orch: decision add: Aim 2 answered by D8; engine reads stay out, because Narrower reading at full autonomy. The research task test-git-call-sources splits each package's git calls into fixture building and code under test, and its report decides where those engine reads are cut.
-- 12-17 13:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 13:54 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-17 13:54 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-17 13:53 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 and F11 are answered by two arbiter decisions from the board entry and the record; the next round applies their edits and checks the fixes of F1 and F2
-- 12-17 13:53 settle by arbiter: decision add: Task A depends on autonomy-two-levels, so the whole split runs after both autonomy tasks (F11), because The entry asks for `depends_on` set so no two parallel tasks change the same files. `run-machinery-core` removes the accept-held branches and the beam-drained row, which `internal/loomcli/wiring.go` and `pawlwiring.go` read, both files of D. The rows that test them, and the level off that `autonomy-two-levels` removes, sit in `wiringfamily_autonomy_test.go` and `wiringfamily_pairhub_test.go`, which A edits for its copy helper and D cuts. So the overlap starts at A, not at D, and one edge on A covers D, E and F. The edge goes on this split because those two tasks are filed and released already, while the tasks of this split are not filed yet. The files of F use nothing of the settlement table, so F needs no edge of its own.
-- 12-17 13:53 settle by arbiter: decision add: D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10), because The entry asks the Discussion to settle which git reads move in process and which must stay git processes, so "none" is an answer it allows when the code shows it. The code does: `ResolveSHA`, `RefSHA`, `HeadRef`, `CurrentBranch`, `CurrentSHA`, `UpstreamSHA` and `Upstream` of `internal/gitrepo` already read through go-git, and `IsAncestor` and `CommitsNotIn` are history walks. PATTERN-gitrepo-client-boundary keeps a walk that grows with the history, and a ref, config or worktree listing, as a git process, so the listings beneath the verbs may not move either. The entry restructures `internal/loomcli`; the engines are other packages.
-- 12-17 13:23 run-start by ly:DOBBY: started the run's first pass
-- 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
-- 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
-- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
 
 ## dup-shortname-refusal-no-verb
 
