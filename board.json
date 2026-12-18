@@ -811,7 +811,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #507](https://github.com/Knatte18/loomyard/issues/507).\n\n## What happened\n\nA fixer agent's friction note reports that the whole-diff gate failed once on a test in a package the branch did not change, and passed on later runs:\n\n```\n`TestStartCapture/an_unreadable_wait_record_keeps_a_queued_child_queued` in `internal/driftengine` failed once and passed on the later runs,\nin a package the branch does not change, so it looks intermittent.\n```\n\n## Why it is abnormal\n\nA test that fails once and then passes in an untouched package is flaky.\nIt can fail a gate for a change that did not cause it and send a run into a fix round for nothing.\n\n## What to do\n\nFind the source of the intermittent failure in `TestStartCapture/an_unreadable_wait_record_keeps_a_queued_child_queued` (timing, shared state, or a file permission setup) and make the test deterministic.\n\nProvenance: skills-only-load-sources/burler-code-r1.md\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-18T19:45:04Z",
       "revised": "2026-12-18T19:45:57Z",
       "released": "2026-12-18T19:46:16Z",
