@@ -2,8 +2,6 @@
 
 `battencli-code-share-restructure` · Task · enhancement, batten, testkit
 
-Depends on: [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
-
 ## Seen
 
 After batten-fabric-test-restructure, `internal/battencli` still started 9,300 tier2 git processes, and its fixture git is already on shared templates: the bulk is the code under test. The census on that run named `TestWorktreeCreate_ForksFromTheBeam` (587 code), `TestBattenIntegration_RowsSeedChild` (553) and `TestBattenIntegration_RowsFourRowRun` (480) as the heaviest.
