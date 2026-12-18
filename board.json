@@ -470,28 +470,6 @@
       "lane": "fast"
     },
     {
-      "id": 2991,
-      "handle": "T11",
-      "slug": "planparser-extensionless-targets",
-      "title": "Count an extensionless card target for its parent directory",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it.",
-      "body": "## Seen\n\nIn run lymnet-farm-layer, card 16 renamed extensionless data files such as `lymnet/farmserve/testdata/dpkg/neve-status`\nand the probes under `lymnet/testkit/farmkit/probes/`.\nThe card verify gate listed each of them as a Go package and failed.\n\n## Idea\n\n`internal/planparser` counts a card target that is an extensionless file for its parent directory, as it does for a file with an extension.\nThe run's commit 2c34bc1ec held such a fix in `internal/planparser/targetdirs.go` with a test in `cardpackages_test.go`;\nit was reverted there as out of scope and can serve as the starting point.\n",
-      "status": "done",
-      "created": "2026-12-17T13:46:54Z",
-      "revised": "2026-12-18T14:07:14Z",
-      "released": "2026-12-17T13:47:23Z",
-      "profile": "light"
-    },
-    {
       "id": 2994,
       "handle": "T3",
       "slug": "farm-own-user-test-leftover",
@@ -580,8 +558,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "peer-start-root-steps",
-        "planparser-extensionless-targets"
+        "peer-start-root-steps"
       ],
       "isolated": false,
       "brief": "",
@@ -647,31 +624,6 @@
       "revised": "2026-12-18T14:07:30Z",
       "released": "2026-12-18T06:36:47Z",
       "profile": "solid"
-    },
-    {
-      "id": 3013,
-      "handle": "T47",
-      "slug": "fork-git-guard-heredoc-data",
-      "title": "Fork git guard reads quoted-heredoc data as a git command and fails the review round",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "process",
-        "burler"
-      ],
-      "issues": [
-        484
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #484](https://github.com/Knatte18/loomyard/issues/484).\n\n## What happened\n\nA run halted `failed` at Code-Burler-Review (anomaly `producer-hard-failure`).\nThe review fork's command was a test loop that matched a pattern with `grep` against example command strings fed through a quoted heredoc (`done \u003c\u003c'LIST'`).\nOne of the example strings was a `git mv` line, such as `git mv app/s /r/_lym/s`; the script executed no git command.\n`shuttleengine` reported the fork as having run a git-mutating command, and its way forward asked for an inspection and undo of changes that never happened.\n\n## What to do\n\nHave the fork-command check treat a heredoc body as data unless the heredoc feeds a shell, and add this case to its tests.\n",
-      "status": "done",
-      "created": "2026-12-18T06:34:36Z",
-      "revised": "2026-12-18T14:07:34Z",
-      "released": "2026-12-18T06:36:52Z",
-      "profile": "light"
     },
     {
       "id": 3016,
@@ -1001,9 +953,7 @@
         491
       ],
       "recipe": "darn",
-      "depends_on": [
-        "fork-git-guard-heredoc-data"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #491](https://github.com/Knatte18/loomyard/issues/491).\n\n## What happened\n\nA run halted `failed` at `Discussion-Burler-Review` (anomaly `producer-hard-failure`) because the burler fork audit counted a `git push` as a mutation of a repository the fork did not create.\nThe fork had created that repository itself: it ran `git init -q --bare` for the origin and `git init -q -b main` for the working repository, both under its `.scratch/` directory, in one command, and removed them at the end.\n\nHalt text, in part:\n\n```\nreview: burler: fork \"\u003cfork transcript\u003e.jsonl\" ran a git-mutating command (\"d=\u003cworktree\u003e/.scratch/gitcheck-existing-paths; git init -q --bare $d/o.git \u0026\u0026 git init -q -b main $d/w \u0026\u0026 ... \u0026\u0026 git -C $d/w remote add origin $d/o.git \u0026\u0026 ... \u0026\u0026 git -C $d/w push -q origin HEAD:refs/lym/heads/main \u0026\u0026 ... \u0026\u0026 git -C $d/w push -q --force origin HEAD:refs/lym/heads/main \u0026\u0026 ...; rm -r \u003cworktree\u003e/.scratch/gitcheck-existing-paths\"), counted as a push under or after a git config key, or unexpanded text that may hold one, that may redirect it — a fork must never run a state-mutating git command that may change a repository it did not create; no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created, and the push from \u003cworktree\u003e/.scratch/gitcheck-existing-paths/w went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run\n```\n\n## Why it is abnormal\n\nThe audit's own text says it found \"no state-changing git command outside a repository a fork created\" and \"no target change\", yet it failed the run.\nThe push destination is `$d/o.git`, a bare repository created earlier in the same command, but the audit could not place it because the path sits in a shell variable (`$d`) and the push follows a `git config`-style key (`remote add origin`).\nThe throwaway-repository-under-`.scratch/` pattern is one the agent instructions allow (\"A throwaway repository made under `.scratch/` to check how git behaves holds no project\"), so a fork doing it hard-fails the run and needs a manual resume.\n\n## What to do\n\n- Resolve a variable assigned earlier in the same command (here `d=...`) before placing a push destination, or resolve the remote URL from the `git remote add` in the same command.\n- Treat a push whose destination was created by `git init --bare` in the same command, under `.scratch/`, as inside a repository the fork created.\n- Alternatively, downgrade \"destination the audit could not place\" with no target change found from a hard failure to a recorded warning.\n\nprovenance: hubforge-pair-templates/loom-halt.md\n",
@@ -1273,7 +1223,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "planparser-extensionless-targets",
         "weave-batch-skew-misclassed"
       ],
       "isolated": false,
