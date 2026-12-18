@@ -1,0 +1,857 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 97372c59b..9d63ccc33 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -36,10 +36,10 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/driftengine/verify.go":          1314,
+ 	"internal/fabricengine/destroy.go":        2822,
+ 	"internal/fabricengine/pushclassified.go": 1041,
+-	"internal/landingshed/finalize.go":        1553,
++	"internal/landingshed/finalize.go":        1547,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            1953,
+-	"internal/loomcli/landingdeps.go":         1160,
++	"internal/loomcli/landingdeps.go":         1061,
+ 	"internal/loomcli/wiring.go":              1611,
+ 	"internal/orchcli/start.go":               1029,
+ 	"internal/orchengine/watcher.go":          1153,
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 3ca060978..df42816ab 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -64,7 +64,7 @@ It carries `state: "running"`, empty `history`, and a `product` with only `slug`
+   "pause_requested_by": "",                    // optional, outside-set: the caller label of the actor that set pause_requested; cleared in the write that clears the request
+   "pause_before": "",                          // optional, outside-set: a producer name the run pauses before running; Shed clears it with pause_after when a condition fires, and `goto` clears both
+   "pause_before_by": "",                       // optional, outside-set: the caller label of the actor that recorded pause_before; cleared with it
+-  "pause_after": "",                           // optional, outside-set: a producer name the run pauses after it returns a routed running outcome; cleared with pause_before
++  "pause_after": "",                           // optional, outside-set: a producer name the run pauses after it returns a routed running outcome; cleared with pause_before, or alone by a halt that ends a parent lock wait
+   "pause_after_by": "",                        // optional, outside-set: the caller label of the actor that recorded pause_after; cleared with it
+   "activity": {"now": "...", "last": "...", "wait": "..."}, // Shed-owned, mechanically composed
+   "history": [                                 // Shed-owned: one entry per producer call
+@@ -97,8 +97,10 @@ every other field is `Shed`'s, documented in `internal/shedengine`'s own package
+   Those are the loom pause verb's only forms, and both keys are absent when empty.
+   `pause_before` fires when `current_producer` equals it, before that producer is called.
+   `pause_after` fires when the named producer returns a routed running outcome, pausing at the routed row;
+-  it stays recorded across a halting outcome or a producer error.
+-  A fired condition pauses the run and clears both keys.
++  it stays recorded across a halting outcome or a producer error, with one exception:
++  a `pause_after` naming the row that waits for the parent lock ends that wait mid-row and halts the run blocked at the row.
++  The write that records the halt clears `pause_after` and `pause_after_by`, and `pause_before` stands.
++  A fired `pause_before`, or a `pause_after` fired by a routed outcome, pauses the run and clears both keys.
+   The reason reads `paused before <target>, as requested` or `paused after <target>, as requested`.
+ - **`pause_reason` and the `*_by` labels**
+   `pause_reason` is written by `Shed` on every write that records `paused` and cleared by every other write.
+@@ -109,7 +111,8 @@ every other field is `Shed`'s, documented in `internal/shedengine`'s own package
+   the pause verb writes each beside it.
+   Each is cleared in the write that clears its request:
+   the persist that records `paused` clears `pause_requested_by`;
+-  a fired condition or a goto clears both condition labels.
++  a fired condition or a goto clears both condition labels;
++  a halt that ends a parent lock wait clears `pause_after_by` alone, with `pause_after`.
+ - **`history[]` is budget-bearing, not only a log.**
+   It holds one entry per producer call and is the sole storage of every producer's episode-scoped bounce budget.
+   The budget is the count of a producer's own `stuck` entries since the latest of these, which ends its episode:
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 4f00fde03..636ded1b5 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -56,6 +56,8 @@
+ // A landing known to need GitHub merges the upstream tip of an owed-ahead parent too.
+ // A parent that already holds the task's work gets no lock-free merge.
+ // It then writes the run's entry in the parent branch's landing queue and takes the parent lock through the shared guard.
++// A `lym loom pause --after` naming the row that waits for the lock ends the wait and halts the row.
++// The write that records that halt clears the pause, so a resume waits in the queue again instead of halting at once.
+ // A landing that needs GitHub writes no entry.
+ // Between the entry and the lock, a first pass waits up to `landing.batch_wait_min` for other runs on its parent.
+ // The wait lets them land in one batch under one gate run.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index f4e154040..e33344d56 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -481,15 +481,12 @@ func (fz *Finalize) mergeUnlocked(ctx context.Context, front bool) *ending {
+ 	// The decision under the lock ends the call on a failed read, so the read's error only keeps the owed tips out here.
+ 	takeOwedLocal := readErr == nil && !needsGitHub
+ 	tip, lockReason, err := parentMergeTip(ctx, fz.deps, fz.guard, finalizeName, front, takeOwedLocal)
+-	if err != nil {
+-		// This is the call's first fetch of the parent, so an unreachable origin is waited out from here.
+-		if shedtransient.Class(err) == shedengine.TransientGitTransport {
+-			err = shedengine.MarkTransient(shedengine.TransientGitTransport, err)
+-		}
+-		return fail(ctx, finalizeName, err)
++	// This is the call's first fetch of the parent, so an unreachable origin is waited out from here.
++	if err != nil && shedtransient.Class(err) == shedengine.TransientGitTransport {
++		err = shedengine.MarkTransient(shedengine.TransientGitTransport, err)
+ 	}
+-	if lockReason != "" {
+-		return halt(ctx, finalizeName, lockReason)
++	if end := lockEnding(ctx, finalizeName, lockReason, err); end != nil {
++		return end
+ 	}
+ 	// The tip read under the lock finishes an earlier move's records, which can mark this run landed.
+ 	if landed, err = landedOnParent(); err != nil {
+@@ -555,11 +552,8 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 	// A lock a dead Finalize left is taken over by the acquire:
+ 	// the lock store grants a record whose owner process no longer lives.
+ 	lockReason, err := fz.guard.ensure(ctx, finalizeName, front)
+-	if err != nil {
+-		return fail(ctx, finalizeName, err)
+-	}
+-	if lockReason != "" {
+-		return halt(ctx, finalizeName, lockReason)
++	if end := lockEnding(ctx, finalizeName, lockReason, err); end != nil {
++		return end
+ 	}
+ 	fz.lockHeld = fz.guard.lock.Store != nil
+ 	defer func() {
+diff --git a/internal/landingshed/guardedrows_test.go b/internal/landingshed/guardedrows_test.go
+index 5081a0e18..876054649 100644
+--- a/internal/landingshed/guardedrows_test.go
++++ b/internal/landingshed/guardedrows_test.go
+@@ -46,7 +46,7 @@ var guardedOwnerOther = parentlock.Owner{Slug: "other", Pair: "/p/other", RunID:
+ 
+ // TestGuardedRows_PausedLockWaitHalts pins the halt of a paused lock wait.
+ // A pause while another run holds the lock is a halting Stuck at each row.
+-// The Stuck names the goto back to that row, and the row does no work.
++// The Stuck names the resume that waits for the lock again, and the row does no work.
+ func TestGuardedRows_PausedLockWaitHalts(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	for _, row := range guardedRows {
+@@ -62,10 +62,10 @@ func TestGuardedRows_PausedLockWaitHalts(t *testing.T) {
+ 
+ 			outcome, ptr, err := fx.producer.Call(context.Background())
+ 
+-			if err != nil || outcome != shedengine.Stuck || !ptr.Halt || ptr.Reroute {
+-				t.Fatalf("Call() = %q, %+v, %v; want a halting Stuck that does not reroute", outcome, ptr, err)
++			if err != nil || outcome != shedengine.Stuck || !ptr.Halt || !ptr.ClearPauseAfter || ptr.Reroute {
++				t.Fatalf("Call() = %q, %+v, %v; want a halting Stuck that spends the pause and does not reroute", outcome, ptr, err)
+ 			}
+-			if want := `way forward: run "lym loom goto --to ` + row.name + `", then "lym loom resume"`; !strings.Contains(ptr.Reason, want) {
++			if want := `way forward: run "lym loom resume", which waits in the queue again until other frees the lock`; !strings.Contains(ptr.Reason, want) {
+ 				t.Errorf("reason = %q; want it to contain %q", ptr.Reason, want)
+ 			}
+ 			if fx.touched() {
+diff --git a/internal/landingshed/parentguard.go b/internal/landingshed/parentguard.go
+index 85595d9a6..9b0ff2fe2 100644
+--- a/internal/landingshed/parentguard.go
++++ b/internal/landingshed/parentguard.go
+@@ -47,6 +47,8 @@ func newParentGuard(deps Deps) parentGuard {
+ // It returns "" once the lock is held.
+ // It returns a non-empty reason when the operator halted the wait or the lock record is unreadable,
+ // and a caller returns it as a Stuck with Halt set.
++// A wait the operator's pause ended returns its reason together with parentlock.ErrPaused,
++// so the caller's halt can spend the pause.
+ // A cancellation and every other failure are returned as an error.
+ // A guard with no lock store takes no lock.
+ func (g parentGuard) ensure(ctx context.Context, producer string, front bool) (string, error) {
+@@ -110,7 +112,11 @@ func (g parentGuard) ensure(ctx context.Context, producer string, front bool) (s
+ 	case err == nil:
+ 		return "", nil
+ 	case errors.Is(err, parentlock.ErrPaused):
+-		return fmt.Sprintf("halted while waiting for the parent lock on %q held by %s, as \"lym loom pause --after %s\" asked; way forward: run \"lym loom goto --to %s\", then \"lym loom resume\"", g.parentBranch, holderSlug, producer, producer), nil
++		// An empty holder is a wait whose last attempt found the lock free and another run's turn first.
++		if holderSlug == "" {
++			return fmt.Sprintf("halted while waiting in the parent lock queue on %q behind other runs, as \"lym loom pause --after %s\" asked, and that pause is now cleared; way forward: run \"lym loom resume\", which waits in the queue again until its turn comes", g.parentBranch, producer), parentlock.ErrPaused
++		}
++		return fmt.Sprintf("halted while waiting for the parent lock on %q held by %s, as \"lym loom pause --after %s\" asked, and that pause is now cleared; way forward: run \"lym loom resume\", which waits in the queue again until %s frees the lock", g.parentBranch, holderSlug, producer, holderSlug), parentlock.ErrPaused
+ 	case errors.Is(err, parentlock.ErrUnreadable):
+ 		return fmt.Sprintf("the parent lock record of %q is unreadable: %v; way forward: run \"lym batten lock release %s\" from the prime, then \"lym loom resume\" in the task worktree", g.parentBranch, err, g.parentBranch), nil
+ 	default:
+diff --git a/internal/landingshed/parentguard_test.go b/internal/landingshed/parentguard_test.go
+index 5c055aa33..a0cbaf45c 100644
+--- a/internal/landingshed/parentguard_test.go
++++ b/internal/landingshed/parentguard_test.go
+@@ -248,7 +248,27 @@ func TestParentGuard_EnsureReasonsAndErrors(t *testing.T) {
+ 				g.lock.PauseRequested = func() (bool, error) { return true, nil }
+ 				return context.Background()
+ 			},
+-			wantReason: `halted while waiting for the parent lock on "main" held by other, as "lym loom pause --after Publish" asked; way forward: run "lym loom goto --to Publish", then "lym loom resume"`,
++			wantReason: `halted while waiting for the parent lock on "main" held by other, as "lym loom pause --after Publish" asked, and that pause is now cleared; way forward: run "lym loom resume", which waits in the queue again until other frees the lock`,
++			wantErr:    parentlock.ErrPaused,
++		},
++		{
++			name: "a pause behind a queued turn on a free lock names the queue and no holder",
++			arrange: func(t *testing.T, g *parentGuard, store *parentlock.Store) context.Context {
++				queued := parentlock.Owner{Slug: "queued", Pair: "/p/queued", RunID: "r5", PID: 333, StartTime: "t3"}
++				if _, err := store.TryAcquire("main", guardOwnerOther); err != nil {
++					t.Fatal(err)
++				}
++				if attempt, err := store.TryAcquire("main", queued); err != nil || attempt.Granted {
++					t.Fatalf("TryAcquire(queued) = %+v, %v; want a queued ticket", attempt, err)
++				}
++				if _, err := store.Release("main", guardOwnerOther); err != nil {
++					t.Fatal(err)
++				}
++				g.lock.PauseRequested = func() (bool, error) { return true, nil }
++				return context.Background()
++			},
++			wantReason: `halted while waiting in the parent lock queue on "main" behind other runs, as "lym loom pause --after Publish" asked, and that pause is now cleared; way forward: run "lym loom resume", which waits in the queue again until its turn comes`,
++			wantErr:    parentlock.ErrPaused,
+ 		},
+ 		{
+ 			name: "an undecodable record returns the release-verb reason",
+diff --git a/internal/landingshed/parentmerge.go b/internal/landingshed/parentmerge.go
+index 2f7f28fb7..4b5271e20 100644
+--- a/internal/landingshed/parentmerge.go
++++ b/internal/landingshed/parentmerge.go
+@@ -61,6 +61,7 @@ func readMergeBefore(deps Deps, producer string) (mergeBefore, error) {
+ // It takes the upstream tip when a commit that is no owed landing has arrived since.
+ // When front is set, the read waits for the lock at the front of the queue.
+ // A paused lock wait and an unreadable lock record come back as the reason, for a halting Stuck.
++// A paused lock wait's reason comes with parentlock.ErrPaused.
+ func parentMergeTip(ctx context.Context, deps Deps, guard parentGuard, producer string, front, takeOwedLocal bool) (string, string, error) {
+ 	branch := deps.ParentBranch
+ 	readAheadByOwed := func() (bool, error) {
+@@ -136,6 +137,7 @@ func parentMergeTip(ctx context.Context, deps Deps, guard parentGuard, producer
+ // That record keeps the earlier record's aligned tip.
+ // It returns the tip merged, or the reason it did not merge.
+ // That reason is a refusal above, a paused parent lock wait or the merge's Stuck.
++// A paused parent lock wait's reason comes with parentlock.ErrPaused.
+ func MergeParent(ctx context.Context, deps Deps, producer string) (mergedTip, stuckReason string, err error) {
+ 	if deps.CommitStatus != nil {
+ 		if err := deps.CommitStatus(); err != nil {
+diff --git a/internal/landingshed/stuck.go b/internal/landingshed/stuck.go
+index 8237b7c2e..076ceb639 100644
+--- a/internal/landingshed/stuck.go
++++ b/internal/landingshed/stuck.go
+@@ -7,11 +7,13 @@ package landingshed
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+@@ -68,6 +70,24 @@ func landingHalt(ctx context.Context, producer string, kind HaltKind, reason str
+ 	return end
+ }
+ 
++// lockEnding ends producer's call on the result of a step that takes the parent lock:
++// err as an error, and a non-empty reason as a halt.
++// An err that is parentlock.ErrPaused halts with reason and marks the pause that ended the wait as spent.
++// It returns nil when the step passed, so the producer proceeds.
++func lockEnding(ctx context.Context, producer, reason string, err error) *ending {
++	switch {
++	case errors.Is(err, parentlock.ErrPaused):
++		end := halt(ctx, producer, reason)
++		end.out.ClearPauseAfter = end.out.Halt
++		return end
++	case err != nil:
++		return fail(ctx, producer, err)
++	case reason != "":
++		return halt(ctx, producer, reason)
++	}
++	return nil
++}
++
+ // gateEnding ends producer's call on one gate step's result: err as an error, a non-empty reason as a Stuck.
+ // It returns nil when the step passed, so the producer proceeds.
+ func gateEnding(ctx context.Context, producer, reason string, err error) *ending {
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index bd2c269c3..de07e6510 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -514,8 +514,8 @@ stops the run's agents now, and "--after <current_producer>" halts the run at
+ its next producer boundary.
+ 
+ --after naming a row that waits for the parent lock also ends that wait
+-mid-row, halting the run at the row; the condition stays recorded until
+-"lym loom goto" clears it, and "lym loom resume" then moves the run.
++mid-row, halting the run at the row. Ending the wait clears the condition,
++so "lym loom resume" re-runs the row, which waits for the lock again.
+ 
+ An optional run-id positional addresses a run other than this worktree's
+ own default ("self"); pause refuses when no seed already exists at that
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index be95775a6..6fb71c516 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -8,7 +8,6 @@ import (
+ 	"fmt"
+ 	"path/filepath"
+ 	"slices"
+-	"sync"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+@@ -36,17 +35,13 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+-	"github.com/Knatte18/loomyard/internal/parentlock"
+-	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+-	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+@@ -716,100 +711,6 @@ func rowEntry(history []shedengine.HistoryEntry, row string) int {
+ 	return loomcore.RowEntryIndex(producers, row)
+ }
+ 
+-// pauseCovered returns the parent lock store's Covered seam: whether the hub's pause record covers a slug at call time.
+-// A geometry or record that cannot be read covers nothing, so a corrupt file never freezes the lock queue.
+-func pauseCovered(l *lymcwd.Location) func(slug string) bool {
+-	return func(slug string) bool {
+-		geometry, err := hubgeom.PauseGeometry(l)
+-		if err != nil {
+-			logger.Warn("loomcli: pause geometry unreadable, treating the run as uncovered", "slug", slug, "cause", err)
+-			return false
+-		}
+-		coverage, err := pauserecord.ReadCoverage(geometry.RecordPath, slug, time.Now())
+-		if err != nil {
+-			logger.Warn("loomcli: pause record unreadable, treating the run as uncovered", "slug", slug, "cause", err)
+-			return false
+-		}
+-		return coverage.Covered
+-	}
+-}
+-
+-// parentLockDeps builds the parent lock seams for the run runID of the worktree l.
+-// The store sits in the hub-level ephemeral tree, reached by path and never junctioned into a pair;
+-// The wait record lives in the run's scratch directory.
+-// The wait ends when the run status file's pause_after, read under its status lock, names the run's current producer:
+-// the lock-taking row waiting in the queue.
+-// The store reads the pause record to tell which slug a pause covers;
+-// an unreadable record covers nothing and logs one Warn.
+-func parentLockDeps(l *lymcwd.Location, runID, statusPath, statusLockPath string) landingshed.ParentLockDeps {
+-	return landingshed.ParentLockDeps{
+-		Store: &parentlock.Store{
+-			Dir:     parentlock.Dir(fabriclayout.BoltDir(l.HubPath)),
+-			Covered: pauseCovered(l),
+-		},
+-		Owner:    loopLockOwner(l, runID),
+-		WaitPath: parentlock.WaitRecordPath(loomengine.LoomScratchDir(l)),
+-		PauseRequested: func() (bool, error) {
+-			status, found, err := state.ReadJSON[shedengine.Status](statusPath, statusLockPath)
+-			if err != nil {
+-				return false, err
+-			}
+-			return loomcore.PauseRequested(found, status.PauseAfter, status.CurrentProducer), nil
+-		},
+-	}
+-}
+-
+-// holdsParentLock returns the function that reports whether a live parent lock of store is owned by slug.
+-// A verify hold reads it on every poll.
+-// A nil store reads not held, and an error of the store reads not held, logged once per distinct error.
+-func holdsParentLock(store *parentlock.Store, slug string) func() bool {
+-	var (
+-		mutex     sync.Mutex
+-		lastError string
+-	)
+-	return func() bool {
+-		if store == nil {
+-			return false
+-		}
+-		held, err := store.HeldBy(slug)
+-		mutex.Lock()
+-		defer mutex.Unlock()
+-		failure := ""
+-		if err != nil {
+-			failure = err.Error()
+-		}
+-		report, next := loomcore.NextErrorReport(lastError, failure, err != nil)
+-		lastError = next
+-		if report {
+-			logger.Warn("loomcli: the parent locks cannot be listed, so the verify hold reads none held", "cause", err)
+-		}
+-		return err == nil && held
+-	}
+-}
+-
+-// loopLockOwner returns the seam that names the parent lock's owner for the run runID of the worktree l.
+-// The process is the run's detached loop when its pid record names a live loop,
+-// so the lock follows the loop across its step children;
+-// otherwise it is the calling step process, so a step run outside a loop holds the lock only while it lives.
+-// The teardown's mark in the pid file names no loop.
+-func loopLockOwner(l *lymcwd.Location, runID string) func() (parentlock.Owner, error) {
+-	return func() (parentlock.Owner, error) {
+-		process := proc.SelfRecord()
+-		rec, found, err := shedverbs.ReadLoopPIDRecord(shedrun.LoopPIDFile(l, runID))
+-		if err != nil {
+-			logger.Warn("loomcli: loop pid record unreadable, taking the parent lock as the calling process", "cause", err)
+-		}
+-		loopAlive := func() bool { return parentlock.ProcessAlive(rec.Loop.PID, rec.Loop.StartTime) }
+-		if loomcore.HoldsLockAsLoop(err != nil, found, rec.LoopID == shedverbs.TeardownLoopID, loopAlive) {
+-			process = rec.Loop
+-		}
+-		owner := runLockIdentity(l, runID)
+-		owner.PID = process.PID
+-		owner.StartTime = process.StartTime
+-		return owner, nil
+-	}
+-}
+-
+ // verifySource pairs the readers of the gate calls one recipe tells its verify gate and landing producers.
+ type verifySource struct {
+ 	// command returns the call of the gate key a landing row runs, read each time it is called.
+diff --git a/internal/loomcli/landingdeps_test.go b/internal/loomcli/landingdeps_test.go
+index 6e59538ff..7293b3fbf 100644
+--- a/internal/loomcli/landingdeps_test.go
++++ b/internal/loomcli/landingdeps_test.go
+@@ -431,7 +431,6 @@ func TestParentLockDeps_PauseAfterTheWaitingRowEndsTheWait(t *testing.T) {
+ 			st := shedengine.Status{CurrentProducer: "Publish", State: shedengine.StateRunning}
+ 			tt.apply(&st)
+ 			writeStatusFixture(t, statusPath, statusLockPath, st)
+-
+ 			loc := &lymcwd.Location{HubPath: dir, WorktreeName: "pair", AnchorRel: "."}
+ 			got, err := parentLockDeps(loc, shedrun.SelfRunID, statusPath, statusLockPath).PauseRequested()
+ 			if err != nil || got != tt.want {
+diff --git a/internal/loomcli/landingparentlock.go b/internal/loomcli/landingparentlock.go
+new file mode 100644
+index 000000000..5a1d4e928
+--- /dev/null
++++ b/internal/loomcli/landingparentlock.go
+@@ -0,0 +1,118 @@
++// landingparentlock.go builds the landing's parent lock seams:
++// the lock store, the owner of a lock, the wait that ends on a pause, and the verify hold's reader of who holds a lock.
++
++package loomcli
++
++import (
++	"sync"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomcore"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shedverbs"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// pauseCovered returns the parent lock store's Covered seam: whether the hub's pause record covers a slug at call time.
++// A geometry or record that cannot be read covers nothing, so a corrupt file never freezes the lock queue.
++func pauseCovered(l *lymcwd.Location) func(slug string) bool {
++	return func(slug string) bool {
++		geometry, err := hubgeom.PauseGeometry(l)
++		if err != nil {
++			logger.Warn("loomcli: pause geometry unreadable, treating the run as uncovered", "slug", slug, "cause", err)
++			return false
++		}
++		coverage, err := pauserecord.ReadCoverage(geometry.RecordPath, slug, time.Now())
++		if err != nil {
++			logger.Warn("loomcli: pause record unreadable, treating the run as uncovered", "slug", slug, "cause", err)
++			return false
++		}
++		return coverage.Covered
++	}
++}
++
++// parentLockDeps builds the parent lock seams for the run runID of the worktree l.
++// The store sits in the hub-level ephemeral tree, reached by path and never junctioned into a pair;
++// The wait record lives in the run's scratch directory.
++// The wait ends when the run status file's pause_after, read under its status lock, names the run's current producer:
++// the lock-taking row waiting in the queue.
++// The store reads the pause record to tell which slug a pause covers;
++// an unreadable record covers nothing and logs one Warn.
++func parentLockDeps(l *lymcwd.Location, runID, statusPath, statusLockPath string) landingshed.ParentLockDeps {
++	return landingshed.ParentLockDeps{
++		Store: &parentlock.Store{
++			Dir:     parentlock.Dir(fabriclayout.BoltDir(l.HubPath)),
++			Covered: pauseCovered(l),
++		},
++		Owner:    loopLockOwner(l, runID),
++		WaitPath: parentlock.WaitRecordPath(loomengine.LoomScratchDir(l)),
++		PauseRequested: func() (bool, error) {
++			status, found, err := state.ReadJSON[shedengine.Status](statusPath, statusLockPath)
++			if err != nil {
++				return false, err
++			}
++			return loomcore.PauseRequested(found, status.PauseAfter, status.CurrentProducer), nil
++		},
++	}
++}
++
++// holdsParentLock returns the function that reports whether a live parent lock of store is owned by slug.
++// A verify hold reads it on every poll.
++// A nil store reads not held, and an error of the store reads not held, logged once per distinct error.
++func holdsParentLock(store *parentlock.Store, slug string) func() bool {
++	var (
++		mutex     sync.Mutex
++		lastError string
++	)
++	return func() bool {
++		if store == nil {
++			return false
++		}
++		held, err := store.HeldBy(slug)
++		mutex.Lock()
++		defer mutex.Unlock()
++		failure := ""
++		if err != nil {
++			failure = err.Error()
++		}
++		report, next := loomcore.NextErrorReport(lastError, failure, err != nil)
++		lastError = next
++		if report {
++			logger.Warn("loomcli: the parent locks cannot be listed, so the verify hold reads none held", "cause", err)
++		}
++		return err == nil && held
++	}
++}
++
++// loopLockOwner returns the seam that names the parent lock's owner for the run runID of the worktree l.
++// The process is the run's detached loop when its pid record names a live loop,
++// so the lock follows the loop across its step children;
++// otherwise it is the calling step process, so a step run outside a loop holds the lock only while it lives.
++// The teardown's mark in the pid file names no loop.
++func loopLockOwner(l *lymcwd.Location, runID string) func() (parentlock.Owner, error) {
++	return func() (parentlock.Owner, error) {
++		process := proc.SelfRecord()
++		rec, found, err := shedverbs.ReadLoopPIDRecord(shedrun.LoopPIDFile(l, runID))
++		if err != nil {
++			logger.Warn("loomcli: loop pid record unreadable, taking the parent lock as the calling process", "cause", err)
++		}
++		loopAlive := func() bool { return parentlock.ProcessAlive(rec.Loop.PID, rec.Loop.StartTime) }
++		if loomcore.HoldsLockAsLoop(err != nil, found, rec.LoopID == shedverbs.TeardownLoopID, loopAlive) {
++			process = rec.Loop
++		}
++		owner := runLockIdentity(l, runID)
++		owner.PID = process.PID
++		owner.StartTime = process.StartTime
++		return owner, nil
++	}
++}
+diff --git a/internal/loomshed/dependencyawait.go b/internal/loomshed/dependencyawait.go
+index 1552ad9d3..e26a9e9e2 100644
+--- a/internal/loomshed/dependencyawait.go
++++ b/internal/loomshed/dependencyawait.go
+@@ -8,10 +8,12 @@ package loomshed
+ import (
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+@@ -96,6 +98,7 @@ type DependencyAwaitDeps struct {
+ 	SetAheadOf func(slugs []string) error
+ 	// MergeParent merges the parent's upstream tip into the run's code branch and writes the merge record.
+ 	// It returns the tip merged, or the reason it did not merge, which names the way forward.
++	// A pause that ended its parent lock wait returns the reason together with parentlock.ErrPaused.
+ 	MergeParent func(ctx context.Context) (mergedTip, stuckReason string, err error)
+ 	// AlignTip sets the merge record's aligned tip to tip.
+ 	AlignTip func(tip string) error
+@@ -189,6 +192,12 @@ func (p *dependencyAwait) Call(ctx context.Context) (shedengine.Outcome, shedeng
+ 			return "", shedengine.OutputPointer{}, err
+ 		}
+ 		tip, reason, err := p.deps.MergeParent(ctx)
++		if errors.Is(err, parentlock.ErrPaused) {
++			// The halt blocks at this row, and the write recording it spends the pause that ended the wait.
++			outcome, pointer, err := p.stuck(ctx, reason)
++			pointer.Halt, pointer.ClearPauseAfter = err == nil, err == nil
++			return outcome, pointer, err
++		}
+ 		if err != nil {
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: merge the parent: %w", p.name, err)
+ 		}
+diff --git a/internal/loomshed/dependencyawait_test.go b/internal/loomshed/dependencyawait_test.go
+index ff68995be..404c345a3 100644
+--- a/internal/loomshed/dependencyawait_test.go
++++ b/internal/loomshed/dependencyawait_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/planglyph"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+@@ -558,6 +559,8 @@ func TestDependencyAwait_Call_Stucks(t *testing.T) {
+ 		lostFirst bool
+ 		want      []string
+ 		check     func(t *testing.T, f *awaitFixture)
++		// wantSpendsPause expects a halt that spends the pause_after naming the row.
++		wantSpendsPause bool
+ 	}
+ 	// overCapShown checks a pass that returned the over-cap Stuck after an earlier pass failed or lost it.
+ 	overCapShown := func(t *testing.T, f *awaitFixture) {
+@@ -566,6 +569,15 @@ func TestDependencyAwait_Call_Stucks(t *testing.T) {
+ 		}
+ 	}
+ 	tests := []stuckRow{
++		{
++			name: "a pause that ends the parent lock wait", row: NameDependencyAwait, phase: DependencyAwaitAfterPlan, record: ahead,
++			setup: func(f *awaitFixture) {
++				f.mergeReason, f.mergeErr = "halted while waiting for the parent lock; way forward: resume", parentlock.ErrPaused
++			},
++			want:            []string{"waiting for the parent lock"},
++			check:           func(*testing.T, *awaitFixture) {},
++			wantSpendsPause: true,
++		},
+ 		{
+ 			name: "the re-align cap after the aligned tip failed once", row: NameDependencyAwait, phase: DependencyAwaitAfterPlan, record: ahead,
+ 			setup: func(f *awaitFixture) {
+@@ -739,6 +751,9 @@ func TestDependencyAwait_Call_Stucks(t *testing.T) {
+ 			if outcome != shedengine.Stuck || pointer.Reroute {
+ 				t.Fatalf("Call() = %v, %+v; want a Stuck halting the run", outcome, pointer)
+ 			}
++			if pointer.Halt != tt.wantSpendsPause || pointer.ClearPauseAfter != tt.wantSpendsPause {
++				t.Errorf("Halt, ClearPauseAfter = %v, %v; want both %v", pointer.Halt, pointer.ClearPauseAfter, tt.wantSpendsPause)
++			}
+ 			if !strings.Contains(pointer.Reason, "way forward") {
+ 				t.Errorf("reason %q names no way forward", pointer.Reason)
+ 			}
+diff --git a/internal/loomshed/seam_enforcement_test.go b/internal/loomshed/seam_enforcement_test.go
+index 905187bc9..d206ff500 100644
+--- a/internal/loomshed/seam_enforcement_test.go
++++ b/internal/loomshed/seam_enforcement_test.go
+@@ -109,6 +109,9 @@ var loomshedAllowedImports = []string{
+ 	// internal/langtable holds the language rows the citation and Go-doc checks read.
+ 	// It is a leaf that resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/langtable",
++	// internal/parentlock supplies the error of a paused lock wait, which the DependencyAwait row halts on.
++	// It is told its directory and resolves no geometry.
++	"github.com/Knatte18/loomyard/internal/parentlock",
+ }
+ 
+ func TestToldGeometryInvariant_AllowlistOnly(t *testing.T) {
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index 3a25f9826..b49ce4acb 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -71,6 +71,7 @@
+ // It ignores OnStuck, is budget-exempt, and can only stop a run, never advance or route it.
+ // Its OutputPointer.HaltKind is persisted as the blocked status's halt_kind, and every other write clears it,
+ // so a driver that reads the status tells the halt's cause by the producer's named kind, never by the reason text.
++// A set OutputPointer.ClearPauseAfter clears, in the same write, a pause_after naming the row, with its label.
+ //
+ // # Entry gates
+ //
+@@ -91,10 +92,11 @@
+ // cancel, pause_intent and takeover are outside-owned: Shed never writes them, and a rewrite carries them through.
+ // pause_requested is set by an outside actor and cleared by Shed, once, in the persist that records paused.
+ // pause_before and pause_after are outside-set.
+-// They are cleared together, only in the persist that records paused for a fired condition and in Goto's persist.
++// They are cleared together in the persist that records paused for a fired condition and in Goto's persist.
++// pause_after is also cleared alone by a halt whose producer reports that the pause ended its call.
+ // pause_before fires before the named producer is called.
+ // pause_after fires when the named producer returns a routed running outcome, or its entry gate skips its row.
+-// A halting outcome or a producer error wins over pause_after and leaves it recorded.
++// Any other halting outcome or a producer error wins over pause_after and leaves it recorded.
+ //
+ // # Caller labels
+ //
+diff --git a/internal/shedengine/persist.go b/internal/shedengine/persist.go
+index 56c83c0c3..283c9027d 100644
+--- a/internal/shedengine/persist.go
++++ b/internal/shedengine/persist.go
+@@ -81,26 +81,27 @@ func recordedVerdict(cur, next []HistoryEntry) bool {
+ // persistTransient writes the status file, recording the transient class and the parent notice.
+ // Every write sets Transient and ParentNotice, so a later step never carries a stale class or notice.
+ // clearConditions is true only for the write that records paused for a fired condition;
+-// every other write carries a recorded condition through unchanged.
++// every other write through here carries a recorded condition through unchanged.
+ // A write that appends a history entry hands the pending caller label to the appended entry and clears it;
+ // a write that appends none carries the label through.
+ // pauseReason is recorded as pause_reason when nextState is StatePaused.
+ // It keeps the entered row, so a resume or a halt re-calls the row without evaluating its entry gate.
+ func (s *Shed) persistTransient(nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, parentNotice, pauseReason string) error {
+-	return s.persistMarked(false, nextCurrentProducer, nextState, nextError, nextHistory, consumePause, clearConditions, routedTo, transient, "", parentNotice, pauseReason, false, "")
++	return s.persistMarked(false, nextCurrentProducer, nextState, nextError, nextHistory, consumePause, clearConditions, routedTo, transient, "", parentNotice, pauseReason, false, "", false)
+ }
+ 
+ // persistFailed writes the failed status of a producer error, recording its transient class and refusal kind.
+ // It keeps the entered row, so a resume re-calls the row without evaluating its entry gate.
+ func (s *Shed) persistFailed(currentProducer, errorText string, nextHistory []HistoryEntry, transient TransientClass, refusal RefusalKind) error {
+-	return s.persistMarked(false, currentProducer, StateFailed, errorText, nextHistory, false, false, "", transient, refusal, "", "", false, "")
++	return s.persistMarked(false, currentProducer, StateFailed, errorText, nextHistory, false, false, "", transient, refusal, "", "", false, "", false)
+ }
+ 
+ // persistHalt writes the blocked status of a Stuck that blocks the run at its own row.
+ // It records haltKind as the status's halt kind.
++// When clearPauseAfter is set, the same write clears a pause_after naming the row, with its label.
+ // It keeps the entered row, so a resume re-calls the row without evaluating its entry gate.
+-func (s *Shed) persistHalt(currentProducer, reason string, nextHistory []HistoryEntry, haltKind string) error {
+-	return s.persistMarked(false, currentProducer, StateBlocked, reason, nextHistory, false, false, "", "", "", "", "", false, haltKind)
++func (s *Shed) persistHalt(currentProducer, reason string, nextHistory []HistoryEntry, haltKind string, clearPauseAfter bool) error {
++	return s.persistMarked(false, currentProducer, StateBlocked, reason, nextHistory, false, false, "", "", "", "", "", false, haltKind, clearPauseAfter)
+ }
+ 
+ // persistRouted writes a routed running outcome or a skip, with an empty error, transient class and parent notice.
+@@ -108,7 +109,7 @@ func (s *Shed) persistHalt(currentProducer, reason string, nextHistory []History
+ // a route back into it evaluates its gate again.
+ // It records ResumedBy as the pending caller label, since a skip can be the first write of a resumed run.
+ func (s *Shed) persistRouted(nextCurrentProducer string, nextState State, nextHistory []HistoryEntry, clearConditions bool, routedTo, pauseReason string) error {
+-	return s.persistMarked(true, nextCurrentProducer, nextState, "", nextHistory, false, clearConditions, routedTo, "", "", "", pauseReason, true, "")
++	return s.persistMarked(true, nextCurrentProducer, nextState, "", nextHistory, false, clearConditions, routedTo, "", "", "", pauseReason, true, "", false)
+ }
+ 
+ // persistMarked writes the status file for one transition of the run.
+@@ -121,7 +122,8 @@ func (s *Shed) persistRouted(nextCurrentProducer string, nextState State, nextHi
+ // Clearing the conditions clears both condition labels.
+ // A write that appends a skipped entry keeps a pending label for the next verdict's entry instead of the skipped one.
+ // clearEntered clears the entered row in the same write.
+-func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, refusal RefusalKind, parentNotice, pauseReason string, clearEntered bool, haltKind string) error {
++// clearPauseAfter clears pause_after and its label, only while pause_after names nextCurrentProducer.
++func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, refusal RefusalKind, parentNotice, pauseReason string, clearEntered bool, haltKind string, clearPauseAfter bool) error {
+ 	err := state.UpdateJSON(s.StatusPath, s.StatusLockPath, func(cur Status, found bool) (Status, error) {
+ 		if !found {
+ 			return Status{}, fmt.Errorf("shedengine: status file %q vanished mid-run; Shed refuses to create one", s.StatusPath)
+@@ -165,6 +167,9 @@ func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextSt
+ 			cur.PauseBeforeBy = ""
+ 			cur.PauseAfterBy = ""
+ 		}
++		if clearPauseAfter && cur.PauseAfter == nextCurrentProducer {
++			cur.PauseAfter, cur.PauseAfterBy = "", ""
++		}
+ 		return cur, nil
+ 	})
+ 	if err != nil {
+diff --git a/internal/shedengine/producer.go b/internal/shedengine/producer.go
+index 54adde1fd..e9459ea32 100644
+--- a/internal/shedengine/producer.go
++++ b/internal/shedengine/producer.go
+@@ -86,6 +86,10 @@ type OutputPointer struct {
+ 	// It serves a rule outside the producer that settles that kind.
+ 	// The engine persists it as the blocked status's HaltKind, never routes on it, and ignores it on a verdict without Halt.
+ 	HaltKind string
++	// ClearPauseAfter marks a Halt Stuck as having spent a pause_after naming its row, such as by ending a wait mid-row.
++	// The persist recording the halt clears pause_after and its label; a pause_after naming another row stays.
++	// The engine ignores it on a verdict without Halt.
++	ClearPauseAfter bool
+ }
+ 
+ // StuckCause names why a producer's Stuck verdict stopped, where a rule outside the producer settles that cause.
+diff --git a/internal/shedengine/reroute_test.go b/internal/shedengine/reroute_test.go
+index 923a4fa11..f26650f9b 100644
+--- a/internal/shedengine/reroute_test.go
++++ b/internal/shedengine/reroute_test.go
+@@ -176,31 +176,47 @@ func TestStep_RerouteWithoutOnRerouteFailsRun(t *testing.T) {
+ 	assertCallTimed(t, last)
+ }
+ 
++// TestStep_HaltStuckBlocksAtRowDespiteOnStuckAndSpendsNoBudget also pins the halt of a Stuck reporting its pause spent:
++// it clears a pause_after naming the row, and no other.
+ func TestStep_HaltStuckBlocksAtRowDespiteOnStuckAndSpendsNoBudget(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	shed, statusPath, _, statusLockPath := newTestShed(t)
+-	shed.Producers = []ProducerDef{{
+-		Name:       "Gate",
+-		OnStuck:    "Gate",
+-		MaxBounces: 1,
+-		Producer: &funcProducer{fn: func(context.Context) (Outcome, OutputPointer, error) {
+-			return Stuck, OutputPointer{Halt: true, Reason: "lock wait paused"}, nil
+-		}},
+-	}}
+-	seedStatus(t, statusPath, statusLockPath, commonSeed("Gate"))
+-
+-	for i := range 2 {
+-		res, err := shed.Step(context.Background())
+-		if err != nil {
+-			t.Fatalf("Step %d = _, %v; want nil", i, err)
+-		}
+-		if res.State != StateBlocked || res.Next != "Gate" || res.Reason != "lock wait paused" {
+-			t.Fatalf("Step %d = %q at %q reason %q; want blocked at Gate with the producer's reason", i, res.State, res.Next, res.Reason)
+-		}
+-	}
+-	got := readStatus(t, statusPath, statusLockPath)
+-	if n := episodeStuckCount(got.History, shed.Producers[0], shed.Producers); n != 0 || !got.History[0].BudgetExempt {
+-		t.Errorf("episode Stuck count = %d, first entry %+v; want 0 and a budget-exempt entry", n, got.History[0])
++	for _, tt := range []struct {
++		pauseAfter, wantPauseAfter, wantPauseAfterBy string
++	}{
++		{"Gate", "", ""},
++		{"Later", "Later", "operator"},
++	} {
++		t.Run("pause_after "+tt.pauseAfter, func(t *testing.T) {
++			shed, statusPath, _, statusLockPath := newTestShed(t)
++			shed.Producers = []ProducerDef{{
++				Name:       "Gate",
++				OnStuck:    "Gate",
++				MaxBounces: 1,
++				Producer: &funcProducer{fn: func(context.Context) (Outcome, OutputPointer, error) {
++					return Stuck, OutputPointer{Halt: true, ClearPauseAfter: true, Reason: "lock wait paused"}, nil
++				}},
++			}}
++			seed := commonSeed("Gate")
++			seed.PauseAfter, seed.PauseAfterBy = tt.pauseAfter, "operator"
++			seedStatus(t, statusPath, statusLockPath, seed)
++
++			for i := range 2 {
++				res, err := shed.Step(context.Background())
++				if err != nil {
++					t.Fatalf("Step %d = _, %v; want nil", i, err)
++				}
++				if res.State != StateBlocked || res.Next != "Gate" || res.Reason != "lock wait paused" {
++					t.Fatalf("Step %d = %q at %q reason %q; want blocked at Gate with the producer's reason", i, res.State, res.Next, res.Reason)
++				}
++			}
++			got := readStatus(t, statusPath, statusLockPath)
++			if n := episodeStuckCount(got.History, shed.Producers[0], shed.Producers); n != 0 || !got.History[0].BudgetExempt {
++				t.Errorf("episode Stuck count = %d, first entry %+v; want 0 and a budget-exempt entry", n, got.History[0])
++			}
++			if got.PauseAfter != tt.wantPauseAfter || got.PauseAfterBy != tt.wantPauseAfterBy {
++				t.Errorf("pause_after, pause_after_by = %q, %q; want %q, %q", got.PauseAfter, got.PauseAfterBy, tt.wantPauseAfter, tt.wantPauseAfterBy)
++			}
++		})
+ 	}
+ }
+ 
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index 76f522b73..488b15472 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -320,7 +320,7 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 	// It is conditional: on the ordinary running-to-running path it never fires,
+ 	// so the loop's one-persist-per-iteration shape holds for every step after the first.
+ 	if st.State != StateRunning || !started {
+-		if err := s.persistMarked(true, st.CurrentProducer, StateRunning, "", st.History, false, false, "", "", "", "", "", false, ""); err != nil {
++		if err := s.persistMarked(true, st.CurrentProducer, StateRunning, "", st.History, false, false, "", "", "", "", "", false, "", false); err != nil {
+ 			return StepResult{}, err
+ 		}
+ 	}
+@@ -422,11 +422,11 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 		case output.Halt || def.OnStuck == "":
+ 			nextHistory := appendHistory("")
+ 			reason := stuckReason(output.Reason)
+-			kind := ""
++			kind, clearPauseAfter := "", false
+ 			if output.Halt {
+-				kind = output.HaltKind
++				kind, clearPauseAfter = output.HaltKind, output.ClearPauseAfter
+ 			}
+-			if err := s.persistHalt(st.CurrentProducer, reason, nextHistory, kind); err != nil {
++			if err := s.persistHalt(st.CurrentProducer, reason, nextHistory, kind, clearPauseAfter); err != nil {
+ 				return StepResult{}, err
+ 			}
+ 			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, History: nextHistory}, nil
+diff --git a/internal/shedengine/status.go b/internal/shedengine/status.go
+index 7ea310d79..a632c4460 100644
+--- a/internal/shedengine/status.go
++++ b/internal/shedengine/status.go
+@@ -204,6 +204,7 @@ type Takeover struct {
+ // An outside actor sets it true; Shed writes it false, exactly once, in the persist that records StatePaused.
+ // PauseBefore and PauseAfter are set from outside.
+ // Shed clears them together in the persist that records StatePaused for a fired condition, and in Goto's persist.
++// Shed also clears PauseAfter and PauseAfterBy alone, in the persist that records a halt whose call the pause ended.
+ // PauseRequestedBy, PauseBeforeBy and PauseAfterBy are set from outside beside the request they accompany.
+ // They are cleared in the same write as the request.
+ // EnteredRow is Shed-owned.
