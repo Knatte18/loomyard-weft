@@ -242,7 +242,11 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/tmuxkit-closure-cut/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-18T08:28:15Z",
       "started_at": "2026-12-18T08:28:15Z",
-      "by": "shed"
+      "by": "shed",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261218T082816.489940420Z-4"
     }
   ],
   "product": {

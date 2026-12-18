@@ -1,19 +1,20 @@
 {
   "stop": {
-    "id": "20261218T082811.162367296Z-3",
+    "id": "20261218T082816.489940420Z-4",
     "stop_key": {
       "current_producer": "Code-Bouncer",
-      "history_length": 13,
+      "history_length": 14,
       "state": "awaiting"
     },
-    "history_index": 12,
-    "class": "stale-build",
+    "history_index": 13,
+    "class": "review-escalation",
     "facts": {
-      "class": "stale-build",
+      "class": "review-escalation",
       "settle": "orch",
-      "halt": "Code-Bouncer/20261218T082811.162367296Z-3"
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261218T082816.489940420Z-4"
     }
   },
-  "open": false,
-  "opened": 3
+  "open": true,
+  "opened": 4
 }
