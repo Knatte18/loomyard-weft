@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | Darn-Write | neve | `B [2]` | 9h<br>1h | batten, fabric, testkit |
+| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | Drift-Verify | neve | `B [2]` | 9h<br>1h | batten, fabric, testkit |
 
 ## Layer C (2)
 
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | `draft` **Fold battencli verb runs that its census shows as its git bulk** | [`battencli-code-share-restructure`](design-battencli-code-share-restructure.md) | darn · light |  |  |  | 2m<br>1m | batten, testkit |
+| T12 | `draft` **Fold battencli verb runs that its census shows as its git bulk** | [`battencli-code-share-restructure`](design-battencli-code-share-restructure.md) | darn · light |  |  |  | 2m<br>2m | batten, testkit |
 
 ## Enhancements (1)
 
