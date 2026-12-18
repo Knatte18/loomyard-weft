@@ -1484,9 +1484,9 @@
       "isolated": false,
       "brief": "",
       "body": "Two webster fixes.\n\n## Cold fixer leaves an edit uncommitted (issue #487)\n\nA card gate's cold fixer edited a file outside the card's work (`choicePeriod` in `farmchoice_test.go`) and left it uncommitted,\nso the edit went into the card's commit.\nIn another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.\n\nAfter the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made,\nor refuse to go on while its edits are uncommitted.\n\n## A build skew in a Weave batch is classed escalation-to-human (issue #485)\n\nA run halted `blocked` at Weave with anomaly `escalation-to-human` for a stencil build skew:\nthe stencil was written by a newer lym build than the running one.\nlym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk,\nbut `loomengine.ClassifyHalt` gives that kind to a `failed` state only.\nThe stop also carries two ways forward: the skew's own (restart the driver) and the generic \"fix what the stop names, then re-step the Weave row\".\n\nCarry the skew class through weaver's batch stop, so a stencil or config skew in a batch is classed `build-skew`.\n",
-      "status": "draft",
       "created": "2026-12-18T06:33:48Z",
       "revised": "2026-12-18T06:36:30Z",
+      "released": "2026-12-18T06:36:47Z",
       "profile": "solid"
     },
     {
