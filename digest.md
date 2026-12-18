@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:44:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:45:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 budget-findings-halt-landing
@@ -1109,6 +1109,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 17:45 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T45 weave-batch-skew-misclassed; removed T14 planparser-exten-followup-8869ec
 - 12-18 17:44 settle by ly:AUTONOMY: started the triage agent ly:triage over budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
 - 12-18 17:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:36 board-write by operator: changed T12 battencli-code-share-restructure: depends_on; removed T5 abandon-held-run-hangs
