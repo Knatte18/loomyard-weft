@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:40:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:40:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T28 burler-fix-no-review-on-resume
+
+- 12-18 18:40 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names and needs nothing it makes.
+- 12-18 16:48 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on
+- 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
+- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
+- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
 
 ## T15 dobby-catchup-board-ahead
 
@@ -353,13 +361,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
 - 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
 - 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
-
-## T28 burler-fix-no-review-on-resume
-
-- 12-18 16:48 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on
-- 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
 
 ## T13 circling-continue-ignores-grant
 
