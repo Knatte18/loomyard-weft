@@ -1,6 +1,6 @@
 # loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore
 
-`loomcli-core-landing-wiring` · Task · enhancement, loom, landing · running · Drift-Baseline
+`loomcli-core-landing-wiring` · Task · enhancement, loom, landing · running · Drift-Await
 
 Decision record: [Sketch](decision-loomcli-core-landing-wiring.md)
 
