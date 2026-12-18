@@ -1,0 +1,14 @@
+{
+  "session_id": "ae05eb84-4bd1-41f0-8372-3552c67804fa",
+  "row": "Finalize",
+  "role": "tackler",
+  "model": "claude-haiku-5-5",
+  "engine": "claude",
+  "input_tokens": 10,
+  "cache_write_tokens": 14833,
+  "cache_read_tokens": 91703,
+  "output_tokens": 2441,
+  "cost_usd": 0.003992655,
+  "started": "2026-12-18T15:36:43Z",
+  "ended": "2026-12-18T15:37:05Z"
+}

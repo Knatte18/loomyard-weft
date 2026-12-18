@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The run stopped at blocked, row Finalize, with the stuck reason \"halted while waiting for the parent lock on main held by scoper-none-silent-nested-module, as lym loom pause --after Finalize asked\". The lock wait ended at 16:36:41 with granted=false and waited=0s; the holder's batch was due to release by takesUntil 16:38:58 (trace 5e99246bb5e21dd2, .lym/logs trace and driver.log at the same time). The stop names its own fix: lym loom goto --to Finalize, then lym loom resume. No prior resume is recorded in the drive report (Attempts is empty), so this is the first resume. The lock is a transient contention with another run, not a code fault. Note for the parent: the pause after Finalize was requested by someone; resuming runs Finalize, which is the row the pause was set after, so confirm that a pause after Finalize is still wanted before the run proceeds past it.",
+  "question": "",
+  "goto": "Finalize",
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/hubforge-batten-beam-board-fab/_lym/shed/hubforge-batten-beam-board-fab/tackler/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/hubforge-batten-beam-board-fab/_lym/shed/hubforge-batten-beam-board-fab/tackler/attempt-2/verdict.yaml",
+  "case_brief_path": ""
+}
