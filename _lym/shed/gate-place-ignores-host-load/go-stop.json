@@ -1,20 +1,14 @@
 {
   "stop": {
-    "id": "20261218T200802.316577170Z-1",
+    "id": "20261218T201029.616307421Z-2",
     "stop_key": {
       "current_producer": "Finalize",
       "history_length": 15,
-      "state": "blocked"
+      "state": "failed"
     },
-    "history_index": 14,
-    "class": "stale-build",
-    "facts": {
-      "class": "stale-build",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Finalize/20261218T200802.316577170Z-1"
-    }
+    "class": "unnamed",
+    "facts": {}
   },
   "open": false,
-  "opened": 1
+  "opened": 2
 }

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Finalize",
+    "history_length": 15,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "5e04aed3f4f4e2c772aeefb82765ed4e85caf77b",
+    "branch": "gate-place-ignores-host-load",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-18T21:10:29.641305615+01:00",
+  "deadline": "2026-12-18T21:20:29.641305615+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load/_lym/shed/gate-place-ignores-host-load/drive-reports/drive-envelope-20261218-211029-c81c.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load/_lym/shed/gate-place-ignores-host-load/drive-reports/drive-report-20261218-211029-4120.md",
+  "strand_guid": "c38ea8fd8891fc8988aa9350793cc1d8"
+}

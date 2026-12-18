@@ -1,13 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "failed",
-  "error": "landingshed: Finalize: read the tips of parent branch \"main\": fabricengine: read tips of \"main\": gitrepo: fetch in /home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load: git exited 128 (run `git -C /home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load fetch` for git's own diagnosis); the fetch failed in transit",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "Finalize → stuck",
-    "wait": "landingshed: Finalize: read the tips of parent branch \"main\": fabricengine: read tips of \"main\": gitrepo: fetch in /home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load: git exited 128 (run `git -C /home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load fetch` for git's own diagnosis); the fetch failed in transit"
+    "wait": ""
   },
   "history": [
     {

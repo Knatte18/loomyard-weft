@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The stop is a producer error at Finalize: reading the tips of parent branch \"main\" failed because `git fetch` against origin (https://github.com/Knatte18/loomyard.git) exited 128 \"the fetch failed in transit\" (envelope drive-envelope-20261218-211029-c81c.json; stderr log steps/84cec62f571312e4.stderr.log; driver.log line 16 of the 21:10:29 refusal). Checked now with a read-only `git ls-remote origin refs/heads/main`: it fails with \"RPC failed; HTTP 503 curl 22\", i.e. GitHub answered the request with a 503, and the hostwait trace shows github.com answering probes just before the step ran. The cause is a transient host-side outage, not a repo, ref or auth problem, so a plain re-launch of Finalize should settle it once GitHub serves the ref list again. No goto is needed: this is a producer stop, not a blocked stop, and the failed row is already Finalize.",
+  "question": "",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load/_lym/shed/gate-place-ignores-host-load/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load/_lym/shed/gate-place-ignores-host-load/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
