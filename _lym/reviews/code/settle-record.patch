@@ -1,0 +1,438 @@
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 857f8417a..95da796c9 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -29,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+@@ -330,6 +332,10 @@ type runActs struct {
+ // and so is whether the entry carries a plan-ahead mark.
+ // A parked run with a dependency pending takes no slot.
+ // A parked run also carries whether its child's driver lock is held.
++// A running run carries whether its child drives.
++// Such a child's status reads running and its driver lock is held.
++// No parent lock record names its run, and its batten-watched marker is as a pass would leave it.
++// A read of any of these that fails leaves the child not driving, with one Warn per episode.
+ // Whether its pair is present is read from its task worktree's path.
+ // It also carries whether a cancel kept its pair and when that cancel finished.
+ // It carries whether the registry reads its owner as another machine and whether a Bolt hold holds it.
+@@ -365,6 +371,7 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 	dependencies := boardengine.DependenciesAt(geom.BoardDir, entries)
+ 	now := time.Now()
+ 	listing := pairteardown.NewRunListing(prime, parents.Of, entryOf)
++	parentLocks := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(prime.HubPath))}
+ 	views := make([]dobbyengine.RunView, 0, len(runs))
+ 	for _, run := range runs {
+ 		slug := run.slug
+@@ -412,6 +419,16 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 				view.ChildDriverLockHeld, err = lockHeld(shedrun.DriverLock(pair, shedrun.SelfRunID))
+ 				return
+ 			},
++			func() error {
++				driving, err := childDriving(prime, view.Run, records, parentLocks, pair, slug)
++				if err != nil {
++					unreadableChildDriving.Fail(slug, "battencli: whether a running run's child drives is unreadable, so it keeps its probe passes", "slug", slug, "error", err)
++					return nil
++				}
++				unreadableChildDriving.Recover(slug, "battencli: whether a running run's child drives reads again", "slug", slug)
++				view.ChildDriving = driving
++				return nil
++			},
+ 			func() error {
+ 				recipe, err := shedrun.ReadChildRecipe(prime, slug)
+ 				view.Motif = recipe == shedrun.RecipeMotif
+@@ -486,6 +503,31 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 	return views, nil
+ }
+ 
++// unreadableChildDriving keeps one failure episode per running run whose driving child does not read.
++// It is keyed by slug, so a persistent failure logs one Warn, not one line per dobby tick.
++var unreadableChildDriving logger.EpisodeSet
++
++// childDriving reports whether the child in pair of slug's run, in state run, drives.
++// It does when the run is running, the child's status in records reads running and the child's Go driver lock is held.
++// No parent lock record in locks may name the child's run, and the run's batten-watched marker must be in step.
++// A child that drives needs no batten pass until a status write, since a pass would only find it at work;
++// a record naming its run needs the pass that watches the lock for idleness,
++// and a marker out of step needs the pass that rewrites it, since the child's driver reads it at every stop.
++func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string) (bool, error) {
++	if run != runfsm.Running || !records.ChildFound || records.Child.State != shedengine.StateRunning {
++		return false, nil
++	}
++	held, err := lockHeld(shedrun.DriverLock(pair, shedrun.SelfRunID))
++	if err != nil || !held {
++		return false, err
++	}
++	_, named, err := runLockRecord(locks, slug, pair.WorktreePath())
++	if err != nil || named {
++		return false, err
++	}
++	return battenWatchedInStep(prime, pair, slug)
++}
++
+ // maxJudgePasses is how many times a run is judged in search of a pass its child status is not written during.
+ const maxJudgePasses = 3
+ 
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index 31aeb48f3..7286028fe 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -1,5 +1,5 @@
+ // dobbyruns_integration_test.go pins what DobbyRuns reads of a run:
+-// its history, reason, kept cancel, hand-over mark, owner, Bolt hold, pause hold, network wait and park.
++// its history, reason, kept cancel, hand-over mark, owner, Bolt hold, pause hold, network wait, park and driving child.
+ // It also pins where DobbyViewReader takes the runs from, and that the view names it:
+ // a live dobby's listing record while the live dobby wrote it and the reader does not ignore it, else the run files.
+ // Each case runs its statuses and board over its own hubforge hub.
+@@ -16,6 +16,7 @@ import (
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -25,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+@@ -193,21 +195,29 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ // TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn reads a pending dependency off the entry's current depends_on.
+ // It reads no slot for a parked run that waits on one.
+ // It reads the child driver lock of a parked run only.
++// It reads a running run's child as driving under its held driver lock.
++// That holds only while no parent lock record names its run and its batten-watched marker is in step.
+ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	type reading struct {
+-		parked, dependencyPending, noSlot, childDriverLockHeld bool
++		parked, dependencyPending, noSlot, childDriverLockHeld, childDriving bool
+ 	}
+ 	runs := []struct {
+ 		slug            string
+ 		parked          bool
+ 		childDriverHeld bool
++		// lockNamed writes a parent lock record naming the run's child.
++		lockNamed bool
++		// staleMarker writes a batten-watched marker no orch strand accounts for.
++		staleMarker bool
+ 	}{
+ 		{slug: "waiting", parked: true, childDriverHeld: true},
+ 		{slug: "ready", parked: true},
+ 		{slug: "working", childDriverHeld: true},
++		{slug: "landing", childDriverHeld: true, lockNamed: true},
++		{slug: "unsynced", childDriverHeld: true, staleMarker: true},
+ 	}
+ 	h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 	// The board holds the dependency as the entry's current depends_on, which the run's own records do not name.
+@@ -215,7 +225,9 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		`{"id":0,"slug":"dep","title":"D","kind":"task","labels":["bug"],"status":"draft"},`+
+ 		`{"id":1,"slug":"waiting","title":"W","kind":"task","labels":["bug"],"status":"running · Ahead-Await","depends_on":["dep"]},`+
+ 		`{"id":2,"slug":"ready","title":"R","kind":"task","labels":["bug"],"status":"running · Ahead-Await"},`+
+-		`{"id":3,"slug":"working","title":"K","kind":"task","labels":["bug"],"status":"running · Webster"}]}`)
++		`{"id":3,"slug":"working","title":"K","kind":"task","labels":["bug"],"status":"running · Webster"},`+
++		`{"id":4,"slug":"landing","title":"L","kind":"task","labels":["bug"],"status":"running · Webster"},`+
++		`{"id":5,"slug":"unsynced","title":"U","kind":"task","labels":["bug"],"status":"running · Webster"}]}`)
+ 	for _, run := range runs {
+ 		hubforge.AddPair(t, h, run.slug)
+ 		pair, err := lymcwd.NamedWorktree(h.Path, run.slug)
+@@ -237,6 +249,22 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 		if run.childDriverHeld {
+ 			holdLock(t, shedrun.DriverLock(pair, shedrun.SelfRunID))
+ 		}
++		if run.lockNamed {
++			store := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(h.Path))}
++			owner := parentlock.Owner{Slug: run.slug, Pair: pair.WorktreePath(), RunID: shedrun.SelfRunID, PID: os.Getpid()}
++			if attempt, err := store.TryAcquire("main", owner); err != nil || !attempt.Granted {
++				t.Fatalf("TryAcquire() = %+v, %v; want the parent lock granted", attempt, err)
++			}
++		}
++		if run.staleMarker {
++			marker := shedrun.BattenWatchedMarker(pair, shedrun.SelfRunID)
++			if err := os.MkdirAll(filepath.Dir(marker), 0o755); err != nil {
++				t.Fatalf("create %s: %v", filepath.Dir(marker), err)
++			}
++			if err := os.WriteFile(marker, shedrun.BattenWatchedContent(4242, BattenDir(h.Location, run.slug), battenrecipe.NameRunShed), 0o644); err != nil {
++				t.Fatalf("write %s: %v", marker, err)
++			}
++		}
+ 		if !run.parked {
+ 			continue
+ 		}
+@@ -262,12 +290,14 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ 	}
+ 	got := map[string]reading{}
+ 	for _, view := range views {
+-		got[view.Slug] = reading{view.Run == runfsm.Parked, view.DependencyPending, view.NoSlot, view.ChildDriverLockHeld}
++		got[view.Slug] = reading{view.Run == runfsm.Parked, view.DependencyPending, view.NoSlot, view.ChildDriverLockHeld, view.ChildDriving}
+ 	}
+ 	want := map[string]reading{
+-		"waiting": {parked: true, dependencyPending: true, noSlot: true, childDriverLockHeld: true},
+-		"ready":   {parked: true},
+-		"working": {},
++		"waiting":  {parked: true, dependencyPending: true, noSlot: true, childDriverLockHeld: true},
++		"ready":    {parked: true},
++		"working":  {childDriving: true},
++		"landing":  {},
++		"unsynced": {},
+ 	}
+ 	if !maps.Equal(got, want) {
+ 		t.Errorf("DobbyRuns() readings = %+v; want %+v", got, want)
+diff --git a/internal/battencli/notices.go b/internal/battencli/notices.go
+index a6bfacdc0..caf9e1d06 100644
+--- a/internal/battencli/notices.go
++++ b/internal/battencli/notices.go
+@@ -1,17 +1,21 @@
+ // notices.go resolves where batten's notices about one run go: batten acts from the prime's location,
+ // but a notice takes the walk up the beam chain from the run's own pair, never from where batten runs.
++// It also judges whether the run's batten-watched marker agrees with that destination.
+ 
+ package battencli
+ 
+ import (
++	"bytes"
+ 	"os"
+ 	"path/filepath"
+ 
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+ // notifyRunParent sends line, stamped with the run's autonomy, as creel mail.
+@@ -66,6 +70,28 @@ func runParentRecorded(prime *lymcwd.Location, slug string) (bool, error) {
+ 	return recorded, err
+ }
+ 
++// battenWatchedInStep reports whether the batten-watched marker of slug's run in its task worktree is in step.
++// In step, it is held under the scheduling dobby's pid while notices reach the drivers' parent, and absent otherwise.
++// It judges the parent orch from files alone, and reads as out of step when files cannot settle that destination.
++func battenWatchedInStep(prime, taskLocation *lymcwd.Location, slug string) (bool, error) {
++	watched, settled, err := orchcli.ParentOrchHeld(taskLocation)
++	if err != nil || !settled {
++		return false, err
++	}
++	existing, err := os.ReadFile(shedrun.BattenWatchedMarker(taskLocation, shedrun.SelfRunID))
++	if os.IsNotExist(err) {
++		return !watched, nil
++	}
++	if err != nil || !watched {
++		return false, err
++	}
++	pid, _, err := dobbyReading(prime, slug)
++	if err != nil {
++		return false, err
++	}
++	return bytes.Equal(existing, shedrun.BattenWatchedContent(pid, BattenDir(prime, slug), battenrecipe.NameRunShed)), nil
++}
++
+ // runNoticeSite resolves the site a notice about the run slug starts from, under the prime's hub.
+ // The run's pair is looked up under that hub, and its parent comes from `hubgeom`.
+ func runNoticeSite(prime *lymcwd.Location, slug string) (site *lymcwd.Location, isPair bool, err error) {
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index 7c04620cb..6bb074c6e 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -893,7 +893,7 @@ func (p *innerRunProducer) pauseRequested(w *childWait) bool {
+ 
+ // runningStep is the running arm: it reports the plain wait reason.
+ func (p *innerRunProducer) runningStep(ctx context.Context, w *childWait) *waitEnd {
+-	p.reportState(w, "inner shed run still running; dobby re-checks it on each probe or child status write")
++	p.reportState(w, "inner shed run still running; dobby re-checks it on each child status write, and on each probe while no driver holds the child, a parent lock names its run or the watched marker is out of date")
+ 	return nil
+ }
+ 
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 797dc2dd7..c0894b660 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -87,6 +87,12 @@
+ //   - A continue pass needs the run at Run-Shed with no full pass owed and no lift to answer.
+ //     Every other pass is full.
+ //     The state record keeps a full pass owed until one exits 0.
++//   - A probe tick alone gives no continue pass to a run whose child drives (RunView.ChildDriving):
++//     the child's status reads running under its held Go driver lock, no parent lock record names its run,
++//     and the run's batten-watched marker is as a pass would leave it.
++//     Such a pass would only find the child at work, so the run's next pass waits for a status write,
++//     batten's or the child's, or another trigger.
++//     The run still keeps the loop waking at the probe interval.
+ //   - A pass the dobby spawned wakes the loop when it exits, as a watch event does.
+ //     When the pass moved the run on, to another producer or a longer history, or refused to continue it,
+ //     that tick gives the run its next pass, so the next row starts without waiting for a probe tick.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 8cc2a9c5e..37fbbcffd 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -556,7 +556,7 @@ type daemon struct {
+ 
+ 	// tickCtx is the context of the tick in flight, for the seams a pass exit reaches.
+ 	tickCtx context.Context
+-	// busy reports whether any run is in flight or could be given a pass on the next probe tick.
++	// busy reports whether any run is in flight, could be given a pass on the next probe tick, or has its child driving.
+ 	busy bool
+ 	// flights holds the passes spawned that have not exited, by slug.
+ 	flights map[string]flight
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 397f47b40..bab1518a3 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -65,6 +65,10 @@ type RunView struct {
+ 	// ChildDriverLockHeld reports whether the driver lock of the run's child in its task worktree is held.
+ 	// It is read for a parked run only.
+ 	ChildDriverLockHeld bool
++	// ChildDriving reports whether the child of a running run is driving:
++	// its status reads running, its Go driver lock is held, no parent lock record names its run,
++	// and the run's batten-watched marker is as a pass would leave it.
++	ChildDriving bool
+ 	// DependencyPending reports whether the board lists a pending dependency in the run entry's current depends_on.
+ 	DependencyPending bool
+ 	// AheadMarked reports whether the run's board entry carries a plan-ahead mark:
+@@ -191,6 +195,8 @@ type passTrigger struct {
+ // The lift of a pause that covered the run gives the full pass, and an owed full pass is given with it.
+ // A continue pass needs the run at Run-Shed, with no full pass owed and no lift to answer.
+ // Every other pass is full.
++// A probe tick alone gives no continue pass to a run whose child is driving:
++// that pass would only find the child still at work, at the cost of a chain of processes.
+ // A run recorded owned elsewhere gets a full pass at the lift and on each probe tick; no other trigger gives it one.
+ func planPass(run RunView, rs RunState, trigger passTrigger) passKind {
+ 	if !drivable(run) || run.CancelMarker || trigger.InFlight || run.DriverLockHeld {
+@@ -206,12 +212,16 @@ func planPass(run RunView, rs RunState, trigger passTrigger) passKind {
+ 		return passNone
+ 	}
+ 	battenWrite := run.StatusModified.After(rs.LastPassExit)
+-	if !(trigger.ProbeTick || trigger.ChildWrite || trigger.Start || trigger.Lift || trigger.Advanced || battenWrite) {
++	changed := trigger.ChildWrite || trigger.Start || trigger.Lift || trigger.Advanced || battenWrite
++	if !trigger.ProbeTick && !changed {
+ 		return passNone
+ 	}
+ 	if rs.FullPassOwed || run.Producer != producerRunShed || trigger.Lift {
+ 		return passFull
+ 	}
++	if run.ChildDriving && !changed {
++		return passNone
++	}
+ 	return passContinue
+ }
+ 
+@@ -250,6 +260,7 @@ type passEnd struct {
+ // A done or cancelled run is driven no further.
+ // Unless a pass of it is in flight, it takes no slot, is planned no pass, and its state entry is dropped.
+ // It leaves d.busy set while any run is in flight or could be given a pass on the next probe tick.
++// A run whose child drives sets it too.
+ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	d.tickCtx = ctx
+ 	d.collectExits(now)
+@@ -294,7 +305,8 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 		case kind != passNone:
+ 			d.busy = true
+ 			d.spawn(run, kind, now)
+-		case planPass(run, rs, probe) != passNone || planLiftPass(run, rs, probe) != passNone:
++		case planPass(run, rs, probe) != passNone || planLiftPass(run, rs, probe) != passNone || drivable(run) && run.ChildDriving:
++			// A run whose child drives gets no pass from a probe tick, but its notices and stall watch still run on one.
+ 			d.busy = true
+ 		}
+ 	}
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 2071df26e..9d70039fb 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -60,6 +60,13 @@ func TestPlanPass(t *testing.T) {
+ 		{"LiftGivesFull", nil, passTrigger{Lift: true}, passFull},
+ 		{"AdvancedGivesContinue", nil, passTrigger{Advanced: true}, passContinue},
+ 		{"AdvancedToAnotherProducerGivesFull", func(run *RunView, _ *RunState) { run.Producer = "Seed-Child" }, passTrigger{Advanced: true}, passFull},
++		{"ChildDrivingProbeGivesNone", func(run *RunView, _ *RunState) { run.ChildDriving = true }, probe, passNone},
++		{"ChildDrivingChildWriteGivesContinue", func(run *RunView, _ *RunState) { run.ChildDriving = true }, passTrigger{ProbeTick: true, ChildWrite: true}, passContinue},
++		{"ChildDrivingBattenWriteGivesContinue", func(run *RunView, rs *RunState) {
++			run.ChildDriving = true
++			rs.LastPassExit = exited.Add(-time.Second)
++		}, probe, passContinue},
++		{"ChildDrivingOwedGivesFull", func(run *RunView, rs *RunState) { run.ChildDriving = true; rs.FullPassOwed = true }, probe, passFull},
+ 	}
+ 
+ 	// A run whose verdict does not act, and a run with a cancel under way beside an act verdict, get none on every trigger.
+diff --git a/internal/orchcli/notify.go b/internal/orchcli/notify.go
+index 49e512ad1..387af35f8 100644
+--- a/internal/orchcli/notify.go
++++ b/internal/orchcli/notify.go
+@@ -185,6 +185,19 @@ func ParentOrchRecorded(pair *lymcwd.Location) (bool, error) {
+ 	return recorded, err
+ }
+ 
++// ParentOrchHeld reports whether the orch a notice of pair goes to records an orch strand, judged from files alone.
++// It asks no reed server: an orch up the beam chain counts as live while reed's state holds its recorded strand.
++// settled is false when the walk chose such an orch above its start, since a dead strand there would be passed over.
++func ParentOrchHeld(pair *lymcwd.Location) (recorded, settled bool, err error) {
++	settled = true
++	_, recorded, err = parentOrchStrand(pair, func(worktree *lymcwd.Location) (bool, error) {
++		held, err := orchroute.HoldsStrand(worktree)
++		settled = settled && !held
++		return held, err
++	})
++	return recorded, settled, err
++}
++
+ // postNotice posts line carrying tags through creel to the orch strand orch answers.
+ // It signs the call as program scoped to slug from location, and an empty slug signs as the unscoped program.
+ // A notice whose tags name a run goes to the autonomy module of the run's dobby while the module tends the run's posts.
+diff --git a/internal/orchroute/live.go b/internal/orchroute/live.go
+index 4c9709727..6c8b02cd6 100644
+--- a/internal/orchroute/live.go
++++ b/internal/orchroute/live.go
+@@ -44,7 +44,7 @@ type Reading struct {
+ // an orch is live when its state records a strand that the worktree's reed state still holds, and down otherwise.
+ func Live(worktree *lymcwd.Location) (bool, error) {
+ 	if tenting.Inside() {
+-		return holdsOrchStrand(worktree)
++		return HoldsStrand(worktree)
+ 	}
+ 	st, err := orchengine.LoadState(Paths(worktree))
+ 	if err != nil {
+diff --git a/internal/orchroute/walk.go b/internal/orchroute/walk.go
+index 4a0c65f37..1f66a9ac2 100644
+--- a/internal/orchroute/walk.go
++++ b/internal/orchroute/walk.go
+@@ -59,9 +59,10 @@ func reedStrandName(worktree *lymcwd.Location, guid string) (name string, found
+ 	return "", false, nil
+ }
+ 
+-// holdsOrchStrand reports whether the orch state of worktree records a strand that reed's state still holds.
++// HoldsStrand reports whether the orch state of worktree records a strand that reed's state still holds.
+ // Stopping an orch removes its strand from reed's state, while the orch state keeps the record.
+-func holdsOrchStrand(worktree *lymcwd.Location) (bool, error) {
++// It reads files only and asks no reed server.
++func HoldsStrand(worktree *lymcwd.Location) (bool, error) {
+ 	orch, err := orchengine.LoadState(Paths(worktree))
+ 	if err != nil || orch.Strand == "" {
+ 		return false, err
+@@ -117,7 +118,7 @@ func WorktreeOrPrime(location *lymcwd.Location, worktree string) (*lymcwd.Locati
+ func Destination(start *lymcwd.Location, live func(worktree *lymcwd.Location) (bool, error)) (hubgeom.Parent, error) {
+ 	return hubgeom.NearestLiveOrch(start, func(worktree *lymcwd.Location) (bool, error) {
+ 		if worktree.WorktreeName == start.WorktreeName {
+-			held, err := holdsOrchStrand(worktree)
++			held, err := HoldsStrand(worktree)
+ 			if err != nil || held {
+ 				return held, err
+ 			}
