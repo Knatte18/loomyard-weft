@@ -2,7 +2,7 @@
 
 `beam-stop-strands-runs` · Task · bug, dobby
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`triage-line-undelivered`](design-triage-line-undelivered.md)
+Depends on: [`triage-line-undelivered`](design-triage-line-undelivered.md)
 
 ## Seen
 
