@@ -1674,6 +1674,24 @@
       "revised": "2026-12-18T11:24:41Z",
       "released": "2026-12-18T11:24:46Z",
       "profile": "light"
+    },
+    {
+      "id": 3043,
+      "handle": "B1",
+      "slug": "tenter-bump-probe-fix",
+      "title": "Bump tenter to the release with the path-independent namespaces probe",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Bump the tenter module in go.mod to the release that carries ten:namespaces-probe-replaced-binary.\nThat fix makes tenter's namespaces probe independent of its binary's path, so a pane start launched or revived through Confinement.Argv (internal/claudecli/machine.go) is no longer refused while an install renames a new lym over the running one.\nDecided on run tenting-approved-followup-6eea60 (option a): the fix lives in tenter, and loomyard only bumps the module.\nThe tenter release tag is the operator's call; ten:orch mails the version once tagged.",
+      "created": "2026-12-18T11:30:42Z",
+      "revised": "2026-12-18T11:30:42Z"
     }
   ],
   "prime_owner": "neve",
