@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:21:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:21:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-shared-run-calls
+
+- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
 
 ## autonomy-two-lev-followup-a5f6b1
 
@@ -161,12 +168,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.
 - 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
-
-## stencil-shared-run-calls
-
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T44 stencil-shared-run-calls (task)
 
 ## planparser-extensionless-targets
 
@@ -556,7 +557,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
 
 ## raddle-filed-line-false-park
 
@@ -570,7 +570,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:14 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T42 stencil-shared-review-rules: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T42 stencil-shared-review-rules (task)
 
 ## dobby-death-unnoticed
 
