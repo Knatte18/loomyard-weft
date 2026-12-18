@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:51:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:51:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## timed-calls-on-farm
+
+- 12-18 11:51 landing by ly:DOBBY: timed-calls-on-farm: landed as 74bfbf2e2736
+- 12-18 11:20 run-start by ly:DOBBY: started the run's first pass
+- 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released
+- 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released, status draft → none
+- 12-18 11:18 board-write by ly:orch: created T12 timed-calls-on-farm (task)
 
 ## U2 tenter-release-probe-fix
 
@@ -123,13 +131,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-
-## timed-calls-on-farm
-
-- 12-18 11:20 run-start by ly:DOBBY: started the run's first pass
-- 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released
-- 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released, status draft → none
-- 12-18 11:18 board-write by ly:orch: created T12 timed-calls-on-farm (task)
 
 ## stencil-fragment-includes
 
