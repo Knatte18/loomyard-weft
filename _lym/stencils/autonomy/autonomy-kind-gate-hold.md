@@ -1,10 +1,5 @@
-<!-- lym-stencil: sha256=ae5e1955ad2ee57a1caac3f53879ead02b20c90fab7f99862d537a53f0841646 build=3822522595f7d3041601eda4e82195f75820df7f time=2026-12-07T11:42:25Z -->
+<!-- lym-stencil: sha256=941a334c7f1153839110d44d9b34e2d44c63cba72e1ae485d3332ace3eee427f build=1cf49012a2a5be77e8703adbb8826edc5051caa2 time=2026-12-18T07:45:29Z -->
 
-A review round or a run the settlement table holds.
-Never run `lym loom circling accept` on a review round that holds an open BLOCKING finding, deferred or not, or a red gate.
-The same holds for a run halted at Finalize after its fix reviews ran out of rounds while such a finding or gate remains.
-When the verb itself refuses an accept, hold the run the same way.
-Hold the run with a note naming the findings, or the unread input and the escalation's way forward.
-Never change `beam.autonomy` to pass such a round: that change stays the operator's.
-Never accept a round the arbiter handed on over an input it could not read.
-lym may have posted the `[operator] held` line of a hold that failed, so post none where you see it.
+A gate slot a run has held past its bound, so other runs' gates wait for it.
+The line names the holder's process tree and any process outside it that carries its marker, and you decide what to end.
+Hold the run with `lym tender pause <slug> --hold "<note>"` when it does not move, the note naming the gate and what you saw.
