@@ -31,17 +31,17 @@
 - `plan:lymnet/peerengine#LackingRootSteps`
 - `plan:lymnet/peerengine#RecordPeerServiceStarted`
 - `lymnet/peerengine#HasFarmUser`
-- `plan:lymnet/farmserve#UserUnits`
-- `plan:lymnet/farmserve#PeerServiceUnit`
-- `plan:lymnet/farmserve#OwnUserServerUnit`
-- `plan:lymnet/farmserve#UnitStarts`
-- `plan:lymnet/farmserve#UnitStarts.OwnUserServer`
-- `plan:lymnet/farmserve#UnitStarts.PeerService`
-- `plan:lymnet/farmserve#StartOutcome`
-- `plan:lymnet/farmserve#ErrNoUserBus`
-- `plan:lymnet/testkit/farmkit#NewSystemd`
-- `plan:lymnet/testkit/farmkit#Systemd.SetState`
-- `plan:lymnet/testkit/farmkit#Systemd.RefuseLinger`
+- `lymnet/farmserve#UserUnits`
+- `lymnet/farmserve#PeerServiceUnit`
+- `lymnet/farmserve#OwnUserServerUnit`
+- `lymnet/farmserve#UnitStarts`
+- `lymnet/farmserve#UnitStarts.OwnUserServer`
+- `lymnet/farmserve#UnitStarts.PeerService`
+- `lymnet/farmserve#StartOutcome`
+- `lymnet/farmserve#ErrNoUserBus`
+- `lymnet/testkit/farmkit#NewSystemd`
+- `lymnet/testkit/farmkit#Systemd.SetState`
+- `lymnet/testkit/farmkit#Systemd.RefuseLinger`
 
 **After:**
 - `8-farm-process-units`

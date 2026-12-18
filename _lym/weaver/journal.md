@@ -88,3 +88,20 @@ Reads:
 - `lymnet/peerengine/policy.go` lines 154-191: HasFarmUser and SyncPolicy
 - `lymnet/farmserve/connection.go` lines 150-215: the watch.Watch pattern of a policy recheck loop
 - `lymnet/farmserve/sshd_integration_linux_test.go` lines 34-90: loginMachine, loginOffer and how a test approves a farm-user peer
+
+## Batch 08-farm-process-units, attempt 1
+
+Card 8 is committed; both card gate calls after the last edit passed (tier0 and tier1; tier2-4 did not run).
+TestContract_TheRealSystemctlAnswersAsRecorded (tier3, by hand) was compiled but never run.
+Callers wire farmserve.UnitStarts{Units: farmserve.UserUnitsOf(<os.UserConfigDir()>), Lym, StateDir: <peerengine Dirs.State>};
+StartOutcome.PID is set only when the own-user server serves outside its unit, and a direct PeerService start always reads as started.
+internal/machinecli still has its own spawnOwnUserServer for the later card to remove.
+farmkit.Systemd records each command in its Calls field; an unseeded unit reads as not found, and daemon-reload changes nothing.
+The recorded enable-linger refusal reads "Could not enable linger: Connection timed out", so code treats any failed enable-linger as refused.
+Recording used a throwaway oneshot unit with no ExecStart, since removed, and toggled this machine's linger on and back to its earlier "no".
+
+Reads:
+- `lymnet/farmserve/units.go`: UserUnits (Keep, State, Start, KeepLinger), ErrNoUserBus, PeerServiceUnit, OwnUserServerUnit
+- `lymnet/farmserve/unitstarts.go`: UnitStarts, StartOutcome, startOwnUserServer, startPeerService, ownUserServes, probeOwnUser
+- `lymnet/testkit/farmkit/systemd.go`: the recorded systemd stand-in: NewSystemd, SetState, RefuseLinger, NoBus, Run, Calls
+- `internal/machinecli/farmserver.go` lines 38-140: startOwnUserServer of machine start and the spawnOwnUserServer it still calls

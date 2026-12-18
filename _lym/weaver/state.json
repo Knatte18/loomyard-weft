@@ -1,7 +1,7 @@
 {
   "runGuid": "dddd52d8e91af45f1f7dfbbcea3bd35d",
   "planRecordsCommit": "aef9ebe302188b5c633eef768c729715b9d1e501",
-  "planFingerprint": "a55089a13b542f16c2caa5fa6d8e99d5c5cf6e44992417d1ab69b2d684872eed",
+  "planFingerprint": "7d6c0837a8601c6dda79755ae51164b68025d0bb57acfab4b97d05a273e4671d",
   "planFileHashes": {
     "00-overview.md": "53bb0d119d8ec7b4f8bd08010f7c0b1a71d021f788bdda5e071386cc934952db",
     "01-parked-ports-by-boot.md": "15c6a3771cc7cfb8a7a1b68ac6a781a12234824507b665e8ed12a0c1ddb684e8",
@@ -11,11 +11,11 @@
     "05-held-forward-under-sshd.md": "cf3a915c8691f1a6227bafae623c137ec97b80d58c1ba179bfa1a728eb68f6ca",
     "06-forward-policy-recheck.md": "e2bd48f7f24fabe682fd68794af28eb4a932ee96a0c192d9f30f381c6d61a43c",
     "07-peer-service-mode.md": "4a4a7924f153ac93d3af1ec03bc58150cf55a26be83dfae0f3b1bd34768548b1",
-    "08-farm-process-units.md": "fe3d30200f4b4f77dd97e1909bd89c303633c855222a096e0054b50cdf4f8b9d",
+    "08-farm-process-units.md": "3b6537b1fdbc3376cb34c607c3dd1aa557fc2a91e21062957368c8d59a861281",
     "09-start-engine.md": "5d4e0670894cb1e76455a0766799c0dd502232dee29d8bcd41f6bb7a29f9dd15",
-    "10-peer-start-verb.md": "47bfb8896b52e3b429ce33ed6b28a46e8f24530e7397d05a4b4bec2725d8f97d",
+    "10-peer-start-verb.md": "b7d93578d14ba6540f45372ec1ac20aafa4a0b5e699e1baaa49fd6152f754e0f",
     "11-offer-destination.md": "ce05fe447955b8bf5ce084d187391a00758da02e998d853c45aa23588f02c68c",
-    "12-machine-start-units.md": "eda94dc525aaadabab386686e571f2100a40b7d96985958125f93f63ed152e93",
+    "12-machine-start-units.md": "34b9a9eddbed5e79374f9c2590ae80992ba4eff4c909798bd7f289c03e5c6bf5",
     "13-hub-drops-windows-script.md": "f8719d4c5a9bc0977e7f310175efe7310640c306573d720b56e706ae4e6fcad1",
     "14-way-forwards-name-peer-start.md": "2c36a1d6f94dd330d8161ff178e20a134884f642d8e67e2308c8c252bf21121c",
     "15-farm-docs.md": "770b4d2f3d03aa1078faf7b9f229278590c75cca7df921b08be237dd3e0387f5"
@@ -277,7 +277,7 @@
         "08-farm-process-units"
       ],
       "profile": "dag",
-      "estimate": 257916.00000000003,
+      "estimate": 257976.00000000003,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -293,14 +293,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 36420,
+        "read_union": 36480,
         "cards": [
           {
             "card": 8,
             "card_text": 1308,
             "reads": {
-              "file:lymnet/farmserve/doc.go": 6600,
-              "file:pattern/PATTERN-lym-files.md": 3072,
+              "file:lymnet/farmserve/doc.go": 6648,
+              "file:pattern/PATTERN-lym-files.md": 3084,
               "file:pattern/PATTERN-test-stand-ins.md": 1440,
               "package:internal/lymdirs": 2000,
               "package:lymnet/farmserve": 2000,
@@ -501,7 +501,7 @@
         "14-way-forwards-name-peer-start"
       ],
       "profile": "dag",
-      "estimate": 225226,
+      "estimate": 225274,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -517,7 +517,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 37924,
+        "read_union": 37972,
         "cards": [
           {
             "card": 14,
@@ -526,7 +526,7 @@
               "file:internal/gatecli/doc.go": 11256,
               "file:internal/peercli/doc.go": 732,
               "file:lymnet/farmlisten/doc.go": 2688,
-              "file:lymnet/farmserve/doc.go": 6600,
+              "file:lymnet/farmserve/doc.go": 6648,
               "package:internal/gatecli": 2000,
               "package:internal/peercli": 2000,
               "package:lymnet/farmlisten": 2000,
@@ -733,6 +733,36 @@
       "cardShas": [
         "57a5dd11caa8ee9005b0feccb40f2851c5c305d4"
       ]
+    },
+    "8": {
+      "slug": "farm-process-units",
+      "cards": [
+        "08-farm-process-units"
+      ],
+      "cardHashes": {
+        "08-farm-process-units": "3b6537b1fdbc3376cb34c607c3dd1aa557fc2a91e21062957368c8d59a861281"
+      },
+      "startSha": "57a5dd11caa8ee9005b0feccb40f2851c5c305d4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T13:15:46Z",
+      "begunAt": "2026-12-18T13:15:46Z",
+      "endedAt": "2026-12-18T13:23:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-farm-process-units",
+        "status": "done",
+        "head_sha": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
+        "deviations": [
+          "lymnet/farmserve/units.go",
+          "lymnet/farmserve/units_test.go",
+          "lymnet/farmserve/unitstarts.go",
+          "lymnet/testkit/farmkit/systemd.go"
+        ]
+      },
+      "cardShas": [
+        "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
+      ]
     }
   },
   "attempts": [
@@ -796,6 +826,16 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T13:06:45Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/08-farm-process-units-a1.yaml",
+      "strandGuid": "d537d36ef02126f8ac6fe38a49cb1a05",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T13:15:46Z"
     }
   ],
   "batchEnds": {
@@ -803,7 +843,8 @@
     "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
     "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
-    "7": "57a5dd11caa8ee9005b0feccb40f2851c5c305d4"
+    "7": "57a5dd11caa8ee9005b0feccb40f2851c5c305d4",
+    "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
   },
-  "lastEnd": "57a5dd11caa8ee9005b0feccb40f2851c5c305d4"
+  "lastEnd": "79e0d92593761cd5e5a760cef728c8bb973cbaf0"
 }

@@ -1,40 +1,40 @@
 # Card 8 — farm-process-units
 
 **Create:**
-- `plan:lymnet/netdirs#PeerServiceUnitName` -> `const PeerServiceUnitName = "lym-peer-service.service"`
-- `plan:lymnet/netdirs#OwnFarmServerUnitName` -> `const OwnFarmServerUnitName = "lym-farm-server.service"`
-- `plan:lymnet/netdirs#OwnFarmStartLogName` -> `const OwnFarmStartLogName = "start.log"`
-- `plan:lymnet/netdirs#PeerServiceLogName` -> `const PeerServiceLogName = "peer-service.log"`
-- `plan:lymnet/farmserve#Unit` -> `type Unit struct`
-- `plan:lymnet/farmserve#UnitState` -> `type UnitState struct`
-- `plan:lymnet/farmserve#UserUnits` -> `type UserUnits struct`
-- `plan:lymnet/farmserve#UserUnitsOf` -> `func UserUnitsOf(configHome string) UserUnits`
-- `plan:lymnet/farmserve#PeerServiceUnit` -> `func PeerServiceUnit(lym string) Unit`
-- `plan:lymnet/farmserve#OwnUserServerUnit` -> `func OwnUserServerUnit(lym string) Unit`
-- `plan:lymnet/farmserve#UserUnits.Keep` -> `func (u UserUnits) Keep(ctx context.Context, unit Unit) (bool, error)`
-- `plan:lymnet/farmserve#UserUnits.State` -> `func (u UserUnits) State(ctx context.Context, name string) (UnitState, error)`
-- `plan:lymnet/farmserve#UserUnits.Start` -> `func (u UserUnits) Start(ctx context.Context, name string) error`
-- `plan:lymnet/farmserve#UserUnits.KeepLinger` -> `func (u UserUnits) KeepLinger(ctx context.Context, user string) (bool, error)`
-- `plan:lymnet/farmserve#parseUnitState` -> `func parseUnitState(output []byte) (UnitState, error)`
-- `plan:lymnet/farmserve#UnitStarts` -> `type UnitStarts struct`
-- `plan:lymnet/farmserve#StartOutcome` -> `type StartOutcome struct`
-- `plan:lymnet/farmserve#UnitStarts.OwnUserServer` -> `func (s UnitStarts) OwnUserServer(ctx context.Context) (StartOutcome, error)`
-- `plan:lymnet/farmserve#UnitStarts.PeerService` -> `func (s UnitStarts) PeerService(ctx context.Context) (StartOutcome, error)`
-- `plan:lymnet/farmserve#startOwnUserServer` -> `func startOwnUserServer(lym, stateDir string) (bool, error)`
-- `plan:lymnet/farmserve#startPeerService` -> `func startPeerService(lym, stateDir string) error`
-- `plan:lymnet/farmserve#ownUserServes` -> `func ownUserServes(stateDir string) (int, bool, error)`
-- `plan:lymnet/farmserve#ErrNoUserBus` -> `var ErrNoUserBus error`
-- `plan:lymnet/farmserve#probeOwnUser` -> `func probeOwnUser(lym string) error`
-- `plan:lymnet/testkit/farmkit#Systemd.SetState` -> `func (s *Systemd) SetState(name, recording string)`
-- `plan:lymnet/testkit/farmkit#Systemd.RefuseLinger` -> `func (s *Systemd) RefuseLinger()`
-- `plan:lymnet/testkit/farmkit#Systemd.NoBus` -> `func (s *Systemd) NoBus()`
-- `plan:lymnet/testkit/farmkit#Systemd` -> `type Systemd struct`
-- `plan:lymnet/testkit/farmkit#NewSystemd` -> `func NewSystemd(t testing.TB) *Systemd`
-- `plan:lymnet/testkit/farmkit#Systemd.Run` -> `func (s *Systemd) Run(ctx context.Context, program string, args ...string) ([]byte, error)`
+- `lymnet/netdirs#PeerServiceUnitName`
+- `lymnet/netdirs#OwnFarmServerUnitName`
+- `lymnet/netdirs#OwnFarmStartLogName`
+- `lymnet/netdirs#PeerServiceLogName`
+- `lymnet/farmserve#Unit`
+- `lymnet/farmserve#UnitState`
+- `lymnet/farmserve#UserUnits`
+- `lymnet/farmserve#UserUnitsOf`
+- `lymnet/farmserve#PeerServiceUnit`
+- `lymnet/farmserve#OwnUserServerUnit`
+- `lymnet/farmserve#UserUnits.Keep`
+- `lymnet/farmserve#UserUnits.State`
+- `lymnet/farmserve#UserUnits.Start`
+- `lymnet/farmserve#UserUnits.KeepLinger`
+- `lymnet/farmserve#parseUnitState`
+- `lymnet/farmserve#UnitStarts`
+- `lymnet/farmserve#StartOutcome`
+- `lymnet/farmserve#UnitStarts.OwnUserServer`
+- `lymnet/farmserve#UnitStarts.PeerService`
+- `lymnet/farmserve#startOwnUserServer`
+- `lymnet/farmserve#startPeerService`
+- `lymnet/farmserve#ownUserServes`
+- `lymnet/farmserve#ErrNoUserBus`
+- `lymnet/farmserve#probeOwnUser`
+- `lymnet/testkit/farmkit#Systemd.SetState`
+- `lymnet/testkit/farmkit#Systemd.RefuseLinger`
+- `lymnet/testkit/farmkit#Systemd.NoBus`
+- `lymnet/testkit/farmkit#Systemd`
+- `lymnet/testkit/farmkit#NewSystemd`
+- `lymnet/testkit/farmkit#Systemd.Run`
 - `lymnet/testkit/farmkit/testdata/systemd.txt`
-- `plan:lymnet/farmserve_test#TestUserUnitsReadEveryRecordedState` -> `func TestUserUnitsReadEveryRecordedState(t *testing.T)`
-- `plan:lymnet/farmserve_test#TestContract_TheRealSystemctlAnswersAsRecorded` -> `func TestContract_TheRealSystemctlAnswersAsRecorded(t *testing.T)`
-- `plan:lymnet/farmserve_test#TestUnitStartsChooseTheUnitOrTheDirectStart` -> `func TestUnitStartsChooseTheUnitOrTheDirectStart(t *testing.T)`
+- `lymnet/farmserve_test#TestUserUnitsReadEveryRecordedState`
+- `lymnet/farmserve_test#TestContract_TheRealSystemctlAnswersAsRecorded`
+- `lymnet/farmserve_test#TestUnitStartsChooseTheUnitOrTheDirectStart`
 
 **Edit:**
 - `internal/lymdirs#OwnFarmStartLogName`

@@ -19,14 +19,14 @@
 - `internal/machinecli#farmServerBound`
 
 **Uses:**
-- `plan:lymnet/farmserve#UserUnits`
-- `plan:lymnet/farmserve#UnitStarts`
-- `plan:lymnet/farmserve#UnitStarts.OwnUserServer`
-- `plan:lymnet/farmserve#UnitStarts.PeerService`
-- `plan:lymnet/farmserve#StartOutcome`
+- `lymnet/farmserve#UserUnits`
+- `lymnet/farmserve#UnitStarts`
+- `lymnet/farmserve#UnitStarts.OwnUserServer`
+- `lymnet/farmserve#UnitStarts.PeerService`
+- `lymnet/farmserve#StartOutcome`
 - `plan:lymnet/peerengine#RecordPeerServiceStarted`
-- `plan:lymnet/testkit/farmkit#NewSystemd`
-- `plan:lymnet/testkit/farmkit#Systemd.SetState`
+- `lymnet/testkit/farmkit#NewSystemd`
+- `lymnet/testkit/farmkit#Systemd.SetState`
 
 **After:**
 - `8-farm-process-units`
