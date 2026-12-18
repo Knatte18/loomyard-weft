@@ -2,8 +2,6 @@
 
 `stencil-shared-review-rules` · Task · enhancement, stencil · starting · Seed-Child
 
-Depends on: [`stencil-fragment-includes`](design-stencil-fragment-includes.md)
-
 ## Source
 
 `docs/research/one-instruction-per-job.md`, task 3 of five that change `contracts/stencils` in series.
