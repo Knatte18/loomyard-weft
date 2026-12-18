@@ -1,6 +1,6 @@
 # Tell hubs about the operator-step user note when it is built
 
-`autonomy-two-lev-followup-a5f6b1` · Task · enhancement, dobby, board · starting · Worktree-Create
+`autonomy-two-lev-followup-a5f6b1` · Task · enhancement, dobby, board · starting · Seed-Child
 
 The user note on a step only the operator can take (D3 of the autonomy-two-levels record) is now built: commit 32da8fcb7 (run-relay-split) has the run relay file one `user` note naming the commands on a halt of class `operator-step`.
 The reconcile notice (operatorStepLine in internal/dobbyengine/autonomyfold.go) still names only the hold and the Slack post.
