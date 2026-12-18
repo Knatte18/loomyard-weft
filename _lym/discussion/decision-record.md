@@ -190,3 +190,7 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 <!-- lym:ruling arbiter-r1-493d46 -->
 - Ruled by arbiter on 2026-12-18, on finding F6, at round 1 at Code-Bouncer of run board-triage-start-verb: Keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam. D8 has the dobby conclude the agent from the record, and only the prime's or a beam's dobby does. Without the refusal, the record of an agent started elsewhere would never be concluded.
 <!-- /lym:ruling arbiter-r1-493d46 -->
+
+<!-- lym:ruling arbiter-r2-f70403 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 2 at Code-Bouncer of run board-triage-start-verb: Keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam, as ruling arbiter-r1-493d46 said. D8 has the dobby conclude the agent from the triage record, and only the prime's or a beam's dobby does, so an agent started anywhere else would leave a record that nobody concludes.
+<!-- /lym:ruling arbiter-r2-f70403 -->
