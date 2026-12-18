@@ -66,7 +66,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T34 |  |  | 15h<br>15h | farm, cleanup |
 | T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | T13<br>T4<br>T10<br>T24<br>T25<br>T26<br>T12 |  |  | 22h<br>22h | dobby, loom |
-| T36 | **Let a run session set the profile of a task it files on a sandbox hub**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) | darn | T10<br>T24<br>T25<br>T26<br>T28<br>T18 |  |  | 23h<br>1m | board |
+| T36 | **Let a run session set the profile of a task it files on a sandbox hub**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) | darn | T10<br>T24<br>T25<br>T26<br>T28<br>T18 |  |  | 23h<br>2m | board |
 
 ## Layer G (1)
 
@@ -84,7 +84,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Card gate passes renamed extensionless data files to go test as packages** | [`card-gate-extensionless-renames`](design-card-gate-extensionless-renames.md) |  | 0m<br>0m | gate, webster, parsers |
+| B1 |  | **Card gate passes renamed extensionless data files to go test as packages** | [`card-gate-extensionless-renames`](design-card-gate-extensionless-renames.md) |  | 1m<br>1m | gate, webster, parsers |
 | B2 |  | **Card gate's cold fixer leaves an edit uncommitted, which lands in the card's commit** | [`cold-fixer-uncommitted-edit`](design-cold-fixer-uncommitted-edit.md) |  | 0m<br>0m | gate, webster |
 | B3 |  | **Race in TestPlaceTier_FarmRequestLostWithTheFarm hangs a gate for the tier timeout** | [`place-tier-farm-lost-race`](design-place-tier-farm-lost-race.md) |  | 0m<br>0m | gate, testkit, farm |
 | B4 |  | **A build skew inside a Weave batch is classed escalation-to-human, not build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) |  | 0m<br>0m | loom, webster, shed |
