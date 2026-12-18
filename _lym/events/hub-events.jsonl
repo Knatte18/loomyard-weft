@@ -9442,3 +9442,4 @@
 {"time":"2026-12-18T08:57:52.645629483Z","id":"e35873f11f59c163","machine":"neve","actor":"arbiter","slug":"dobby-pass-wave-cpu","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-18T08:57:54.36133406Z","id":"de47a6d6a6fa4a1f","machine":"neve","actor":"operator","handle":"E3","slug":"dobby-pass-wave-followup-004f87","kind":"board-write","what":"created E3 dobby-pass-wave-followup-004f87 (note)","why":""}
 {"time":"2026-12-18T08:57:55.824685244Z","id":"36398d55d8fe609a","machine":"neve","actor":"operator","handle":"E4","slug":"dobby-pass-wave-followup-5af1cb","kind":"board-write","what":"created E4 dobby-pass-wave-followup-5af1cb (note)","why":""}
+{"time":"2026-12-18T08:57:55.977542871Z","id":"412f0ed7f2e01bbd","machine":"neve","actor":"arbiter","slug":"dobby-pass-wave-cpu","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
