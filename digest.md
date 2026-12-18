@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:39:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:39:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## S1 tent-grants-by-c0d30c-decisions
@@ -1179,6 +1179,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:39 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 18:36 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:24 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 18:23 board-write by operator: changed T8 dobby-runs-in-process: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T16 round-check-unpadded-card-names: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; removed T4 beam-stop-strands-runs; removed T13 circling-continue-ignores-grant
