@@ -3,64 +3,46 @@ lens: bound-breaker
 outcome: reported
 ```
 
-Bound-breaker lens: I attacked every bound, guarantee and claim about existing code that the decision record states.
-
 **Claims attacked**
-- D1: "no existing field changes meaning; every existing registration keeps compiling and behaving." **Held.** D2 and D3 only add fields.
-- D2: "the mark is part of the shape's name, which keys the template slot, so a one-repository base never shares a key with the two-origin base." **Broken** (F1).
-- D2 bound: "a copy of a two-origin template runs the same git commands per copy as today." **Held**, as long as the upstream-following branch stays off the two-origin path.
-- D2 bound: "a template carries no default-branch option." **Held.** It is a pure restriction.
-- D2 and Constraint: the template check reads `refs/heads/&lt;branch&gt;` and the fold's `push --force origin HEAD` ignores the configured push refspec. **Held.** In my git 2.53.0 scratch run, `push origin HEAD` updated `refs/heads/main` and not `refs/lym/heads/main`, and only `push origin main` used the refspec.
-- Constraint: every hubforge clone pushes its walk's board commit right after `CloneAndWire`. **Held**, per `internal/hubforge/hub.go:389`.
-- D3 bound: `CloneSecond` called from a build function fails. **Held.** It calls `tb.TempDir` (`hub.go:346`) and `RegisterTeardown`, which calls `tb.Cleanup` (`hub.go:453`); `templateBuildTB` refuses both (`template.go:354`, `template.go:362`).
-- D3: after the second clone, the build brings the first board to the tip and checks both. **Held.**
-- D3: the copy "brings the second hub's board to that pushed tip, so both boards are clean against their upstream." **Broken as stated** (F2).
-- D3: both hubs stand under the copy's root with remotes naming the copy's bares. **Held.** `relocateHub` rewrites text files and link targets, then verifies no file still names the template root (`template.go:546-619`).
-- D4: tests whose start hub holds the same "pairs, options, anchor and hub kind" can share a registration. **Broken** (F3).
-- D5: a copy costs about seven git processes. **Held** for one-hub templates. A second-clone copy costs more (fold plus the second board's move); the figure is only a rationale.
-- D7: an uncached tier-2 run's `measured` time shows the run reached the tests instead of Go's test cache. **Held as a check, wrong in mechanism** (F4).
-- D7 and Constraint: the tier 2 run covers tiers 0–2. **Held.** `_bolt/_lym/config/gate.yaml:33` sets `LYM_TEST_TIER: 0-2`.
-- D7: the merge-base before run makes a part's fall its own, whatever another landing does. **Held.**
-- D2 criterion: battencli's tier 2 `git_calls` after part 1 "is no higher" than before. **Broken** (F5).
-- D8: moving pair adds into a build function removes more call sites than it adds. **Held.** With two copies: four sites before, two or three after.
+
+- D1 "only adds to Shape and Registration; every existing caller behaves as before" — held (new field leaves `Shape.name()` and Key lookups unchanged for existing values).
+- D2 "the mark is part of the shape's name, which keys the template slot" — **broken**.
+- D2 "a one-repository base never shares a key with the two-origin base" — held, but via `Registration.Key`/`slotFor`, not via the shape name.
+- D2 check and fold "follow the board's own upstream" on a one-repository hub — held (records store sets `remote.origin.push refs/heads/*:refs/lym/heads/*`; board upstream under `refs/lym/heads/`).
+- D2 "two-origin copy runs the same git commands per copy as today" — held as a stated bound; measured by the D2 criterion.
+- D2 "closed shape set does not change" — held (a marked shape fails `shapeRegistration`'s outside-Shapes refusal).
+- Constraint: one-repository clone writes the warp binding — held (`fabriccore/cloneflow.go:414-415` with `facts.binding()`; SingleRepo branch line 155).
+- Constraint: `git push --force origin HEAD` overrides the configured push refspec — held (handler's throwaway run on git 2.53.0 put the commit on `refs/heads/main`).
+- Constraint: every hubforge clone pushes its board after CloneAndWire — held (`hub.go:389`).
+- Constraint: tier 2 run covers tiers 0 and 1 — held (`gate.yaml` tier2 `LYM_TEST_TIER: 0-2`, `covers: [0, 1]`).
+- D3 "CloneSecond from a build function fails" — held (`hub.go:346-348` TempDir + RegisterTeardown; `template.go:354-365` refuse both).
+- D3 copy "folds into the first board and pushes … then brings the second hub's board to that pushed tip, so both boards are clean against their upstream" — **broken**.
+- D3 "keeping every commit both clones made" — held in content (the amend replaces the tip commit but keeps its tree changes).
+- D5 "a copy costs about seven git processes" — held for today's copy; a second-clone copy adds the second board's realign on top, unstated.
+- D7 "a measured time shows the run reached the tests instead of Go's test cache" — **broken**.
+- D7 / Open risks "the before run of each part's merge base keeps a part's fall its own" — **broken** under a catch-up.
+- D8 rationale "moving a per-test pair add into one build function removes more sites than it adds" — **broken** for `internal/fabricengine`.
 
 **Findings**
 
-- **F1 — MEDIUM, design.** Location: `decision-record.md`, D2, first paragraph.
-  - The claim that the one-repository mark, as part of the shape's name, keys the template slot is false.
-  - A registration's slot is keyed by `Registration.Key` alone (`internal/hubforge/template.go:139`).
-  - `Shape.name()` keys only `shapeRegistrations` for the closed `Shapes` set (`template.go:85-103`), and D2 leaves that set unchanged.
-  - Counterexample: a one-repository registration and a two-origin one with the same anchor and pairs collide only when the authors give them the same `Key`. `slotFor` then fails (`template.go:146-148`), whatever the shape name says.
-  - The same holds for templates that differ only in the second clone (D3): nothing but `Key` separates them.
-  - The D1/D2 acceptance criterion "each copy gets its own template" therefore holds trivially, by distinct Keys, and tests nothing D2 adds.
+1. MEDIUM — design — D3, second-clone copy step.
+   `CopyRegistered` folds the relocated binding with `git commit --amend` + `push --force` (`template.go:478-479`); the amended commit X′ replaces tip X rather than descending from it. The second hub's board still has X as HEAD and as its packed tracking ref, and relocation rewrote its `.lym-warp` working file, so that checkout is dirty against X. "Brings the second hub's board to that pushed tip" therefore cannot be a fast-forward or a plain pull: a pull meets a diverged branch plus a dirty tree, and `Bolt.Pull` would replay X as a local commit. Fix: D3 names the step as a hard reset of the second board to the fetched X′ and states that the second board's binding file then matches X′. Evidence: `internal/hubforge/template.go:467-480`, `relocateHub` 541-619. (Reasoned from git's amend semantics; the guard refused a throwaway amend experiment.)
 
-- **F2 — MEDIUM, design.** Location: `decision-record.md`, D3, the copy step.
-  - "Brings the second hub's board to that pushed tip" cannot be a fast-forward.
-  - The fold amends the board's tip commit (`template.go:478`). The amended commit is a sibling of the second board's HEAD, not a descendant.
-  - After relocation, the second board's `.lym-warp` working-tree file differs from its HEAD blob, so it is dirty.
-  - So `pull --ff-only` or a merge fails or diverges. Only a reset or a forced checkout to the fetched tip gives the "clean against upstream" end state, and D3 names neither.
+2. LOW — consistency — D2 first paragraph.
+   The record says the one-repository mark "is part of the shape's name, which keys the template slot". A registration's slot is keyed by `Registration.Key` (`template.go:139`, `slotFor`); the shape name keys only `shapeRegistrations` for the closed set (`template.go:85-91`, 98). Two registrations differing only in the mark — or only in D3's second clone — are kept apart solely because their authors pick different Keys, and a shared Key fails at `template.go:146-147`. Fix: state that Key separates registrations and the shape name only labels failures.
 
-- **F3 — MEDIUM, design.** Location: `decision-record.md`, D4, the grouping key.
-  - The key "pairs, options, anchor and hub kind" leaves out state a template cannot carry.
-  - `internal/battencli/catchup_integration_test.go:217-220` sets `t.Setenv("BOARD_SKIP_GIT", "1")` before `NewOneRepoHub` and `AddPairWith(... SkipPush)`.
-  - fabriccli tests set `FABRIC_SKIP_PUSH` around pair work (`removelanding_integration_test.go:196-199`, `weftskippush_integration_test.go:37`).
-  - `AddOptions` carries function fields, `BackoffSleep` and `Hold` (`internal/fabricengine/add.go:31`, `add.go:57`), which no build can share across tests.
-  - A build function may not call `Setenv` (`template.go:358`), so two tests with equal pairs and options can still need different start hubs.
-  - D4 has no rule that keeps such tests per test.
+3. MEDIUM — design — D7 measurement mechanism.
+   Tier 2 runs `go test` with `-count=1` (`gateslot/doc.go:59`), so Go's test cache never replays a cost line at tier 2. What skips a run over an unchanged tree is the gate's own carry of an earlier green pass, defeated by `lym gate test --no-carry`, which the study's method used (`docs/research/test-git-call-sources.md` method block). The record names the wrong cache and an "uncached" run with no flag that makes it so; a carried before-run on the merge base writes no new `latest` entry and the prescribed command has no way to force one. Fix: name `--no-carry` (and `--host` if it matters) in the command; keep the `measured` time check as the proof.
 
-- **F4 — LOW, consistency.** Location: `decision-record.md`, D7, second paragraph.
-  - The rationale says a cached run "would replay an old cost line". In fact lym drops a cached package's cost (`internal/gatecli/counters.go:313`, `counters.go:346`), and `measured` is the run record's start time (`internal/gatecli/report.go:313-314`).
-  - So the measured-time check works, by absence, not by detecting a replayed line.
-  - "Uncached" names no mechanism. `--no-carry` (from `lym gate test --help`) is what keeps lym from carrying the tier. Per `internal/gateslot/doc.go:59-65`, `-count=1` holds only under specific carry settings.
-  - Counterexample: a carried or cached run leaves the previous `latest`. A reader who checks only that a `measured` value exists, and not that it equals this run's start, takes a stale figure.
+4. MEDIUM — design — D7 + Open risks, attribution of each part's fall.
+   The before run is on the part's original merge base; the after run is on "the part's final tree". If the part's run catches up onto a parent where `git-lookups-in-process` has landed, the final tree contains that landing and the fall includes the lookups saving, so the bound "keeps a part's fall its own" fails. Fix: take the before run on the same parent base the after tree sits on (re-run it after any catch-up), or state the part takes no catch-up before its after run. Evidence: decision-record D7 before/after definitions and the Open risks line.
 
-- **F5 — MEDIUM, design.** Location: `decision-record.md`, Acceptance criteria, the D2 battencli bullet (also D7's "processes falls by at least as much" and "sleep_seconds does not rise").
-  - Strict "no higher" comparisons between two single runs break on run-to-run noise.
-  - lym's own cost ratchet treats these counts as noisy: a count is over only when it exceeds the baseline by more than both a margin share and a floor (`internal/gatecli/ratchet.go:114`, `ratchet.go:128-131`).
-  - Counterexample: battencli's parallel tier-2 tests with push retries or pollers produce a few more git calls on the after run with no code change, and the criterion fails part 1 for nothing D2 did.
-  - The criterion needs the ratchet's tolerance, or several runs.
+5. MEDIUM — design — D8 rationale and feasibility for `internal/fabricengine`.
+   The package's test files already hold about 66 builder call sites (grep of `hubforge.`/`gitkit.` calls), equal to `builderCallCap = 66` (`builderbudget_test.go:18`). Its pair adds already sit in one helper (`addBroadPairWith`, `broadrig_test.go:120-128`) and its copies in `newBroadHub`, so moving tests onto registrations removes no per-test site, while each registration's Build calling `hubforge.AddPairWith` adds one and any new `CopyRegistered` call adds one; the count rises from the cap and D8 forbids raising it. Fix: D8 states how part 1 stays at or under the cap in this package (e.g. one generic copy helper and pairs only via `Base`), or records the cap trade-off as a decision.
 
 **Tool calls**
-1. `internal/gatecli/ratchet.go:100-140` and the `LYM_TEST_TIER` lines of `_bolt/_lym/config/gate.yaml`: my context lacked the cost ratchet's noise tolerance and the tier 2 env that the record's tier fact rests on.
+- Counted `hubforge.`/`gitkit.` call sites in fabricengine test files and grepped the binding-write action — my context had the cap value but not the current count, nor the one-repo binding-write condition.
+- Attempted a throwaway git amend-divergence check — refused by the session guard; nothing ran, no repository created.
+- Read `fabriccore/cloneflow.go` 400-418 and listed `.scratch` — to confirm the binding-write condition my context lacked, and that no gitcheck directory of mine existed (only `pushrefspec`).
 
-I created no throwaway repository.
+Throwaway repositories created: none.

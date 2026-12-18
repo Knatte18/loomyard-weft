@@ -3,64 +3,31 @@ lens: interactions
 outcome: reported
 ```
 
-Lens: interactions. I checked each pair of decisions that share state, then each criterion and constraint against the decisions it touches.
+Pairs checked:
+- D1 × D2 (shape name, slot key, unchanged fields): **broken** — D2 claims the one-repository mark separates slots, but a registration's slot is keyed by `Registration.Key`, never by the shape name.
+- D2 × D3 (one-repository base with a second clone): held — D3 names the one-URL clone and has every step follow the board's own upstream.
+- D3 fold × D3 second-board catch-up (one board branch): **broken** — the amend makes the pushed tip a non-descendant of the second board's HEAD.
+- D3 × D4 (second-clone registration vs two-copy floor): **broken** — no second-clone start hub in the seven packages is copied twice.
+- D2 × D4 (one-repository registrations vs floor): held — `fabricengine`'s `newBroadOneRepoHub` has two callers, `battencli` catch-up two rows.
+- D3 × D5 (writers take copies; second clone in the copy): held.
+- D3 × D8 (second-clone builders vs `builderCallCap`): held — a registration replaces the `CloneSecond` site.
+- D4 × D8 (registrations beside helpers vs folding into helpers): held.
+- D4 × D7 (per-test leftovers vs targets; miss names tests): held.
+- D6 × D7 (each part's merge base includes earlier parts): held.
+- D6 × D9 (study preamble in part 4 only): **broken** — parts 1–3 act on the study without updating its preamble.
+- D2 bound × D2 battencli criterion: held.
+- D2/D3 × Constraint fact on `push --force origin HEAD`: held as stated; both route the fold via the board's own upstream.
+- AC D1,D2 × D2: **broken** — "each copy gets its own template" checks what distinct keys already guarantee, not the mark.
+- AC D3 × D3: held for the end state, but inherits the fold × catch-up break.
 
-**Pairs checked:**
-- D1 × D2 (both add to `Shape`/`Registration`, existing fields unchanged): held for the existing callers. It breaks against D2's own key claim (F1).
-- D2 internal: "the mark keys the template slot" against "the closed set of `hubforge.Shapes` does not change": broken (F1).
-- D2 × D3 (a one-repository base with a second clone; the one-URL `CloneSecond` path; every step follows the board's upstream): held.
-- D3 × D3's copy steps (the existing fold `commitRelocatedBinding`, then bringing the second board to the pushed tip): broken (F2).
-- D3 × D4 (a second-clone template against the two-copy floor): broken (F3).
-- D3 × D6 (part 1 proves D3 on `fabricengine`): broken; it falls with F3.
-- D2 × D4 (a one-repository template against the two-copy floor): held, narrowly. `fabricengine`'s `newBroadOneRepoHub` has two callers (archive expiry and squash).
-- D4 × D5 (shared registration, private copy per writer, extra pair added per test): held.
-- D3 × D5 (a private copy also holds the second hub): held. D5's "about seven git processes a copy" understates a second-clone copy, but it only feeds a rationale.
-- D7 × D6 (a before run on each part's merge base; part 1 changes every template's copy path): held. The per-part before run isolates the effect.
-- D7 × D4 (a missed target is excused by naming the per-test hubs D4 leaves): held as an interaction. The bound itself belongs to bound-breaker.
-- D8 × D4 (registrations beside the package helpers; the cap counts call sites): held. A `Registration` literal is no call site, and copy calls fold into helpers.
-- D8 × D3 (`CloneSecond` refused inside a build): held.
-- D6 × D9 (part 1 writes the doc and pattern background, part 4 writes the study preamble): held.
-- D6 × Auto-mode assumptions (who files the parts): broken (F4).
-- D9 × PATTERN entries: held. Only the background of `PATTERN-test-isolation` changes, so no `## PATTERN changes` entry is needed.
-- Constraint "a template is a CloneAndWire hub, never a copy of another template" × D3 (second clone from the template's own bares): held.
-- Constraint "no wrapper type, return `*hubforge.Hub`" × D3 ("a copy hands the test both hubs"): held, provided both are returned as `*Hub`.
-- Constraint "the fold's push overrides the configured refspec" × D2: held. I confirmed it in the handler's scratch run: `push --force origin HEAD` lands on `refs/heads/main`.
-- Criterion D1/D2 "each copy gets its own template" × D2: broken. The criterion passes by construction (F1).
-- Criterion D3 × D3: held as written, but no move in the code satisfies it unless F2 is settled.
-- Criterion D2 (`battencli` before and after part 1) × D2's two-origin bound × D7's runs: held.
-- Criteria D7, D8 and D6 against their decisions: held.
+Findings:
 
-**Findings:**
+1. **MEDIUM, design — D3, `_lym/discussion/decision-record.md:58-61`.** The copy's fold amends the first board's tip, so the second board cannot be "brought" to the pushed tip by any fast-forward. D3 has the first board catch up to the tip (possibly the second clone's walk commit); `commitRelocatedBinding` (`internal/hubforge/template.go:478-479`) then runs `commit --amend` and `push --force`, replacing that tip with a commit that is not a descendant of the second board's HEAD. D3 says only "brings the second hub's board to that pushed tip"; a `Bolt.Pull` would see the old tip as unpushed and replay it, leaving the second board ahead of its upstream — breaking D3's "both boards clean" and the D3 criterion. Also, "keeping every commit both clones made" holds for content, not commit ids. Fix: D3 names the step that moves the second board onto the amended tip (a hard reset of its branch and tracking ref to the pushed commit) and drops the "keeping every commit" wording.
 
-**F1 — MEDIUM, design.** Location: `decision-record.md` D2, first paragraph, and the criterion "D1, D2".
-- D2 says the one-repository mark "is part of the shape's name, which keys the template slot" and so keeps a one-repository base from sharing a key with the two-origin base.
-- A registration's slot is keyed by `Registration.Key` alone (`internal/hubforge/template.go:135-150`, `slotFor`).
-- `Shape.name()` keys only the closed set (`template.go:84-103`), and D2 keeps that set unchanged. So the mark keys nothing.
-- What separates two registrations is the author's `Key`. That also holds for two templates that differ only in the second clone (D3), and the record never says so.
-- The criterion "each copy gets its own template" then passes by construction whenever the keys differ, and pins nothing D2 adds.
-- Fix: state that `Registration.Key` alone separates templates, including two that differ only in hub kind or second clone, and drop the shape-name keying claim and its criterion clause. Or put the mark in the key derivation explicitly.
+2. **MEDIUM, design — D3 vs D4, `_lym/discussion/decision-record.md:52-66` and `:71`.** D4's two-copy floor leaves D3's mechanism with no registration in the seven packages. Every `CloneSecond` start hub there is single-use: `fabricengine`'s squash flow once per hub kind (`broadsquash_test.go:36-39,59`), `fabriccli`'s single anchor row (`anchor_integration_test.go:270-272`) and `TestCommand_PullHub` (`hubpull_integration_test.go:95-97`), `pairteardown`'s `TestReadRunPulled`, whose second clone follows a per-test status write (`runread_integration_test.go:38-42`), and `boardengine`'s single row (`boltreplay_integration_test.go:536-537`). Support log Turn 1 itself calls these "mostly one-offs" and its rejected alternative "Templates for every one-off … second-clone hub" applies. D3 still adds a build step, a two-board catch-up/fold and two teardowns to hubforge, plus a tier1 criterion. Fix: name the tests that would share a second-clone registration under D4, or drop D3, its criterion and its D9 doc line, keeping `CloneSecond` per test.
 
-**F2 — MEDIUM, design.** Location: D3, the copy steps ("it then brings the second hub's board to that pushed tip").
-- The fold in `commitRelocatedBinding` (`template.go:475-480`) amends the board's tip and force-pushes it. The second board's HEAD, the template's tip, is then not an ancestor of the pushed tip, so a fast-forward or a pull cannot reach it.
-- The relocation also rewrote the second board's working-tree `.lym-warp` binding (`template.go:589-595`), so that board is dirty against its HEAD before the move.
-- D3 names neither the move (a fetch and hard reset onto the upstream) nor the dirty file. A plan that reaches for the hub's normal board pull or a fast-forward fails on every second-clone copy.
-- Fix: D3 states that the second board is reset to the pushed tip after a fetch, discarding its relocated working-tree binding, which the pushed commit already holds.
+3. **MEDIUM, design — D9 vs D6, `_lym/discussion/decision-record.md:126-130`.** `PATTERN-research-preamble` requires the preamble and index update "in the same change" that acts on a study. Parts 1–3 each land a change acting on `docs/research/test-git-call-sources.md`, but D9 updates the preamble only in part 4, so after parts 1–3 land the index still says "Outcome: open; nothing has yet acted on the study" (`docs/research/README.md:573`), which is false. Fix: part 1 updates the preamble's outcome and index entry to say the study is being acted on by this task's parts, and part 4 marks it `acted-on`.
 
-**F3 — MEDIUM, design.** Location: D3 against D4, and D6 part 1's rationale.
-- D4 declares a registration only when two tests or table rows copy it.
-- Every `CloneSecond` start hub the manifest shows is copied once:
-  - `fabricengine` `squashBoardFlow` runs once on a two-origin hub and once on a one-repository hub, two different templates (`broadsquash_test.go:36,39,59`).
-  - `pairteardown` `TestReadRunPulled` copies it once (`runread_integration_test.go:42`).
-  - `fabriccli` anchor subtest and `TestCommand_PullHub` copy it once each (`anchor_integration_test.go:272`, `hubpull_integration_test.go:97`).
-  - `boardengine` uses it in one subtest (`boltreplay_integration_test.go:537`).
-- So under D4, D3's mechanism yields no registration, and part 1 cannot "prove" it on `fabricengine`.
-- The support log's rejected alternative ("Templates for every one-off one-repository or second-clone hub … saves nothing") and Turn 1 ("mostly one-offs") say the same.
-- Fix: count the second-clone start hubs under D4's rule and record the count. If none reaches two copies, drop D3, or state which tests share one.
+4. **LOW, consistency — D2 vs D1/`Registration.Key`, `_lym/discussion/decision-record.md:41-42`, AC D1,D2 at `:155`.** D2 says the mark is part of the shape's name "which keys the template slot"; `slotFor` keys the slot by `registration.Key` (`template.go:139`), and the shape name keys only the closed set's `shapeRegistrations` (`template.go:85-91`), which D2 leaves unchanged. The mark therefore separates nothing for a registration; two registrations differing only in the mark (or only in D3's second clone) are separated by their package-chosen keys, and `slotFor` refuses a shared key (`template.go:146-148`). The criterion's "each copy gets its own template" thus checks the existing key rule, not D2. Fix: state that the registration's `Key` separates templates and that the mark only names the fixture in failures; have the criterion assert the one-repository copy's layout, not separation.
 
-**F4 — LOW, consistency.** Location: D6 against `## Auto-mode assumptions`, first bullet.
-- D6 says "The motif run files four parts".
-- The assumption says "the parent may merge or reorder parts when it files them".
-- The two name different filers of the same parts.
-- Fix: name one filer in both places.
-
-Tool calls: none. Every check above used code and records already in my inherited context. I created no throwaway repository.
+Tool calls: none. Throwaway repositories: none created.

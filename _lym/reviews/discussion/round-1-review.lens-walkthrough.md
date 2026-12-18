@@ -3,40 +3,38 @@ lens: walkthrough
 outcome: reported
 ```
 
-Task: walkthrough lens. I ran each decision's mechanism end to end on one concrete case and checked the end state against the decision's stated purpose.
-
-**Walkthrough list**
-
-- **D1** (battencli `beamTemplate`, base `.`, build adds `b`, `m`, `p` with `SkipPush`): purpose met. The existing mechanism already carries option pairs through `AddPairWith` in a build (`internal/battencli/beamguard_integration_test.go:27-36`).
-- **D2, template build** (a one-repository base holding pair `p`): purpose met as designed. Today `requireBoardAtUpstreamTip` reads `refs/heads/main` of the one origin, which is the code tip (`template.go:252`), so a check that follows the board's upstream is needed, as D2 says.
-- **D2, copy fold** (same case): purpose met as designed. My scratch run under git 2.53.0 showed `push --force origin HEAD` writing `refs/heads/main` despite `remote.origin.push`, so the fold must change, as D2 says.
-- **D2, slot key** (two registrations of anchor `.` and pairs `[p]`, one on each hub kind): the purpose is met by `Registration.Key` alone, not by the stated mechanism. **Broken claim**, finding F1.
-- **D3, template build** (two-origin base, second clone): purpose met. The second clone's walk pushes a board commit (`hub.go:389`), and the record's first-board catch-up then puts both HEADs at the tip.
-- **D3, copy** (same case): purpose not shown. The first board's amend makes a commit that does not fast-forward from the second board's HEAD, and the second board also carries a relocated, uncommitted `.lym-warp`. **Broken step**, finding F2.
-- **D4** (battencli catch-up subtest: `t.Setenv("BOARD_SKIP_GIT","1")`, `NewOneRepoHub`, then `AddPairWith` with `SkipPush`): purpose not met. The grouping key omits the process environment the start state was built under. **Finding F3.**
-- **D5** (a writing test copies; `SharedHub` takes only a `Shape`): purpose met (`template.go:488`).
-- **D6** (part 1, then parts 2 to 4, each landed before the next): purpose met. Part 1's battencli figure is measured before battencli moves in part 3.
-- **D7** (part 1, fabricengine before and after runs): purpose met. `measured` is the run record's start time (`gatecli/report.go:314`), and a cached package records no cost (`gatecli/counters.go:313`), so a matching `measured` shows the run reached the tests. The record's reason is wrong, though (finding F4).
-- **D8** (fabricengine `builderCallCap` = 66, build sites folded into helpers): purpose met.
-- **D9** (part 1 docs, part 4 study preamble and index entry): purpose met.
+**Decisions walked:**
+- D1 — battencli `battencli-beam` (`AddPairWith` with `SkipPush` in `Build`): met; already works today (`internal/battencli/beamguard_integration_test.go:28-33`).
+- D2 — fabricengine one-repo registration (no pair) copied by squash and archive-expiry tests: met for build/check/fold given D2's "follow the board's own upstream"; slot-key step broken (F2).
+- D3 — pairteardown `TestReadRunPulled` start hub (`.` + pair `pulled` + second clone): build met; copy's second-board step broken (F1); purpose missed (F3).
+- D4 — fabricengine tests via `newBroadHub` + `addBroadPair(<slug>)`: met.
+- D5 — any writing test with `CopyRegistered`: met.
+- D6 — part 1 filing: not walked past who files (F5).
+- D7 — part 1 before run `lym gate test --tier 2 ./internal/fabricengine` on merge base: broken (F4).
+- D8 — fabricengine at `builderCallCap` 66 with one new registration: premise broken (F6).
+- D9 — doc updates: met.
 
 **Findings**
 
-- **F1, LOW, consistency, `decision-record.md` D2 ¶1:** D2 says the one-repository mark in the shape's name "keys the template slot", so the two hub kinds never share a key.
-  - Evidence: `slotFor` keys registrations by `registration.Key` (`internal/hubforge/template.go:139`). `Shape.name()` keys only `shapeRegistrations` (`template.go:85-91, 98`), and D2 leaves that closed set unchanged.
-  - So the mark separates no registration's slot. The Key the package author picks does that, and slotFor fails a reused Key.
-  - The D1/D2 criterion's "each copy gets its own template" then holds by construction.
-  - Fix: state that `Registration.Key` separates registrations, including ones that differ only in hub kind or second clone, and keep the mark only for failure names.
-- **F2, MEDIUM, design, `decision-record.md` D3 ¶3:** "it then brings the second hub's board to that pushed tip" names no step that can do it.
-  - Evidence: `commitRelocatedBinding` amends the board's HEAD and force-pushes it (`template.go:478-479`). The new tip's parent is the old tip's parent, so the second board's HEAD (the old tip) is not its ancestor, and a fast-forward or `pull --ff-only` fails.
-  - Relocation also rewrote the second board's working-tree `.lym-warp` (`template.go:593-594`), so that file is dirty against its HEAD.
-  - Only a fetch followed by a hard reset, or a checkout of the new tip, ends clean. The record should name that, along with the second hub's prime cwd that `hubAt` needs. `hubAt` rebases only `template.hub` and `template.primeCwd` (`template.go:521-537`).
-- **F3, MEDIUM, design, `decision-record.md` D4 ¶1:** D4 groups tests by "the same pairs, options, anchor and hub kind" but leaves out the process environment set before the hub and pairs are built.
-  - Evidence: `internal/battencli/catchup_integration_test.go:217-220` sets `BOARD_SKIP_GIT=1`, then builds a one-repository hub and adds pair `alpha`. A build's TB refuses `Setenv` (`template.go:358`), and a template build runs under the binary's own environment.
-  - So a template of the same pairs, options, anchor and kind is a different start state.
-  - Fix: add the environment (and any closure option, such as `BackoffSleep` or `Hold`) to the grouping key, and leave such tests built per test.
-- **F4, LOW, consistency, `decision-record.md` D7 ¶2:** the claim that Go's test cache "would replay an old cost line" is wrong.
-  - Evidence: lym leaves a cached package out of the record's costs (`internal/gatecli/counters.go:313, 346`), so the old `latest` entry stays, with its older `measured` time, which is the run record's start (`report.go:313-314`).
-  - The `measured` check still works, but its stated reason should say a cached or carried run adds no entry. The record should also name `--no-carry`, the flag the study's method used (`docs/research/test-git-call-sources.md` Method), for "uncached".
+F1 — MEDIUM — design — `decision-record.md` D3 (copy step "brings the second hub's board to that pushed tip")
+`commitRelocatedBinding` amends the first board's HEAD T into a new commit T′ and force-pushes it (`internal/hubforge/template.go:475-480`). The second board still holds T, which is not an ancestor of T′, and its working-tree `.lym-warp` was rewritten by relocation (`template.go:593-595`), so it is dirty against T. A fast-forward or a Bolt pull (which replays "unpushed" T) does not land it on T′ clean; D3's own build-time catch-up is a plain bring-up and would be reused here. Fix: D3 states the copy fetches in the second board and hard-resets it to the pushed tip.
 
-Tool calls: none. Throwaway repositories created: none.
+F2 — LOW — consistency — `decision-record.md` D2 (first paragraph)
+D2 says the one-repository mark is "part of the shape's name, which keys the template slot". For registrations that is false: `slotFor` keys `templateSlots` by `Registration.Key` (`template.go:135-150`); `Shape.name()` keys only the closed `shapeRegistrations` map (`template.go:85-91`), which D2 says does not change. Two-origin and one-repository registrations are kept apart by their package-chosen `Key`, not the mark. Fix: restate, and drop the claim from Q3 and the D1/D2 criterion's "each copy gets its own template".
+
+F3 — MEDIUM — design — `decision-record.md` D3 vs D4
+Under D4's two-copy floor no second-clone template in the seven packages qualifies, so D3's mechanism saves nothing. Each second-clone start hub has exactly one copier: fabricengine `squashBoardFlow` (two callers, different hub kinds; `internal/fabricengine/broadsquash_test.go:36,39,59`), fabriccli anchor single row (`internal/fabriccli/anchor_integration_test.go:272`), fabriccli hubpull (`internal/fabriccli/hubpull_integration_test.go:97`), pairteardown (`internal/pairteardown/runread_integration_test.go:42`), boardengine single row (`internal/boardengine/boltreplay_integration_test.go:537`). The support log's Turn 1 and rejected alternative say the same. Fix: name the tests that would share a second-clone registration, or drop D3 and its tier1 row.
+
+F4 — MEDIUM — design — `decision-record.md` D7 (measurement)
+The before run lands on an unchanged merge-base tree that an earlier green gate run (e.g. the previous landing's Finalize, tier 2) may already cover; the gate carries it, and no new `latest` cost is written. Go's test cache is not the risk: tier 2 runs `-count=1` (`internal/gateslot/doc.go:59-66`; `gate.yaml` sets no `test_cache` for tier 2). The prescribed command omits `--no-carry` (`lym gate test --help`), which the study's own method uses (`docs/research/test-git-call-sources.md` Method). The `measured` time then exposes but does not prevent the skip. Fix: name `--no-carry` (and `--host local` as the study did) in D7 and its criterion, and say what the `measured` time guards.
+
+F5 — LOW — decision — `decision-record.md` D6 ("The motif run files four parts")
+Per `_bolt/_lym/specs/board/board-entry-types-spec.md:23`, parts are filed by a raddle run from a motif's stored record; the motif run itself does not file them. Fix: name raddle, or leave the filing to the parent.
+
+F6 — LOW — consistency — `decision-record.md` D8 (rationale and fold)
+fabricengine's test files already hold about 66 builder call sites, equal to the cap (`internal/fabricengine/builderbudget_test.go:18`; tool call 1), and its per-test pair adds already sit behind one site in `addBroadPair`/`addBroadPairWith` (`internal/fabricengine/broadrig_test.go:115-130`). Moving them into a build function removes no sites, while each `Build`'s add and each new copy call adds one. The fold D8 prescribes cannot route through the existing helpers as they stand: they take `*testing.T`, and `Build` is handed a `testing.TB` (`template.go:81`). The rationale "removes more sites than it adds" is false for fabricengine. Fix: state that the helpers move to `testing.TB` and that one copy helper replaces `newBroadHub`/`newBroadOneRepoHub`.
+
+Tool calls:
+1. grep of `Build` functions in loomcli/battencli registrations and a count of hubforge/gitkit call sites plus helper signatures in fabricengine test files — the manifest lacked whether option pairs already build in templates and the package's current site count vs its cap.
+
+No throwaway repository created.
