@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:41:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:42:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## run-watch-stale-escalation
+
+- 12-18 16:42 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: released
+- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
+- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
+- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## gate-speed
 
@@ -78,16 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
-
-## T31 run-watch-stale-escalation
-
-- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: released
-- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
-- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
-- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## answerer-swallows-operator-step
 
