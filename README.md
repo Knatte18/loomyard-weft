@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 10:39 UTC; every age below is as of then.
+Rendered 2026-12-18 10:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 12d 9h left, until Dec 30 19:48 UTC; `B [2]` 9d 23h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 12d 9h left, until Dec 30 19:48 UTC; `B [2]` 9d 22h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -161,7 +161,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Give each tent its own /tmp and scratch home** | [`tent-private-mounts`](design-tent-private-mounts.md) |  | 3h<br>2h | shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (26)
+## [P0 Root: entries under no project](project-root.md) (27)
 
 Owner `neve`
 
@@ -169,7 +169,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Finalize runs the whole landing gate again on a head it already passed** | [`finalize-gate-reruns-same-head`](design-finalize-gate-reruns-same-head.md) | darn · solid |  | 1 |  | 1h<br>49m | landing, gate |
+| T9 | **Finalize runs the whole landing gate again on a head it already passed** | [`finalize-gate-reruns-same-head`](design-finalize-gate-reruns-same-head.md) | darn · solid |  | 1 |  | 1h<br>50m | landing, gate |
 | T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light |  | 4 |  | 1d<br>1d | loom |
 | T14 | **Let the listing hub orch run lym drift defer on a sandbox hub**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) | darn |  | 6 |  | 1d<br>4h | drift |
 | T41 | **Let every stencil include a fragment** | [`stencil-fragment-includes`](design-stencil-fragment-includes.md) | darn |  | 7 |  | 19h<br>19h | stencil |
@@ -243,11 +243,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T6<br>T3<br>T37<br>T23<br>T46<br>T45<br>T2<br>T20 |  |  | 3h<br>3h | gate, farm, testkit |
 
-### Bugs (1)
+### Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A dead dobby goes unnoticed and the queue stands still**<br>• The prime dobby died near 09:20 and nothing restarted it for 2h20m. | [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md) |  | 0m<br>0m | dobby, orch |
+| B1 |  | **A dead dobby goes unnoticed and the queue stands still**<br>• The prime dobby died near 09:20 and nothing restarted it for 2h20m. | [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md) |  | 1m<br>1m | dobby, orch |
+| B2 |  | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) |  | 0m<br>0m | gate, landing, darn, dobby |
 
 ### Enhancements (1)
 
