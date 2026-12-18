@@ -27,3 +27,10 @@ Only a cancel or a hand-over to another machine leaves a run halted for its pare
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-637556 -->
+- Ruled by arbiter on 2026-12-18, on finding F5, at round 1 at Code-Bouncer of run beam-stop-strands-runs: Accept the gap and keep the code. A run whose beam-stopped loop was reported failed, by a caller outside a Go driver, before the next dobby's pass stays halted, and the summary's Design decisions bullet records it.
+  Follow-up work outside the run, filed as the board note beam-stop-strand-followup-637556 (Dobby resumes a run already failed by a beam stop's resumable end).
+<!-- /lym:ruling arbiter-r1-637556 -->
