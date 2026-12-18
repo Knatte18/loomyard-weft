@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:35:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:36:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T46 gates-skip-guards-and-new-tests
+
+- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
 
 ## T45 weave-batch-skew-misclassed
 
