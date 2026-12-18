@@ -486,6 +486,7 @@
       "isolated": false,
       "brief": "planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it.",
       "body": "## Seen\n\nIn run lymnet-farm-layer, card 16 renamed extensionless data files such as `lymnet/farmserve/testdata/dpkg/neve-status`\nand the probes under `lymnet/testkit/farmkit/probes/`.\nThe card verify gate listed each of them as a Go package and failed.\n\n## Idea\n\n`internal/planparser` counts a card target that is an extensionless file for its parent directory, as it does for a file with an extension.\nThe run's commit 2c34bc1ec held such a fix in `internal/planparser/targetdirs.go` with a test in `cardpackages_test.go`;\nit was reverted there as out of scope and can serve as the starting point.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-17T13:46:54Z",
       "revised": "2026-12-18T14:07:14Z",
       "released": "2026-12-17T13:47:23Z",
