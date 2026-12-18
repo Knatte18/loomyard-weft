@@ -1,27 +1,45 @@
-# Push a deferred Bolt write through a sync before refusing it
+# Push a deferred board write through a board sync instead of refusing it
 
-A `boardengine` write that waits for its own push refused after one retry when a held write lock kept deferring that push.
-These writes are the owner write, a run's status write and the machine registration a catch-up makes.
-The commit stayed local and the write returned `ErrPushDeferred`, asking for `lym board sync` by hand.
-In `dobbyengine` that refusal stopped a task's start and, later, the whole catch-up from origin:
-nothing was scheduled until someone ran the sync.
+A burst of board writes can hold the board lock while another write's push is due.
+That push is deferred and the board stays ahead of origin.
+Until now a non-claim owner write refused with `ErrPushDeferred` after one retry,
+and the dobby's catch-up and start of a task then refused until someone ran `lym board sync` by hand.
 
-A deferred push is pending work of the Bolt checkout itself, not a conflict, so the write now pushes it.
-After its first retry, a write other than a claim keeps going with a sync of its own, one second apart.
-Each sync commits what other writers left uncommitted and pushes the checkout, as `lym board sync` does.
-The write refuses with `ErrPushDeferred` only when the checkout is still ahead of origin after the last attempt,
-and any other push failure is returned as before.
+The catch-up code (`internal/battencli/catchup.go`, `internal/dobbyengine`) is unchanged; only a comment in `internal/dobbyengine/geometry.go` is.
+The fix lives in the write that held the lock, which now pushes its own pending commit.
+The catch-up so meets a board that is no longer ahead, except after a refusal that survives all attempts.
 
-## Design decisions
+A deferred push is the board's own pending work, not a conflict.
+A board write whose push a held lock defers now pushes again through a board sync, as `lym board sync` does.
+It refuses only when the push is still deferred after the last attempt.
 
-- The fix sits in `pushOwnerCommit`, which every waiting write shares, so the catch-up's registration and a run's status write both gain it.
-  The `dobbyengine` handling of a deferred-push exit stays, as the answer to a refusal that still outlasts the bound.
-- Attempts after the first retry run `syncBoard` with a one-second lock wait.
-  A sync whose locks stay held counts as still ahead, not as a failure, so a burst of other writes is waited out.
-- The bound is `ownerPushAttempts`, twenty pushes, so a write never waits without end on a lock another process keeps.
-- A claim keeps its behaviour: after its retry it stands committed and leaves the push to the background pusher.
-- The other half of the idea, that the write holding the lock pushes once it releases it, needs no change:
-  those writes start the background pusher, which pushes every local commit, the deferred one included.
+## What changes
+
+- `internal/boardengine/ownerset.go`: `pushOwnerCommit` makes up to `ownerPushAttempts` (20) pushes of a non-claim write, one `ownerPushRetryWait` apart.
+  The first two push the Bolt's commits as before.
+  A later one goes through the new `pushOwnerAttempt`, which runs a board sync that waits a bounded time for its locks.
+  That sync commits what other writers left uncommitted, then pushes.
+  A sync whose locks stay held counts as a push that is still deferred, so the next attempt follows.
+- `internal/boardengine/ownerplan.go`: `afterOwnerPush` retries a non-claim write still ahead until the last attempt, and only then returns the error wrapping `ErrPushDeferred`.
+- A claim keeps its behavior: a claim still deferred after its retry stays committed, and the write starts the board's pusher.
+- `ErrPushDeferred` and `PassExitBoardPushDeferred` now read "past every retry".
+  The doc comment of `PassExitBoardPushDeferred` states that the dobby answers a first pass exiting with that code with a board sync and one more start of the task.
+  That answer is existing behavior this change does not touch, and no code for it is in the diff.
+- Tests: `afterOwnerPush` is covered for a retry before the last attempt and the refusal at it.
+  `SetOwners` is covered for a push that lands on the second wait, one that lands after a sync whose lock stays held for a wait, and a claim.
+
+## Decisions
+
+- The refusal stays bounded rather than waiting without limit, so a lock that never frees cannot hang a write.
+  The ideal is a refusal only when the push fails, but a write whose push stays deferred through every attempt still returns `ErrPushDeferred`.
+  Per the doc comment of `PassExitBoardPushDeferred`, the dobby answers that with a board sync and a new start.
+- The stacked worst-case wait of the `ahead_of` write (`writeThroughDeferredPush` in `internal/loomcli/aheadwiring.go`) is accepted as it stands, and that file is unchanged.
+
+## To check by hand
+
+- The choice of 20 attempts at one second each as the bound: it is a judgment about how long a burst of board writes holds the lock, not a measured figure.
+- That the bounded refusal still leaves the dobby's catch-up scheduling: it relies on the dobby's board sync and new start, implemented outside this diff, rather than on the write never refusing.
+- The worst-case wait of `writeThroughDeferredPush` in `internal/loomcli/aheadwiring.go`, where its own waits stack with the attempts above.
 
 ## Merge danger
 
