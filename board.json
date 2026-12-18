@@ -878,6 +878,26 @@
       "body": "## Seen\n\n`RunPassInProcess` recovers a panic only on the pass's own goroutine, so a panic in a goroutine the pass starts, such as `stopOnCancel`'s watcher in `internal/battencli/inprocess.go`, ends the dobby and every run it drives.\nA recovered panic leaves every file lock the pass held without a defer, such as the board write lock `fabricengine.Bolt.runPull` takes inside `runRule`, held by the long-lived dobby; a process exit used to free it.\nThe dobby gives a panicking run another pass on each probe tick, so it is retried, not halted.\n\n## Idea\n\nAdd a deferred recover to every goroutine the batten and shed pass path starts.\nAfter a recovered pass panic, halt that run with a mark the probe tick does not re-pass, and re-exec the dobby once no other pass is in flight, so the panicked pass's locks are freed.\n",
       "created": "2026-12-18T19:52:28Z",
       "revised": "2026-12-18T19:52:28Z"
+    },
+    {
+      "id": 3078,
+      "handle": "E2",
+      "slug": "dobby-reexec-hold-bound",
+      "title": "Bound how long a replaced binary holds every pass",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [
+        "dobby-runs-in-process"
+      ],
+      "isolated": false,
+      "brief": "Once a replaced lym binary is seen, no pass starts until every pass in flight ends",
+      "body": "## Seen\n\nWith passes in the dobby's process, the binary check re-execs onto a changed lym binary only once no pass is in flight, and no pass starts until then.\nA deploy follows every landing, so each landing holds every run's next pass until the longest pass in flight ends.\n\n## Idea\n\nMeasure how long the hold stands after a deploy, from the dobby's log, over a day of landings.\nIf it costs runs real time, let passes start again once the hold has stood past a set time, and re-exec at the next moment with no pass in flight.\n",
+      "created": "2026-12-18T19:52:32Z",
+      "revised": "2026-12-18T19:52:32Z"
     }
   ],
   "prime_owner": "neve",
