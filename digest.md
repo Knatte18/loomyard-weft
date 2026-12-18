@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:18:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:21:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## round-check-unpadded-card-names
+
+- 12-18 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: released, status draft → none, because Release of the task made from note B2 by the triage release write.
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Chain after the B1 task, which already waits on the rest of its note waits.
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Waits its note B2 named, the last being the task made from B1.
+- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: handle B2 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B2 made a darn task by the bug rule of lym board entry-types; it touches burlerengine apart from B1.
+- 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
 
 ## typing-lag-no-status-job
 
@@ -543,14 +552,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
 - 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
 - 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
-
-## T16 round-check-unpadded-card-names
-
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: released, status draft → none, because Release of the task made from note B2 by the triage release write.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Chain after the B1 task, which already waits on the rest of its note waits.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Waits its note B2 named, the last being the task made from B1.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: handle B2 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B2 made a darn task by the bug rule of lym board entry-types; it touches burlerengine apart from B1.
-- 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
 
 ## E2 stencil-shared-c-followup-992085
 
