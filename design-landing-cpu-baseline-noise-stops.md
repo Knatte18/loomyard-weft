@@ -2,8 +2,6 @@
 
 `landing-cpu-baseline-noise-stops` · Task · bug, gate, landing, dobby, farm
 
-Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md)
-
 Imported from [issue #492](https://github.com/Knatte18/loomyard/issues/492), with [issue #493](https://github.com/Knatte18/loomyard/issues/493) folded in.
 
 ## What happened
