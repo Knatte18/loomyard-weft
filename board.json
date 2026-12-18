@@ -587,6 +587,25 @@
       "created": "2026-12-18T21:11:25Z",
       "revised": "2026-12-18T21:11:25Z",
       "project": "closed-area"
+    },
+    {
+      "id": 3085,
+      "handle": "B2",
+      "slug": "tent-session-bytes-overrun",
+      "title": "Tented sessions overrun the 16384 session_bytes budget",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The shipped agent policy sets the proxy budget `session_bytes: 16384`.\nDuring run cs-quantity-isnegative on `cs`, tenter reported six `session_bytes` overruns of about 16.7k between 21:09 and 21:10 UTC on 2026-12-18.\nThe run kept going.\nA fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless.\n",
+      "created": "2026-12-18T21:11:30Z",
+      "revised": "2026-12-18T21:11:30Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
