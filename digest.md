@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:50:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:50:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## flaky-startcapture-wait-record
+
+- 12-18 20:50 landing by ly:DOBBY: flaky-startcapture-wait-record: landed as 46428239e77d
+- 12-18 20:49 settle by piecer: the piecer settled the run-notice quiet|running|1797624159000000000 with none, because The dobby stop said run flaky-startcapture-wait-record was at Finalize with no agent activity for 46m47s. Re-checked at 20:49 UTC: the run is now state done, Finalize finished (shed: step done, outcome=done), and its pusher was spawned at 21:49 local. The run moved on past the stop, so no verb was needed.
+- 12-18 19:54 settle by ly:RELAY: relayed ly:orch's answer to question #9589 to ly:flaky-startcapture-wait-record:darn, because the orch answered the forward of the question
+- 12-18 19:53 settle by ly:orch: decision add: No test seam: the flake is a race in the test, fixed in the test alone, because The flake was the test's own goroutine running late past maxQueueReadFailures; a test-only fix has no production bug for a red-first test to show.
+- 12-18 19:53 settle by ly:RELAY: handed question #9589 on to ly:orch, because the answerer escalated: The request is to record a decision (title opening 'No test seam') that the changed test passes on the merge base and the red-first check cannot judge it. The answerer may not record a decision or grant what the records do not state. The board entry's body only asks to make the test deterministic, and its Scope, Decisions, Constraints and Acceptance criteria sections are empty, so nothing exempts the run from the red-first check. The run has no plan. Whether the red-first check is waived for a test-only fix is a design choice the record leaves open.
+- 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
+- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
 
 ## gate-place-ignores-host-load
 
@@ -23,18 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:49 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: body, handle E4 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E5 dobby-pass-wave-followup-ea1338 into dobby-pass-wave-followup-0ae4d0, because Triage of E4 and E5: both need a driver-strand record battenshed reads without a process, in the same packages, so the bundling rule makes one solid darn task; its Discussion settles the record design, and the draft offer sets its waits on T52
 - 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
-
-## flaky-startcapture-wait-record
-
-- 12-18 20:49 settle by piecer: the piecer settled the run-notice quiet|running|1797624159000000000 with none, because The dobby stop said run flaky-startcapture-wait-record was at Finalize with no agent activity for 46m47s. Re-checked at 20:49 UTC: the run is now state done, Finalize finished (shed: step done, outcome=done), and its pusher was spawned at 21:49 local. The run moved on past the stop, so no verb was needed.
-- 12-18 19:54 settle by ly:RELAY: relayed ly:orch's answer to question #9589 to ly:flaky-startcapture-wait-record:darn, because the orch answered the forward of the question
-- 12-18 19:53 settle by ly:orch: decision add: No test seam: the flake is a race in the test, fixed in the test alone, because The flake was the test's own goroutine running late past maxQueueReadFailures; a test-only fix has no production bug for a red-first test to show.
-- 12-18 19:53 settle by ly:RELAY: handed question #9589 on to ly:orch, because the answerer escalated: The request is to record a decision (title opening 'No test seam') that the changed test passes on the merge base and the red-first check cannot judge it. The answerer may not record a decision or grant what the records do not state. The board entry's body only asks to make the test deterministic, and its Scope, Decisions, Constraints and Acceptance criteria sections are empty, so nothing exempts the run from the red-first check. The run has no plan. Whether the red-first check is waived for a test-only fix is a design choice the record leaves open.
-- 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
 
 ## burler-fix-gate-no-comment-lint
 
