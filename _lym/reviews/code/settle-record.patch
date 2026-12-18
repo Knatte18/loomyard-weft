@@ -1,0 +1,1828 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 05c90d049..2eccd0c33 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -573,7 +573,7 @@ and leaves the rest of the report as it was.
+ - [gatecli-task-gate-remeasure-2026-12-10](speed/gatecli-task-gate-remeasure-2026-12-10.md) — `internal/gatecli`'s tier1 in a task's gate after its farm-rig tests moved to landing, two calls at a quieter load against the 20 s target.
+   Outcome: open; nothing has yet acted on the study.
+ - [test-git-call-sources](test-git-call-sources.md) — how many of seven git-heavy test packages' git processes come from fixtures and how many from the code under test, the builders, code paths and tests behind each, and where to restructure.
+-  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template and per-package restructures are still open.
++  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and is still open for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`; the restructure of `internal/battencli` and `internal/fabriccli` is open and left to `batten-fabric-test-restructure`.
+ - [kernel-count-spread-2026-12-18](speed/kernel-count-spread-2026-12-18.md) — how far each kernel count of the cost line moves over ten tier2 runs of `internal/reedengine` on one machine, beside CPU time.
+   Outcome: open; the kernel counts are recorded and reported, and no call is judged against them yet.
+ - [run-time-savings-study](run-time-savings-study.md) — where a week of landed darn runs and two weeks of arras runs still spend time they need not, read from reports, run records and code, with each place ranked by minutes saved per run.
+diff --git a/docs/research/test-git-call-sources.md b/docs/research/test-git-call-sources.md
+index ef8366598..02bfe26bd 100644
+--- a/docs/research/test-git-call-sources.md
++++ b/docs/research/test-git-call-sources.md
+@@ -7,7 +7,12 @@ by: test-git-call-sources, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+   open; the recommendation to cut the production git layer's lookups was acted on by `git-lookups-in-process`,
+-  which reads repository config and remote URLs in process; the template and per-package restructures are still open.
++  which reads repository config and remote URLs in process;
++  the template recommendation was acted on by `hubforge-onerepo-fabric-teardown`
++  for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`,
++  over templates that can now be one-repository hubs,
++  and is still open for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`;
++  the restructure of `internal/battencli` and `internal/fabriccli` is open and left to `batten-fabric-test-restructure`.
+ ```
+ 
+ The package cost baselines show git processes as the bulk of the heaviest test packages' cost.
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 5527a9d4b..39040aef6 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+@@ -85,8 +86,8 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ 	})
+ 
+ 	t.Run("RollsBackAFailedAddOfAPairOriginHolds", func(t *testing.T) {
+-		const slug = "add-rolled-back"
+-		h := removedPair(t, slug)
++		const slug = hubforge.TemplatePairSlug
++		h := removedPair(t)
+ 		l := h.Location
+ 		recordsRoot := mustRecordsRepoRoot(t, l)
+ 		// A records branch on origin past its archive tag makes the pair live, so Add adopts both branches from origin.
+@@ -235,10 +236,10 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 
+ 	t.Run("WithRemote", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "remove-remote"
+-		h := newBroadHub(t)
++		const slug = hubforge.TemplatePairSlug
++		h := newBroadPairHub(t)
+ 		l := h.Location
+-		_, branch := addBroadPair(t, h, slug)
++		_, branch := pairLocationAndBranch(t, h, slug)
+ 		recordsBranch := fabriclayout.RecordsBranchName(branch)
+ 		recordsTip := commitFile(t, h.PairRecordsSibling(slug), "_lym/record.txt", "run record\n")
+ 		recordsRoot := mustRecordsRepoRoot(t, l)
+@@ -321,23 +322,30 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 		)
+ 	})
+ 
+-	const checkedOut = "remove-checked-out"
+ 	checkouts := []struct {
+-		name, prefix, colleague string
++		name string
++		// slug is the pair's slug; a colleague's branch named after it makes the slug's name part of the row.
++		slug string
++		// prefixed copies the hub whose pair sits on a branch under a prefix, with a topology of that prefix.
++		prefixed  bool
++		colleague string
+ 		// ownOnlyOnOrigin deletes the slug's own branches locally before the removal, leaving origin's.
+ 		ownOnlyOnOrigin bool
+ 	}{
+-		{"AfterACheckoutOfAColleaguesBranch", "", "knut/colleague-work", false},
+-		{"AfterACheckoutOfAColleaguesBranchNamedAfterTheSlug", "me/", "knut/" + checkedOut, false},
+-		{"AfterACheckoutOfAColleaguesBranchNamedAfterTheSlugWithTheOwnBranchesOnlyOnOrigin", "me/", "knut/" + checkedOut, true},
++		{"AfterACheckoutOfAColleaguesBranch", hubforge.TemplatePairSlug, false, "knut/colleague-work", false},
++		{"AfterACheckoutOfAColleaguesBranchNamedAfterTheSlug", prefixedPairSlug, true, "knut/" + prefixedPairSlug, false},
++		{"AfterACheckoutOfAColleaguesBranchNamedAfterTheSlugWithTheOwnBranchesOnlyOnOrigin", prefixedPairSlug, true, "knut/" + prefixedPairSlug, true},
+ 	}
+ 	for _, tt := range checkouts {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := newBroadHub(t)
+-			h.Topology = fabricengine.NewTopology(fabricengine.Config{BranchPrefix: tt.prefix})
++			h := newBroadPairHub(t)
++			if tt.prefixed {
++				h = newBroadPrefixedPairHub(t)
++			}
+ 			l := h.Location
+-			pair, own := addBroadPair(t, h, checkedOut)
++			checkedOut := tt.slug
++			pair, own := pairLocationAndBranch(t, h, checkedOut)
+ 			ownRecords := fabriclayout.RecordsBranchName(own)
+ 			commitFile(t, h.PairRecordsSibling(checkedOut), "_lym/record.txt", "run record\n")
+ 			mustGit(h.PairCodeWorktree(checkedOut), "branch", tt.colleague)
+@@ -379,10 +387,10 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 
+ 	t.Run("OriginUnreachable", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "remove-unreachable"
+-		h := newBroadHub(t)
++		const slug = hubforge.TemplatePairSlug
++		h := newBroadPairHub(t)
+ 		l := h.Location
+-		_, branch := addBroadPair(t, h, slug)
++		_, branch := pairLocationAndBranch(t, h, slug)
+ 		recordsRoot := mustRecordsRepoRoot(t, l)
+ 		recordsTip := refAt(t, recordsRoot, "refs/heads/"+fabriclayout.RecordsBranchName(branch))
+ 		mustBreakOrigin(t, recordsRoot)
+@@ -417,10 +425,9 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 			if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+ 				t.Skip("directory mode bits bind neither Windows nor root")
+ 			}
+-			const slug = "remove-read-only"
+-			h := newBroadHub(t)
++			const slug = hubforge.TemplatePairSlug
++			h := newBroadPairHub(t)
+ 			l := h.Location
+-			addBroadPair(t, h, slug)
+ 			weft := h.PairRecordsSibling(slug)
+ 			commitFile(t, weft, "scratch/cache/entry.txt", "a cached file\n")
+ 			permkit.Chmod(t, filepath.Join(weft, "scratch", "cache"), 0o555)
+@@ -446,10 +453,10 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 
+ 	t.Run("DiscardsAnUnlandedTaskBranchUnderAnArchiveTag", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "discard-unlanded"
+-		h := newBroadHub(t)
++		const slug = hubforge.TemplatePairSlug
++		h := newBroadPairHub(t)
+ 		l := h.Location
+-		_, branch := addBroadPair(t, h, slug)
++		_, branch := pairLocationAndBranch(t, h, slug)
+ 		localTip := commitFile(t, h.PairCodeWorktree(slug), "unlanded.txt", "work no parent holds\n")
+ 		// With no in-flight probe the removal's housekeeping runs the full gc, which writes a commit graph.
+ 		recordsRoot := mustRecordsRepoRoot(t, l)
+@@ -640,10 +647,10 @@ func TestPruneAndCleanup_RemoveAStalePairThenArchiveItsOrphanBranch(t *testing.T
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	const slug = "stale-pair"
+-	h := newBroadHub(t)
++	const slug = hubforge.TemplatePairSlug
++	h := newBroadPairHub(t)
+ 	l := h.Location
+-	_, branch := addBroadPair(t, h, slug)
++	_, branch := pairLocationAndBranch(t, h, slug)
+ 	recordsBranch := fabriclayout.RecordsBranchName(branch)
+ 	recordsPath := h.PairRecordsSibling(slug)
+ 	recordsTip := commitFile(t, recordsPath, "tracked.md", "committed\n")
+diff --git a/internal/fabricengine/broadguards_test.go b/internal/fabricengine/broadguards_test.go
+index 62af1c77b..d674f78c2 100644
+--- a/internal/fabricengine/broadguards_test.go
++++ b/internal/fabricengine/broadguards_test.go
+@@ -48,7 +48,9 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 		// wantErr is whether the verb returns an error; a row with a wantCheck always does.
+ 		wantErr    bool
+ 		wantStands bool
+-		act        func(t *testing.T, h *hubforge.Hub) guardOutcome
++		// withPair copies a hub that holds the pair hubforge.TemplatePairSlug; the others copy a hub with no pair.
++		withPair bool
++		act      func(t *testing.T, h *hubforge.Hub) guardOutcome
+ 	}{
+ 		{
+ 			name:       "UnwireOfAJunctionResolvingOutsideItsWorktreeIsRefusedAtContainment",
+@@ -96,9 +98,10 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 			name:       "ResetOverTrackedChangesOutsideItsOwnPathsIsRefusedAtDirtiness",
+ 			wantCheck:  fabricengine.CheckDirtiness,
+ 			wantStands: true,
++			withPair:   true,
+ 			act: func(t *testing.T, h *hubforge.Hub) guardOutcome {
+-				const slug = "guard-reset-dirty"
+-				pair, _ := addBroadPair(t, h, slug)
++				const slug = hubforge.TemplatePairSlug
++				pair, _ := pairLocationAndBranch(t, h, slug)
+ 				code := pair.WorktreePath()
+ 				f, err := fabricengine.Open(pair)
+ 				if err != nil {
+@@ -131,9 +134,10 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 			name:       "ParentResetOverATrackedChangeOnARewrittenPathIsRefusedAtDirtiness",
+ 			wantCheck:  fabricengine.CheckDirtiness,
+ 			wantStands: true,
++			withPair:   true,
+ 			act: func(t *testing.T, h *hubforge.Hub) guardOutcome {
+-				const slug = "guard-parent-reset"
+-				pair, branch := addBroadPair(t, h, slug)
++				const slug = hubforge.TemplatePairSlug
++				pair, branch := pairLocationAndBranch(t, h, slug)
+ 				code := pair.WorktreePath()
+ 				mustGit(code, "branch", "--set-upstream-to=origin/"+branch)
+ 				head := commitFile(t, code, "landed.txt", "committed\n")
+@@ -155,9 +159,10 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 			name:       "ParentResetOfABranchMovedSinceItWasJudgedIsRefused",
+ 			wantErr:    true,
+ 			wantStands: true,
++			withPair:   true,
+ 			act: func(t *testing.T, h *hubforge.Hub) guardOutcome {
+-				const slug = "guard-parent-moved"
+-				pair, branch := addBroadPair(t, h, slug)
++				const slug = hubforge.TemplatePairSlug
++				pair, branch := pairLocationAndBranch(t, h, slug)
+ 				code := pair.WorktreePath()
+ 				mustGit(code, "branch", "--set-upstream-to=origin/"+branch)
+ 				judged := commitFile(t, code, "judged.txt", "judged\n")
+@@ -174,9 +179,10 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 			name:       "RemoveOverAnUntrackedFileIsRefusedWithoutForce",
+ 			wantErr:    true,
+ 			wantStands: true,
++			withPair:   true,
+ 			act: func(t *testing.T, h *hubforge.Hub) guardOutcome {
+-				const slug = "guard-remove-unforced"
+-				pair, _ := addBroadPair(t, h, slug)
++				const slug = hubforge.TemplatePairSlug
++				pair, _ := pairLocationAndBranch(t, h, slug)
+ 				writeUntracked(t, pair.WorktreePath(), "stray.txt", "stray\n")
+ 				_, err := traced(t, "Remove", func() (fabriclayout.RemoveResult, error) {
+ 					return h.Topology.Remove(h.Location, slug, false, false, "")
+@@ -185,10 +191,11 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "RemoveOverAnUntrackedFileGoesThroughWithForce",
++			name:     "RemoveOverAnUntrackedFileGoesThroughWithForce",
++			withPair: true,
+ 			act: func(t *testing.T, h *hubforge.Hub) guardOutcome {
+-				const slug = "guard-remove-forced"
+-				pair, _ := addBroadPair(t, h, slug)
++				const slug = hubforge.TemplatePairSlug
++				pair, _ := pairLocationAndBranch(t, h, slug)
+ 				writeUntracked(t, pair.WorktreePath(), "stray.txt", "stray\n")
+ 				res, err := traced(t, "Remove", func() (fabriclayout.RemoveResult, error) {
+ 					return h.Topology.Remove(h.Location, slug, true, false, "")
+@@ -224,7 +231,12 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			h := newBroadHub(t)
++			var h *hubforge.Hub
++			if tt.withPair {
++				h = newBroadPairHub(t)
++			} else {
++				h = newBroadHub(t)
++			}
+ 
+ 			got := tt.act(t, h)
+ 
+@@ -258,10 +270,10 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ func TestRequiredSeams_RefuseAVerbBeforeItActs(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	const slug = "unsupplied"
+-	h := newBroadHub(t)
++	const slug = hubforge.TemplatePairSlug
++	h := newBroadPairHub(t)
+ 	l := h.Location
+-	pair, branch := addBroadPair(t, h, slug)
++	pair, branch := pairLocationAndBranch(t, h, slug)
+ 	code, weft := pair.WorktreePath(), h.PairRecordsSibling(slug)
+ 	weftBranch := fabriclayout.RecordsBranchName(branch)
+ 
+diff --git a/internal/fabricengine/broadhostgit_linux_test.go b/internal/fabricengine/broadhostgit_linux_test.go
+index 239784512..41e13f28e 100644
+--- a/internal/fabricengine/broadhostgit_linux_test.go
++++ b/internal/fabricengine/broadhostgit_linux_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+@@ -52,9 +53,9 @@ func installTenterInFreshHome(t *testing.T) (tenter, stateDir string) {
+ func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	const slug = "host-git"
+-	h := newBroadHub(t)
+-	l, branch := addBroadPair(t, h, slug)
++	const slug = hubforge.TemplatePairSlug
++	h := newBroadPairHub(t)
++	l, branch := pairLocationAndBranch(t, h, slug)
+ 	worktree := l.WorktreePath()
+ 	tenter, stateDir := installTenterInFreshHome(t)
+ 
+diff --git a/internal/fabricengine/broadhostgitrequest_linux_test.go b/internal/fabricengine/broadhostgitrequest_linux_test.go
+index 439e7b9ae..bb33d8e05 100644
+--- a/internal/fabricengine/broadhostgitrequest_linux_test.go
++++ b/internal/fabricengine/broadhostgitrequest_linux_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/hostrunkit"
+@@ -67,8 +68,8 @@ func nestedRepository(t *testing.T, worktree, rel string) (head, marker string)
+ func TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	h := newBroadHub(t)
+-	l, branch := addBroadPair(t, h, "request")
++	h := newBroadPairHub(t)
++	l, branch := pairLocationAndBranch(t, h, hubforge.TemplatePairSlug)
+ 	worktree, prime := l.WorktreePath(), h.PrimeWorktree()
+ 	tenter, _ := installTenterInFreshHome(t)
+ 	lymbin.ApproveTenter(t, tenter, hostrunkit.InstallHostGitPolicy(t, l.HubPath))
+diff --git a/internal/fabricengine/broadlocks_test.go b/internal/fabricengine/broadlocks_test.go
+index e9b129a28..8407b013e 100644
+--- a/internal/fabricengine/broadlocks_test.go
++++ b/internal/fabricengine/broadlocks_test.go
+@@ -28,8 +28,8 @@ func TestTeardownLock_TakeOverMovesOntoTheTipPushedWhileItWaited(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	const slug = "taken-over-mid-wait"
+-	b := newBroadTakeoverHub(t, slug)
++	b := newBroadTakeoverHub(t)
++	slug := b.slug
+ 	h := b.hub
+ 	lockPath := fabriclayout.TeardownLockPath(h.Location.HubPath, slug)
+ 	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+@@ -136,9 +136,9 @@ func TestPairPushLock_PushSendsTheCommitsMadeWhileItWaited(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	const slug = "push-lock-wait"
+-	h := newBroadHub(t)
+-	l, branch := addBroadPair(t, h, slug)
++	const slug = hubforge.TemplatePairSlug
++	h := newBroadPairHub(t)
++	l, branch := pairLocationAndBranch(t, h, slug)
+ 	records := fabricengine.RecordsWorktree(l)
+ 	release, err := fabricengine.HoldPairPushLock(l)
+ 	if err != nil {
+diff --git a/internal/fabricengine/broadmerge_test.go b/internal/fabricengine/broadmerge_test.go
+index 20b62862b..143238859 100644
+--- a/internal/fabricengine/broadmerge_test.go
++++ b/internal/fabricengine/broadmerge_test.go
+@@ -71,9 +71,9 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 
+ 	t.Run("LandsThePairAndPushesOnlyTheLandingTip", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "lands"
+-		h := newBroadHub(t)
+-		_, branch := addBroadPair(t, h, slug)
++		const slug = hubforge.TemplatePairSlug
++		h := newBroadPairHub(t)
++		_, branch := pairLocationAndBranch(t, h, slug)
+ 		prime := h.PrimeWorktree()
+ 		primeBranch := broadPushPrimeCode(t, h)
+ 		primeStart := gitkit.RevParse(t, prime, "HEAD")
+@@ -153,9 +153,9 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 
+ 	t.Run("AConflictingPairIsRefusedReportedAbortedAndResolvedBeforeItLands", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "clashes"
+-		h := newBroadHub(t)
+-		pairLoc, branch := addBroadPair(t, h, slug)
++		const slug = hubforge.TemplatePairSlug
++		h := newBroadPairHub(t)
++		pairLoc, branch := pairLocationAndBranch(t, h, slug)
+ 		prime, pairDir := h.PrimeWorktree(), h.PairCodeWorktree(slug)
+ 		primeBranch := headBranch(t, prime)
+ 		primeStart := commitFile(t, prime, "clash.txt", "prime side\n")
+@@ -247,10 +247,10 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 
+ 	t.Run("HandsOverTheUnpushedTipsUnderOwnerTagsAndResetsTheParent", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "handed-over"
++		const slug = hubforge.TemplatePairSlug
+ 		entry := fabriclayout.TakeoverEntry{Machine: "oslo", Subject: "beam", At: "2026-11-16T10:00:00Z"}
+-		h := newBroadHub(t)
+-		pairLoc, branch := addBroadPair(t, h, slug)
++		h := newBroadPairHub(t)
++		pairLoc, branch := pairLocationAndBranch(t, h, slug)
+ 		recordsBranch := fabriclayout.RecordsBranchName(branch)
+ 		prime, pairDir, recordsDir := h.PrimeWorktree(), h.PairCodeWorktree(slug), h.PairRecordsSibling(slug)
+ 		primeBranch := broadPushPrimeCode(t, h)
+@@ -316,10 +316,10 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 
+ 	t.Run("LeavesTheParentHoldingAnotherRunsLandingThePairMergedIn", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "merged-in"
++		const slug = hubforge.TemplatePairSlug
+ 		entry := fabriclayout.TakeoverEntry{Machine: "oslo", Subject: "beam", At: "2026-11-16T10:00:00Z"}
+-		h := newBroadHub(t)
+-		pairLoc, branch := addBroadPair(t, h, slug)
++		h := newBroadPairHub(t)
++		pairLoc, branch := pairLocationAndBranch(t, h, slug)
+ 		prime, pairDir := h.PrimeWorktree(), h.PairCodeWorktree(slug)
+ 		primeBranch := broadPushPrimeCode(t, h)
+ 		mustGit(prime, "commit", "-q", "--allow-empty", "-m", broadLandingMessage("another-run"))
+@@ -355,10 +355,10 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 
+ 	t.Run("PushesTheTipTheLastTransitionNamesToOrigin", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "owed-tip"
++		const slug = hubforge.TemplatePairSlug
+ 		entry := fabriclayout.TakeoverEntry{Machine: "oslo", Subject: "beam", At: "2026-11-16T10:00:00Z"}
+-		h := newBroadHub(t)
+-		pairLoc, branch := addBroadPair(t, h, slug)
++		h := newBroadPairHub(t)
++		pairLoc, branch := pairLocationAndBranch(t, h, slug)
+ 		recordsBranch := fabriclayout.RecordsBranchName(branch)
+ 		localCode := commitFile(t, h.PairCodeWorktree(slug), "owed.txt", "owed\n")
+ 		transition := "transition\n\n" + fabriclayout.TransitionTrailerKey + ": " + slug + "\n" + fabriclayout.WarpSHATrailerKey + ": " + localCode
+@@ -398,26 +398,21 @@ type broadTakeoverHub struct {
+ 	statusRel          string
+ }
+ 
+-// newBroadTakeoverHub builds a hub with the pair slug and commits and pushes a run record on both records branches.
+-func newBroadTakeoverHub(t *testing.T, slug string) *broadTakeoverHub {
++// newBroadTakeoverHub copies a hub whose pair holds a run record, pushed, on both records branches.
++func newBroadTakeoverHub(t *testing.T) *broadTakeoverHub {
+ 	t.Helper()
+-	h := newBroadHub(t)
+-	pair, branch := addBroadPair(t, h, slug)
++	const slug = hubforge.TemplatePairSlug
++	h := copyBroadRegistered(t, takeoverRunHub)
++	pair, branch := pairLocationAndBranch(t, h, slug)
+ 	statusRel, err := fabricengine.TreeStatusRelForTest(slug)
+ 	if err != nil {
+ 		t.Fatalf("TreeStatusRelForTest(%q) error = %v", slug, err)
+ 	}
+-	b := &broadTakeoverHub{
++	return &broadTakeoverHub{
+ 		hub: h, pair: pair, slug: slug, codeBranch: branch, statusRel: statusRel,
+ 		recordsBranch:      fabriclayout.RecordsBranchName(branch),
+ 		primeRecordsBranch: headBranch(t, h.PrimeRecords()),
+ 	}
+-	const record = `{"kept":"as is"}`
+-	commitFile(t, h.PairRecordsSibling(slug), statusRel, record)
+-	gitkit.Git(t, h.PairRecordsSibling(slug), "push", "origin", b.recordsBranch)
+-	commitFile(t, h.PrimeRecords(), statusRel, record)
+-	gitkit.Git(t, h.PrimeRecords(), "push", "origin", b.primeRecordsBranch)
+-	return b
+ }
+ 
+ // request returns the takeover of the hub's run by machine oslo.
+@@ -475,8 +470,8 @@ func TestTakeOverRun_MovesARunToThisMachineOrRefusesWithNothingMoved(t *testing.
+ 
+ 	t.Run("RefusesOnAHeldTeardownLockAndThenTakesTheRunOver", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "moved-run"
+-		b := newBroadTakeoverHub(t, slug)
++		b := newBroadTakeoverHub(t)
++		slug := b.slug
+ 		h := b.hub
+ 		hubPath := h.Location.HubPath
+ 		localCode := commitFile(t, h.PairCodeWorktree(slug), "local-code.txt", "code\n")
+@@ -561,9 +556,8 @@ func TestTakeOverRun_MovesARunToThisMachineOrRefusesWithNothingMoved(t *testing.
+ 
+ 	t.Run("RefusesAReAnchoredRecordsBranchBeforeAnyEntryIsWritten", func(t *testing.T) {
+ 		t.Parallel()
+-		const slug = "re-anchored"
+-		b := newBroadTakeoverHub(t, slug)
+-		commitFile(t, b.hub.PairRecordsSibling(slug), lymcwd.AnchorFileName, "sub\n")
++		b := newBroadTakeoverHub(t)
++		commitFile(t, b.hub.PairRecordsSibling(b.slug), lymcwd.AnchorFileName, "sub\n")
+ 		before := b.tips(t)
+ 
+ 		_, err := traced(t, "TakeOverRun", func() (fabriclayout.TakeOverResult, error) {
+@@ -591,9 +585,8 @@ func TestTakeOverRun_LandsTheEntryOnATipPushedWhileItsPushWasRejected(t *testing
+ 	tiergate.Require(t, 1)
+ 	// Not parallel: the hook before the landing's push is process-global.
+ 
+-	const slug = "rejected-landing"
+ 	const pushedBefore = 2
+-	b := newBroadTakeoverHub(t, slug)
++	b := newBroadTakeoverHub(t)
+ 	h := b.hub
+ 	branches := []string{b.recordsBranch, b.primeRecordsBranch}
+ 	// The prime's records branch needs an upstream, which its landing retries over.
+@@ -644,8 +637,8 @@ func TestDropLocal_KeepsACommitMadeAfterItTaggedTheTip(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	// Not parallel: the hook after the drop reads the tip again is process-global.
+ 
+-	const slug = "dropped-run"
+-	b := newBroadTakeoverHub(t, slug)
++	b := newBroadTakeoverHub(t)
++	slug := b.slug
+ 	h := b.hub
+ 	code := h.PairCodeWorktree(slug)
+ 	local := commitFile(t, code, "local-code.txt", "code\n")
+diff --git a/internal/fabricengine/broadreconcile_test.go b/internal/fabricengine/broadreconcile_test.go
+index 7c5fb4a3a..877c89e8a 100644
+--- a/internal/fabricengine/broadreconcile_test.go
++++ b/internal/fabricengine/broadreconcile_test.go
+@@ -346,7 +346,7 @@ func TestCloneHub_BuildsAHubFromItsOriginAndReplacesAStandingOne(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const anchor = "backend"
+-	origin := hubforge.CopyHub(t, hubforge.Shape{Anchor: anchor})
++	origin := copyBroadShape(t, hubforge.Shape{Anchor: anchor})
+ 	options := fabriclayout.CloneOptions{
+ 		WeftURL:   filepath.ToSlash(origin.RecordsBare),
+ 		WarpURL:   filepath.ToSlash(origin.CodeBare),
+diff --git a/internal/fabricengine/broadrecords_test.go b/internal/fabricengine/broadrecords_test.go
+index 547344a6c..0ee5f098c 100644
+--- a/internal/fabricengine/broadrecords_test.go
++++ b/internal/fabricengine/broadrecords_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -18,7 +19,7 @@ func TestRecordsReadings_ListCommitsSinceARevisionAndReadAPathAtIt(t *testing.T)
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	l, _ := addBroadPair(t, newBroadHub(t), "records-readings")
++	l, _ := pairLocationAndBranch(t, newBroadPairHub(t), hubforge.TemplatePairSlug)
+ 	weft := fabricengine.RecordsWorktree(l)
+ 	const beam, notes = "_lym/config/beam.yaml", "_lym/notes.md"
+ 	since := commitFile(t, weft, beam, "level: 1\n")
+diff --git a/internal/fabricengine/broadrescue_test.go b/internal/fabricengine/broadrescue_test.go
+index 329eb7765..b0dacfaed 100644
+--- a/internal/fabricengine/broadrescue_test.go
++++ b/internal/fabricengine/broadrescue_test.go
+@@ -22,7 +22,7 @@ import (
+ func TestPushRescue_KeepsARescueBranchCurrentAndOpensANewOneOverARewrite(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	p := newSyncPair(t, "task")
++	p := newSyncPair(t)
+ 	originTip := refAt(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch)
+ 	opened := time.Date(2026, 12, 7, 10, 15, 0, 0, time.UTC)
+ 	first := commitFile(t, p.code, "work.txt", "work\n")
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index fb5f7a66f..31d9e024a 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -1,6 +1,8 @@
+-// broadrig_test.go is the shared rig of the engine's broad tests:
+-// a fresh hub and pair, a verb parked on a lock its test holds, the counting run's per-call trace directories,
+-// and the reads and assertions over refs, worktrees, junctions, files and mutation kinds.
++// broadrig_test.go is the shared rig of the engine's broad tests.
++// It copies each test's hub from a hub template and adds the pairs a template lacks.
++// It parks a verb on a lock its test holds and keeps the counting run's per-call trace directories.
++// It also holds the reads and assertions over refs, worktrees, junctions, files and mutation kinds.
++// The package's registered hub templates, for each start hub beyond the closed shape set, live here too.
+ //
+ // A counting run counts the git processes each verb call starts.
+ // It sets the variable countingRunRootEnv names to an absolute directory.
+@@ -98,34 +100,130 @@ func setEnvForCall(t *testing.T, key, value string) (restore func()) {
+ 	}
+ }
+ 
++// copyBroadShape returns a copy of the template of shape, which is one of the closed shape set, that t owns.
++func copyBroadShape(t testing.TB, shape hubforge.Shape) *hubforge.Hub {
++	t.Helper()
++	return hubforge.CopyHub(t, shape)
++}
++
++// copyBroadRegistered returns a copy of the template of registration that t owns.
++func copyBroadRegistered(t testing.TB, registration *hubforge.Registration) *hubforge.Hub {
++	t.Helper()
++	return hubforge.CopyRegistered(t, registration)
++}
++
+ // newBroadHub returns a fresh two-repository hub at the "." anchor, holding no pair.
+ func newBroadHub(t *testing.T) *hubforge.Hub {
+ 	t.Helper()
+-	return hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	return copyBroadShape(t, hubforge.Shape{Anchor: "."})
++}
++
++// newBroadPairHub returns a fresh two-repository hub at the "." anchor, holding the pair hubforge.TemplatePairSlug.
++func newBroadPairHub(t *testing.T) *hubforge.Hub {
++	t.Helper()
++	return copyBroadShape(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++}
++
++// oneRepositoryHub is a one-repository hub at the "." anchor, holding no pair.
++var oneRepositoryHub = &hubforge.Registration{
++	Key:  "fabricengine-one-repository",
++	Base: hubforge.Shape{Anchor: ".", OneRepository: true},
+ }
+ 
+ // newBroadOneRepoHub returns a fresh one-repository hub, holding no pair.
+ func newBroadOneRepoHub(t *testing.T) *hubforge.Hub {
+ 	t.Helper()
+-	return hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
++	return copyBroadRegistered(t, oneRepositoryHub)
++}
++
++// syncPairHub is a hub holding the pair hubforge.TemplatePairSlug, whose two branches track their origin branches.
++var syncPairHub = &hubforge.Registration{
++	Key:  "fabricengine-sync-pair",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}},
++	Build: func(tb testing.TB, h *hubforge.Hub) {
++		tb.Helper()
++		_, branch := pairLocationAndBranch(tb, h, hubforge.TemplatePairSlug)
++		syncGit(tb, h.PairCodeWorktree(hubforge.TemplatePairSlug), "branch", "--set-upstream-to=origin/"+branch)
++		syncGit(tb, h.PairRecordsSibling(hubforge.TemplatePairSlug), "branch", "--set-upstream-to=origin/"+fabriclayout.RecordsBranchName(branch))
++	},
++}
++
++// takeoverRunHub is a hub whose pair hubforge.TemplatePairSlug holds a run record on its records branch.
++// The prime's records branch holds the same record, and both records branches are pushed.
++var takeoverRunHub = &hubforge.Registration{
++	Key:  "fabricengine-takeover-run",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}},
++	Build: func(tb testing.TB, h *hubforge.Hub) {
++		tb.Helper()
++		slug := hubforge.TemplatePairSlug
++		statusRel, err := fabricengine.TreeStatusRelForTest(slug)
++		if err != nil {
++			tb.Fatalf("TreeStatusRelForTest(%q) error = %v", slug, err)
++		}
++		_, branch := pairLocationAndBranch(tb, h, slug)
++		const record = `{"kept":"as is"}`
++		commitFile(tb, h.PairRecordsSibling(slug), statusRel, record)
++		gitkit.Git(tb, h.PairRecordsSibling(slug), "push", "origin", fabriclayout.RecordsBranchName(branch))
++		commitFile(tb, h.PrimeRecords(), statusRel, record)
++		gitkit.Git(tb, h.PrimeRecords(), "push", "origin", headBranch(tb, h.PrimeRecords()))
++	},
++}
++
++// prefixedPairSlug is the slug of the pair of prefixedPairHub.
++// Its name is part of what the tests that copy that hub assert, through the branches of a colleague.
++const prefixedPairSlug = "remove-checked-out"
++
++// prefixedPairBranchPrefix is the branch prefix of the topology prefixedPairHub's pair was added through.
++const prefixedPairBranchPrefix = "me/"
++
++// prefixedPairHub is a hub holding the pair prefixedPairSlug, added on a branch under prefixedPairBranchPrefix.
++var prefixedPairHub = &hubforge.Registration{
++	Key:  "fabricengine-prefixed-pair",
++	Base: hubforge.Shape{Anchor: "."},
++	Build: func(tb testing.TB, h *hubforge.Hub) {
++		tb.Helper()
++		h.Topology = fabricengine.NewTopology(fabricengine.Config{BranchPrefix: prefixedPairBranchPrefix})
++		addBroadPairWith(tb, h, prefixedPairSlug, fabricengine.AddOptions{})
++	},
++}
++
++// newBroadPrefixedPairHub returns a fresh hub holding the pair prefixedPairSlug.
++// Its topology adds pairs under the branch prefix that pair was added with.
++func newBroadPrefixedPairHub(t *testing.T) *hubforge.Hub {
++	t.Helper()
++	h := copyBroadRegistered(t, prefixedPairHub)
++	h.Topology = fabricengine.NewTopology(fabricengine.Config{BranchPrefix: prefixedPairBranchPrefix})
++	return h
++}
++
++// pairLocation returns the location of the code worktree of slug in h.
++func pairLocation(t testing.TB, h *hubforge.Hub, slug string) *lymcwd.Location {
++	t.Helper()
++	l, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
++	if err != nil {
++		t.Fatalf("ResolveWorktree(%s): %v", h.PairCodeWorktree(slug), err)
++	}
++	return l
++}
++
++// pairLocationAndBranch returns the location of the code worktree of slug in h and the branch that worktree is on.
++func pairLocationAndBranch(t testing.TB, h *hubforge.Hub, slug string) (*lymcwd.Location, string) {
++	t.Helper()
++	return pairLocation(t, h, slug), headBranch(t, h.PairCodeWorktree(slug))
+ }
+ 
+ // addBroadPair adds slug to h and pushes both of its branches.
+ // It returns the location of the pair's code worktree and the pair's code branch.
+-func addBroadPair(t *testing.T, h *hubforge.Hub, slug string) (*lymcwd.Location, string) {
++func addBroadPair(t testing.TB, h *hubforge.Hub, slug string) (*lymcwd.Location, string) {
+ 	t.Helper()
+ 	return addBroadPairWith(t, h, slug, fabricengine.AddOptions{})
+ }
+ 
+ // addBroadPairWith is addBroadPair with the options of the add.
+-func addBroadPairWith(t *testing.T, h *hubforge.Hub, slug string, opts fabricengine.AddOptions) (*lymcwd.Location, string) {
++func addBroadPairWith(t testing.TB, h *hubforge.Hub, slug string, opts fabricengine.AddOptions) (*lymcwd.Location, string) {
+ 	t.Helper()
+ 	added := hubforge.AddPairWith(t, h, slug, opts)
+-	l, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree(%s): %v", h.PairCodeWorktree(slug), err)
+-	}
+-	return l, added.Branch
++	return pairLocation(t, h, slug), added.Branch
+ }
+ 
+ // addBroadMergeTask adds the pair beam and, forked from it, the pair of the task merging the beam's parent.
+@@ -139,7 +237,7 @@ func addBroadMergeTask(t *testing.T, h *hubforge.Hub, beam string) string {
+ }
+ 
+ // commitFile commits content at the slash-separated path rel of the checkout at dir and returns the new HEAD.
+-func commitFile(t *testing.T, dir, rel, content string) string {
++func commitFile(t testing.TB, dir, rel, content string) string {
+ 	t.Helper()
+ 	return gitkit.CommitFile(t, dir, rel, content, "commit "+rel)
+ }
+@@ -168,13 +266,12 @@ func setupConflictingDivergence(t *testing.T, dir, branch, filename string) {
+ 	gitkit.CommitFile(t, dir, filename, "current content\n", "diverge "+filename+" on current")
+ }
+ 
+-// removedPair returns a fresh hub to which slug was added and then removed.
+-func removedPair(t *testing.T, slug string) *hubforge.Hub {
++// removedPair returns a fresh hub from which the pair hubforge.TemplatePairSlug was removed.
++func removedPair(t *testing.T) *hubforge.Hub {
+ 	t.Helper()
+-	h := newBroadHub(t)
+-	addBroadPair(t, h, slug)
+-	if _, err := h.Topology.Remove(h.Location, slug, false, false, ""); err != nil {
+-		t.Fatalf("setup Remove(%q): %v", slug, err)
++	h := newBroadPairHub(t)
++	if _, err := h.Topology.Remove(h.Location, hubforge.TemplatePairSlug, false, false, ""); err != nil {
++		t.Fatalf("setup Remove(%q): %v", hubforge.TemplatePairSlug, err)
+ 	}
+ 	return h
+ }
+@@ -357,7 +454,7 @@ func findCleanupEntry(t *testing.T, entries []fabriclayout.CleanupBranchEntry, b
+ }
+ 
+ // headBranch returns the branch the checkout at dir is on.
+-func headBranch(t *testing.T, dir string) string {
++func headBranch(t testing.TB, dir string) string {
+ 	t.Helper()
+ 	return gitkit.CurrentBranch(t, dir)
+ }
+diff --git a/internal/fabricengine/broadsync_test.go b/internal/fabricengine/broadsync_test.go
+index eb56a6f98..6266f0ce3 100644
+--- a/internal/fabricengine/broadsync_test.go
++++ b/internal/fabricengine/broadsync_test.go
+@@ -37,12 +37,13 @@ type syncPair struct {
+ 	recordsBranch string
+ }
+ 
+-// newSyncPair builds a hub holding the pair slug, both of its branches pushed and tracking origin.
+-func newSyncPair(t *testing.T, slug string) syncPair {
++// newSyncPair copies a hub holding the pair hubforge.TemplatePairSlug, both of its branches pushed and tracking origin.
++func newSyncPair(t *testing.T) syncPair {
+ 	t.Helper()
+-	h := newBroadHub(t)
+-	l, branch := addBroadPair(t, h, slug)
+-	p := syncPair{
++	const slug = hubforge.TemplatePairSlug
++	h := copyBroadRegistered(t, syncPairHub)
++	l, branch := pairLocationAndBranch(t, h, slug)
++	return syncPair{
+ 		hub:           h,
+ 		location:      l,
+ 		slug:          slug,
+@@ -51,13 +52,10 @@ func newSyncPair(t *testing.T, slug string) syncPair {
+ 		codeBranch:    branch,
+ 		recordsBranch: fabriclayout.RecordsBranchName(branch),
+ 	}
+-	syncGit(t, p.code, "branch", "--set-upstream-to=origin/"+p.codeBranch)
+-	syncGit(t, p.records, "branch", "--set-upstream-to=origin/"+p.recordsBranch)
+-	return p
+ }
+ 
+ // syncGit runs git in dir and returns its trimmed output, failing the test when git fails.
+-func syncGit(t *testing.T, dir string, args ...string) string {
++func syncGit(t testing.TB, dir string, args ...string) string {
+ 	t.Helper()
+ 	out, err := gitexec.Run(gitArgsFor(dir, args), dir)
+ 	if err != nil {
+@@ -180,7 +178,7 @@ func TestPull_FastForwardsBothSidesAndHandlesARewrittenOrigin(t *testing.T) {
+ 
+ 	t.Run("PairFastForwardsBothSidesThenRefusesARewoundBranch", func(t *testing.T) {
+ 		t.Parallel()
+-		p := newSyncPair(t, "pull-pair")
++		p := newSyncPair(t)
+ 		f, err := fabricengine.Open(p.location)
+ 		if err != nil {
+ 			t.Fatalf("Open() error = %v", err)
+@@ -345,7 +343,6 @@ func (endedLedger) CommitRuns(before, after []byte, _ []string) ([]string, error
+ func TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	t.Cleanup(fabricengine.RegisterBoltReplayer(endedLedger{}))
+ 
+ 	rows := []struct {
+ 		name string
+@@ -657,10 +654,16 @@ func TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection(t *testing.T)
+ 			requireSyncTip(t, p.records, "HEAD", recordsTip)
+ 		}},
+ 	}
+-	for _, row := range rows {
++	// Each row's hub is copied before the replayer is registered, which every verb in the process then reads.
++	pairs := make([]syncPair, len(rows))
++	for i := range rows {
++		pairs[i] = newSyncPair(t)
++	}
++	t.Cleanup(fabricengine.RegisterBoltReplayer(endedLedger{}))
++	for i, row := range rows {
+ 		t.Run(row.name, func(t *testing.T) {
+ 			t.Parallel()
+-			row.run(t, newSyncPair(t, "sync-push"))
++			row.run(t, pairs[i])
+ 		})
+ 	}
+ }
+@@ -678,8 +681,8 @@ func TestCommit_CommitsOnlyTheNamedPathsAndRecordsEachCommit(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	const slug = "commit-pair"
+-	p := newSyncPair(t, slug)
++	p := newSyncPair(t)
++	slug := p.slug
+ 	f, err := fabricengine.Open(p.location)
+ 	if err != nil {
+ 		t.Fatalf("Open() error = %v", err)
+diff --git a/internal/fabricengine/builderbudget_test.go b/internal/fabricengine/builderbudget_test.go
+index 52a9690eb..7c6d7d890 100644
+--- a/internal/fabricengine/builderbudget_test.go
++++ b/internal/fabricengine/builderbudget_test.go
+@@ -15,7 +15,7 @@ import (
+ // so a new engine test of a rule raises the count and fails the cap.
+ // TestBoltSquash_FoldsOriginAndRealignsBothClones is why the cap holds its hub and second-clone builders:
+ // the squash's flow runs on both layouts of a hub, and its outcomes are table rows in internal/fabriccore.
+-const builderCallCap = 66
++const builderCallCap = 65
+ 
+ func TestEngineTests_StayWithinTheBuilderCallCap(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/hubforge/doc.go b/internal/hubforge/doc.go
+index adccffd8c..75fec059a 100644
+--- a/internal/hubforge/doc.go
++++ b/internal/hubforge/doc.go
+@@ -15,6 +15,14 @@
+ // A build that fails fails its caller and every later caller naming the key, without a rebuild.
+ // CopyHub and CopyRegistered relocate the template into the test's own tb.TempDir.
+ //
++// A Registration whose Base carries Shape's OneRepository mark builds its template as a one-repository hub:
++// one origin, copied from the code bare, holds the code, and the records and board the clone seeds under it.
++// The build checks the board against the ref its branch merges from in that origin,
++// and a copy force-pushes its folded board commit to that ref, never to origin's code branch.
++// The mark is part of the shape's name, so CopyHub and SharedHub refuse a one-repository shape,
++// and a one-repository template takes a registration of its own.
++// NewOneRepoHub stays for a one-off hub and for one on a code branch other than main.
++//
+ // A build's process-wide calls are outside its TB's reach.
+ // They are os.Setenv, os.MkdirTemp, global git config, a package-global seam setter and a once-only registration.
+ // The TB's Context kept past the build is one too.
+diff --git a/internal/hubforge/template.go b/internal/hubforge/template.go
+index 5394b83e2..5dd1dfca9 100644
+--- a/internal/hubforge/template.go
++++ b/internal/hubforge/template.go
+@@ -38,19 +38,30 @@ const TemplatePairSlug = "pair"
+ // No tb.TempDir path element carries this prefix, so no copy path has a template root as a string prefix.
+ const templatePrefix = "hubforge-template-"
+ 
++// oneRepositoryMark ends the name of a one-repository shape, so no such shape shares a name with a two-origin one.
++const oneRepositoryMark = "@one-repository"
++
+ // Shape is the hub a template is built as: the anchor ("." or "backend") plus the ordered slugs of the pairs added to it.
++// OneRepository builds the hub over one origin that holds the code, the records and the board.
++// `lym fabric clone --single-repo` seeds that origin from the code repository on its main branch.
+ type Shape struct {
+-	Anchor string
+-	Pairs  []string
++	Anchor        string
++	Pairs         []string
++	OneRepository bool
+ }
+ 
+ // name is the fixture name failures cite: the anchor, a plus sign and the comma-joined pair slugs.
++// A one-repository shape's name ends in a mark.
+ func (s Shape) name() string {
+-	return s.Anchor + "+" + strings.Join(s.Pairs, ",")
++	name := s.Anchor + "+" + strings.Join(s.Pairs, ",")
++	if s.OneRepository {
++		name += oneRepositoryMark
++	}
++	return name
+ }
+ 
+ // Shapes returns the closed set of shapes CopyHub and SharedHub accept:
+-// the "." and "backend" anchors, each with no pair and with the one pair TemplatePairSlug.
++// the "." and "backend" anchors, each with no pair and with the one pair TemplatePairSlug, all two-origin.
+ func Shapes() []Shape {
+ 	var shapes []Shape
+ 	for _, anchor := range []string{".", "backend"} {
+@@ -66,7 +77,7 @@ func Shapes() []Shape {
+ type Registration struct {
+ 	// Key names the template in every failure about it.
+ 	Key string
+-	// Base is the anchor and the ordered pair slugs the hub is built with before Build runs.
++	// Base is the anchor, the ordered pair slugs and the hub kind the hub is built with before Build runs.
+ 	Base Shape
+ 	// Build brings the template's hub to its start state; a nil Build leaves the base hub as it is.
+ 	// It captures no per-call data: a test derives the paths it needs from its copy's Hub,
+@@ -76,8 +87,8 @@ type Registration struct {
+ 	// It makes no process-wide change the TB cannot see, since every later copy or test in the binary would inherit it:
+ 	// no os.Setenv, os.MkdirTemp, global git config, package-global seam setter or once-only registration.
+ 	// It also reaches no code whose result such a registration changes, such as a Bolt replay.
+-	// It pushes every commit it makes on the board, and pushes nothing else into the records bare:
+-	// the build fails when the board's HEAD is not its branch's tip in the records bare.
++	// It pushes every commit it makes on the board, and pushes nothing else to the board's upstream:
++	// the build fails when the board's HEAD is not the tip of the board's upstream in the records bare.
+ 	Build func(tb testing.TB, h *Hub)
+ }
+ 
+@@ -104,14 +115,16 @@ func shapeRegistration(tb testing.TB, shape Shape) *Registration {
+ 
+ // hubTemplate is one built template: the root that holds the bares and the hub, and the Hub built there.
+ // primeCwd is the directory the Hub's Location resolves from, and fingerprint is the digest of the tree at build time.
++// boardPushRefspec is the refspec a copy force-pushes the board's folded HEAD with.
+ // poisoned is set once a write to the shared tree is seen.
+ type hubTemplate struct {
+-	name        string
+-	root        string
+-	hub         *Hub
+-	primeCwd    string
+-	fingerprint string
+-	poisoned    atomic.Bool
++	name             string
++	root             string
++	hub              *Hub
++	primeCwd         string
++	fingerprint      string
++	boardPushRefspec string
++	poisoned         atomic.Bool
+ }
+ 
+ // templateSlot is the cache entry of one key: the registration that owns the key and the template built for it.
+@@ -192,6 +205,7 @@ func buildTemplate(tb testing.TB, registration *Registration) (*hubTemplate, []s
+ 
+ // buildTemplateIn builds registration's template in its own lymtemp root, never from a copy of another template.
+ // It copies the bares, clones the hub, adds the base shape's pairs and runs Build.
++// A one-repository base copies the code bare alone, as the one origin, and seeds the hub's records and board into it.
+ // It then checks the board against its upstream tip, packs every repository and takes the fingerprint.
+ func buildTemplateIn(tb testing.TB, registration *Registration) *hubTemplate {
+ 	tb.Helper()
+@@ -207,52 +221,76 @@ func buildTemplateIn(tb testing.TB, registration *Registration) *hubTemplate {
+ 		tb.Fatalf("resolve root: %v", err)
+ 	}
+ 
+-	templateWarp, templateWeft := buildBareTemplate()
+-	warpBare := filepath.Join(root, "bares", "warp-bare")
+-	weftBare := filepath.Join(root, "bares", "weft-bare")
+-	if err := copyDirRecursive(templateWarp, warpBare); err != nil {
+-		tb.Fatalf("copy warp bare: %v", err)
+-	}
+-	if err := copyDirRecursive(templateWeft, weftBare); err != nil {
+-		tb.Fatalf("copy weft bare: %v", err)
+-	}
++	oneRepository := registration.Base.OneRepository
+ 	container := filepath.Join(root, "container")
+-	if err := os.Mkdir(container, 0o755); err != nil {
+-		tb.Fatalf("mkdir container: %v", err)
++	var hub *Hub
++	var primeCwd string
++	templateWarp, templateWeft := buildBareTemplate()
++	if oneRepository {
++		origin := filepath.Join(root, "bares", "origin")
++		if err := copyDirRecursive(templateWarp, origin); err != nil {
++			tb.Fatalf("copy the origin: %v", err)
++		}
++		if err := os.Mkdir(container, 0o755); err != nil {
++			tb.Fatalf("mkdir container: %v", err)
++		}
++		hub, primeCwd = cloneHub(tb, registration.Base.Anchor, origin, origin, container, true)
++	} else {
++		warpBare := filepath.Join(root, "bares", "warp-bare")
++		weftBare := filepath.Join(root, "bares", "weft-bare")
++		if err := copyDirRecursive(templateWarp, warpBare); err != nil {
++			tb.Fatalf("copy warp bare: %v", err)
++		}
++		if err := copyDirRecursive(templateWeft, weftBare); err != nil {
++			tb.Fatalf("copy weft bare: %v", err)
++		}
++		if err := os.Mkdir(container, 0o755); err != nil {
++			tb.Fatalf("mkdir container: %v", err)
++		}
++		hub, primeCwd = cloneHub(tb, registration.Base.Anchor, warpBare, weftBare, container, false)
+ 	}
+-
+-	hub, primeCwd := cloneHub(tb, registration.Base.Anchor, warpBare, weftBare, container, false)
+ 	for _, slug := range registration.Base.Pairs {
+ 		AddPair(tb, hub, slug)
+ 	}
+ 	if registration.Build != nil {
+ 		registration.Build(tb, hub)
+ 	}
+-	requireBoardAtUpstreamTip(tb, hub)
++	boardPushRefspec := requireBoardAtUpstreamTip(tb, hub, oneRepository)
+ 	packRepositories(tb, root)
+ 
+ 	built, err := fingerprint(root)
+ 	if err != nil {
+ 		tb.Fatalf("fingerprint: %v", err)
+ 	}
+-	return &hubTemplate{name: registration.Key, root: root, hub: hub, primeCwd: primeCwd, fingerprint: built}
++	return &hubTemplate{name: registration.Key, root: root, hub: hub, primeCwd: primeCwd, fingerprint: built, boardPushRefspec: boardPushRefspec}
+ }
+ 
+-// requireBoardAtUpstreamTip fails tb unless the board's HEAD is the tip of the board's branch in the records bare.
++// requireBoardAtUpstreamTip fails tb unless the board's HEAD is the tip of the board's upstream in the records bare.
+ // The tip is read from the bare, never from the board's tracking ref,
+ // so a commit pushed into the bare from elsewhere counts.
+ // A copy folds its relocated binding into the board's HEAD and force-pushes it.
+ // That would drop any commit the bare holds beyond that HEAD.
+-func requireBoardAtUpstreamTip(tb testing.TB, h *Hub) {
++// It returns the refspec that force-push names.
++// A two-origin board's upstream is its branch under refs/heads/, which pushing HEAD reaches.
++// A one-repository board's upstream is the ref its branch merges from, outside refs/heads/.
++// A refspec of HEAD alone would force the board onto origin's code branch, so the push names that ref.
++func requireBoardAtUpstreamTip(tb testing.TB, h *Hub, oneRepository bool) string {
+ 	tb.Helper()
+ 
+ 	board := h.BoardDir()
+ 	branch := gitkit.CurrentBranch(tb, board)
+ 	head := gitkit.RevParse(tb, board, "HEAD")
+-	tip := gitkit.RevParse(tb, h.RecordsBare, "refs/heads/"+branch)
++	upstream := "refs/heads/" + branch
++	pushRefspec := "HEAD"
++	if oneRepository {
++		upstream = gitkit.Git(tb, board, "config", "--get", "branch."+branch+".merge")
++		pushRefspec = "HEAD:" + upstream
++	}
++	tip := gitkit.RevParse(tb, h.RecordsBare, upstream)
+ 	if head != tip {
+-		tb.Fatalf("the board's HEAD %s is not the tip %s of %s in the records bare; push every board commit, and push nothing else into the bare", head, tip, branch)
++		tb.Fatalf("the board's HEAD %s is not the tip %s of %s in the records bare; push every board commit, and push nothing else to it", head, tip, upstream)
+ 	}
++	return pushRefspec
+ }
+ 
+ // packRepositories packs every repository under root, so it holds no loose object and no loose branch ref.
+@@ -460,23 +498,23 @@ func copyTemplate(tb testing.TB, template *hubTemplate) *Hub {
+ 		tb.Fatalf("hubforge: copy of %q: %v", template.name, err)
+ 	}
+ 	hub := hubAt(tb, template, root)
+-	commitRelocatedBinding(tb, fabriclayout.BoltDir(hub.Path))
++	commitRelocatedBinding(tb, fabriclayout.BoltDir(hub.Path), template.boardPushRefspec)
+ 	return hub
+ }
+ 
+ // commitRelocatedBinding amends the board's HEAD commit to fold in the relocated `.lym-warp` binding.
+-// It then force-pushes that commit to the copy's own records bare.
++// It then force-pushes that commit to the board's upstream in the copy's own records bare, through pushRefspec.
+ // The relocation rewrites the binding's working-tree file.
+ // The committed blob, compressed in the object store, still names the template's warp bare.
+ // Amending the commit leaves the board clean against its HEAD and upstream.
+ // It keeps the board's history as long as the template's.
+ // The amend names the binding file, so it stages the file itself.
+ // Git writes the reflog entries of HEAD, the branch and the tracking ref as for any commit and push.
+-func commitRelocatedBinding(tb testing.TB, boardDir string) {
++func commitRelocatedBinding(tb testing.TB, boardDir, pushRefspec string) {
+ 	tb.Helper()
+ 
+ 	gitkit.Git(tb, boardDir, "commit", "--amend", "--no-edit", "--quiet", "--", fabriclayout.WarpBindingFileName)
+-	gitkit.Git(tb, boardDir, "push", "--force", "--quiet", "origin", "HEAD")
++	gitkit.Git(tb, boardDir, "push", "--force", "--quiet", "origin", pushRefspec)
+ }
+ 
+ // SharedHub returns the template's own hub for a test that only reads it:
+diff --git a/internal/hubforge/template_test.go b/internal/hubforge/template_test.go
+index 5fbac0897..2a0734bfd 100644
+--- a/internal/hubforge/template_test.go
++++ b/internal/hubforge/template_test.go
+@@ -82,64 +82,132 @@ func TestCopyRegistered_KeysBuildConcurrentlyOnceEach(t *testing.T) {
+ 	}
+ }
+ 
+-// buildStateSlug is the pair the build-state registration's build adds.
++// buildStateSlug is the pair the build-state registrations' build adds.
+ const buildStateSlug = "built-pair"
+ 
+-// buildStateRegistration commits and pushes a file on the board and adds a pair, over the base shape's one pair.
+-var buildStateRegistration = &Registration{
+-	Key:  "test-build-state",
+-	Base: Shape{Anchor: ".", Pairs: []string{TemplatePairSlug}},
+-	Build: func(tb testing.TB, h *Hub) {
+-		gitkit.CommitFile(tb, h.BoardDir(), "built.txt", "built\n", "hubforge test: build commit")
+-		gitkit.Git(tb, h.BoardDir(), "push", "--quiet", "origin", "HEAD")
+-		AddPair(tb, h, buildStateSlug)
+-	},
++// buildState commits and pushes a file on the board and adds a pair.
++func buildState(tb testing.TB, h *Hub) {
++	gitkit.CommitFile(tb, h.BoardDir(), "built.txt", "built\n", "hubforge test: build commit")
++	pushBoard(tb, h)
++	AddPair(tb, h, buildStateSlug)
+ }
+ 
+-// TestCopyRegistered_CopyHoldsTheBuildAndIsolatesWrites asserts that a copy holds the build's commit and every pair.
++// The build-state registrations run buildState over the base shape's one pair, on each hub kind.
++var (
++	buildStateRegistration = &Registration{
++		Key:   "test-build-state",
++		Base:  Shape{Anchor: ".", Pairs: []string{TemplatePairSlug}},
++		Build: buildState,
++	}
++	buildStateOneRepositoryRegistration = &Registration{
++		Key:   "test-build-state-one-repository",
++		Base:  Shape{Anchor: ".", Pairs: []string{TemplatePairSlug}, OneRepository: true},
++		Build: buildState,
++	}
++)
++
++// pushBoard pushes the board's HEAD to the ref its branch merges from in its origin.
++// A one-repository board merges from a ref outside refs/heads/, which a push of HEAD alone would miss.
++func pushBoard(tb testing.TB, h *Hub) {
++	tb.Helper()
++
++	gitkit.Git(tb, h.BoardDir(), "push", "--quiet", "origin", "HEAD:"+boardUpstreamRef(tb, h))
++}
++
++// boardUpstreamRef returns the ref in its origin that the board's branch merges from.
++func boardUpstreamRef(tb testing.TB, h *Hub) string {
++	tb.Helper()
++
++	branch := gitkit.CurrentBranch(tb, h.BoardDir())
++	return gitkit.Git(tb, h.BoardDir(), "config", "--get", "branch."+branch+".merge")
++}
++
++// TestCopyRegistered_CopyHoldsTheBuildAndIsolatesWrites runs one row per hub kind.
++// It asserts that a copy holds the build's commit and every pair.
+ // Its board's history is as long as the template's, with the relocated binding folded into its HEAD and pushed.
++// A one-repository copy's code and records share one origin under the copy's root, whose code branch the fold left alone.
+ // It writes and pushes into that copy, and asserts the template is unchanged and a later copy holds none of the write.
+ func TestCopyRegistered_CopyHoldsTheBuildAndIsolatesWrites(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := CopyRegistered(t, buildStateRegistration)
+-	template := templateFor(t, buildStateRegistration)
+-
+-	if got, err := os.ReadFile(filepath.Join(h.BoardDir(), "built.txt")); err != nil || string(got) != "built\n" {
+-		t.Errorf("the copy's board built.txt = %q, %v; want %q", got, err, "built\n")
+-	}
+-	if subjects := gitkit.Git(t, h.BoardDir(), "log", "--format=%s"); !strings.Contains(subjects, "hubforge test: build commit") {
+-		t.Errorf("the copy's board log = %q; want the build's commit in it", subjects)
+-	}
+-	copyHistory := gitkit.RevListCount(t, h.BoardDir(), "HEAD")
+-	if built := gitkit.RevListCount(t, template.hub.BoardDir(), "HEAD"); copyHistory != built {
+-		t.Errorf("the copy's board history holds %d commits; want the template's %d", copyHistory, built)
++	tests := []struct {
++		name         string
++		registration *Registration
++	}{
++		{"TwoOrigins", buildStateRegistration},
++		{"OneRepository", buildStateOneRepositoryRegistration},
+ 	}
+-	assertBindingFoldedAndPushed(t, h)
+-	for _, slug := range []string{TemplatePairSlug, buildStateSlug} {
+-		if _, err := os.Stat(h.PairCodeWorktree(slug)); err != nil {
+-			t.Errorf("pair %s's code worktree in the copy: %v", slug, err)
+-		}
+-		if _, err := os.Stat(h.PairRecordsSibling(slug)); err != nil {
+-			t.Errorf("pair %s's records sibling in the copy: %v", slug, err)
+-		}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			h := CopyRegistered(t, tt.registration)
++			template := templateFor(t, tt.registration)
++
++			if got, err := os.ReadFile(filepath.Join(h.BoardDir(), "built.txt")); err != nil || string(got) != "built\n" {
++				t.Errorf("the copy's board built.txt = %q, %v; want %q", got, err, "built\n")
++			}
++			if subjects := gitkit.Git(t, h.BoardDir(), "log", "--format=%s"); !strings.Contains(subjects, "hubforge test: build commit") {
++				t.Errorf("the copy's board log = %q; want the build's commit in it", subjects)
++			}
++			copyHistory := gitkit.RevListCount(t, h.BoardDir(), "HEAD")
++			if built := gitkit.RevListCount(t, template.hub.BoardDir(), "HEAD"); copyHistory != built {
++				t.Errorf("the copy's board history holds %d commits; want the template's %d", copyHistory, built)
++			}
++			assertBindingFoldedAndPushed(t, h)
++			for _, slug := range []string{TemplatePairSlug, buildStateSlug} {
++				if _, err := os.Stat(h.PairCodeWorktree(slug)); err != nil {
++					t.Errorf("pair %s's code worktree in the copy: %v", slug, err)
++				}
++				if _, err := os.Stat(h.PairRecordsSibling(slug)); err != nil {
++					t.Errorf("pair %s's records sibling in the copy: %v", slug, err)
++				}
++			}
++			copyRoot := filepath.Dir(h.Container)
++			if stale, err := findRootReference(copyRoot, template.root); err != nil || stale != "" {
++				t.Errorf("findRootReference(the copy, the template root) = %q, %v; want no file naming the template root", stale, err)
++			}
++			if tt.registration.Base.OneRepository {
++				assertOneOriginUnderTheCopy(t, h, copyRoot)
++			}
++
++			gitkit.CommitFile(t, h.BoardDir(), "written.txt", "written\n", "hubforge test: write to the copy")
++			pushBoard(t, h)
++
++			if current, err := fingerprint(template.root); err != nil || current != template.fingerprint {
++				t.Errorf("the template's fingerprint after a write to its copy = %s, %v; want the build-time %s", current, err, template.fingerprint)
++			}
++			later := CopyRegistered(t, tt.registration)
++			if _, err := os.Stat(filepath.Join(later.BoardDir(), "written.txt")); !os.IsNotExist(err) {
++				t.Errorf("a later copy's board holds the earlier copy's write (stat err = %v); want it absent", err)
++			}
++		})
+ 	}
++}
+ 
+-	gitkit.CommitFile(t, h.BoardDir(), "written.txt", "written\n", "hubforge test: write to the copy")
+-	gitkit.Git(t, h.BoardDir(), "push", "--quiet", "origin", "HEAD")
++// assertOneOriginUnderTheCopy asserts that the copy's code and records clones fetch from one origin under copyRoot.
++// It also asserts that origin's main branch is still the code bare's commit, which no board push moved.
++func assertOneOriginUnderTheCopy(t *testing.T, h *Hub, copyRoot string) {
++	t.Helper()
+ 
+-	if current, err := fingerprint(template.root); err != nil || current != template.fingerprint {
+-		t.Errorf("the template's fingerprint after a write to its copy = %s, %v; want the build-time %s", current, err, template.fingerprint)
++	if h.CodeBare != h.RecordsBare || !strings.HasPrefix(h.CodeBare, copyRoot+string(filepath.Separator)) {
++		t.Errorf("the copy's code bare %s and records bare %s; want one origin under the copy's root %s", h.CodeBare, h.RecordsBare, copyRoot)
++	}
++	for _, clone := range []string{h.PrimeWorktree(), h.PrimeRecords(), h.BoardDir()} {
++		if url := gitkit.Git(t, clone, "remote", "get-url", "origin"); url != filepath.ToSlash(h.CodeBare) {
++			t.Errorf("origin of %s = %q; want the copy's one origin %q", clone, url, filepath.ToSlash(h.CodeBare))
++		}
+ 	}
+-	later := CopyRegistered(t, buildStateRegistration)
+-	if _, err := os.Stat(filepath.Join(later.BoardDir(), "written.txt")); !os.IsNotExist(err) {
+-		t.Errorf("a later copy's board holds the earlier copy's write (stat err = %v); want it absent", err)
++	codeBare, _ := buildBareTemplate()
++	if got, want := gitkit.RevParse(t, h.CodeBare, "refs/heads/main"), gitkit.RevParse(t, codeBare, "refs/heads/main"); got != want {
++		t.Errorf("origin's refs/heads/main = %s; want the code commit %s", got, want)
+ 	}
+ }
+ 
+ // assertBindingFoldedAndPushed asserts that the copy's board is clean and its HEAD is its upstream.
+-// The HEAD is also its branch's tip in the copy's records bare, and the tracking ref's newest reflog entry names it.
++// The HEAD is also the tip of the board's upstream in the copy's records bare.
++// The tracking ref's newest reflog entry names it.
+ func assertBindingFoldedAndPushed(t *testing.T, h *Hub) {
+ 	t.Helper()
+ 
+@@ -151,9 +219,9 @@ func assertBindingFoldedAndPushed(t *testing.T, h *Hub) {
+ 	if upstream := gitkit.RevParse(t, board, "@{upstream}"); upstream != head {
+ 		t.Errorf("the copy's board upstream = %s; want its HEAD %s, with the relocated binding pushed", upstream, head)
+ 	}
+-	branch := gitkit.CurrentBranch(t, board)
+-	if tip := gitkit.RevParse(t, h.RecordsBare, "refs/heads/"+branch); tip != head {
+-		t.Errorf("the tip of %s in the copy's records bare = %s; want the board's HEAD %s", branch, tip, head)
++	upstreamRef := boardUpstreamRef(t, h)
++	if tip := gitkit.RevParse(t, h.RecordsBare, upstreamRef); tip != head {
++		t.Errorf("the tip of %s in the copy's records bare = %s; want the board's HEAD %s", upstreamRef, tip, head)
+ 	}
+ 	trackingRef := gitkit.Git(t, board, "rev-parse", "--symbolic-full-name", "@{upstream}")
+ 	if newest := gitkit.Git(t, board, "reflog", "show", "-n", "1", "--format=%H", trackingRef); newest != head {
+diff --git a/internal/landingshed/finalize_integration_test.go b/internal/landingshed/finalize_integration_test.go
+index 519301202..1747f86b0 100644
+--- a/internal/landingshed/finalize_integration_test.go
++++ b/internal/landingshed/finalize_integration_test.go
+@@ -336,44 +336,70 @@ func TestFinalize_OverRealHub(t *testing.T) {
+ 	})
+ }
+ 
++// trackedFile is a path and its content, committed on a hub's prime.
++type trackedFile struct{ path, content string }
++
++// plainTrackedFiles give the directory proj its own ignore rules and one tracked file.
++// One more tracked file stands at the top.
++var plainTrackedFiles = []trackedFile{{"proj/.gitignore", "bin/\nobj/\n"}, {"proj/src.txt", "source\n"}, {"top.txt", "top\n"}}
++
++// plainTrackedHub is a hub whose prime commits plainTrackedFiles before the pairs task and parent are added.
++var plainTrackedHub = &hubforge.Registration{
++	Key:  "landingshed-plain-tracked",
++	Base: hubforge.Shape{Anchor: "."},
++	Build: func(tb testing.TB, h *hubforge.Hub) {
++		commitTrackedFilesAndAddPairs(tb, h, plainTrackedFiles)
++	},
++}
++
++// commitTrackedFilesAndAddPairs commits tracked on h's prime in order, then adds the pairs task and parent.
++// The pairs fork after the commits, so both carry the files.
++func commitTrackedFilesAndAddPairs(tb testing.TB, h *hubforge.Hub, tracked []trackedFile) {
++	tb.Helper()
++	for _, f := range tracked {
++		writeWithParents(tb, filepath.Join(h.PrimeWorktree(), f.path), f.content)
++		gitkit.Git(tb, h.PrimeWorktree(), "add", "-f", f.path)
++		gitkit.Git(tb, h.PrimeWorktree(), "commit", "-q", "-m", "add "+f.path)
++	}
++	hubforge.AddPair(tb, h, "task")
++	hubforge.AddPair(tb, h, "parent")
++}
++
++// writeWithParents writes content to path, making its parent directories first.
++func writeWithParents(tb testing.TB, path, content string) {
++	tb.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		tb.Fatalf("MkdirAll(%s): %v", filepath.Dir(path), err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		tb.Fatalf("WriteFile(%s): %v", path, err)
++	}
++}
++
+ // TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory lands a task whose parent deleted the directory proj.
+ // The task worktree holds files that only proj's own ignore rules ignored.
+ func TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	write := func(t *testing.T, path, content string) {
+-		t.Helper()
+-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-			t.Fatalf("MkdirAll(%s): %v", filepath.Dir(path), err)
+-		}
+-		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+-			t.Fatalf("WriteFile(%s): %v", path, err)
+-		}
+-	}
+-	// A file is a path and its content; the files are committed in order.
+-	type file struct{ path, content string }
+-	plain := []file{{"proj/.gitignore", "bin/\nobj/\n"}, {"proj/src.txt", "source\n"}, {"top.txt", "top\n"}}
+-
+ 	type scene struct {
+ 		task  string
+ 		deps  landingshed.Deps
+ 		first bool
+ 	}
+-	// setup gives the task and the parent pair the tracked files.
++	// setup gives the task and the parent pair the tracked files, copying plainTrackedHub when tracked is nil.
+ 	// It deletes proj on the parent and leaves leftovers in the task worktree.
+ 	// A fastForward task has no commit of its own, so its merge-in is a fast-forward.
+ 	// A first task has no merge record of an earlier merge-in.
+-	setup := func(t *testing.T, tracked []file, leftovers []string, fastForward, first bool) scene {
++	setup := func(t *testing.T, tracked []trackedFile, leftovers []string, fastForward, first bool) scene {
+ 		t.Helper()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		for _, f := range tracked {
+-			write(t, filepath.Join(h.PrimeWorktree(), f.path), f.content)
+-			gitkit.Git(t, h.PrimeWorktree(), "add", "-f", f.path)
+-			gitkit.Git(t, h.PrimeWorktree(), "commit", "-q", "-m", "add "+f.path)
++		var h *hubforge.Hub
++		if tracked == nil {
++			h = hubforge.CopyRegistered(t, plainTrackedHub)
++		} else {
++			h = hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			commitTrackedFilesAndAddPairs(t, h, tracked)
+ 		}
+-		hubforge.AddPair(t, h, "task")
+-		hubforge.AddPair(t, h, "parent")
+ 		task, parent := h.PairCodeWorktree("task"), h.PairCodeWorktree("parent")
+ 		// The test commits to the parent and pushes nothing, so the parent branch tracks no upstream.
+ 		gitkit.Git(t, parent, "branch", "--unset-upstream")
+@@ -383,7 +409,7 @@ func TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory(t *testing.T) {
+ 		gitkit.Git(t, parent, "rm", "-r", "-q", "proj")
+ 		gitkit.Git(t, parent, "commit", "-q", "-m", "delete proj")
+ 		for _, leftover := range leftovers {
+-			write(t, filepath.Join(task, leftover), "leftover\n")
++			writeWithParents(t, filepath.Join(task, leftover), "leftover\n")
+ 		}
+ 
+ 		l, err := lymcwd.ResolveWorktree(task)
+@@ -427,23 +453,24 @@ func TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory(t *testing.T) {
+ 
+ 	leftovers := []string{"proj/bin/x", "proj/obj/y"}
+ 	lands := []struct {
+-		name        string
+-		tracked     []file
++		name string
++		// tracked is nil for the plain tracked files of plainTrackedHub.
++		tracked     []trackedFile
+ 		leftovers   []string
+ 		fastForward bool
+ 		first       bool
+ 		// killed stops the first call right after the merge-in, before the merge record is written.
+ 		killed bool
+ 	}{
+-		{name: "ATrueMergeInRemovesThemAndLands", tracked: plain, leftovers: leftovers},
+-		{name: "AFastForwardMergeInRemovesThemAndLands", tracked: plain, leftovers: leftovers, fastForward: true},
+-		{name: "ATasksFirstMergeInRemovesThem", tracked: plain, leftovers: leftovers, first: true},
+-		{name: "AResumeAfterAStopBehindAFirstMergeInRemovesThem", tracked: plain, leftovers: leftovers, first: true, killed: true},
+-		{name: "AResumeAfterAStopBehindALaterMergeInRemovesThem", tracked: plain, leftovers: leftovers, killed: true},
++		{name: "ATrueMergeInRemovesThemAndLands", leftovers: leftovers},
++		{name: "AFastForwardMergeInRemovesThemAndLands", leftovers: leftovers, fastForward: true},
++		{name: "ATasksFirstMergeInRemovesThem", leftovers: leftovers, first: true},
++		{name: "AResumeAfterAStopBehindAFirstMergeInRemovesThem", leftovers: leftovers, first: true, killed: true},
++		{name: "AResumeAfterAStopBehindALaterMergeInRemovesThem", leftovers: leftovers, killed: true},
+ 		{
+ 			// Git re-includes no file under an excluded directory, so the nested negation keeps nothing.
+ 			name:      "ANegationUnderAnIgnoredDirectoryKeepsNothing",
+-			tracked:   []file{{"proj/sub/.gitignore", "!keep.txt\n"}, {"proj/.gitignore", "sub/\n"}},
++			tracked:   []trackedFile{{"proj/sub/.gitignore", "!keep.txt\n"}, {"proj/.gitignore", "sub/\n"}},
+ 			leftovers: []string{"proj/sub/keep.txt"},
+ 		},
+ 	}
+@@ -475,7 +502,7 @@ func TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory(t *testing.T) {
+ 
+ 	t.Run("AFileNoRuleIgnoredASymlinkAndANestedRepositoryStay", func(t *testing.T) {
+ 		t.Parallel()
+-		s := setup(t, plain, []string{"proj/bin/x", "proj/obj/repo/inner.txt"}, false, false)
++		s := setup(t, nil, []string{"proj/bin/x", "proj/obj/repo/inner.txt"}, false, false)
+ 		gitkit.Git(t, filepath.Join(s.task, "proj", "obj", "repo"), "init", "-q")
+ 		if err := os.Symlink("x", filepath.Join(s.task, "proj", "bin", "link")); err != nil {
+ 			t.Skipf("no symlink on this host: %v", err)
+@@ -486,7 +513,7 @@ func TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory(t *testing.T) {
+ 			t.Fatal("Call() = nil error; want the stop")
+ 		}
+ 		// A file no rule ignored would halt the first call before its merge-in, so it appears behind the stop.
+-		write(t, filepath.Join(s.task, "proj", "notes.txt"), "notes\n")
++		writeWithParents(t, filepath.Join(s.task, "proj", "notes.txt"), "notes\n")
+ 
+ 		pointer := shedfake.RequireOutcome(t, finalize(t, s.deps), shedengine.Stuck)
+ 
+@@ -502,8 +529,8 @@ func TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory(t *testing.T) {
+ 
+ 	t.Run("ATrackedChangeStillHalts", func(t *testing.T) {
+ 		t.Parallel()
+-		s := setup(t, plain, leftovers, false, false)
+-		write(t, filepath.Join(s.task, "top.txt"), "changed\n")
++		s := setup(t, nil, leftovers, false, false)
++		writeWithParents(t, filepath.Join(s.task, "top.txt"), "changed\n")
+ 
+ 		pointer := shedfake.RequireOutcome(t, finalize(t, s.deps), shedengine.Stuck)
+ 
+diff --git a/internal/pairteardown/handover_integration_test.go b/internal/pairteardown/handover_integration_test.go
+index 94d2e91e7..ae09d17a0 100644
+--- a/internal/pairteardown/handover_integration_test.go
++++ b/internal/pairteardown/handover_integration_test.go
+@@ -48,11 +48,15 @@ type handOverFixture struct {
+ 	sleeperG chan struct{}
+ }
+ 
+-// newHandOverHub returns a hub that the flow's fixtures share, one pair each.
++// plainPairShape is the start hub of a test that needs one plain pair under the template's slug.
++var plainPairShape = hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}}
++
++// newHandOverHub returns a copy of a hub that holds the template pair.
++// The flow's first fixture takes that pair, and each later fixture adds a pair of its own.
+ func newHandOverHub(t *testing.T) *hubforge.Hub {
+ 	t.Helper()
+ 
+-	return hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	return hubforge.CopyHub(t, plainPairShape)
+ }
+ 
+ // addHandOverFixture adds the pair of the run slug to h and builds the fixture around it.
+@@ -60,7 +64,15 @@ func newHandOverHub(t *testing.T) *hubforge.Hub {
+ func addHandOverFixture(t *testing.T, h *hubforge.Hub, slug string, plantTakeover bool) *handOverFixture {
+ 	t.Helper()
+ 
+-	added := hubforge.AddPair(t, h, slug)
++	hubforge.AddPair(t, h, slug)
++	return wireHandOverFixture(t, h, slug, plantTakeover)
++}
++
++// wireHandOverFixture builds the fixture around the pair of the run slug, which h already holds.
++// The takeover entry is on the pair's records branch only when plantTakeover is set.
++func wireHandOverFixture(t *testing.T, h *hubforge.Hub, slug string, plantTakeover bool) *handOverFixture {
++	t.Helper()
++
+ 	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
+ 	if err != nil {
+ 		t.Fatalf("ResolveWorktree: %v", err)
+@@ -73,7 +85,7 @@ func addHandOverFixture(t *testing.T, h *hubforge.Hub, slug string, plantTakeove
+ 	gitkit.CommitFile(t, h.PairCodeWorktree(slug), "code-file.txt", "code\n", "code transition")
+ 	gitkit.CommitFile(t, h.PairRecordsSibling(slug), "records-file.txt", "records\n", "records transition")
+ 	if plantTakeover {
+-		f.plantRunRecord(t, fabriclayout.RecordsBranchName(added.Branch), slug, shedengine.Status{State: shedengine.StateRunning}, &f.entry)
++		f.plantRunRecord(t, fabriclayout.RecordsBranchName(gitkit.CurrentBranch(t, h.PairCodeWorktree(slug))), slug, shedengine.Status{State: shedengine.StateRunning}, &f.entry)
+ 	}
+ 
+ 	sleeper := exec.Command("sleep", "300")
+@@ -200,7 +212,7 @@ func TestHandOverOwnedElsewhere(t *testing.T) {
+ 		h := newHandOverHub(t)
+ 
+ 		t.Run("OwedCommitsAndArchiveTagsReachOriginTheProcessEndsAndThePairIsGone", func(t *testing.T) {
+-			f := addHandOverFixture(t, h, "owed-run", false)
++			f := wireHandOverFixture(t, h, hubforge.TemplatePairSlug, false)
+ 			f.writeLocalBattenRecord(t)
+ 			// Only an uncommitted file leaves a tip origin lacks once the owed commits are pushed, so each side holds one to archive.
+ 			for _, dir := range []string{h.PairCodeWorktree(f.slug), h.PairRecordsSibling(f.slug)} {
+@@ -289,7 +301,7 @@ func TestHandOverOwnedElsewhere(t *testing.T) {
+ 
+ 	t.Run("AFailedPushReturnsItsErrorAndWritesNoArchiveTagAndNoMark", func(t *testing.T) {
+ 		t.Parallel()
+-		f := addHandOverFixture(t, newHandOverHub(t), "refused-run", false)
++		f := wireHandOverFixture(t, newHandOverHub(t), hubforge.TemplatePairSlug, false)
+ 		refuseRecordsPushes(t, f.h)
+ 
+ 		notify, lines := recordNotices()
+@@ -336,11 +348,9 @@ func writeLedgerEntry(t *testing.T, hubPath string, key pushledger.Key, entry *p
+ func TestPushRun_StopsShortOfAHeldRecordsCommit(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
++	const slug = hubforge.TemplatePairSlug
++	h := newHandOverHub(t)
+ 	boardkit.InstallReplay(t)
+-
+-	const slug = "held-run"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	added := hubforge.AddPair(t, h, slug)
+ 	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
+ 	if err != nil {
+ 		t.Fatalf("ResolveWorktree: %v", err)
+@@ -357,7 +367,7 @@ func TestPushRun_StopsShortOfAHeldRecordsCommit(t *testing.T) {
+ 	push(pair, slug, pairteardown.RunPush{})
+ 
+ 	records := h.PairRecordsSibling(slug)
+-	recordsRef := "refs/heads/" + fabriclayout.RecordsBranchName(added.Branch)
++	recordsRef := "refs/heads/" + fabriclayout.RecordsBranchName(gitkit.CurrentBranch(t, h.PairCodeWorktree(slug)))
+ 	originRecords := func() string { return gitkit.RevParse(t, h.RecordsBare, recordsRef) }
+ 	below := gitkit.CommitFile(t, records, "below.txt", "below\n", "records below the hold")
+ 	held := gitkit.CommitFile(t, records, "held.txt", "held\n", "held records")
+@@ -465,7 +475,7 @@ func TestPushRun_HandsOverOnATakeover(t *testing.T) {
+ 		h := newHandOverHub(t)
+ 
+ 		t.Run("OutsideThePairTheProcessEndsThePairIsGoneAndTheMarkStands", func(t *testing.T) {
+-			f := addHandOverFixture(t, h, "outside-run", true)
++			f := wireHandOverFixture(t, h, hubforge.TemplatePairSlug, true)
+ 
+ 			err := run(f, pairteardown.RunPush{})
+ 
+@@ -585,13 +595,14 @@ func TestPushRun_HandsOverOnATakeover(t *testing.T) {
+ 	// The run slug is taken over on origin, and origin's prime records branch moved past the local tip.
+ 	// It returns the fixture, the prime's branch and the prime's local tip before any push.
+ 	const (
+-		takenOverSlug = "taken-over-run"
++		takenOverSlug = hubforge.TemplatePairSlug
+ 		keptSlug      = "kept-run"
+ 	)
+ 	primeAhead := func(t *testing.T) (*handOverFixture, string, string) {
+ 		t.Helper()
++		h := newHandOverHub(t)
+ 		boardkit.InstallReplay(t)
+-		f := addHandOverFixture(t, newHandOverHub(t), takenOverSlug, false)
++		f := wireHandOverFixture(t, h, takenOverSlug, false)
+ 		primeRecords := f.h.PrimeRecords()
+ 		branch := gitkit.CurrentBranch(t, primeRecords)
+ 		gitkit.Git(t, primeRecords, "push", "--set-upstream", "origin", branch)
+diff --git a/internal/pairteardown/leftover_integration_test.go b/internal/pairteardown/leftover_integration_test.go
+index 07f571fd7..9955d3da8 100644
+--- a/internal/pairteardown/leftover_integration_test.go
++++ b/internal/pairteardown/leftover_integration_test.go
+@@ -1,7 +1,8 @@
+ //go:build !windows
+ 
+ // leftover_integration_test.go drives RemoveOrphanPair, RemoveBenchPairs and a review pair's removals over hub pairs.
+-// Each test is one flow over a hub that holds a pair for each of its steps, so the steps run one after another.
++// The orphan steps each take a copy of a hub holding a pair with local work.
++// The other tests are one flow over a hub that holds a pair for each of its steps, so the steps run one after another.
+ // Its steps pin the archive-then-remove order and the checks that run first.
+ 
+ package pairteardown_test
+@@ -56,15 +57,31 @@ func ownerArchiveTags(t *testing.T, bare, slug string) []string {
+ 	return strings.Fields(gitkit.Git(t, bare, "tag", "--list", fabriclayout.OwnerArchiveTagPrefix+slug+"/*"))
+ }
+ 
++// pairWithLocalWork is a hub holding the template pair, with a local commit origin lacks and an uncommitted file.
++var pairWithLocalWork = &hubforge.Registration{
++	Key:  "pairteardown-pair-with-local-work",
++	Base: plainPairShape,
++	Build: func(tb testing.TB, h *hubforge.Hub) {
++		addLocalWork(tb, h, hubforge.TemplatePairSlug)
++	},
++}
++
+ // addPairWithLocalWork adds the pair slug to h with a local commit origin lacks and an uncommitted file.
+ func addPairWithLocalWork(t *testing.T, h *hubforge.Hub, slug string) {
+ 	t.Helper()
+ 
+ 	hubforge.AddPair(t, h, slug)
++	addLocalWork(t, h, slug)
++}
++
++// addLocalWork gives the pair slug of h a local commit origin lacks and an uncommitted file.
++func addLocalWork(tb testing.TB, h *hubforge.Hub, slug string) {
++	tb.Helper()
++
+ 	code := h.PairCodeWorktree(slug)
+-	gitkit.CommitFile(t, code, "local.txt", "local\n", "a commit origin lacks")
++	gitkit.CommitFile(tb, code, "local.txt", "local\n", "a commit origin lacks")
+ 	if err := os.WriteFile(filepath.Join(code, "uncommitted.txt"), []byte("uncommitted\n"), 0o644); err != nil {
+-		t.Fatalf("write the uncommitted file: %v", err)
++		tb.Fatalf("write the uncommitted file: %v", err)
+ 	}
+ }
+ 
+@@ -130,16 +147,15 @@ func refuseCodePushesNaming(t *testing.T, h *hubforge.Hub, part string) {
+ 	}
+ }
+ 
+-// TestRemoveOrphanPair drives RemoveOrphanPair over orphan pairs, one pair for each step of a flow over one hub.
+-// Each pair holds a local commit origin lacks and an uncommitted file.
+-// The step that has the archive tag push refused runs last, since its hook stays on the code origin.
++// TestRemoveOrphanPair drives RemoveOrphanPair over an orphan pair, each step over a hub copy of its own.
++// The pair holds a local commit origin lacks and an uncommitted file.
+ func TestRemoveOrphanPair(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	// requireRefused fails the test unless slug's removal errs with wantErr and leaves the pair standing, untagged.
+-	requireRefused := func(t *testing.T, slug, wantErr string) {
++	const slug = hubforge.TemplatePairSlug
++	// requireRefused fails the test unless the removal of slug errs with wantErr and leaves the pair standing, untagged.
++	requireRefused := func(t *testing.T, h *hubforge.Hub, wantErr string) {
+ 		t.Helper()
+ 		_, err := pairteardown.RemoveOrphanPair(context.Background(), h.Location, slug)
+ 		if err == nil || !strings.Contains(err.Error(), wantErr) {
+@@ -152,8 +168,8 @@ func TestRemoveOrphanPair(t *testing.T) {
+ 	}
+ 
+ 	t.Run("AnOrphanPairIsArchivedAndRemoved", func(t *testing.T) {
+-		const slug = "orphan-run"
+-		addPairWithLocalWork(t, h, slug)
++		t.Parallel()
++		h := hubforge.CopyRegistered(t, pairWithLocalWork)
+ 
+ 		if _, err := pairteardown.RemoveOrphanPair(context.Background(), h.Location, slug); err != nil {
+ 			t.Fatalf("RemoveOrphanPair() error = %v; want nil", err)
+@@ -172,37 +188,37 @@ func TestRemoveOrphanPair(t *testing.T) {
+ 	})
+ 
+ 	t.Run("ABoardEntryNamingThePairRefusesTheRemoval", func(t *testing.T) {
+-		const slug = "orphan-board"
+-		addPairWithLocalWork(t, h, slug)
++		t.Parallel()
++		h := hubforge.CopyRegistered(t, pairWithLocalWork)
+ 		holdBoardEntry(t, h, slug)
+ 
+-		requireRefused(t, slug, "a board entry names it")
++		requireRefused(t, h, "a board entry names it")
+ 	})
+ 
+ 	t.Run("ABattenRunDirectoryNamingThePairRefusesTheRemoval", func(t *testing.T) {
+-		const slug = "orphan-rundir"
+-		addPairWithLocalWork(t, h, slug)
++		t.Parallel()
++		h := hubforge.CopyRegistered(t, pairWithLocalWork)
+ 		if err := os.MkdirAll(shedrun.RunDir(h.Location, slug), 0o755); err != nil {
+ 			t.Fatalf("create the batten run directory: %v", err)
+ 		}
+ 
+-		requireRefused(t, slug, "a batten run directory names it")
++		requireRefused(t, h, "a batten run directory names it")
+ 	})
+ 
+ 	t.Run("ALiveRegisteredProcessRefusesTheRemoval", func(t *testing.T) {
+-		const slug = "orphan-live"
+-		addPairWithLocalWork(t, h, slug)
++		t.Parallel()
++		h := hubforge.CopyRegistered(t, pairWithLocalWork)
+ 		registerLiveProcess(t, h, slug)
+ 
+-		requireRefused(t, slug, "a process registered under it lives")
++		requireRefused(t, h, "a process registered under it lives")
+ 	})
+ 
+ 	t.Run("ARefusedArchiveTagPushLeavesThePairStanding", func(t *testing.T) {
+-		const slug = "orphan-refused"
+-		addPairWithLocalWork(t, h, slug)
++		t.Parallel()
++		h := hubforge.CopyRegistered(t, pairWithLocalWork)
+ 		refuseCodePushesNaming(t, h, "")
+ 
+-		requireRefused(t, slug, "archive the tips")
++		requireRefused(t, h, "archive the tips")
+ 	})
+ }
+ 
+diff --git a/internal/pairteardown/removalseams_integration_test.go b/internal/pairteardown/removalseams_integration_test.go
+index 343ae5e2f..435e8a22a 100644
+--- a/internal/pairteardown/removalseams_integration_test.go
++++ b/internal/pairteardown/removalseams_integration_test.go
+@@ -20,7 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestRemovalSeams drives the removal's single calls over one hub, one step after another.
++// TestRemovalSeams drives the removal's single calls over one hub holding the template pair, one step after another.
+ // The record steps pin that only a cancelled record is deleted unless any state is asked for.
+ // They also pin that a tracked record's removal is committed.
+ // The pull request step runs last, since it seeds the fabric config with a branch prefix.
+@@ -28,7 +28,7 @@ import (
+ func TestRemovalSeams(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := hubforge.CopyHub(t, plainPairShape)
+ 	td, err := pairteardown.New(h.Location)
+ 	if err != nil {
+ 		t.Fatalf("New: %v", err)
+@@ -74,8 +74,7 @@ func TestRemovalSeams(t *testing.T) {
+ 
+ 	// The close names the pair's bare slug when fabric.branch_prefix is set over a pair made under the empty prefix.
+ 	t.Run("ClosePairPullRequest_NamesTheBareSlugBranchOfAPairMadeBeforeAPrefix", func(t *testing.T) {
+-		const slug = "pr-bare"
+-		hubforge.AddPair(t, h, slug)
++		const slug = hubforge.TemplatePairSlug
+ 		hubforge.SeedFabricConfig(t, h, "branch_prefix: hanf/\npathspec: \"\"\n")
+ 		td, err := pairteardown.New(h.Location)
+ 		if err != nil {
+diff --git a/internal/pairteardown/runread_integration_test.go b/internal/pairteardown/runread_integration_test.go
+index 1425bfbb0..a25c782fe 100644
+--- a/internal/pairteardown/runread_integration_test.go
++++ b/internal/pairteardown/runread_integration_test.go
+@@ -33,11 +33,10 @@ import (
+ func TestReadRunPulled(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	boardkit.InstallReplay(t)
+ 
+-	const slug = "pulled"
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.AddPair(t, h, slug)
++	const slug = hubforge.TemplatePairSlug
++	h := hubforge.CopyHub(t, plainPairShape)
++	boardkit.InstallReplay(t)
+ 	writeStatus(t, h.Location, slug, shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Run-Shed"})
+ 	second := hubforge.CloneSecond(t, h)
+ 	hold := boardengine.Hold{
+@@ -94,17 +93,17 @@ func TestReadRunPulled(t *testing.T) {
+ }
+ 
+ // TestReadRun_ListingAndCache drives a RunListing and ReadRun over one hub, with a pair for each step.
++// The first step takes the template pair the hub starts with.
+ // The step that removes the never-tracked directories runs last, since it takes the other pair's status with them.
+ func TestReadRun_ListingAndCache(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	boardkit.InstallReplay(t)
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := hubforge.CopyHub(t, plainPairShape)
++	boardkit.InstallReplay(t)
+ 
+ 	t.Run("ARunListingReadsEveryRunAgainstItsFirstBoltReading", func(t *testing.T) {
+-		const slug = "listed"
+-		hubforge.AddPair(t, h, slug)
++		const slug = hubforge.TemplatePairSlug
+ 		writeStatus(t, h.Location, slug, shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Run-Shed"})
+ 		parentOf := func(slug string) (string, error) { return hubgeom.ParentOf(h.Location, slug) }
+ 
+diff --git a/internal/pairteardown/teardown_integration_test.go b/internal/pairteardown/teardown_integration_test.go
+index ec1252cfd..6cf2362e2 100644
+--- a/internal/pairteardown/teardown_integration_test.go
++++ b/internal/pairteardown/teardown_integration_test.go
+@@ -53,11 +53,12 @@ type livePair struct {
+ 	socky string
+ }
+ 
+-// liveHub copies a hub for the calling test and returns it with the multiplexer binary its reed config names.
++// liveHub copies a hub holding the template pair for the calling test.
++// It returns the hub with the multiplexer binary its reed config names.
+ // The hub's tmux server is killed when the test ends.
+ func liveHub(t *testing.T) (*hubforge.Hub, string) {
+ 	t.Helper()
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	h := hubforge.CopyHub(t, plainPairShape)
+ 	cfg, err := reedengine.LoadConfig(configengine.Dirs{Anchor: h.Location.AnchorPath()}, "reed")
+ 	if err != nil {
+ 		t.Fatalf("reedengine.LoadConfig: %v", err)
+@@ -70,11 +71,17 @@ func liveHub(t *testing.T) (*hubforge.Hub, string) {
+ }
+ 
+ // addLivePair adds a pair to h and starts a session with a stub strand named by the driver role.
+-// Each pair gets its own Teardown and reed engine; the session ends when the calling test finishes.
+ func addLivePair(t *testing.T, h *hubforge.Hub, tmuxBinary, slug string) *livePair {
+ 	t.Helper()
+ 
+ 	hubforge.AddPair(t, h, slug)
++	return startLivePair(t, h, tmuxBinary, slug)
++}
++
++// startLivePair starts a session with a stub strand named by the driver role in the pair slug that h already holds.
++// Each pair gets its own Teardown and reed engine; the session ends when the calling test finishes.
++func startLivePair(t *testing.T, h *hubforge.Hub, tmuxBinary, slug string) *livePair {
++	t.Helper()
+ 
+ 	td, err := pairteardown.New(h.Location)
+ 	if err != nil {
+@@ -245,7 +252,7 @@ func TestRun_RefusalsLeaveTheSessionAndStrandsLive(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	h, tmux := liveHub(t)
+-	p := addLivePair(t, h, tmux, "pt-refused")
++	p := startLivePair(t, h, tmux, hubforge.TemplatePairSlug)
+ 
+ 	runSteps(t, []struct {
+ 		name string
+@@ -321,7 +328,7 @@ func TestRun_RemovalsEndTheSessionAndRemoveThePair(t *testing.T) {
+ 		run  func(t *testing.T)
+ 	}{
+ 		{"EndsTheSessionRemovesThePairAndLeavesAnUnseededRunsClaimDraft", func(t *testing.T) {
+-			p := addLivePair(t, h, tmux, "pt-run")
++			p := startLivePair(t, h, tmux, hubforge.TemplatePairSlug)
+ 			board := holdBoardEntry(t, h, p.slug)
+ 
+ 			res, err := p.td.Run(context.Background(), pairteardown.Request{Slug: p.slug})
+@@ -407,7 +414,7 @@ func TestEndSession_LoopHandOverAndGoneWorktree(t *testing.T) {
+ 			if _, err := exec.LookPath("flock"); err != nil {
+ 				t.Skipf("flock not found, so no stand-in loop can hold the loop lock: %v", err)
+ 			}
+-			p := addLivePair(t, h, tmux, "pt-loop")
++			p := startLivePair(t, h, tmux, hubforge.TemplatePairSlug)
+ 			task, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(p.h.Location, p.slug))
+ 			if err != nil {
+ 				t.Fatalf("ResolveWorktree: %v", err)
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index 6c789f879..ad5e6b45a 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -268,7 +268,12 @@ No hub is hand-assembled.
+   `hubforge.CopyRegistered` copies it the way `CopyHub` copies a shape's.
+   Its template is the base shape's `fabriccli.CloneAndWire` hub plus the build function's steps, never a copy.
+   The build's TB fails it on `Cleanup`, `Setenv`, `TempDir`, `Chdir`, `ArtifactDir` or a skip,
+-  and the build fails unless the board's HEAD is its branch's tip in the records bare.
++  and the build fails unless the board's HEAD is the tip of the board's upstream in the records bare.
++- A base shape with `OneRepository` set builds a one-repository hub: one origin, copied from the code bare,
++  that the clone seeds with the records and the board under the namespace `PATTERN-single-repo-hub` sets.
++  Its board's upstream is the ref its branch merges from there,
++  and a copy force-pushes its folded board commit to that ref, so origin's code branch keeps the code commit.
++  The mark is part of the shape's name: `CopyHub` and `SharedHub` refuse such a shape, and it takes a registration of its own.
+ - A build function makes no process-wide change its TB cannot see:
+   no `os.Setenv`, `os.MkdirTemp`, global git config, package-global seam setter or once-only registration,
+   and no code whose result such a registration changes, such as a Bolt replay.
