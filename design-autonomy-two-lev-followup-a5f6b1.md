@@ -1,6 +1,6 @@
 # Tell hubs about the operator-step user note when it is built
 
-`autonomy-two-lev-followup-a5f6b1` · Task · enhancement, dobby, board · draft
+`autonomy-two-lev-followup-a5f6b1` · Task · enhancement, dobby, board
 
 Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md)
 
