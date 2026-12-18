@@ -1,6 +1,6 @@
 # Restructure the battencli and fabriccli tests after the hub templates
 
-`batten-fabric-test-restructure` · Task · enhancement, batten, fabric, testkit
+`batten-fabric-test-restructure` · Task · enhancement, batten, fabric, testkit · starting · Worktree-Create
 
 Depends on: [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)
 
