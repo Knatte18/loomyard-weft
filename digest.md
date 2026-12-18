@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:30:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:30:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 tenter-bump-probe-fix
-
-- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## tenting-approved-followup-6eea60
 
+- 12-18 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9241 to ly:tenting-approved-followup-6eea60:darn, because the orch answered the forward of the question
 - 12-18 11:30 settle by ly:orch: decision add: The probe fix goes to the tenter hub, because The narrower reading: (b) would edit another hub's repository from this run, and (c) changes the stderr of every interactive session for a cause whose sound fix is in tenter.
 - 12-18 11:29 settle by ly:AUTONOMY: handed question #9241 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and each option widens or redirects the run's scope. The Goal in the decision record offers two fixes joined by "Either ... or": make the probe independent of the binary's path in the tenter module, or route pane starts through the same retry. It does not pick one. The Scope, Decisions and Constraints sections of the record are empty, and the run has no plan. Option (a) ends the run or defers it to a tenter release, option (b) grants edit rights in a tenter worktree, and option (c) accepts a stderr pipe on every pane start. The record grants none of these, and (a) and (b) also need a view across runs (the tenter hub's repo and worktrees). The orch decides.
 - 12-18 11:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -20,6 +16,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: depends_on, because The waits the triage line names for tenting-approved-followup-6eea60: open tasks sharing the shuttle label.
 - 12-17 14:23 board-write by ly:triage: changed T22 tenting-approved-followup-6eea60: handle E5 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone enhancement note E5 (tenting-approved-followup-6eea60) becomes a darn task of profile light by the entry-types rule; buildable in this repository by routing pane starts through the replacement retry.
 - 12-17 14:23 board-write by operator: created E5 tenting-approved-followup-6eea60 (note)
+
+## B1 tenter-bump-probe-fix
+
+- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
+- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## T31 run-watch-stale-escalation
 
