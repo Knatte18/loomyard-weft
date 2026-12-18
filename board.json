@@ -923,6 +923,25 @@
       "body": "## Seen\n\nOn 2026-12-18 the hub landed 55 tasks on `main`, and a large share were lym fixing friction from its own runs.\nEach run reflection becomes a GitHub issue, then a note, then a task.\nWhen the same stop comes back, it reads as a new thing:\nnothing on the board says that a stop has happened five times or which runs it stopped.\nWith triage at `immediate`, triage sees one note at a time, so it rarely bundles.\nIt makes one more task and chains it behind the others.\nAn example on that day: six burler tasks in `internal/shedadapters` stood in one chain\n(burler-fix-rerun-no-review, burler-fix-no-review-on-resume, burler-fix-no-accepted-review,\nburler-fix-gate-no-comment-lint, bouncer-gate-misses-guards, round-check-unpadded-card-names).\n\n## Idea\n\n- One entry per friction.\n  When a new reflection or issue names the same stop as an open entry, it is folded into that entry instead of becoming its own.\n  lym code decides \"the same stop\" from the row, the cause and the packages, never an LLM.\n- The entry counts the times it was seen and lists the runs it stopped.\n  `lym board list --text` shows the count, so the friction that stops the most runs reads first.\n- Triage folds a new note into a released task that has not started and touches the same packages,\n  instead of making a task of its own, keeping `beam.triage_cadence` at `immediate`.\n\n## Open\n\nThe operator is weighing the design (2026-12-18); nothing is built until they decide.\n",
       "created": "2026-12-18T17:15:46Z",
       "revised": "2026-12-18T17:15:46Z"
+    },
+    {
+      "id": 3067,
+      "handle": "B1",
+      "slug": "gitrepo-empty-ref-race",
+      "title": "Teardown archive fails when gitrepo reads a ref file mid-write",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "git",
+        "cleanup"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "gitrepo branch listing fails on a ref file that is empty for a moment, which halts a remote teardown",
+      "body": "## Seen\n\nOn 2026-12-18 the remote teardown of farm-skipped-tests-hide-failures, after its landing b4513d4a4, failed at the archive of its records:\n`list the branches of \".../loomyard-weft\": gitrepo: list branches: ref file is empty`.\nA check moments later found no empty ref file under the weft repository's `.git/refs`,\nso the file was empty only while some other git process wrote it.\nPushing the archive tag by hand and running `lym fabric remove --remote` again finished the teardown.\n\n## Idea\n\ngitrepo's branch listing treats an empty loose ref file as a transient write in progress:\nit retries the read briefly, or lists through `git for-each-ref`, rather than failing the whole teardown.\n",
+      "created": "2026-12-18T18:13:52Z",
+      "revised": "2026-12-18T18:13:52Z"
     }
   ],
   "prime_owner": "neve",
