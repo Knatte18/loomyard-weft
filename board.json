@@ -1437,12 +1437,13 @@
       "id": 3046,
       "handle": "T10",
       "slug": "burler-fix-rerun-no-review",
-      "title": "Burler fix row reruns a round and halts",
+      "title": "A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise",
       "kind": "task",
       "labels": [
         "bug",
         "burler",
-        "shed"
+        "shed",
+        "gate"
       ],
       "issues": [],
       "recipe": "darn",
@@ -1453,10 +1454,10 @@
         "burler-fork-audit-bare-repo-push"
       ],
       "isolated": false,
-      "brief": "Code-Burler-Fix ran round 1 twice and the second pass halted with no accepted review",
-      "body": "## Seen\n\nOn run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix ran round 1 at 12:04:32Z, writing its fixer report and acceptance.\nAt 12:23:26Z the same row ran round 1 again, wrote a second fixer report and acceptance, and halted with\n`shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review`.\nThe way forward, `lym loom goto`, is refused for a batten run: `lym shed goto \u003cslug\u003e --to Code-Burler-Review` from the task worktree worked, and `lym loom resume` then found the run already running.\n\n## Idea\n\nFind why the fix row reran a round it had finished instead of moving to the next review,\nand make the halt's way forward name the verb that serves the run's recipe.\n",
+      "brief": "A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward",
+      "body": "## Seen\n\nOn run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix stopped at 12:04:32Z because its verify call's only failure was a cost baseline:\n`internal/landingshed` went from 2194 to 2845 git calls, since the run added two rules test files to that package.\nThe row says no rerun or fixer mends such a stop, yet the run went on through Code-Bouncer and another Code-Burler-Review,\nand each later Fix pass on round 1 ended in either `round 1 has no accepted review` or an exhausted bounce budget.\nNone of those halts named the cost baseline or `lym gate baseline raise`, the step that settles it.\nThe way forward they named, `lym loom goto`, is refused for a batten run; `lym shed goto \u003cslug\u003e --to Code-Burler-Review` works.\nThe orch found the cause in the run's shed history and settled it with `lym gate baseline raise`.\n\n## Idea\n\nWhen a verify call fails only on a cost baseline, halt at once with the package, its measured and allowed counts,\nand `lym gate baseline raise` as the way forward for the run's parent, instead of rerunning review and fix rounds.\nMake every halt's way forward name the verb that serves the run's recipe.\n",
       "created": "2026-12-18T12:24:09Z",
-      "revised": "2026-12-18T12:24:27Z",
+      "revised": "2026-12-18T12:38:20Z",
       "released": "2026-12-18T12:24:32Z",
       "profile": "solid"
     }
