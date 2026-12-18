@@ -1,6 +1,6 @@
 # Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it
 
-`burler-fix-no-accepted-review` · Task · bug, burler, shed · starting · Open-Window
+`burler-fix-no-accepted-review` · Task · bug, burler, shed · starting · Seed-IDE
 
 Imported from [issue #496](https://github.com/Knatte18/loomyard/issues/496).
 
