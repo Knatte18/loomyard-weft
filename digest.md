@@ -1,7 +1,33 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:59:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:59:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hubforge-pair-templates
+
+- 12-18 10:59 landing by ly:DOBBY: hubforge-pair-templates: landed, commit unknown
+- 12-18 10:56 board-write by operator: removed T37 hubforge-pair-templates
+- 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:56 board-write by operator: changed T37 hubforge-pair-templates: status running · Raddle-File → done
+- 12-18 10:54 settle by ly:AUTONOMY: started an answerer for question #9198 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
+- 12-18 10:53 settle by ly:AUTONOMY: batched the held-turn notice #9196 of ly:hubforge-pair-templates:raddle, because its last question was answered at 2026-12-18T10:53:56Z and it has posted nothing since
+- 12-18 10:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9192 to ly:hubforge-pair-templates:raddle, because the orch answered the forward of the question
+- 12-18 10:53 settle by ly:AUTONOMY: handed question #9192 on to ly:orch, because the answerer escalated: The question asks to approve a raddle proposal, or to name what to change in it. A raddle split's approval is the orch's alone. It also raises design choices the record may leave open: the part merge, the edges left out, and a ruling on landingshed's D7 target of a 650 git_calls fall.
+- 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:53 settle by ly:AUTONOMY: started an answerer for question #9192 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
+- 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:53 board-write by ly:orch: changed T37 hubforge-pair-templates: handle S1 → T37, kind note → task, recipe none → raddle, released
+- 12-18 07:52 landing by ly:DOBBY: hubforge-pair-templates: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hubforge-pair-templates shows it
+- 12-18 07:52 board-write by operator: changed S1 hubforge-pair-templates: handle T37 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-18 07:52 board-write by operator: changed T37 hubforge-pair-templates: discussed, record_body_sha256
+- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
+- 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
+- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## autonomy-two-levels
 
@@ -31,31 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
 - 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
-
-## T37 hubforge-pair-templates
-
-- 12-18 10:56 board-write by operator: removed T37 hubforge-pair-templates
-- 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:56 board-write by operator: changed T37 hubforge-pair-templates: status running · Raddle-File → done
-- 12-18 10:54 settle by ly:AUTONOMY: started an answerer for question #9198 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
-- 12-18 10:53 settle by ly:AUTONOMY: batched the held-turn notice #9196 of ly:hubforge-pair-templates:raddle, because its last question was answered at 2026-12-18T10:53:56Z and it has posted nothing since
-- 12-18 10:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9192 to ly:hubforge-pair-templates:raddle, because the orch answered the forward of the question
-- 12-18 10:53 settle by ly:AUTONOMY: handed question #9192 on to ly:orch, because the answerer escalated: The question asks to approve a raddle proposal, or to name what to change in it. A raddle split's approval is the orch's alone. It also raises design choices the record may leave open: the part merge, the edges left out, and a ruling on landingshed's D7 target of a 650 git_calls fall.
-- 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:53 settle by ly:AUTONOMY: started an answerer for question #9192 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
-- 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:53 board-write by ly:orch: changed T37 hubforge-pair-templates: handle S1 → T37, kind note → task, recipe none → raddle, released
-- 12-18 07:52 landing by ly:DOBBY: hubforge-pair-templates: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hubforge-pair-templates shows it
-- 12-18 07:52 board-write by operator: changed S1 hubforge-pair-templates: handle T37 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-18 07:52 board-write by operator: changed T37 hubforge-pair-templates: discussed, record_body_sha256
-- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
-- 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
-- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## gate-speed
 
