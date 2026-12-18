@@ -1,0 +1,10 @@
+---
+round: 1
+focus:
+  - "The record's Idea ends with a second ask: a run held at a writer's row with no agent turn for a stated time reaches the chase and the knock-off. The diff and commit message show no change that names it. Settle whether existing code already does this for every such hold, including one with no open question, or whether it is missing, and whether any departure is stated."
+  - "Trace an operator-step question from the escalate verdict to the orch and the operator (internal/relayengine/answerer.go and the forward and stall code). Does the question stall really chase it and post the knock-off while the asker waits and while the orch holds it, so the claim in the commit message and orch-role.md holds? Include hand-ons that bypass the escalate branch with an operator_step set (deadline, unreadable or late verdict, refused reply)."
+  - "Note closing in internal/relayengine/stepnote.go: the record asks that the note close once the step shows done, such as an approval that now passes. Check whether row plus history length (or the run leaving the dobby) tracks that. Look for a close while the step is still untaken, and for a note that stays open after it was taken. Consider when the place is read compared with when the agent asked, and a run that is paused, halted or resumed."
+  - "Lifecycle of the recorded steps: retry of an owed note, a failed record write, repeated questions asking the same step, a relay restart or takeover, and Deps.Verb and Deps.RunState being wired in production (internal/beamcli). Also check whether a halt note and a question note can both be filed for one step."
+  - "Do the tests in answerer_test.go and held_test.go cover the new failure paths (owed note retry, run gone, close failure, unread status), and do the Go comments, doc.go, orch-role.md and the answerer stencil agree with the code and follow the repository's comment and wording rules?"
+---
+Seeded from the decision record and the single commit 350fbded4; no round has judged these yet.
