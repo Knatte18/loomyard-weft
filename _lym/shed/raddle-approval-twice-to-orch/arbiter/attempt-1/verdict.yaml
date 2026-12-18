@@ -1,0 +1,10 @@
+verdict: resume
+goto: Code-Burler-Review
+reason: |-
+  This is an error stop at Code-Burler-Fix, which the tackler handed back with option 1 recommended. I checked its facts and took option 1.
+  The second Code-Burler-Fix pass (history entry 14) ended stuck because of gate attempts: verify-5.log shows the code-burler-fix gate red only on a tier1 cost-budget finding for contracts/stencils on septim (CPU 2.8 s against a 1.6 s baseline, 2.6 s allowed). It reported "other failures: none".
+  When that pass stuck, the round-1 review and its acceptance were archived under timestamped names (round-1-review-20261218T153753Z.md, round-1-acceptance-20261218T153753Z.md). The go-rule restep then re-ran Code-Burler-Fix, and it refused with "round 1 has no accepted review". A plain re-launch at Code-Burler-Fix would meet the same refusal.
+  The run's own way forward is a goto to Code-Burler-Review followed by a resume. Code-Burler-Review comes before the current row, so I can name it as the goto. The driver's re-launch then makes the move and the resume, and the review step writes a fresh accepted round-1 review of the current tree, which includes fixer commits 7b5f31f56 and 02381753e.
+  This needs no design call and no decision. The worktree is clean, and the move keeps the task inside its board entry and decision record. No decision was recorded: the call is only a run-state move, and the task's scope closed at its first Code-Review round.
+  Note for the run's fixer: the only change under contracts/stencils removes one line from autonomy-answerer.md. That cannot raise the package's test cost. The finding moved between runs (3.5 s, then 2.8 s, and internal/loomengine went from over its budget to under it), so it is machine noise and not a regression. If it comes back, a re-run of the gate is the proportionate answer, not cutting the stencils tests.
+verbs: []
