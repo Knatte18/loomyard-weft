@@ -1,0 +1,12 @@
+verdict: resume
+reason: |-
+  Circling escalation at round 2, below the perch's hard cap, with the scope still open in Discussion.
+  The cause is that design-wrong findings came back after the round-1 continue. Under the arbiter's circling rule, those findings are correct, and the fix is converging.
+  Round 1 had 21 findings, 2 of them BLOCKING. Round 2 has 8 findings, none BLOCKING and 5 MEDIUM, and opens no new key. The review's verdict is APPROVED.
+  Each round-2 finding is a narrower follow-on to a round-1 key: the precedence site, the approval mark, a planted test result, revival PATH, test economy, link creation, the layer-dropped line and the Rust bound.
+  The round-2 fixer checked each premise against the code. It fixed all eight (R2-F3 and R2-F7 in a narrowed way, with the reasons given) and disputed, deferred and handed on none.
+  None of these findings is wrong, and none needs a design call the board entry or record leaves open, so the arbiter records no decision.
+  The judge's verdict is CONTINUE, and the fixes it lists still need one review round. The round-3 focus already names each area.
+verbs:
+  - |-
+    lym loom circling continue tent-grants-by-c0d30c-decisions
