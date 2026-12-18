@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-18T14:52:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## peer-start-root-steps
+
+- 12-18 14:52 landing by ly:DOBBY: peer-start-root-steps: landed as c24da7b619d2
+- 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
+
 ## T11 autonomy-two-lev-followup-a5f6b1
 
 - 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
@@ -458,10 +463,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
 - 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
-
-## peer-start-root-steps
-
-- 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
 
 ## tenting-approved-followup-6eea60
 
