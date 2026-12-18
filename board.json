@@ -1459,6 +1459,28 @@
       "body": "Imported from [issue #486](https://github.com/Knatte18/loomyard/issues/486).\n\n## What happened\n\nA card gate hung until the tier timeout in a test the card did not touch:\n\n\u003e The first gate run stuck for the tier's 20 minute timeout in `TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`), a race in that test's fake that the card does not touch.\n\u003e The gate's cold fixer raised its `choicePeriod` in `farmchoice_test.go`\n\n## Why it is abnormal\n\nA race in a test fake costs a whole tier timeout in any run that hits it.\nRaising a period is a timing change and may leave the race in place.\n\n## What to do\n\nRemove the race in the test's fake, and make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n\nProvenance: lymnet-farm-layer/weaver-09-link-channels-a1.md\n",
       "created": "2026-12-18T06:34:21Z",
       "revised": "2026-12-18T06:34:21Z"
+    },
+    {
+      "id": 3012,
+      "handle": "B4",
+      "slug": "weave-batch-skew-misclassed",
+      "title": "A build skew inside a Weave batch is classed escalation-to-human, not build-skew",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "webster",
+        "shed"
+      ],
+      "issues": [
+        485
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #485](https://github.com/Knatte18/loomyard/issues/485).\n\n## What happened\n\nA run halted `blocked` at Weave with anomaly `escalation-to-human`. The reason was a build skew:\n\n\u003e batch 14-live-farm-tests stopped: weaver: batch prompt edit directive: editdirective: stencilstore: stencil \"engine/claude/edit-directive\" was written by lym build 28a7f514a37af0e384524146f780501a5cc21e29, which is newer than the running build ce423aa8ff9a56197efb05e274f770c813661e58, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board\n\n## Why it is abnormal\n\nlym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk.\n`loomengine.ClassifyHalt` gives that kind to a `failed` state only, so a skew met inside a Weave batch ends as a `blocked` escalation to a human.\nThe stop also carries two ways forward: the skew's own (restart the driver) and the generic \"fix what the stop names, then re-step the Weave row\".\n\n## What to do\n\nCarry the skew class through weaver's batch stop, so a stencil or config skew in a batch is classed `build-skew`.\n\nProvenance: lymnet-farm-layer/loom-halt.md\n",
+      "created": "2026-12-18T06:34:28Z",
+      "revised": "2026-12-18T06:34:28Z"
     }
   ],
   "prime_owner": "neve",
