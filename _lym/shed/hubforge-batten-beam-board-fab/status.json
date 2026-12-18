@@ -1,13 +1,14 @@
 {
   "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "halted while waiting for the parent lock on \"main\" held by scoper-none-silent-nested-module, as \"lym loom pause --after Finalize\" asked; way forward: run \"lym loom goto --to Finalize\", then \"lym loom resume\"",
+  "state": "paused",
+  "error": "",
+  "entered_row": "Finalize",
   "pause_requested": false,
-  "pause_after": "Finalize",
+  "pause_reason": "goto to Finalize by orch",
   "activity": {
     "now": "Finalize",
-    "last": "Finalize → stuck",
-    "wait": "halted while waiting for the parent lock on \"main\" held by scoper-none-silent-nested-module, as \"lym loom pause --after Finalize\" asked; way forward: run \"lym loom goto --to Finalize\", then \"lym loom resume\""
+    "last": "Finalize → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -288,6 +289,20 @@
       "settle": "operator",
       "halts_at_row": 5,
       "halt": "Finalize/20261218T153746.654191389Z-5"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-18T15:39:26Z",
+      "by": "orch"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-18T15:39:32Z",
+      "by": "orch"
     }
   ],
   "product": {
