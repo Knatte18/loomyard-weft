@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-18T21:18:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## burler-fix-gate-no-comment-lint
+
+- 12-18 21:18 landing by ly:DOBBY: burler-fix-gate-no-comment-lint: landed as 345b070cf8ee
+- 12-18 20:49 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T22 burler-fix-gate-no-comment-lint: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: released, status draft → none, because Release of the task made from B3.
+- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: depends_on, because Waits of B3 burler-fix-gate-no-comment-lint, per the line.
+- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because B3 alone: bug note, darn light by entry-types; loomshed/shedrecipe gate wiring differs from B1 and B2, so no bundle.
+
 ## budget-findings-halt-landing
 
 - 12-18 21:17 run-start by ly:DOBBY: started the run's first pass
@@ -175,14 +184,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
 - 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
-
-## burler-fix-gate-no-comment-lint
-
-- 12-18 20:49 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T22 burler-fix-gate-no-comment-lint: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: released, status draft → none, because Release of the task made from B3.
-- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: depends_on, because Waits of B3 burler-fix-gate-no-comment-lint, per the line.
-- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because B3 alone: bug note, darn light by entry-types; loomshed/shedrecipe gate wiring differs from B1 and B2, so no bundle.
 
 ## E5 dobby-pass-wave-followup-ea1338
 
