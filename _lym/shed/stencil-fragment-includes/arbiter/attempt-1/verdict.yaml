@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap, with the task's scope closed. The one decision finding, F1, asks whether only ReadRubric, the Bouncer and internal/shedarbiter should resolve fragments, or every production stencilstore.Read caller. The board entry answers this: its "What to build" says exactly those three read through stencilstore.ReadForEngine, and the study's limits list (docs/research/one-instruction-per-job.md) names only those three. Moving the other callers (option b) would widen the task's scope, so I ruled option (a) and kept the code as it is. The round-1 fixer fixed F2 (5c8bca73e) and F3 (1d041eee7) and its gate was green. The escalation shows live_red false and no open BLOCKING finding. The ruling leaves no fixer work, so I accepted the round instead of spending a continue.
+verbs:
+  - |-
+    lym loom circling accept stencil-fragment-includes --why "Arbiter ruling F1: keep the three-reader reading; the board entry names exactly ReadRubric, the Bouncer and internal/shedarbiter as the readers moved to stencilstore.ReadForEngine, so moving other callers would widen scope. F2 and F3 are fixed by the round-1 fixer (5c8bca73e, 1d041eee7) with a green gate; no BLOCKING finding is open."
+rulings:
+  - finding: F1
+    call: Keep the three-reader reading (option a). The board entry names exactly ReadRubric, the Bouncer and internal/shedarbiter as the readers that move to stencilstore.ReadForEngine, so the other plain stencilstore.Read callers stay unchanged in this task.
