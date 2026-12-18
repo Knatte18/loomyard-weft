@@ -51,11 +51,11 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Broker smoke test fails under heavy load on its 3 s keep-warm cap** | [`creel-broker-smoke-load-flake`](design-creel-broker-smoke-load-flake.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 5h<br>4h | creel, testkit |
 
-### Draft (1)
+### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T15<br>T9<br>T14 |  |  | 11m<br>0m | dobby, batten |
+| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T15<br>T9<br>T14 |  |  | 12m<br>0m | dobby, batten |
 
 ### Enhancements (1)
 
