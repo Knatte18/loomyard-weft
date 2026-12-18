@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:39:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:39:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raddle-approval-twice-to-orch
 
+- 12-18 15:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:39 settle by ly:orch: goto Code-Burler-Review
 - 12-18 15:38 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
