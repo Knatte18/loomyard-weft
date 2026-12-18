@@ -2,6 +2,8 @@
 
 `dobby-runs-in-process` · Task · enhancement, dobby, batten · draft
 
+Depends on: [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md)
+
 ## Seen
 
 The dobby starts one `lym batten run <slug>` process per run, each at about 300 MB resident.
