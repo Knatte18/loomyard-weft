@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:08:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:08:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 trial-step3-rerun-cs-sbone
+
+- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
+- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## T23 tenter-bump-v0-12-0
 
@@ -130,13 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
 - 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
 - 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
-
-## R1 trial-step3-rerun-cs-sbone
-
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
-- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## F2 tenting-dotnet-e100cd-decisions
 
