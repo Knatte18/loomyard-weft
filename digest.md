@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:03:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:04:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## scoper-none-silent-nested-module
@@ -945,6 +945,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 16:04 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:02 board-write by operator: changed T3 farm-own-user-test-leftover: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T33 intake-untrusted-flood: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T36 trial-writer-task-profile; removed T23 scoper-none-silent-nested-module; removed T12 deps-by-touched-paths
 - 12-18 15:54 settle by ly:triage: the triage agent settled its line: tasks made: `creel-broker-smoke-load-flake` (`creel-broker-smoke-load-flake`), `typing-lag-no-status-job` (`typing-lag-no-status-job`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `typing-lag-no-status-job`, because Each note is its own group (different packages), made a darn light task. typing-lag-no-status-job (T25) was released with its waits set; creel-broker-smoke-load-flake (T24) stays a draft because it is in project gate-speed, so the draft offer releases it with the project.
 - 12-18 15:53 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-broker-smoke-load-flake, typing-lag-no-status-job, because the note-to-task row gives the module the line's notes
