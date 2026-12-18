@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## burler-fix-rerun-no-review
 
+- 12-18 17:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 17:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
