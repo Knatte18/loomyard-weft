@@ -9362,3 +9362,4 @@
 {"time":"2026-12-18T16:43:55.096019692Z","id":"a69b66ed1176878d","machine":"neve","actor":"ly:intake","handle":"B3","slug":"budget-findings-halt-landing","kind":"intake-import","what":"imported issue #499 as note B3 budget-findings-halt-landing","why":""}
 {"time":"2026-12-18T16:44:05.127846436Z","id":"421e23f88a810e65","machine":"neve","actor":"ly:orch","handle":"T8","slug":"dobby-runs-in-process","kind":"board-write","what":"changed T8 dobby-runs-in-process: touches","why":""}
 {"time":"2026-12-18T16:44:10.66196924Z","id":"76e64cd61437399f","machine":"neve","actor":"ly:orch","handle":"T52","slug":"dobby-pass-wave-followup-5af1cb","kind":"board-write","what":"changed T52 dobby-pass-wave-followup-5af1cb: touches","why":""}
+{"time":"2026-12-18T16:44:16.259237933Z","id":"a5fc2513e73d9c1f","machine":"neve","actor":"ly:orch","handle":"T25","slug":"typing-lag-no-status-job","kind":"board-write","what":"changed T25 typing-lag-no-status-job: touches","why":""}

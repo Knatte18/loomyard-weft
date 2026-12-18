@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:44:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:44:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T25 typing-lag-no-status-job
+
+- 12-18 16:44 board-write by ly:orch: changed T25 typing-lag-no-status-job: touches
+- 12-18 15:54 board-write by ly:triage: changed T25 typing-lag-no-status-job: released, status draft → none, because Release of the task made from note typing-lag-no-status-job; deps set.
+- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
+- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## T52 dobby-pass-wave-followup-5af1cb
 
@@ -270,13 +278,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:54 board-write by ly:orch: removed F2 tenting-dotnet-e100cd-decisions
 - 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
 - 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
-
-## T25 typing-lag-no-status-job
-
-- 12-18 15:54 board-write by ly:triage: changed T25 typing-lag-no-status-job: released, status draft → none, because Release of the task made from note typing-lag-no-status-job; deps set.
-- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
-- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## F1 neve-gate-paral-150fed-decisions
 
