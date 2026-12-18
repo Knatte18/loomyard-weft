@@ -9263,3 +9263,4 @@
 {"time":"2026-12-18T06:53:06.957420245Z","id":"b6d4fbe7b2ae5f92","machine":"neve","actor":"ly:DOBBY","slug":"hubforge-pair-templates","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T06:54:44.012299265Z","id":"081b30e5737d54e0","machine":"neve","actor":"operator","handle":"T2","slug":"gitshim-faster-c-followup-2ceaf8","kind":"board-write","what":"changed T2 gitshim-faster-c-followup-2ceaf8: status halted · Darn-Write → draft","why":""}
 {"time":"2026-12-18T06:54:44.569416014Z","id":"e2cc499bf196135f","machine":"neve","actor":"ly:DOBBY","slug":"git-lookups-in-process","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T06:54:48.940923627Z","id":"255b7d2df1212abe","machine":"neve","actor":"ly:AUTONOMY","slug":"gitshim-faster-c-followup-2ceaf8","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
