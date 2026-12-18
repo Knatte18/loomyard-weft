@@ -236,14 +236,14 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "peer-start-root-steps",
-        "peer-service-pairing"
+        "peer-service-pairing",
+        "stencil-shared-run-calls"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe operator finds the board-policy skill far too long, and dislikes a skill being the source of anything (2026-12-16).\nToday board-policy is rendered from `internal/heddleengine/board-policy.md` and holds the rules themselves, and ly:board holds the board verbs documentation.\nStencils often need what a skill holds, and today they cannot read it from one place.\n\n## Idea\n\nContent that more than one kind of reader needs, such as a skill and a stencil, lives in one shared shipped file or in code;\neach skill and stencil that needs it loads or points at that file, and never holds its own copy.\nA skill whose content only that skill's readers need may keep it.\nSplit board-policy into short shipped files by topic, each loaded only where needed, and cut what lym already enforces in code.\n\nOperator decision (2026-12-17): no universal rule that a skill is never a source;\nthe rule is that content a stencil or another reader also needs moves to a shared place.\n\n\n## The board texts from the instruction study\n\nThe report `docs/research/one-instruction-per-job.md` gives jobs 18, 19 and 22, the board texts, to this task:\nstate each once, as its shared texts give them.\n",
       "created": "2026-12-16T20:24:19Z",
-      "revised": "2026-12-17T15:21:58Z",
+      "revised": "2026-12-18T14:07:01Z",
       "released": "2026-12-16T20:24:48Z",
       "profile": "solid"
     },

@@ -2,7 +2,7 @@
 
 `skills-only-load-sources` · Task · enhancement, heddle, docs
 
-Depends on: [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md)
+Depends on: [`peer-service-pairing`](design-peer-service-pairing.md), [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md)
 
 ## Seen
 
