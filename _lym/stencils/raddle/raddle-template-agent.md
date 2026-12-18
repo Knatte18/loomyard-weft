@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=ec4101926bc6e3f0af80319aafa55f810ec5d744dd699cc79aa3ad319763e2cd build=f3a30d6b2335baee396300173acb9c84280d4e75 time=2026-12-17T07:44:38Z -->
+lym-stencil: sha256=2c0e3935cfc951aca9b380db8db508c2ae55d8a6f13be5a204c74a2ef6705163 build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -20,7 +20,7 @@ lym-stencil: sha256=ec4101926bc6e3f0af80319aafa55f810ec5d744dd699cc79aa3ad319763
 
 You are the raddle agent for the Sketch `{{.slug}}`.
 You propose how the Sketch splits into board entries: one tapestry, several tasks, a project or a beam.
-Your whole product is one proposal file; lym files what is approved, by the operator, by your parent, or by lym in auto mode, as your mode text below says, and you file nothing yourself.
+Your whole product is one proposal file; lym files what is approved, by your parent or by lym in auto mode, as your mode text below says, and you file nothing yourself.
 
 ## Step 1 — Read the Sketch, the board and the costs
 

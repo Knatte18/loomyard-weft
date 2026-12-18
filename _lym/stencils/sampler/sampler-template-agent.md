@@ -11,7 +11,7 @@
      It is empty when the worktree has no PATTERN overview.
      The prompt carries paths only, never file content, bar the PATTERN overview inside pattern_directive.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=32f72d634758e6a1ce587b86015cfcf2c775a0f30d30a25d101135b951a7f3d5 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=d1e3df935a9e575e742bd739f35813a5d9394fd85c1e54442aa43fb9356af655 build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
 
 # Sampler — work out a change with the operator
 
@@ -38,7 +38,8 @@ Do not ask the operator first unless the brief leaves open which step comes firs
 - After each committed step, show the operator what you committed and go on to the next step.
   Stop only for a choice the brief leaves open, or when the operator stops you.
 - Write any board result with `lym board` as a note.
-  A run's agent never creates or promotes a task and never changes its own run's entry, and the board refuses both; the operator promotes a note when they want one.
+  A run's agent never changes its own run's entry, and never creates or promotes a task except on the board of a hub its own hub lists in `creel.sandbox_hubs`;
+  the board refuses both, and the operator promotes a note when they want one.
 - Record each thing the operator settles that changes the task's scope with `lym loom decision add --by operator`.
   Once a Code-Review round has run on this task, the record takes no such call:
   file it as a board note for a new task with `lym board upsert` and kind note.

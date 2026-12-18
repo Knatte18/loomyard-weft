@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=0cbbbe53b1dd71446a0101a317dfcc30ceebe5567e39203e86d10d963ffe4da1 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=b06ca5e746f4a140637aca4bfa81b6df1caec87a759be955d0513b6c0be9dbcf build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
 
 # Plan-Review rubric
 
@@ -155,6 +155,7 @@ Do not flag any of the following as a finding:
 - **A card that files or promotes a task.**
   A card that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
   Its fix files the follow-up as a note.
+  A task filed or promoted on the board of a hub the run's own hub lists in `creel.sandbox_hubs` is not flagged.
 - **Card order.**
   A card that depends on something a later card does breaks the rule in `{{.specs_dir}}/loom/loom-plan-spec.md`'s "Plan vs. schedule" section; the finding names the card and the later card it depends on.
   A card that relies on an earlier card's result that no ref of either card shows, such as figures it measures, and does not list that card under `**After:**`, is a finding naming both cards.

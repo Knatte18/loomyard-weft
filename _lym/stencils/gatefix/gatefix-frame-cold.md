@@ -10,7 +10,7 @@
      and render as nothing when their own tier is inactive.
      parent_directive is also optional, rendered by internal/parentdirective.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=8316b6ef764d566909aa006901ed83ea9a9f72e58f9a91e122bb68cade6dcb89 build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
+lym-stencil: sha256=3a679cc1870b280627081d9ecc8bee44cae75d627dac12212e2fca7b8bd14210 build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
 
 # Cold gate fixer — starting COLD, inheriting nothing
 
@@ -37,7 +37,8 @@ It lints the working tree, your uncommitted edits included; give it the `--base`
 
 ## External tools and processes
 
-Learn how an external tool such as tmux behaves from a test in the repository that the gate runs, never from processes you start in the shell.
+Learn how an external tool such as tmux behaves from a test in the repository, in the tier the hub runs that tool's tests in, never from processes you start in the shell.
+Run that one test through `lym gate test --tier <that tier>` with its package and, after `--`, a filter that selects it, and check that the gate's report shows the test ran, not skipped.
 Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
 
 ## Your final action

@@ -24,7 +24,7 @@
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
      The literal `{` / `}` characters around {{.slug}} in the board-read example below are ordinary JSON punctuation, not template syntax;
      only `{{` begins a template action.
-lym-stencil: sha256=6fc7a9e935476c7bc90481705b5185b48eccd98545eacc3341cfb127c13d8a6a build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
+lym-stencil: sha256=a9e02d51a9b5f81e7ca3023e1dbb69d3beaa026810950fbc8e45ea89bbad1c68 build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
 
 # Discussion — interview, then write the decision record
 
@@ -181,11 +181,11 @@ Everything else in the worktree is read-only to you. In particular, never write,
 - **`_lym/shed/<slug>/`** — the phase machine's status file. The driver owns it; a write from here corrupts orchestration state.
 - **`_lym/plan/`** — a later phase's artifact, not yours.
 - **repository source files**, and **git history**: no `git add`, `git commit`, `git checkout`, `git restore`, or any other mutating git command.
-  Committing your two files is the loop owner's job, not yours.
+  Committing your three files is the loop owner's job, not yours.
 
 Read whatever you need — that is Step 2's whole point — but read it read-only.
 
-If a tool you are told to run fails because something outside those two files looks broken, **do not repair it**.
+If a tool you are told to run fails because something outside those three files looks broken, **do not repair it**.
 Say so plainly in `{{.support_log_path}}`'s `## Question ledger`, and, if it blocks Step 1 outright, stop and report that instead of working around it.
 A broken environment is a fact for the operator to act on;
 an agent that quietly fixes its own surroundings hides the fault and can change the behaviour of the very run it is part of.
