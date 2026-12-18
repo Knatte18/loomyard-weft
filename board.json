@@ -513,7 +513,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #496](https://github.com/Knatte18/loomyard/issues/496).\n\nWhat happened: in one run, Code-Burler-Review ended stuck and was routed to Code-Burler-Fix, after a goto back to Code-Burler-Review. Code-Burler-Fix then halted failed (anomaly producer-hard-failure), twice in the same run:\n\n```\nshedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree\n```\n\nHistory around it:\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n- Code-Burler-Review / goto\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n\nEarlier the same row halted blocked with \"bounce budget exhausted for Code-Burler-Fix\", so the failures may follow a resume or goto that kept stale round state.\n\nWhy abnormal: the review row routed to the fix row, so the fix row should find that review. The suggested way forward (goto Code-Burler-Review, resume) is the step the run had already taken once.\n\nWhat to do: check how the fix row decides a round has an accepted review after a goto or a resume, and whether a review routed stuck to the fix row is recorded as accepted for that round.\n\nProvenance: loomcli-core-landing-wiring/loom-halt-3.md, loomcli-core-landing-wiring/loom-halt-5.md, loomcli-core-landing-wiring/loom-halt-2.md, loomcli-core-landing-wiring/loom-halt-4.md",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-18T15:42:57Z",
       "revised": "2026-12-18T19:17:42Z",
       "released": "2026-12-16T18:31:56Z",
