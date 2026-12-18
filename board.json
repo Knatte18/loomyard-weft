@@ -1127,11 +1127,5 @@
       "name": "neve"
     }
   },
-  "foreign_waits": {
-    "ten:lym-agent-nuget-in-private-home": {
-      "handle": "T1",
-      "state": "done"
-    }
-  },
   "draft_status": true
 }
