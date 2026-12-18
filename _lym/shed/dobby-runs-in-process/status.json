@@ -1,13 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
-  "pending_by": "shed",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept dobby-runs-in-process`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `dobby-runs-in-process` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept dobby-runs-in-process\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
     "last": "Code-Bouncer → awaiting",
-    "wait": ""
+    "wait": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept dobby-runs-in-process`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -243,6 +243,14 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Code-Bouncer/20261218T195013.227947698Z-3"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-18T19:52:51Z",
+      "started_at": "2026-12-18T19:52:51Z",
+      "by": "shed"
     }
   ],
   "product": {
