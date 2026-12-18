@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:45:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:45:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-service-pairing
@@ -1197,6 +1197,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:45 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:44 settle by ly:AUTONOMY: started the intake agent ly:intake over #504, #503, #502, because the intake row gives the module the timed intake
 - 12-18 18:43 board-write by operator: changed R2 peer-machines-live-trial: depends_on; changed T7 peer-watch-relea-followup-e1f1b8: depends_on; changed T19 skills-only-load-sources: depends_on; changed P3 unattended-nights: order; changed T6 pattern-md-at-headroom: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T17 peer-service-pairing; removed T27 finalize-parent-lock-rehalt-loop
 - 12-18 18:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
