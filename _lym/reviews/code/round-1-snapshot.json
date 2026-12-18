@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "4adfacc98c1064364b3a4eac74b116bcb0a36a05",
+  "added_decisions": [
+    {
+      "title": "Close as overtaken by d2661462a",
+      "digest": "0025012bb428cb001ee37d97c85df522e4a96caadfc45d156da114b93c593201"
+    },
+    {
+      "title": "No test seam: the merge base d2661462a already fixes the bug, so no test can fail there",
+      "digest": "018e6e292f4f0eec21113e18c18834e4dd62e3422bd4d7ff7da4d4e25e2b8188"
+    }
+  ]
+}
