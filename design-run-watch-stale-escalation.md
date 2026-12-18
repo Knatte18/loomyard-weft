@@ -1,6 +1,6 @@
 # Run-watch forwards an escalation the arbiter already settled
 
-`run-watch-stale-escalation` · Task · bug, dobby, arbiter · draft
+`run-watch-stale-escalation` · Task · bug, dobby, arbiter
 
 Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md), [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md), [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md), [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`triage-line-undelivered`](design-triage-line-undelivered.md), [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md), [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
 
