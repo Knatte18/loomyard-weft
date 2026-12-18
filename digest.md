@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:39:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:40:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-grants-by-c0d30c-decisions
+
+- 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
+- 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## weave-batch-skew-misclassed
 
@@ -269,11 +275,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:04 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of gate-speed in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
-## T26 tent-grants-by-c0d30c-decisions
-
-- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
-- 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## tent-grants-by-tool-query
 
