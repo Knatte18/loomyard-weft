@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:16:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:16:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-lookups-in-process
 
+- 12-18 08:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F3 keeps the stamp-guarded process-wide parse cache, since one gitexec call reads one directory and only a keep across calls reaches across worktrees; the fixer names the one-tick bound where the worktree listing documents its read. F4 accepts the recorded baselines as the before figures; the fixer restates the Result section to say so and to give the excess over the 10,807 counted lookups its known cause, or name it as possible baseline drift. F1, F2, F5, F6 were fixed this round and go to round 2's re-review.
 - 12-18 07:35 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9098 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
 - 12-18 07:35 settle by ly:AUTONOMY: handed question #9098 on to ly:orch, because the answerer escalated: The entry's Measure section asks for the result in git calls and processes of the seven packages from `lym gate report`'s `package_costs`. It does not say how many gate calls the run may spend, which tier or flags to use, or whether a second call is allowed. The decision record has empty Scope, Decisions and Constraints sections, so it sets no limit either. The asker calls the first run "the allowed call", so a limit was granted somewhere outside these records. Whether that grant covers a second identical run is not stated, and I am in doubt. This falls under "You are in doubt".
