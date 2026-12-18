@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, with no refusal named. The one decision finding, F3, asks whether the darn-guards marker on the dead-code guard should be backed by documentation (a) or by adding darn-guards to the template's default gates (b). Decision A in the record settles the marker itself; it does not ask for the guard pass on every new hub. The template's own comment says the key is opt-in, so (b) would be wider than the entry's goal. I ruled the narrower option (a): keep the marker and the template, and state the bound in pattern/PATTERN-test-only-code.md. That gives the fixer work, so I continued the segment with F3 ruled in scope. The continue also lets round 2 re-review the round-1 fix of the gating F1 (design, MEDIUM), which the judge's CONTINUE verdict calls for.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue gates-skip-guards-and-new-tests --in-scope F3 --why \"Arbiter ruling on F3: keep the darn-guards marker and leave the template's default gates without darn-guards (option b would turn the guard pass on for every new hub, wider than the entry's goal); the fixer takes option (a), stating in pattern/PATTERN-test-only-code.md after the marker line that every hub of this repository declares gate.gates.darn-guards, since a marker naming an undeclared key refuses the gate. Continue also re-reviews the round-1 fix of the gating F1.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/gates-skip-guards-and-new-tests/_lym/shed/gates-skip-guards-and-new-tests/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/gates-skip-guards-and-new-tests/_lym/shed/gates-skip-guards-and-new-tests/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step gates-skip-guards-and-new-tests --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Keep the darn-guards marker and leave darn-guards out of internal/gateslot/template.yaml's default gates. The fixer adds, after the marker line in pattern/PATTERN-test-only-code.md, that every hub of this repository declares gate.gates.darn-guards, since a marker naming an undeclared key refuses the gate."
+    }
+  ]
+}
