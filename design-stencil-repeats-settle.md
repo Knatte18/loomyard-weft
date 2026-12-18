@@ -1,6 +1,6 @@
 # Settle the stencil texts that disagree and guard against new copies
 
-`stencil-repeats-settle` · Task · enhancement, stencil, pattern
+`stencil-repeats-settle` · Task · enhancement, stencil, pattern · starting · Worktree-Create
 
 ## Source
 
