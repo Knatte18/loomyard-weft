@@ -3,6 +3,7 @@
   "state": "awaiting",
   "error": "bouncer Discussion-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/reviews/discussion/round-1-escalation.md; record the answer with `lym loom decision add tent-grants-by-c0d30c-decisions`, then decide with `lym loom circling accept tent-grants-by-c0d30c-decisions` or `lym loom circling continue tent-grants-by-c0d30c-decisions`, then run `lym loom resume` in the task worktree to resume",
   "parent_notice": "Review segment of task `tent-grants-by-c0d30c-decisions` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/tent-grants-by-c0d30c-decisions/_lym/reviews/discussion/round-1-escalation.md` with a one-shot fork. Way forward: record each answer with \"lym loom decision add tent-grants-by-c0d30c-decisions --by parent\", one entry per answered finding, then decide with \"lym loom circling accept tent-grants-by-c0d30c-decisions\" or \"lym loom circling continue tent-grants-by-c0d30c-decisions\".",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
