@@ -1,0 +1,16 @@
+{
+  "slug": "neve-gate-parallelism-bench",
+  "handle": "T33",
+  "title": "Measure gate parallelism on Neve at -p 4, 6 and 8",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a229e2ff43abce6dc3d1574364a1e2f4764735fc",
+  "landing_time": "2026-12-18T07:36:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
