@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:40:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:40:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-gate-reruns-same-head
@@ -752,7 +752,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:43 settle by ly:AUTONOMY: relayed the answerer's answer to question #8945 to ly:host-step-one-confinement:darn, because the answerer answered within the run's records
 - 12-17 11:43 settle by ly:AUTONOMY: started an answerer for question #8945 from ly:host-step-one-confinement:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 11:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8938 to ly:host-step-one-confinement:darn, because the orch answered the forward of the question
-- 12-17 11:40 settle by ly:orch: decision add: One more after measurement, because The approved after run failed on two bugs since fixed, so it gives no after figure from a passing run.
 
 ## lym-dir-outside-anchor
 
@@ -769,6 +768,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 11:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:38 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
