@@ -1,19 +1,19 @@
 # Card 1 — parked-ports-by-boot
 
 **Create:**
-- `plan:lymnet/netdirs#FarmSetupRecordDir` -> `const FarmSetupRecordDir = "/var/lib/lymfarm-setup"`
-- `plan:lymnet/netdirs#PeerSetupRecordName` -> `const PeerSetupRecordName = "peer-setup.json"`
-- `plan:lymnet/netdirs#WindowsSetupRecordName` -> `const WindowsSetupRecordName = "windows-setup.json"`
-- `plan:lymnet/netdirs#BootIDFile` -> `const BootIDFile = "/proc/sys/kernel/random/boot_id"`
-- `plan:lymnet/peerengine#PeerSetupRevision` -> `const PeerSetupRevision = 1`
-- `plan:lymnet/peerengine#KeysDropInRevision` -> `const KeysDropInRevision = 1`
-- `plan:lymnet/peerengine#SetupRecord` -> `type SetupRecord struct`
-- `plan:lymnet/peerengine#SetupRecords` -> `type SetupRecords struct`
-- `plan:lymnet/peerengine#ReadSetupRecords` -> `func ReadSetupRecords(dirs Dirs) (SetupRecords, error)`
-- `plan:lymnet/peerengine#readBoot` -> `func readBoot(dirs Dirs) (string, bool)`
-- `plan:lymnet/peerengine#parkFreed` -> `func parkFreed(entry RevokedPeer, setup SetupRecords, boot string) bool`
-- `plan:lymnet/peerengine#dropFreedParks` -> `func dropFreedParks(dirs Dirs, record Record) Record`
-- `plan:lymnet/peerengine#parkedWayForward` -> `func parkedWayForward(setup SetupRecords) string`
+- `lymnet/netdirs#FarmSetupRecordDir`
+- `lymnet/netdirs#PeerSetupRecordName`
+- `lymnet/netdirs#WindowsSetupRecordName`
+- `lymnet/netdirs#BootIDFile`
+- `lymnet/peerengine#PeerSetupRevision`
+- `lymnet/peerengine#KeysDropInRevision`
+- `lymnet/peerengine#SetupRecord`
+- `lymnet/peerengine#SetupRecords`
+- `lymnet/peerengine#ReadSetupRecords`
+- `lymnet/peerengine#readBoot`
+- `lymnet/peerengine#parkFreed`
+- `lymnet/peerengine#dropFreedParks`
+- `lymnet/peerengine#parkedWayForward`
 
 **Edit:**
 - `lymnet/peerengine#Dirs`

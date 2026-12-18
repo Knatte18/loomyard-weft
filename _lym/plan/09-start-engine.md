@@ -29,7 +29,7 @@
 **Uses:**
 - `plan:lymnet/peerengine#WriteRootSteps`
 - `plan:lymnet/peerengine#SyncPolicy`
-- `plan:lymnet/peerengine#ReadSetupRecords`
+- `lymnet/peerengine#ReadSetupRecords`
 - `lymnet/peerengine_test#machineDirs`
 
 **After:**

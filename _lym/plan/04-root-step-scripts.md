@@ -53,7 +53,7 @@
 - `lymnet/peerengine#installServerScript`
 - `lymnet/farmserve_test#loginMachine`
 - `lymnet/farmserve_test#loginOffer`
-- `plan:lymnet/peerengine#PeerSetupRevision`
+- `lymnet/peerengine#PeerSetupRevision`
 - `plan:lymnet/peerengine#FarmKeysMode`
 
 **After:**
