@@ -9472,3 +9472,4 @@
 {"time":"2026-12-18T10:40:09.884585146Z","id":"be8b1fab5bc22172","machine":"neve","actor":"ly:DOBBY","slug":"hubforge-pair-templates","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T10:40:10.894159328Z","id":"2dcff4faee34860b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-18T10:40:18.844490689Z","id":"1283a1611a3d87b3","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #492, #491","why":""}
+{"time":"2026-12-18T10:40:20.791527325Z","id":"1046c92d72323acc","machine":"neve","actor":"ly:AUTONOMY","slug":"costkit-kernel-counts","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
