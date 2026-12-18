@@ -1,6 +1,6 @@
 # Settle the stencil texts that disagree and guard against new copies
 
-`stencil-repeats-settle` · Task · enhancement, stencil, pattern · starting · Open-IDE
+`stencil-repeats-settle` · Task · enhancement, stencil, pattern · running · Preflight
 
 ## Source
 
