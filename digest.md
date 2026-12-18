@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:51:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:53:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-triage-start-verb
+
+- 12-18 11:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6 (unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree, since D8 has the dobby conclude the agent from the record and only the prime's or a beam's dobby does, and D8 reads notes under the worktree's beam; it leaves no fixer work. Continue rather than accept: the judge's verdict is CONTINUE and the fixer answered F3, F4 and F7 differently and F2 and F5 with new code, so round 2 re-reviews them under its focus.
+- 12-18 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## timed-calls-on-farm
 
@@ -313,11 +319,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
 - 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
 - 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
-
-## board-triage-start-verb
-
-- 12-18 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## tmuxkit-closure-cut
 
