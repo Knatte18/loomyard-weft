@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 08:36 UTC; every age below is as of then.
+Rendered 2026-12-18 08:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 12d 11h left, until Dec 30 19:48 UTC; `B [2]` 10d 1h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 12d 11h left, until Dec 30 19:48 UTC; `B [2]` 10d left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -49,17 +49,17 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The dobby spawns no pass for a run with nothing to do**<br>• Every 30 s the dobby spawns a batten run and two batten step processes per run, about two cores on Neve | [`dobby-pass-wave-cpu`](design-dobby-pass-wave-cpu.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 46m<br>45m | dobby, batten |
+| T4 | **The dobby spawns no pass for a run with nothing to do**<br>• Every 30 s the dobby spawns a batten run and two batten step processes per run, about two cores on Neve | [`dobby-pass-wave-cpu`](design-dobby-pass-wave-cpu.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 49m<br>49m | dobby, batten |
 | T35 | **Cut the import closure every test pulls in through tmuxkit**<br>• 273 of 274 test packages import tmuxkit, so a change to lymdirs, fsx or logger runs the whole tree. | [`tmuxkit-closure-cut`](design-tmuxkit-closure-cut.md) | darn · solid | landing · Finalize | neve | `B [2]` | 17h<br>17h | testkit, gate |
 | T38 | **Read remote URLs and repository config in process**<br>• git config --list and remote get-url are 20 percent of the heavy test packages git processes, and run in production too. | [`git-lookups-in-process`](design-git-lookups-in-process.md) | darn | landing · Finalize | neve | `B [2]` | 17h<br>17h | git, gate |
 | T39 | **Count I/O, page faults and context switches per test package**<br>• CPU time rises with load; add kernel child counts that hold across machines and loads to costkit. | [`costkit-kernel-counts`](design-costkit-kernel-counts.md) | darn | Code-Burler-Fix | neve | `B [2]` | 17h<br>17h | testkit, gate |
-| T49 | **Report the local rerun of farm-skipped tests apart from the farm record** | [`farm-skipped-tes-followup-03762e`](design-farm-skipped-tes-followup-03762e.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | gate, farm |
+| T49 | **Report the local rerun of farm-skipped tests apart from the farm record** | [`farm-skipped-tes-followup-03762e`](design-farm-skipped-tes-followup-03762e.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, farm |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T37 | **Build pairs into hubforge templates once per test binary**<br>• Fixture git is 52 percent of seven git-heavy packages, most of it a pair built per test; build pairs into shared templates. | [`hubforge-pair-templates`](design-hubforge-pair-templates.md)<br>[Sketch](decision-hubforge-pair-templates.md) | raddle |  | 3 |  | 17h<br>43m | testkit, fabric, gate |
+| T37 | **Build pairs into hubforge templates once per test binary**<br>• Fixture git is 52 percent of seven git-heavy packages, most of it a pair built per test; build pairs into shared templates. | [`hubforge-pair-templates`](design-hubforge-pair-templates.md)<br>[Sketch](decision-hubforge-pair-templates.md) | raddle |  | 3 |  | 17h<br>47m | testkit, fabric, gate |
 
 ### Layer A (2)
 
@@ -137,7 +137,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | `draft` **Keep a farm's running release the caller does not hold** | [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md) | darn · solid |  |  |  | 21m<br>21m | farm, deploy |
+| T21 | `draft` **Keep a farm's running release the caller does not hold** | [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md) | darn · solid |  |  |  | 25m<br>24m | farm, deploy |
 
 ### Operator steps (1)
 
@@ -161,13 +161,13 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | F2 |  | 17h<br>19m |  |
+| R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | F2 |  | 17h<br>22m |  |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Give each tent its own /tmp and scratch home** | [`tent-private-mounts`](design-tent-private-mounts.md) |  | 1h<br>19m | shuttle |
+| E2 |  | **Give each tent its own /tmp and scratch home** | [`tent-private-mounts`](design-tent-private-mounts.md) |  | 1h<br>22m | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (25)
 
@@ -216,7 +216,7 @@ Owner `neve`
 | T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17 |  |  | 17h<br>17h | farm, cleanup |
 | T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | T13<br>T10<br>T24<br>T25<br>T26<br>T12 |  |  | 1d<br>1d | dobby, loom |
 | T36 | **Let a run session set the profile of a task it files on a sandbox hub**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) | darn | T10<br>T24<br>T25<br>T26<br>T18 |  |  | 1d<br>2h | board |
-| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | T13<br>T10<br>T25<br>T26<br>T44 |  |  | 52m<br>51m | orch, tender |
+| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | T13<br>T10<br>T25<br>T26<br>T44 |  |  | 56m<br>55m | orch, tender |
 
 ### Layer F (3)
 
@@ -224,7 +224,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | T10<br>T12<br>T27<br>T48 |  |  | 18h<br>1h | loom |
 | T23 | **Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T35<br>T37<br>T38<br>T39<br>T7<br>T1<br>T16<br>T17<br>T3 |  |  | 2h<br>1h | gate, parsers, testkit, farm |
-| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | T36<br>T10<br>T24<br>T25<br>T26<br>T18 |  |  | 58m<br>57m | board |
+| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | T36<br>T10<br>T24<br>T25<br>T26<br>T18 |  |  | 1h<br>1h | board |
 
 ### Layer G (1)
 
@@ -255,10 +255,10 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 11d<br>2d | codex, shuttle |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 11d<br>3d | codex, shuttle |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 49m<br>49m |  |
+| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 52m<br>52m |  |
