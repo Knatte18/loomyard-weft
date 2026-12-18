@@ -261,7 +261,11 @@
       "output": "",
       "at": "2026-12-18T16:12:00Z",
       "started_at": "2026-12-18T15:50:32Z",
-      "budget_exempt": true
+      "budget_exempt": true,
+      "class": "landing",
+      "settle": "operator",
+      "halts_at_row": 3,
+      "halt": "Finalize/20261218T161201.662258763Z-4"
     }
   ],
   "product": {
