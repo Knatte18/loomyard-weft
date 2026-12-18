@@ -2,8 +2,6 @@
 
 `finalize-parent-lock-rehalt-loop` · Task · bug, landing, tender, loom
 
-Depends on: [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md)
-
 Imported from [issue #500](https://github.com/Knatte18/loomyard/issues/500).
 
 What happened: a run at Finalize halted four times in a row while waiting for the parent lock on `main` held by another run.
