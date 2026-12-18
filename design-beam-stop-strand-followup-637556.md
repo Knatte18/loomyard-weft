@@ -2,6 +2,8 @@
 
 `beam-stop-strand-followup-637556` · Task · enhancement, dobby · draft
 
+Depends on: [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md), [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md), [`dobby-runs-in-process`](design-dobby-runs-in-process.md), [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md)
+
 A run whose loop lym beam stop ended for resumption is re-stepped when the next dobby's pass is the first to find the dead loop.
 If a caller outside a Go driver reports the dead loop first, the run is written failed with cause loop-ended-by-lym-for-resume.
 The next dobby's pass then skips the run and leaves it halted.
