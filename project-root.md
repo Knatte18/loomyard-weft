@@ -80,9 +80,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | T21 |  | 15h<br>15h |  |
 
-## Enhancements (2)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 11d<br>2d | codex, shuttle |
-| E2 |  | **Scoper none silently skips a nested Go module's tests** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) |  | 0m<br>0m | gate |
+| E2 |  | **Scoper none silently skips a nested Go module's tests** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) |  | 1m<br>1m | gate |
+| E3 |  | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) |  | 0m<br>0m | gate, burler, loom |

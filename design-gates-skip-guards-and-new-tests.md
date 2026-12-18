@@ -1,0 +1,31 @@
+# Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round
+
+`gates-skip-guards-and-new-tests` · Note · enhancement, gate, burler, loom
+
+Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).
+
+## What happened
+
+Two runs found breakage from their own earlier steps only during a code-review fix round, because no gate before it had run the tier that shows it.
+
+Guards tier:
+
+> The first `--guards` run failed on a test-only-code guard that the range had broken before this round, since its first commit removed the last production callers of two exported functions.
+> The review did not raise it, and clearing it meant removing both and moving their tests before any finding could be committed.
+
+tier2:
+
+> The tier2 sandbox smoke flow had never passed as reviewed: the board upsert lacked a type label, and its pusher outlived the package.
+> Both surfaced only when F3 asked for one run of the subtest.
+> The round's gate calls run tier0 and guards, so neither the implementing step nor the review showed it.
+
+## Why it is abnormal
+
+A test that has never passed, or a guard the run broke, gets through implementation and review unseen.
+The fix round then has to repair it before it can commit its findings.
+
+## What to do
+
+Have the implementing gates run the guards tier, and run once every test a run adds or changes in whatever tier it belongs to (or report it as not run, so the review sees that).
+
+Provenance: host-step-one-confinement/burler-code-r1.md, sandbox-verb-broker/burler-code-r1.md
