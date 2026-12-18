@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-18T14:58:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## burler-fork-audit-bare-repo-push
+
+- 12-18 14:58 landing by ly:DOBBY: burler-fork-audit-bare-repo-push: landed as bc805978b9d3
+- 12-18 14:35 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T54 burler-fork-audit-bare-repo-push: depends_on
+- 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
+- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
+- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
+
 ## autonomy-two-lev-followup-a5f6b1
 
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
@@ -140,14 +149,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
 - 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: depends_on, because Waits of B5 as the triage line lists them.
 - 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: body, handle B5 → T47, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one, B5: darn light, the fork command check.
-
-## burler-fork-audit-bare-repo-push
-
-- 12-18 14:35 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T54 burler-fork-audit-bare-repo-push: depends_on
-- 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
-- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
 
 ## T14 planparser-exten-followup-8869ec
 
