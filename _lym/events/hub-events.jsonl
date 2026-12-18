@@ -9202,3 +9202,4 @@
 {"time":"2026-12-18T15:36:34.391386839Z","id":"22ea7ecc579f099d","machine":"neve","actor":"tackler","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"driver restep at blocked of Finalize: tackler resume, to Finalize","why":""}
 {"time":"2026-12-18T15:37:05.732575741Z","id":"9e38a9a3bde5d65f","machine":"neve","actor":"tackler","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"driver spawn at blocked of Finalize: tackler spawned, to attempt-2","why":""}
 {"time":"2026-12-18T15:37:05.930718835Z","id":"095fca73faf5443c","machine":"neve","actor":"tackler","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"driver restep at blocked of Finalize: tackler resume, to Finalize","why":""}
+{"time":"2026-12-18T15:37:34.65540784Z","id":"043391007712f924","machine":"neve","actor":"tackler","slug":"hubforge-batten-beam-board-fab","kind":"settle","what":"driver spawn at blocked of Finalize: tackler spawned, to attempt-3","why":""}
