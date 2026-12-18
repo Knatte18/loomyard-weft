@@ -1,0 +1,16 @@
+{
+  "slug": "planparser-exten-followup-8869ec",
+  "handle": "T14",
+  "title": "CardPackages lists a path written then removed within one gated card set",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "10a80ec9a514253254384bea069ef9e224b71a1b",
+  "landing_time": "2026-12-18T17:40:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
