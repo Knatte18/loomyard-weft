@@ -1,6 +1,6 @@
 # Failures present before code review surface only when the fixer's gate runs
 
-`bouncer-gate-misses-guards` · Note · bug, gate, burler
+`bouncer-gate-misses-guards` · Task · bug, gate, burler · draft
 
 Imported from [issue #498](https://github.com/Knatte18/loomyard/issues/498).
 
