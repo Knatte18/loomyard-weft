@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:14:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:14:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## batten-fabric-test-restructure
 
+- 12-18 16:14 settle by ly:orch: decision add: Measurement calls and targets for the battencli and fabriccli restructure, because git_calls counts do not depend on the host, so the farm-first rule holds for the before and after runs and keeps Neve unloaded; a census writes its file into the calling tree, so only the census calls run local. The target comes from the run whose D7 moved fabriccli here, and battencli's fall already met its own target in that run.
 - 12-18 16:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:14 settle by ly:RELAY: handed question #9425 on to ly:orch, because the answerer escalated: The record does not answer this, and the case is a grant it does not state plus a design choice it leaves open. The goal (decision-record.md lines 17-18) says fabriccli's tier2 git calls fall by "the target that run's record set". It names no number, no measurement calls and no call limit; the 500 and the 250 come from hubforge-batten-beam-board-fab's record, which is another run's state. The plan directory does not exist, so no plan states a call budget either. Allowing 6 calls plus 2 repeats would grant what the entry and record do not state. The asked `--host local` is not backed either: `lym gate timed-host-rule` says `--host farm` when the hub has a farm peer serving the language, and local only when no farm serves the package or the decision record names local times; this record names none. Whether a farm serves Go here is a view across runs and config that the answerer does not have. A numeric or pass/fail target for battencli is a design choice the record leaves open: the goal sets a target only for fabriccli. The orch should confirm the fabriccli target figure, the measurement call budget, the `--host` value, and whether battencli gets a target or only a before/after report.
 - 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
