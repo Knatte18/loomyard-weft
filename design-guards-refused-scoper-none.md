@@ -1,6 +1,6 @@
 # Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent
 
-`guards-refused-scoper-none` · Task · bug, gate, burler, shed · running · Preflight
+`guards-refused-scoper-none` · Task · bug, gate, burler, shed · running · Record-Write
 
 Two fixes in the burler fix half (`internal/burlerengine`).
 
