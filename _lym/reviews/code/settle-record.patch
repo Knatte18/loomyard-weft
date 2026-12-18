@@ -1,0 +1,380 @@
+diff --git a/internal/batcher/dag.go b/internal/batcher/dag.go
+index ce0fc5d8a..caaab0cb5 100644
+--- a/internal/batcher/dag.go
++++ b/internal/batcher/dag.go
+@@ -80,7 +80,7 @@ func (b dagBatcher) Batch(plan *planparser.Plan, cards []planparser.Card, sizes
+ 	graph := buildCardGraph(plan, cards)
+ 	footprints := make([]map[string]bool, len(cards))
+ 	for i, card := range cards {
+-		footprints[i] = cardFootprint(plan, card)
++		footprints[i] = cardFootprint(plan, card, sizes)
+ 	}
+ 
+ 	batchOf := make([]int, len(cards))
+@@ -178,14 +178,14 @@ func bestCandidate(graph cardGraph, batchOf []int, tooLarge []bool, members []in
+ }
+ 
+ // cardFootprint returns the files card's targets and Uses name and the directories of its targets, one key each.
+-func cardFootprint(plan *planparser.Plan, card planparser.Card) map[string]bool {
++func cardFootprint(plan *planparser.Plan, card planparser.Card, sizes SizeSource) map[string]bool {
+ 	footprint := map[string]bool{}
+ 	for _, ref := range slices.Concat(cardTargets(card), card.Targets, card.Uses) {
+ 		if file, ok := planparser.RefFile(plan, ref); ok {
+ 			footprint["file:"+file] = true
+ 		}
+ 	}
+-	for _, targetDir := range planparser.CardTargetDirs(plan, card) {
++	for _, targetDir := range planparser.CardTargetDirs(plan, card, sizes.IsFile) {
+ 		footprint["dir:"+targetDir.Dir] = true
+ 	}
+ 	return footprint
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index 98f1d1ba2..24e51e445 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -44,7 +44,8 @@
+ //
+ // The estimator (estimate.go) predicts how full a fork's context gets without running it,
+ // so a cost-model batchifier can keep every fork inside the model's window.
+-// A SizeSource supplies the worktree facts it weighs: a file's line count and a directory's test files.
++// A SizeSource supplies the worktree facts it weighs:
++// a file's line count, a directory's test files, and whether a path is a file.
+ // DiskSizes reads them from a given worktree root.
+ // A ref that names no file, such as a code symbol under a language with no glyph alphabet, adds no file read.
+ // A fork inherits the orchestrating session's context.
+diff --git a/internal/batcher/estimate.go b/internal/batcher/estimate.go
+index 7357502e6..5636da04f 100644
+--- a/internal/batcher/estimate.go
++++ b/internal/batcher/estimate.go
+@@ -26,6 +26,9 @@ type SizeSource interface {
+ 	// TestFiles lists the *_test.go files directly in dir;
+ 	// an absent dir has none.
+ 	TestFiles(dir string) ([]string, error)
++
++	// IsFile reports whether path exists and is not a directory.
++	IsFile(path string) bool
+ }
+ 
+ // DiskSizes returns a SizeSource over the worktree rooted at the absolute root.
+@@ -33,7 +36,7 @@ func DiskSizes(root string) SizeSource {
+ 	return diskSizes{root: root}
+ }
+ 
+-// diskSizes reads line counts and test-file lists from the worktree directory at root.
++// diskSizes answers a SizeSource's reads from the worktree directory at root.
+ type diskSizes struct {
+ 	root string
+ }
+@@ -70,6 +73,11 @@ func (d diskSizes) TestFiles(dir string) ([]string, error) {
+ 	return files, nil
+ }
+ 
++func (d diskSizes) IsFile(relPath string) bool {
++	info, err := os.Stat(d.absolute(relPath))
++	return err == nil && !info.IsDir()
++}
++
+ func (d diskSizes) absolute(relPath string) string {
+ 	return filepath.Join(d.root, filepath.FromSlash(relPath))
+ }
+@@ -365,7 +373,7 @@ func loadCard(plan *planparser.Plan, card planparser.Card, sizes SizeSource, w W
+ 	}
+ 
+ 	testFiles := map[string]bool{}
+-	for _, targetDir := range planparser.CardTargetDirs(plan, card) {
++	for _, targetDir := range planparser.CardTargetDirs(plan, card, sizes.IsFile) {
+ 		readSet["package:"+targetDir.Dir] = w.PackageContext
+ 		readSet["tests:"+targetDir.Dir] = w.PackageContext
+ 		files, err := sizes.TestFiles(targetDir.Dir)
+diff --git a/internal/batcher/estimate_test.go b/internal/batcher/estimate_test.go
+index efbe182ea..85c849d2f 100644
+--- a/internal/batcher/estimate_test.go
++++ b/internal/batcher/estimate_test.go
+@@ -31,6 +31,11 @@ func (f fakeSizes) TestFiles(dir string) ([]string, error) {
+ 	return f.testFiles[dir], nil
+ }
+ 
++func (f fakeSizes) IsFile(path string) bool {
++	_, ok := f.lines[path]
++	return ok
++}
++
+ // testWeights are distinct round coefficients, so a hand-computed peak pins each one entering once.
+ var testWeights = batcher.Weights{
+ 	Orientation:      10,
+@@ -67,6 +72,7 @@ func TestPeakContext(t *testing.T) {
+ 			"internal/a/b.go":   50,
+ 			"internal/b/b.go":   50,
+ 			"internal/s/s.go":   10,
++			"internal/a/status": 10,
+ 			"internal/big/b.go": 1000,
+ 			"_lym/plan/01-x.md": 40,
+ 		},
+@@ -101,6 +107,11 @@ func TestPeakContext(t *testing.T) {
+ 			cards: []planparser.Card{editCard(1, []string{"internal/a#Run", "internal/a_test#TestRun"})},
+ 			want:  startup + (2*3 + 2*4) + 7 + 7,
+ 		},
++		{
++			name:  "an extensionless file target counts its parent directory",
++			cards: []planparser.Card{editCard(1, []string{"internal/a/status"})},
++			want:  startup + (3 + 2*4) + 7 + 7,
++		},
+ 		{
+ 			name:  "a nonexistent target weighs nothing but counts its messages",
+ 			cards: []planparser.Card{editCard(1, []string{"internal/new/n.go"})},
+@@ -224,6 +235,7 @@ func TestPeakContext(t *testing.T) {
+ // TestDiskSizes asserts DiskSizes counts the lines of present files and reports absent ones as missing.
+ // It also asserts DiskSizes lists only the *_test.go files directly in a directory.
+ // An absent directory lists none.
++// Only an existing non-directory reads as a file.
+ func TestDiskSizes(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -268,6 +280,20 @@ func TestDiskSizes(t *testing.T) {
+ 		}
+ 	}
+ 
++	fileTests := []struct {
++		path string
++		want bool
++	}{
++		{"internal/a/sub/s_test", true},
++		{"internal/a/sub", false},
++		{"internal/absent", false},
++	}
++	for _, tt := range fileTests {
++		if got := sizes.IsFile(tt.path); got != tt.want {
++			t.Errorf("IsFile(%q) = %v; want %v", tt.path, got, tt.want)
++		}
++	}
++
+ 	dirTests := []struct {
+ 		dir  string
+ 		want []string
+diff --git a/internal/planparser/cardpackages_test.go b/internal/planparser/cardpackages_test.go
+index 693493464..bf2fb39dc 100644
+--- a/internal/planparser/cardpackages_test.go
++++ b/internal/planparser/cardpackages_test.go
+@@ -18,9 +18,11 @@ func TestCardPackages(t *testing.T) {
+ 
+ 	worktree := t.TempDir()
+ 	for name, content := range map[string]string{
+-		"tools/go.mod":          "module example.com/tools\n",
+-		"internal/disk/disk.go": "package disk\n",
+-		"stencils/x.md":         "x\n",
++		"tools/go.mod":                  "module example.com/tools\n",
++		"internal/disk/disk.go":         "package disk\n",
++		"stencils/x.md":                 "x\n",
++		"internal/disk/record":          "x\n",
++		"internal/disk/testdata/record": "x\n",
+ 	} {
+ 		path := filepath.Join(worktree, filepath.FromSlash(name))
+ 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+@@ -89,6 +91,11 @@ func TestCardPackages(t *testing.T) {
+ 			cards: []planparser.Card{card(1, edit("internal/disk"))},
+ 			want:  []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/disk"}}},
+ 		},
++		{
++			name:  "a file with no extension counts for the directory above it",
++			cards: []planparser.Card{card(1, edit("internal/disk/record#", "internal/disk/testdata/record#"))},
++			want:  []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/disk"}}},
++		},
+ 		{
+ 			name:  "a repeated directory is listed once",
+ 			cards: []planparser.Card{card(1, edit("internal/a/a.go")), card(2, edit("internal/a/b.go", "internal/b/b.go"))},
+diff --git a/internal/planparser/targetdirs.go b/internal/planparser/targetdirs.go
+index 9cd90fb42..3d227b3ed 100644
+--- a/internal/planparser/targetdirs.go
++++ b/internal/planparser/targetdirs.go
+@@ -31,8 +31,12 @@ type TargetDir struct {
+ // An external test package's unit maps to its package directory.
+ // A Rename group contributes its pairs' New side alone.
+ // Uses is excluded, since it is read rather than written.
++// isFile reports whether a slash-separated worktree-relative path is a file on disk.
++// A target spelled as a directory that isFile accepts is a file with no extension:
++// it counts for the directory above it, and does not name Go source.
++// A member glyph or handle names a package and never a file, so it keeps its directory.
+ // A nil plan reads as the default language.
+-func CardTargetDirs(plan *Plan, card Card) []TargetDir {
++func CardTargetDirs(plan *Plan, card Card, isFile func(path string) bool) []TargetDir {
+ 	if plan == nil {
+ 		plan = &Plan{}
+ 	}
+@@ -44,6 +48,10 @@ func CardTargetDirs(plan *Plan, card Card) []TargetDir {
+ 		if !ok {
+ 			return
+ 		}
++		// A ref without a file extension reads as a directory, and only the disk tells that it is a file.
++		if _, member := RefMember(plan, raw); !member && isFile(dir) {
++			dir, namesGo = path.Dir(dir), false
++		}
+ 		entry, seen := byDir[dir]
+ 		if !seen {
+ 			entry = &TargetDir{Dir: dir, DeleteOnly: true}
+@@ -93,6 +101,7 @@ type ModulePackages struct {
+ // The cards then removed that package.
+ // It also drops out when it neither names Go source nor directly holds a .go file in worktree,
+ // so a stencil or doc folder never reaches `go test`.
++// A target that is a file on disk with no extension counts for the directory above it, and does not name Go source.
+ // A directory belongs to a nested module as the plan stands once the last card in cards has run.
+ func CardPackages(plan *Plan, cards []Card, worktree string) []ModulePackages {
+ 	if len(cards) == 0 {
+@@ -116,16 +125,16 @@ func CardPackages(plan *Plan, cards []Card, worktree string) []ModulePackages {
+ 	root := ModulePackages{Dir: "."}
+ 	var nested []ModulePackages
+ 	for _, card := range cards {
+-		for _, td := range CardTargetDirs(plan, card) {
+-			dirPath := filepath.Join(worktree, filepath.FromSlash(td.Dir))
+-			holdsGo := holdsGoFile(dirPath)
+-			removedPackage := removedFrom[td.Dir] && !writtenTo[td.Dir] && !holdsGo
++		for _, td := range CardTargetDirs(plan, card, worktreeFile(worktree)) {
++			dir := td.Dir
++			holdsGo := holdsGoFile(filepath.Join(worktree, filepath.FromSlash(dir)))
++			removedPackage := removedFrom[dir] && !writtenTo[dir] && !holdsGo
+ 			if td.DeleteOnly || removedPackage || !(td.NamesGo || holdsGo) {
+ 				continue
+ 			}
+-			module := ModuleOf(modules, td.Dir)
++			module := ModuleOf(modules, dir)
+ 			if module == "." {
+-				root.Packages = appendPackage(root.Packages, td.Dir)
++				root.Packages = appendPackage(root.Packages, dir)
+ 				continue
+ 			}
+ 			index := slices.IndexFunc(nested, func(m ModulePackages) bool { return m.Dir == module })
+@@ -134,8 +143,8 @@ func CardPackages(plan *Plan, cards []Card, worktree string) []ModulePackages {
+ 				index = len(nested) - 1
+ 			}
+ 			relative := "."
+-			if td.Dir != module {
+-				relative = strings.TrimPrefix(td.Dir, module+"/")
++			if dir != module {
++				relative = strings.TrimPrefix(dir, module+"/")
+ 			}
+ 			nested[index].Packages = appendPackage(nested[index].Packages, relative)
+ 		}
+@@ -188,6 +197,14 @@ func writtenRefs(card Card) []string {
+ 	return refs
+ }
+ 
++// worktreeFile returns the check that a worktree-relative path under worktree exists and is not a directory.
++func worktreeFile(worktree string) func(string) bool {
++	return func(relPath string) bool {
++		info, err := os.Stat(filepath.Join(worktree, filepath.FromSlash(relPath)))
++		return err == nil && !info.IsDir()
++	}
++}
++
+ // holdsGoFile reports whether dir directly holds a .go file.
+ func holdsGoFile(dir string) bool {
+ 	entries, err := os.ReadDir(dir)
+diff --git a/internal/planparser/targetdirs_test.go b/internal/planparser/targetdirs_test.go
+index 138faf58f..ac456de09 100644
+--- a/internal/planparser/targetdirs_test.go
++++ b/internal/planparser/targetdirs_test.go
+@@ -35,6 +35,16 @@ func TestCardTargetDirs(t *testing.T) {
+ 			groups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: []string{"internal/a"}}},
+ 			want:   []planparser.TargetDir{{Dir: "internal/a"}},
+ 		},
++		{
++			name:   "extensionless file on disk maps to its parent and names no Go",
++			groups: []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: []string{"internal/a/testdata/status#"}}},
++			want:   []planparser.TargetDir{{Dir: "internal/a/testdata"}},
++		},
++		{
++			name:   "member of a package replacing a file keeps the package directory",
++			groups: []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: []string{"plan:internal/a/testdata/status#Run"}}},
++			want:   []planparser.TargetDir{{Dir: "internal/a/testdata/status", NamesGo: true}},
++		},
+ 		{
+ 			name:   "file self glyph maps to its directory",
+ 			groups: []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: []string{"internal/a/a.go#"}}},
+@@ -114,7 +124,7 @@ func TestCardTargetDirs(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			card := planparser.Card{Number: 1, Slug: "a", TargetGroups: tt.groups, Uses: tt.uses}
+-			got := planparser.CardTargetDirs(plan, card)
++			got := planparser.CardTargetDirs(plan, card, func(path string) bool { return path == "internal/a/testdata/status" })
+ 			if !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("CardTargetDirs() = %+v; want %+v", got, tt.want)
+ 			}
+@@ -125,7 +135,7 @@ func TestCardTargetDirs(t *testing.T) {
+ 		t.Parallel()
+ 		for _, language := range []string{"csharp", "none"} {
+ 			card := planparser.Card{Number: 1, Slug: "a", TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: []string{"internal/a/a.go"}}}}
+-			got := planparser.CardTargetDirs(&planparser.Plan{Language: language}, card)
++			got := planparser.CardTargetDirs(&planparser.Plan{Language: language}, card, func(string) bool { return false })
+ 			if want := []planparser.TargetDir{{Dir: "internal/a"}}; !reflect.DeepEqual(got, want) {
+ 				t.Errorf("CardTargetDirs() under %s = %+v; want %+v", language, got, want)
+ 			}
+diff --git a/internal/planparser/verifypackage.go b/internal/planparser/verifypackage.go
+index 96f928a80..a429b8136 100644
+--- a/internal/planparser/verifypackage.go
++++ b/internal/planparser/verifypackage.go
+@@ -45,7 +45,7 @@ func checkVerifyPackageMissing(plan *Plan, worktreeRoot string) []ValidationErro
+ 		if c.Verify == "" || moveSeen {
+ 			continue
+ 		}
+-		for _, missing := range missingPackageArgs(c.Verify, worktreeRoot, createdDirs(plan, c.Number)) {
++		for _, missing := range missingPackageArgs(c.Verify, worktreeRoot, createdDirs(plan, c.Number, worktreeRoot)) {
+ 			findings = append(findings, ValidationError{
+ 				Check: "verify-package-missing",
+ 				Card:  cardID(c),
+@@ -80,13 +80,13 @@ func holdsMoveGroup(card Card) bool {
+ }
+ 
+ // createdDirs returns the directory of each target of the cards numbered at or below through, except delete-only ones.
+-func createdDirs(plan *Plan, through int) []string {
++func createdDirs(plan *Plan, through int, worktreeRoot string) []string {
+ 	var dirs []string
+ 	for _, card := range plan.Cards {
+ 		if card.Number > through {
+ 			continue
+ 		}
+-		for _, entry := range CardTargetDirs(plan, card) {
++		for _, entry := range CardTargetDirs(plan, card, worktreeFile(worktreeRoot)) {
+ 			if !entry.DeleteOnly {
+ 				dirs = append(dirs, entry.Dir)
+ 			}
+diff --git a/internal/websterengine/partition_test.go b/internal/websterengine/partition_test.go
+index fa868766c..6d0ec5779 100644
+--- a/internal/websterengine/partition_test.go
++++ b/internal/websterengine/partition_test.go
+@@ -25,6 +25,7 @@ type linesSizes int
+ 
+ func (l linesSizes) Lines(string) (int, bool, error)  { return int(l), true, nil }
+ func (linesSizes) TestFiles(string) ([]string, error) { return nil, nil }
++func (linesSizes) IsFile(string) bool                 { return false }
+ 
+ // sizeBatcher is a grouping batchifier whose grouping depends on the size source:
+ // one batch holding every card while a file is small, one batch per card once it grows.
+diff --git a/internal/websterengine/rebaseline_test.go b/internal/websterengine/rebaseline_test.go
+index b637ffc1a..332a39d38 100644
+--- a/internal/websterengine/rebaseline_test.go
++++ b/internal/websterengine/rebaseline_test.go
+@@ -138,6 +138,7 @@ func rebaselineDeps(t *testing.T, planCards []planparser.Card, partition []webst
+ 	return websterengine.RebaselineDeps{
+ 		Plan:   &planparser.Plan{Dir: planDir, Format: 5, Cards: planCards},
+ 		Active: active,
++		Sizes:  linesSizes(0),
+ 		State:  &websterengine.State{State: runplan.State{PlanFingerprint: "old-fingerprint", Batches: recs, Partition: slices.Clone(partition)}},
+ 		Geom:   websterengine.Geometry{WorktreeRoot: worktree, PaneCwd: worktree, WebsterDir: t.TempDir(), Git: git},
+ 	}
+diff --git a/tools/tokencount/calibrate.go b/tools/tokencount/calibrate.go
+index 55cd3c34e..b9ba5956d 100644
+--- a/tools/tokencount/calibrate.go
++++ b/tools/tokencount/calibrate.go
+@@ -659,6 +659,13 @@ func (t treeSizes) TestFiles(dir string) ([]string, error) {
+ 	return files, nil
+ }
+ 
++// IsFile reports whether relPath is a file in the tree, executable or not.
++// An unreadable path reads as no file.
++func (t treeSizes) IsFile(relPath string) bool {
++	_, err := t.trees.FileAtRevision(t.rev, relPath)
++	return err == nil
++}
++
+ // WriteMarkdown writes the calibration section.
+ // It lists the start-context table with its fit and the peak table with one row per fork;
+ // it also lists the skipped runs, forks and cards with reasons, and the peak and growth fits per run and overall.
