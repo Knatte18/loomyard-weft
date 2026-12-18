@@ -4,6 +4,8 @@
 
 Decision record: [Sketch](decision-tent-grants-by-c0d30c-decisions.md)
 
+Depends on: [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md), [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md)
+
 ## Source
 
 The study `docs/research/tent-grants-by-tool-query.md` asks whether every tented agent can run on three kinds of access:
