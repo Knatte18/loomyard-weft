@@ -310,3 +310,14 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 ## PATTERN changes
 
 - `PATTERN-autonomy-table` — changes: Deciding who takes a step at an autonomy level, the operator, the orch or the autonomy module: only `stopclass`'s settlement table and its allowed cell overrides; run machinery has no row; Go asks the resolved cell, the orch reads `lym beam autonomy`. (test)
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6cca84 -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 1 at Code-Bouncer of run autonomy-two-levels: Accept the gap. Drift is hub-wide, so no hub worktree has a tracked drift.yaml layer to carry. D10's per-worktree drift bullet, its mid-merge, forked-pair and new-worktree cases, and the fabriclayout marker export reach no file, and the diff stays as it is.
+<!-- /lym:ruling arbiter-r1-6cca84 -->
+
+<!-- lym:ruling arbiter-r1-a5f6b1 -->
+- Ruled by arbiter on 2026-12-18, on finding F6, at round 1 at Code-Bouncer of run autonomy-two-levels: Accept the gap. This part's reconcile notice names only the hold and the Slack post on an operator-only step, which this build makes. It names no user note, since D3's user note is outside this part's Delivers and no code writes one.
+  Follow-up work outside the run, filed as the board note autonomy-two-lev-followup-a5f6b1 (Tell hubs about the operator-step user note when it is built).
+<!-- /lym:ruling arbiter-r1-a5f6b1 -->
