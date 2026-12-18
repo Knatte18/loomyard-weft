@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:44:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:44:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 bouncer-gate-misses-guards
 
+- 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: released, status draft → none, because Release of the task made from B1.
 - 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: depends_on, because Waits of B1 bouncer-gate-misses-guards, per the line.
 - 12-18 15:43 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note, darn light by entry-types; its packages differ from B2 and B3, so no bundle.
 
