@@ -28,3 +28,13 @@ the way `lym board sync` does, and refuse only when that push fails.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-fdaae7 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run dobby-catchup-board-ahead: Keep the bounded refusal at ownerPushAttempts: after 20 attempts a still-deferred non-claim write returns ErrPushDeferred, which dobby answers with a board sync and a new start, so no hand-run sync is needed.
+<!-- /lym:ruling arbiter-r1-fdaae7 -->
+
+<!-- lym:ruling arbiter-r1-dfd1b5 -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run dobby-catchup-board-ahead: Accept the stacked worst-case wait of the ahead_of write as it stands; writeThroughDeferredPush in internal/loomcli/aheadwiring.go stays unchanged.
+<!-- /lym:ruling arbiter-r1-dfd1b5 -->
