@@ -1,60 +1,52 @@
-# Cut gatecli test sleep with file-event waits and drop covered steps
+# gatecli tests: wait on file events and drop repeat flow steps
 
-`internal/gatecli`'s tests spent most of their sleep in poll loops that read a file, slept and read it again.
-These loops were in the farm tests and the detached-run tests.
-They now wake on the file's change.
-Five flow-test steps whose behaviour other tests already assert are removed.
+The goal is to lower what `internal/gatecli`'s tests cost in git calls, processes and sleep seconds,
+the sleep first, as PATTERN-test-speed asks.
+The change is test-only.
+At tier 2, `lym gate report` put the package at about 4 100 git calls, 4 200 processes and 23 s of sleep on 2026-12-17.
+That reading included farm tests that were due to move out, so it is not a like-for-like baseline for this change.
 
-## Result
+## Waits follow file events
 
-The whole package's test binary was run up to `tier2`, which covers every test of the package, on one host.
-The figures come from the binary's own cost line:
+Waits of the farm, detached-run and shared gate tests that slept between reads of a file
+now read it again when it changes, through `internal/fswatch`.
+That includes the waits for the stand-in's tier record and the gate's wait record.
+The main helpers are `awaitChange` and `eventuallyAt` in `test_integration_test.go`.
+Helper processes that a test holds on a release file still poll it.
 
-| | Git calls | Processes | Sleep seconds |
-|---|---|---|---|
-| Before, on the parent tip after the farm moved into `lymnet` | 4 111 | 4 255 | 30 |
-| After | 4 025 | 4 170 | 4 to 5 |
+- A wait also reads once a second with no event, for changes no file event shows, such as a released lock.
+- While a directory does not exist yet, the wait watches its nearest existing ancestor and moves down.
+  Falling back to the one-second read instead was too late for the edited-plan step of `FrontLifeCycle`,
+  which races the runner.
+- While no watch can be set, the wait polls every 10 ms.
+- `waitFarmStatus` runs `lym gate status` again on each change to the listener's state record or socket,
+  and once a second with no change, where it ran it every 250 ms.
+- `eventually` remains for states no single watched file shows, such as a process's end or an in-memory buffer.
 
-The aim was the sleep first, then git calls and processes.
-The sleep falls by about 85 %, and git calls and processes by about 2 % each.
-A git census of the non-farm tests shows the remaining calls sit in flow steps that are each the only live test of what they assert.
-`TestGateTest_ScopeFlows` holds 662 of them, and no step of it is covered elsewhere, so it is unchanged.
+## Dropped flow steps
 
-## What changed
+Each dropped step repeated coverage that stays:
 
-- **Event waits.** `awaitChange` in `test_integration_test.go` watches a directory through `internal/fswatch`.
-  It reads its condition again on each change to the named entries, and on a one-second backstop tick.
-  The backstop covers a change no file event shows, such as a lock released by its holder's exit.
-  While the directory does not yet exist, it watches the nearest existing ancestor and moves down as directories appear.
-  `eventuallyAt` wraps it for one file.
-- These waits use it:
-  - in the farm tests: the listener's state record (`awaitListenerState`, which `awaitState` and `awaitProvisioned` use), `awaitFile`, `waitFarmStatus` and the runner's pid file;
-  - in the detached-run tests: a run's phase, current-run, process, exit, line and pid files.
-- `waitFarmStatus` takes the listener's paths and runs `lym gate status` again only when the state record or socket changes.
-  It no longer starts one every 250 ms.
-- `eventually` stays for waits no file change shows, such as a process's end.
-- **Dropped steps:**
-  - `TestGateTest_DetachedRun_FrontLifeCycle`'s "a SIGTERM to the runner…" and "a passed lease ends the tier…" steps.
-    `TestGateRunner`'s two subtests assert the same exit files, ended tier trees and free slots.
-    The `TestJoinable` rows and gatecore's replay rows assert the going answer and that an ended run is not joined.
-  - `TestGateTest_DetachedRun_FrontLifeCycle`'s "a runner that never starts…" step.
-    `TestFrontStartRun`'s rows assert the failed call, its lines and the front's claim.
-    `TestGateRunner_Refusals`' `PassedLease` row asserts the hand-call refusal.
-    The helper's `none` launch mode, which only this step used, goes with it.
-  - `TestGateTest_LiveFlowsOverOneHub`'s "inside a hub the env module loads the hub file…" step.
-    `envconfig`'s rows assert the machine-over-hub layering, and the shared-build env step asserts the env module's variables reaching a live tier.
-  - `TestGateTest_DotnetBuildStep`'s "a dotnet scope that selected no test class…" step.
-    `LiveFlowsOverOneHub`'s shared-build step asserts the build running once in a slot and its exit failing the call.
-    `TestPlanTierRuns`' dotnet row asserts tier1 running whole.
-    The commit message of this cut names that test `TestPlan` by mistake.
+- SIGTERM to the runner, and a passed lease: `TestGateRunner`'s subtests and `TestJoinable`'s rows.
+- A runner that never starts: `TestFrontStartRun`'s rows and `TestGateRunner_Refusals`' `PassedLease` row.
+  The helper's `none` launch mode, used by that step alone, goes too.
+- The hub and machine env files: `envconfig`'s rows cover the layering,
+  and the shared-build env step of `LiveFlowsOverOneHub` covers the variables reaching a live tier.
 
-## Design decisions
+## To check by hand
 
-- An event wait keeps a one-second backstop rather than a pure event wait.
-  A listener's liveness is its lock, and a lock released by a process's exit writes no file.
-- No test is replaced by a recording or a stand-in of git, a hub or a repository.
-- No test moves to a later tier.
-  Every heavy flow step left is the only test of a behaviour that needs a live hub, live processes or real git.
+- The result in git calls, processes and sleep seconds is not stated:
+  there is no before and after pair measured on the current code.
+  To get one, measure the package's tier 2 tests at the merge base and at the branch head.
+- When comparing sleep, note that the counter samples `time.Sleep` only (`internal/testkit/costkit/costkit.go`).
+  A wait in `awaitChange` blocks in `select`, so its one-second and 10 ms timer waits are not counted.
+  Part of any fall is therefore uncounted waiting rather than less waiting.
+- Losing the only live test of a build-only run would not be a repeat-coverage drop.
+  That test is the step "a dotnet scope that selected no test class" of `TestGateTest_DotnetBuildStep`,
+  in `scopes_integration_test.go`; confirm that it stays.
+- The waits still on `eventually` in `internal/gatecli`:
+  confirm none reads a state that one watched file would show.
+  "The run directory is gone" in `farmrun_integration_linux_test.go` globs across peer directories and stays polled.
 
 ## Merge danger
 
