@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:57:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:57:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T52 dobby-pass-wave-followup-5af1cb
+
+- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
+- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## T21 farm-release-swa-followup-73d2f5
 
@@ -271,11 +277,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 10:40 board-write by ly:triage: changed E3 dobby-pass-wave-followup-004f87: triage_skip, because E3 needs a deployed build and live load outside this machine's agents.
 - 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
-
-## T52 dobby-pass-wave-followup-5af1cb
-
-- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
-- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## T20 gate-place-ignores-host-load
 
@@ -601,8 +602,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 13:46 settle by ly:AUTONOMY: started an answerer for question #8971 from ly:lymnet-farm-layer:weaver, because the answerer-start row gives lym the start at the run's level
 - 12-17 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8923 to ly:lymnet-farm-layer:plan, because the orch answered the forward of the question
-- 12-17 10:57 board-write by operator: replaced the decision record of T14 lymnet-farm-layer
-- 12-17 10:57 settle by ly:orch: decision add: Shorten PATTERN-language-table for headroom; Shorten PATTERN-lym-files for headroom; Shorten PATTERN-gate-farm for headroom; Shorten PATTERN-fabric-boundary for headroom; Shorten PATTERN-run-records for headroom; Shorten PATTERN-github-auth for headroom; Shorten PATTERN-config-layers for headroom; Shorten PATTERN-pair-remote for headroom; Boot id file path stays out of this part; Farm lease client moves into the module, because The declared entries grow PATTERN.md by 431 bytes past the headroom line; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; Headroom for the declared entries; the cut drops only wording its background file holds.; No code this part moves reads a boot id; its one reader is internal/proc, so the field would have no reader. The narrower reading.; The moved tests lease through this client and cannot import it from lym; moving one file beside the listener it speaks to is narrower than a fourth stand-in, and the client speaks the listener's protocol rather than choosing slots for the hub.
 
 ## F2 finalize-webste-bac171-decisions
 
@@ -729,10 +728,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:13 board-write by ly:orch: changed T6 gate-package-rat-followup-6a6f0c: depends_on
 - 12-17 11:02 board-write by ly:triage: changed T6 gate-package-rat-followup-6a6f0c: body, handle E2 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of the single note gate-package-rat-followup-6a6f0c: enhancement becomes a darn task, profile solid for a wide change across many test packages
 - 12-17 11:02 board-write by operator: created E2 gate-package-rat-followup-6a6f0c (note)
-
-## step-loops-sigterm-unrecorded
-
-- 12-17 10:57 landing by ly:DOBBY: step-loops-sigterm-unrecorded: landed as ce423aa8ff9a
 
 ## Events with no entry
 
