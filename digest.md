@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:53:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:54:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 gitshim-faster-c-followup-2ceaf8
+
+- 12-18 06:54 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: status halted · Darn-Write → draft
+- 12-18 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-18 06:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-18 06:41 settle by ly:AUTONOMY: batched the held-turn notice #9030 of ly:gitshim-faster-c-followup-2ceaf8:darn, because its last question was answered at 2026-12-18T06:40:24Z and it has posted nothing since
+- 12-18 06:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9020 to ly:gitshim-faster-c-followup-2ceaf8:darn, because the orch answered the forward of the question
+- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-18 06:39 settle by ly:AUTONOMY: handed question #9020 on to ly:orch, because the answerer escalated: The record requires the timings from the writer's own pane inside its tent ("The writer runs every timing from its own pane, inside its tent, in the task's own worktree"). It does not say how to get a tented pane when the session is untented, so choosing between relaunching tented, driving the gitshim binary by hand with broker env, or stopping is a design choice the record leaves open. Relaunching or a by-hand route could also widen the run's scope or the caps ("The run changes no code"). The record is also silent on whether the 13 timing commits stay on the task branch or are reset away; with amend refused, that is open too. Hand to the orch: you are in doubt, and the question touches run setup beyond the entry's text.
+- 12-18 06:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-18 06:39 settle by ly:AUTONOMY: started an answerer for question #9020 from ly:gitshim-faster-c-followup-2ceaf8:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:36 run-start by ly:DOBBY: started the run's first pass
+- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: released, status draft → none
+- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
+- 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
+- 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
 ## hubforge-pair-templates
 
@@ -60,22 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
 - 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
 - 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
-
-## gitshim-faster-c-followup-2ceaf8
-
-- 12-18 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-18 06:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-18 06:41 settle by ly:AUTONOMY: batched the held-turn notice #9030 of ly:gitshim-faster-c-followup-2ceaf8:darn, because its last question was answered at 2026-12-18T06:40:24Z and it has posted nothing since
-- 12-18 06:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9020 to ly:gitshim-faster-c-followup-2ceaf8:darn, because the orch answered the forward of the question
-- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:39 settle by ly:AUTONOMY: handed question #9020 on to ly:orch, because the answerer escalated: The record requires the timings from the writer's own pane inside its tent ("The writer runs every timing from its own pane, inside its tent, in the task's own worktree"). It does not say how to get a tented pane when the session is untented, so choosing between relaunching tented, driving the gitshim binary by hand with broker env, or stopping is a design choice the record leaves open. Relaunching or a by-hand route could also widen the run's scope or the caps ("The run changes no code"). The record is also silent on whether the 13 timing commits stay on the task branch or are reset away; with amend refused, that is open too. Hand to the orch: you are in doubt, and the question touches run setup beyond the entry's text.
-- 12-18 06:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:39 settle by ly:AUTONOMY: started an answerer for question #9020 from ly:gitshim-faster-c-followup-2ceaf8:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:36 run-start by ly:DOBBY: started the run's first pass
-- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: released, status draft → none
-- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
-- 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
-- 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
 ## tenting-dotnet-nuget-denied
 
