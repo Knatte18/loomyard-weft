@@ -1,6 +1,6 @@
 # Let every stencil include a fragment
 
-`stencil-fragment-includes` · Task · enhancement, stencil · starting · Worktree-Create
+`stencil-fragment-includes` · Task · enhancement, stencil · starting · Seed-Child
 
 ## Source
 
