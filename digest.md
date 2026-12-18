@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:16:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:18:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 timed-calls-on-farm
+
+- 12-18 11:18 board-write by ly:orch: created T12 timed-calls-on-farm (task)
 
 ## stencil-fragment-includes
 
