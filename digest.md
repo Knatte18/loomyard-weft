@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:47:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:47:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 battencli-code-share-restructure
 
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
 - 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
 - 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
 - 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
