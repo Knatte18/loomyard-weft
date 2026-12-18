@@ -1,7 +1,41 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:44:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:44:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-service-pairing
+
+- 12-18 18:44 landing by ly:DOBBY: peer-service-pairing: landed as 5ae7103978c0
+- 12-18 18:27 settle by ly:RELAY: dropped the run-watch item of peer-service-pairing, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-18 18:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 18:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
+- 12-18 18:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, at hard cap): F10 ruled - accept the gap, after a failed tailnet status read other than no-tailscale the last good status, listeners and links stand until a read succeeds, as D12's re-read on failure allows; no change, no fixer work. F8 and F9 fixed in 46240ebfc and b5451fd2d as the round-1 rulings asked; no BLOCKING finding, gate not red.
+- 12-18 18:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 18:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-18 18:15 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (decision): F1 accept the claim-based link identity as inside D12's WSL bound, build no key-possession proof, and state the bound in lymnet/peerservice/doc.go under Link and pattern/PATTERN-peer-join.md under The WSL bound; F2 keep the loopback-only -test-listen/-test-peer/-test-recheck flags, which D3 and D16's lymbin-built release test ask for, and state that test-only loopback exception in pattern/PATTERN-peer-join.md under Discovery; F3 accept that the last good tailnet status stands across failed reads, no change.
+- 12-18 15:10 settle by ly:orch: resume
+- 12-18 15:10 settle by ly:orch: circling accept: Plan-Bouncer round 4
+- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 15:10 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
+- 12-18 15:04 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 15:04 settle by ly:orch: decision add: An offer carries the toolchain library packages too (F29, choice b), because C# is the hub's most important language and its farm needs libunwind8 and libicu-dev; with (a) every dotnet or rust farm keeps a hand-run sudo apt-get step beside lym peer start, two routes for one job, while (b) makes the one start step install everything the farm's gates need.
+- 12-18 15:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 14:54 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9294 to ly:peer-service-pairing:plan, because the orch answered the forward of the question
+- 12-18 12:53 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:53 settle by ly:orch: decision add: Shorten PATTERN-tent-exits, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-agent-addressing, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-owner-machine, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
+- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-gitrepo-client-boundary, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
+- 12-18 12:52 settle by ly:AUTONOMY: handed question #9294 on to ly:orch, because the answerer escalated: The record's "PATTERN changes" section (decision-record.md, line 266 on) states only one change: the added `PATTERN-peer-join` line. No line, and no "Added after Discussion" entry (lines 212 and 218, F14 and F15), shortens any other PATTERN entry. Choosing which entries to shorten and writing their new wording is a design choice the record leaves open. It also widens the run's scope, since it rewrites PATTERN lines the run doesn't own. The question also asks for a new decision to be recorded, which the answerer may not do. The orch decides, and records it with `lym loom decision add`.
+- 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -108,39 +142,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
 - 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
 - 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
-
-## peer-service-pairing
-
-- 12-18 18:27 settle by ly:RELAY: dropped the run-watch item of peer-service-pairing, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 18:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 18:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
-- 12-18 18:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, at hard cap): F10 ruled - accept the gap, after a failed tailnet status read other than no-tailscale the last good status, listeners and links stand until a read succeeds, as D12's re-read on failure allows; no change, no fixer work. F8 and F9 fixed in 46240ebfc and b5451fd2d as the round-1 rulings asked; no BLOCKING finding, gate not red.
-- 12-18 18:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 18:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 18:15 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (decision): F1 accept the claim-based link identity as inside D12's WSL bound, build no key-possession proof, and state the bound in lymnet/peerservice/doc.go under Link and pattern/PATTERN-peer-join.md under The WSL bound; F2 keep the loopback-only -test-listen/-test-peer/-test-recheck flags, which D3 and D16's lymbin-built release test ask for, and state that test-only loopback exception in pattern/PATTERN-peer-join.md under Discovery; F3 accept that the last good tailnet status stands across failed reads, no change.
-- 12-18 15:10 settle by ly:orch: resume
-- 12-18 15:10 settle by ly:orch: circling accept: Plan-Bouncer round 4
-- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:10 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
-- 12-18 15:04 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 15:04 settle by ly:orch: decision add: An offer carries the toolchain library packages too (F29, choice b), because C# is the hub's most important language and its farm needs libunwind8 and libicu-dev; with (a) every dotnet or rust farm keeps a hand-run sudo apt-get step beside lym peer start, two routes for one job, while (b) makes the one start step install everything the farm's gates need.
-- 12-18 15:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:54 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9294 to ly:peer-service-pairing:plan, because the orch answered the forward of the question
-- 12-18 12:53 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:53 settle by ly:orch: decision add: Shorten PATTERN-tent-exits, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-agent-addressing, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-owner-machine, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-gitrepo-client-boundary, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 settle by ly:AUTONOMY: handed question #9294 on to ly:orch, because the answerer escalated: The record's "PATTERN changes" section (decision-record.md, line 266 on) states only one change: the added `PATTERN-peer-join` line. No line, and no "Added after Discussion" entry (lines 212 and 218, F14 and F15), shortens any other PATTERN entry. Choosing which entries to shorten and writing their new wording is a design choice the record leaves open. It also widens the run's scope, since it rewrites PATTERN lines the run doesn't own. The question also asks for a new decision to be recorded, which the answerer may not do. The orch decides, and records it with `lym loom decision add`.
-- 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## beam-stop-strands-runs
 
