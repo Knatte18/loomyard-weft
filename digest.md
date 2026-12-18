@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:13:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:13:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hubforge-pair-templates
 
+- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
 - 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
