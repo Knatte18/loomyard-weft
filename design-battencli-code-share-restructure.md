@@ -1,6 +1,6 @@
 # Fold battencli verb runs that its census shows as its git bulk
 
-`battencli-code-share-restructure` · Task · enhancement, batten, testkit · running · Drift-Verify
+`battencli-code-share-restructure` · Task · enhancement, batten, testkit · running · Code-Bouncer
 
 ## Seen
 
