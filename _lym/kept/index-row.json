@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-catchup-board-ahead",
+  "handle": "T15",
+  "title": "The dobby stops scheduling when a deferred board push leaves the board ahead of origin",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "945d779a1c5d4d46b9d78c3e9945e81f743e5666",
+  "landing_time": "2026-12-18T21:23:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
