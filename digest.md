@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:21:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:22:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-runs-in-process
+
+- 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because All three change how the dobby holds its runs
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
+- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
+- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## round-check-unpadded-card-names
 
@@ -366,14 +375,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
 - 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
-
-## T8 dobby-runs-in-process
-
-- 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because All three change how the dobby holds its runs
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
-- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## gate-speed
 
