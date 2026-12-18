@@ -22,6 +22,13 @@
 - `internal/peercli#runOffer`
 - `internal/peercli#newCommand`
 - `internal/peercli#TestPeerVerbs`
+- `internal/peercli#deps`
+- `internal/peercli#productionDeps`
+- `internal/peercli#newHarness`
+- `internal/peercli#unlinkedWayForward`
+- `internal/peercli#linkedHub`
+- `internal/peercli#liveHubs`
+- `internal/gatecli#peerCause`
 - `internal/peercli/doc.go`
 
 **Uses:**
@@ -48,6 +55,7 @@ the farm user in farm-user mode, and the operator's user on any other machine on
 the port is the record's `SSHPort`; a farm-user or own-user machine with no recorded port is refused naming `lym peer start`, which records it; a machine in no mode with no recorded port names no destination.
 `SSHDAnswers` reports whether a TCP connection to the loopback address at the port opens within two seconds; the callers hand its answer to `OfferLogin`, which stays a pure rule.
 `internal/peercli#offerDestination` calls both in place of its own rule and keeps choosing the host.
+`internal/peercli#deps` gains `sshdAnswers func(port string) bool`, so `offerDestination` makes no real loopback dial in a test: `productionDeps` wires it to `peerengine.SSHDAnswers`, and `newHarness` sets it to answer true.
 
 `checkOffer` refuses an offer that names neither `SSH` nor a host-filled destination while it carries `SSHUser`, the token of a WSL distribution made without `--ssh`: it names `lym peer offer <this machine> --ssh ssh://<user>@<host>:<port>` on that machine, since only that operator knows the host's address.
 `checkOffer`'s comparison of release keys runs only when the offer names a key; how an approval treats an offer with none, and a machine that trusts none, is card 5's.
@@ -55,14 +63,20 @@ Until then `Approve` still requires trust as today.
 
 `runOffer`, on WSL (`d.wsl`) with no `--ssh`, makes the token with `SSHUser` and `SSHPort` and no host, and its envelope's `note` says that the token names no host and that `--ssh ssh://<user>@<host>:<port>` with the Windows host's tailnet address gives one.
 Off WSL it keeps the snapshot's destination, the user now from `OfferLogin`.
+On either path `runOffer` fills `OfferRequest.Hubs` from `d.liveHubs`: each live hub with the farm on whose `gate.farm.peers` names the peer, with its origin and its `gate.farm.packages`, so the token flow, the only one between two WSL distributions or with a tagged node (D17), carries the hubs and their packages, and `approve --offer` records them.
+`internal/peercli#linkedHub` gains `Origin` (the hub's origin URL stripped of credentials, as card 7's reader makes it) and `Packages` (`gate.farm.packages`), which `liveHubs` fills from the gate config it already reads and the hub's origin remote.
 `newCommand`'s offer `Long` drops the sentence that the verb needs a release key this machine trusts and says what a WSL distribution's token lacks.
+`internal/peercli#unlinkedWayForward` and `internal/gatecli#peerCause` no longer name `lym machine release trust` as a step that makes a peer, since an offer and an approval need no trust; their way forward names discovery and `lym peer approve <machine>`, or the token flow.
 
 Tests, tier0, about 0.1 s together:
 `TestOfferRoundTripsIntoTheApprovingRecord`: its `MachineTrustingNoKeyRefusesBothVerbs` row becomes two: `MakeOffer` on a machine that trusts no key returns a token whose `ReadOffer` has an empty `ReleaseKey`, and `Approve` there is still refused naming `lym machine release trust` (card 5 changes that row);
 a new row: an offer with two hubs, one with packages `git` and `libssl-dev`, reads back equal through `ReadOffer`; `BuildOffer` with a hub naming the package `git;reboot` is refused naming the hub's origin, and a token carrying that name, encoded by the test through `EncodeOffer` of a hand-built `Offer`, is refused by `ReadOffer` naming the offering machine;
 a new row: a hostless offer's `WithHost("100.64.0.7")` names `ssh://lymfarm@100.64.0.7:2222`, and `Approve` of the hostless token is refused naming `--ssh`;
 a new row of literal `OfferLogin` cases: farm-user mode names `lymfarm` whatever `sshdAnswers`; own-user mode names the operator with `sshdAnswers` and nothing without it; a farm-user record with no port is refused naming `lym peer start`; a no-mode record with no port names nothing and no error.
-`TestPeerVerbs`: a WSL harness runs `lym peer start` first, which records its port, and then its offer with no `--ssh` names no host in its token and its note names `--ssh`.
+`TestPeerVerbs`: a WSL harness runs `lym peer start` first, which records its port, and then its offer with no `--ssh` names no host in its token and its note names `--ssh`;
+the own-user row of the dependency's offer-destination card, an own-user machine's offer naming the operator's user, runs with `sshdAnswers` true, and a row with `sshdAnswers` false has an offer that names no destination;
+the offer token of a harness whose live hub names the peer and the packages `git` and `libssl-dev` reads back through `ReadOffer` with that hub;
+the list row's text that asserted `lym machine release trust` as a step toward a peer takes the new way forward.
 
 `peerengine`'s `doc.go` says what an offer carries, that it may carry no release key and no host, and the login rule; `peercli`'s says how a WSL distribution's offer is formed.
 

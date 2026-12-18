@@ -8,6 +8,7 @@
 - `internal/gatecli#TestFarmLackingWarning`
 - `internal/gatecli#TestFarmPair`
 - `internal/gatecli/doc.go`
+- `internal/gatecli/farmdoc.go`
 - `internal/gateslot#FarmConfig`
 - `internal/gateslot/doc.go`
 - `internal/gateslot/template.yaml`
@@ -19,9 +20,12 @@
 
 peer-start-root-steps worded the lacking-package lines as the farm machine's root step `sudo apt-get install --no-install-recommends <packages>` in its distribution, because no root step of the farm machine's `lym` installed a hub's packages until D13 carried them.
 Card 5 carries them: the peer setup script installs the approved hubs' packages, and `LackingRootSteps` names it when one lacks.
-Each such line now names `lym peer start` on the farm machine, which prints the peer setup script that installs them, and, for a package a hub added after the farm machine approved it, the new approval of that hub there (`lym peer approve <hub machine>`), which records the package.
+Each such line now names `lym peer start` on the farm machine, which prints the peer setup script that installs them, and, for a package a hub added after the farm machine approved it, the new approval of that hub on the farm machine, which records the package, worded in both forms:
+`lym peer approve <hub machine>` once discovery has recorded the hub machine's new offer, and where no discovery runs (D17: off a tailnet, a tagged node, two WSL distributions) a fresh `lym peer offer <farm machine>` token from the hub machine, approved with `lym peer approve <hub machine> --offer <token> --hubs <every accepted origin> --slots <n>`.
+The sentence says that `--hubs` names every origin already accepted, since `Approve` replaces the hubs with those given.
+Every line the card lists words it so.
 The lines are found by `grep -rn "apt-get install" --include=*.go --include=*.yaml internal lymnet` over the tree once peer-start-root-steps landed, keeping the hits that name a hub's packages and leaving `internal/machinesetup`'s own installer, the root-step scripts `peerengine` renders and comments on a language's own system packages:
-`machine.provision`'s lacking-package refusal and its doc comment's package sentence, `farmserve`'s `doc.go` sentence on the named packages, `runFarmPair`'s lacking line, `farmLackingWarning`, `gatecli`'s package doc, `FarmConfig.Packages`' comment, `gateslot`'s doc line on the packages key, and the template's comment on `packages`.
+`machine.provision`'s lacking-package refusal and its doc comment's package sentence, `farmserve`'s `doc.go` sentence on the named packages, `runFarmPair`'s lacking line, `farmLackingWarning`, `gatecli`'s package doc, `FarmConfig.Packages`' comment, `gateslot`'s doc line on the packages key, the template's comment on `packages`, and the passages of `internal/gatecli/farmdoc.go` on the lacking-package line, which describe it without the literal and are found by `grep -rn "lacking\|packages" internal/gatecli/farmdoc.go`.
 Each keeps its other wording and its shape.
 
 Tests asserting the old text want `lym peer start`: `TestFarmLackingWarning` (tier0) and `TestFarmPair`'s lacking line (tier1), found by `grep -rn "apt-get install" --include=*_test.go internal lymnet`.

@@ -4,6 +4,8 @@
 - `lymnet/tailnet/doc.go`
 - `lymnet/tailnet/testdata/status.json`
 - `lymnet/tailnet/testmain_test.go`
+- `lymnet/tailnet/status_test.go`
+- `lymnet/tailnet/contract_test.go`
 - `plan:lymnet/tailnet#Node` -> `type Node struct`
 - `plan:lymnet/tailnet#Status` -> `type Status struct`
 - `plan:lymnet/tailnet#ErrNoTailscale` -> `var ErrNoTailscale error`
@@ -45,10 +47,10 @@ The decisions over a status, a pure core that the peer service only asks:
 The recorded boundary, per the stand-ins background: `testdata/status.json` is the output of `tailscale status --json` of tailscale 1.106.4 on this machine, cut to `Version`, `Self` and `Peer` and to each node's `HostName`, `TailscaleIPs`, `UserID`, `Tags` and `Online`; `doc.go` names its source (the command, the date and the version), as `netkit`'s doc names its recording.
 This machine's tailnet holds no tagged node and no node of another user, so no recording of those states can be made here: the tag and user decisions are tested over `Status` values the test builds, which are the parsed form and pure input to the core, never a recording written by hand.
 
-Tests:
-`TestTailnetStatusHoldsDiscoveryToItsOwnUsersUntaggedPeers`, tier0, about 0.1 s: `Parse` of the recording wants its self's two addresses and user and its one peer as online, untagged and of the same user, with literal values read from the file;
+Tests, one file per tier:
+`TestTailnetStatusHoldsDiscoveryToItsOwnUsersUntaggedPeers`, in `status_test.go`, tier0, about 0.1 s: `Parse` of the recording wants its self's two addresses and user and its one peer as online, carrying no tag and of the same user, with literal values read from the file;
 then table rows over built statuses, each with literal wants: a same-user online peer is dialled and admitted; an offline one is admitted and not dialled; a peer of another `UserID` and a tagged peer of the same user are neither dialled nor admitted; a tagged self and a self with no address do not discover; an address no node lists is not admitted.
-`TestContract_TheRealTailscaleStatusCarriesTheFieldsDiscoveryReads`, tier3, run by hand: it runs the real `tailscale status --json` and wants every field name `Parse` reads present at the place the recording has it, comparing field names and value kinds, never values.
+`TestContract_TheRealTailscaleStatusCarriesTheFieldsDiscoveryReads`, in `contract_test.go`, tier3, run by hand: it runs the real `tailscale status --json` and wants every field name `Parse` reads present at the place the recording has it, comparing field names and value kinds, never values.
 
 `lymnet/tailnet/testmain_test.go` runs the package's tests through `testmain.Main`, as every lymnet test package does; untagged.
 
