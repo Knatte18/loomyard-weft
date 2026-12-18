@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T14:42:34Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stall-watch-open-concerns/_lym/landing/summary.md",
+      "at": "2026-12-18T14:48:05Z",
+      "started_at": "2026-12-18T14:42:39Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T14:46:43.023386883Z",
+          "end": "2026-12-18T14:46:43.034868868Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T14:46:43.083180435Z",
+          "end": "2026-12-18T14:47:58.371266084Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T14:47:58.435047003Z",
+          "end": "2026-12-18T14:48:04.459278508Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T14:48:04.504792453Z",
+          "end": "2026-12-18T14:48:04.664008225Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T14:48:04.710313479Z",
+          "end": "2026-12-18T14:48:04.710447029Z"
+        }
+      ]
     }
   ],
   "product": {
