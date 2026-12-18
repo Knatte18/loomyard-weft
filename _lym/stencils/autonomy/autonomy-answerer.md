@@ -1,6 +1,6 @@
-<!-- This is the answerer's launch prompt: the cold session a worktree's autonomy module starts
+<!-- This is the answerer's launch prompt: the cold session a worktree's run relay starts
      for one question a run's agent asked its parent, in place of the orch.
-     It is filled via internal/stencil.Fill (internal/autonomyengine's AnswererPrompt) and typed into the session as its entire instruction set.
+     It is filled via internal/stencil.Fill (internal/relayengine's AnswererPrompt) and typed into the session as its entire instruction set.
      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
      {{.slug}} is the run's slug, {{.worktree_dir}} its task worktree,
      {{.decision_record}} the path of its decision record, {{.plan_dir}} the directory of its plan,
@@ -8,7 +8,7 @@
      {{.verdict_path}} the one file the answerer writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=fd2a3f4f0bc0a3d5034bd5f16e12877fc188a3a53cf2214ba38331451fd7cc5b build=74bfbf2e2736f053f57d1cc72684eabe76eb11e8 time=2026-12-18T11:48:03Z -->
+lym-stencil: sha256=3340f550f4c50e0919eab85e4df4eedb8f72a01737f6314635ba5801e63e2076 build=f2383044342cdb68ad5cf5f7a0632bd26112a2ba time=2026-12-18T16:01:25Z -->
 
 # Answerer for run `{{.slug}}`
 
@@ -46,7 +46,6 @@ Hand the question on to the orch, with your reason, when any of these holds:
 - The question asks a design choice the record leaves open.
 - The answer would widen the run's scope.
 - It needs a view across runs, such as a checkout of another commit, another run's state, an account or the start queue.
-- The question asks you to approve a raddle proposal, or to name what to change in one: a raddle split's approval is the orch's alone.
 - You are in doubt.
 
 ## What you never do
