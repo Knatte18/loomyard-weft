@@ -9074,3 +9074,4 @@
 {"time":"2026-12-18T14:07:56.013349978Z","id":"1c2feca2c21318a6","machine":"neve","actor":"ly:orch","handle":"T9","slug":"farm-skipped-tests-hide-failures","kind":"board-write","what":"changed T9 farm-skipped-tests-hide-failures: depends_on","why":""}
 {"time":"2026-12-18T14:07:59.428583577Z","id":"243276b9fa615750","machine":"neve","actor":"ly:orch","handle":"T32","slug":"farm-vcs-stamp-cost-split","kind":"board-write","what":"changed T32 farm-vcs-stamp-cost-split: depends_on","why":""}
 {"time":"2026-12-18T14:07:59.591330562Z","id":"b79396026fbf9278","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-18T14:08:00.421696147Z","id":"d65a203dcc018ed4","machine":"neve","actor":"ly:DOBBY","slug":"fork-git-guard-heredoc-data","kind":"run-start","what":"started the run's first pass","why":""}
