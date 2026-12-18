@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-18 14:40 UTC; every age below is as of then.
+Rendered 2026-12-18 14:41 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 1d · Lane `fast` · Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light |  | 4 |  | 3h<br>3h | batten, workspaces, board, fabric, docs |
+| T34 | **battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates** | [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)<br>[Sketch](decision-hubforge-batten-beam-board-fab.md) | darn · light |  | 3 |  | 3h<br>3h | batten, workspaces, board, fabric, docs |
 
 ## Layer A (1)
 
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T8<br>T34 |  |  | 5h<br>32m | dobby, batten |
+| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T8<br>T34 |  |  | 5h<br>33m | dobby, batten |
 
 ## Enhancements (1)
 
