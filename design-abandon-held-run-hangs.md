@@ -1,6 +1,6 @@
 # Ending a run held at a writer question hangs
 
-`abandon-held-run-hangs` · Task · bug, fabric, batten · draft
+`abandon-held-run-hangs` · Task · bug, fabric, batten
 
 Depends on: [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`hubforge-pair-templates`](design-hubforge-pair-templates.md)
 
