@@ -109,30 +109,6 @@
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
-      "id": 2921,
-      "handle": "T7",
-      "slug": "peer-watch-relea-followup-e1f1b8",
-      "title": "Farm-user server follows the operator's verified release",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "deploy"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "In farm-user mode the farm server at /var/lib/lymfarm/lym starts no followInstalled loop (lymnet/farmserve/serve.go serveStored runs it only when opts.OwnUser != nil). A deploy on a farm-user serving machine therefore reaches a machine that only sends runs to it only after a caller pushes a newer release or the peer setup script runs again. Closing this needs a verified-release directory that the farm user can read, which tools/deploy and the operator's state directory do not provide today, and a design for how the farm user's server follows it under PATTERN-lym-release. The peer-watch-release-docs run accepted the gap (review finding F3) because its record adds no release channel.\n\nThe arbiter of run peer-watch-release-docs left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap. A farm user's server takes a new lym only from a caller's push or the next run of the peer setup script, as docs/gate-farm.md states. A farm-user server that follows the operator's verified release is left to a later task.\n",
-      "status": "done",
-      "created": "2026-12-16T18:31:00Z",
-      "revised": "2026-12-17T15:16:43Z",
-      "released": "2026-12-16T18:31:58Z",
-      "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
       "id": 2925,
       "handle": "T1",
       "slug": "creel-machine-mail-peer-links",
@@ -159,29 +135,6 @@
       "released": "2026-12-16T20:13:08Z",
       "profile": "solid",
       "project": "peer-machines"
-    },
-    {
-      "id": 2942,
-      "handle": "T19",
-      "slug": "skills-only-load-sources",
-      "title": "Content a skill and a stencil both need lives in one shared file, which each loads",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "heddle",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe operator finds the board-policy skill far too long, and dislikes a skill being the source of anything (2026-12-16).\nToday board-policy is rendered from `internal/heddleengine/board-policy.md` and holds the rules themselves, and ly:board holds the board verbs documentation.\nStencils often need what a skill holds, and today they cannot read it from one place.\n\n## Idea\n\nContent that more than one kind of reader needs, such as a skill and a stencil, lives in one shared shipped file or in code;\neach skill and stencil that needs it loads or points at that file, and never holds its own copy.\nA skill whose content only that skill's readers need may keep it.\nSplit board-policy into short shipped files by topic, each loaded only where needed, and cut what lym already enforces in code.\n\nOperator decision (2026-12-17): no universal rule that a skill is never a source;\nthe rule is that content a stencil or another reader also needs moves to a shared place.\n\n\n## The board texts from the instruction study\n\nThe report `docs/research/one-instruction-per-job.md` gives jobs 18, 19 and 22, the board texts, to this task:\nstate each once, as its shared texts give them.\n",
-      "status": "done",
-      "created": "2026-12-16T20:24:19Z",
-      "revised": "2026-12-18T14:07:01Z",
-      "released": "2026-12-16T20:24:48Z",
-      "profile": "solid"
     },
     {
       "id": 2976,
@@ -243,7 +196,6 @@
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
       "order": [
-        "peer-watch-relea-followup-e1f1b8",
         "septim-unattended-setup"
       ],
       "lane": "fast"
@@ -337,9 +289,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-watch-relea-followup-e1f1b8"
-      ],
+      "depends_on": [],
       "touches": [
         "lymnet/farmserve/offer.go",
         "lymnet/farmlisten/deploy.go",
