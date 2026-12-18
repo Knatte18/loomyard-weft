@@ -289,6 +289,12 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - triage-lines-routed-to-ancestor-orch (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D6, D7, D8: one tier1 module flow test at `full` hands a triage line, an intake tick, a tidy report with a removal list and a releasable draft.
