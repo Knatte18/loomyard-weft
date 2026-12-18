@@ -1,6 +1,6 @@
 # Farm-user server follows the operator's verified release
 
-`peer-watch-relea-followup-e1f1b8` · Task · enhancement, farm, deploy · starting · Worktree-Create
+`peer-watch-relea-followup-e1f1b8` · Task · enhancement, farm, deploy · starting · Seed-Child
 
 Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 
