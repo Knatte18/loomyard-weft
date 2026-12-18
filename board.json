@@ -161,33 +161,6 @@
       "project": "peer-machines"
     },
     {
-      "id": 2937,
-      "handle": "T16",
-      "slug": "peer-start-root-steps",
-      "title": "lym peer start, sshd's keys command, root steps run once and the restart after a reboot",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "cwd",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record, lymnet-farm-layer's sshd container and farm-slots-from-approval's handoff with no count. Code facts the record does not state: today the peer setup script is renderSetupScript and writeSetupScript in peerengine setup.go (243, 104) and writes setup-applied (lymdirs.PeerSetupAppliedName, read by peercli setupNote at verbs.go:61); the hub side renders lymfarm-setup.cmd in gatecli farmssh.go:289 and writes it in farmmachine.go:77; Approve, pinHubs, Revoke and withRevokedPorts sit in peerengine record.go (120-204, 265-304, 322-354, 355); the policy is written by policy.go:92 writePolicy and read by :55 ReadPolicy under lymdirs.FarmPolicyDir; the forward word is peerengine.EntryForward, served in farmserve entry.go:53; peercli's verbs are runOffer, runApprove, runRevoke, runKeepOff and runServe in verbs.go, refuseGrant at :39-50; the own-user server starts in machinecli farmserver.go:40-73 from start.go:176.\nDelivers: D8 whole: the keys farm mode and its root-owned wrapper, the Match User drop-in, the policy with each peer's public key in the operator-owned policy directory written by approve, revoke, serve and keep-off, the record-to-policy sync by `lym peer start` and the peer service, parked ports by boot with the setup record, a key change revoking the old key's ports, the forward word's minute recheck, an empty root-owned authorized_keys. D9 whole: both root steps written by the farm machine's own lym, lym-farm-setup.cmd with no hub data and the hub side no longer writing it, the peer setup script installing lym and checking the keys mode before the drop-in, the setup revision under a new file name with its boot, reruns only for a new revision, a package or a port. D10 whole: the logon task, the systemd user units and lingering, starts through a unit once one exists, the own-user server's restart policy and exit statuses. D11 whole: `lym peer start` with its modes, ports and WSL exception, and `lym machine start` starting the peer service once peer start did. The peer service as a long-lived lym farm mode with its unit and its D8 policy sync; discovery, offers, release carrying and the hub facts reader are peer-service-pairing's, which adds them to this mode. D12's offer SSH destination clause (login user, tailnet address when known, D11's port, and `lym peer offer` with no --ssh), which D11's criterion reads. D18's step for docs/gate-farm.md's sections this part makes stale: the setup reruns per approval, the hub-side Windows script and the start by hand.\nExports: The keys farm mode, run by sshd through the wrapper the peer setup script writes in this part; the peer service farm mode, started by `lym peer start`, `lym machine start` and the units in this part; `lym peer start`, a cobra command of peercli run by the Windows script's last step in this part; the setup record and the parked-port entry with boot, read by the keys mode, approve and peer start in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2600 changed lines)\n- internal/peercli (about 700 changed lines)\n- internal/machinecli (about 250 changed lines)\n- internal/gatecli (about 200 changed lines)\n- cmd/lym (about 150 changed lines)\n- internal/lymdirs (about 30 changed lines)\n- docs (about 150 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-17T10:15:01Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "solid",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "35e47f8b7a230a4a82864fc0363cc2b0b90e79835a5b1082eed27462c613f3a6"
-    },
-    {
       "id": 2938,
       "handle": "T17",
       "slug": "peer-service-pairing",
@@ -202,9 +175,7 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "peer-start-root-steps"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record, peer-start-root-steps' peer service mode, setup record, policy and offer SSH destination, and lymnet-farm-layer's job stand-in. Code facts the record does not state: offer tokens are MakeOffer and ReadOffer in peerengine offer.go (73, 104), with ensurePeerKey :157 and requireTrust :139; no Go file reads tailscale today; the release push is farmlisten/update.go (FrameReleasePush) to farmserve push.go (takeReleasePush :161, verifyPushed :90) and release.go's releaseStore, with lymrelease Install at install.go:48; the glossaries are internal/heddleengine/glossary.md and glossary-core.md.\nDelivers: D12 whole but the offer SSH destination peer-start-root-steps builds: the tailscale status reader, the listener on tailnet addresses alone with the UserID and tag checks, the WSL listen and fill-in of the dialled address, the offer exchange with hubs and packages, the pending store with its caps, expiry and marked keys. D13 whole: approve from the pending offer, the pairing code, the one yes on a terminal, the release-key pin, offers with no release key. D15 whole: `lym peer join`. D16 whole: the peer service pushing and installing releases. D17's paths kept and tested. D3's hub facts reader, its stand-in and the contract test with both halves, lymnet-farm-layer having built the job half's stand-in. D2's admission of the peer service in farmwire's route test. D18 whole: docs/gate-farm.md, docs/overview.md and both glossaries. PATTERN-peer-join.\nExports: Discovery, the pending store and the offer exchange, run by the peer service mode in this part; the pairing code, called by `lym peer approve` in this part; the hub facts reader interface, implemented by cmd/lym on hubregistry and configengine and called by the peer service at each exchange and approval in this part; `lym peer join`, a cobra command of peercli; the release channel, run by the peer service in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2700 changed lines)\n- internal/peercli (about 900 changed lines)\n- cmd/lym (about 450 changed lines)\n- docs (about 250 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- . (about 10 changed lines)\n- pattern (about 30 changed lines)\n",
@@ -212,9 +183,6 @@
       "created": "2026-12-16T19:59:40Z",
       "revised": "2026-12-17T09:56:38Z",
       "released": "2026-12-16T19:59:40Z",
-      "ahead_of": [
-        "peer-start-root-steps"
-      ],
       "profile": "solid",
       "project": "unattended-nights",
       "discussed": true,
@@ -428,7 +396,6 @@
       "order": [
         "stall-watch-open-concerns",
         "account-cap-after-quota-reset",
-        "peer-start-root-steps",
         "peer-service-pairing",
         "peer-watch-relea-followup-e1f1b8",
         "septim-unattended-setup"
@@ -522,9 +489,7 @@
         486
       ],
       "recipe": "darn",
-      "depends_on": [
-        "peer-start-root-steps"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.\n\n## Scoper none skips a nested module silently (issue #489)\n\nA tier0 call on a farm rig whose hub declared no scoper ran no nested Go module, and nothing on stderr said so.\nA run can pass with tests never run.\n\nWhen the scoper is `none` and the named targets reach a nested Go module that is then not run,\nsay so on stderr or in the result, naming the `scoper: go` setting.\n\n## Card gate passes extensionless renames to go test (issue #488)\n\nA card that lists extensionless data files (`neve-status`, the probe recordings) as renames made the gate pass each to `go test` as a package.\nTier0 failed on all of them, and no change to the card's code could clear it.\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files,\nso that only Go package targets reach `go test`.\n\n## Race in the place-tier farm-lost test (issue #486)\n\n`TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`) hung a gate for the tier's timeout, through a race in the test's fake.\nRaising `choicePeriod` in `farmchoice_test.go` is a timing change and may leave the race in place.\n\nRemove the race in the test's fake,\nand make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n",
