@@ -784,7 +784,7 @@
       "isolated": false,
       "brief": "On tenter v0.13.0 the start check reports ~/.local/state/lym/git-shim as writable, though the write lands in the private tmpfs home",
       "body": "With `shuttle.tenting` on, `lym` built from `ef2ddaa2b` and the approved, shipped agent policy, every tented start is refused: `the tenter policy lets a start write ~/.local/state/lym/git-shim ... the approved policy is older than the shipped agent policy`. Seen on `cs` (drift capture) and `sbone` (darn writer) on 2026-12-18; `lyt` has tenting on with the same policy, so it is expected there, not run.\n\nCause: the policy grants `git-shim/\u003chash\u003e` inside the private home, a writable tmpfs, so the parent exists in the tent. `probeScript` in `internal/tenting/writeprobe.go` prints the identity `-` for an existing directory, so `writableOf` counts the write without comparing it with the host directory. A start by hand showed the tent directory with another device and inode, and nothing written on the host. `~/.local/state/lym` itself is also guarded and writable inside the tent the same way, so a fix must cover every existing guarded directory and what the walk beneath it finds.\n\nThe refusal text and its way forward are wrong for this case too.",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-18T19:57:44Z",
       "revised": "2026-12-18T20:07:38Z",
       "released": "2026-12-18T20:28:07Z",
