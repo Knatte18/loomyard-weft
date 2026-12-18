@@ -1,6 +1,6 @@
 # Measure gate parallelism on Neve at -p 4, 6 and 8
 
-`neve-gate-parallelism-bench` · Task · research, gate · starting · Worktree-Create
+`neve-gate-parallelism-bench` · Task · research, gate · starting · Seed-Child
 
 ## Question
 
