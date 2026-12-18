@@ -150,7 +150,6 @@
       "recipe": "darn",
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
-        "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing"
       ],
@@ -162,33 +161,6 @@
       "released": "2026-12-16T20:13:08Z",
       "profile": "solid",
       "project": "peer-machines"
-    },
-    {
-      "id": 2936,
-      "handle": "T15",
-      "slug": "farm-slots-from-approval",
-      "title": "The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record and lymnet-farm-layer's farm server in lymnet. Code facts the record does not state: the pool is sized once at start from `-slots` (cmd/lym/farm.go:362 and :375, farmserve serve.go:146 DefaultSlots, newScheduler at serve.go:369); the handoff carries farmwire.Handoff{Slots} (handoff.go:54) and the entry forwards SlotsFlag (entry.go:157); handoff.go:183 drains and restarts a farm that offers fewer slots; gate.farm.slots is FarmSlotsKey in internal/gateslot/keynames.go:75, declared in gateslot/config.go:332 and :565 and template.yaml:102, read in gatecli pair.go, farmthrottle.go, farmssh.go, farmdoc.go and farmroute.go, and listed in configreg_test.go:299 and configcli_test.go; the move table is configengine.Spec.CrossMoves (internal/configengine/layers.go:112-133), applied by hubreconcile, with no entry for the key today.\nDelivers: D14 whole: the server's pool is the sum of the policy's caps, read at every lease and resized live, its queue report carrying the current pool; the handoff carries no count and the start no longer drains for fewer slots; gate.farm.slots removed from every layer through a CrossMoves entry in gateslot's spec, never a silent drop; `lym peer approve` prints the sum of the caps beside the server's default count for its threads; gate.farm.tier_parallel and `lym gate farm throttle` unchanged.\nExports: The pool-from-policy sizing and the queue report's pool field, called by the farm server and read by gatecli's farm route in this part; the CrossMoves entry, applied by hubreconcile in this part.\n\nThe part changes these packages:\n\n- lymnet (about 350 changed lines)\n- internal/gateslot (about 120 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/configreg (about 10 changed lines)\n- internal/configcli (about 30 changed lines)\n- internal/peercli (about 60 changed lines)\n- cmd/lym (about 40 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-16T19:59:40Z",
-      "revised": "2026-12-17T10:25:34Z",
-      "released": "2026-12-16T19:59:40Z",
-      "profile": "light",
-      "project": "unattended-nights",
-      "discussed": true,
-      "record_body_sha256": "56dce8d4e98c3ed1d94c5cd8d2380c5c805263b9f1ed1b2ab46a4bef2951a3e3"
     },
     {
       "id": 2937,
@@ -204,9 +176,7 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "farm-slots-from-approval"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record, lymnet-farm-layer's sshd container and farm-slots-from-approval's handoff with no count. Code facts the record does not state: today the peer setup script is renderSetupScript and writeSetupScript in peerengine setup.go (243, 104) and writes setup-applied (lymdirs.PeerSetupAppliedName, read by peercli setupNote at verbs.go:61); the hub side renders lymfarm-setup.cmd in gatecli farmssh.go:289 and writes it in farmmachine.go:77; Approve, pinHubs, Revoke and withRevokedPorts sit in peerengine record.go (120-204, 265-304, 322-354, 355); the policy is written by policy.go:92 writePolicy and read by :55 ReadPolicy under lymdirs.FarmPolicyDir; the forward word is peerengine.EntryForward, served in farmserve entry.go:53; peercli's verbs are runOffer, runApprove, runRevoke, runKeepOff and runServe in verbs.go, refuseGrant at :39-50; the own-user server starts in machinecli farmserver.go:40-73 from start.go:176.\nDelivers: D8 whole: the keys farm mode and its root-owned wrapper, the Match User drop-in, the policy with each peer's public key in the operator-owned policy directory written by approve, revoke, serve and keep-off, the record-to-policy sync by `lym peer start` and the peer service, parked ports by boot with the setup record, a key change revoking the old key's ports, the forward word's minute recheck, an empty root-owned authorized_keys. D9 whole: both root steps written by the farm machine's own lym, lym-farm-setup.cmd with no hub data and the hub side no longer writing it, the peer setup script installing lym and checking the keys mode before the drop-in, the setup revision under a new file name with its boot, reruns only for a new revision, a package or a port. D10 whole: the logon task, the systemd user units and lingering, starts through a unit once one exists, the own-user server's restart policy and exit statuses. D11 whole: `lym peer start` with its modes, ports and WSL exception, and `lym machine start` starting the peer service once peer start did. The peer service as a long-lived lym farm mode with its unit and its D8 policy sync; discovery, offers, release carrying and the hub facts reader are peer-service-pairing's, which adds them to this mode. D12's offer SSH destination clause (login user, tailnet address when known, D11's port, and `lym peer offer` with no --ssh), which D11's criterion reads. D18's step for docs/gate-farm.md's sections this part makes stale: the setup reruns per approval, the hub-side Windows script and the start by hand.\nExports: The keys farm mode, run by sshd through the wrapper the peer setup script writes in this part; the peer service farm mode, started by `lym peer start`, `lym machine start` and the units in this part; `lym peer start`, a cobra command of peercli run by the Windows script's last step in this part; the setup record and the parked-port entry with boot, read by the keys mode, approve and peer start in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2600 changed lines)\n- internal/peercli (about 700 changed lines)\n- internal/machinecli (about 250 changed lines)\n- internal/gatecli (about 200 changed lines)\n- cmd/lym (about 150 changed lines)\n- internal/lymdirs (about 30 changed lines)\n- docs (about 150 changed lines)\n",
@@ -271,27 +241,6 @@
       "revised": "2026-12-17T15:21:58Z",
       "released": "2026-12-16T20:24:48Z",
       "profile": "solid"
-    },
-    {
-      "id": 2950,
-      "handle": "T14",
-      "slug": "drift-defer-parent-only",
-      "title": "Let the listing hub orch run lym drift defer on a sandbox hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "drift"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A run session of a listing hub is admitted, tented or not; the orch stays refused",
-      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`: the writer and the loomyard orch were both refused `lym drift defer`,\nso the step waited on a mail chain.\nSince f42e5fb54, `drift defer` admits a run session of a hub that lists the run's hub in `creel.sandbox_hubs`,\nand `lym sandbox` carries it on the host.\nSince ee6c43ed7, a tented run session reaches `lym sandbox` through the strand broker.\nThe orch of the listing hub is still refused: the permit covers run sessions only, and the broker refuses an orch and a strand of the prime.\n\n## Operator decision (2026-12-17)\n\nThe orch of a hub that lists a sandbox hub in `creel.sandbox_hubs` may run `lym drift defer` on that sandbox hub.\n\n## What to build\n\nAdmit the orch role of the listing hub, `orch` and a numbered orch role, to the sandbox permit for `drift defer`, on the host and through the strand broker.\nEvery other strand of the prime stays refused, and the permit reaches no hub the listing hub does not list.\n",
-      "status": "done",
-      "created": "2026-12-17T07:05:48Z",
-      "revised": "2026-12-18T06:32:34Z",
-      "released": "2026-12-17T15:22:03Z",
-      "filed_by": "area-trial-sandboxes-round-3"
     },
     {
       "id": 2954,
@@ -515,9 +464,7 @@
         483
       ],
       "recipe": "darn",
-      "depends_on": [
-        "farm-slots-from-approval"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Two fixes in the burler fix half (`internal/burlerengine`).\n\n## The guard instruction under a scoper that refuses it\n\nImported from [issue #482](https://github.com/Knatte18/loomyard/issues/482).\n\nThe `source` fix-scope rules (`fixScopeRules` in `internal/burlerengine/prompt.go`) tell every fixer\nthat green is a passing `lym gate test --guards` call.\n`lym gate test` refuses `--guards` under any `gate.scoper` but `go`.\nThe rules add \"Under a scoper that refuses `--guards`, run the call without it\",\nyet a fixer on a hub with scoper `none` still hit the refusal and reported it.\n\nRender the rules by the hub's scoper, so a fixer under a scoper that refuses `--guards` is told a call without it.\n\n## A design finding no fix round can build\n\nImported from [issue #483](https://github.com/Knatte18/loomyard/issues/483).\n\nA fixer that gets a `design` finding it cannot resolve, such as one whose premise does not hold for this codebase\nor whose fix is a redesign, has only `disputed` (on its two grounds) or `deferred`.\nOnly `decision`-class findings are routed to the run's parent for a ruling.\nA carried finding deferred in two rounds in a row already escalates (`redeferredCarriedDetail`\nin `internal/shedadapters/bouncerstalemate.go`),\nbut a finding deferred once can close with no ruling.\n\nGive the fixer a way to hand such a finding and its reason to the run's parent, and record the parent's ruling.\nBuild it on the existing routing of `decision`-class findings and its rulings.\n\nEvidence, quoted from the fixer's friction note:\n\n\u003e F1 asked for a port of a reference's hoisting limit as if it were a change at the string top, but the reference's limit lives in two extra cells of its banded solve and a PID-driven motor, which Models' chain has none of; no fix round can build that, and the finding class `design` gave no way to hand it to the parent but deferral.\n",
@@ -616,7 +563,6 @@
         "autonomy-board-module",
         "stall-watch-open-concerns",
         "account-cap-after-quota-reset",
-        "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing",
         "peer-watch-relea-followup-e1f1b8",
@@ -638,7 +584,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-slots-from-approval",
         "guards-refused-scoper-none"
       ],
       "isolated": false,
@@ -690,7 +635,6 @@
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
         "creel-machine-mail-peer-links",
-        "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing"
       ],
@@ -811,7 +755,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-slots-from-approval",
         "guards-refused-scoper-none",
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
@@ -847,7 +790,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-slots-from-approval",
         "guards-refused-scoper-none",
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
@@ -883,7 +825,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-slots-from-approval",
         "guards-refused-scoper-none",
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
@@ -1068,7 +1009,6 @@
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
         "creel-machine-mail-peer-links",
-        "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing",
         "guards-refused-scoper-none",
@@ -1104,7 +1044,6 @@
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
         "creel-machine-mail-peer-links",
-        "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing",
         "guards-refused-scoper-none",
@@ -1232,7 +1171,6 @@
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
         "creel-machine-mail-peer-links",
-        "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing",
         "farm-own-user-test-leftover",
@@ -1330,29 +1268,6 @@
       "triage_skip": "triage agent 2026-12-18: the work waits on the part that builds the operator-step user note, which no entry on the board is yet."
     },
     {
-      "id": 3032,
-      "handle": "T9",
-      "slug": "finalize-gate-reruns-same-head",
-      "title": "Finalize runs the whole landing gate again on a head it already passed",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "landing",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nRun git-lookups-in-process, Finalize, 2026-12-18, holding the parent lock on `main` from 09:57:\nthe head stayed at d135580de from 09:57:40 on.\n\n- 09:57–10:10: `lym gate test --wait --gate finalize` failed in its test runs.\n- 10:10–10:11: the failed tests ran once more on the same head and passed.\n- 10:11–10:16: the whole finalize gate ran again and passed; the trace logs \"post-merge landing gate passed\".\n- 10:16: `TestCLIForm_EveryCommand` ran alone, then the whole finalize gate started a third time on the same head.\n\nFive other runs waited at Finalize for the same parent lock meanwhile,\nso each landing gate run under the lock adds its wall time to every queued landing.\n\n## Idea\n\nOnce a landing gate passed on a head, Finalize runs no other whole gate on that head while it holds the parent lock.\nA rerun of failed tests that passes settles those tests; the gate goes on from there rather than starting over.\n",
-      "status": "done",
-      "created": "2026-12-18T09:20:26Z",
-      "revised": "2026-12-18T09:49:57Z",
-      "released": "2026-12-16T18:31:56Z",
-      "profile": "solid"
-    },
-    {
       "id": 3033,
       "handle": "T56",
       "slug": "dobby-death-unnoticed",
@@ -1392,7 +1307,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-slots-from-approval",
         "stall-watch-open-concerns",
         "board-triage-start-verb",
         "run-relay-split",
@@ -1407,8 +1321,7 @@
         "weave-batch-skew-misclassed",
         "loomcli-core-landing-wiring",
         "gate-place-ignores-host-load",
-        "farm-vcs-stamp-cost-split",
-        "finalize-gate-reruns-same-head"
+        "farm-vcs-stamp-cost-split"
       ],
       "isolated": false,
       "brief": "",
