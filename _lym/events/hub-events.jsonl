@@ -9742,3 +9742,4 @@
 {"time":"2026-12-18T12:29:09.570141861Z","id":"a818b1d0a01095c8","machine":"neve","actor":"ly:orch","handle":"B1","slug":"tenter-bump-probe-fix","kind":"board-write","what":"changed B1 tenter-bump-probe-fix: depends_on","why":""}
 {"time":"2026-12-18T12:29:18.276116367Z","id":"5411597b5cb8fc9e","machine":"neve","actor":"ly:orch","handle":"U2","slug":"tenter-release-probe-fix","kind":"board-write","what":"removed U2 tenter-release-probe-fix","why":""}
 {"time":"2026-12-18T12:29:40.364867864Z","id":"69267c3d44848c0b","machine":"neve","actor":"ly:orch","handle":"B1","slug":"tenter-bump-probe-fix","kind":"board-write","what":"changed B1 tenter-bump-probe-fix: depends_on","why":""}
+{"time":"2026-12-18T12:31:28.883798111Z","id":"72388c6944f149f8","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
