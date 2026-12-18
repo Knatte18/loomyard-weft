@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-runs-in-process
 
+- 12-18 19:53 settle by ly:orch: resume
 - 12-18 19:53 settle by ly:RELAY: dropped the run-watch item of dobby-runs-in-process, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 3 ended
 - 12-18 19:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
