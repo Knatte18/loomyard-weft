@@ -2,7 +2,7 @@
 
 `trial-step3-rerun-cs-sbone` · Note · research
 
-Depends on: `ten:private-tmp-and-scratch-home`
+Depends on: `ten:lym-agent-nuget-in-private-home`
 
 ## Seen
 
