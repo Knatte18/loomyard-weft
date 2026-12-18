@@ -3,16 +3,37 @@ lens: fix-code-correctness
 outcome: reported
 ```
 
-Task: check the correctness of the changed code in `triageagent.go`, `dobbyagents.go`, `startprompt.go` and `sendsignals.go`, and of the added test assertions.
+Task: check the fix-code-correctness lens over the fixer's change set.
 
-No findings.
+**No findings.**
 
-- **Held reading:** untaken and not idle clears only `triageUndeliveredStrand`. The count stays at 2 after the interrupted restart and the held tick at minute 6. The reading at minute 7 restarts the grace, and nothing restarts after that. That gives 3 starts with only strand-1 stopped, as the test asserts.
-- **Interrupted restart:** the record is `Ended`, has no report, and the tick is before its deadline, so `concludeTriageAgent` reaches `restartUndeliveredTriageAgent`. The `Ended` branch runs before any reading, so a stopped strand cannot make the reading fail. `finishUndeliveredRestart` then writes `LineOwed`, removes the record, bumps the count and logs.
-- **Why `Ended` identifies an interrupted restart:** the only writer of `Ended` is `endTriageAgent`, in `triageagent.go`. The settle and hand-on paths either have a written report or `HandOn`, or run past the deadline, so they never reach this branch. The one remaining route needs the deadline pushed back out after it passed. It then also finishes the removal, which is harmless.
-- **Callers of the seam:** the signature change reaches only `dobbyagents.go` and the test wiring. Both are updated, and `go vet` and the gate passed.
-- **`PromptTaken`:** `events[state.PromptOffset:]` is safe after the length check, and `PromptOffset` is `int64`, as `promptTurnStartedSince` already takes it. `promptTurnStartedSince` keeps its signature and behavior for `run.go`. `turnStartMatchedSince` delegates to the shared helper with the same checks as before.
-- **Tests:** the two break checks the parent ran fail the test at the F1 assertion (5 starts) and at the F2 assertion (2 starts). The test would not pass with either defect in place.
+I traced each changed branch with a concrete input.
 
-Tool calls: none. My context already held every changed file.
-Throwaway repositories created: none.
+- **F3, `LineUndelivered`:** `Idle: probe.Idle || probe.Draft`. `IdleProbe.Draft` is only ever true when `Idle` is false, so the result is a plain union.
+  - `Taken` is read first, so a working agent is never restarted by a draft.
+  - A paste that landed but was never submitted now reads as idle, and the grace restarts the agent. This is what F3 asked for.
+- **F6, cap line once per strand:**
+  - At the cap, the first idle reading on strand-3 logs the line and records the strand.
+  - A held reading clears `triageUndeliveredStrand`. The next idle reading does not log again, because `triageCapLoggedStrand` still equals strand-3.
+  - After a restart the strand guid changes, so a later cap on a new strand logs once more. That is right.
+- **F4, failure episode:** `stepFailed(..., "", nil)` on the success path matches `settleTriageAgent` and `postTriageHandOn`. It sits after the error return, so a failed write still logs and returns without clearing the episode.
+- **F1, reset subtest** (minute 15 taken, then idle at 16, 17 and 18):
+  - Minute 15 sets the restart count to 0.
+  - Minute 16 is the first idle reading for strand-3.
+  - Minute 17 is inside the two-minute grace.
+  - Minute 18 has waited the grace and the count is below the cap, so the restart ends and stops strand-3 and the triage step starts a fourth agent.
+  - That gives 4 starts and `stopped == [strand-1, strand-3]`. The earlier interrupted restart never stopped strand-2, and the fixer's gate run passed.
+- **F1, taken subtest:** a `Taken && Idle` reading for ten ticks gives 1 start and no stops.
+- **F1, `PromptTaken` table:** each row's expected value follows from the offset slicing.
+  - The "before offset" row slices to an empty tail, so it reads untaken.
+  - The offset past the end returns the error.
+  - The "no prompt line" row reads taken.
+- **Tests fail with the defect in place** (the fixer's red-checks, as the transcript shows):
+  - Disabling the taken branch failed both dobbyengine subtests.
+  - Dropping the restart-count reset failed the reset subtest.
+  - Matching any instruction failed the "another instruction alone reads untaken" row.
+- **Callers:** `TriageLineReading` and `LineUndelivered` keep their signatures. The one new field (`triageCapLoggedStrand`) is read only inside `restartUndeliveredTriageAgent`. `gofmt -l` was clean and the tree was clean after the restore.
+
+Out of scope, noted only: no test pins the `Draft` branch of `runnerAgentShuttle.LineUndelivered`. F3 did not ask for one, and a missing single-case test is no finding under the test-economy rule.
+
+No further tool calls; no throwaway repositories created.

@@ -3,26 +3,22 @@ lens: fix-proposal
 outcome: reported
 ```
 
-Lens fix-proposal: challenge the proposals the fixer carried out (F1, F3, F4, F5 as proposed, and F2's own change).
+Task: challenge the proposals the fixer carried out as proposed (F1, F3, F4, F5, F6, F7).
 
-**LOW — F3, `internal/shuttleengine/startprompt.go` `PromptTaken`: an offset past the file's end is now a permanent error.**
-- The reviewer's proposal returns an error when `state.PromptOffset` exceeds the events file's length.
-- Every other reader of the offset clamps it instead: `activity.go:273` and `activity.go:303` use `min(max(rs.PromptOffset,0), len(data))`, and `sessionread.go:118` does the same.
-- `PromptOffset` is the events-file size at send time (`rundir.go:158`). `accountrelaunch.go:327` and `readiness.go:179` rewrite it on a relaunch or no-signal reset, so a stale offset is plausible after a replaced or truncated events file.
-- With the new error, `LineUndelivered` fails on every tick and is logged once per episode.
-- The dobby never restarts that agent, even if its line was dropped, because only a successful reading can start the grace. Before the change this case read as untaken and could restart.
-- The review asked for this behaviour. The doc now states it, so it is a trade-off and no defect.
+**LOW — F3, `internal/beamcli/dobbyagents.go` `Idle: probe.Idle || probe.Draft`**
+- **Summary:** Draft text that is not the prompt line now counts as idle, so an agent can be restarted while someone types in its pane.
+- **Case:** Nobody has submitted the line, and an operator attaches to the pane and types text into the input box. The reading is untaken, held and `Draft` set. The grace runs for two minutes. The agent is then ended and its notes are re-queued.
+- **Evidence:** `session.go:417` and `readiness.go:164-165` set `Draft` from any non-empty box text, not only the prompt line. The review's own `fix` flags this as unverified, since `IdleProbe` carries no draft text.
+- **Why it is only LOW:** The restart is capped at two. A taken line is checked first and never restarts. The case needs an operator typing in an agent pane during the first minutes.
 
-**No findings** on F1, F2, F4 and F5:
-- **F1:** the held-but-untaken branch clears only the grace, and the `Taken` reset is intact. The test timeline separates the old and new behaviour, and the fixer's red-check showed it.
-- **F2 (fixed differently, keyed on `agent.Ended`):**
-  - `endTriageAgent` is the only writer of `Ended` (the parent's grep showed this).
-  - An ended record with no report before the deadline can only come from a restart already begun.
-  - A past-deadline ended record goes to the `default` branch, and an ended record with a report goes to the settle or escalate branches, so neither reaches the finishing path.
-  - The finish ignores the restart cap, which is right: the strand is already stopped.
-- **F4 and F5:** nothing stale or contradictory in the added `doc.go` and `summary.md` text.
+I found no breakage in the other proposals:
+- **F4:** the `stepFailed(nil)` recovery after a successful removal matches `settleTriageAgent` and `postTriageHandOn`.
+- **F6:** `triageCapLoggedStrand` is never reset, but the restart changes the strand GUID, so the line logs again for each new strand.
+- **F1:** `strand-3` in the test follows from the sequence of starts. The first start is `strand-1` and the restart makes `strand-2`. The interrupted restart then starts `strand-3`, which the final restart stops.
+- **F5 and F7:** doc and comment text only.
 
-Calls made:
-1. `grep -rn "PromptOffset"` over the non-test Go files under `internal`: my context did not show how the other readers treat the offset, and F3's challenge needed it.
+Tool calls:
+1. `grep -n Draft` in `readiness.go` and `session.go`. My context did not show where `Draft` is set.
+2. `sed -n 395,422p` in `session.go`, plus `grep -n draft` in `readiness.go`. My context lacked the probe branches.
 
 No throwaway repositories created.
