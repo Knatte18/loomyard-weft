@@ -159,7 +159,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/batten-fabric-test-restructure/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-18T16:52:51Z",
-      "started_at": "2026-12-18T16:51:41Z"
+      "started_at": "2026-12-18T16:51:41Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261218T165254.451825603Z-1"
     }
   ],
   "product": {
