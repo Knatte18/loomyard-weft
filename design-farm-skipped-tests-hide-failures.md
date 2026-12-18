@@ -2,8 +2,6 @@
 
 `farm-skipped-tests-hide-failures` · Task · bug, gate, farm
 
-Depends on: [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md)
-
 Two gate-output faults in `internal/gatecli`, from issues #495 and #494.
 
 ## A farm skip hides a local failure (issue #495)
