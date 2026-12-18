@@ -178,13 +178,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T16<br>T11<br>T18<br>T22 |  |  | 1h<br>1h | burler, shed |
+| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T11<br>T18<br>T22 |  |  | 1h<br>0m | burler, shed |
 
 ### Layer I (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T17<br>T3<br>T20<br>T21<br>T16<br>T11<br>T18<br>T22<br>T27<br>T28 |  |  | 1h<br>55m | gate, landing, burler, farm |
+| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T17<br>T3<br>T20<br>T21<br>T16<br>T11<br>T18<br>T22<br>T27<br>T28 |  |  | 1h<br>56m | gate, landing, burler, farm |
 
 ### Enhancements (1)
 
