@@ -1,0 +1,16 @@
+{
+  "slug": "landing-cpu-baseline-noise-stops",
+  "handle": "T53",
+  "title": "Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3c99af8d32ecd226334fff73dfa72d7b0294757e",
+  "landing_time": "2026-12-18T17:12:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
