@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:20:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:20:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-shared-code-rules
+
+- 12-18 13:20 landing by ly:DOBBY: stencil-shared-code-rules: landed as 47abf96d2283
+- 12-18 12:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
+- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
 
 ## loomcli-core-landing-wiring
 
@@ -74,15 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
 - 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
-
-## stencil-shared-code-rules
-
-- 12-18 12:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
-- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
 
 ## peer-service-pairing
 
