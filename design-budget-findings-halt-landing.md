@@ -4,6 +4,15 @@
 
 Imported from [issue #499](https://github.com/Knatte18/loomyard/issues/499).
 
+## Built (commit 3c99af8d3, task landing-cpu-baseline-noise-stops)
+
+- A CPU time still past its allowance in a re-run no longer fails the run when other work kept at least half the machine's CPU time busy around the re-run; it passes with a notice and is listed as `cost_unconfirmed`.
+- A CPU rise re-run on another machine is judged against that machine's CPU baseline.
+- A cost finding prints measured and allowed figures with enough decimals, and the budget line gains a `tests changed:` clause naming the packages of its findings whose test or fixture files the change edits.
+- Count rises (processes, git calls, tmux servers, sleep seconds) still fail on a loaded host, and wall-time budgets are judged as before.
+
+## Still open
+
 What happened: five runs in one reflection window halted on budget findings of the test gate, not on a test failure.
 Two shapes:
 - Code-Bouncer halted `bounce-budget-exhausted` after the loop Code-Bouncer -> Code-Burler-Review -> Code-Burler-Fix -> Code-Bouncer ran, though the gate said "No rerun or fixer mends it".
@@ -16,12 +25,10 @@ Evidence quoted from the notes:
 The same package (`contracts/stencils`) tripped on two different runs, and one run (stencil-shared-run-calls) hit the landing stop three times with a different package set each time (verify-9, verify-13, verify-15), after Finalize had already passed Code-Bouncer.
 
 Why abnormal:
-- The measure is CPU seconds on the shared farm machine while several runs gate at once; the overshoot ratios (up to 2x) and the changing package set between landings of one run look like load noise, not a cost the change raised.
 - Landing-gate stops name packages unrelated to the run's change (`battencli`, `beamcli`, `fabriccli` in a run about other work), so the run is blocked for a cost it did not cause.
 - The bounce loop spends a review round and a fixer round before halting on a finding the gate itself says no fixer can mend.
 
-What to do:
-- Decide whether the budget check should compare against a load-normalised or repeated measurement, or retry once on the farm before a finding blocks a landing.
+What to do (the load-noise part is built; check what remains against the code):
 - Route a budget-only gate failure straight to the halt, not through Code-Burler-Review and Code-Burler-Fix.
 - Do not block landing on packages whose files the run did not change.
 
