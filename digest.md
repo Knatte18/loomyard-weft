@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-place-ignores-host-load
+
+- 12-18 14:07 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on
+- 12-18 08:19 board-write by ly:orch: changed T20 gate-place-ignores-host-load: released
+- 12-18 07:31 board-write by ly:orch: changed T20 gate-place-ignores-host-load: body
+- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
+- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## T10 burler-fix-rerun-no-review
 
@@ -610,15 +620,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 10:40 board-write by ly:triage: changed E3 dobby-pass-wave-followup-004f87: triage_skip, because E3 needs a deployed build and live load outside this machine's agents.
 - 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
-
-## T20 gate-place-ignores-host-load
-
-- 12-18 08:19 board-write by ly:orch: changed T20 gate-place-ignores-host-load: released
-- 12-18 07:31 board-write by ly:orch: changed T20 gate-place-ignores-host-load: body
-- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
-- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## farm-skipped-tests-run-local
 
