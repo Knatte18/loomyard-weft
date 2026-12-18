@@ -2,7 +2,7 @@
 
 `raddle-approval-twice-to-orch` · Task · bug, dobby, loom
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md)
+Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md)
 
 ## Seen
 
