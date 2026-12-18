@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-grants-by-c0d30c-decisions
 
+- 12-18 18:15 settle by ly:RELAY: dropped the run-watch item of tent-grants-by-c0d30c-decisions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 18:15 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-18 18:15 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-18 18:14 settle by arbiter: circling continue: Discussion-Bouncer round 1
