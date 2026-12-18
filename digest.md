@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:10:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:10:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-broker-smoke-load-flake
+
+- 12-18 21:10 landing by ly:DOBBY: creel-broker-smoke-load-flake: landed as 9654aab095f2
+- 12-18 20:52 settle by ly:RELAY: relayed ly:orch's answer to question #9644 to ly:creel-broker-smoke-load-flake:darn, because the orch answered the forward of the question
+- 12-18 20:51 settle by ly:orch: decision add: No test seam: the flake needs host load no test can produce on demand, because The defect is in the test's own cap, and it shows only under a load average near 83, which no test can make on demand; the changed test passing under load is the proof.
+- 12-18 20:51 settle by ly:RELAY: handed question #9644 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded with lym loom decision add under a title opening 'No test seam'. The answerer never records a decision or grants what the entry or the record does not state. The entry's body and the decision record (whose Scope, Decisions and Constraints sections are empty) say nothing about waiving a red-first test. The run has no plan. Whether a fix with no failing-first test is acceptable is a design choice the record leaves open, so the orch decides it.
+- 12-18 20:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 20:51 settle by ly:RELAY: started an answerer for question #9644 from ly:creel-broker-smoke-load-flake:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
+- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## U1 septim-unattended-setup
 
@@ -110,20 +125,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
 - 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
 - 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: body, handle B1 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 validate-description-subdir into halt-note-flattens-stop-report, because B1 halt-note-flattens-stop-report and B3 validate-description-subdir bundled: both bugs touch internal/loomcli (bundling rule of entry-types); profile solid for a bundle.
-
-## creel-broker-smoke-load-flake
-
-- 12-18 20:52 settle by ly:RELAY: relayed ly:orch's answer to question #9644 to ly:creel-broker-smoke-load-flake:darn, because the orch answered the forward of the question
-- 12-18 20:51 settle by ly:orch: decision add: No test seam: the flake needs host load no test can produce on demand, because The defect is in the test's own cap, and it shows only under a load average near 83, which no test can make on demand; the changed test passing under load is the proof.
-- 12-18 20:51 settle by ly:RELAY: handed question #9644 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded with lym loom decision add under a title opening 'No test seam'. The answerer never records a decision or grants what the entry or the record does not state. The entry's body and the decision record (whose Scope, Decisions and Constraints sections are empty) say nothing about waiving a red-first test. The run has no plan. Whether a fix with no failing-first test is acceptable is a design choice the record leaves open, so the orch decides it.
-- 12-18 20:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 20:51 settle by ly:RELAY: started an answerer for question #9644 from ly:creel-broker-smoke-load-flake:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
-- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## flaky-startcapture-wait-record
 
