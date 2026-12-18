@@ -1631,7 +1631,7 @@
       "isolated": false,
       "brief": "The darn stencils send every timed gate call to the hub machine; send them to the farm when one serves the package",
       "body": "The darn stencils tell a run's agent to pass `--host local` on every timed call\n(`contracts/stencils/darn/darn-fragment-make-change.md` and `darn-fragment-make-change-gated.md`).\nSo every measurement call of a gate-speed run lands on the hub machine, whatever `beam.gate_host` says.\nOn 2026-12-18, 43 of the last 120 gate calls on Neve were such calls, with Neve at load 25 on 12 threads,\nwhile Septim's slot wait averaged 2 seconds.\nA timed call on a loaded hub also gives noisy times.\n\n## Change\n\n- The stencils ask for one `--host` value on every run whose times are compared, and name `--host farm` as that value\n  when the hub has a farm peer whose scoper serves the package's language; `--host local` only when no farm serves it,\n  or when the decision record names local times.\n- Any other shipped instruction text that names `--host local` for agents gets the same rule.\n- The orch's answer to a run's measurement request (the autonomy module's reply) names the host the same way.\n- No gate call of a run passes `--host local` unless a rule above gives it.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-18T11:18:57Z",
       "revised": "2026-12-18T11:18:57Z",
       "released": "2026-12-16T18:31:56Z",
