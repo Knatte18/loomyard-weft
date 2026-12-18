@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:48:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:48:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T28 burler-fix-no-review-on-resume
+
+- 12-18 16:48 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on
+- 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
+- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
+- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
 
 ## T27 finalize-parent-lock-rehalt-loop
 
@@ -51,12 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 budget-findings-halt-landing
 
 - 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
-
-## T28 burler-fix-no-review-on-resume
-
-- 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
 
 ## T12 battencli-code-share-restructure
 
