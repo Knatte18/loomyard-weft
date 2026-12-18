@@ -1,0 +1,10 @@
+---
+round: 3
+focus:
+  - "In decision-record.md's `## Acceptance criteria`, the D1 rows that drive the real creelcli `slackBridge` over the TestCreelCLI rig: would each row fail for a gate that ignores the machine it is handed and opens on any linked, mail-taking meeting? Settle whether the refused case writes a linked, mail-taking meeting for a different machine (with `peerservice.RecordMeeting`), whether the reply half has a refused twin for a message delivered from a machine whose meeting is not linked, and whether the geometry and beams seams are said to come from `hubgeom.SlackGeometry` over the rig's hub."
+  - "In D4, check each step against the code it relies on. `lym peer join` reports `peer_service` through `farmserve.UnitStarts.PeerService` (`lymnet/farmserve/unitstarts.go`). It refuses inside a tent (`internal/peercli/join.go`, `internal/peercli/start.go`). Settle whether the first check shows liveness, whether a tented orch is told who runs it, whether a link shown as not linked or not taking mail leads to the step D2 names, and whether the claim that the first check clears a stale record holds, given that a restarted service rewrites the meeting only when it meets the peer again (`lymnet/peerservice/link.go`)."
+  - "In D1's Bound and its `## Open risks` entry, check the reason given for accepting a stale meeting record without limit. A unit-run service reads as live from its unit state with no lock, and D4's own first check can take the lock. Settle whether a `lym peer revoke` made while this machine's peer service is down is named, since only a running service ends a link on a withdrawn approval."
+  - "In D2's per-state steps, check that each step is one the operator can still take and one the orch is allowed to ask for. Cover the no-meeting case where both machines have already approved, the not-linked case where this machine's own service stopped, the not-taking-mail case where one combined `mail` flag hides which side lacks it, and the shellguard peer-grant row that denies `lym peer approve` to every agent."
+---
+
+The focus lists the four areas the round 2 review left open.
