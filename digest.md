@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:14:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:15:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 recurring-friction-one-entry
+
+- 12-18 17:15 board-write by ly:orch: created F1 recurring-friction-one-entry (note), because Operator asked for this as an F note to think over (2026-12-18).
 
 ## landing-cpu-baseline-noise-stops
 
