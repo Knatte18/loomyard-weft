@@ -2,8 +2,6 @@
 
 `trial-writer-task-profile` · Task · enhancement, board
 
-Depends on: [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md)
-
 ## Seen
 
 Found in `docs/research/area-trial-sandboxes-round-3.md`.

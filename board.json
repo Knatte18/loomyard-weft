@@ -224,9 +224,7 @@
         "board"
       ],
       "issues": [],
-      "depends_on": [
-        "arras-hint-lacks-motif-reason"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Every trial task ran on the default profile, as in both earlier trials",
       "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`.\nA trial run by a writer files tasks on a sandbox hub, but the board refuses the writer's session a task profile,\nso every trial task ran on the default profile and the hub orch had to set each one.\n\n## Operator decision (2026-12-17)\n\nA run session may set the profile of a task it files on a hub that its own hub lists in `creel.sandbox_hubs`.\n\n## What to build\n\nThe board admits `profile` in the writes a run session may make to a task on such a sandbox hub, on create and on a later upsert.\nOn its own hub, and on any hub not listed, a run session still sets no profile.\nA profile whose block sets `beam.autonomy` stays refused to a run session everywhere.\n",
@@ -311,28 +309,6 @@
       "released": "2026-12-17T08:00:01Z",
       "profile": "solid",
       "project": "unattended-nights"
-    },
-    {
-      "id": 2970,
-      "handle": "T18",
-      "slug": "arras-hint-lacks-motif-reason",
-      "title": "Arras release refusal names a motif upsert the motif rule refuses",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused",
-      "body": "Seen in the entry-type-rule-set landing (f3a30d6b2), under To check by hand, and in the board tidy of 2026-12-17.\n\n`checkArrasReleases` in `internal/boardengine/arrasrelease.go` names `lym board upsert` with `\"recipe\":\"motif\"` as the way forward.\nThe motif rule now refuses that upsert on a `bug` or `enhancement` task that carries no `motif_reason`, so the named step fails.\n\nIdea: the way forward names `motif_reason` when the task's type needs one, or names darn as the route for a bug or light enhancement, as `lym board entry-types` gives it.",
-      "status": "done",
-      "created": "2026-12-17T08:09:36Z",
-      "revised": "2026-12-17T08:10:14Z",
-      "released": "2026-12-17T08:10:20Z",
-      "profile": "light"
     },
     {
       "id": 2976,
@@ -1183,7 +1159,6 @@
         "stall-watch-open-concerns",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
-        "arras-hint-lacks-motif-reason",
         "intake-untrusted-flood",
         "dobby-pass-wave-followup-5af1cb",
         "landing-cpu-baseline-noise-stops",
