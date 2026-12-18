@@ -3,34 +3,30 @@ lens: fix-code-consistency
 outcome: reported
 ```
 
-Task: fix-code-consistency self-check of this round's change set.
+Task: check that the fix change set agrees with its surroundings and covers each finding's whole set.
 
-Sets left unchecked:
-- **F5/F6 (stale test comments):** I did not rerun the search for other comments that name removed rows.
-- **F8 ("one-pair" name):** `_lym/landing/summary.md` has no hit. The repo-wide grep output was truncated before any `internal/loomcli` lines, so leftovers there are unchecked.
+**Sets left unchecked:**
+- F4: I did not diff the whole range again for other departures the change description leaves out.
+- F5: I listed the range's trailers, but did not diff every base test for loosened checks that have no trailer.
 
-Findings:
+**Findings**
 
-1. **MEDIUM. The F1 change and the new sentence in `_lym/landing/summary.md`: "Each step enters through a deps constructor, a `loomCLI` wiring member or a `lym loom` verb."**
-   - The sentence is false for the tree-scope step, so F1's D9 set is not fully covered.
-   - `internal/loomcli/wiringfamily_treescope_test.go:56` passes `darnVerifySource(location, recipeTrees(location, shedrun.RecipeDarn))` into `landingDeps`.
-   - Both helpers sit below the wiring member `verifySource()`: `internal/loomcli/arm.go:419-422` returns exactly that call for a tree-scope recipe.
-   - `wiringHardenerRecipe` already enters through `c.verifySource()`, so the step can do the same with a darn-recipe `loomCLI` whose `location` is set.
+1. **LOW.** Changed text: `internal/loomcli/readsfamily_landing_test.go`, the `CommitRecord…` step (`prDeps := deps.PullRequest` with a Finalize run status).
+   - The figures in `_lym/landing/summary.md` may no longer match the head.
+   - The step used to inject `skip` returning true, with no I/O. It now runs the production `skipsCheck` before each commit and push. That calls `IsPrimeWorktree` → `PrimeName` → `List(l.AnchorPath())` (`internal/fabricengine/worktreelist.go:111-112`), which I infer runs git; I did not read `List`.
+   - The summary says "Every after figure is from this branch's head" and gives reads 847 and whole package 8,878. Both would likely rise by a few calls, well within the 1,100 bar. I did not measure it.
 
-2. **LOW. The same summary sentence, two further direct calls I found in the reads family.**
-   - `readsfamily_peers_test.go:98` calls `peersVerb(&amp;out, hubPeersDeps(callerLocation))`, the verb's body rather than the cobra verb.
-   - `readsfamily_pairhub_test.go:109` calls `raddleCheckFor(location)`. It arguably counts as a deps constructor, since `raddlewiring.go:176` hands its result to the shed.
+**Checked, not findings**
+- `internal/fabriccli/anchordeps.go`, `queueBackstop`, keeps the same pruned-commit rule inline as `HeldCommitRead`. It also keeps the upstream branches that had already moved to loomcore on the loom side. It is another module's wiring, outside F3's landing wiring, and nothing there became stale.
+- F3: `landingdeps.go` has other fail-open fallbacks (an unreadable origin URL reads as none, a failed lock listing as none held). Neither sorts a failure by its kind, as the two moved rules do.
+- No non-`_lym` reference to the old `landingdeps.go` line count turned up in the search of `docs`, `internal` and `cmd`. The "1,166" hits under `docs/research` are unrelated figures.
 
-Outside the summary sentence, `landlocally_integration_test.go` still calls `landLocally` and `parentAheadByOwed` directly. D9 covers that file too, but the review did not name these calls and this round did not change them.
+I created no throwaway repositories.
 
-README compared with the base: the only word-diff hunk shown is the appended text, so the earlier outcome clauses are restored.
-
-No throwaway repositories created.
-
-Tool calls (6):
-- Listed production helpers called by the `readsfamily_*` and `wiringfamily_*` tests; most of those files were not in context.
-- `git grep` for stale names and figures; the other files were not in context.
-- README word-diff against base; the base text was only partly in context.
-- Traced where those helpers are called from; `arm.go` and the raddle and peers files were not in context.
-- Repeated the stale-name grep and located `verifySource`; the first output was truncated.
-- Read the `verifySource` member and the tree-scope test span; neither was in context.
+**Tool calls (6)**
+- `anchordeps.go` span and a grep for failure-kind conditions in the wiring files: sibling rules were not in context.
+- `git grep` for `1,166`, `pullRequestDepsGuardedBy` and docs references: it failed on a bad pathspec, but its markdown half returned only unrelated research docs.
+- `git log` trailers over the range: context held only one commit's trailers.
+- `landingdeps.go:772-790` and a grep for the stale count: that span was beyond what had been read.
+- `IsPrimeWorktree` body: it was not in context.
+- `PrimeName` body: it was not in context.
