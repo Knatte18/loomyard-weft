@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-loomcli-core-records-await.md)
 
-Depends on: [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md), [`autonomy-two-levels`](design-autonomy-two-levels.md)
+Depends on: [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)
 
 Filed from the Sketch `loomcli-test-restructure`.
 

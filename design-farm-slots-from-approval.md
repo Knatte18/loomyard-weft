@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-farm-slots-from-approval.md)
 
-Depends on: [`farm-release-swap-back`](design-farm-release-swap-back.md)
-
 Filed from the Sketch `farm-own-boundary`.
 
 Takes: The Sketch's decision record and lymnet-farm-layer's farm server in lymnet. Code facts the record does not state: the pool is sized once at start from `-slots` (cmd/lym/farm.go:362 and :375, farmserve serve.go:146 DefaultSlots, newScheduler at serve.go:369); the handoff carries farmwire.Handoff{Slots} (handoff.go:54) and the entry forwards SlotsFlag (entry.go:157); handoff.go:183 drains and restarts a farm that offers fewer slots; gate.farm.slots is FarmSlotsKey in internal/gateslot/keynames.go:75, declared in gateslot/config.go:332 and :565 and template.yaml:102, read in gatecli pair.go, farmthrottle.go, farmssh.go, farmdoc.go and farmroute.go, and listed in configreg_test.go:299 and configcli_test.go; the move table is configengine.Spec.CrossMoves (internal/configengine/layers.go:112-133), applied by hubreconcile, with no entry for the key today.
