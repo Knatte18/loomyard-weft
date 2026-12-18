@@ -1,30 +1,30 @@
-# Let a raddle proposal's depends_on name another hub's entry
+# Let a raddle proposal depend on another hub's entry
 
-A raddle proposal's part may now wait on an entry of another hub, named `<hub shortname>:<slug>`, the form `lym board set-deps` already takes.
-Before, `raddle-propose` refused such a value as `depends-unknown`.
-Listing it in `board_checked` passed the check, but Raddle-File then dropped the wait, because it kept only dependencies its own hub holds.
-The part was filed without the wait and could start before the entry it needs existed.
-
-- `raddleparser.BoardContext` gains `ForeignDependency`, which reports whether a `depends_on` value names another hub's entry and, for one, why it does not check.
-  `Check` judges such a value only through it: a value it refuses is a `depends-unknown` finding naming the cause and the way forward.
-  A nil `ForeignDependency` admits no such value, as before.
-- `hubboard.CheckForeignDependency` checks the value against the board of a hub `lym creel hubs` lists: the form, the hub, the hub's board read, and the slug on that board.
-  `loomcli` wires it into the raddle check's board context.
-- `boardengine`'s raddle filing keeps a `<hub shortname>:<slug>` dependency instead of dropping it.
-  The filing board in `loomcli` now carries the other-hub seams through the newly exported `hubboard.SetForeignHubSeams`, so the write's own check of waits on other hubs passes the wait and records what that hub's board holds of it.
-- `contracts/specs/raddle-proposal-spec.md` names the new `depends_on` form and when `depends-unknown` refuses it.
+A part's `depends_on` in a raddle proposal now takes `<hub shortname>:<slug>`, an entry on the board of a hub that
+`lym creel hubs` lists, and Raddle-File files that wait unchanged, as `lym board set-deps` already accepts it.
+Before, such a value was reported as `depends-unknown`,
+and listing it in `board_checked` passed the check only for the filing to drop the wait silently,
+so the part could start before the work it waited on existed.
 
 ## Design decisions
 
-- A done entry on the other hub's board passes the check.
-  The board marks such a wait met on its first read, so it holds nothing back, and the other hub's done state is not mirrored into a `depends-landed` finding.
-- The `<hub shortname>:<slug>` parsing stays in `boardengine`.
-  `raddleparser` takes only the yes/no and the reason through its context function, so the separator lives in one place and the leaf package imports nothing new.
+- `hubboard.CheckForeignDependency` judges the value.
+  The proposal check fails it as `depends-unknown` when it is malformed, the hub is not listed,
+  or that hub's board does not read or holds no entry of the slug.
+- A filing checks only the form and the hub, since a done entry may have been pruned from the other board by then.
+  An entry removed without this board having seen it done is marked gone,
+  and its wait stays until `lym board set-deps` drops it.
+- An entry that is already done on the other hub passes, unlike a local one, which fails as `depends-landed`.
+- A `board_checked` slug naming another hub's entry is neither reported as landed nor dropped.
+- The board that raddle runs open now carries the other-hub lookups, so its writes accept such a wait.
 
-## Not run by hand
+## To check
 
-No live raddle run filed a part with a wait on another hub's entry.
-The check and the filing are covered by `raddleparser` and `boardengine` table rows, and `hubboard.CheckForeignDependency` reads this machine's hub registry with no test of its own.
+- The filing check re-reading a pruned foreign entry, in `ForeignDependency` (`internal/loomcli/raddlecontext.go`):
+  the code skips that read at filing, but no run has confirmed it.
+  File an approved proposal whose foreign entry was done and pruned after approval, and see that the filing succeeds.
+- `CheckForeignDependency` and its wiring have no test of their own,
+  so a proposal that waits on a real second hub's entry is worth proposing and filing by hand.
 
 ## Merge danger
 
