@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:22:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:22:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-lookups-in-process
 
+- 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
 - 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
@@ -263,9 +264,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-17 14:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 13:52 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
-- 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
 
 ## farm-release-swap-back
 
@@ -765,11 +763,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## sandbox-verb-broker
 
 - 12-17 07:30 landing by ly:DOBBY: sandbox-verb-broker: landed as ee6c43ed7c28
-
-## held-back-push-during-landing
-
-- 12-17 07:22 landing by ly:DOBBY: held-back-push-during-landing: landed as d7cefe33a7ea
-- 12-17 07:22 board-write by operator: removed T13 held-back-push-during-landing
 
 ## Events with no entry
 
