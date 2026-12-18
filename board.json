@@ -990,6 +990,8 @@
       "revised": "2026-12-17T15:20:44Z",
       "released": "2026-12-17T15:22:18Z",
       "project": "gate-speed",
+      "discussed": true,
+      "record_body_sha256": "c48d1c92c744f1221ac024689df112e1610c2f686ddf31e1855034487adcbbfb",
       "motif_reason": "A restructure of the shared fixture code across seven packages, planned in steps, as the fabricengine cut was."
     },
     {
