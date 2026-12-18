@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:44:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:44:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T55 triage-line-undelivered
@@ -684,6 +684,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:triage-2: the triage agent settled its line: tasks made: `landing-cpu-baseline-noise-stops` (`landing-cpu-baseline-noise-stops`), `burler-fork-audit-bare-repo-push` (`burler-fork-audit-bare-repo-push`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-cpu-baseline-noise-stops`, `burler-fork-audit-bare-repo-push`, because Both bug notes sit in different packages, so each became its own darn task, and each was released with its waits set. landing-cpu-baseline-noise-stops is profile solid, since it needs several gate and landing changes; burler-fork-audit-bare-repo-push is profile light.
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:41 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-followup-5af1cb` (`dobby-pass-wave-followup-5af1cb`); notes skipped: `dobby-pass-wave-followup-004f87`, `autonomy-two-lev-followup-a5f6b1`; notes waiting: none; notes gone: none; tasks released: none, because E4 became a draft darn task with profile solid in project gate-speed; it stays a draft since that project is neither a beam nor a done project. E3 needs a deployed build under real load, and E5 waits on a part no entry builds yet, so both got a triage_skip.
