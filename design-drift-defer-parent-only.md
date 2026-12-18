@@ -1,6 +1,6 @@
 # Let the listing hub orch run lym drift defer on a sandbox hub
 
-`drift-defer-parent-only` · Task · enhancement, drift · running · Drift-Recheck
+`drift-defer-parent-only` · Task · enhancement, drift · running · Describe
 
 ## Seen
 
