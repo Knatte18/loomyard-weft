@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:52:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:52:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bench-never-waits-for-quiet
+
+- 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
+- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
 
 ## hubforge-pair-templates
 
@@ -212,11 +218,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
 - 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
 - 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
-
-## T50 bench-never-waits-for-quiet
-
-- 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
-- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
 
 ## farm-skipped-tests-run-local
 
