@@ -1,6 +1,6 @@
 # Cut internal/gatecli test cost in git calls, processes and sleep
 
-`test-prune-heavy-followup-e53fa5` · Task · enhancement, testkit, gate · landing · Finalize
+`test-prune-heavy-followup-e53fa5` · Task · enhancement, testkit, gate · done
 
 `internal/gatecli`'s tests cost about 4 100 git calls, 4 200 processes and 23 s of sleep at tier 2,
 by `lym gate report`'s `package_costs` on 2026-12-17.
