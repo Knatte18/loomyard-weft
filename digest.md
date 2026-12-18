@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:55:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:56:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## battencli-code-share-restructure
+
+- 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
+- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
+- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
+- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## typing-lag-no-status-job
 
@@ -46,14 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
 - 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
 - 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
-
-## T12 battencli-code-share-restructure
-
-- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
-- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
-- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## finalize-parent-lock-rehalt-loop
 
