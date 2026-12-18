@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:44:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:44:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T52 dobby-pass-wave-followup-5af1cb
+
+- 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
+- 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
+- 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
+- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
+- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## T8 dobby-runs-in-process
 
@@ -458,14 +467,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 13:14 run-start by ly:DOBBY: started the run's first pass
-
-## T52 dobby-pass-wave-followup-5af1cb
-
-- 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
-- 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
-- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## T4 beam-stop-strands-runs
 
