@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-18T10:43:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## stencil-fragment-includes
+
+- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
+
 ## farm-slots-from-approval
 
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
@@ -60,12 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## loomcli-core-landing-wiring
 
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-
-## stencil-fragment-includes
-
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
 
 ## drift-defer-parent-only
 
