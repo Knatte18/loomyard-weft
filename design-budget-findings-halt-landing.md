@@ -1,6 +1,6 @@
 # Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch
 
-`budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm
+`budget-findings-halt-landing` · Task · bug, gate, landing, burler, farm, shed
 
 Depends on: [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md), [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md)
 
@@ -35,3 +35,17 @@ What to do (the load-noise part is built; check what remains against the code):
 - Do not block landing on packages whose files the run did not change.
 
 Provenance: account-cap-after-quota-reset/loom-halt.md, hubforge-batten-beam-board-fab/loom-halt.md, raddle-approval-twice-to-orch/loom-halt.md, scoper-none-silent-nested-module/loom-halt.md, stencil-shared-run-calls/loom-halt.md, stencil-shared-run-calls/loom-halt-2.md, stencil-shared-run-calls/loom-halt-3.md
+
+## Also from issue #506 (folded note budget-only-gate-failure-loops)
+
+One cause ends in three halt kinds, depending on where it surfaces:
+`escalation-to-human` at Code-Burler-Fix, `bounce-budget-exhausted` at Code-Bouncer after a stuck fix routes back, and a landing stop at Finalize.
+peer-service-pairing halted three times on the same `farmlive` finding, each after a full review and fix round.
+Every failing gate output also appended the demand to rewrite this round's fixer report, which a budget-only failure cannot use.
+
+What to do, beside the points above:
+- Stop at the first sighting of a budget-only failure with one halt kind, before any bounce or review round is spent.
+- Leave the fixer-report rewrite demand out of a failure no fixer repairs.
+- Make the Finalize way forward name the verb that returns the run, such as `lym gate baseline raise` then `lym loom goto --to Finalize`.
+
+Provenance: peer-service-pairing/loom-halt.md, peer-service-pairing/loom-halt-2.md, peer-service-pairing/loom-halt-3.md, triage-line-undelivered/loom-halt.md, burler-fix-rerun-no-review/loom-halt.md, halt-note-flattens-stop-report/loom-halt.md
