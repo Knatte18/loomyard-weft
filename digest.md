@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:19:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:20:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 tent-private-mounts
@@ -770,9 +770,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-trial-sandboxes-round-3
 
 - 12-17 07:34 landing by ly:DOBBY: area-trial-sandboxes-round-3: landed as df6bc1fb6dff
-- 12-17 07:19 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-17 07:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 07:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## sandbox-verb-broker
 
@@ -785,6 +782,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 07:20 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:17 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; removed T32 test-prune-heavy-followup-e53fa5; removed T20 beam-to-root-driven
 - 12-18 07:04 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-18 07:01 settle by ly:triage: the triage agent settled its line: tasks made: `farm-skipped-tes-followup-03762e` (`farm-skipped-tes-followup-03762e`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 was a lone enhancement note, so it became draft darn task T49 with profile light. It stays a draft with no depends_on set, because it sits in the open project gate-speed, so the draft offer releases it with its project.
