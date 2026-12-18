@@ -79,7 +79,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | Code-Bouncer | neve | `A [1]` | 1d<br>1d | farm, docs, heddle, pattern |
+| T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | halted · Code-Bouncer | neve | `A [1]` | 1d<br>1d | farm, docs, heddle, pattern |
 
 ### Layer A (1)
 
@@ -183,7 +183,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T17<br>T3<br>T20<br>T21<br>T9<br>T10<br>T13<br>T16<br>T11<br>T18<br>T22<br>T27<br>T28 |  |  | 1h<br>6m | gate, landing, burler, farm |
+| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T17<br>T3<br>T20<br>T21<br>T9<br>T10<br>T13<br>T16<br>T11<br>T18<br>T22<br>T27<br>T28 |  |  | 1h<br>7m | gate, landing, burler, farm |
 
 ### Enhancements (1)
 
