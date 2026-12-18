@@ -9330,3 +9330,4 @@
 {"time":"2026-12-18T16:16:46.378212376Z","id":"15cb5e0205da13fd","machine":"neve","actor":"ly:orch","handle":"T31","slug":"run-watch-stale-escalation","kind":"board-write","what":"changed T31 run-watch-stale-escalation: released","why":""}
 {"time":"2026-12-18T16:16:49.795994793Z","id":"d7d8d246bb7a0e8a","machine":"neve","actor":"ly:orch","handle":"T10","slug":"burler-fix-rerun-no-review","kind":"board-write","what":"changed T10 burler-fix-rerun-no-review: released","why":""}
 {"time":"2026-12-18T16:16:53.716118875Z","id":"29c83998757f52b8","machine":"neve","actor":"ly:orch","handle":"T53","slug":"landing-cpu-baseline-noise-stops","kind":"board-write","what":"changed T53 landing-cpu-baseline-noise-stops: released","why":""}
+{"time":"2026-12-18T16:16:55.001547507Z","id":"c91393a74e12c454","machine":"neve","actor":"ly:DOBBY","slug":"landing-cpu-baseline-noise-stops","kind":"run-start","what":"started the run's first pass","why":""}

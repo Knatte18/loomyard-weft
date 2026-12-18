@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:16:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:16:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T53 landing-cpu-baseline-noise-stops
+## landing-cpu-baseline-noise-stops
 
+- 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: released
 - 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
 - 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
