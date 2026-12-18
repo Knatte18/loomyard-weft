@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:14:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:14:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## batten-fabric-test-restructure
+
+- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 16:13 settle by ly:RELAY: started an answerer for question #9425 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:53 board-write by ly:orch: changed T2 batten-fabric-test-restructure: body
+- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
+- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
+- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## gates-skip-guards-and-new-tests
 
@@ -11,15 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
 - 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: depends_on, because Waits of E3 as the triage line lists them.
 - 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
-
-## batten-fabric-test-restructure
-
-- 12-18 16:13 settle by ly:RELAY: started an answerer for question #9425 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:53 board-write by ly:orch: changed T2 batten-fabric-test-restructure: body
-- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
-- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
-- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## stencil-shared-run-calls
 
