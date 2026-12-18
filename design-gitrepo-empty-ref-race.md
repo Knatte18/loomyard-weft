@@ -1,6 +1,6 @@
 # Teardown archive fails when gitrepo reads a ref file mid-write
 
-`gitrepo-empty-ref-race` · Task · bug, git, cleanup · starting · Seed-IDE
+`gitrepo-empty-ref-race` · Task · bug, git, cleanup · starting · Open-IDE
 
 ## Seen
 
