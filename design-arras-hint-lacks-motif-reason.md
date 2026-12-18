@@ -1,6 +1,6 @@
 # Arras release refusal names a motif upsert the motif rule refuses
 
-`arras-hint-lacks-motif-reason` · Task · bug, board
+`arras-hint-lacks-motif-reason` · Task · bug, board · starting · Worktree-Create
 
 Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
 
