@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:22:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:24:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## closed-area
+
+- 12-18 21:24 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -295,10 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-machines
 
 - 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
-## closed-area
-
-- 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## dobby-runs-in-process
 
