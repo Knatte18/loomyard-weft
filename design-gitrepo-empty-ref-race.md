@@ -2,6 +2,8 @@
 
 `gitrepo-empty-ref-race` · Task · bug, git, cleanup · draft
 
+Depends on: [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md)
+
 ## Seen
 
 On 2026-12-18 the remote teardown of farm-skipped-tests-hide-failures, after its landing b4513d4a4, failed at the archive of its records:
