@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:53:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:54:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## flaky-startcapture-wait-record
 
+- 12-18 19:54 settle by ly:RELAY: relayed ly:orch's answer to question #9589 to ly:flaky-startcapture-wait-record:darn, because the orch answered the forward of the question
 - 12-18 19:53 settle by ly:orch: decision add: No test seam: the flake is a race in the test, fixed in the test alone, because The flake was the test's own goroutine running late past maxQueueReadFailures; a test-only fix has no production bug for a red-first test to show.
 - 12-18 19:53 settle by ly:RELAY: handed question #9589 on to ly:orch, because the answerer escalated: The request is to record a decision (title opening 'No test seam') that the changed test passes on the merge base and the red-first check cannot judge it. The answerer may not record a decision or grant what the records do not state. The board entry's body only asks to make the test deterministic, and its Scope, Decisions, Constraints and Acceptance criteria sections are empty, so nothing exempts the run from the red-first check. The run has no plan. Whether the red-first check is waived for a test-only fix is a design choice the record leaves open.
 - 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
