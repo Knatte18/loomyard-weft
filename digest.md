@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:54:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:54:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-step3-rerun-cs-sbone
+
+- 12-18 19:54 settle by ly:RELAY: started an answerer for question #9595 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 19:51 settle by ly:RELAY: relayed ly:orch's answer to question #9568 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
+- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:51 settle by ly:RELAY: handed question #9568 on to ly:orch, because the answerer escalated: The entry and the decision record leave all three questions open, and two of them reach beyond this run. 1) Who runs the trial and from where: the entry's Idea says only "Turn `shuttle.tenting` on in `cs` and `sbone` again and rerun step 3 of the trial on both, one run each and at most one repeat." It names no runner, no way into the other hubs, and no task shapes. Running `lym config shuttle --layer default` and filing tasks inside two other hubs is a view and action across runs, and the proposed C# and Go changes are a design choice the record leaves open. The record has no plan and its Scope, Decisions and Constraints sections are empty. 2) Approval of the new agent policy: the entry's Built section says "each machine needs the new agent policy installed and approved before the rerun", but no record states that this machine has done it. Approval needs the operator's terminal, so this is the operator-only case. The question gives no approval command with arguments, so none is named here. 3) The halted run sb-closed-reach in sbone is another run's state, outside this entry and record. The orch decides whether it is cancelled.
+- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:50 settle by ly:RELAY: started an answerer for question #9568 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: released, status draft → none, because Release at full auto: tenter v0.13.0 is on main (ef2ddaa2b)
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
+- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
+- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## flaky-startcapture-wait-record
 
@@ -65,23 +83,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:51 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator said the approvals are done (2026-12-18)
 - 12-18 19:50 board-write by ly:triage: changed U2 approve-sandbox-agent-policy: triage_skip, because U2 is a user-type note; entry-types makes no task of it and it needs the operator to act from a host shell.
 - 12-18 19:50 board-write by ly:orch: created U2 approve-sandbox-agent-policy (note), because T4 is running and its trial needs the v0.13.0 agent policy approved on the machine; the orch wrote the copies, approval is the operator's
-
-## trial-step3-rerun-cs-sbone
-
-- 12-18 19:51 settle by ly:RELAY: relayed ly:orch's answer to question #9568 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: handed question #9568 on to ly:orch, because the answerer escalated: The entry and the decision record leave all three questions open, and two of them reach beyond this run. 1) Who runs the trial and from where: the entry's Idea says only "Turn `shuttle.tenting` on in `cs` and `sbone` again and rerun step 3 of the trial on both, one run each and at most one repeat." It names no runner, no way into the other hubs, and no task shapes. Running `lym config shuttle --layer default` and filing tasks inside two other hubs is a view and action across runs, and the proposed C# and Go changes are a design choice the record leaves open. The record has no plan and its Scope, Decisions and Constraints sections are empty. 2) Approval of the new agent policy: the entry's Built section says "each machine needs the new agent policy installed and approved before the rerun", but no record states that this machine has done it. Approval needs the operator's terminal, so this is the operator-only case. The question gives no approval command with arguments, so none is named here. 3) The halted run sb-closed-reach in sbone is another run's state, outside this entry and record. The orch decides whether it is cancelled.
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:50 settle by ly:RELAY: started an answerer for question #9568 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 19:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: released, status draft → none, because Release at full auto: tenter v0.13.0 is on main (ef2ddaa2b)
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
-- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
-- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## T6 tent-policy-agent-cache
 
