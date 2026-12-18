@@ -2,8 +2,6 @@
 
 `guards-refused-scoper-none` · Task · bug, gate, burler, shed
 
-Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md)
-
 Two fixes in the burler fix half (`internal/burlerengine`).
 
 ## The guard instruction under a scoper that refuses it

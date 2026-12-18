@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-start-root-steps.md)
 
-Depends on: [`farm-slots-from-approval`](design-farm-slots-from-approval.md)
-
 Filed from the Sketch `farm-own-boundary`.
 
 Takes: The Sketch's decision record, lymnet-farm-layer's sshd container and farm-slots-from-approval's handoff with no count. Code facts the record does not state: today the peer setup script is renderSetupScript and writeSetupScript in peerengine setup.go (243, 104) and writes setup-applied (lymdirs.PeerSetupAppliedName, read by peercli setupNote at verbs.go:61); the hub side renders lymfarm-setup.cmd in gatecli farmssh.go:289 and writes it in farmmachine.go:77; Approve, pinHubs, Revoke and withRevokedPorts sit in peerengine record.go (120-204, 265-304, 322-354, 355); the policy is written by policy.go:92 writePolicy and read by :55 ReadPolicy under lymdirs.FarmPolicyDir; the forward word is peerengine.EntryForward, served in farmserve entry.go:53; peercli's verbs are runOffer, runApprove, runRevoke, runKeepOff and runServe in verbs.go, refuseGrant at :39-50; the own-user server starts in machinecli farmserver.go:40-73 from start.go:176.
