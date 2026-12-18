@@ -1,6 +1,6 @@
 # Measure gate parallelism on Neve at -p 4, 6 and 8
 
-`neve-gate-parallelism-bench` · Task · research, gate · running · Drift-Verify
+`neve-gate-parallelism-bench` · Task · research, gate · running · Code-Bouncer
 
 ## Question
 
