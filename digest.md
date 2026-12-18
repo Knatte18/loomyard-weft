@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:01:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:01:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-unattended-setup
+
+- 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
+- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
+- 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
 
 ## trial-writer-task-profile
 
@@ -554,11 +560,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: handle B1 → T56, kind note → task, status none → draft, because It stopped the whole queue for 2h20m; operator asked how to fix it
 - 12-18 10:40 board-write by ly:orch: changed B1 dobby-death-unnoticed: body, brief, title, because Cause found in the kernel log
 - 12-18 10:39 board-write by ly:orch: created B1 dobby-death-unnoticed (note), because Found when the queue stood still
-
-## U1 septim-unattended-setup
-
-- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
-- 12-17 15:20 board-write by ly:orch: changed U1 septim-unattended-setup: body; merged E2 farm-boot-restar-followup-f717e5 into septim-unattended-setup
 
 ## stencil-repeats-settle
 
