@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T11:16:56Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-review-rules/_lym/landing/summary.md",
+      "at": "2026-12-18T11:40:39Z",
+      "started_at": "2026-12-18T11:17:00Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T11:33:42.810915638Z",
+          "end": "2026-12-18T11:33:42.832097419Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T11:33:42.948357814Z",
+          "end": "2026-12-18T11:40:36.38541307Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T11:40:36.516186782Z",
+          "end": "2026-12-18T11:40:36.521919687Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T11:40:36.609917937Z",
+          "end": "2026-12-18T11:40:36.88364177Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T11:40:37.003864411Z",
+          "end": "2026-12-18T11:40:37.004295847Z"
+        }
+      ]
     }
   ],
   "product": {
