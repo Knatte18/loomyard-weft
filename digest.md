@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:35:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:38:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-gate-reruns-same-head
@@ -774,6 +774,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 11:38 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:34 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T16 peer-start-root-steps: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T21 farm-release-swa-followup-73d2f5: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; removed T15 farm-slots-from-approval; removed T14 drift-defer-parent-only; removed T9 finalize-gate-reruns-same-head
