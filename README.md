@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 2d<br>1h | farm, gate |
 
-## [P2 Make the gates fast again](project-gate-speed.md) (4)
+## [P2 Make the gates fast again](project-gate-speed.md) (5)
 
 [`gate-speed`](design-gate-speed.md) · Age 1d · Lane `fast` · Owner `neve`
 
@@ -52,12 +52,13 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T24 | **Broker smoke test fails under heavy load on its 3 s keep-warm cap** | [`creel-broker-smoke-load-flake`](design-creel-broker-smoke-load-flake.md) | darn · light | Darn-Write | neve | `A [1]` | 4h<br>4h | creel, testkit |
 | T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 11h<br>6h | dobby, batten |
 
-### Enhancements (2)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 11h<br>2h | dobby, batten |
 | E4 |  | **Process-free liveness reading of an llm driver strand between steps** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) |  | 0m<br>0m | dobby, batten |
+| E5 |  | **Revive a driver strand that appears after a none revived marker in a quiet halt** | [`dobby-pass-wave-followup-ea1338`](design-dobby-pass-wave-followup-ea1338.md) |  | 0m<br>0m | dobby, batten |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (1)
 
