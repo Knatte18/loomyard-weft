@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## flaky-startcapture-wait-record
 
+- 12-18 19:53 settle by ly:RELAY: handed question #9589 on to ly:orch, because the answerer escalated: The request is to record a decision (title opening 'No test seam') that the changed test passes on the merge base and the red-first check cannot judge it. The answerer may not record a decision or grant what the records do not state. The board entry's body only asks to make the test deterministic, and its Scope, Decisions, Constraints and Acceptance criteria sections are empty, so nothing exempts the run from the red-first check. The run has no plan. Whether the red-first check is waived for a test-only fix is a design choice the record leaves open.
 - 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
