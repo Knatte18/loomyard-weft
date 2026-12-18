@@ -20,6 +20,12 @@ The test must still pass under the load of a full `-p` gate.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): No test seam: the flake needs host load no test can produce on demand
+
+Decision: The fix in a2c465632 lands without a red-first test: the smoke test's caller role takes the 30 s loaded cap and drops to 3 s only around the starts that assert a call ends at its cap.
+
+Rationale: The defect is in the test's own cap, and it shows only under a load average near 83, which no test can make on demand; the changed test passing under load is the proof.
+
 ## Constraints
 
 ## Auto-mode assumptions
