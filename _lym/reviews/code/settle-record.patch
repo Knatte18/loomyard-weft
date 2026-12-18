@@ -1,0 +1,746 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 2de279155..3ec4a530a 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -55,8 +55,9 @@
+ 
+ ## Agents and prompts
+ 
+-- `PATTERN-stencil-ownership` — Reading or writing a prompt, spec or stencil: read at call time via `stencilstore`; engine wording only in engine blocks; a spawned role's stencil renders the parent and edit directives; rules roles share are one `specverb`-printed spec. (test) — [background](pattern/PATTERN-stencil-ownership.md)
+-- `PATTERN-heddle-instructions` — Rendering or writing agent instructions: heddle entries only via `heddleengine`; lym's own instructions in its code, stencils, specs or heddle's shipped layer; each instruction placed by heddle's placement rules. — [background](pattern/PATTERN-heddle-instructions.md)
++- `PATTERN-stencil-ownership` — Prompts, specs, stencils: read at call time via `stencilstore`; engine wording only in engine blocks; spawned roles render parent and edit directives. (test) — [background](pattern/PATTERN-stencil-ownership.md)
++- `PATTERN-one-job-text` — Agent instructions: one shipped text per job's rules, a fragment or `specverb` spec, never a skill body. (test) — [background](pattern/PATTERN-one-job-text.md)
++- `PATTERN-heddle-instructions` — Agent instructions: heddle entries only via `heddleengine`; each placed by heddle's placement rules. — [background](pattern/PATTERN-heddle-instructions.md)
+ - `PATTERN-reed-panes` — Spawning an agent or touching its pane: an interactive tmux session through reed, never headless; text typed only via guarded paths; the wait mark is display only. (test) — [background](pattern/PATTERN-reed-panes.md)
+ - `PATTERN-agent-addressing` — Naming or messaging an agent: names only via `internal/agentname`; only through creel; across hubs sender-confirmed, across machines orch to orch via Slack relay; authority only for a trusted hub's or approved machine's orch; never tented to untented but mail to own hub's orch. (test) — [background](pattern/PATTERN-agent-addressing.md)
+ - `PATTERN-shuttle-provider-seam` — Touching a provider or shuttle run: specifics only under `internal/shuttleengine/<engine>`, model-specs via `NewModelChoice`, a spec's prompt rendered for its launch's engine, a strand stopped via the stop verb, a negative finish after `allOutputFilesExist`. (test) — [background](pattern/PATTERN-shuttle-provider-seam.md)
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 6bc52b5e9..6fc868685 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -94,6 +94,7 @@
+    the repository's overview doc when a module table or execution stack it shows changes;
+    and, when the repository has a `PATTERN.md`, its entry for a cross-cutting invariant the change adds or changes.
+    An entry of `PATTERN.local.md` takes no commit: ask your parent to record its change in the decision record, and with no parent give the entry's new text in the change description, for the operator to write with `lym heddle set` once the task has landed.
++   A figure a doc or comment quotes as measured on a case the change alters is measured again from the current code, or dropped.
+ 5. Apply each bullet of the record's `## PATTERN changes` section to `PATTERN.md` in your own commits.
+    Leave out a bullet whose entry `PATTERN.local.md` holds and `PATTERN.md` lacks, and every bullet where only `PATTERN.local.md` exists: the landing writes those.
+ 6. Commit on the task branch after each coherent step, as soon as its edits are made, in small commits.
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index e9ca7d293..6f576808b 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -99,9 +99,17 @@ On that line, or when a message from your parent carries a correction, re-read t
+ When the message names a correction the record does not yet hold, ask your parent to record it, follow the message meanwhile, and name it as an unrecorded parent correction in the change description's design decisions.
+ You never run `lym loom decision add` yourself; the verb refuses a task session.
+ 
++A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
++and on any hub its own hub does not list in `creel.sandbox_hubs`.
++A hub so listed takes the write from the run in that hub's prime worktree.
++That hub still refuses the run a write of its `creel` config.
++The hub orch or the operator applies such a write from the prime worktree.
++No step makes a refused write: when the record asks the run for one, leave it out and ask your parent to record that the hub orch or the operator applies it from the prime worktree.
++With no parent to ask, stop and report the write.
++
+ No step changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
+ The landing's status write, a `run_settings` write, a step that writes another board entry and a step that changes the board module's code stay allowed.
+-A follow-up you file goes on the board as a note, never as a task, and you never promote a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
++A follow-up you file goes on the board as a note, never as a task, and you never promote a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one, except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
+ When the board entry or the decision record asks for such a step, leave it out from the start and ask your parent to record the drop with `lym loom decision add`.
+ Until the record carries that `Added after Discussion` entry, name the omission in the change description's design decisions as an unrecorded parent correction.
+ Once the entry exists, the omission is no deviation from the amended board entry.
+diff --git a/contracts/stencils/gatefix/gatefix-frame-cold.md b/contracts/stencils/gatefix/gatefix-frame-cold.md
+index 27b8ddc58..f135f2134 100644
+--- a/contracts/stencils/gatefix/gatefix-frame-cold.md
++++ b/contracts/stencils/gatefix/gatefix-frame-cold.md
+@@ -36,7 +36,8 @@ It lints the working tree, your uncommitted edits included; give it the `--base`
+ 
+ ## External tools and processes
+ 
+-Learn how an external tool such as tmux behaves from a test in the repository that the gate runs, never from processes you start in the shell.
++Learn how an external tool such as tmux behaves from a test in the repository, in the tier the hub runs that tool's tests in, never from processes you start in the shell.
++Run that one test through `lym gate test --tier <that tier>` with its package and, after `--`, a filter that selects it, and check that the gate's report shows the test ran, not skipped.
+ Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+ 
+ ## Your final action
+diff --git a/contracts/stencils/jobtexts_list_test.go b/contracts/stencils/jobtexts_list_test.go
+new file mode 100644
+index 000000000..b995cb424
+--- /dev/null
++++ b/contracts/stencils/jobtexts_list_test.go
+@@ -0,0 +1,72 @@
++// jobtexts_list_test.go holds the repeated-line scan's list: the lines shipped texts already share.
++
++package stencils
++
++// repeatedLineList maps each set of shipped texts that shares lines to how many it may share.
++// A key is the set's text names, sorted and joined by repeatedSetSeparator.
++// An entry is only ever lowered or removed: a change that merges a job's copies takes its lines off.
++var repeatedLineList = map[string]int{
++	"autonomy-answerer + beam-template-piecer":                                                                                                             1,
++	"autonomy-chase-posted + autonomy-chase-relayed":                                                                                                       1,
++	"autonomy-kind-notice + orch-role":                                                                                                                     1,
++	"autonomy-verdict-held + autonomy-verdict-info + autonomy-verdict-operator + autonomy-verdict-orch":                                                    1,
++	"autonomy-verdict-held + autonomy-verdict-operator + autonomy-verdict-orch":                                                                            1,
++	"beam-fragment-board-tidy-upkeep + darn-fragment-make-change + weaver-template-batch + webster-body-implementer":                                       1,
++	"beam-template-describe + landing-template-describe":                                                                                                   3,
++	"beam-template-describe + orch-role-beams":                                                                                                             1,
++	"bouncer-fragment-decide-capped + bouncer-fragment-decide-open":                                                                                        1,
++	"bouncer-fragment-parent-review + burler-parent-consolidation + landing-template-describe-review + seat-directive-assistant-chair":                     1,
++	"bouncer-fragment-parent-review + burler-parent-consolidation":                                                                                         1,
++	"bouncer-template-judge + bouncer-template-seed + harden-template-seed":                                                                                2,
++	"bouncer-template-judge + bouncer-template-seed":                                                                                                       1,
++	"burler-fix-self-check + twill-directive":                                                                                                              6,
++	"burler-review-format + darn-template-write + loom-rubric-discussion-review + loom-rubric-plan-review + loom-template-discussion + loom-template-plan": 1,
++	"burler-review-format + darn-template-write + loom-template-discussion + loom-template-plan":                                                           2,
++	"burler-template-assist-reviewer + burler-template-assist-reviewer-fanned + burler-template-reviewer + burler-template-reviewer-assisted":              2,
++	"burler-template-assist-reviewer + burler-template-assist-reviewer-fanned":                                                                             2,
++	"burler-template-fixer + gatefix-frame-cold + landing-template-conflict + landing-template-fixer + weaver-template-batch + webster-body-implementer + webster-prefix-verify-fix-fork": 1,
++	"burler-template-fixer + gatefix-frame-cold + landing-template-fixer + weaver-template-batch + webster-body-implementer + webster-prefix-verify-fix-fork":                             2,
++	"burler-template-reviewer + burler-template-reviewer-assisted":                                                      4,
++	"darn-fragment-make-change + darn-fragment-make-change-gated":                                                       36,
++	"darn-fragment-make-change + webster-body-implementer":                                                              1,
++	"darn-template-write + drift-template-expect + loom-template-ahead-check":                                           1,
++	"darn-template-write + loom-template-discussion + loom-template-plan":                                               2,
++	"friction-directive-implementer + friction-directive-interview + friction-directive-orchestrator":                   2,
++	"friction-directive-implementer + friction-directive-orchestrator":                                                  1,
++	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards + weaver-body-verify-fix + webster-body-verify-fix":    1,
++	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards + webster-body-implementer + webster-body-verify-fix":  1,
++	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards":                                                       2,
++	"gatefix-body-card + gatefix-body-darn":                                                                             1,
++	"gatefix-body-darn + gatefix-body-discussion + gatefix-body-plan":                                                   1,
++	"gatefix-body-darn + gatefix-body-guards + weaver-body-verify-fix":                                                  1,
++	"gatefix-body-darn + gatefix-body-guards + webster-body-verify-fix":                                                 1,
++	"gatefix-body-darn + gatefix-body-guards":                                                                           2,
++	"gatefix-body-darn + webster-body-verify-fix":                                                                       1,
++	"gatefix-body-discussion + gatefix-body-plan":                                                                       2,
++	"loom-block-plan-cards + loom-plan-spec":                                                                            6,
++	"loom-block-plan-cards + loom-rubric-plan-review":                                                                   3,
++	"loom-block-plan-format + loom-plan-spec":                                                                           1,
++	"loom-fragment-parts-light + loom-fragment-parts-medium":                                                            1,
++	"loom-fragment-self-check-discussion + loom-fragment-self-check-plan":                                               3,
++	"loom-rubric-code-review + loom-rubric-code-review-brief + loom-rubric-discussion-review + loom-rubric-plan-review": 1,
++	"loom-rubric-code-review + loom-rubric-discussion-review + loom-rubric-plan-review":                                 2,
++	"loom-rubric-discussion-review + loom-rubric-plan-review":                                                           1,
++	"loom-template-arbiter + shed-template-tackler":                                                                     1,
++	"loom-template-discussion + loom-template-discussion-advisor":                                                       1,
++	"loom-template-discussion + raddle-template-agent":                                                                  1,
++	"loom-template-part-writer + loom-template-parts + loom-template-parts-chair":                                       1,
++	"loom-template-part-writer + loom-template-parts-chair + loom-template-plan":                                        1,
++	"loom-template-part-writer + loom-template-parts-chair":                                                             1,
++	"loom-template-part-writer + loom-template-plan":                                                                    1,
++	"loom-template-parts-chair + loom-template-plan":                                                                    1,
++	"orch-role-beams + orch-role-intake + orch-role-triage":                                                             1,
++	"orch-role-code-review + orch-role-record-review":                                                                   3,
++	"pattern-directive-fixer + pattern-directive-judge":                                                                 1,
++	"plugins/ly/skills/distill/SKILL.md + plugins/ly/skills/refresh/SKILL.md":                                           1,
++	"seat-directive-assistant + seat-directive-assistant-fanned":                                                        2,
++	"seat-directive-chair + seat-directive-writer-chair":                                                                1,
++	"shed-template-driver-notify + shed-template-driver-notify-watched":                                                 2,
++	"twill-writer-fork + twill-writer-fork-gated":                                                                       17,
++	"weaver-body-verify-fix + webster-body-verify-fix":                                                                  6,
++	"weaver-template-batch + webster-body-implementer":                                                                  6,
++}
+diff --git a/contracts/stencils/jobtexts_test.go b/contracts/stencils/jobtexts_test.go
+new file mode 100644
+index 000000000..4a98ab77a
+--- /dev/null
++++ b/contracts/stencils/jobtexts_test.go
+@@ -0,0 +1,310 @@
++// jobtexts_test.go pins PATTERN-one-job-text over every text lym ships to agents:
++// the registered stencils, the orch role and its files, the deployed specs, the board policy and the shipped skills.
++// One scan fails on a line that stands word for word in two texts, past the count repeatedLineList records for them.
++// The list may only shrink.
++// The other scan fails on a job's telling phrase in a text other than the one that owns the job.
++// A rule retold in new words passes both scans; review holds that.
++
++package stencils
++
++import (
++	"fmt"
++	"maps"
++	"os"
++	"path"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/contracts/specs"
++	"github.com/Knatte18/loomyard/internal/editdirective"
++	"github.com/Knatte18/loomyard/internal/stencil"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// The module-relative places of the shipped texts that no registry this package reads embeds.
++const (
++	// boardPolicyFile is the board policy, the opening of the board-policy skill.
++	boardPolicyFile = "internal/heddleengine/board-policy.md"
++	// skillsDir holds the shipped skills.
++	skillsDir = "plugins/ly/skills"
++)
++
++// codexEngine is the engine whose engine blocks the repeated-line scan leaves out:
++// each says what another engine's copy says in Codex's terms, so its repeats are meant to exist.
++const codexEngine = "codex"
++
++// repeatedLineMinWords is the fewest words a line holds for the repeated-line scan to count it.
++// It spares the short sentences two texts may share by chance.
++const repeatedLineMinWords = 12
++
++// repeatedSetSeparator joins the text names of a repeated-line set's key.
++const repeatedSetSeparator = " + "
++
++// listMarkerPattern matches the markdown list marker that opens a trimmed line.
++var listMarkerPattern = regexp.MustCompile(`^(?:[-*+]|\d+\.)\s+`)
++
++// jobPhraseRow names one job whose rules one shipped text owns, and the phrases only that rule uses.
++type jobPhraseRow struct {
++	// job names the job in a failure.
++	job string
++	// owner names the owning text in a failure.
++	owner string
++	// owns reports whether the text keyed name owns the job.
++	owns func(name string) bool
++	// phrases are each written in lower case and matched against the lower-cased sentence.
++	phrases []string
++}
++
++// jobPhraseRows is the phrase table: a row's phrase in a text its owns function rejects fails the scan.
++// The change that merges a job's copies into one text adds the job's row.
++var jobPhraseRows = []jobPhraseRow{
++	{
++		job:   "the edit rule",
++		owner: "each engine's edit-directive copy",
++		owns: func(name string) bool {
++			return name == stencilstore.EngineBlockName(path.Base(path.Dir(name)), editdirective.EngineBlock)
++		},
++		phrases: editRulePhrases,
++	},
++}
++
++// jobTexts returns the agent-facing body of every text lym ships to agents.
++// A stencil or a spec is keyed by its registered name, and a file read from the module by its module-relative path.
++func jobTexts(t *testing.T) map[string]string {
++	t.Helper()
++
++	texts := registeredBodies(t)
++	add := func(name, body string) {
++		if _, taken := texts[name]; taken {
++			t.Fatalf("two shipped texts are keyed %q; want one", name)
++		}
++		texts[name] = stencil.StripLeadingComment(body)
++	}
++
++	reg := specs.Registry()
++	for _, name := range reg.Names() {
++		def, ok := reg.Default(name)
++		if !ok {
++			t.Fatalf("specs.Registry().Default(%q) = _, false; want true for a name Names() returned", name)
++		}
++		add(name, string(def))
++	}
++
++	policy, err := os.ReadFile(filepath.Join(scankit.Root(t), boardPolicyFile))
++	if err != nil {
++		t.Fatalf("os.ReadFile(%q) = _, %v; want nil error", boardPolicyFile, err)
++	}
++	add(boardPolicyFile, string(policy))
++
++	scanned := scankit.Walk(t, scankit.Options{Roots: []string{skillsDir}, Filter: scankit.All, Exts: []string{".md"}},
++		func(f *scankit.File) { add(f.Rel, string(f.Data)) })
++	scankit.RequireFloor(t, scanned, 1, "shipped skill files")
++	return texts
++}
++
++// normalizedRepeatLine returns line with its surrounding space and list marker cut.
++// Its words come back single-spaced and lower-cased.
++// It reports whether the line holds repeatedLineMinWords words or more.
++func normalizedRepeatLine(line string) (string, bool) {
++	words := strings.Fields(listMarkerPattern.ReplaceAllString(strings.TrimSpace(line), ""))
++	if len(words) < repeatedLineMinWords {
++		return "", false
++	}
++	return strings.ToLower(strings.Join(words, " ")), true
++}
++
++// repeatedLineSets maps each set of two or more texts that share a counted line to how many such lines they share.
++// A line shared by three texts counts once, for the set of all three.
++// A set's key is its text names, sorted and joined by repeatedSetSeparator.
++func repeatedLineSets(texts map[string]string) map[string]int {
++	holders := make(map[string]map[string]bool)
++	for name, body := range texts {
++		for _, line := range strings.Split(body, "\n") {
++			normalized, counted := normalizedRepeatLine(line)
++			if !counted {
++				continue
++			}
++			if holders[normalized] == nil {
++				holders[normalized] = make(map[string]bool)
++			}
++			holders[normalized][name] = true
++		}
++	}
++	sets := make(map[string]int)
++	for _, names := range holders {
++		if len(names) > 1 {
++			sets[strings.Join(slices.Sorted(maps.Keys(names)), repeatedSetSeparator)]++
++		}
++	}
++	return sets
++}
++
++// repeatedLineFailures returns one sorted failure per set whose count differs from its entry in list.
++// A set list lacks fails, and so does an entry whose set shares no line any more.
++func repeatedLineFailures(sets, list map[string]int) []string {
++	var failures []string
++	for key, count := range sets {
++		listed, ok := list[key]
++		switch {
++		case !ok:
++			failures = append(failures, fmt.Sprintf(
++				"%s: %d shared lines of %d words or more; state each in one text that the others include or name",
++				key, count, repeatedLineMinWords))
++		case count > listed:
++			failures = append(failures, fmt.Sprintf(
++				"%s: %d shared lines, past the list's %d; state each new one in one text that the others include or name",
++				key, count, listed))
++		case count < listed:
++			failures = append(failures, fmt.Sprintf("%s: %d shared lines, under the list's %d; lower the entry to %d",
++				key, count, listed, count))
++		}
++	}
++	for key := range list {
++		if _, ok := sets[key]; !ok {
++			failures = append(failures, key+": no shared line; remove its entry")
++		}
++	}
++	slices.Sort(failures)
++	return failures
++}
++
++// jobPhraseSentences returns each sentence of body whose lower-cased text holds one of phrases.
++// Each phrase is written in lower case.
++func jobPhraseSentences(body string, phrases []string) []string {
++	var found []string
++	for _, sentence := range sentenceSplitPattern.Split(body, -1) {
++		if containsAny(strings.ToLower(sentence), phrases) {
++			found = append(found, strings.TrimSpace(sentence))
++		}
++	}
++	return found
++}
++
++// TestJobTexts_NoNewRepeatedLine fails when a set of shipped texts shares more lines than repeatedLineList records.
++// It also fails when a set shares fewer, or none, so the list only shrinks.
++// A narrowed gate runs it only when a shipped text or a package it reads changes; a whole gate always runs it.
++//
++//testtiming:keep pins PATTERN-one-job-text's repeated-line list over every shipped text, a guard that fires which no other test asserts
++//lym:guard
++//lym:watch contracts/stencils/*.go contracts/stencils/*.md contracts/stencils/*/*.md contracts/stencils/*/*/*.md
++//lym:watch contracts/stencils/*/*/*/*.md contracts/orchrole/* contracts/specs/* internal/stencil/*.go
++//lym:watch internal/stencilstore/*.go internal/heddleengine/board-policy.md plugins/ly/skills/*.md
++//lym:watch plugins/ly/skills/*/*.md
++func TestJobTexts_NoNewRepeatedLine(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	texts := jobTexts(t)
++	codexBlocks := stencilstore.EngineBlockName(codexEngine, "") + "/"
++	for name := range texts {
++		if strings.HasPrefix(name, codexBlocks) {
++			delete(texts, name)
++		}
++	}
++	for _, failure := range repeatedLineFailures(repeatedLineSets(texts), repeatedLineList) {
++		t.Error(failure)
++	}
++}
++
++// TestJobTexts_JobPhraseOnlyInItsOwner fails when a shipped text holds a phrase of jobPhraseRows outside the row's owner.
++// A narrowed gate runs it only when a shipped text or a package it reads changes; a whole gate always runs it.
++//
++//testtiming:keep pins PATTERN-one-job-text's phrase table, the edit rule among its rows, a guard that fires which no other test asserts
++//lym:guard
++//lym:watch contracts/stencils/*.go contracts/stencils/*.md contracts/stencils/*/*.md contracts/stencils/*/*/*.md
++//lym:watch contracts/stencils/*/*/*/*.md contracts/orchrole/* contracts/specs/* internal/stencil/*.go
++//lym:watch internal/stencilstore/*.go internal/heddleengine/board-policy.md plugins/ly/skills/*.md
++//lym:watch plugins/ly/skills/*/*.md internal/editdirective/*.go
++func TestJobTexts_JobPhraseOnlyInItsOwner(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	texts := jobTexts(t)
++	for _, row := range jobPhraseRows {
++		for name, body := range texts {
++			if row.owns(name) {
++				continue
++			}
++			for _, sentence := range jobPhraseSentences(body, row.phrases) {
++				t.Errorf("%s: %q states %s, which %s owns; include or name the owner instead", name, sentence, row.job, row.owner)
++			}
++		}
++	}
++}
++
++// TestJobTextScans_SyntheticRows proves each scan fires on texts that break its rule and passes texts that keep it.
++// The scans over the shipped texts cannot show that while those texts comply.
++//
++//testtiming:keep proves each job-text scan fires on a text that breaks its rule, which the scans over the shipped texts cannot show while they comply
++func TestJobTextScans_SyntheticRows(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("RepeatedLineSets", func(t *testing.T) {
++		t.Parallel()
++
++		twelve := "one two three four five six seven eight nine ten eleven twelve"
++		texts := map[string]string{
++			"a": "- " + twelve + "\nshort line",
++			"b": "1.  One two three four five six seven eight nine ten eleven TWELVE\n" + twelve + " thirteen",
++			"c": "one two three four five six seven eight nine ten eleven",
++			"d": twelve + " thirteen",
++		}
++		want := map[string]int{"a + b": 1, "b + d": 1}
++		got := repeatedLineSets(texts)
++		if !maps.Equal(got, want) {
++			t.Errorf("repeatedLineSets() = %v; want %v", got, want)
++		}
++	})
++
++	tests := []struct {
++		name string
++		sets map[string]int
++		list map[string]int
++		want []string
++	}{
++		{"Listed", map[string]int{"a + b": 2}, map[string]int{"a + b": 2}, nil},
++		{"Unlisted", map[string]int{"a + b": 1}, map[string]int{}, []string{
++			"a + b: 1 shared lines of 12 words or more; state each in one text that the others include or name",
++		}},
++		{"PastTheList", map[string]int{"a + b": 3}, map[string]int{"a + b": 2}, []string{
++			"a + b: 3 shared lines, past the list's 2; state each new one in one text that the others include or name",
++		}},
++		{"UnderTheList", map[string]int{"a + b": 1}, map[string]int{"a + b": 2}, []string{
++			"a + b: 1 shared lines, under the list's 2; lower the entry to 1",
++		}},
++		{"Gone", map[string]int{}, map[string]int{"a + b": 2}, []string{"a + b: no shared line; remove its entry"}},
++	}
++	for _, tt := range tests {
++		t.Run("RepeatedLineFailures_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := repeatedLineFailures(tt.sets, tt.list); !slices.Equal(got, tt.want) {
++				t.Errorf("repeatedLineFailures(%v, %v) = %q; want %q", tt.sets, tt.list, got, tt.want)
++			}
++		})
++	}
++
++	phrases := []struct {
++		name string
++		body string
++		want []string
++	}{
++		{"Heredoc", "Fix it. If the change is large, rewrite it with a heredoc.", []string{"If the change is large, rewrite it with a heredoc."}},
++		{"NeverByShell", "Change the file never by shell.", []string{"Change the file never by shell."}},
++		{"ReadOnlyShell", "Read the range with `sed -n`.", nil},
++		{"NoPhrase", "Read the plan. Write the report.", nil},
++	}
++	for _, tt := range phrases {
++		t.Run("JobPhraseSentences_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := jobPhraseSentences(tt.body, editRulePhrases); !slices.Equal(got, tt.want) {
++				t.Errorf("jobPhraseSentences(%q) = %q; want %q", tt.body, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 139f4114c..7e66d7a7d 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -154,6 +154,7 @@ Do not flag any of the following as a finding:
+ - **A card that files or promotes a task.**
+   A card that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
+   Its fix files the follow-up as a note.
++  A task filed or promoted on the board of a hub the run's own hub lists in `creel.sandbox_hubs` is not flagged.
+ - **Card order.**
+   A card that depends on something a later card does breaks the rule in `{{.specs_dir}}/loom/loom-plan-spec.md`'s "Plan vs. schedule" section; the finding names the card and the later card it depends on.
+   A card that relies on an earlier card's result that no ref of either card shows, such as figures it measures, and does not list that card under `**After:**`, is a finding naming both cards.
+diff --git a/contracts/stencils/loom/loom-template-discussion.md b/contracts/stencils/loom/loom-template-discussion.md
+index 6474f30cc..bb361900c 100644
+--- a/contracts/stencils/loom/loom-template-discussion.md
++++ b/contracts/stencils/loom/loom-template-discussion.md
+@@ -180,11 +180,11 @@ Everything else in the worktree is read-only to you. In particular, never write,
+ - **`_lym/shed/<slug>/`** — the phase machine's status file. The driver owns it; a write from here corrupts orchestration state.
+ - **`_lym/plan/`** — a later phase's artifact, not yours.
+ - **repository source files**, and **git history**: no `git add`, `git commit`, `git checkout`, `git restore`, or any other mutating git command.
+-  Committing your two files is the loop owner's job, not yours.
++  Committing your three files is the loop owner's job, not yours.
+ 
+ Read whatever you need — that is Step 2's whole point — but read it read-only.
+ 
+-If a tool you are told to run fails because something outside those two files looks broken, **do not repair it**.
++If a tool you are told to run fails because something outside those three files looks broken, **do not repair it**.
+ Say so plainly in `{{.support_log_path}}`'s `## Question ledger`, and, if it blocks Step 1 outright, stop and report that instead of working around it.
+ A broken environment is a fact for the operator to act on;
+ an agent that quietly fixes its own surroundings hides the fault and can change the behaviour of the very run it is part of.
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index 8523333b2..4dd3bfcda 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -68,7 +68,7 @@ plan on the changed goal once the record carries it.
+ 
+ No card changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
+ The landing's status write, a `run_settings` write, a card that writes another board entry and a card that changes the board module's code stay allowed.
+-A follow-up a card files goes on the board as a note, never as a task, and no card promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
++A follow-up a card files goes on the board as a note, never as a task, and no card promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one, except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
+ A note a card files that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
+ 
+ ## Step 2 — Explore the codebase
+diff --git a/contracts/stencils/parentdirective_test.go b/contracts/stencils/parentdirective_test.go
+index 64fd40c94..48844a69a 100644
+--- a/contracts/stencils/parentdirective_test.go
++++ b/contracts/stencils/parentdirective_test.go
+@@ -1,9 +1,7 @@
+ // parentdirective_test.go pins PATTERN-stencil-ownership:
+ // every spawned role's opening stencil renders the parent directive,
+ // and no stencil outside the orch family tells an agent to ask the operator in its pane.
+-// It also pins the entry's edit-directive clause:
+-// every opening stencil renders the edit directive,
+-// and no other stencil restates the rule.
++// It also pins the entry's edit-directive clause: every opening stencil renders the edit directive.
+ // The scans read stencil text only.
+ // An interactive role's questions come from the `{{.mode_rules}}` marker, whose text is Go, never from a stencil.
+ // Those are the Discussion chair's and the judge seat's questions under judge_interactive.
+@@ -11,7 +9,6 @@
+ package stencils
+ 
+ import (
+-	"path"
+ 	"sort"
+ 	"strings"
+ 	"testing"
+@@ -19,7 +16,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/editdirective"
+ 	"github.com/Knatte18/loomyard/internal/parentdirective"
+ 	"github.com/Knatte18/loomyard/internal/stencil"
+-	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -67,17 +63,6 @@ var (
+ 	editMarker   = "{{." + editdirective.MarkerName + "}}"
+ )
+ 
+-// editRuleSentences returns each sentence of body that contains a phrase which states the edit rule.
+-func editRuleSentences(body string) []string {
+-	var found []string
+-	for _, sentence := range sentenceSplitPattern.Split(body, -1) {
+-		if containsAny(strings.ToLower(sentence), editRulePhrases) {
+-			found = append(found, strings.TrimSpace(sentence))
+-		}
+-	}
+-	return found
+-}
+-
+ // unboundedAskSentences returns each sentence of body that asks the operator with no bounding word in it.
+ func unboundedAskSentences(body string) []string {
+ 	var found []string
+@@ -148,29 +133,6 @@ func TestStencils_OpeningStencilsRenderEditDirective(t *testing.T) {
+ 	}
+ }
+ 
+-// TestStencils_NoEditRuleRestatement fails when a stencil restates the edit rule in a sentence.
+-// An engine's edit-directive copy is exempt.
+-// A narrowed gate runs it only when a stencil, the orch role or a package it reads changes; a whole gate always runs it.
+-//
+-//testtiming:keep pins the rule that only the engines' edit-directive copies state the edit rule, a guard that fires which no other test asserts
+-//lym:guard
+-//lym:watch contracts/stencils/*.go contracts/stencils/*.md contracts/stencils/*/*.md contracts/stencils/*/*/*.md
+-//lym:watch contracts/stencils/*/*/*/*.md contracts/orchrole/* internal/stencil/*.go internal/stencilstore/*.go
+-func TestStencils_NoEditRuleRestatement(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	for name, body := range registeredBodies(t) {
+-		// An engine's own copy of the edit directive states the rule in that engine's tool wording.
+-		if name == stencilstore.EngineBlockName(path.Base(path.Dir(name)), editdirective.EngineBlock) {
+-			continue
+-		}
+-		for _, sentence := range editRuleSentences(body) {
+-			t.Errorf("stencil %q: %q restates the edit rule; only an engine's edit-directive copy states it", name, sentence)
+-		}
+-	}
+-}
+-
+ // TestStencils_NoUnboundedAskOperator fails for any registered stencil outside the orch family.
+ // Such a stencil fails when one of its sentences tells the agent to ask the operator and carries no prohibition word.
+ // A narrowed gate runs it only when a stencil, the orch role or a package it reads changes; a whole gate always runs it.
+@@ -236,33 +198,6 @@ func TestParentDirectiveScans_SyntheticRows(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("body restating the edit rule", func(t *testing.T) {
+-		t.Parallel()
+-
+-		got := editRuleSentences("Fix it. If the change is large, rewrite it with a heredoc.")
+-		if len(got) != 1 || !strings.Contains(got[0], "heredoc") {
+-			t.Errorf("editRuleSentences = %v; want one sentence naming %q", got, "heredoc")
+-		}
+-
+-		got = editRuleSentences("Change the file never by shell.")
+-		if len(got) != 1 || !strings.Contains(got[0], "never by shell") {
+-			t.Errorf("editRuleSentences = %v; want one sentence naming %q", got, "never by shell")
+-		}
+-
+-		if got := editRuleSentences("Read the range with `sed -n`."); len(got) != 0 {
+-			t.Errorf("editRuleSentences = %v; want none", got)
+-		}
+-	})
+-
+-	t.Run("body without the edit rule phrases", func(t *testing.T) {
+-		t.Parallel()
+-
+-		got := editRuleSentences("Read the plan. Write the report.")
+-		if len(got) != 0 {
+-			t.Errorf("editRuleSentences = %v; want none", got)
+-		}
+-	})
+-
+ 	t.Run("opening stencil not registered", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/contracts/stencils/sampler/sampler-template-agent.md b/contracts/stencils/sampler/sampler-template-agent.md
+index 6c10872fb..ff854a753 100644
+--- a/contracts/stencils/sampler/sampler-template-agent.md
++++ b/contracts/stencils/sampler/sampler-template-agent.md
+@@ -37,7 +37,8 @@ Do not ask the operator first unless the brief leaves open which step comes firs
+ - After each committed step, show the operator what you committed and go on to the next step.
+   Stop only for a choice the brief leaves open, or when the operator stops you.
+ - Write any board result with `lym board` as a note.
+-  A run's agent never creates or promotes a task and never changes its own run's entry, and the board refuses both; the operator promotes a note when they want one.
++  A run's agent never changes its own run's entry, and never creates or promotes a task except on the board of a hub its own hub lists in `creel.sandbox_hubs`;
++  the board refuses both, and the operator promotes a note when they want one.
+ - Record each thing the operator settles that changes the task's scope with `lym loom decision add --by operator`.
+   Once a Code-Review round has run on this task, the record takes no such call:
+   file it as a board note for a new task with `lym board upsert` and kind note.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 6be26aaab..f9937df50 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -313,7 +313,7 @@ and leaves the rest of the report as it was.
+ ## loom — planning and agent instructions
+ 
+ - [one-instruction-per-job](one-instruction-per-job.md) — the jobs lym's stencils, orch role, specs and skills each instruct in more than one place, where the copies disagree, one shared text and its loading per job, and a PATTERN entry with a scan against new copies.
+-  Outcome: open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`, and the other jobs are not yet acted on.
++  Outcome: open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; the other jobs are not yet acted on.
+ - [one-shot-comparison](one-shot-comparison.md) — a one-shot Opus agent against LoomYard's landed result on three tasks: tests, a blind review, size, time and spend.
+   Outcome: open; nothing has yet acted on the study.
+ - [lean-arras-vs-darn-bench](lean-arras-vs-darn-bench.md) — the `lean` arras profile, a one-shot Opus plan and a Sonnet Weaver, against an Opus darn writer on two landed tasks: cost, time, tests and a blind review.
+diff --git a/docs/research/one-instruction-per-job.md b/docs/research/one-instruction-per-job.md
+index 3e48ea469..1730e2352 100644
+--- a/docs/research/one-instruction-per-job.md
++++ b/docs/research/one-instruction-per-job.md
+@@ -6,7 +6,7 @@ commit: f3a30d6b2
+ by: one-instruction-per-job, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`, and the other jobs are not yet acted on.
++  open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; the other jobs are not yet acted on.
+ ```
+ 
+ ## Result
+diff --git a/internal/heddleengine/placement-rules.md b/internal/heddleengine/placement-rules.md
+index b7e6e5263..5d82d9777 100644
+--- a/internal/heddleengine/placement-rules.md
++++ b/internal/heddleengine/placement-rules.md
+@@ -17,8 +17,10 @@ Apply them when you add an instruction, and when you move one that sits in the w
+ - The orch, all the time: the `orch-prompt` target, or, for a shipped rule, the orch role text under `contracts/orchrole`.
+ - The orch at one kind of mail: that kind's autonomy stencil under `contracts/stencils/autonomy/`.
+ - One role at one row: that role's stencil.
+-- A job's rules that several roles share, such as what an entry of each type becomes or how a triage line is settled:
+-  one spec under `contracts/specs`, printed by its own verb, which every text of a role that does the job points at.
++- A job's rules that several roles share, such as how a run files a follow-up or what an entry of each type becomes:
++  a fragment that each stencil includes, when only stencils need them;
++  one spec under `contracts/specs`, printed by its own verb, when the orch, a skill or a heddle file needs them too.
++  Every other text of a role that does the job includes or points at it, and no skill body holds the rules.
+ - A structural rule of the repository's code: an entry of its committed `PATTERN.md`,
+   or, in a repository that keeps its rules out of git, an entry aimed at `pattern-file`, which renders into `PATTERN.local.md`.
+ - How a command is used: its skill, such as `ly:board`, or its `--help`.
+diff --git a/pattern/PATTERN-heddle-instructions.md b/pattern/PATTERN-heddle-instructions.md
+index 723ee3c58..3c884e6b6 100644
+--- a/pattern/PATTERN-heddle-instructions.md
++++ b/pattern/PATTERN-heddle-instructions.md
+@@ -69,6 +69,6 @@ Rule: Adding or moving any instruction to agents: in the layer and carrier `inte
+ Held by review alone; no test enforces it.
+ 
+ - Who a rule holds for decides its layer: shipped or repository.
+-- Who needs it, and when, decides its carrier: a heddle target, the orch role, an autonomy stencil, a role's stencil, a spec under `contracts/specs` printed by its own verb, the `board-policy` skill, or a command's skill or `--help`.
++- Who needs it, and when, decides its carrier: a heddle target, the orch role, an autonomy stencil, a role's stencil, a fragment the stencils include, a spec under `contracts/specs` printed by its own verb, the `board-policy` skill, or a command's skill or `--help`.
+ - When no carrier reaches exactly the agents a rule concerns, the loading is fixed and the text is never copied.
+ - A rule names no count, model or bound; it names the command that shows them.
+diff --git a/pattern/PATTERN-one-job-text.md b/pattern/PATTERN-one-job-text.md
+new file mode 100644
+index 000000000..a51aa04fc
+--- /dev/null
++++ b/pattern/PATTERN-one-job-text.md
+@@ -0,0 +1,37 @@
++# PATTERN-one-job-text
++
++Each job lym instructs its agents in, such as how a run files a follow-up or how a session learns a tool's behaviour,
++has its rules in one shipped text, so no two copies drift apart.
++
++## Rule
++
++- A job's rules stand in one shipped text.
++  When only stencils need them, the text is a fragment that each stencil includes with `{{template "<name>"}}`.
++  When the orch, a skill or a heddle file needs them too, the text is a deployed spec under `contracts/specs`,
++  and `internal/specverb` builds the read-only verb that prints the hub's copy of it.
++  A skill body never holds a job's rules.
++  Every other text that needs the job's rules includes the fragment or names the verb or spec, and restates none of them.
++- A rubric includes the rule its writer follows, and adds only the class and severity of a breach.
++- A text may say what its own reader does about a rule, never the rule again.
++- A pointer names the fragment, the verb or the spec, so a search for a renamed one finds it.
++
++## Enforcement
++
++`contracts/stencils/jobtexts_test.go` reads every text lym ships to agents, each with its leading comment removed:
++the registered stencils, the orch role and its files, the deployed specs, the board policy and the shipped skills.
++
++- A line of `repeatedLineMinWords` words or more that two texts hold word for word counts for that set of texts.
++  List markers and case are ignored.
++  A set that shares more lines than `repeatedLineList` records for it fails, and so does a set the list lacks.
++  The list holds the repeats the texts held when the scan began, and only shrinks:
++  a set that shares fewer lines than its entry fails until the entry is lowered,
++  and one that shares none fails until the entry goes.
++  Codex's engine blocks are left out, since each says in Codex's terms what another engine's copy says.
++- The phrase table, `jobPhraseRows`, names each job, the text that owns it, and phrases only its rule uses.
++  A phrase in any other text fails, and the failure names the owner.
++  Its first row is the edit rule, owned by each engine's edit-directive copy.
++  The change that merges a job's copies into one text adds the job's row.
++- Bound: a rule retold in words that avoid every phrase passes both scans,
++  and so do instruction text held in a Go string and a hub's own edited copy of a stencil; review holds those.
++  The scan also cannot tell a raised or added entry of `repeatedLineList` from one listed when the scan began,
++  so such a change passes, and review holds the list closed.
+diff --git a/pattern/PATTERN-stencil-ownership.md b/pattern/PATTERN-stencil-ownership.md
+index 34621304f..05ca357f3 100644
+--- a/pattern/PATTERN-stencil-ownership.md
++++ b/pattern/PATTERN-stencil-ownership.md
+@@ -36,14 +36,6 @@ Any other instruction text goes through the registries above.
+ An instruction file that needs another producer's format points at that producer's format contract.
+ It never restates the format.
+ 
+-### Shared job texts
+-
+-A job's rules that several roles share, such as what each entry type becomes or how a triage line is settled,
+-are one deployed spec under `contracts/specs`.
+-`internal/specverb` builds the read-only verb that prints the hub's copy of it.
+-Each role's stencil, role file or skill points at that verb and restates none of the rules.
+-Held by review alone; no test enforces it.
+-
+ ## Engine blocks
+ 
+ Rule: Writing one engine's wording into a stencil, a spec or prompt text Go fills in: in that engine's engine block, with a copy for every registered engine, read for the launch's engine by `internal/stencilstore`'s one resolver; Go text is chosen per engine or worded for any engine. (test)
