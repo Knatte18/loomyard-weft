@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:53:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:53:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 neve-gate-paral-150fed-decisions
@@ -933,6 +933,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 15:53 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-broker-smoke-load-flake, typing-lag-no-status-job, because the note-to-task row gives the module the line's notes
 - 12-18 15:45 settle by ly:triage: the triage agent settled its line: tasks made: `bouncer-gate-misses-guards` (`bouncer-gate-misses-guards`), `burler-fix-no-accepted-review` (`burler-fix-no-accepted-review`), `burler-fix-gate-no-comment-lint` (`burler-fix-gate-no-comment-lint`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `bouncer-gate-misses-guards`, `burler-fix-no-accepted-review`, `burler-fix-gate-no-comment-lint`, because Each note touches different packages (gate scoping, shedadapters/burlercli round state, loomshed/shedrecipe gate wiring), so each became its own draft darn task of profile light, then got its waits set and was released. B2 waits on the task made from B1, and B3 on the tasks made from B1 and B2, so the three run in a chain.
 - 12-18 15:43 settle by ly:AUTONOMY: started the triage agent ly:triage over bouncer-gate-misses-guards, burler-fix-no-accepted-review, burler-fix-gate-no-comment-lint, because the note-to-task row gives the module the line's notes
 - 12-18 15:43 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
