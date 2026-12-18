@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:25:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:25:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## planparser-extensionless-targets
+
+- 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
+- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## autonomy-board-module
 
@@ -31,13 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 13:14 run-start by ly:DOBBY: started the run's first pass
-
-## planparser-extensionless-targets
-
-- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## T31 run-watch-stale-escalation
 
