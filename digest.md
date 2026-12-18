@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:31:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:32:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-approved-followup-6eea60
 
+- 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:31 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 - 12-18 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9241 to ly:tenting-approved-followup-6eea60:darn, because the orch answered the forward of the question
 - 12-18 11:30 settle by ly:orch: decision add: The probe fix goes to the tenter hub, because The narrower reading: (b) would edit another hub's repository from this run, and (c) changes the stderr of every interactive session for a cause whose sound fix is in tenter.
