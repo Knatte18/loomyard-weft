@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:24:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:24:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T31 run-watch-stale-escalation
 
+- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
 - 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
@@ -745,7 +746,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 11:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 11:44 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 11:44 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: keep the Finalize landing halt as the entry's second guard; it refuses an added root _lym/.lym path before it lands on every commit route, while fabriccore.CommitGuard is a merge-state guard over lym's own commits only and would not see the agent commit the entry describes; its rows extend the existing autorun_test.go, so no new test file. The ruling leaves no fixer work; the continue stands on the judge's CONTINUE for gating F1, whose round-1 fix (PathsAt seam) the next round reviews.
-- 12-17 11:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## T5 lens-test-rule-pointer
 
