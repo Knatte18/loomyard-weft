@@ -1,6 +1,6 @@
 # Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed
 
-`farm-skipped-tests-hide-failures` · Task · bug, gate, farm · draft
+`farm-skipped-tests-hide-failures` · Task · bug, gate, farm
 
 Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md), [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md), [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md), [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`timed-calls-on-farm`](design-timed-calls-on-farm.md)
 
