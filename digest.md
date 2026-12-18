@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-18T10:59:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## shuttle-run-no-skill-flag
+
+- 12-18 10:59 landing by ly:DOBBY: shuttle-run-no-skill-flag: landed as 75213d1de2e3
+- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 07:50 run-start by ly:DOBBY: started the run's first pass
+
 ## hubforge-pair-templates
 
 - 12-18 10:59 landing by ly:DOBBY: hubforge-pair-templates: landed, commit unknown
@@ -83,13 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T40 stencil-repeats-settle (task)
-
-## shuttle-run-no-skill-flag
-
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 07:50 run-start by ly:DOBBY: started the run's first pass
 
 ## raddle-filed-line-false-park
 
