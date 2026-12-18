@@ -31,3 +31,13 @@ State the result in git calls and processes of the seven packages from `lym gate
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7446e1 -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run git-lookups-in-process: Keep the process-wide parse cache in internal/dotgit/configparse.go, guarded by the file's identity, size and mtime. gitexec keeps its config per directory, so one call reads one worktree. Only a parse kept across calls lets the worktrees of one repository share it, which is what the entry asks for. gitexec's per-directory store already crosses calls under the same stamp rule and its bound. The fixer adds that bound to the doc of dotgit's worktree listing (ListWorktrees or readRepositoryConfig): a config file rewritten in place within one tick of the file system's clock, at its old size, keeps the kept parse.
+<!-- /lym:ruling arbiter-r1-7446e1 -->
+
+<!-- lym:ruling arbiter-r1-993bd5 -->
+- Ruled by arbiter on 2026-12-18, on finding F4, at round 1 at Code-Bouncer of run git-lookups-in-process: Accept each package's recorded baseline as the before figure, since no run agent can build the merge-base commit. The fixer restates the Result section of the landing summary so that it says: the before figures are recorded baselines, which other landings may have moved, and not a run of the merge-base code. It also explains why the cut of 11,325 processes exceeds the 10,807 lookups the study counted. Where the cause cannot be shown from the run, the section names baseline drift as the possible cause and claims no more.
+<!-- /lym:ruling arbiter-r1-993bd5 -->
