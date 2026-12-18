@@ -2,8 +2,6 @@
 
 `creel-machine-mail-peer-links` · Task · enhancement, creel, farm
 
-Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md)
-
 ## Seen
 
 Creel mail between machines goes through a Slack relay.
