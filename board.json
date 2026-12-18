@@ -890,26 +890,6 @@
       "project": "gate-speed"
     },
     {
-      "id": 3020,
-      "handle": "E2",
-      "slug": "tent-private-mounts",
-      "title": "Give each tent its own /tmp and scratch home",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\ntenter confines by a Landlock path allowlist, so every tool that writes somewhere unexpected becomes its own case.\nOn the C# hub, MSBuild's worker nodes bind their named pipe at `/tmp/MSBuild\u003cpid\u003e` whatever `TMPDIR` says, and all of them died in the tent;\n`~/.nuget`, `~/.dotnet` and `~/.local/share/NuGet` are further paths dotnet writes.\nThe study `docs/research/tenting-dotnet-nuget-denied.md` has landed.\nIts proof build showed that a `/tmp` `[socket]` grant lets the nodes start,\nbut Landlock carries that grant to `/tmp/tmux-1000`, the user's tmux socket directory, so the study advises against shipping it.\nIt names a private `/tmp` per start in tenter as one cure; `-m:1` is the other, and neither was tried.\nA container would make most such cases vanish, since it owns its `/tmp` and its home,\nbut it leaves the git broker, the network policy, the login handling and tmux as hard as they are now,\nand adds an image to keep current on every machine, Septim's WSL included.\n\n## Idea\n\nGive each tent a private mount namespace inside tenter:\nits own `/tmp` and its own scratch home for tool caches, bind-mounting only the folders its role needs.\nPath cases like MSBuild's pipes and NuGet's caches then work without a grant each,\nwhile tenter keeps the broker, the network proxy and the login handling it has.\nThe operator's decision on how to cure the worker-node pipe, in the board note `tenting-dotnet-e100cd-decisions`, says whether this is the way.\n",
-      "created": "2026-12-18T07:19:15Z",
-      "revised": "2026-12-18T08:17:41Z",
-      "project": "closed-area",
-      "triage_skip": "triage agent 2026-12-18: the note says to weigh it only once the C# tent trial has landed, so it is not for now."
-    },
-    {
       "id": 3021,
       "handle": "T20",
       "slug": "gate-place-ignores-host-load",
@@ -1063,9 +1043,10 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Report: `docs/research/tenting-dotnet-nuget-denied.md`.\n\nA tented `dotnet build` on `cs` fails for two causes, one behind the other:\nMSBuild's worker nodes bind their pipe at `/tmp/MSBuild\u003cpid\u003e` (whatever `TMPDIR` says), which the shipped agent policy does not grant,\nso every node dies and the build ends after 10 minutes with 0 errors;\nbehind that, NuGet cannot read `~/.nuget/NuGet/NuGet.Config`.\nA `/tmp` `[socket]` grant plus `[read]` on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages` let restore and build pass.\n\nFindings that ask for a decision:\n\n- **How to cure the worker-node pipe.** A `socket` grant on `/tmp` cures it, but it reaches `/tmp/tmux-1000`,\n  so a tented program could replace a tmux server's socket; the report advises against shipping it.\n  The choices: a private `/tmp` per start in tenter, `-m:1` in .NET hubs' build and tier commands (not tried),\n  or the grant despite the risk.\n- **Whether the shipped agent policy grants read on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.**\n  They hold while every package is already in the host cache; a `NuGet.Config` with feed credentials would hand them to the tent.\n- **What to do about the NU1900 audit warnings** (no write on `~/.local/share/NuGet/http-cache`):\n  leave them, grant the write, or set `NuGetAudit=false` in .NET hubs.\n- **Whether to prove the tented drift capture and `dotnet test`** once a fix lands; neither was run tented.\n",
-      "created": "2026-12-18T07:47:29Z",
-      "revised": "2026-12-18T07:47:36Z",
+      "body": "Report: `docs/research/tenting-dotnet-nuget-denied.md`.\n\nA tented `dotnet build` on `cs` fails for two causes, one behind the other:\nMSBuild's worker nodes bind their pipe at `/tmp/MSBuild\u003cpid\u003e` (whatever `TMPDIR` says), which the shipped agent policy does not grant,\nso every node dies and the build ends after 10 minutes with 0 errors;\nbehind that, NuGet cannot read `~/.nuget/NuGet/NuGet.Config`.\nA `/tmp` `[socket]` grant plus `[read]` on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages` let restore and build pass.\n\n## Decided\n\n- **The worker-node pipe** (operator, 2026-12-18): each tent gets a private mount namespace inside tenter,\n  with its own `/tmp` and its own scratch home for tool caches.\n  The `/tmp` socket grant, which reaches `/tmp/tmux-1000`, is not shipped, and `-m:1` is not used.\n  The work is a task on the tenter hub; loomyard bumps the tenter module once it is released.\n\n## Open\n\n- **Whether the shipped agent policy grants read on `~/.nuget/NuGet/NuGet.Config` and `~/.nuget/packages`.**\n  They hold while every package is already in the host cache; a `NuGet.Config` with feed credentials would hand them to the tent.\n  A private scratch home may settle this case as well.\n- **What to do about the NU1900 audit warnings** (no write on `~/.local/share/NuGet/http-cache`):\n  leave them, grant the write, or set `NuGetAudit=false` in .NET hubs.\n- **Whether to prove the tented drift capture and `dotnet test`** once a fix lands; neither was run tented.\n",
+      "created": "2026-12-18T07:19:15Z",
+      "revised": "2026-12-18T12:28:35Z",
+      "project": "closed-area",
       "filed_by": "tenting-dotnet-nuget-denied"
     },
     {
