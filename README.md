@@ -119,7 +119,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Keep a halt note's stop report intact and let loom validate-description run from any worktree folder** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · solid | PR-Review | neve | `B [2]` | 22m<br>20m | friction, loom, cwd |
+| T4 | **Keep a halt note's stop report intact and let loom validate-description run from any worktree folder** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · solid | landing · Finalize | neve | `B [2]` | 22m<br>20m | friction, loom, cwd |
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 8h<br>8h | dobby, batten |
 | T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1d<br>4h | heddle, docs |
 
@@ -161,7 +161,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T3<br>T20<br>T21<br>T11<br>T18<br>T22 |  |  | 2h<br>25m | gate, landing, burler, farm |
-| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T11<br>T18<br>T22 |  |  | 2h<br>25m | burler, shed |
+| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T11<br>T18<br>T22 |  |  | 2h<br>26m | burler, shed |
 
 ### Enhancements (1)
 
