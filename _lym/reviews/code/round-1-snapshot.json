@@ -15,5 +15,6 @@
       "title": "farm.slots leaves through a drop entry; machine layers retire it",
       "digest": "d800c0e4293dc45c1b3568892ac75bcbbb1adf793faec49eebd64f3bcd034edf"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
