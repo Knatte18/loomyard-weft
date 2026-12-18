@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:51:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:51:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 abandon-held-run-hangs
 
+- 12-18 06:51 board-write by ly:triage: changed T5 abandon-held-run-hangs: depends_on, because Waits the line names for the task made from B1; open released tasks sharing fabric or batten labels.
 - 12-18 06:51 board-write by ly:triage: changed T5 abandon-held-run-hangs: handle B1 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile solid since it spans fabric remove and batten cancel (entry-types rule).
 - 12-18 06:50 board-write by ly:orch: created B1 abandon-held-run-hangs (note)
 
