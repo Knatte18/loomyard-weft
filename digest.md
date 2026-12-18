@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:35:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:40:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-machine-mail-peer-links
@@ -1420,6 +1420,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 20:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:32 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:28 board-write by operator: changed F2 trial-step3-rer-1b9c97-decisions: depends_on; removed T4 trial-step3-rerun-cs-sbone; removed T28 burler-fix-no-review-on-resume
 - 12-18 20:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
