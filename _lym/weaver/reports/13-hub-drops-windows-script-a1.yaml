@@ -1,0 +1,29 @@
+status: OK
+head_sha: c085a2fa9c350776b1a39c89975dfdc446546db9
+signature_changes:
+  - target: "internal/gatecli#writeFarmMachineSetup"
+    declared: "func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, destination string, packages []string) error"
+    built: "func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, destination string, packages []string) error"
+    reason: "built as declared; listed only because the old signature returned a script path and packages"
+journal: |
+  Card 13 is committed; the card gate passed on tier0 and tier1 (tier2-4 did not run).
+  gatecli no longer renders or writes a Windows script; updateFarmMachine(dir, change) writes the record alone.
+  farmInstallCommand(packages) in farmlacking.go returns the backticked `sudo apt-get install --no-install-recommends <packages>`;
+  pair's lacking line and farmLackingWarning both use it, followed by "in its distribution".
+  farmLackingNotice dropped SetupScript; an earlier build's notice with setup_script still decodes and warns (a subtest holds it).
+  The pair envelope has no setup_script. Unreachable, refused and unasked farm machines get the line "Run `lym peer start` in the farm machine's distribution ...".
+  Remaining "peer setup script" wording in gatecli (farmpeer.go peerCause, farmssh.go entryFailure and askFarmPort) names the peer script and stays for a later card.
+  docs/overview.md lines about `lym gate farm pair` writing the farm machine's setup script and pattern/PATTERN-gate-farm.md were not in the card's targets and still say so.
+  The gate's cold fixer only split comment lines into one sentence per line.
+reads:
+  - path: internal/gatecli/pair.go
+    lines: 230-355
+    holds: runFarmPair's write of the record, the probe switch with the setup, lacking and default lines, and the envelope
+  - path: internal/gatecli/farmmachine.go
+    lines: 45-100
+    holds: writeFarmMachineSetup and updateFarmMachine over the farm machine record
+  - path: internal/gatecli/farmlacking.go
+    holds: farmLackingNotice, farmLackingWarning and farmInstallCommand
+  - path: internal/gatecli/farm_test.go
+    lines: 775-900
+    holds: TestWriteFarmMachineSetup over the record, and TestFarmLackingWarning

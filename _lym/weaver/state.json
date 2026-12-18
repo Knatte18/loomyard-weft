@@ -677,6 +677,43 @@
         "e4a92db2dcee10747a96859a1c9514d567939fcb"
       ]
     },
+    "13": {
+      "slug": "hub-drops-windows-script",
+      "cards": [
+        "13-hub-drops-windows-script"
+      ],
+      "cardHashes": {
+        "13-hub-drops-windows-script": "f8719d4c5a9bc0977e7f310175efe7310640c306573d720b56e706ae4e6fcad1"
+      },
+      "startSha": "e4a92db2dcee10747a96859a1c9514d567939fcb",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T13:42:59Z",
+      "begunAt": "2026-12-18T13:42:59Z",
+      "endedAt": "2026-12-18T13:53:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-hub-drops-windows-script",
+        "status": "done",
+        "head_sha": "c085a2fa9c350776b1a39c89975dfdc446546db9",
+        "deviations": [
+          "internal/gatecli/farmlacking.go",
+          "internal/gatecli/farmssh.go",
+          "internal/gatecli/pair.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "internal/gatecli#writeFarmMachineSetup",
+            "declared": "func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, destination string, packages []string) error",
+            "built": "func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, destination string, packages []string) error",
+            "reason": "built as declared; listed only because the old signature returned a script path and packages"
+          }
+        ]
+      },
+      "cardShas": [
+        "c085a2fa9c350776b1a39c89975dfdc446546db9"
+      ]
+    },
     "2": {
       "slug": "policy-public-keys",
       "cards": [
@@ -974,12 +1011,23 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T13:39:27Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/13-hub-drops-windows-script-a1.yaml",
+      "strandGuid": "d325450b6fcf8531559a10bd20be7267",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T13:42:59Z"
     }
   ],
   "batchEnds": {
     "1": "480edd1b4bc0c6e5fe023f775780dcf452ca3dd1",
     "10": "da589065850e13aec4c9302ecda3fc20cc82cafa",
     "12": "e4a92db2dcee10747a96859a1c9514d567939fcb",
+    "13": "c085a2fa9c350776b1a39c89975dfdc446546db9",
     "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
     "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
@@ -987,5 +1035,5 @@
     "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
     "9": "d576c98d61ccff180fd525df8c8a7374c5e27716"
   },
-  "lastEnd": "e4a92db2dcee10747a96859a1c9514d567939fcb"
+  "lastEnd": "c085a2fa9c350776b1a39c89975dfdc446546db9"
 }

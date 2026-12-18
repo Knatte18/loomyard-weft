@@ -158,3 +158,23 @@ Reads:
 - `internal/machinecli/farmserver.go`: startOwnUserServer, startPeerService, unitStartsOf, readPeerRecord and the startFarmServer outcome type
 - `internal/machinecli/cli.go` lines 41-175: the deps seams and productionDeps wiring of units and stateDir
 - `internal/machinecli/start_test.go` lines 121-210: newStartDeps with the systemd stand-in, units and state dir
+
+## Batch 13-hub-drops-windows-script, attempt 1
+
+Card 13 is committed; the card gate passed on tier0 and tier1 (tier2-4 did not run).
+gatecli no longer renders or writes a Windows script; updateFarmMachine(dir, change) writes the record alone.
+farmInstallCommand(packages) in farmlacking.go returns the backticked `sudo apt-get install --no-install-recommends <packages>`;
+pair's lacking line and farmLackingWarning both use it, followed by "in its distribution".
+farmLackingNotice dropped SetupScript; an earlier build's notice with setup_script still decodes and warns (a subtest holds it).
+The pair envelope has no setup_script. Unreachable, refused and unasked farm machines get the line "Run `lym peer start` in the farm machine's distribution ...".
+Remaining "peer setup script" wording in gatecli (farmpeer.go peerCause, farmssh.go entryFailure and askFarmPort) names the peer script and stays for a later card.
+docs/overview.md lines about `lym gate farm pair` writing the farm machine's setup script and pattern/PATTERN-gate-farm.md were not in the card's targets and still say so.
+The gate's cold fixer only split comment lines into one sentence per line.
+
+signature change: internal/gatecli#writeFarmMachineSetup: func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, destination string, packages []string) error -> func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, destination string, packages []string) error (built as declared; listed only because the old signature returned a script path and packages)
+
+Reads:
+- `internal/gatecli/pair.go` lines 230-355: runFarmPair's write of the record, the probe switch with the setup, lacking and default lines, and the envelope
+- `internal/gatecli/farmmachine.go` lines 45-100: writeFarmMachineSetup and updateFarmMachine over the farm machine record
+- `internal/gatecli/farmlacking.go`: farmLackingNotice, farmLackingWarning and farmInstallCommand
+- `internal/gatecli/farm_test.go` lines 775-900: TestWriteFarmMachineSetup over the record, and TestFarmLackingWarning
