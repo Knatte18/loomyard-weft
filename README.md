@@ -86,7 +86,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | PR-Review | neve | `A [1]` | 1d<br>23m |  |
+| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | landing · Finalize | neve | `A [1]` | 1d<br>23m |  |
 
 ### Layer C (1)
 
@@ -114,7 +114,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1d<br>50m | farm, cleanup |
+| T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1d<br>51m | farm, cleanup |
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | landing · Finalize | neve | `A [1]` | 9h<br>9h | dobby, batten |
 | T10 | **Halt note flattens the stop report and cuts the log tail mid-line** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 24m<br>23m | friction |
 | T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>51m | gate, burler |
