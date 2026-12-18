@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:04:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:09:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-fragment-includes
+
+- 12-18 11:09 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the three-reader reading; the board entry names exactly ReadRubric, the Bouncer and internal/shedarbiter as the readers moved to stencilstore.ReadForEngine, so moving other callers would widen scope. F2 and F3 are fixed by the round-1 fixer (5c8bca73e, 1d041eee7) with a green gate; no BLOCKING finding is open.
+- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
 
 ## hubforge-onerepo-fabric-teardown
 
@@ -278,13 +286,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
 - 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
-
-## stencil-fragment-includes
-
-- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
