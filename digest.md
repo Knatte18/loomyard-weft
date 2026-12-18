@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:35:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:36:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-repeats-settle
+
+- 12-18 07:36 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T40 stencil-repeats-settle (task)
 
 ## git-lookups-in-process
 
@@ -337,11 +343,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
-
-## T40 stencil-repeats-settle
-
-- 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T40 stencil-repeats-settle (task)
 
 ## T19 skills-only-load-sources
 
