@@ -1850,13 +1850,21 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "stall-watch-open-concerns",
+        "board-triage-start-verb",
+        "run-relay-split",
+        "autonomy-board-module",
+        "raddle-approval-twice-to-orch",
+        "account-cap-after-quota-reset",
+        "landing-cpu-baseline-noise-stops"
+      ],
       "isolated": false,
       "brief": "After a beam stop and start, the triage agent idled with an empty line while the dobby counted it running.",
       "body": "## Seen\n\nOn 2026-12-18 the operator ran `lym beam stop` and `lym beam start` on the prime at about 11:41 local.\nThe new dobby logged `triage agent started at full: 2 notes, 2 new, 0 due` at 10:41:41Z.\nThe triage pane's Claude session answered its skill-load turn at 10:41:41.439Z, then sat idle:\nits line directory `.lym/beam/triage-agent/20261218T104100Z/` stayed empty, and the sweep prompt never reached it.\nThe dobby counted the line as running.\nRemoving the `ly:triage` strand by hand let the dobby start `ly:triage-2`, which took the two notes at once.\n\n## Idea\n\nWhen the dobby starts a triage line on a triage strand that is already live, it checks that the agent took the line,\nand starts the strand again when the agent stays idle with the line undelivered.\n",
       "status": "draft",
       "created": "2026-12-18T10:44:04Z",
-      "revised": "2026-12-18T10:44:29Z",
+      "revised": "2026-12-18T10:44:38Z",
       "profile": "light"
     }
   ],
