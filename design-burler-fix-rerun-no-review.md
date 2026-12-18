@@ -1,6 +1,6 @@
 # A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise
 
-`burler-fix-rerun-no-review` · Task · bug, burler, shed, gate · landing · Finalize
+`burler-fix-rerun-no-review` · Task · bug, burler, shed, gate · done
 
 ## Seen
 
