@@ -1,6 +1,6 @@
 # The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table
 
-`farm-slots-from-approval` · Task · enhancement, farm, gate, config · starting · Open-Window
+`farm-slots-from-approval` · Task · enhancement, farm, gate, config · starting · Seed-IDE
 
 Decision record: [Sketch](decision-farm-slots-from-approval.md)
 
