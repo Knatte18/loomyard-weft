@@ -1,0 +1,356 @@
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index 294d1e6b7..2895358a7 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -371,7 +371,8 @@ func commentLintFindings(findings []commentlint.Finding, base string) string {
+ // verifyFailureFindings renders a StatusFailed result with its exit code, timeout, unjudged or budget stop, and log path.
+ // It quotes each failing test and package the log names, with its own output.
+ // It also quotes the gate's closing line of failed runs.
+-// A log that names no failing test or package is quoted as its tail instead.
++// A log that names no failing test or package is quoted as its tail instead, cut at a line boundary.
++// Its failure lines come ahead of that tail: each budget finding the lead does not already name, and the closing line.
+ // In the output of parallel packages, the last lines need not hold the failures.
+ // When the whole log holds the CPU watchdog's line, the rendered text adds a paragraph after its first sentence.
+ // That paragraph names the window and the way forward for a healthy package that is CPU-bound.
+@@ -405,15 +406,39 @@ func verifyFailureFindings(res verifytree.Result, logPath string) string {
+ 			fmt.Fprintf(&b, "\n%s\n", line)
+ 		}
+ 	} else if tail := logTail(log); tail != "" {
++		if lines := failureLines(res, log); len(lines) > 0 {
++			fmt.Fprintf(&b, "\nFailure lines:\n\n%s\n", strings.Join(lines, "\n"))
++		}
+ 		fmt.Fprintf(&b, "\nLog tail:\n\n%s\n", tail)
+ 	}
+ 	return b.String()
+ }
+ 
+-// logTail returns the last verifyLogTailBytes of log, trimmed.
++// failureLines returns the lines of log that state a failure, for quoting ahead of a log tail of passing output.
++// They are each budget finding and then the gate's closing line of failed runs.
++// The budget findings are left out when res stops on them alone, since its lead names them.
++func failureLines(res verifytree.Result, log []byte) []string {
++	var lines []string
++	if !res.BudgetOnly() {
++		lines = gateslot.BudgetFindingLines(string(log))
++	}
++	if line := failedRunsLine(log); line != "" {
++		lines = append(lines, line)
++	}
++	return lines
++}
++
++// logTail returns the whole lines within the last verifyLogTailBytes of log, trimmed.
++// A cut that lands inside a line drops that line's start, unless only blank space follows that line.
+ func logTail(log []byte) string {
+ 	if len(log) > verifyLogTailBytes {
+-		log = log[len(log)-verifyLogTailBytes:]
++		cut := len(log) - verifyLogTailBytes
++		if log[cut-1] != '\n' {
++			if next := bytes.IndexByte(log[cut:], '\n'); next >= 0 && len(bytes.TrimSpace(log[cut+next+1:])) > 0 {
++				cut += next + 1
++			}
++		}
++		log = log[cut:]
+ 	}
+ 	return string(bytes.TrimSpace(log))
+ }
+diff --git a/internal/loomshed/verifygate_test.go b/internal/loomshed/verifygate_test.go
+index d56b00a44..4e8aafeb8 100644
+--- a/internal/loomshed/verifygate_test.go
++++ b/internal/loomshed/verifygate_test.go
+@@ -28,7 +28,9 @@ func TestRunFailedTestsAlone_UnrenderableCallLeavesTheArrivalToTheFullCommand(t
+ 	}
+ }
+ 
+-// TestVerifyFailureFindings pins how a failed verify result renders: the exit code, the could-not-start cause or the timeout sentence, then the full log path and either the failing tests the log names with the gate's closing line, or the log tail when it names none.
++// TestVerifyFailureFindings pins how a failed verify result renders.
++// It opens with the exit code, the could-not-start cause or the timeout sentence, then names the full log path.
++// Then come the failing tests the log names with the gate's closing line, or the failure lines and the log tail.
+ func TestVerifyFailureFindings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -90,6 +92,18 @@ func TestVerifyFailureFindings(t *testing.T) {
+ 			want:    []string{"failed with exit code 1."},
+ 			wantNot: []string{"over their time budget", "the run stops here"},
+ 		},
++		{
++			name:   "a long log naming no failing test quotes its failure lines ahead of a tail cut at a line boundary",
++			result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/slow", OtherFailuresStand: true},
++			log:    strings.Repeat("ok  \texample.com/mod/pass\t0.1s\n", 200) + "  gate test: budget finding: tier1 example.com/mod/slow took 81.4s, over its budget of 60s; way forward: cut its tests\n" + gateslot.FailedRunsPrefix + "tier1 (exit 1)\nlast line\n",
++			want:   []string{"Failure lines:\n\ntier1 example.com/mod/slow took 81.4s, over its budget of 60s\n" + gateslot.FailedRunsPrefix + "tier1 (exit 1)\n\nLog tail:\n\nok  \texample.com/mod/pass\t0.1s\n"},
++		},
++		{
++			name:   "a last line longer than the tail window is still quoted",
++			result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1},
++			log:    strings.Repeat("x", 5000) + " last line\n\n",
++			want:   []string{"Log tail:\n\nxxx"},
++		},
+ 		{
+ 			name:    "a log with the watchdog line names the window and the way forward",
+ 			result:  verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1},
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index a9bc930c1..b03dad8dc 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -18,6 +18,7 @@
+ // A resume of a budget halt grants exactly one more budget; a goto never gives budget back.
+ // A Stuck routed by OnStuck keeps its producer's reason on its history entry,
+ // and a budget halt in the visit it began at the row it routed to names that producer and reason as its cause.
++// The status file and the result's Reason hold that cause on one line, and the result's HaltReport keeps its line breaks.
+ // An Awaiting outcome is the planned human hand-off: the run halts in state "awaiting" and spends no budget.
+ // A Yield outcome is a producer at a wait its own next call re-checks:
+ // Shed persists no verdict for it, and Run returns RunYielded.
+@@ -65,6 +66,7 @@
+ // A row reroutes at most `rerouteCap` times between Dones.
+ // The next reroute halts blocked with a reason starting `ReasonRerouteCapReached`,
+ // and a resume grants a fresh allowance.
++// The result's HaltReport keeps the line breaks of that halting producer's reason.
+ // A Reroute verdict from a row with no OnReroute is a wiring fault: the run is written failed naming the row.
+ //
+ // A Stuck verdict whose OutputPointer.Halt is set blocks the run at its own row with the producer's Reason.
+diff --git a/internal/shedengine/reroute.go b/internal/shedengine/reroute.go
+index 3be40691d..41a9df728 100644
+--- a/internal/shedengine/reroute.go
++++ b/internal/shedengine/reroute.go
+@@ -6,6 +6,7 @@ package shedengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"strings"
+ )
+ 
+ // rerouteCap is how many times a row reroutes since its latest Done or reroute-cap halt before the next reroute halts the run.
+@@ -72,5 +73,9 @@ func (s *Shed) rerouteStuck(st Status, def ProducerDef, output OutputPointer, st
+ 	if err := s.persist(st.CurrentProducer, StateBlocked, reason, nextHistory, false, ""); err != nil {
+ 		return StepResult{}, err
+ 	}
+-	return StepResult{Producer: def.Name, Outcome: Stuck, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, History: nextHistory}, nil
++	var report string
++	if producerReport := strings.TrimSpace(output.Reason); producerReport != "" {
++		report = fmt.Sprintf("%s: %s rerouted to %s %d times since its last done; way forward: %s\n\n%s", ReasonRerouteCapReached, def.Name, def.OnReroute, count, s.rerouteCapWayForward(), producerReport)
++	}
++	return StepResult{Producer: def.Name, Outcome: Stuck, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, HaltReport: report, History: nextHistory}, nil
+ }
+diff --git a/internal/shedengine/reroute_test.go b/internal/shedengine/reroute_test.go
+index f26650f9b..4639be759 100644
+--- a/internal/shedengine/reroute_test.go
++++ b/internal/shedengine/reroute_test.go
+@@ -31,7 +31,7 @@ func scriptedRerouteProducer(script []rerouteOutcome) *funcProducer {
+ 		if call == callDone {
+ 			return Done, OutputPointer{}, nil
+ 		}
+-		return Stuck, OutputPointer{Reroute: true, Reason: "parent moved", GateSpans: rerouteSpans}, nil
++		return Stuck, OutputPointer{Reroute: true, Reason: "parent moved\nrebase first\n", GateSpans: rerouteSpans}, nil
+ 	}}
+ }
+ 
+@@ -106,7 +106,7 @@ func TestRun_RerouteCapHaltsOnFourthRerouteAndResumeGrantsThreeMore(t *testing.T
+ 		wantClause string
+ 	}{
+ 		{"told way forward", "run \"lym batten land\" again", "way forward: run \"lym batten land\" again"},
+-		{"fallback way forward", "", "way forward: \"lym shed run\" resumes the row"},
++		{"fallback way forward", "", "way forward: \"lym shed run\" resumes the row and grants it 3 more reroutes"},
+ 	} {
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			shed, a := rerouteShed(t, []rerouteOutcome{callReroute})
+@@ -120,8 +120,13 @@ func TestRun_RerouteCapHaltsOnFourthRerouteAndResumeGrantsThreeMore(t *testing.T
+ 				if res.Outcome != RunBlocked || res.HaltedProducer != "A" {
+ 					t.Fatalf("Run %d = %q at %q; want blocked at A", halt, res.Outcome, res.HaltedProducer)
+ 				}
+-				if !strings.Contains(res.Reason, "reroute cap reached: A rerouted to B 3 times since its last done; parent moved") || !strings.Contains(res.Reason, tc.wantClause) {
+-					t.Fatalf("Run %d reason = %q; want the cap reason with %q", halt, res.Reason, tc.wantClause)
++				wantReason := "reroute cap reached: A rerouted to B 3 times since its last done; parent moved rebase first; " + tc.wantClause
++				if res.Reason != wantReason {
++					t.Fatalf("Run %d reason = %q; want %q", halt, res.Reason, wantReason)
++				}
++				wantReport := "reroute cap reached: A rerouted to B 3 times since its last done; " + tc.wantClause + "\n\nparent moved\nrebase first"
++				if res.HaltReport != wantReport {
++					t.Errorf("Run %d HaltReport = %q; want %q", halt, res.HaltReport, wantReport)
+ 				}
+ 				last := res.History[len(res.History)-1]
+ 				if last.Outcome != Stuck || !last.RerouteCapped || !last.BudgetExempt {
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index a74cea845..e1869c65a 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -125,9 +125,13 @@ type StepResult struct {
+ 	// On a paused step it is the same text the status file records as pause_reason.
+ 	// On a Stuck routed by OnStuck that leaves the run running, it is the producer's reason, empty when it named none.
+ 	Reason string
+-	// HaltReport is the producer's own reason, trimmed, with its line breaks kept.
+-	// It is set only alongside a blocked halt at a Stuck verdict's own row whose producer gave a reason;
+-	// Reason and the status file hold the same text on one line.
++	// HaltReport is the blocked halt's reason with its line breaks kept; Reason and the status file hold it on one line.
++	// At a Stuck verdict's own row, short of a reroute-cap halt, it is the producer's own reason, trimmed.
++	// It is set there only when the producer gave one.
++	// At a bounce budget halt it is set only when the Stuck that routed the run in named a reason.
++	// There it opens with the halt and its way forward, then quotes that Stuck's producer and reason.
++	// At a reroute-cap halt it is set only when the producer gave a reason,
++	// and it opens with the halt and its way forward, then quotes that reason.
+ 	HaltReport string
+ 	// ParentNotice is the producer's one-line notice for the run's parent, populated only alongside StateAwaiting.
+ 	ParentNotice string
+@@ -444,15 +448,15 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 			// The halting entry is marked budget_capped, so a resume grants one more budget and a goto onto it grants none.
+ 			nextHistory := appendHistory("")
+ 			nextHistory[len(nextHistory)-1].BudgetCapped = true
+-			reason := fmt.Sprintf("%s for %s%s; way forward: %s", ReasonBounceBudgetExhausted, def.Name, routedInCause(st.History, def.Name), s.budgetWayForward())
++			reason, report := s.budgetHaltReason(def.Name, st.History)
+ 			if err := s.persist(st.CurrentProducer, StateBlocked, reason, nextHistory, false, ""); err != nil {
+ 				return StepResult{}, err
+ 			}
+-			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, History: nextHistory}, nil
++			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: st.CurrentProducer, State: StateBlocked, Reason: reason, HaltReport: report, History: nextHistory}, nil
+ 		default:
+ 			nextHistory := appendHistory(def.OnStuck)
+-			// The producer's reason stays on its entry, so a budget halt at the row it routed to can name it.
+-			routedReason := oneLine(output.Reason)
++			// The producer's reason stays on its entry with its line breaks, so a budget halt at the row it routed to can quote it.
++			routedReason := strings.TrimSpace(output.Reason)
+ 			nextHistory[len(nextHistory)-1].Reason = routedReason
+ 			next, reason, err := s.routedState(def)
+ 			if err != nil {
+@@ -462,7 +466,7 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 				return StepResult{}, err
+ 			}
+ 			if next == StateRunning {
+-				reason = routedReason
++				reason = oneLine(routedReason)
+ 			}
+ 			return StepResult{Producer: def.Name, Outcome: outcome, Output: output.Path, Next: def.OnStuck, State: next, Reason: reason, History: nextHistory}, nil
+ 		}
+@@ -781,10 +785,24 @@ func appendOrFold(history []HistoryEntry, entry HistoryEntry) []HistoryEntry {
+ 	return append(next, entry)
+ }
+ 
+-// routedInCause returns the clause a budget halt at row adds to name its cause:
+-// the producer and reason of the Stuck whose OnStuck edge brought the run into its current visit of row.
+-// It returns the empty string when the run arrived any other way, or when that Stuck recorded no reason.
+-func routedInCause(history []HistoryEntry, row string) string {
++// budgetHaltReason returns the reason of a bounce budget halt at row, on one line, and its report with line breaks kept.
++// Both name the Stuck whose OnStuck edge brought the run into its current visit of row, when that Stuck named a reason.
++// The report then opens with the halt and its way forward and quotes that reason whole; without such a Stuck it is empty.
++func (s *Shed) budgetHaltReason(row string, history []HistoryEntry) (reason, report string) {
++	lead := fmt.Sprintf("%s for %s", ReasonBounceBudgetExhausted, row)
++	wayForward := "; way forward: " + s.budgetWayForward()
++	producer, cause := routedInStuck(history, row)
++	if producer == "" {
++		return lead + wayForward, ""
++	}
++	reason = fmt.Sprintf("%s; %s routed here stuck: %s%s", lead, producer, oneLine(cause), wayForward)
++	report = fmt.Sprintf("%s%s\n\n%s routed here stuck:\n\n%s", lead, wayForward, producer, cause)
++	return reason, report
++}
++
++// routedInStuck returns the producer and reason of the Stuck whose OnStuck edge began the run's current visit of row.
++// It returns two empty strings when the run arrived any other way, or when that Stuck recorded no reason.
++func routedInStuck(history []HistoryEntry, row string) (producer, reason string) {
+ 	for i := len(history) - 1; i >= 0; i-- {
+ 		entry := history[i]
+ 		// The row's own halts and failures route nowhere, so they keep the run in the same visit.
+@@ -795,11 +813,11 @@ func routedInCause(history []HistoryEntry, row string) string {
+ 			continue
+ 		}
+ 		if entry.Outcome != Stuck || entry.RoutedTo != row || entry.Reason == "" {
+-			return ""
++			return "", ""
+ 		}
+-		return fmt.Sprintf("; %s routed here stuck: %s", entry.Producer, entry.Reason)
++		return entry.Producer, entry.Reason
+ 	}
+-	return ""
++	return "", ""
+ }
+ 
+ // stuckCause returns the cause a Stuck verdict's pointer names, and none for every other outcome.
+diff --git a/internal/shedengine/run_routing_test.go b/internal/shedengine/run_routing_test.go
+index b87d86fb5..151386344 100644
+--- a/internal/shedengine/run_routing_test.go
++++ b/internal/shedengine/run_routing_test.go
+@@ -1042,8 +1042,9 @@ func TestRun_BlockPathArithmetic(t *testing.T) {
+ func TestRun_BudgetHaltNamesTheStuckThatRoutedThere(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	const (
+-		fixReason = "gate did not pass after 2 attempts; findings: /run/gate.md"
+-		named     = "bounce budget exhausted for Bouncer; Fix routed here stuck: " + fixReason + "; way forward: resume the run"
++		fixReason = "gate did not pass after 2 attempts;\nfindings: /run/gate.md"
++		named     = "bounce budget exhausted for Bouncer; Fix routed here stuck: gate did not pass after 2 attempts; findings: /run/gate.md; way forward: resume the run"
++		report    = "bounce budget exhausted for Bouncer; way forward: resume the run\n\nFix routed here stuck:\n\n" + fixReason
+ 		at        = "2020-01-01T00:00:00Z"
+ 	)
+ 	// The bouncer's seed Stuck already spent its one bounce, so its next Stuck halts.
+@@ -1054,11 +1055,12 @@ func TestRun_BudgetHaltNamesTheStuckThatRoutedThere(t *testing.T) {
+ 		current    string
+ 		history    []HistoryEntry
+ 		wantReason string
++		wantReport string
+ 		wantLen    int
+ 	}{
+-		{"RoutedInByStuck", "Fix", []HistoryEntry{spent}, named, 3},
+-		{"GotoAfterTheStuck", "Bouncer", []HistoryEntry{spent, routedIn, {Producer: "Bouncer", Outcome: OutcomeGoto, At: at}}, "bounce budget exhausted for Bouncer; way forward: resume the run", 4},
+-		{"RowsOwnHaltAfterTheStuck", "Bouncer", []HistoryEntry{spent, routedIn, {Producer: "Bouncer", Outcome: Awaiting, At: at}}, named, 4},
++		{"RoutedInByStuck", "Fix", []HistoryEntry{spent}, named, report, 3},
++		{"GotoAfterTheStuck", "Bouncer", []HistoryEntry{spent, routedIn, {Producer: "Bouncer", Outcome: OutcomeGoto, At: at}}, "bounce budget exhausted for Bouncer; way forward: resume the run", "", 4},
++		{"RowsOwnHaltAfterTheStuck", "Bouncer", []HistoryEntry{spent, routedIn, {Producer: "Bouncer", Outcome: Awaiting, At: at}}, named, report, 4},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -1066,7 +1068,7 @@ func TestRun_BudgetHaltNamesTheStuckThatRoutedThere(t *testing.T) {
+ 			shed.MaxBounces = 1
+ 			shed.BudgetWayForward = "resume the run"
+ 			fix := &funcProducer{fn: func(context.Context) (Outcome, OutputPointer, error) {
+-				return Stuck, OutputPointer{Reason: "gate did not pass after 2 attempts;\nfindings: /run/gate.md"}, nil
++				return Stuck, OutputPointer{Reason: "  gate did not pass after 2 attempts;\nfindings: /run/gate.md\n"}, nil
+ 			}}
+ 			bouncer := &funcProducer{fn: func(context.Context) (Outcome, OutputPointer, error) {
+ 				return Stuck, OutputPointer{Reason: "no round 1 report"}, nil
+@@ -1086,6 +1088,9 @@ func TestRun_BudgetHaltNamesTheStuckThatRoutedThere(t *testing.T) {
+ 			if result.Outcome != RunBlocked || result.HaltedProducer != "Bouncer" || result.Reason != tt.wantReason {
+ 				t.Errorf("Run(...) = %q at %q with reason %q; want %q at %q with reason %q", result.Outcome, result.HaltedProducer, result.Reason, RunBlocked, "Bouncer", tt.wantReason)
+ 			}
++			if result.HaltReport != tt.wantReport {
++				t.Errorf("Run(...).HaltReport = %q; want %q", result.HaltReport, tt.wantReport)
++			}
+ 			got := readStatus(t, statusPath, statusLockPath)
+ 			if got.Error != tt.wantReason {
+ 				t.Errorf("persisted Error = %q; want %q", got.Error, tt.wantReason)
+@@ -1094,7 +1099,7 @@ func TestRun_BudgetHaltNamesTheStuckThatRoutedThere(t *testing.T) {
+ 				t.Fatalf("len(History) = %d; want %d", len(got.History), tt.wantLen)
+ 			}
+ 			if entry := got.History[1]; entry.Producer != "Fix" || entry.Reason != fixReason {
+-				t.Errorf("History[1] = %+v; want Fix's stuck entry with its one-line reason", entry)
++				t.Errorf("History[1] = %+v; want Fix's stuck entry with its trimmed reason, line breaks kept", entry)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shedengine/shed.go b/internal/shedengine/shed.go
+index a90a17c4e..57d2ad69b 100644
+--- a/internal/shedengine/shed.go
++++ b/internal/shedengine/shed.go
+@@ -112,9 +112,10 @@ type Result struct {
+ 	HaltedProducer string
+ 	// Reason is set only alongside RunBlocked and RunAwaiting.
+ 	Reason string
+-	// HaltReport is the producer's own reason with its line breaks kept.
+-	// It is set only alongside a RunBlocked whose halting producer gave one;
+-	// Reason holds the same text on one line.
++	// HaltReport is the blocked halt's reason with its line breaks kept; Reason holds it on one line.
++	// It is set only alongside a RunBlocked, when the producer whose report the halt quotes gave a reason.
++	// That is the halting producer, or at a bounce budget halt the routed-in Stuck.
++	// A reroute-cap halt quotes its halting producer.
+ 	HaltReport string
+ 	// History is the full persisted history as it stands when Run returns.
+ 	// It includes the entries that earlier invocations appended, not only this invocation's.
+diff --git a/internal/shedengine/status.go b/internal/shedengine/status.go
+index a632c4460..9a8df6c2d 100644
+--- a/internal/shedengine/status.go
++++ b/internal/shedengine/status.go
+@@ -124,7 +124,7 @@ type HistoryEntry struct {
+ 	// A status file written before the field existed decodes as empty.
+ 	By string `json:"by,omitempty"`
+ 	// Reason is the entry gate's text on a skipped entry,
+-	// and the producer's one-line reason on a Stuck entry its row's OnStuck edge routed onward.
++	// and the producer's trimmed reason, line breaks kept, on a Stuck entry its row's OnStuck edge routed onward.
+ 	// It is empty on every other entry.
+ 	// A status file written before the field existed decodes as empty.
+ 	Reason string `json:"reason,omitempty"`
