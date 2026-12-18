@@ -1,64 +1,61 @@
-# Carry creel machine mail over peer links, Slack relay as fallback
+# Send creel machine mail over a peer link, with Slack as fallback
 
-Creel mail between the orchs of two machines used to go through the Slack relay alone.
-It now goes over the peer service's link when a link reaches the other machine and both sides take mail.
-The Slack relay stays the route that reaches every machine, such as one outside the tailnet or one whose link is down,
-and it posts any message a link has not carried within two minutes of its post.
+Creel mail to an orch of another machine now has two carriers.
+The peer service in `lymnet/peerservice` carries it over an open peer link to a machine that takes mail.
+The Slack relay in `internal/slackengine` carries it to every other machine, and stays the route that reaches all of them,
+such as a machine outside the tailnet or one whose link is down.
+The relay is not retired.
 
 ## What changes
 
-- **Wire (`lymnet/farmwire`).** Two new frame types: `FramePeerMail` (28) carries one letter and `FramePeerMailAck` (29) its answer.
-  `PeerLink` gains `mail`, which says the sender takes letters.
-  A side sends letters only to a peer that set it, since an older side ends a link at a frame type it does not know.
-- **Link (`lymnet/peerservice`).** A `Discovery` with a `MachineMail` carries the host's letters over each open link.
-  The link's writer sends every frame of its side, so no letter falls between the parts of a release.
-  A round of mail sends the answers owed, then up to eight due letters.
-  A letter is due once, and again after a minute unanswered.
-  Rounds run when the link opens and when an answer is owed, at most once a second.
-  Otherwise a round runs two seconds after one that sent anything, a wait an idle link doubles up to thirty seconds.
-  The receiver hands each letter to its host and answers with the host's refusal, or none.
-  A host that gives no answer gets none sent, so the sender sends the letter again.
-  Letters and answers past a burst of 64 and 16 a second end the link.
-  The meeting record gains `mail`, so other code can tell which links carry mail.
-- **Creel (`internal/creelengine`).** `<shortname>:PEER` takes, reports on, settles and delivers machine mail as `<shortname>:SLACK` does.
-  Both carriers are handed every pending message.
-  The first settle of a message wins and the second changes nothing, and a delivery both carriers bring is stored once,
-  by the existing dedupe on sender address and sending id.
-  A message the other machine's creel refused over a link comes back with a reason led by `peer-refused`, quoting that refusal.
-- **Slack relay (`internal/slackengine`).** The bridge sender reads the peer service's meeting record.
-  It leaves a message to a machine an open, mail-carrying link reaches until the message is two minutes old.
-  It then posts it as before if creel still holds it.
-- **Carrier (`internal/creelcli`, `cmd/lym`).** `creelcli.PeerMail` implements `MachineMail` over the creel daemons of the live hubs.
-  It signs as each hub's `PEER` program and calls only a daemon that runs, starting none.
-  The `lym farm peer-service` mode gets it through the farm host's new `Mail` field.
+- **Wire.**
+  `lymnet/farmwire` gains the frames `FramePeerMail` and `FramePeerMailAck`, the `PeerMail` and `PeerMailAck` payloads, and a `Mail` flag on `PeerLink`.
+  A side sets `Mail` to say it takes letters and answers each; no letter goes to a side that never sets it.
+- **Peer service.**
+  `lymnet/peerservice/mail.go` adds the `MachineMail` interface, which the host implements with `Outbound`, `Settle` and `Deliver`.
+  Each open link whose peer takes mail polls for letters (2 s after a round that did work, doubling to 30 s when idle).
+  It resends a letter unanswered for a minute, and rate-limits the peer's letters and answers with their own bucket.
+  The meeting record now says whether a link carries mail.
+  The reader credits the time a host call blocks it to every rate of the link, not only offers and links.
+- **Creel.**
+  `internal/creelengine` accepts a second carrier program, `<shortname>:PEER`, for take, report, settle and deliver, next to `<shortname>:SLACK`.
+  Both carriers are handed every pending message; the first to settle it wins, and the second settle is a no-op.
+  A message the receiving creel refused over a link is returned with a reason led by `peer-refused`,
+  and a later relay settle does not turn it back into a delivery.
+  `internal/creelcli/peermail.go` is the host side of `MachineMail` over the creel verbs.
+- **Relay.**
+  `internal/slackengine/bridgeout.go` leaves a message to a machine an open mail link reaches for two minutes before it posts it itself.
+  A meeting record that does not read means the relay posts everything, as before.
+- **Stand-in and docs.**
+  `lymnet/testkit/netkit` gets a stand-in `MachineMail`, pinned to the carrier by a contract test.
+  The package docs and the patterns for addressing, the network module and test stand-ins describe the second carrier.
+  The network-module rule now says lym reaches `lymnet` through its API and its interfaces, since a third interface crosses.
 
 ## Design decisions
 
-- The peer service's link is the carrier, not a gate-farm listener channel.
-  The link is machine to machine and symmetric between approved peers, which machine mail between orchs needs.
-  A farm link exists only per hub and only where one machine farms for the other.
-- Trust over a link rests on the operator's `lym peer approve` with its pairing code.
-  Only a link to an approved peer under its public key opens, and the sender address is formed from the link's peer name.
-  Mail from an orch is stamped `(other machine, trusted orch)` as over the relay.
-- Posting to another machine still needs what it needed before: an orch with its slack button on and Slack set up.
-  The relay is the fallback for every message, so it must be ready whichever route carries it.
-- Which carrier takes a message is decided by the carriers, not by creel.
-  A stale meeting record, such as one a crashed peer service left claiming a link, delays a message by the two-minute handover alone.
-  A message both carriers bring reaches the receiver once.
-- The network module's tests stand in for lym's carrier with `netkit.StandInMachineMail`.
-  `TestMachineMail_TheStandInAnswersAsTheCarrierDoes` in `cmd/lym` holds the stand-in to `creelcli.PeerMail`.
-  It runs over a real hub's creel daemon, in process, and checks which letters each takes and refuses.
-  The stand-in's take and settle of outbound letters is held by review alone, as `PATTERN-test-stand-ins` now says.
-- `PATTERN-agent-addressing`, `PATTERN-network-module` and `PATTERN-test-stand-ins` name the second route, the new interface and the new stand-in.
+- **Stored once.**
+  A message both carriers bring is stored once, keyed on sender address and sending id.
+  The two carriers report different post times for one message: the link passes the sender's, the relay the Slack timestamp.
+  `DeliverMachine` therefore treats a repeat as the same message unless its post time is over two hours (`repeatPostTimeBound`) from the held one.
+  Dropping the comparison would let a sender whose ids restart lose a new message with the same receiver, reply-to and body, so it stays as a wide bound.
+- **Fallback.**
+  The relay waits only for links the meeting record shows as linked and mail-taking.
+  A stale record delays a message by the two-minute handover and sends it wrong nowhere.
 
 ## To check by hand
 
-- None of the new or changed tests has been run yet.
-  They are the new rows of `TestStore_MachineOutbound`, `TestStore_MachineInbound` and `TestBridgeSend`,
-  the `CarriesLettersBothWaysOverALinkAndSettlesEachAnswer` subtest of `TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending`,
-  `TestMachineMail_TheStandInAnswersAsTheCarrierDoes` and the frame pins in `lymnet/farmwire`.
-- Between two real approved machines with the peer service running, post `lym creel post <machine>::<shortname>:orch "<text>"` from an orch.
-  Check that it arrives within seconds with no bridge-channel post, then stop one side's peer service and check that the relay posts the next message after two minutes.
+- Peer-link mail still needs the orch's Slack button and the daemon's Slack bridge,
+  because `SendReady` in `internal/creelcli/slackbridge.go` gates every cross-machine post.
+  Two linked machines without Slack exchange no creel mail.
+  The gate is unchanged, so a link still does not carry mail between machines that have no Slack.
+- The post-time bound in `DeliverMachine` (`internal/creelengine/machineinbound.go`) replaced an exact post-time match.
+  Check that the two-hour bound is the right trade against a sender reusing an id.
+- The relay reads its copy of a body through `inboundText` in `internal/slackengine/inbound.go`, which reduces `<url|label>` to the URL, while a link hands creel the body as posted.
+  If Slack rewrites a bare domain or mail address in a posted message into such a link, the two bodies differ and the second copy is refused as an id clash.
+  No test shows what Slack returns for such text:
+  send one between two machines over the relay and compare what arrives.
+- The `pattern/PATTERN-network-module.md` Rule line and its `PATTERN.md` entry say "its interfaces" in place of "two interfaces";
+  check that no other text still counts the interfaces.
 
 ## Merge danger
 
