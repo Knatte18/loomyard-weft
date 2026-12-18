@@ -1,13 +1,13 @@
 {
   "current_producer": "Code-Burler-Fix",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Burler-Fix",
     "last": "Code-Burler-Fix → stuck",
-    "wait": ""
+    "wait": "shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree"
   },
   "history": [
     {
