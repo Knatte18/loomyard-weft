@@ -1,6 +1,6 @@
 # Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed
 
-`farm-skipped-tests-hide-failures` · Note · bug, gate, farm
+`farm-skipped-tests-hide-failures` · Task · bug, gate, farm · draft
 
 Two gate-output faults in `internal/gatecli`, from issues #495 and #494.
 
