@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  A decision escalation at round 2, at the perch's hard cap, with no refusal named and the task's scope closed.
+  The brief's two BLOCKING findings are no longer open: the round's fixer landed F1 (commit 17ad48e7d, the Rule
+  line and the PATTERN.md line now say "its API and its interfaces") and F2 (commits 99c56beca and f1f713371,
+  DeliverMachine answers a repeat that differs only in post time, within a two-hour bound, with the held id),
+  and the round-2 verification closed both, so the ledger leaves no open BLOCKING entry and the escalation reads
+  live_red false. The one open finding, F3 (LOW, decision), is the Slack-readiness narrowing the record's ruling
+  arbiter-r1-2b2ddd already settles, with its follow-up already filed as the board note
+  creel-machine-ma-followup-2b2ddd. So F3 is ruled as that ruling reads, leaving no fixer work, and the round
+  at the hard cap is accepted.
+verbs:
+  - |-
+    lym loom circling accept creel-machine-mail-peer-links --why "Arbiter, decision escalation at round 2 at the hard cap. F3 ruled as the record's ruling arbiter-r1-2b2ddd already settles it: accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge; its follow-up is the existing board note creel-machine-ma-followup-2b2ddd. F1 and F2 were fixed in commits 17ad48e7d, 99c56beca and f1f713371 and closed by the round's verifier, so no BLOCKING finding is open and the live gate is not red."
+rulings:
+  - finding: F3
+    call: Accept the narrowing as ruling arbiter-r1-2b2ddd already rules it; peer-link mail still needs the orch's slack button and the daemon's Slack bridge, the trust gate on cross-machine posts stays as it is, and the Slack-less case is the existing board note creel-machine-ma-followup-2b2ddd.
