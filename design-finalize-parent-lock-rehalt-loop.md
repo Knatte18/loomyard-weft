@@ -2,6 +2,8 @@
 
 `finalize-parent-lock-rehalt-loop` · Task · bug, landing, tender, loom · draft
 
+Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md), [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md)
+
 Imported from [issue #500](https://github.com/Knatte18/loomyard/issues/500).
 
 What happened: a run at Finalize halted four times in a row while waiting for the parent lock on `main` held by another run.
