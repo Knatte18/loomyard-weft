@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:45:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:45:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-step3-rerun-cs-sbone
+
+- 12-18 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: released, status draft → none, because Release at full auto: tenter v0.13.0 is on main (ef2ddaa2b)
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
+- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
+- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
+- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## T10 halt-note-flattens-stop-report
 
@@ -17,17 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
 - 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
 - 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: body, handle B1 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 validate-description-subdir into halt-note-flattens-stop-report, because B1 halt-note-flattens-stop-report and B3 validate-description-subdir bundled: both bugs touch internal/loomcli (bundling rule of entry-types); profile solid for a bundle.
-
-## T4 trial-step3-rerun-cs-sbone
-
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: released, status draft → none, because Release at full auto: tenter v0.13.0 is on main (ef2ddaa2b)
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
-- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
-- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## tenter-bump-v0-12-0
 
