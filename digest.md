@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:30:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:30:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T32 farm-vcs-stamp-cost-split
@@ -787,6 +787,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 07:30 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:29 settle by ly:AUTONOMY: dropped ly:tmuxkit-closure-cut:darn's reply #9094, because its forward has no entry in the relay record
 - 12-18 07:20 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:17 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; removed T32 test-prune-heavy-followup-e53fa5; removed T20 beam-to-root-driven
