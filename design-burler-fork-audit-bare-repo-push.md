@@ -2,7 +2,7 @@
 
 `burler-fork-audit-bare-repo-push` · Task · bug, burler, process
 
-Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md)
+Depends on: [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md)
 
 Imported from [issue #491](https://github.com/Knatte18/loomyard/issues/491).
 
