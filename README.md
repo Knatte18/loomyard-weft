@@ -149,7 +149,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | starting · Open-Window | neve |  | 22h<br>0m | shuttle |
+| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | starting · Seed-IDE | neve |  | 22h<br>0m | shuttle |
 
 ### Research (1)
 
@@ -161,7 +161,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 5h<br>3m |  |
+| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 5h<br>4m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (26)
 
@@ -235,7 +235,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T25<br>T26<br>T27<br>T29<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>50m | gate, landing, dobby, farm |
+| T53 | **Landing and darn-write gate stop runs on CPU cost baseline findings that look like host noise** | [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md) | darn · solid | T13<br>T25<br>T26<br>T27<br>T29<br>T6<br>T34<br>T23<br>T46<br>T45<br>T28<br>T20<br>T32 |  |  | 1h<br>51m | gate, landing, dobby, farm |
 
 ### Layer J (2)
 
