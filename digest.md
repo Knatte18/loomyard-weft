@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:57:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:57:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stencil-shared-code-rules
+
+- 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
+- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
+- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
 
 ## tenter-bump-probe-fix
 
@@ -93,12 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-package-rat-followup-6a6f0c
 
 - 12-18 12:19 run-start by ly:DOBBY: started the run's first pass
-
-## stencil-shared-code-rules
-
-- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
-- 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
 
 ## board-triage-start-verb
 
