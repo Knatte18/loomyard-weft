@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:18:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:19:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## skills-only-load-sources
+
+- 12-18 19:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
 
 ## burler-fix-no-accepted-review
 
@@ -186,11 +192,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 - 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
-
-## skills-only-load-sources
-
-- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
 
 ## peer-watch-relea-followup-e1f1b8
 
