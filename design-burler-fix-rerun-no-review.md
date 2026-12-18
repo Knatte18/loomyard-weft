@@ -2,8 +2,6 @@
 
 `burler-fix-rerun-no-review` · Task · bug, burler, shed, gate
 
-Depends on: [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md)
-
 ## Seen
 
 On run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix stopped at 12:04:32Z because its verify call's only failure was a cost baseline:
