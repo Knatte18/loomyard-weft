@@ -171,7 +171,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | PR-Review | neve | `A [1]` | 21h<br>21h | stencil, arbiter |
+| T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | landing · Finalize | neve | `A [1]` | 21h<br>21h | stencil, arbiter |
 
 ### Layer A (1)
 
