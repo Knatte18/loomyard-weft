@@ -89,6 +89,8 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
   only `lym tenter approve`, which needs the operator's terminal, stays the operator's (operator, 2026-12-13).
 - Work for the scribe plugin, such as a new language's skills, goes to `scr:orch` by creel mail;
   never create or release an entry on the scribe board yourself (operator, 2026-12-11).
+- A tenter release, its tag included, is asked of `ten:orch` by creel mail, and the entry that needs it waits on its task there;
+  never file a user note for it (operator, 2026-12-18).
 - Keep the hub's `beam.triage_cadence` at `immediate`: most bugs are triaged the moment they are filed.
   An intake pass's notes are the ones to batch, triaged together once the pass ends (operator, 2026-12-14).
   Never change the cadence or raise a triage wait key, even when a reconcile notice names a value.
