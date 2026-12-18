@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:24:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:24:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T31 run-watch-stale-escalation
@@ -753,6 +753,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 11:24 settle by ly:triage: the triage agent settled its line: tasks made: `run-watch-stale-escalation` (`run-watch-stale-escalation`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `run-watch-stale-escalation`, because B1 is a bounded run-watch bug, so it became a draft darn task of profile light, kept as its own note. Its depends_on was set to the 13 listed waits and the task was released.
 - 12-18 11:20 board-write by operator: changed P3 unattended-nights: order; changed T22 tenting-approved-followup-6eea60: depends_on; removed T31 step-loop-idle-s-followup-bb9e53
 - 12-18 11:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:16 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T11 planparser-extensionless-targets: depends_on; changed T42 stencil-shared-review-rules: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; removed T12 raddle-filed-line-false-park; removed T41 stencil-fragment-includes
