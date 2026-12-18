@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1 of Code-Review, below the hard cap, task scope closed, no refusal named.\nThe one decision finding, F5, is that a run whose dead loop was reported, and its status written failed, before the next dobby's pass stays halted.\nNeither the board entry nor the decision record settles it: the record holds no decisions, only the board body as its Goal.\nAny --until-stop invocation that finds the dead loop reports it (internal/shedverbs/loopwait.go runUntilStop and deadLoopStop).\nEvery Go driver path that gets such a stop now re-steps it.\nSo the gap is reachable only when a caller outside a Go driver reports the dead loop between the beam stop and the next dobby's pass.\nThe seen case, where the next dobby's pass finds the dead loop first, is covered.\nFollowing the narrower reading the call rules ask for, I ruled to accept the gap and keep the code.\nThe summary's last Design decisions bullet stays as the record of the gap.\nThe dobby picking up such a failed run is filed as a follow-up note.\nThe ruling leaves no fixer work.\nThe only BLOCKING finding, F1, was closed by the verifier (commit e4c9c5328), and the escalation reads live_red false.\nSo by the arbiter's rulings rule I closed the segment with accept.\nThe fixer already made the round's MEDIUM and LOW fixes (F2, F3, F4, F6, F7), with red-checks recorded in round-1-fixer-report.md.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept beam-stop-strands-runs --why \"Arbiter ruling F5: accept the gap that a run already reported failed before the next dobby's pass stays halted; the case seen is covered, every Go driver path re-steps a resume_stop stop, and the dobby's pick-up of such a failed run is filed as a follow-up note. The ruling leaves no fixer work, F1 (the only BLOCKING finding) was verified fixed, and the round has no live red gate.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strands-runs/_lym/shed/beam-stop-strands-runs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strands-runs/_lym/shed/beam-stop-strands-runs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step beam-stop-strands-runs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Accept the gap and keep the code. A run whose beam-stopped loop was reported failed, by a caller outside a Go driver, before the next dobby's pass stays halted, and the summary's Design decisions bullet records it.",
+      "follow_up": {
+        "title": "Dobby resumes a run already failed by a beam stop's resumable end",
+        "body": "A run whose loop lym beam stop ended for resumption is re-stepped when the next dobby's pass is the first to find the dead loop.\nIf a caller outside a Go driver reports the dead loop first, the run is written failed with cause loop-ended-by-lym-for-resume.\nThe next dobby's pass then skips the run and leaves it halted.\nThe dobby's pass should pick up a failed run whose stop cause is the resumable lym end and re-step it, as the driver's resume_stop row does.\nThe run beam-stop-strands-runs accepted this gap as narrower than its goal.",
+        "labels": [
+          "dobby"
+        ]
+      }
+    }
+  ]
+}

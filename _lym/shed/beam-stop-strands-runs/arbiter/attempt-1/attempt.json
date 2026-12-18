@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T19:14:04.82020175+01:00",
+  "deadline": "2026-12-18T19:44:04.82020175+01:00",
+  "strand_guid": "fc0d65f037b4efec21856b6e94d24843",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strands-runs/_lym/shed/beam-stop-strands-runs/drive-reports/drive-envelope-20261218-191404-fd2a.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strands-runs/_lym/shed/beam-stop-strands-runs/drive-reports/drive-report-20261218-191404-78ea.md",
+  "snapshot": {
+    "head": "e41fe7df4214daac6e7617493474531f177c3c2d",
+    "branch": "beam-stop-strands-runs",
+    "dirty": {}
+  }
+}
