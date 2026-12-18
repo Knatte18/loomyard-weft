@@ -1,6 +1,6 @@
 # Chain tasks on the paths they change, not on a shared module label
 
-`deps-by-touched-paths` · Task · enhancement, board, stencil · draft
+`deps-by-touched-paths` · Task · enhancement, board, stencil
 
 Depends on: [`autonomy-board-module`](design-autonomy-board-module.md)
 
