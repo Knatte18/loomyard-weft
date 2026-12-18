@@ -1,22 +1,23 @@
-# Close the fix row's resume refusal as already fixed by d2661462a
+# Close "round 1 has no accepted review" on resume as already fixed
 
 Closes #501
 
-This change adds no code and no test: commit d2661462a, already on `main`, fixes the failure #501 reports.
+This lands no code and no test: d2661462a, already on `main`, fixes the failure the issue reports.
 
-In #501, a resume at `Code-Burler-Fix` after its bounce budget ran out halted with "round 1 has no accepted review".
-The only counted `Stuck` the fix row returns is the exit for a finished fix whose verification failed.
-That exit archives the round's review, fixer report and acceptance record,
-so the resume found round 1 with no review.
-d2661462a records a `gate_retired` flag in the round's snapshot record on that exit.
-When `BurlerFixProducer` finds no accepted review, it checks that flag first.
-If the flag is set, it hands on a `BudgetExempt` `Stuck` with an empty path, so the next round reviews afresh instead of refusing.
-`TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound` in `internal/shedadapters/burlerfix_test.go` covers the row's next call after that exit.
+The failure came from a fix that finished but failed its gate.
+`BurlerFixProducer` then archived the round's review and returned a counted `Stuck`.
+When that `Stuck` spent the bounce budget, the resume found no accepted review and halted with "round 1 has no accepted review".
 
-## Design decisions
+Since d2661462a the round's snapshot record marks such a round `gate_retired`.
+A resume hands on a `BudgetExempt` `Stuck`, spawns no fixer, and the next round reviews afresh.
+`TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound` covers this path.
 
-- No other exit of the fix row both counts against its budget and archives the review,
-  so #501 takes the path d2661462a fixes, and nothing is left to change.
+The cause was traced by reading the code: the failed gate is the only path found where the fix row archives the review
+and returns a counted `Stuck`.
+The reported run was not reproduced.
+
+A round retired before d2661462a carries no `gate_retired` mark, so a resume of it still halts.
+The way forward in that message, a goto to the review row and then a resume, still applies.
 
 ## Merge danger
 
