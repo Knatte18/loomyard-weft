@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 18:42 UTC; every age below is as of then.
+Rendered 2026-12-18 18:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -122,7 +122,7 @@ Owner `neve`
 | T6 | **PATTERN.md sits at its headroom line, so every new entry stalls a run**<br>• Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one | [`pattern-md-at-headroom`](design-pattern-md-at-headroom.md) | darn · light | starting · Worktree-Create | neve |  | 5h<br>5h | pattern, lint |
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | Darn-Write | neve | `A [1]` | 7h<br>7h | dobby, batten |
 | T16 | **The round check misses cards an amendment names without zero padding**<br>• namedByAmendment matches a padded file stem or bare slug, so 6-… and 9-… names in amending entries do not match cards 1 to 9 | [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>3h | burler, parsers |
-| T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | starting · Seed-Child | neve |  | 1d<br>4h | heddle, docs |
+| T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | starting · Open-Window | neve |  | 1d<br>4h | heddle, docs |
 
 ### Layer B (2)
 

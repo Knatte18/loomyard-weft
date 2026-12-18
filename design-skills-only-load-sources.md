@@ -1,6 +1,6 @@
 # Content a skill and a stencil both need lives in one shared file, which each loads
 
-`skills-only-load-sources` · Task · enhancement, heddle, docs · starting · Seed-Child
+`skills-only-load-sources` · Task · enhancement, heddle, docs · starting · Open-Window
 
 Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 
