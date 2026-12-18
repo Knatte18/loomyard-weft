@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 12:52 UTC; every age below is as of then.
+Rendered 2026-12-18 12:53 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -149,7 +149,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | Code-Burler-Fix | neve | `B [2]` | 22h<br>20m | shuttle |
+| T12 | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | darn | Code-Burler-Fix | neve | `B [2]` | 22h<br>21m | shuttle |
 
 ### Research (1)
 
