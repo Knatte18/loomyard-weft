@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/loomcore new files (decisionrecord.go, driverstrand.go, gotomove.go, parkwait.go, prepush.go, recordhistory.go, seedchoice.go): do they import only the standard library and do no I/O, and do moved refusal texts and ways forward keep their words (PATTERN-refusal-way-forward)? Compare each against the removed code in internal/loomcli."
+  - "Behaviour preservation in the moved rules: for decision.go's decisionWay* choice, the record-replace trailer reading, resume.go, gotoresume.go, start.go, parkwait.go, pusher.go and prepush.go, does each call site in internal/loomcli feed the core function the same facts and act on the result as before (same branches, same error paths, same ordering of reads)?"
+  - "Tests cut in recordsfamily_*, historyfamily_*, sharedbootstrap_test.go, aheadawait/parkedrun/pusherfamily/prepush_skip tests: does each deleted step have a tier0 row in internal/loomcore that checks the same rule, and do the kept tier1 tests still check what their names say, with steps needing a real commit, rename detection, merge base, real merge or real push retained? Also check the four tier2 tests' steps are unchanged (D7)."
+  - "D9 entry points: does each tier1 or tier2 test left in internal/loomcli enter through a cobra verb, exported function, deps constructor or loomCLI wiring member, and does none assert a rule a loomcore, landingshed or runpusher row decides?"
+  - "D6, D7 and D10 figures: does the change description state the git-call figures the acceptance criteria demand (records at most 700, history at most 500, await at most 1,000, pusher at most 723, package tier1 and tier2 figures beside 19,376 and 21,703), and is each figure from a run of the changed tree rather than carried over? Is builderCallCap equal to the scan's count and export_test.go free of exports without a test user?"
+  - "Ratchet and scope: does decision.go's entry in cmd/lym/filelength_test.go equal its file's line count and sit lower than before; does the diff avoid gitrepo methods, gitrepoboundary_test.go pin changes and any gate baseline raise (D8, D10); are the touched files within what D6, D7 and D10 name (e.g. events.go, tented.go, PATTERN-hub-events.md, root-level file changes) and do they have a justification?"
+  - "pattern/PATTERN-loom-core.md and PATTERN.md: does the background file state all four D11 points, does PATTERN.md hold the PATTERN-loom-core line, and does the wording match the PATTERN changes entry?"
+  - "Commit messages and comments: do moved functions' comments and the commit messages describe the change faithfully, with any departure from the record stated, and do comments follow the repository's comment convention?"
+---
+
+Seed focus for round 1, drawn from the decision record's D6, D7, D10 and D11 and its acceptance criteria, matched against the diff's file list.
