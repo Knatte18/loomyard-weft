@@ -639,7 +639,7 @@
       "isolated": false,
       "brief": "With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off",
       "body": "Reported by the Models hub orch on osl46, 2026-12-17.\n\n## Problem\n\nWith `claude.session_scope` on, `resolveSessionScope` in `internal/shuttleengine/claudeengine/scope.go` turns a plugin on\nonly when the session preloads one of its skills.\n`lym shuttle open` takes `--skill`; `lym shuttle run` has no such flag,\nso a session it starts by hand preloads none and gets every plugin off.\n\nSeen: a darn writer started six sub-orchestrators with `lym shuttle run --model sonnet[medium] --role t2-part-\u003cn\u003e`.\nEach session's `settings.json` held `enabledPlugins` with `scribe@scribe:false` and `ly@loomyard:false`,\nand Skill answered Unknown skill for `scribe:prose`, `scribe:code-quality` and `scribe:csharp-comments`.\nAgent-tool subagents of the writer load the skills, since they inherit the writer's plugins.\n\n## Design\n\n- Give `lym shuttle run` a repeatable `--skill` flag as on `lym shuttle open` (`internal/shuttlecli/open.go`),\n  setting the run spec's `Skills`.\n- Make the same check lym makes for its own roles, that each preloaded skill was loaded.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-17T08:25:12Z",
       "revised": "2026-12-17T08:25:44Z",
       "released": "2026-12-17T08:25:48Z",
