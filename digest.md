@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:40:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:40:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 review-fix-login-file-rule
+
+- 12-18 21:40 board-write by ly:triage: changed T10 review-fix-login-file-rule: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T10 review-fix-login-file-rule: handle B3 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B3 alone: bug note becomes a darn light task per entry-types.
 
 ## T8 tenter-bytes-notice-names-no-run
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
 - 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
 - 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
-
-## T10 review-fix-login-file-rule
-
-- 12-18 21:39 board-write by ly:triage: changed T10 review-fix-login-file-rule: handle B3 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B3 alone: bug note becomes a darn light task per entry-types.
 
 ## budget-findings-halt-landing
 
