@@ -2,7 +2,7 @@
 
 `batten-fabric-test-restructure` · Task · enhancement, batten, fabric, testkit
 
-Depends on: [`hubforge-pair-templates`](design-hubforge-pair-templates.md)
+Depends on: [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)
 
 ## Seen
 
