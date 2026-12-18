@@ -128,27 +128,6 @@
       "lane": "fast"
     },
     {
-      "id": 2978,
-      "handle": "U1",
-      "slug": "septim-unattended-setup",
-      "title": "On Septim: keep the farm up overnight with no one watching",
-      "kind": "note",
-      "labels": [
-        "user",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "On Septim: pause Windows updates, start WSL at boot, give WSL 32 GB",
-      "body": "On Septim:\n\n1. Settings → Windows Update → Pause updates, for as long as Septim stands on overnight, so no update restarts it at night:\n   a Windows farm that reboots to the sign-in screen serves nothing until you sign in.\n2. In `%UserProfile%\\.wslconfig`, under `[wsl2]`, set `memory=32GB` (operator, 2026-12-18); swap is 0.\n   Then run `wsl --shutdown`, and after it `schtasks /run /tn \"lym farm logon\"` once step 3 has registered that task.\n3. Once Septim's WSL runs the release with `lym peer start` (`lym version` there names c24da7b61 or later),\n   run `lym peer start` inside the distribution as your own user.\n   It prints each root step still missing; run `lym-farm-setup.cmd` from Windows at the `\\\\wsl.localhost\\…` path it prints,\n   and the peer setup script inside the distribution with the command it prints.\n   The Windows script asks for administrator rights and registers the logon task `lym farm logon`,\n   which opens the minimized `lymfarm SSH` window and points the SSH and discovery ports at WSL's address.\n4. Sign out and in again, or reboot and sign in, and check that the task set the port proxy with no prompt:\n   from Neve, `ssh` to the farm port answers.\n   If it does not, read `%ProgramData%\\lymfarm\\logon.log`, and run `lym-farm-setup.cmd` again as administrator.\n   This is the hand check the landing of `peer-start-root-steps` (c24da7b61) asks for.\n5. After the next landing on Neve, check that its automatic deploy reached Septim end to end:\n   `lym version` inside Septim's WSL as the farm user names the new release.\n   This is the hand check the landing of `farm-release-swap-back` (0cd1c1383) asks for, the first deploy over a login that runs no lym.\n\nWith Septim down, every gate call falls back to Neve, slower but still running.\n",
-      "status": "done",
-      "created": "2026-12-17T09:16:06Z",
-      "revised": "2026-12-18T18:42:27Z",
-      "project": "unattended-nights",
-      "triage_skip": "triage agent 2026-12-17: a user step only the operator can take on Septim; a user note is never a task."
-    },
-    {
       "id": 2982,
       "handle": "P3",
       "slug": "unattended-nights",
@@ -168,9 +147,6 @@
       "body": "",
       "created": "2026-12-17T09:56:29Z",
       "revised": "2026-12-17T10:24:59Z",
-      "order": [
-        "septim-unattended-setup"
-      ],
       "lane": "fast"
     },
     {
@@ -252,33 +228,6 @@
       "revised": "2026-12-18T19:17:46Z",
       "released": "2026-12-18T15:44:37Z",
       "profile": "light"
-    },
-    {
-      "id": 3057,
-      "handle": "T24",
-      "slug": "creel-broker-smoke-load-flake",
-      "title": "Broker smoke test fails under heavy load on its 3 s keep-warm cap",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "creel",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/creelcli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`internal/creelcli`'s `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` failed on Neve\nduring a whole-tree tier2 call at `-p=8` under a load average of 83\n(`docs/research/neve-gate-parallelism-bench.md`).\nThe failure was a creel socket answer that missed `brokerKeepWarmCap`, 3 s, in `internal/creelcli/smoke_broker_test.go`.\n\n## Idea\n\nMake the test's pass independent of machine load without a longer wait:\nwait on the broker's answer as an event rather than racing it against the 3 s cap,\nor move the steps that must end on the host's answer onto `brokerLoadedCap`, as the file already does for other roles.\nThe test must still pass under the load of a full `-p` gate.\n",
-      "status": "done",
-      "created": "2026-12-18T15:53:00Z",
-      "revised": "2026-12-18T16:05:03Z",
-      "released": "2026-12-18T16:05:09Z",
-      "profile": "light",
-      "project": "gate-speed"
     },
     {
       "id": 3065,
