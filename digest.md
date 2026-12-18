@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:08:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:18:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## planparser-extensionless-targets
@@ -690,10 +690,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: released, status draft → none
-- 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
-- 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
-- 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 
 ## run-machinery-core
 
@@ -853,8 +849,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## test-git-call-sources
 
 - 12-17 14:45 landing by ly:DOBBY: test-git-call-sources: landed as 8487cdd3e27e
-- 12-17 14:09 settle by ly:AUTONOMY: relayed the answerer's answer to question #8986 to ly:test-git-call-sources:darn, because the answerer answered within the run's records
-- 12-17 14:09 settle by ly:AUTONOMY: started an answerer for question #8986 from ly:test-git-call-sources:darn, because the answerer-start row gives lym the start at the run's level
 
 ## tenting-approved-policy-refused
 
@@ -865,6 +859,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 14:18 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T6 pattern-md-at-headroom: depends_on; removed T48 loomcli-core-records-await
 - 12-18 14:07 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `pattern-md-at-headroom` (`pattern-md-at-headroom`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `pattern-md-at-headroom`, because E4 was a lone enhancement note, so I made it the darn task pattern-md-at-headroom (profile light). I set its depends_on to the three tasks the line named and released it.
 - 12-18 13:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
