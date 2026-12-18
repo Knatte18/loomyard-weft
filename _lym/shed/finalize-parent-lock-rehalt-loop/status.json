@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T17:49:05Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/finalize-parent-lock-rehalt-loop/_lym/landing/summary.md",
+      "at": "2026-12-18T18:01:26Z",
+      "started_at": "2026-12-18T17:49:07Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T17:54:38.733324072Z",
+          "end": "2026-12-18T17:54:38.774812229Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T17:54:38.99949572Z",
+          "end": "2026-12-18T18:01:16.87008024Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T18:01:16.928351306Z",
+          "end": "2026-12-18T18:01:24.671044864Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T18:01:24.746141699Z",
+          "end": "2026-12-18T18:01:24.953333907Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T18:01:25.023693883Z",
+          "end": "2026-12-18T18:01:25.024058295Z"
+        }
+      ]
     }
   ],
   "product": {

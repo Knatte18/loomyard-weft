@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "d3acd0a75a861bc41cd4024c867f134f",
+    "sessionId": "31ed62f4-bde3-4b83-9a92-b94f2eafab84",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T17:57:00Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/finalize-parent-lock-rehalt-loop/.lym/shuttle/c2efa6ed02d8110b9884d511a7b2cf8e",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/finalize-parent-lock-rehalt-loop/.lym/shuttle/c2efa6ed02d8110b9884d511a7b2cf8e/events.jsonl",
+    "eventsOffset": 2284,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/finalize-parent-lock-rehalt-loop/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/finalize-parent-lock-rehalt-loop/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T18:01:10Z",
+    "verdict": "passed"
+  }
+]
