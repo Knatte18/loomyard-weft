@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:08:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:09:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-vcs-stamp-cost-split
+
+- 12-18 16:09 settle by ly:orch: decision add: No test seam: VCS stamping shows only where the module root is a git checkout, because Neve's red-first run on the merge base showed no vcs stamping, since the tree there is not one go stamps from; lymbin always builds from the module root the test binary's working directory gives, so a red-first test would need a copy of the whole module in a repository per test, which costs more than the fix guards.
+- 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T32 farm-vcs-stamp-cost-split: depends_on
+- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: released, status draft → none, because Triage agent: release of the task made from B2; waits set.
+- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
+- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
+- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## R1 trial-step3-rerun-cs-sbone
 
@@ -129,15 +139,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: depends_on, because B1 waits per the line plus open board-label tasks.
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
 - 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
-
-## farm-vcs-stamp-cost-split
-
-- 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T32 farm-vcs-stamp-cost-split: depends_on
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: released, status draft → none, because Triage agent: release of the task made from B2; waits set.
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
-- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
-- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## F2 tenting-dotnet-e100cd-decisions
 
