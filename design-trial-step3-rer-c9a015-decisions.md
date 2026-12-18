@@ -2,6 +2,8 @@
 
 `trial-step3-rer-c9a015-decisions` · Note · research, shuttle
 
+Depends on: [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md)
+
 Rerun step 3 of the tenter trial on `cs` once `tent-local-tcp-blocks-vstest` has landed and its release is deployed.
 The last report is `docs/research/trial-step3-rer-1b9c97-decisions.md`: `cs` was red because no .NET test ran in a tent, while `sbone` and `lyt` were green and keep tenting on.
 
