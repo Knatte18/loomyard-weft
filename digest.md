@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:40:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:40:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-grants-by-c0d30c-decisions
 
+- 12-18 19:40 settle by ly:RELAY: relayed ly:orch's answer to question #9554 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
 - 12-18 19:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:39 settle by ly:RELAY: relayed ly:orch's answer to question #9544 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
 - 12-18 19:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
