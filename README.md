@@ -159,9 +159,9 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 ### Features (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 5h<br>14m |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) | `ten:T3` |  | 5h<br>0m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (26)
 
@@ -171,7 +171,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | Code-Burler-Fix | neve | `A [1]` | 21h<br>21h | stencil, arbiter |
+| T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | Code-Burler-Fix | neve | `B [2]` | 21h<br>21h | stencil, arbiter |
 
 ### Layer A (1)
 
@@ -228,7 +228,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T46<br>T45<br>T47<br>T54 |  |  | 18m<br>4m | burler, shed, gate |
+| T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | T46<br>T45<br>T47<br>T54 |  |  | 19m<br>5m | burler, shed, gate |
 | T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T16<br>T17<br>T6<br>T3<br>T34<br>T23<br>T46<br>T45<br>T2<br>T20 |  |  | 5h<br>1h | gate, farm, testkit |
 
 ### Layer I (1)

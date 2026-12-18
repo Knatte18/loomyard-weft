@@ -2,6 +2,8 @@
 
 `tenting-dotnet-e100cd-decisions` · Note · feature
 
+Depends on: `ten:private-tmp-and-scratch-home`
+
 Report: `docs/research/tenting-dotnet-nuget-denied.md`.
 
 A tented `dotnet build` on `cs` fails for two causes, one behind the other:
