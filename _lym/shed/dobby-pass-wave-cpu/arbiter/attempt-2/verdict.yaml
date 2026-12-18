@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause decision at the hard cap. The round has two decision-class findings and neither is BLOCKING. The review is APPROVED, the judge's verdict is CONVERGED, live_red is false, and the escalation names no refusal. The round-1 fixes for F1, F3, F5 and F6 read as resolved in the round-2 review.
+  F1 carries round-1 F2: the Goal's per-hour figure for process starts and CPU with ten runs in flight. Only a deployed build under real load can produce that figure, and no branch checkout or run agent can. The code's correctness does not depend on it. Ruling arbiter-r1-004f87 already accepts this gap, and board note dobby-pass-wave-followup-004f87 already files the measurement.
+  F2 carries round-1 F4: the skip covers only a running child under a held Go driver lock. Extending it to an llm-driven running child or a halted child whose revival is spent needs new process-free readings that the listing does not have, which would widen the task. Ruling arbiter-r1-5af1cb already accepts this narrowing, and board note dobby-pass-wave-followup-5af1cb already files the work.
+  Neither ruling leaves fixer work, and the round is at the hard cap, so I closed the segment with an accept. The rulings carry no new follow_up because both board notes already exist.
+verbs:
+  - |-
+    lym loom circling accept dobby-pass-wave-cpu --why "Arbiter rulings at round 2, the hard cap: F1 (carried round-1 F2, the per-hour process and CPU figure) accepted as a gap, as ruling arbiter-r1-004f87 already does, measured after deploy under board note dobby-pass-wave-followup-004f87. F2 (carried round-1 F4, the skip covers only the go-driven running child) accepted as a narrowing, as ruling arbiter-r1-5af1cb already does, with the other states under board note dobby-pass-wave-followup-5af1cb. Neither ruling leaves fixer work; the review is APPROVED, the judge CONVERGED, no BLOCKING finding is open and the live gate is green."
+rulings:
+  - finding: F1
+    call: Accept the gap, as ruling arbiter-r1-004f87 does. The per-hour figure for process starts and CPU is measured after deploy under board note dobby-pass-wave-followup-004f87, and the run neither waits for it nor delivers it.
+  - finding: F2
+    call: Accept the narrowing, as ruling arbiter-r1-5af1cb does. The skip covers the running child under a held Go driver lock, and the llm-driven and spent-halted states stay under board note dobby-pass-wave-followup-5af1cb.
