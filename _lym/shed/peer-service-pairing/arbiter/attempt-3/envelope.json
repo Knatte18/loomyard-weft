@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Bouncer round 2 escalated with cause decision, at the perch's hard cap. The task's scope is closed,\nthe brief names no refusal, the round holds no BLOCKING finding, and the live gate is not red (live_red: false).\nThe extra round is closed, so the round is accepted or handed on.\nF8 and F9 carried my round-1 rulings on F1 and F2. The round-2 fixer landed both in commits 46240ebfc and b5451fd2d.\nI checked the diff. lymnet/peerservice/doc.go under Link now states the claim-based link and push and the verified install.\npattern/PATTERN-peer-join.md now states the WSL-bound sentences and the loopback-only test-flags bullet under Discovery.\nNo code changed.\nF10 (LOW, decision) is the round-1 F3 carried on. The review raised it again only because no added entry was listed to resolve it,\nand the closed scope refuses such an entry. I re-read refresh in lymnet/peerservice/discovery.go.\nA failed read other than ErrNoTailscale warns and retries in ten seconds, and the status, links and listeners stay as they were.\nD12 asks for a re-read whenever the read failed and says nothing about what holds in the meantime.\nAccepting the gap keeps the task within the board entry's goal and leaves no fixer work.\nSo I ruled F10 again as the gap accepted with no change, and closed the segment at the hard cap with an accept.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept peer-service-pairing --why \"Arbiter at round 2 (decision, at hard cap): F10 ruled - accept the gap, after a failed tailnet status read other than no-tailscale the last good status, listeners and links stand until a read succeeds, as D12's re-read on failure allows; no change, no fixer work. F8 and F9 fixed in 46240ebfc and b5451fd2d as the round-1 rulings asked; no BLOCKING finding, gate not red.\""
+  ],
+  "cause": "",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/shed/peer-service-pairing/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/peer-service-pairing/_lym/shed/peer-service-pairing/arbiter/attempt-3/verdict.yaml",
+  "relaunch": "lym shed step peer-service-pairing --until-stop --arbiter-attempt 3",
+  "rulings": [
+    {
+      "finding": "F10",
+      "call": "Accept the gap as ruled at round 1 on F3: after a failed tailnet status read other than no-tailscale, the last good status, its listeners and its links stand until a read succeeds, which D12's re-read on failure allows; no change and no failed-read counter."
+    }
+  ]
+}
