@@ -773,12 +773,10 @@
         "farm-own-user-test-leftover",
         "gate-place-ignores-host-load",
         "farm-release-swa-followup-73d2f5",
-        "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards",
         "burler-fix-no-accepted-review",
         "burler-fix-gate-no-comment-lint",
-        "finalize-parent-lock-rehalt-loop",
-        "burler-fix-no-review-on-resume"
+        "finalize-parent-lock-rehalt-loop"
       ],
       "touches": [
         "internal/landingshed",
@@ -791,7 +789,7 @@
       "brief": "",
       "body": "Imported from [issue #499](https://github.com/Knatte18/loomyard/issues/499).\n\n## Built (commit 3c99af8d3, task landing-cpu-baseline-noise-stops)\n\n- A CPU time still past its allowance in a re-run no longer fails the run when other work kept at least half the machine's CPU time busy around the re-run; it passes with a notice and is listed as `cost_unconfirmed`.\n- A CPU rise re-run on another machine is judged against that machine's CPU baseline.\n- A cost finding prints measured and allowed figures with enough decimals, and the budget line gains a `tests changed:` clause naming the packages of its findings whose test or fixture files the change edits.\n- Count rises (processes, git calls, tmux servers, sleep seconds) still fail on a loaded host, and wall-time budgets are judged as before.\n\n## Still open\n\nWhat happened: five runs in one reflection window halted on budget findings of the test gate, not on a test failure.\nTwo shapes:\n- Code-Bouncer halted `bounce-budget-exhausted` after the loop Code-Bouncer -\u003e Code-Burler-Review -\u003e Code-Burler-Fix -\u003e Code-Bouncer ran, though the gate said \"No rerun or fixer mends it\".\n- Finalize halted `escalation-to-human` with \"landing stop: landing gate's only failures are test packages over their time budget or their cost baseline\" after merging `main`, naming packages such as battencli, beamcli, boardengine, fabriccli, gatecli, viewcli, loomcli, shedarbiter, contracts/stencils.\n\nEvidence quoted from the notes:\n`gate test: budget finding: tier1 github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine rose past its cost baseline on septim: CPU seconds 14.0 over a baseline of 9.0 and 13.4 allowed`\n`gate test: budget finding: tier1 github.com/Knatte18/loomyard/contracts/stencils rose past its cost baseline on septim: CPU seconds 3.5 over a baseline of 1.6 and 2.6 allowed`\n`gate test: budget finding: tier1 github.com/Knatte/loomyard/internal/loomengine rose past its cost baseline on septim: CPU seconds 4.6 over a baseline of 2.9 and 4.3 allowed`\nThe same package (`contracts/stencils`) tripped on two different runs, and one run (stencil-shared-run-calls) hit the landing stop three times with a different package set each time (verify-9, verify-13, verify-15), after Finalize had already passed Code-Bouncer.\n\nWhy abnormal:\n- Landing-gate stops name packages unrelated to the run's change (`battencli`, `beamcli`, `fabriccli` in a run about other work), so the run is blocked for a cost it did not cause.\n- The bounce loop spends a review round and a fixer round before halting on a finding the gate itself says no fixer can mend.\n\nWhat to do (the load-noise part is built; check what remains against the code):\n- Route a budget-only gate failure straight to the halt, not through Code-Burler-Review and Code-Burler-Fix.\n- Do not block landing on packages whose files the run did not change.\n\nProvenance: account-cap-after-quota-reset/loom-halt.md, hubforge-batten-beam-board-fab/loom-halt.md, raddle-approval-twice-to-orch/loom-halt.md, scoper-none-silent-nested-module/loom-halt.md, stencil-shared-run-calls/loom-halt.md, stencil-shared-run-calls/loom-halt-2.md, stencil-shared-run-calls/loom-halt-3.md\n",
       "created": "2026-12-18T16:43:52Z",
-      "revised": "2026-12-18T17:44:41Z",
+      "revised": "2026-12-18T18:40:52Z",
       "released": "2026-12-18T17:44:49Z",
       "profile": "solid"
     },
