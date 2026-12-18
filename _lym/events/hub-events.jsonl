@@ -9227,3 +9227,4 @@
 {"time":"2026-12-18T06:40:52.382725918Z","id":"8b13d9b92641b8a0","machine":"neve","actor":"ly:DOBBY","slug":"beam-to-root-driven","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T06:40:52.678309756Z","id":"71ca3a06c7c1fe46","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-test-restructure","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T06:40:53.011555633Z","id":"26f621c1592968c4","machine":"neve","actor":"ly:DOBBY","slug":"tenting-dotnet-nuget-denied","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T06:40:53.342600159Z","id":"1659e0e288ecc71f","machine":"neve","actor":"ly:DOBBY","slug":"farm-skipped-tests-run-local","kind":"run-start","what":"started the run's first pass","why":""}
