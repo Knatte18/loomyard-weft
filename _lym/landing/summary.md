@@ -50,6 +50,10 @@ This change reads both answers in process and starts git only where that read co
   A key git refuses only where a command reads it, such as a `core` key with no value, fails no read here.
   git's check of a repository's owner and its stop at a mount point are not followed;
   a repository either would make git refuse or miss is read.
+- `internal/dotgit`'s tests now start git where they started none for config before:
+  one `git config --list` per parity layout, the comparison itself.
+  The layouts' repositories, a linked worktree's included, are written by the test rather than by `git init` and `git worktree add`,
+  so the package's git processes rise from 36 to 45, and its cost baseline is raised for that rise.
 
 ## Tests
 
@@ -65,7 +69,7 @@ This change reads both answers in process and starts git only where that read co
 ## Result
 
 Git processes and git calls of the seven packages' heaviest test runs.
-Before is each package's recorded baseline; after is a run of this branch's final commit.
+Before is each package's recorded baseline; after is a run of this branch's production code.
 All tests passed in both runs.
 
 | package | processes before | processes after | git calls before | git calls after |
