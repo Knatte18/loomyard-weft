@@ -1,0 +1,17 @@
+---
+round: 1
+focus:
+  - "Process-wide state now shared by concurrent passes and the dobby: follow everything a pass of `lym batten run` reaches from `battencli.RunPassInProcess` and settle what still assumes a process of its own, such as the working directory, environment writes, logger trace id and trace file, stdout or stderr writes, package globals and caches, signal handlers, `os.Exit`, and children started with no `Dir`."
+  - "Panic containment against the goal's `never the dobby or another run`: `RunPassInProcess` recovers only its caller's goroutine. Settle which goroutines a pass starts that can panic outside that recover, and whether a recovered panic leaves a lock, lease or other held resource behind that a process exit used to free."
+  - "Process identity: every pass of one dobby now has the dobby's pid and start time. Settle how `runproc` keys, replaces, removes and reads in-process records (two passes of one owner, a `RoleBatten` record next to other records of that pid), and check every reader of batten records, locks or pids outside `end.go` (cancel, hibernate, stop, status, liveness probes, memory accounting) for behaviour that changes when the pid is the dobby's."
+  - "Lifetime of a pass now that it is not detached: settle what a dobby stop, restart, kill or loop exit does to a pass in flight and to its children's process group, and whether any way a pass used to outlive its dobby is lost."
+  - "Cancel of a run during an in-process pass: trace `stopOnCancel` and the context-ended path of the shed driver. Settle whether every wait a pass can block in honours the context, whether the up to 30 s watch interval fits how long the cancel waits for the run's locks, and what the dobby reads from a pass ended this way (failing pass or not)."
+  - "The replaced-binary hold (`passesHeld`, the `len(d.flights) == 0` condition): settle how long a pass can stay in flight and so hold every other pass and the re-exec, whether any spawn path (including `ResumePass`, `StartFirstPass` and continue passes) escapes the hold or loses an owed trigger, lift or wait while held, and whether the hold is in scope of the record."
+  - "Behaviour the separate process gave that the diff may not have carried over: error text of a pass read from `out` alone (child or logger output that went to stderr before), the trace log a pass writes, and the memory or resource bounds applied per pass process."
+  - "Test coverage of the new paths (`RunPassInProcess`, its panic recovery, the in-process record registration and removal, `stopOnCancel`, the binary-replaced hold, the context-ended driver, `LoopSpec.Dir`): settle which are exercised by a test and which changed behaviour no test checks."
+  - "Change description against the record's ruling: it states the before figures only (dobby and its `lym batten run` children's resident memory and process count, with the runs going at that moment, derived figures named as derived). Settle whether it does, and whether note dobby-pass-wave-followup-004f87 is amended as the ruling says."
+  - "Statements about one process per pass left stale: search docs, pattern files, package docs, help texts and comments beyond the diff's own files for claims that a pass is a spawned or detached process of its own."
+---
+
+The answer key is the decision record alone; the run has no plan.
+The entries come from a read of the diff's shape, and none of them states that a defect exists.
