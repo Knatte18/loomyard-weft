@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:29:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:29:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## autonomy-board-module
-
-- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
 
 ## run-relay-split
 
+- 12-18 13:29 landing by ly:DOBBY: run-relay-split: landed as 32da8fcb7b09
 - 12-18 13:24 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 13:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 13:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation. F1: keep the four shortened entries (PATTERN-code-conventions, PATTERN-fabric-core, PATTERN-run-fsm, PATTERN-hub-events); the declared entries forced ~269 bytes past the headroom line, the pattern-headroom check's own way forward is to shorten other entries and, with the scope closed, only the shortening is left, and every dropped clause stands as a Rule line in its background. F4: accept runLymVerbAs's children unregistered; PATTERN-child-processes registers only detached or long-lived processes of a run, the record's Constraints name only logging, waiting and selfexec.LymBinary for them, and runproc's End already signals every process below the dobby's own record. No fixer work is left, no BLOCKING finding stays open and the live gate is green.
 - 12-18 12:03 run-start by ly:DOBBY: started the run's first pass
+
+## autonomy-board-module
+
+- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
 
 ## stencil-shared-code-rules
 
