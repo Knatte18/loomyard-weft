@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:29:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:30:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 battencli-code-share-restructure
@@ -1007,6 +1007,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 16:30 settle by ly:triage: the triage agent settled its line: tasks made: `battencli-code-share-restructure` (`battencli-code-share-restructure`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 alone became draft darn task T12 (profile light, touches internal/battencli) by the enhancement rule; it stays in project gate-speed, so no release write applied and the draft offer releases it with its project.
 - 12-18 16:29 settle by ly:AUTONOMY: started the triage agent ly:triage over battencli-code-share-restructure, because the note-to-task row gives the module the line's notes
 - 12-18 16:26 board-write by operator: changed F1 tent-grants-by-c0d30c-decisions: depends_on; removed T12 tent-grants-by-tool-query
 - 12-18 16:24 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T32 farm-vcs-stamp-cost-split
