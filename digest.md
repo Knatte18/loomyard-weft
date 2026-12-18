@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:53:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:53:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T14 dobby-pass-panic-containment
-
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
-- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## T13 dobby-pass-pause-gate
-
-- 12-18 19:52 board-write by ly:triage: changed T13 dobby-pass-pause-gate: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-pause-gate: group of one note, bug type becomes darn task; solid since the change spans several packages.
-- 12-18 19:52 board-write by ly:orch: created B1 dobby-pass-pause-gate (note), because Finding F1 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## dobby-runs-in-process
 
+- 12-18 19:53 settle by ly:RELAY: dropped the run-watch item of dobby-runs-in-process, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 3 ended
 - 12-18 19:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:52 settle by ly:orch: resume
@@ -37,6 +28,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
 - 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
 - 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
+
+## T14 dobby-pass-panic-containment
+
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
+- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
+
+## T13 dobby-pass-pause-gate
+
+- 12-18 19:52 board-write by ly:triage: changed T13 dobby-pass-pause-gate: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-pause-gate: group of one note, bug type becomes darn task; solid since the change spans several packages.
+- 12-18 19:52 board-write by ly:orch: created B1 dobby-pass-pause-gate (note), because Finding F1 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## E2 dobby-reexec-hold-bound
 
