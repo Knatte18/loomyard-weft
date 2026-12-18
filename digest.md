@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:54:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:56:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-core-landing-wiring
@@ -814,7 +814,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 13:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 13:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept that the boot claim has no Windows run behind it, keep the claim the board entry asks for, and have the fixer add to docs/gate-farm.md what to do when the farm does not answer after a reboot; the Windows check is filed as follow-up work.
-- 12-17 12:55 run-start by ly:DOBBY: started the run's first pass
 
 ## drift-config-stale-reinterpret
 
@@ -831,10 +830,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 13:01 landing by ly:DOBBY: row-output-paths-from-lym: landed as 28a7f514a37a
 - 12-17 13:01 board-write by operator: removed T35 row-output-paths-from-lym
-
-## host-step-one-confinement
-
-- 12-17 12:55 landing by ly:DOBBY: host-step-one-confinement: landed as 617043b77226
 
 ## Events with no entry
 
@@ -926,5 +921,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:24 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed P3 unattended-nights: order; removed T21 drift-config-stale-reinterpret
 - 12-17 13:17 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-boot-restar-followup-f717e5`; notes waiting: none; notes gone: none; tasks released: none, because I set triage_skip on the one listed note, farm-boot-restar-followup-f717e5 (E2), and made no task: its check needs a reboot of a Windows farm machine with no one logged on, which no run agent here can do. It is a step for the operator once farm-boot-restart lands, so the orch may want to file it as a `user` note then.
 - 12-17 12:57 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 12:55 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; removed T9 host-step-one-confinement
 
