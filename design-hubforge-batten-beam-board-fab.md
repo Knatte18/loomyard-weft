@@ -1,6 +1,6 @@
 # battencli, beamcli, boardengine and fabriccli tests on shared hubforge templates
 
-`hubforge-batten-beam-board-fab` · Task · enhancement, batten, workspaces, board, fabric, docs · starting · Worktree-Create
+`hubforge-batten-beam-board-fab` · Task · enhancement, batten, workspaces, board, fabric, docs · starting · Seed-Child
 
 Decision record: [Sketch](decision-hubforge-batten-beam-board-fab.md)
 
