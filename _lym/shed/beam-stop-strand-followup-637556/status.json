@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T21:28:04Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strand-followup-637556/_lym/landing/summary.md",
+      "at": "2026-12-18T21:40:03Z",
+      "started_at": "2026-12-18T21:28:07Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T21:35:59.335020434Z",
+          "end": "2026-12-18T21:35:59.352013717Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T21:35:59.440297606Z",
+          "end": "2026-12-18T21:40:01.258279399Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T21:40:01.324427586Z",
+          "end": "2026-12-18T21:40:01.330235289Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T21:40:01.402606686Z",
+          "end": "2026-12-18T21:40:01.621833959Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T21:40:01.676688023Z",
+          "end": "2026-12-18T21:40:01.678212615Z"
+        }
+      ]
     }
   ],
   "product": {

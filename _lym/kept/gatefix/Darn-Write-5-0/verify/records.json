@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "8f673a03fd6d156ec5ad56743fca6e2b",
+    "sessionId": "7c88a5cd-c9d7-440c-a005-20095b771dcf",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T21:37:30Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strand-followup-637556/.lym/shuttle/3b6fadede217abb8c7ec7ff0cf24a8a6",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strand-followup-637556/.lym/shuttle/3b6fadede217abb8c7ec7ff0cf24a8a6/events.jsonl",
+    "eventsOffset": 2284,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strand-followup-637556/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/beam-stop-strand-followup-637556/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T21:39:53Z",
+    "verdict": "passed"
+  }
+]
