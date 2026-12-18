@@ -1,0 +1,1689 @@
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index 9d7aef321..88d55da21 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -38,14 +38,8 @@ When the operator says so, run:
+   run `merge-parent` and let its task land first.
+ - `lym beam merge-parent <slug>`, which brings the parent in.
+ 
+-Write the description for a reader of the pull request:
+-
+-- Its heading line is the pull request's title, at most 72 characters.
+-- State the end result, what the beam ended up with, never the way there.
+-- List every member pull request.
+-- Never list the decisions made along the way, from the project record or elsewhere.
+-- Close it with the `## Merge danger` section the final-summary spec, `loom-final-summary-spec.md`, defines,
+-  its door and blast radius called for the beam's whole landing; the draft leaves both as placeholders.
++Write the description by the rules `lym loom description-rules` prints, its section on a beam's description included.
++The draft leaves the `## Merge danger` door and blast radius as placeholders for you to call.
+ 
+ Change it whenever you or the operator want, then run `lym beam describe <slug>` again.
+ 
+diff --git a/contracts/specs/loom-final-summary-spec.md b/contracts/specs/loom-final-summary-spec.md
+index 1312ecfcf..84d7366f7 100644
+--- a/contracts/specs/loom-final-summary-spec.md
++++ b/contracts/specs/loom-final-summary-spec.md
+@@ -10,6 +10,7 @@ That step is the `Describe` row of the tapestry, darn and sampler recipes, or th
+ It writes `_lym/landing/summary.md`.
+ Its body is a change description, what the change does and why for a PR reviewer, rather than a run narrative.
+ The contract names no producer, so any last-content-producing step can satisfy it.
++`lym loom description-rules` prints this spec, the one text of the format and content rules every writer and reviewer of a change description follows.
+ 
+ ## Format and validation
+ 
+@@ -21,8 +22,49 @@ Each of the following is checked, and each violation is its own distinct error:
+ - its first non-blank line must be a `# ` heading;
+ - the title after that `# ` prefix must be non-empty.
+ 
++`lym loom validate-description` and every gate that checks a change description also require a title of at most 72 characters
++and a non-empty body, and refuse a `Co-Authored-By` line.
++`Publish` and `Finalize` do not check these three.
++
+ Everything after the heading line is the body, carried verbatim.
+ 
++## Content
++
++Every writer of a change description follows these rules, and its reviewers check the text against them.
++
++- **The reader** knows the codebase but has not seen the work that produced the change.
++  The description describes the diff as it stands now.
++- **The title** is the pull request's title.
++- **The body** covers what changes for the user or the code, and why;
++  one `Closes #N` line per issue the change resolves;
++  the design decisions a reviewer needs to know;
++  anything to check or run by hand that was not run;
++  and last, the `## Merge danger` section below, its door and blast radius called from the diff as it stands now.
++- **The way there** is never described: no batches, cards, forks, the Master, verify gates, glyph deviations or review rounds.
++  Naming a module the change touches is fine.
++- **The tooling's names.**
++  The reader knows nothing of the tooling that wrote the change.
++  The description names nothing of it that the repository itself does not hold:
++  not LoomYard or lym, the board or a board entry, the task, the Sketch or the decision record, the parent or an orch, the scoper, a gate, a tier or a perch.
++  It never points at the scope by its numbering, as "item 3 of the task" does, and never reports what the parent recorded or ruled:
++  it states the requirement or the decision itself.
++  `## Forbidden terms` below names the check that refuses a line holding such a term.
++- **Figures.**
++  A claim that a result agrees with a reference, or that the change improves one,
++  carries before and after figures from the current code, taken from the change's commits or its regression check.
++  A claim with none is left out.
++- **Credits.** No `Co-Authored-By` line and no credit lines: the landing appends the credit block.
++
++### A beam's description
++
++A beam's description is the title and body of the beam's pull request, rewritten as its members land.
++It follows the rules above, with these in place of the body's list:
++
++- It states the end result, what the beam ended up with, never the way there,
++  and never lists the decisions made along the way, from the project record or elsewhere.
++- It lists every member pull request by its number, so a reader can follow each step to the result on its own.
++- Its `## Merge danger` section is called for the beam's whole landing.
++
+ ## Merge danger
+ 
+ A change description's body holds a `## Merge danger` section.
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index e1d0260da..2314e8c8f 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -22,16 +22,10 @@ The contract is split by need; read the file that covers what you are doing.
+ 
+ ## What a card is
+ 
+-The smallest change that:
+-
+-1. **Builds on its own** — the whole module builds immediately after the card's commit,
+-   so no card references a symbol no earlier card creates.
+-2. **Is independently committable** — a meaningful, revertible git commit on its own.
+-3. **Carries the coverage for any new behavior it introduces**; the card's own targets include the test that covers it.
+-   Pure refactors and renames may rely on existing tests.
+-   A stencil's static prose is not behavior a test covers;
+-   a stencil card carries a test only when it changes one of these:
+-   a marker, a value Go fills, reads or names, a fragment Go chooses, or a rule a scan across stencils checks.
++What a card is, the smallest change that builds on its own, commits on its own and carries the coverage for what it introduces,
++is the `### What a card is` section of the plan-format block `loom-block-plan-format`, which the plan writer's prompt carries.
++That block is deployed as `loom/loom-block-plan-format.md` under the hub's stencils directory, the Bolt checkout's `_lym/stencils/`.
++This spec does not restate it.
+ 
+ The card is the plan's unit.
+ How webster groups cards into batches is no card property; `internal/batcher`'s package doc describes it.
+@@ -244,20 +238,8 @@ A later card naming the moved file at its new path therefore gets a false `path-
+ reorder the cards, or name the pre-move path.
+ 
+ A plan with any `Rename` group carries `## Rename mechanic` in `00-overview.md` (`rename-mechanic-missing`).
+-The section is reproduced verbatim:
+-
+-```markdown
+-## Rename mechanic
+-
+-1. For a file pair (both sides file self glyphs or paths), run `git mv <old> <new>` FIRST, before any other change to the moved file.
+-2. Then make ONLY surgical edits (package declaration, imports, identifier
+-   retargeting) — no unrelated rewrites.
+-3. A genuinely new file with no predecessor belongs in a separate `Create` card, never folded
+-   into the `Rename` pair.
+-4. Never write the relocated file from scratch and delete the original — that loses
+-   git history exactly as an unstructured create+delete pair would.
+-5. For a symbol pair, run the hub's structure-aware rename tool the implementer prompt names (`language.rename_tools`), never a text or regex replace, then grep for zero remaining old-name references and confirm the symbol's doc comment opening names the new name.
+-```
++The section is reproduced verbatim from the stencil `loom-fragment-rename-mechanic`, which the plan writer's prompt carries.
++That stencil is deployed as `loom/loom-fragment-rename-mechanic.md` under the hub's stencils directory, the Bolt checkout's `_lym/stencils/`.
+ 
+ A hub with an empty `language.rename_tools` list cannot run a symbol pair (`rename-tool-missing`).
+ Before a batch holding a symbol pair begins, each `language.rename_checks` command runs from the worktree root;
+@@ -452,7 +434,7 @@ Tests and help text are updated, and the row mapper is relocated ahead of a late
+ 
+ ## Rename mechanic
+ 
+-<the canonical section above, verbatim>
++<the section the stencil loom-fragment-rename-mechanic holds, verbatim>
+ ```
+ 
+ `_lym/plan/01-json-row-type.md`:
+diff --git a/contracts/specs/specs.go b/contracts/specs/specs.go
+index a24be4e14..2bb7778cb 100644
+--- a/contracts/specs/specs.go
++++ b/contracts/specs/specs.go
+@@ -35,11 +35,16 @@ var LoomPlanCSharpSpec []byte
+ var LoomPartsSpec []byte
+ 
+ // LoomFinalSummarySpec is the final-summary format contract's shipped-default content.
+-// Every producer of a task's final summary writes against its format and validation, and its consumers parse it.
++// Every producer of a task's final summary writes against its format, validation and content rules.
++// Its consumers parse it.
++// Its writers and reviewers read it through `lym loom description-rules`, or by its deployed path.
+ //
+ //go:embed loom-final-summary-spec.md
+ var LoomFinalSummarySpec []byte
+ 
++// LoomFinalSummarySpecName is the registered name of the final-summary spec, which a reader passes to stencilstore.
++const LoomFinalSummarySpecName = "loom-final-summary-spec"
++
+ // LoomDiscussionSpec is the decision-record, support-log and relevant-list format contract's shipped-default content.
+ // Every writer of these files writes against its format, and internal/discussionparser checks it.
+ //
+@@ -104,7 +109,7 @@ var entries = []registryEntry{
+ 	{"loom-plan-checks-spec", &LoomPlanChecksSpec},
+ 	{"loom-plan-csharp-spec", &LoomPlanCSharpSpec},
+ 	{"loom-parts-spec", &LoomPartsSpec},
+-	{"loom-final-summary-spec", &LoomFinalSummarySpec},
++	{LoomFinalSummarySpecName, &LoomFinalSummarySpec},
+ 	{"loom-discussion-spec", &LoomDiscussionSpec},
+ 	{"landing-fixer-report-spec", &LandingFixerReportSpec},
+ 	{"landing-fix-review-spec", &LandingFixReviewSpec},
+diff --git a/contracts/stencils/beam/beam-template-describe.md b/contracts/stencils/beam/beam-template-describe.md
+index 819111d9a..ca2efe4aa 100644
+--- a/contracts/stencils/beam/beam-template-describe.md
++++ b/contracts/stencils/beam/beam-template-describe.md
+@@ -14,7 +14,6 @@
+ You rewrite the change description of beam `{{.slug}}`.
+ A member has landed in it since the description was recorded.
+ The description is the title and body of the beam's pull request.
+-Its reader is a reviewer who knows the codebase but has not followed the beam.
+ You start cold: everything you know comes from the sources below.
+ 
+ ## What to read
+@@ -32,19 +31,9 @@ You start cold: everything you know comes from the sources below.
+ ## What to write
+ 
+ Write one file, `{{.draft_path}}`, rewritten whole.
+-Follow the format of the final-summary spec (`loom-final-summary-spec.md`), with these content rules:
+-
+-1. The end result: what the beam ended up with, never the way there.
+-2. Every member pull request, listed by its number, so a reader can follow each step to the result on its own.
+-3. A Merge danger section called for the beam's whole landing.
+-
+-Never list the decisions made along the way, from the project record or elsewhere.
+-Never describe how the work was run.
+-Write no `Co-Authored-By` line and no credit lines.
+-
+-The reader knows this repository and nothing of the tooling that wrote the change.
+-Name nothing of that tooling that the repository itself does not hold: not LoomYard or lym, the board or a board entry, the task, the Sketch or the decision record, the parent or an orch, the scoper, a gate, a tier or a perch.
+-Never point at the scope by its numbering, as "item 3 of the task" does, and never report what the parent recorded or ruled: state the requirement or the decision itself.
++Before you write, run `lym loom description-rules` and read what it prints, the final-summary spec:
++it holds the format and the content rules every change description follows, its section on a beam's description included,
++and this prompt restates none of it.
+ 
+ ## Rules
+ 
+diff --git a/contracts/stencils/burler/burler-review-format.md b/contracts/stencils/burler/burler-review-format.md
+index 383ee5c66..46dce1ebf 100644
+--- a/contracts/stencils/burler/burler-review-format.md
++++ b/contracts/stencils/burler/burler-review-format.md
+@@ -4,7 +4,8 @@
+      `composeReviewPrompt` and `composeFixPrompt` (internal/burlerengine/prompt.go) read it from there at call time.
+      They render it unchanged into each half's instruction directory.
+      The reviewer step names its path as the format it writes; the fixer seat names its path as the format it reads.
+-     It carries no marker, so it names no path of either half. -->
++     It carries no marker, so it names no path of either half.
++     It includes loom-fragment-run-limits, the steps a run is refused, which a fix never asks for. -->
+ 
+ ## Review-file format
+ 
+@@ -55,12 +56,8 @@ Frontmatter rules, all strict:
+   the fixer makes no second checkout, and an installed binary is no build of a known commit.
+   A finding that needs such a figure is raised as class `decision`,
+   with a `fix` that names the figure, the commit it is taken at and why the target needs it, so the finding reaches the run's parent.
+-- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
+-  or of any hub its own hub does not list in `creel.sandbox_hubs`: a task session's write there is refused.
+-  A hub so listed takes the write from the run in that hub's prime worktree.
+-  That hub still refuses the run a write of its `creel` config.
+-  The hub orch or the operator applies such a write from the prime worktree.
+-  A finding that needs a refused write is raised as class `decision`,
++- A `fix` never asks for a step `## What a run is refused` below refuses.
++  A finding that needs a refused config write is raised as class `decision`,
+   with a `fix` that names the setting and its value for the hub orch or the operator to apply from the prime worktree.
+ - A finding on an aggregate, such as a net count of lines, names in its `fix` the measurable bar that closes it, the count it starts from and the target,
+   and the candidates you read and verified to reach it, each by location.
+@@ -122,3 +119,5 @@ When you departed from a focus directive this round, add a `## Focus departures`
+ Write one entry per departed directive, quoting the directive and giving your reason for departing.
+ Omit the section when you departed from none.
+ The section is prose and never a frontmatter key — the frontmatter schema above is unchanged.
++
++{{template "loom-fragment-run-limits"}}
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index 6f576808b..43db22dac 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -78,14 +78,9 @@ Check whether landed work, another board entry or another run overtook or contra
+ 
+ ## Step 5 — Write the change description
+ 
+-Write the change description, `{{.description_path}}`, in the format the final-summary spec defines at `{{.specs_dir}}/loom/loom-final-summary-spec.md`.
++Write the change description, `{{.description_path}}`, by the format and content rules of the final-summary spec at `{{.specs_dir}}/loom/loom-final-summary-spec.md`.
+ Take its path from `lym loom output-paths` right before you write it, as a stop report too.
+-Read that spec for the format; it is authoritative and this prompt does not restate it.
+-Write the description for a reviewer who knows the codebase but has not seen this session, and never describe the session's own process.
+-That reviewer knows nothing of the tooling that ran this session: name nothing of it that the repository itself does not hold, such as LoomYard, lym, the board, the task, the Sketch, the decision record, the parent, an orch, a gate or a tier, and never "item N of the task"; state the requirement or the decision itself.
+-Close it with the `## Merge danger` section the spec defines, its door and blast radius called from your diff.
+-A claim that a result agrees with a reference, or that the change improves one, carries before and after figures from the current code, taken from your commits or the drift verdict.
+-Leave out a claim that has none.
++Read that spec before you write; it is authoritative and this prompt does not restate it.
+ 
+ Before handing off, run `lym loom validate-description` and fix every finding it reports.
+ A clean `validate-description` run is the last thing you do before you end your turn.
+@@ -99,26 +94,19 @@ On that line, or when a message from your parent carries a correction, re-read t
+ When the message names a correction the record does not yet hold, ask your parent to record it, follow the message meanwhile, and name it as an unrecorded parent correction in the change description's design decisions.
+ You never run `lym loom decision add` yourself; the verb refuses a task session.
+ 
+-A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
+-and on any hub its own hub does not list in `creel.sandbox_hubs`.
+-A hub so listed takes the write from the run in that hub's prime worktree.
+-That hub still refuses the run a write of its `creel` config.
+-The hub orch or the operator applies such a write from the prime worktree.
+-No step makes a refused write: when the record asks the run for one, leave it out and ask your parent to record that the hub orch or the operator applies it from the prime worktree.
++{{template "loom-fragment-run-limits"}}
++
++No step crosses a limit above.
++When the record asks the run for a refused config write, leave it out and ask your parent to record that the hub orch or the operator applies it from the prime worktree.
+ With no parent to ask, stop and report the write.
+ 
+-No step changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
+-The landing's status write, a `run_settings` write, a step that writes another board entry and a step that changes the board module's code stay allowed.
+-A follow-up you file goes on the board as a note, never as a task, and you never promote a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one, except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
+-When the board entry or the decision record asks for such a step, leave it out from the start and ask your parent to record the drop with `lym loom decision add`.
++When the board entry or the decision record asks for a step that changes this task's own board entry, leave it out from the start and ask your parent to record the drop.
+ Until the record carries that `Added after Discussion` entry, name the omission in the change description's design decisions as an unrecorded parent correction.
+ Once the entry exists, the omission is no deviation from the amended board entry.
+-Once a Code-Review round has run, no entry can record the drop:
+-your parent records it as a ruling with `lym loom decision rule`, and the omission stays named in the design decisions.
++Once a Code-Review round has run, your parent's ruling records the drop, and the omission stays named in the design decisions.
+ With no parent to ask, stop and report the step,
+ unless a parent's ruling in the record's `## Rulings` section says the scope is closed and files the drop: then leave the step out and name it.
+-The route admits a drop of an own-entry step only: no other step is left out through it.
+-A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.{{.sealed_expectation}}{{.bug_entry}}
++The route admits a drop of an own-entry step only: no other step is left out through it.{{.sealed_expectation}}{{.bug_entry}}
+ 
+ {{template "loom-fragment-test-economy"}}
+ 
+diff --git a/contracts/stencils/engine/claude/subagent-lookups.md b/contracts/stencils/engine/claude/subagent-lookups.md
+index 2c7ba1771..3347444b2 100644
+--- a/contracts/stencils/engine/claude/subagent-lookups.md
++++ b/contracts/stencils/engine/claude/subagent-lookups.md
+@@ -5,3 +5,5 @@
+      It declares one required marker, {{.subagent_model}}, the model each fresh subagent runs on. -->
+ Send the independent ones as one batch to fresh subagents through the Agent tool, each with `subagent_type: "general-purpose"` and `model: "{{.subagent_model}}"`, all launched together in one message.
+ Give each Agent call the `effort`, and each prompt the no-`cd` brief, that the subagent passage of your system prompt names.
++A fresh subagent sees none of this session, so each prompt carries its whole question and asks for a short answer naming files and the spans or members that answer it.
++A fork does not serve here: it inherits this session's whole context.
+diff --git a/contracts/stencils/engine/codex/subagent-lookups.md b/contracts/stencils/engine/codex/subagent-lookups.md
+index 560c7ba21..282a36723 100644
+--- a/contracts/stencils/engine/codex/subagent-lookups.md
++++ b/contracts/stencils/engine/codex/subagent-lookups.md
+@@ -5,3 +5,5 @@
+      It declares no marker: each fresh subagent runs on the session's own model. -->
+ Send the independent ones as one batch to fresh subagents, each spawned with `spawn_agent` and `fork_turns: "none"`, all spawned together, then wait for every one with `wait_agent`.
+ Give each `spawn_agent` call the `reasoning_effort`, and each prompt the no-`cd` brief, that the subagent passage of your developer instructions names, and leave its `model` unset.
++A fresh subagent sees none of this session, so each prompt carries its whole question and asks for a short answer naming files and the spans or members that answer it.
++A subagent spawned with its parent's turns does not serve here: it inherits this session's whole context.
+diff --git a/contracts/stencils/jobtexts_list_test.go b/contracts/stencils/jobtexts_list_test.go
+index b98b915b9..7302cae49 100644
+--- a/contracts/stencils/jobtexts_list_test.go
++++ b/contracts/stencils/jobtexts_list_test.go
+@@ -6,66 +6,58 @@ package stencils
+ // A key is the set's text names, sorted and joined by repeatedSetSeparator.
+ // An entry is only ever lowered or removed: a change that merges a job's copies takes its lines off.
+ var repeatedLineList = map[string]int{
+-	"autonomy-answerer + beam-template-piecer":                                                                                         1,
+-	"autonomy-kind-notice + orch-role":                                                                                                 1,
+-	"autonomy-verdict-info + autonomy-verdict-operator + autonomy-verdict-orch":                                                        1,
+-	"autonomy-verdict-operator + autonomy-verdict-orch":                                                                                1,
+-	"beam-fragment-board-tidy-upkeep + darn-fragment-make-change + weaver-template-batch + webster-body-implementer":                   1,
+-	"beam-template-describe + landing-template-describe":                                                                               3,
+-	"beam-template-describe + orch-role-beams":                                                                                         1,
+-	"bouncer-fragment-decide-capped + bouncer-fragment-decide-open":                                                                    1,
+-	"bouncer-fragment-parent-review + burler-parent-consolidation + landing-template-describe-review + seat-directive-assistant-chair": 1,
+-	"bouncer-fragment-parent-review + burler-parent-consolidation":                                                                     1,
+-	"bouncer-template-judge + bouncer-template-seed + harden-template-seed":                                                            2,
+-	"bouncer-template-judge + bouncer-template-seed":                                                                                   1,
+-	"burler-fix-self-check + twill-directive":                                                                                          6,
+-	"burler-review-format + darn-template-write + loom-rubric-discussion-review + loom-rubric-plan-review + loom-template-discussion + loom-template-plan":                                1,
+-	"burler-review-format + darn-template-write + loom-template-discussion + loom-template-plan":                                                                                          2,
+-	"burler-template-assist-reviewer + burler-template-assist-reviewer-fanned + burler-template-reviewer + burler-template-reviewer-assisted":                                             2,
+-	"burler-template-assist-reviewer + burler-template-assist-reviewer-fanned":                                                                                                            2,
++	"autonomy-answerer + beam-template-piecer":                                                                                                1,
++	"autonomy-kind-notice + orch-role":                                                                                                        1,
++	"autonomy-verdict-info + autonomy-verdict-operator + autonomy-verdict-orch":                                                               1,
++	"autonomy-verdict-operator + autonomy-verdict-orch":                                                                                       1,
++	"beam-fragment-board-tidy-upkeep + darn-fragment-make-change + weaver-template-batch + webster-body-implementer":                          1,
++	"beam-template-describe + landing-template-describe":                                                                                      1,
++	"bouncer-fragment-decide-capped + bouncer-fragment-decide-open":                                                                           1,
++	"bouncer-fragment-parent-review + burler-parent-consolidation + landing-template-describe-review + seat-directive-assistant-chair":        1,
++	"bouncer-fragment-parent-review + burler-parent-consolidation":                                                                            1,
++	"bouncer-template-judge + bouncer-template-seed + harden-template-seed":                                                                   2,
++	"bouncer-template-judge + bouncer-template-seed":                                                                                          1,
++	"burler-fix-self-check + twill-directive":                                                                                                 6,
++	"burler-template-assist-reviewer + burler-template-assist-reviewer-fanned + burler-template-reviewer + burler-template-reviewer-assisted": 2,
++	"burler-template-assist-reviewer + burler-template-assist-reviewer-fanned":                                                                2,
+ 	"burler-template-fixer + gatefix-frame-cold + landing-template-conflict + landing-template-fixer + weaver-template-batch + webster-body-implementer + webster-prefix-verify-fix-fork": 1,
+ 	"burler-template-fixer + gatefix-frame-cold + landing-template-fixer + weaver-template-batch + webster-body-implementer + webster-prefix-verify-fix-fork":                             2,
+-	"burler-template-reviewer + burler-template-reviewer-assisted":                                                                                                                        4,
+-	"darn-fragment-make-change + darn-fragment-make-change-gated":                                                                                                                         36,
+-	"darn-fragment-make-change + webster-body-implementer":                                                                                                                                1,
+-	"darn-template-write + drift-template-expect + loom-template-ahead-check":                                                                                                             1,
+-	"darn-template-write + loom-template-discussion + loom-template-plan":                                                                                                                 2,
+-	"friction-directive-implementer + friction-directive-interview + friction-directive-orchestrator":                                                                                     2,
+-	"friction-directive-implementer + friction-directive-orchestrator":                                                                                                                    1,
+-	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards + weaver-body-verify-fix + webster-body-verify-fix":                                                                      1,
+-	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards + webster-body-implementer + webster-body-verify-fix":                                                                    1,
+-	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards":                                                                                                                         2,
+-	"gatefix-body-card + gatefix-body-darn":                                                                                                                                               1,
+-	"gatefix-body-darn + gatefix-body-discussion + gatefix-body-plan":                                                                                                                     1,
+-	"gatefix-body-darn + gatefix-body-guards + weaver-body-verify-fix":                                                                                                                    1,
+-	"gatefix-body-darn + gatefix-body-guards + webster-body-verify-fix":                                                                                                                   1,
+-	"gatefix-body-darn + gatefix-body-guards":                                                                                                                                             2,
+-	"gatefix-body-darn + webster-body-verify-fix":                                                                                                                                         1,
+-	"gatefix-body-discussion + gatefix-body-plan":                                                                                                                                         2,
+-	"loom-block-plan-cards + loom-plan-spec":                                                                                                                                              6,
+-	"loom-block-plan-cards + loom-rubric-plan-review":                                                                                                                                     3,
+-	"loom-block-plan-format + loom-plan-spec":                                                                                                                                             1,
+-	"loom-fragment-parts-light + loom-fragment-parts-medium":                                                                                                                              1,
+-	"loom-fragment-self-check-discussion + loom-fragment-self-check-plan":                                                                                                                 3,
+-	"loom-rubric-code-review + loom-rubric-code-review-brief + loom-rubric-discussion-review + loom-rubric-plan-review":                                                                   1,
+-	"loom-rubric-code-review + loom-rubric-discussion-review + loom-rubric-plan-review":                                                                                                   2,
+-	"loom-rubric-discussion-review + loom-rubric-plan-review":                                                                                                                             1,
+-	"loom-template-arbiter + shed-template-tackler":                                                                                                                                       1,
+-	"loom-template-discussion + loom-template-discussion-advisor":                                                                                                                         1,
+-	"loom-template-discussion + raddle-template-agent":                                                                                                                                    1,
+-	"loom-template-part-writer + loom-template-parts + loom-template-parts-chair":                                                                                                         1,
+-	"loom-template-part-writer + loom-template-parts-chair + loom-template-plan":                                                                                                          1,
+-	"loom-template-part-writer + loom-template-parts-chair":                                                                                                                               1,
+-	"loom-template-part-writer + loom-template-plan":                                                                                                                                      1,
+-	"loom-template-parts-chair + loom-template-plan":                                                                                                                                      1,
+-	"orch-role-beams + orch-role-intake + orch-role-triage":                                                                                                                               1,
+-	"orch-role-code-review + orch-role-record-review":                                                                                                                                     3,
+-	"pattern-directive-fixer + pattern-directive-judge":                                                                                                                                   1,
+-	"plugins/ly/skills/distill/SKILL.md + plugins/ly/skills/refresh/SKILL.md":                                                                                                             1,
+-	"seat-directive-assistant + seat-directive-assistant-fanned":                                                                                                                          2,
+-	"seat-directive-chair + seat-directive-writer-chair":                                                                                                                                  1,
+-	"shed-template-driver-notify + shed-template-driver-notify-watched":                                                                                                                   2,
+-	"twill-writer-fork + twill-writer-fork-gated":                                                                                                                                         17,
+-	"weaver-body-verify-fix + webster-body-verify-fix":                                                                                                                                    6,
+-	"weaver-template-batch + webster-body-implementer":                                                                                                                                    6,
++	"burler-template-reviewer + burler-template-reviewer-assisted":                                                      4,
++	"darn-fragment-make-change + darn-fragment-make-change-gated":                                                       36,
++	"darn-fragment-make-change + webster-body-implementer":                                                              1,
++	"darn-template-write + drift-template-expect + loom-template-ahead-check":                                           1,
++	"friction-directive-implementer + friction-directive-interview + friction-directive-orchestrator":                   2,
++	"friction-directive-implementer + friction-directive-orchestrator":                                                  1,
++	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards + weaver-body-verify-fix + webster-body-verify-fix":    1,
++	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards + webster-body-implementer + webster-body-verify-fix":  1,
++	"gatefix-body-card + gatefix-body-darn + gatefix-body-guards":                                                       2,
++	"gatefix-body-card + gatefix-body-darn":                                                                             1,
++	"gatefix-body-darn + gatefix-body-discussion + gatefix-body-plan":                                                   1,
++	"gatefix-body-darn + gatefix-body-guards + weaver-body-verify-fix":                                                  1,
++	"gatefix-body-darn + gatefix-body-guards + webster-body-verify-fix":                                                 1,
++	"gatefix-body-darn + gatefix-body-guards":                                                                           2,
++	"gatefix-body-darn + webster-body-verify-fix":                                                                       1,
++	"gatefix-body-discussion + gatefix-body-plan":                                                                       2,
++	"loom-block-plan-cards + loom-plan-spec":                                                                            2,
++	"loom-fragment-parts-light + loom-fragment-parts-medium":                                                            1,
++	"loom-fragment-self-check-discussion + loom-fragment-self-check-plan":                                               3,
++	"loom-rubric-code-review + loom-rubric-code-review-brief + loom-rubric-discussion-review + loom-rubric-plan-review": 1,
++	"loom-rubric-code-review + loom-rubric-discussion-review + loom-rubric-plan-review":                                 2,
++	"loom-template-arbiter + shed-template-tackler":                                                                     1,
++	"loom-template-discussion + loom-template-discussion-advisor":                                                       1,
++	"loom-template-part-writer + loom-template-parts + loom-template-parts-chair":                                       1,
++	"loom-template-part-writer + loom-template-parts-chair + loom-template-plan":                                        1,
++	"loom-template-part-writer + loom-template-parts-chair":                                                             1,
++	"loom-template-part-writer + loom-template-plan":                                                                    1,
++	"loom-template-parts-chair + loom-template-plan":                                                                    1,
++	"orch-role-beams + orch-role-intake + orch-role-triage":                                                             1,
++	"orch-role-code-review + orch-role-record-review":                                                                   3,
++	"pattern-directive-fixer + pattern-directive-judge":                                                                 1,
++	"plugins/ly/skills/distill/SKILL.md + plugins/ly/skills/refresh/SKILL.md":                                           1,
++	"seat-directive-assistant + seat-directive-assistant-fanned":                                                        2,
++	"seat-directive-chair + seat-directive-writer-chair":                                                                1,
++	"shed-template-driver-notify + shed-template-driver-notify-watched":                                                 2,
++	"twill-writer-fork + twill-writer-fork-gated":                                                                       17,
++	"weaver-body-verify-fix + webster-body-verify-fix":                                                                  6,
++	"weaver-template-batch + webster-body-implementer":                                                                  6,
+ }
+diff --git a/contracts/stencils/jobtexts_test.go b/contracts/stencils/jobtexts_test.go
+index 4a98ab77a..fbf3f5cb6 100644
+--- a/contracts/stencils/jobtexts_test.go
++++ b/contracts/stencils/jobtexts_test.go
+@@ -71,6 +71,47 @@ var jobPhraseRows = []jobPhraseRow{
+ 		},
+ 		phrases: editRulePhrases,
+ 	},
++	{
++		job:     "what a run is refused",
++		owner:   "loom-fragment-run-limits",
++		owns:    ownedBy("loom-fragment-run-limits"),
++		phrases: []string{"lists as hub-wide", "refuses a run's agent that creates or promotes", "holds the tmux tests"},
++	},
++	{
++		job:     "the change description's content",
++		owner:   "loom-final-summary-spec",
++		owns:    ownedBy("loom-final-summary-spec"),
++		phrases: []string{"item 3 of the task", "at most 72 characters"},
++	},
++	{
++		job:     "what every plan card keeps",
++		owner:   "loom-fragment-card-claims",
++		owns:    ownedBy("loom-fragment-card-claims"),
++		phrases: []string{"who reads or writes a field or value"},
++	},
++	{
++		job:     "the rename mechanic",
++		owner:   "loom-fragment-rename-mechanic",
++		owns:    ownedBy("loom-fragment-rename-mechanic"),
++		phrases: []string{"zero remaining old-name"},
++	},
++	{
++		job:     "what a design agent may write",
++		owner:   "loom-fragment-design-write-limits",
++		owns:    ownedBy("loom-fragment-design-write-limits"),
++		phrases: []string{"counts as editing it"},
++	},
++	{
++		job:     "a raddle proposal's field forms",
++		owner:   "raddle-proposal-spec",
++		owns:    ownedBy("raddle-proposal-spec"),
++		phrases: []string{"not four darns", "crosses the <name> boundary"},
++	},
++}
++
++// ownedBy returns an owns function that accepts the one text keyed owner.
++func ownedBy(owner string) func(name string) bool {
++	return func(name string) bool { return name == owner }
+ }
+ 
+ // jobTexts returns the agent-facing body of every text lym ships to agents.
+diff --git a/contracts/stencils/landing/landing-template-conflict.md b/contracts/stencils/landing/landing-template-conflict.md
+index 47443c670..8aa5418b6 100644
+--- a/contracts/stencils/landing/landing-template-conflict.md
++++ b/contracts/stencils/landing/landing-template-conflict.md
+@@ -1,7 +1,8 @@
+ <!-- This is the landing conflict-resolution session's entire instruction set.
+      It is shipped as an embedded default in the top-level stencils package (stencils/stencils.go),
+      seeded to the Bolt checkout's `_lym/stencils/landing/`.
+-     mergeresolve's spec builder reads it from there at call time and fills it through internal/stencil.
++     mergeresolve's spec builder reads it from there at call time through internal/stencilstore.ReadForEngine,
++     which writes the loom-fragment-tooling-names fragment it includes in place, and fills it through internal/stencil.
+      It hands the result to shuttle as the resolving agent's whole prompt.
+      Every marker below is a top-level {{.X}} substitution, and stencil.Fill requires each to be non-empty.
+      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
+@@ -43,10 +44,10 @@ Never run `git` in any form — resolving a path means editing its file content,
+ Edit a file outside the listed paths only when the merged tree would otherwise stop building or its tests would fail, and only to keep it building and passing.
+ Create no new file: a file you add is never part of the merge, and it halts the merge as stuck.
+ 
+-A line you write into a repository file names nothing of the tooling that runs this session which the repository itself does not already hold, such as LoomYard or lym, a task or a gate: state the requirement itself.
+-
+ Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+ 
++{{template "loom-fragment-tooling-names"}}
++
+ ## The report — your terminal act
+ 
+ Once every listed path above has been resolved, write a short report to:
+diff --git a/contracts/stencils/landing/landing-template-describe-review.md b/contracts/stencils/landing/landing-template-describe-review.md
+index 3353aa4ab..03001edd5 100644
+--- a/contracts/stencils/landing/landing-template-describe-review.md
++++ b/contracts/stencils/landing/landing-template-describe-review.md
+@@ -15,7 +15,7 @@
+ {{template "seat-directive-assistant"}}
+ 
+ Another session writes the change description for task `{{.slug}}` at `{{.description_path}}`.
+-It becomes the pull request's title and body and the landing commit's message, read by a reviewer who knows the codebase and nothing of the tooling that wrote the change.
++That text becomes the title and body of the pull request, and the message of the landing commit.
+ Your one job is to review that text and report what is wrong with it; the writer reads your report and fixes the description.
+ Never edit the description, and never run a git command that changes the repository.
+ 
+@@ -35,14 +35,15 @@ Read these first, and the description last, so you review the text as the writer
+ - The diff, read as `git diff {{.merge_base}} {{.task_branch}}`.
+ - The run records, as the source of measured figures and of items to check by hand; `(none)` means the run has none:
+ {{.run_record_paths}}
++- The rules the description follows: run `lym loom description-rules`, which prints the final-summary spec.
+ - The description, `{{.description_path}}`.
+ 
+ ## What to check
+ 
+ Report a finding for each of these you find:
+ 
+-1. A term of the tooling that wrote the change, which the repository itself does not hold: LoomYard or lym, the board or a board entry, the task, the Sketch or the decision record, the parent or an orch, the scoper, a gate, a tier or a perch, a pointer to the scope by its numbering such as "item 3 of the task", or a report of what the parent recorded or ruled.
+-2. A claim the diff, the run records or the measured figures do not bear out, or one that says more than they show: a behaviour the code does not have, a test that is not in the diff, a figure with no source, an agreement or improvement stated without before and after figures.
++1. A line that breaks a content rule of the final-summary spec, such as a term of the tooling that wrote the change or a title past its cap.
++2. A claim the diff, the run records or the measured figures do not bear out, or one that says more than they show: a behaviour the code does not have, a test that is not in the diff, a figure with no source.
+ 3. A deliverable the scope says the description states, and the description leaves out: a figure, a decision, an item to check by hand, a `Closes #N` line for an issue the scope resolves.
+ 4. A `## Merge danger` door or blast radius the diff does not bear out.
+ 
+diff --git a/contracts/stencils/landing/landing-template-describe.md b/contracts/stencils/landing/landing-template-describe.md
+index 38a6000d7..e54da9423 100644
+--- a/contracts/stencils/landing/landing-template-describe.md
++++ b/contracts/stencils/landing/landing-template-describe.md
+@@ -14,7 +14,7 @@
+ {{.edit_directive}}
+ 
+ You are writing the single change description for task `{{.slug}}`.
+-It becomes the pull request's title and body and the landing commit's message, so it is written for a reviewer who knows the codebase but has not seen the run that produced the change.
++It becomes the pull request's title and body and the landing commit's message.
+ The change may have been fixed after an earlier description was written, so describe the diff as it stands now.
+ 
+ ## What to read
+@@ -46,26 +46,9 @@ Never list as an item to check or run by hand a regression compare this check se
+ 
+ ## What to write
+ 
+-Write exactly one file, `{{.description_path}}`, in the format of the final-summary spec (`loom-final-summary-spec.md`):
+-
+-1. A first line `# <title>`, the title at most 72 characters.
+-2. A body for the reader described above, covering:
+-   - what changes for the user or the code, and why;
+-   - one `Closes #N` line per issue the task resolves;
+-   - the design decisions a reviewer needs to know;
+-   - anything to check or run by hand that was not run;
+-   - last, the `## Merge danger` section the spec defines, its door and blast radius called from the diff as it stands now.
+-
+-Never describe the pipeline's process: no batches, cards, forks, the Master, verify gates, glyph deviations or review rounds.
+-Naming a module is fine when the change touches it.
+-
+-The reader knows this repository and nothing of the tooling that wrote the change.
+-Name nothing of that tooling that the repository itself does not hold: not LoomYard or lym, the board or a board entry, the task, the Sketch or the decision record, the parent or an orch, the scoper, a gate, a tier or a perch.
+-Never point at the scope by its numbering, as "item 3 of the task" does, and never report what the parent recorded or ruled: state the requirement or the decision itself.
+-`lym loom validate-description` names each line that matches one of the hub's forbidden terms; rewrite such a line in the repository's own words.
+-
+-A claim that a result agrees with a reference, or that the change improves one, carries before and after figures from the current code, taken from the commits or the regression check.
+-Leave out a claim that has none.
++Write exactly one file, `{{.description_path}}`.
++Before you write, run `lym loom description-rules` and read what it prints, the final-summary spec:
++it holds the format and the content rules every change description follows, and this prompt restates none of it.
+ 
+ {{template "seat-directive-assistant-chair"}}
+ 
+@@ -80,7 +63,6 @@ When its end marker reads anything other than `done`, or its report approves, yo
+ 
+ ## Rules
+ 
+-- Write no `Co-Authored-By` line and no credit lines — the landing step appends the configured credit block itself.
+ - Never commit, and never run any git command that changes the repository.
+ - Change no file but the description, even a code comment the diff shows to be wrong: name such a defect in the description instead.
+   When lym holds your turn end over uncommitted or untracked paths of the worktree, you changed them:
+diff --git a/contracts/stencils/loom/loom-block-plan-cards.md b/contracts/stencils/loom/loom-block-plan-cards.md
+index d9134b5d4..3f14a8d53 100644
+--- a/contracts/stencils/loom/loom-block-plan-cards.md
++++ b/contracts/stencils/loom/loom-block-plan-cards.md
+@@ -4,8 +4,9 @@
+      so it declares two required markers: {{.specs_dir}} and {{.gate_tiers}}.
+      It names no step of the stencil around it;
+      each including stencil states its own rule for the lines this block leaves out.
+-     Its test rules point at the `## Test economy` heading of loom-fragment-test-economy, which each including stencil includes,
+-     since a block's own includes would resolve two levels deep. -->
++     Its test rules point at the `## Test economy` heading of loom-fragment-test-economy, which each including stencil includes.
++     It includes loom-fragment-card-claims and loom-fragment-rename-mechanic, a second level of fragments,
++     so neither of those may include a fragment of its own. -->
+ 
+ A symbol `Rename` needs the hub's `language.rename_tools`; the plan gate refuses one when the list is empty.
+ 
+@@ -48,29 +49,11 @@ A `**Custom:**` group may not be combined with a group of a different type.
+ A card that introduces a new verb, flag, escape hatch or routing edge, or removes, downgrades or makes bypassable a guard, states in its `**Intent:**` what the change can now skip or let through and what bounds it.
+ Plan-Review flags one left unbounded.
+ 
+-A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes.
+-It names a test that reaches the refusal only where `## Test economy` gives the refusal a test of its own.
+-A propagated raw I/O error, which `refusal-spec.md` exempts as transient, needs no named input and no test.
+-A branch that upstream validation already rules out is not prescribed: drop it, or, when it guards an invariant, write it as a fail-loud wiring guard in `refusal-spec.md`'s sense, which takes no reaching test.
+-
+ A card whose `**Intent:**` covers every instance of one kind across the repository lists every file holding one.
+ Its Intent names the repository search that found them, so a reviewer can re-run it to prove the list complete.
+ 
+-Each claim a card makes about the code is one you read in the code:
+-who reads or writes a field or value, through every function on the call chain;
+-whether a member is exported or otherwise visible from the package that uses it, and whether a test or seam can reach it from there;
+-and which input reaches a branch once every check before it passes.
+-No card's rule or claim contradicts another card's, or is made false by another card's change.
+-No card breaks a decision of `00-overview.md`, or a rule of the PATTERN entries that govern the paths it touches.
+-
+-A card that deletes or empties a test file lists in its `**Intent:**` every test the file holds and where each one goes:
+-a card that moves it, an existing test that already covers it, or dropped, with the reason.
+-Read the file whole for that list, never only the rows the card moves.
+-A card that narrows a test's setup states in its `**Intent:**` that every check of the test still holds with the narrower setup,
+-having read each check, not only the one the card changes.
+-
+-When the decision record sets an aggregate goal, such as a net cut of test lines,
+-the overview's `## Shared Decisions` states how the cards reach it: the cards that cut, each one's line budget, and the tests the cards keep.
++No card breaks a rule of the PATTERN entries that govern the paths it touches,
++and every card keeps the rules of `### What every card keeps` below.
+ 
+ A field with no content is omitted entirely — never write a `none` sentinel on any field.
+ 
+@@ -91,23 +74,9 @@ A card's `**Verify:**` is the optional escape hatch for what no gate expresses,
+ A `**Verify:**` line that tests is one `lym gate test --wait` call with a tier list and a scope form, never a raw test command or a target list.
+ See `{{.specs_dir}}/loom/loom-plan-spec.md`'s verify model section for the gates and scope forms themselves — this file does not restate them.
+ 
+-### `## Rename mechanic` — reproduce verbatim when any card is type `Rename`
++{{template "loom-fragment-card-claims"}}
+ 
+-A `Rename` card's bullets are `` `old` -> `new` `` pairs.
+-A genuinely new file with no predecessor belongs in a separate `Create` card, never folded into a `Rename` pair.
+-
+-```markdown
+-## Rename mechanic
+-
+-1. For a file pair (both sides file self glyphs or paths), run `git mv <old> <new>` FIRST, before any other change to the moved file.
+-2. Then make ONLY surgical edits (package declaration, imports, identifier
+-   retargeting) — no unrelated rewrites.
+-3. A genuinely new file with no predecessor belongs in a separate `Create` card, never folded
+-   into the `Rename` pair.
+-4. Never write the relocated file from scratch and delete the original — that loses
+-   git history exactly as an unstructured create+delete pair would.
+-5. For a symbol pair, run the hub's structure-aware rename tool the implementer prompt names (`language.rename_tools`), never a text or regex replace, then grep for zero remaining old-name references and confirm the symbol's doc comment opening names the new name.
+-```
++{{template "loom-fragment-rename-mechanic"}}
+ 
+ ### Minimal skeleton
+ 
+diff --git a/contracts/stencils/loom/loom-block-plan-format.md b/contracts/stencils/loom/loom-block-plan-format.md
+index 9bf6b914a..05e454acc 100644
+--- a/contracts/stencils/loom/loom-block-plan-format.md
++++ b/contracts/stencils/loom/loom-block-plan-format.md
+@@ -14,7 +14,8 @@ Each card is the smallest change that:
+ 3. **Carries the coverage for the behavior it introduces** — the card's own targets include the test that covers it.
+    `verify:` commands are no substitute for test coverage;
+    only pure refactors/renames may rely on existing tests instead.
+-   A stencil's static prose is not behavior a test covers.
++   A stencil's static prose is not behavior a test covers:
++   a stencil card carries a test only when it changes a marker, a value Go fills, reads or names, a fragment Go chooses, or a rule a scan across stencils checks.
+ 4. **Greps for reworded messages** — a card that changes a user-visible message or error text greps the repository for the old text, and every test asserting it joins that card's targets.
+    A stale exact-string assertion then fails on the card that reworded it, under that card's own gate, not at the plan-level gate.
+ 
+diff --git a/contracts/stencils/loom/loom-fragment-arbiter-fix.md b/contracts/stencils/loom/loom-fragment-arbiter-fix.md
+index de86968ff..819578550 100644
+--- a/contracts/stencils/loom/loom-fragment-arbiter-fix.md
++++ b/contracts/stencils/loom/loom-fragment-arbiter-fix.md
+@@ -1,13 +1,13 @@
+ <!-- This is the arbiter's edit rules for a run whose driver lets it fix the stop itself.
+      internal/shedarbiter's Prompt fills {{.worktree}} and {{.run_id}},
+-     then fills the result whole into loom-template-arbiter's edit_scope marker. -->
++     then fills the result whole into loom-template-arbiter's edit_scope marker.
++     It includes loom-fragment-tooling-names for what a line it writes may name. -->
+ 
+ ## Your one fix
+ 
+ You may settle the stop with one fix of your own, made and committed in `{{.worktree}}` before you write the verdict.
+ 
+ - Fix only what the stop needs and the board entry's design and the decision record already settle, in the task's code, tests and docs.
+-- A line you write into the code, tests or docs names nothing of the tooling that runs this session which the repository itself does not already hold, such as LoomYard or lym, a task or a gate: state the requirement itself.
+ - Change the plan, the decision record or a PATTERN entry only through the repair verbs above, never by editing the file.
+ - Never edit under `_lym/` or `.lym/`, which hold the run's records and state, nor any file outside `{{.worktree}}`.
+ - Commit every edit on the branch you found, with a message whose last line is the trailer `Arbiter-Attempt: {{.run_id}}`.
+@@ -22,3 +22,5 @@ You may settle the stop with one fix of your own, made and committed in `{{.work
+ 
+ The driver compares the worktree with the state it recorded when you spawned.
+ An uncommitted change, a switched branch or rewritten history hands the stop on.
++
++{{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/loom/loom-fragment-card-claims.md b/contracts/stencils/loom/loom-fragment-card-claims.md
+new file mode 100644
+index 000000000..ada7ef7b5
+--- /dev/null
++++ b/contracts/stencils/loom/loom-fragment-card-claims.md
+@@ -0,0 +1,34 @@
++<!-- This is the one text of the rules every plan card keeps that the plan writer follows and the plan reviewer checks:
++     claims read in the code, cards against each other and the overview, what a card deletes or narrows,
++     an aggregate goal and a prescribed refusal.
++     loom-block-plan-cards includes it with the bare {{template "loom-fragment-card-claims"}},
++     and loom-rubric-plan-review includes it under its own finding rule.
++     It declares no marker and no engine block. -->
++
++### What every card keeps
++
++- **Claims read in the code.**
++  Each claim a card makes about the code is read in the code it names:
++  who reads or writes a field or value, through every function on the call chain;
++  whether a member is exported or otherwise visible from the package that uses it, and whether a test or seam can reach it from there;
++  and which input reaches a branch once every check before it passes.
++- **Cards against each other and the overview.**
++  No card's rule or claim contradicts another card's, or is made false by another card's change.
++  No card breaks a decision of `00-overview.md`, its `## Shared Decisions` included,
++  such as a test removal that leaves a branch the overview keeps tested with no test.
++- **What a card deletes, empties or narrows.**
++  A card that deletes or empties a test file lists in its `**Intent:**` every test the file holds and where each one goes:
++  a card that moves it, an existing test that already covers it, or dropped, with the reason.
++  The list is made from the whole file, never only the rows the card moves,
++  and a test of an unexported member never goes where it cannot reach the member.
++  A card that narrows a test's setup states in its `**Intent:**` that every check of the test still holds with the narrower setup,
++  each check read, not only the one the card changes.
++- **An aggregate goal.**
++  When the decision record sets an aggregate goal, such as a net cut of test lines,
++  the overview's `## Shared Decisions` states how the cards reach it: the cards that cut, each one's line budget, and the tests the cards keep.
++- **A prescribed refusal.**
++  A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes.
++  It names a test that reaches the refusal only where `## Test economy` gives the refusal a test of its own.
++  A propagated raw I/O error, which `refusal-spec.md` exempts as transient, needs no named input and no test.
++  A branch that upstream validation already rules out is not prescribed: drop it, or, when it guards an invariant,
++  write it as a fail-loud wiring guard in `refusal-spec.md`'s sense, which takes no reaching test.
+diff --git a/contracts/stencils/loom/loom-fragment-design-write-limits.md b/contracts/stencils/loom/loom-fragment-design-write-limits.md
+new file mode 100644
+index 000000000..86ff8e292
+--- /dev/null
++++ b/contracts/stencils/loom/loom-fragment-design-write-limits.md
+@@ -0,0 +1,28 @@
++<!-- This is the one text of what a design agent may write: its own output files, and nothing else in the worktree.
++     The Discussion writer and the raddle agent include it with the bare {{template "loom-fragment-design-write-limits"}};
++     each names its output files elsewhere in its prompt, and says beside it where it reports a broken tool.
++     It declares no marker and no engine block. -->
++
++## What you may write
++
++You are a **design** agent.
++The only files you create or modify in this session are the output files this prompt names.
++Everything else in the worktree is read-only to you.
++In particular, never write, move, delete, or reconcile any of:
++
++- **`_lym/config/`** — the driver's own configuration, read fresh on every invocation.
++  Editing it changes how the run that spawned you behaves, and how the next one does.
++  `lym config reconcile --apply` counts as editing it.
++- **`_lym/shed/<slug>/`** — the phase machine's status file.
++  The driver owns it; a write from here corrupts orchestration state.
++- **`_lym/plan/`** — a later phase's artifact, not yours.
++- **repository source files**, the board, and **git history**:
++  no `git add`, `git commit`, `git checkout`, `git restore`, or any other mutating git command.
++  Committing your output files is the loop owner's job, not yours.
++
++Read whatever you need, but read it read-only.
++
++If a tool you are told to run fails because something outside your output files looks broken, **do not repair it**.
++A broken environment is a fact for the operator to act on:
++an agent that quietly fixes its own surroundings hides the fault and can change the behaviour of the very run it is part of.
++When it blocks your first step outright, stop and report that instead of working around it.
+diff --git a/contracts/stencils/loom/loom-fragment-rename-mechanic.md b/contracts/stencils/loom/loom-fragment-rename-mechanic.md
+new file mode 100644
+index 000000000..a8eed95d8
+--- /dev/null
++++ b/contracts/stencils/loom/loom-fragment-rename-mechanic.md
+@@ -0,0 +1,22 @@
++<!-- This is the one text of the `## Rename mechanic` section that a plan with a `Rename` card carries.
++     loom-block-plan-cards includes it with the bare {{template "loom-fragment-rename-mechanic"}}, and loom-plan-spec names it.
++     Its fenced section is the text internal/planparser writes into a joined plan, word for word.
++     It declares no marker and no engine block. -->
++
++### `## Rename mechanic` — reproduce verbatim when any card is type `Rename`
++
++A `Rename` card's bullets are `` `old` -> `new` `` pairs.
++A genuinely new file with no predecessor belongs in a separate `Create` card, never folded into a `Rename` pair.
++
++```markdown
++## Rename mechanic
++
++1. For a file pair (both sides file self glyphs or paths), run `git mv <old> <new>` FIRST, before any other change to the moved file.
++2. Then make ONLY surgical edits (package declaration, imports, identifier
++   retargeting) — no unrelated rewrites.
++3. A genuinely new file with no predecessor belongs in a separate `Create` card, never folded
++   into the `Rename` pair.
++4. Never write the relocated file from scratch and delete the original — that loses
++   git history exactly as an unstructured create+delete pair would.
++5. For a symbol pair, run the hub's structure-aware rename tool the implementer prompt names (`language.rename_tools`), never a text or regex replace, then grep for zero remaining old-name references and confirm the symbol's doc comment opening names the new name.
++```
+diff --git a/contracts/stencils/loom/loom-fragment-run-limits.md b/contracts/stencils/loom/loom-fragment-run-limits.md
+new file mode 100644
+index 000000000..35882eb21
+--- /dev/null
++++ b/contracts/stencils/loom/loom-fragment-run-limits.md
+@@ -0,0 +1,33 @@
++<!-- This is the one text of what a run's session is refused, and who acts in its place:
++     a change of the task's own board entry, a task filed or promoted, a hub-wide config write and a whole run of the tmux tier.
++     The writers of a design, a plan or code include it with the bare {{template "loom-fragment-run-limits"}},
++     and so do the rubrics that review them, the review-file format and the arbiter.
++     Each says beside it only what its own reader does about a breach.
++     It declares no marker and no engine block. -->
++
++## What a run is refused
++
++A run's sessions work inside these limits.
++A step, decision, card or fix that crosses one is refused, and the one who acts in the run's place is named with each.
++
++- **The task's own board entry.**
++  A run never changes its own task's board entry's body or scope, through `lym board` or otherwise, because the run's board lock refuses such a change.
++  The landing's status write, a `run_settings` write, a write of another board entry and a change to the board module's code stay allowed.
++  A step the board entry or the decision record asks for that would make such a change is never made.
++  The run's parent records its drop as an `Added after Discussion` entry with `lym loom decision add`;
++  once a Code-Review round has run, the record takes no such entry, and the parent rules on the drop with `lym loom decision rule`.
++- **A task filed or promoted.**
++  A follow-up goes on the board as a note, never as a task, and a run promotes no note:
++  only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one,
++  except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
++  A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
++- **A hub-wide config write.**
++  A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
++  and on any hub its own hub does not list in `creel.sandbox_hubs`.
++  A hub so listed takes the write from the run in that hub's prime worktree, but still refuses the run a write of its `creel` config.
++  The hub orch or the operator applies a refused write from the prime worktree, never the run.
++- **A whole run of the tmux tier.**
++  On a hub under the `go` scoper, `lym gate test` refuses a run agent's `--tier` or `--upto` call of the tier that holds the tmux tests
++  when the call names no package, on the farm too.
++  Proof from that tier is a run of one named package or of one test;
++  a run of the whole tier is the operator's to ask for, never the run's.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index 88a6e7772..3cca3df57 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -61,8 +61,7 @@ Do not flag any of the following as a finding:
+ - **A missing `ImpactSummary` on any card, or an incomplete `After` list.**
+   Both belong to `Plan-Review`, which has already passed.
+ - **A fix that needs a whole run of the tmux tier.**
+-  On a hub under the `go` scoper, `lym gate test` refuses a run agent's `--tier` or `--upto` call of the tier that holds the tmux tests when it names no package, on the farm too.
+-  A finding asking for tmux-tier proof names the package to run, or the one test, instead.
++  `## What a run is refused` below refuses such a run, so a finding asking for tmux-tier proof names the package to run, or the one test, instead.
+   When the answer key itself asks for that run, raise one finding of class `decision` at severity MEDIUM naming the run.
+   Its fix text tells the fixer to defer the finding to the run's parent,
+   who asks the operator for that run, or files it as a board note and accepts the work as it stands.
+@@ -132,11 +131,13 @@ Do not flag any of the following as a finding:
+   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.
+   Raise nothing when every declared entry lands, or when your directive declares none.
+ - **The change description.**
+-  A claim in `_lym/landing/summary.md` that the diff does not bear out is a finding.
+-  A `fix` key that edits the change description proposes text in the format `{{.specs_dir}}/loom/loom-final-summary-spec.md` defines, which `lym loom validate-description` checks:
++  A claim in `_lym/landing/summary.md` that the diff does not bear out is a finding,
++  and so is a line that breaks a content rule of `{{.specs_dir}}/loom/loom-final-summary-spec.md`.
++  A `fix` key that edits the change description proposes text in the format that spec defines, which `lym loom validate-description` checks:
+   in its `## Merge danger` section, the `**Door:**` line holds `one-way` or `two-way` alone and the `**Blast radius:**` line one word alone, never prose or a list.
+ - **Names of the tooling.**
+-  A repository document the diff adds or changes, or the change description, that names the tooling which wrote the change is a finding: LoomYard or lym, the board or a board entry, the Sketch or the decision record, another task, a gate or a tier of that tooling, or what the parent recorded.
++  A repository document the diff adds or changes that names the tooling which wrote the change is a finding,
++  by the rule `{{.stencils_dir}}/loom/loom-fragment-tooling-names.md` states.
+   A name the repository itself holds, as its own subject, is not flagged.
+ - **Merge danger.**
+   Check the door the change description's `## Merge danger` section calls against the diff;
+@@ -151,8 +152,7 @@ Do not flag any of the following as a finding:
+   Its fix text tells the fixer to leave the code in place and defer the finding to the run's parent, since its only sound change, a ruling on the correction, is the parent's and lies outside the fixer's write surface.
+   The record takes no new correction once this review has begun, so the parent files a correction the record lacks as a board note for a new task.
+ - **A step that edits the task's own board entry, with a decision record alone.**
+-  A step that changes this task's own board entry's body or scope is a finding, because the run's board lock refuses such a change.
+-  A step writing another entry, the entry's status or its `run_settings`, or changing board-module code is not flagged by this bullet.
++  A step that changes this task's own board entry's body or scope, which `## What a run is refused` below refuses, is a finding.
+   Such a step goes through `lym board` into the records repository, so the committed diff never shows it: the evidence is a claim in the change description that the run changed this task's own entry's body or scope, read as the writer's claim like the rest of that description.
+   A decision-record step asking for such a change is evidence only of the request.
+   A step left out through the writer's own-entry route is no scope finding once the record carries its `Added after Discussion` entry;
+@@ -174,6 +174,8 @@ Do not flag any of the following as a finding:
+   - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
+     names the uncovered behavior and is MEDIUM at most.
+ 
++{{template "loom-fragment-run-limits"}}
++
+ ## Amendment
+ 
+ {{.amendment}}
+diff --git a/contracts/stencils/loom/loom-rubric-discussion-review.md b/contracts/stencils/loom/loom-rubric-discussion-review.md
+index 659dafdda..ad402a2d7 100644
+--- a/contracts/stencils/loom/loom-rubric-discussion-review.md
++++ b/contracts/stencils/loom/loom-rubric-discussion-review.md
+@@ -48,10 +48,7 @@ Do not flag any of the following as a finding:
+   a test, a recorded command and its output, or the tool's documentation.
+   One that states the behavior without the result or the pin is a finding, because every later round repeats the experiment to check it.
+ - **A bug entry's record without its fault, cause or test.**
+-  For a board entry labelled `bug`, the record states the observed fault and how to reproduce it,
+-  the root cause or what is still unknown about it,
+-  and the test that fails on the merge base, why no test seam exists, or that the entry fixes no bug.
+-  A record that omits one of them is a finding.
++  For a board entry labelled `bug`, a record that omits a statement `### A bug entry's record` in `{{.specs_dir}}/loom/loom-discussion-spec.md` asks for is a finding.
+ - **A check left for the reviewer to infer.**
+   A record whose change must measure a figure, make a doc statement true or add a test, and whose `## Acceptance criteria` does not name the figure and its measured case, the doc statement, or the test's intent and tier, is a finding.
+   The fix names each in the criteria, as the discussion spec says.
+@@ -64,23 +61,15 @@ Do not flag any of the following as a finding:
+ - **A test asked per case.**
+   A Decision or acceptance criterion that asks for a test the test-economy rule does not admit is a finding,
+   raised and grounded as that rule's review list says; its fix asks for the test the rule admits.
+-- **A Decision that edits the task's own board entry.**
+-  A Decision that asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, is a finding, because the run's board lock refuses such a change.
+-  A Decision that writes another entry, the entry's status or its `run_settings`, or changes board-module code is not flagged by this bullet.
+-- **A Decision that files or promotes a task.**
+-  A Decision that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
+-  Its fix files the follow-up as a note.
+-  A task filed or promoted on the board of a hub the run's own hub lists in `creel.sandbox_hubs` is not flagged.
+-- **A Decision that hands the run a hub-wide config write.**
+-  A Decision that has the run write a hub-wide config module, one `lym config --help` lists as hub-wide, of its own hub,
+-  or of any hub its own hub does not list in `creel.sandbox_hubs`, is a finding, because a task session's write there is refused.
+-  A hub so listed takes the write from the run in that hub's prime worktree.
+-  That hub still refuses the run a write of its `creel` config, so a Decision that has the run write it is a finding too.
+-  Its fix names the hub orch or the operator, working from the prime worktree, as the one who applies it.
++- **A Decision that crosses a run limit.**
++  A Decision that asks the run for a step `## What a run is refused` below refuses is a finding.
++  Its fix files a follow-up as a note, or names the hub orch or the operator, working from the prime worktree, as the one who applies a refused write.
+ - **The writer/reviewer symmetry note.**
+   The discussion writer's own stencil is `{{.stencils_dir}}/loom/loom-template-discussion.md`, and the record rules it follows are in `{{.specs_dir}}/loom/loom-discussion-spec.md`: read them to learn what the writer was told not to gather.
+   Whatever it says not to gather, this rubric must not flag as missing, or the additive bias reappears even with the writer-side fix in place.
+ 
++{{template "loom-fragment-run-limits"}}
++
+ ## Amendment
+ 
+ {{.amendment}}
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 7e66d7a7d..510f84666 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -55,36 +55,20 @@ Do not flag any of the following as a finding:
+   One card per independently reviewable unit, not one card per literal symbol.
+   A private supporting type, or a constructor inseparable from its type, belongs in the other symbol's card;
+   a symbol that is part of a module's public surface, or reused across packages, gets its own card even when one card is its only consumer, and a helper serving one surface is bundled into that surface's card.
+-- **Card claims against the code.**
+-  Each claim a card makes about the code is read in the code it names:
+-  who reads or writes a field or value, through every function on the call chain;
+-  whether a member is exported or otherwise visible from the package that uses it, and whether a test or seam can reach it from there;
+-  and which input reaches a branch once every check before it passes.
+-  A claim the code disproves is a finding that names the code disproving it.
+-- **What a card deletes, empties or narrows.**
+-  A file or test a card deletes, empties or narrows is read whole, never judged from the card's account of it.
+-  A card that deletes or empties a test file lists every test in it and where each one goes;
+-  the reviewer compares that list with the file, and a test the list leaves out or drops with no reason is a finding naming the test.
+-  A test of an unexported member is such a test when its new location cannot reach the member.
+-  A card that narrows a test's setup is read against every check of that test, not only the check the card names;
+-  a check that the narrower setup changes is a finding naming the check.
+-- **Cards against each other.**
+-  Each card is read against every other card.
+-  A card whose rule contradicts another card's, or whose claim another card's change makes false, is a finding that names both cards.
+-- **Cards against the overview.**
+-  Each card is read against the decisions in `00-overview.md`, its `## Shared Decisions` included.
+-  A card whose change breaks one, such as a test removal that leaves a branch the overview keeps tested with no test, is a finding naming the decision.
+-- **A size goal the cards cannot reach.**
+-  When the decision record sets an aggregate goal, such as a net cut of test lines, the plan states how its cards reach it:
+-  the cards that cut, each one's line budget, and the tests the cards name as staying.
+-  A goal that no card's budget carries is a finding.
+-  So is a goal the staying tests make unreachable, raised as class `decision` with the goal, the staying tests and the reachable figure named, so the parent rules on the goal.
+-- **A step a task session is refused.**
+-  A card whose change writes a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
+-  or of any hub its own hub does not list in `creel.sandbox_hubs`, is a finding of class `decision`:
+-  a task session's write there is refused, so the fix names the setting and its value for the hub orch or the operator to apply from the prime worktree.
+-  A hub so listed takes the write from the run in that hub's prime worktree.
+-  That hub still refuses the run a write of its `creel` config, so a card that writes it is such a finding too.
++- **What every card keeps.**
++  Each card is read in the code it names and against every other card and `00-overview.md`;
++  a file or test a card deletes, empties or narrows is read whole, never judged from the card's account of it.
++  A card that breaks a rule of `### What every card keeps` below is a finding naming what shows the breach:
++  the code that disproves a claim, both cards of a contradiction, the overview decision a card breaks,
++  the test a deleted file's list leaves out or drops with no reason, the check a narrower setup changes,
++  or the upstream check that rejects a refusal's named input.
++  A size goal that no card's budget carries is a finding;
++  a goal the staying tests make unreachable is raised as class `decision` with the goal, the staying tests and the reachable figure named, so the parent rules on the goal.
++  Whether a refusal needs a reaching test of its own is the test-economy rule's call, never this bullet's.
++- **A card that crosses a run limit.**
++  A card whose change `## What a run is refused` below refuses is a finding.
++  A refused config write is a finding of class `decision`, whose fix names the setting and its value for the hub orch or the operator to apply from the prime worktree;
++  a task filed or promoted is fixed by filing the follow-up as a note.
+ - **A config value against its key's limits.**
+   A card that sets a config key to a value, in a hub's config or in a test's fixture, is read against the key's limits:
+   its format, its floor and ceiling, and the values it accepts.
+@@ -148,13 +132,6 @@ Do not flag any of the following as a finding:
+   A card that leaves a fact the design depends on to be found out while it runs, or carries a rule to halt when its work discovers such a fact, is a finding.
+   The finding names the fact;
+   its fix is the fact researched and recorded in the plan, or in the decision record through the parent when the answer changes the design.
+-- **A card that edits the task's own board entry.**
+-  A card that changes this task's own board entry's body or scope is a finding, because the run's board lock refuses such a change.
+-  A card writing another entry, the entry's status or its `run_settings`, or changing board-module code is not flagged by this bullet.
+-- **A card that files or promotes a task.**
+-  A card that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
+-  Its fix files the follow-up as a note.
+-  A task filed or promoted on the board of a hub the run's own hub lists in `creel.sandbox_hubs` is not flagged.
+ - **Card order.**
+   A card that depends on something a later card does breaks the rule in `{{.specs_dir}}/loom/loom-plan-spec.md`'s "Plan vs. schedule" section; the finding names the card and the later card it depends on.
+   A card that relies on an earlier card's result that no ref of either card shows, such as figures it measures, and does not list that card under `**After:**`, is a finding naming both cards.
+@@ -169,15 +146,14 @@ Do not flag any of the following as a finding:
+ - **The attack-surface question.**
+   For every new verb, flag, escape hatch or routing edge, and every guard that is removed, downgraded or bypassable, the card that introduces the change states in its `**Intent:**` what it can now skip or let through and what bounds it.
+   A card that introduces one with no stated bound is a finding.
+-- **Reachability of a prescribed refusal.**
+-  A card that prescribes a refusal or guard branch with no named input that reaches it is a finding.
+-  A card whose named input an upstream check rejects is a finding too; the finding names that upstream check.
+-  Whether the refusal needs a reaching test of its own is the test-economy rule's call, never this bullet's.
+-  A propagated raw I/O error, which `refusal-spec.md` exempts as transient, is exempt, and so is a fail-loud wiring guard in that file's sense, which takes no reaching test.
+ - **The writer/reviewer symmetry note.**
+   The plan writer's own stencil is `{{.stencils_dir}}/loom/loom-template-plan.md`, which includes the plan-format blocks `{{.stencils_dir}}/loom/loom-block-plan-format.md`, `{{.stencils_dir}}/loom/loom-block-plan-overview.md` and `{{.stencils_dir}}/loom/loom-block-plan-cards.md`.
+   Whatever it says not to write, this rubric must not flag as missing.
+ 
++{{template "loom-fragment-card-claims"}}
++
++{{template "loom-fragment-run-limits"}}
++
+ ## Proposed fixes
+ 
+ A finding whose fix adds, drops, moves or pairs targets, or changes a verify command, proposes only a fix that every check in `{{.specs_dir}}/loom/loom-plan-checks-spec.md` admits.
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index e7749061e..a8e349d15 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -67,9 +67,8 @@ A run whose description names none leaves you a plain re-launch, a goto or a han
+ When the run's repair verbs include `lym loom decision add`, you settle every call the board entry's design and the decision record's decisions already settle, as the run's parent would, so it never reaches the parent:
+ 
+ - Record each call you make with `lym loom decision add {{.slug}} --by arbiter …`, worded so the run's own agents act on it without you.
+-- Record no call, and rule no finding in scope, that asks the run's agents for a whole run of the tmux tier on a hub under the `go` scoper,
+-  since `lym gate test` refuses a run agent's `--tier` or `--upto` call of that tier that names no package, on the farm too.
+-  When the board entry or the decision record itself asks for that run, hand on;
++- Record no call, and rule no finding in scope, that asks the run's agents for a step `## What a run is refused` below refuses.
++  When the board entry or the decision record itself asks for a whole run of the tmux tier, hand on;
+   otherwise name the package's or the one test's run that counts as the proof.
+ - When the stop asks for one edit, such as the correction of a false clause in the decision record, record that edit as a decision that names the clause and its exact replacement.
+   That is the one decision edit you make; the edit rules below govern any other.
+@@ -91,6 +90,8 @@ An amendment that needs an operator decision or widens the task's scope is hande
+ 
+ A refusal from any repair verb makes you hand on, quoting the refusal.
+ 
++{{template "loom-fragment-run-limits"}}
++
+ {{.edit_scope}}
+ 
+ ## Your rulings
+diff --git a/contracts/stencils/loom/loom-template-discussion.md b/contracts/stencils/loom/loom-template-discussion.md
+index bb361900c..d1950506d 100644
+--- a/contracts/stencils/loom/loom-template-discussion.md
++++ b/contracts/stencils/loom/loom-template-discussion.md
+@@ -73,10 +73,9 @@ You MUST NOT gather exact signatures, `file:line` citations, interface shapes, o
+ Start the exploration with explore subagents, before you read code in this session.
+ Once Step 1 has shown you the task, list every question the exploration raises, such as where a symbol is used, which module owns a concern or how a flow runs today.
+ {{template "engine-subagent-lookups"}}
+-A fresh subagent sees none of this session, so each prompt carries its whole question, keeps to the bounds above, and asks for a short answer naming files and spans.
++Each prompt keeps to the bounds above.
+ A subagent returns only what bears on its question, so every later turn of this session carries its short answer instead of the code it read.
+ Once the batch returns, read in this session only the code you need to see yourself, and send the reads and searches of each turn together.
+-A fork does not serve here: it inherits this session's whole context.
+ 
+ A factual question the design rests on is settled here, never deferred.
+ Such a question asks a fact, not a choice: which version of a tool or dependency has a feature, how an upstream project behaves, what the code does today.
+@@ -103,12 +102,8 @@ Cover:
+ - **What the reviewer will check** — settle now, and record under `## Acceptance criteria` as the discussion spec says,
+   each figure the change must measure and state and the case it is measured on, each doc statement the change must make true, and each new test's intent and tier.
+ 
+-When the entry is labelled `bug`, the design also settles the observed fault and how to reproduce it,
+-its root cause or what is still unknown about it,
+-and the test that will fail on the merge base and pass after the fix,
+-why no test seam exists, or that the entry fixes no bug.
+-The fault and its cause are facts Step 2 researches, never interview questions;
+-the record states all three as the discussion spec's bug-entry rule says.
++When the entry is labelled `bug`, the design also settles what `### A bug entry's record` in `{{.specs_dir}}/loom/loom-discussion-spec.md` has the record state.
++The fault and its cause are facts Step 2 researches, never interview questions.
+ 
+ For every question, give your **recommended answer**.
+ Where there are distinct viable approaches, propose 2–3 with explicit trade-offs, leading with the recommendation.
+@@ -116,18 +111,12 @@ Challenge the problem itself, not just the proposed solution — "is this the ri
+ **Design the full scope now.**
+ Never propose an MVP phase or an "add this later" deferral — that is not this task's call to make.
+ Apply YAGNI: do not design for a hypothetical requirement nobody asked for.
+-**Leave this task's own board entry alone.**
+-No decision asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, because the run's board lock refuses such a change.
+-The landing's status write, a `run_settings` write, a decision to file or change another board entry and a change to the board module's code are outside this rule.
+-A follow-up a decision files goes on the board as a note, never as a task, and no decision promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one, except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
+-**Leave hub-wide config to the hub.**
+-A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
+-and on any hub its own hub does not list in `creel.sandbox_hubs`.
+-A hub so listed takes the write from the run in that hub's prime worktree.
+-That hub still refuses the run a write of its `creel` config.
+-The hub orch or the operator applies such a write from the prime worktree.
++**Keep the run within its limits.**
++No decision asks the run for a step that `## What a run is refused` below refuses.
+ A decision that changes a setting the run is refused names the hub orch or the operator, working from the prime worktree, as the one who applies it, never the run.
+ 
++{{template "loom-fragment-run-limits"}}
++
+ ## Step 4 — How to get answers
+ 
+ A question only the run's parent can settle is not settled from your own exploration or your lens forks while running autonomously.
+@@ -164,27 +153,7 @@ A design change in that turn may update `{{.relevant_path}}` in the same turn.
+ 
+ Never call the {{template "engine-question-tool"}} tool at any point in this session, in either mode — see Step 4 above for the correct channel to ask questions through.
+ 
+-## What you may write
+-
+-You are a **design** agent. The only files you create or modify in this session are the three named in Step 5:
+-
+-- `{{.decision_record_path}}`
+-- `{{.support_log_path}}`
+-- `{{.relevant_path}}`
+-
+-Everything else in the worktree is read-only to you. In particular, never write, move, delete, or reconcile any of:
+-
+-- **`_lym/config/`** — this is the driver's own configuration, read fresh on every invocation.
+-  Editing it changes how the run that spawned you behaves, and how the next one does.
+-  `lym config reconcile --apply` counts as editing it.
+-- **`_lym/shed/<slug>/`** — the phase machine's status file. The driver owns it; a write from here corrupts orchestration state.
+-- **`_lym/plan/`** — a later phase's artifact, not yours.
+-- **repository source files**, and **git history**: no `git add`, `git commit`, `git checkout`, `git restore`, or any other mutating git command.
+-  Committing your three files is the loop owner's job, not yours.
+-
+-Read whatever you need — that is Step 2's whole point — but read it read-only.
++{{template "loom-fragment-design-write-limits"}}
+ 
+-If a tool you are told to run fails because something outside those three files looks broken, **do not repair it**.
+-Say so plainly in `{{.support_log_path}}`'s `## Question ledger`, and, if it blocks Step 1 outright, stop and report that instead of working around it.
+-A broken environment is a fact for the operator to act on;
+-an agent that quietly fixes its own surroundings hides the fault and can change the behaviour of the very run it is part of.
++Your output files are the three Step 5 names.
++Name a tool that fails over something broken outside them in `{{.support_log_path}}`'s `## Question ledger`.
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index 4dd3bfcda..1f68cc768 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -49,27 +49,19 @@ Plan on it only once you ask your parent to record it and the record carries it.
+ Never write such an addition into the plan as an operator addition.
+ With no parent recorded, stop and report the addition instead of planning on it.
+ 
+-The same route covers a drop of a decided step that changes this task's own board entry's body or scope.
+-Ask your parent to record the drop with `lym loom decision add` as an `Added after Discussion` entry, and plan without the step only once the record carries that entry.
++No card crosses a limit of `## What a run is refused` below.
++A decided step that changes this task's own board entry's body or scope goes the same route as a scope addition:
++ask your parent to record the drop, and plan without the step only once the record carries that entry.
+ With no parent recorded, stop and report the step instead of planning on or without it.
+ The route admits a drop of an own-entry step only: no other decided step is dropped through it.
+-
+-A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
+-and on any hub its own hub does not list in `creel.sandbox_hubs`.
+-A hub so listed takes the write from the run in that hub's prime worktree.
+-That hub still refuses the run a write of its `creel` config.
+-The hub orch or the operator applies such a write from the prime worktree.
+-No card makes a refused write: a decision that asks the run for one goes to your parent,
++A decision that asks the run for a refused config write goes to your parent,
+ to record that the hub orch or the operator applies it from the prime worktree.
+ 
+ When the record sets an aggregate goal, such as a net cut of test lines, check it against the tests the record and your cards keep before you write the cards.
+ A goal those tests make unreachable goes to your parent, naming the reachable figure, to record a changed goal;
+ plan on the changed goal once the record carries it.
+ 
+-No card changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
+-The landing's status write, a `run_settings` write, a card that writes another board entry and a card that changes the board module's code stay allowed.
+-A follow-up a card files goes on the board as a note, never as a task, and no card promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one, except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
+-A note a card files that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
++{{template "loom-fragment-run-limits"}}
+ 
+ ## Step 2 — Explore the codebase
+ 
+@@ -77,7 +69,6 @@ Before planning, start from the code the relevant list names, then read the othe
+ 
+ List the lookups the plan needs, such as where a symbol is used or which files follow a pattern.
+ {{template "engine-subagent-lookups"}}
+-A fresh subagent sees none of this session, so each prompt carries its whole question and asks for a short answer naming files and members.
+ Keep in this session the reading the plan's design needs: the decision record, the relevant list and the code your cards change.
+ 
+ {{template "loom-block-plan-glyphs"}}
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 0c4ab9966..c31900188 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -49,6 +49,10 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"loom-fragment-tooling-names", LoomFragmentToolingNames, nil},
+ 		{"loom-fragment-no-record-later", LoomFragmentNoRecordLater, nil},
+ 		{"loom-fragment-test-economy", LoomFragmentTestEconomy, nil},
++		{"loom-fragment-run-limits", LoomFragmentRunLimits, nil},
++		{"loom-fragment-card-claims", LoomFragmentCardClaims, nil},
++		{"loom-fragment-rename-mechanic", LoomFragmentRenameMechanic, nil},
++		{"loom-fragment-design-write-limits", LoomFragmentDesignWriteLimits, nil},
+ 		{"loom-template-part-writer", LoomTemplatePartWriter, []string{"decision_record_path", "edit_directive", "friction_directive", "overview_path", "parent_directive", "part_name", "parts_path", "pattern_directive", "plan_dir", "relevant_path", "specs_dir"}},
+ 		{"loom-template-parts-chair", LoomTemplatePartsChair, []string{"decision_record_path", "edit_directive", "friction_directive", "join_path", "overview_path", "parent_directive", "parts_dir", "parts_path", "pattern_directive", "plan_dir", "specs_dir"}},
+ 		{"seat-directive-chair", SeatDirectiveChair, []string{"advisor_names", "inputs", "output_files"}},
+@@ -160,8 +164,8 @@ func TestStencils_MarkerPositions(t *testing.T) {
+ 		{"darn make change", "darn-template-write", "## Step 4 — Make the change", "{{.make_change}}"},
+ 		{"plan self check", "loom-template-plan", "## Step 5 — Self-check before ending your turn", "{{.self_check}}"},
+ 		{"discussion self check", "loom-template-discussion", "## Step 6 — Self-check before ending your turn", "{{.self_check}}"},
+-		{"discussion decision record path", "loom-template-discussion", "## What you may write", "{{.decision_record_path}}"},
+-		{"discussion support log path", "loom-template-discussion", "## What you may write", "{{.support_log_path}}"},
++		{"discussion decision record path", "loom-template-discussion", "## Step 5 — Write the three output files", "{{.decision_record_path}}"},
++		{"discussion support log path", "loom-template-discussion", "## Step 5 — Write the three output files", "{{.support_log_path}}"},
+ 		{"driver parent notify", "shed-template-driver", "## Notifying the parent", "{{.parent_notify}}"},
+ 		{"driver arbiter command", "shed-template-driver", "## Arbiter", "{{.arbiter_command}}"},
+ 	}
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index e7a5e36f7..8cda9be14 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -45,8 +45,6 @@ Read no more of the code than that.
+ Start with explore subagents.
+ List every question the reading raises, such as where a symbol is used or which package owns a concern.
+ {{template "engine-subagent-lookups"}}
+-A fresh subagent sees none of this session, so each prompt carries its whole question and asks for a short answer naming files and spans.
+-A fork does not serve here: it inherits this session's whole context.
+ 
+ ## Step 3 — Weigh the split
+ 
+@@ -60,37 +58,28 @@ Put no design question to the operator before the proposal passes the spec's che
+   a `darn` part past 2,000 changed lines, tests included and deleted lines left out,
+   or past about eight packages, cut into chained darns wherever a seam holds.
+   The package count counts only packages the part edits by hand, never packages a tool only moves files into or out of.
+-  The checks refuse a `darn` part past 2,000 changed lines: where no seam holds, it is an `arras` part.
++  Where no seam holds, such a part is an `arras` part.
+   Weigh each part's fixed run cost against its size, and say in each part's `cost_line` why its split stands.
+ - Never split mechanical work by its steps.
+   Work a tool or script does, such as moves by `git mv`, a rename across files or a rewrite driven by a mapping table,
+   is one part that writes the tool and runs it phase by phase, never one part per phase, step or batch of files.
+   Its size is the tool's own lines and the edits by hand it leaves, never the lines it moves or writes.
+-- File at most three parts.
+-  A split past three states in the proposal's `parts_reason` why each part past the third cannot merge into another.
+-  The checks refuse a split past three parts with no reason.
+-  Chained parts the size cut forces count toward the bound,
+-  so such a split past three states in `parts_reason` that its parts are cut by size.
+-- State in the proposal's `cost.line` the run count first, as `<N> runs`, one run per part,
+-  and the fixed cost each run pays whatever its size, from `lym report cost` and `lym report timing`,
++- File at most three parts, chained parts the size cut forces among them.
++  A split past three gives its reason in the proposal's `parts_reason`, as the spec defines it.
++- Price the split in the proposal's `cost.line`, in the form the spec gives:
++  the run count, one run per part, and the fixed cost each run pays whatever its size, from `lym report cost` and `lym report timing`,
+   so the approver sees what each part adds.
+-  The checks read the first `<N> runs` the line states, and refuse it when it differs from the number of parts.
+ - `darn` is the recipe of every part that can run as darns.
+   `lym board entry-types` prints what each entry type becomes; the rules here add a split's own bounds on its parts.
+   Choose `arras` for a part only when it cannot be cut into at most four chained `darn` parts,
+-  and state why in its `cost_line` as `not four darns: <why>`, naming the interface or data shape a single plan must fix.
+-  The checks refuse an `arras` part whose `cost_line` states no such reason.
+-  A part is filed with its decision record, so a part that needs a plan names `arras`, never `tapestry`.
++  and say in its `cost_line`, in the form the spec gives, which interface or data shape a single plan must fix.
+   Cut an `arras` part past about 4,000 changed lines, tests included and deleted lines left out,
+   at a seam into chained parts; when no seam holds, say why in its `cost_line` and price the cut in `next_best`.
+ - A split with more than two `arras` parts is expensive.
+   For each, say why it needs its own plan and cannot run as darns,
+   and put the cheaper split and its price in `next_best`.
+-- Give every part the profile `light`, `darn` and `arras` alike:
+-  the Sketch's Discussion already reviewed its design, so the extra review `solid` buys is spent twice.
+-  The one exception is an `arras` part whose change crosses a trust or process boundary, such as tenting, the broker, release or the farm:
+-  give it `solid`, and name the boundary in its `cost_line` as `crosses the <name> boundary`.
+-  The checks refuse any other profile.
++- Give each part the profile the spec's `profile` key allows: `light`, since the Sketch's Discussion already reviewed its design
++  and the extra review `solid` buys is spent twice, or `solid` for the spec's trust or process boundary alone.
+   A part's size, the packages it touches or the lines it changes are no reason for `solid`.
+   Split a part that bundles unrelated changes on different packages instead of raising it to `solid`.
+ - Put the docs a part's change makes stale in that part, and the docs on the split's work as a whole in its last code part.
+@@ -103,11 +92,9 @@ Put no design question to the operator before the proposal passes the spec's che
+   A part that renames or moves names across the repository depends on every released task that is not done.
+   Leave an edge out only when the overlap is a few lines that merge by hand,
+   or when the other task removes what the part builds on.
+-  Then name the other task's slug in the part's `cost_line` with the reason:
+-  the checks refuse a part that shares a package with an open task
+-  when neither a `depends_on` path nor its `cost_line` reaches that task.
++  Then name the other task's slug in the part's `cost_line` with the reason, as the spec's `depends-missing` check asks.
+   Tell the operator which edge you left out and why.
+-  Give no part an edge to a task that is done; the checks refuse it.
++  Give no part an edge to a task that is done.
+   A Sketch whose raddle run has filed nothing yet can take no edge:
+   name it and the packages the two share in the part's `cost_line`.
+ - Check every task an open risk of the record names against the board and the main branch's history.
+@@ -139,8 +126,7 @@ Put no design question to the operator before the proposal passes the spec's che
+ - When a live entry of `PATTERN.md` or `PATTERN.local.md` absorbs a PATTERN change the Sketch declares, map the change with the part's `pattern_clusters`, so the part's record declares the live entry; a contract line that folds it in is not enough.
+ - Weigh the next-best split too, since the proposal states its cost beside the chosen one.
+ - Write each cost line so it says when a cell it rests on reads "too few runs", and never guess a figure for such a cell.
+-- A `cost_line` states the sum of that part's package sizes as `<N> changed lines`, which the checks compare with the sum.
+-  A package's size counts every line the part adds or writes anew there:
++- A package's size counts every line the part adds or writes anew there:
+   production code, its tests and test data, which land about as many lines as the code,
+   and the lines a rewrite by hand writes anew, never the lines a tool moves or writes.
+   Count deleted lines apart from changed lines, and moved tests that will be deleted as deleted.
+@@ -167,16 +153,7 @@ into the proposal instead: in the part's `cost_line`, or in `next_best.line`.
+ 
+ Never call the {{template "engine-question-tool"}} tool at any point in this session, in any mode.
+ 
+-## What you may write
++{{template "loom-fragment-design-write-limits"}}
+ 
+-The only file you create or modify in this session is `{{.proposal_path}}`.
+-Everything else in the worktree is read-only to you.
+-In particular, never write, move, delete, or reconcile any of:
+-
+-- **`_lym/config/`** — the driver's own configuration, read fresh on every invocation. `lym config reconcile --apply` counts as editing it.
+-- **`_lym/shed/<slug>/`** — the phase machine's status file. The driver owns it.
+-- **repository source files**, the board, and **git history**: no `git add`, `git commit`, `git checkout`, `git restore`, or any other mutating git command. Committing your file is the loop owner's job, not yours.
+-
+-If a tool you are told to run fails because something outside that file looks broken, do not repair it.
+-Say so plainly in your last message, and stop if it blocks Step 1.
+-A broken environment is a fact for the operator to act on.
++Your one output file is `{{.proposal_path}}`.
++Name a tool that fails over something broken outside it in your last message.
+diff --git a/contracts/stencils/rubric_test.go b/contracts/stencils/rubric_test.go
+index a128b201f..7082f44fe 100644
+--- a/contracts/stencils/rubric_test.go
++++ b/contracts/stencils/rubric_test.go
+@@ -68,12 +68,16 @@ func TestLoomRubrics(t *testing.T) {
+ 			}
+ 
+ 			dir := t.TempDir()
+-			path := stencilstore.Path(dir, tt.name)
+-			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-				t.Fatalf("os.MkdirAll(%q) = %v; want nil error", filepath.Dir(path), err)
+-			}
+-			if err := os.WriteFile(path, tt.def, 0o644); err != nil {
+-				t.Fatalf("os.WriteFile(%q) = %v; want nil error", path, err)
++			// Every registered stencil is written so the fragments a rubric includes resolve.
++			for _, name := range Registry().Names() {
++				def, _ := Registry().Default(name)
++				path := stencilstore.Path(dir, name)
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("os.MkdirAll(%q) = %v; want nil error", filepath.Dir(path), err)
++				}
++				if err := os.WriteFile(path, def, 0o644); err != nil {
++					t.Fatalf("os.WriteFile(%q) = %v; want nil error", path, err)
++				}
+ 			}
+ 
+ 			const record = "Webster has begun these batches: batch 1 (done)."
+diff --git a/contracts/stencils/sampler/sampler-template-agent.md b/contracts/stencils/sampler/sampler-template-agent.md
+index ff854a753..3b71e920a 100644
+--- a/contracts/stencils/sampler/sampler-template-agent.md
++++ b/contracts/stencils/sampler/sampler-template-agent.md
+@@ -36,9 +36,7 @@ Do not ask the operator first unless the brief leaves open which step comes firs
+   a stall, a dead session or a reboot then loses at most one step.
+ - After each committed step, show the operator what you committed and go on to the next step.
+   Stop only for a choice the brief leaves open, or when the operator stops you.
+-- Write any board result with `lym board` as a note.
+-  A run's agent never changes its own run's entry, and never creates or promotes a task except on the board of a hub its own hub lists in `creel.sandbox_hubs`;
+-  the board refuses both, and the operator promotes a note when they want one.
++- Write any board result with `lym board` as a note, within `## What a run is refused` below.
+ - Record each thing the operator settles that changes the task's scope with `lym loom decision add --by operator`.
+   Once a Code-Review round has run on this task, the record takes no such call:
+   file it as a board note for a new task with `lym board upsert` and kind note.
+@@ -52,6 +50,8 @@ The name never opens with `lym-`, the prefix every hub's server carries.
+ Kill that server before you run `lym loom sampler-done`.
+ Commit what the trial settled as an ordinary change.
+ 
++{{template "loom-fragment-run-limits"}}
++
+ {{template "loom-fragment-test-economy"}}
+ 
+ {{template "loom-fragment-loosened-check"}}
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 239b35db3..16ed2ec46 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -272,6 +272,31 @@ var LoomFragmentNoRecordLater []byte
+ //go:embed loom/loom-fragment-test-economy.md
+ var LoomFragmentTestEconomy []byte
+ 
++// LoomFragmentRunLimits is the rule set of what a run's session is refused, and who acts in the run's place.
++// Texts that write, review or judge a design, a plan or code include it by name.
++//
++//go:embed loom/loom-fragment-run-limits.md
++var LoomFragmentRunLimits []byte
++
++// LoomFragmentCardClaims is the rule set every plan card keeps.
++// The plan writer follows it and the plan reviewer checks it.
++// The block that states the card format and the rubric that reviews plan cards include it by name.
++//
++//go:embed loom/loom-fragment-card-claims.md
++var LoomFragmentCardClaims []byte
++
++// LoomFragmentRenameMechanic is the `## Rename mechanic` section a plan with a `Rename` card carries verbatim.
++// The block that states the card format includes it by name.
++//
++//go:embed loom/loom-fragment-rename-mechanic.md
++var LoomFragmentRenameMechanic []byte
++
++// LoomFragmentDesignWriteLimits is what a design agent may write: its own output files, and nothing else in the worktree.
++// A design agent's prompt includes it by name to bound what that agent writes.
++//
++//go:embed loom/loom-fragment-design-write-limits.md
++var LoomFragmentDesignWriteLimits []byte
++
+ // LoomRubricDiscussionReview is the Discussion-Review rubric, read by every row of the Discussion-Review perch.
+ //
+ //go:embed loom/loom-rubric-discussion-review.md
+@@ -1204,6 +1229,10 @@ var entries = []registryEntry{
+ 	{"loom-fragment-tooling-names", &LoomFragmentToolingNames},
+ 	{"loom-fragment-no-record-later", &LoomFragmentNoRecordLater},
+ 	{"loom-fragment-test-economy", &LoomFragmentTestEconomy},
++	{"loom-fragment-run-limits", &LoomFragmentRunLimits},
++	{"loom-fragment-card-claims", &LoomFragmentCardClaims},
++	{"loom-fragment-rename-mechanic", &LoomFragmentRenameMechanic},
++	{"loom-fragment-design-write-limits", &LoomFragmentDesignWriteLimits},
+ 	{"loom-rubric-discussion-review", &LoomRubricDiscussionReview},
+ 	{"loom-rubric-plan-review", &LoomRubricPlanReview},
+ 	{"loom-rubric-code-review", &LoomRubricCodeReview},
+diff --git a/docs/overview.md b/docs/overview.md
+index 763dfff57..18bb0d128 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1518,7 +1518,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and the run reroutes to the Plan-Review ring to carry them.
+   The packages are `internal/loomcli` + `internal/loomengine` + `internal/loomshed`.
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+-  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|output-paths|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
++  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|description-rules|output-paths|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+   `lym loom raddle-propose` checks the raddle agent's proposal against the format checks.
+   `lym loom raddle-approve` records the approval of a proposal that passed:
+   the operator's, or under `beam.autonomy` halts or full the run's parent's, which the raddle agent asks for with a creel post that expects a reply.
+@@ -1793,6 +1793,8 @@ User-facing modules each get one `lym <module>` namespace:
+   so no handoff or note of an agent carries an output path.
+   A caller that is no agent of the worktree gets the runs of the row in progress,
+   unless it is a strand and a record there does not read.
++  `lym loom description-rules` prints the hub's copy of the final-summary spec,
++  the format and content rules of a change description, from any worktree of the hub, and arms no run.
+   A review segment's escalation to the run's parent halts the run `awaiting`, the planned hand-off state:
+   it behaves like `blocked` for resume.
+   It spends no bounce budget, triggers no friction reflection and raises no anomaly.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index f92369cd8..9d666f8df 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -313,7 +313,7 @@ and leaves the rest of the report as it was.
+ ## loom — planning and agent instructions
+ 
+ - [one-instruction-per-job](one-instruction-per-job.md) — the jobs lym's stencils, orch role, specs and skills each instruct in more than one place, where the copies disagree, one shared text and its loading per job, and a PATTERN entry with a scan against new copies.
+-  Outcome: open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the other jobs are not yet acted on.
++  Outcome: open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the rules writers and reviewers share, jobs 1 to 3 on the stencil side, 5, 6, 20 and 21 with row 10, each stand in one text, `loom-fragment-run-limits`, the final-summary spec printed by `lym loom description-rules`, `loom-fragment-card-claims`, `loom-fragment-rename-mechanic`, `loom-fragment-design-write-limits` and the raddle proposal spec, with their phrase rows; jobs 7 to 19 and 22 are not yet acted on.
+ - [one-shot-comparison](one-shot-comparison.md) — a one-shot Opus agent against LoomYard's landed result on three tasks: tests, a blind review, size, time and spend.
+   Outcome: open; nothing has yet acted on the study.
+ - [lean-arras-vs-darn-bench](lean-arras-vs-darn-bench.md) — the `lean` arras profile, a one-shot Opus plan and a Sonnet Weaver, against an Opus darn writer on two landed tasks: cost, time, tests and a blind review.
+diff --git a/docs/research/one-instruction-per-job.md b/docs/research/one-instruction-per-job.md
+index 2e7fc230d..3dacca1d7 100644
+--- a/docs/research/one-instruction-per-job.md
++++ b/docs/research/one-instruction-per-job.md
+@@ -6,7 +6,7 @@ commit: f3a30d6b2
+ by: one-instruction-per-job, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the other jobs are not yet acted on.
++  open; job 4, test economy, landed as the shipped fragment `loom-fragment-test-economy`; rows 1, 2, 3, 7 and 11 of the first table are settled in place, and `PATTERN-one-job-text` with its repeated-line list and phrase table holds off new copies; rubrics, the Bouncer's stencils and the arbiter's now include fragments, and a fragment may include one more; the rules writers and reviewers share, jobs 1 to 3 on the stencil side, 5, 6, 20 and 21 with row 10, each stand in one text, `loom-fragment-run-limits`, the final-summary spec printed by `lym loom description-rules`, `loom-fragment-card-claims`, `loom-fragment-rename-mechanic`, `loom-fragment-design-write-limits` and the raddle proposal spec, with their phrase rows; jobs 7 to 19 and 22 are not yet acted on.
+ ```
+ 
+ ## Result
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 2a4c87b41..4cc443ea6 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -67,20 +67,7 @@ It prints as markdown, not JSON; an error prints as JSON. It runs from any workt
+ 
+ Example:
+   lym beam triage-rules`,
+-		specs.BeamTriageSpecName, hubOfCwd)
+-}
+-
+-// hubOfCwd resolves the hub that holds the command's cwd.
+-func hubOfCwd(ctx context.Context) (string, error) {
+-	cwd, err := lymcwd.CwdFrom(ctx)
+-	if err != nil {
+-		return "", err
+-	}
+-	location, err := lymcwd.Resolve(cwd)
+-	if err != nil {
+-		return "", fmt.Errorf("%w; way forward: run it inside a worktree of the hub", err)
+-	}
+-	return location.HubPath, nil
++		specs.BeamTriageSpecName, specverb.HubOfCwd)
+ }
+ 
+ // prCmd returns the `beam pr` group, whose verbs act on the pull request from a beam's branch into its parent.
+diff --git a/internal/burlerengine/template_test.go b/internal/burlerengine/template_test.go
+index 4026c779a..58cefa0cf 100644
+--- a/internal/burlerengine/template_test.go
++++ b/internal/burlerengine/template_test.go
+@@ -143,6 +143,7 @@ func TestTemplate_FillsWithAllMarkers(t *testing.T) {
+ 		{
+ 			name:     "review format",
+ 			template: stencils.BurlerReviewFormat,
++			includes: map[string][]byte{"loom-fragment-run-limits": stencils.LoomFragmentRunLimits},
+ 			values:   map[string]string{},
+ 		},
+ 		{
+diff --git a/internal/darnengine/spec_test.go b/internal/darnengine/spec_test.go
+index 83c8fc10e..af441201d 100644
+--- a/internal/darnengine/spec_test.go
++++ b/internal/darnengine/spec_test.go
+@@ -157,7 +157,7 @@ func TestDarnSpec(t *testing.T) {
+ 				in.BugEntry = true
+ 			},
+ 			wantInPrompt: func(in DarnInputs) []string {
+-				return []string{"body.\n\n" + sealedExpectationHeading, "on demand.\n\n" + bugEntryHeading, "Root-Cause:"}
++				return []string{"through it.\n\n" + sealedExpectationHeading, "on demand.\n\n" + bugEntryHeading, "Root-Cause:"}
+ 			},
+ 			wantNone:     1,
+ 			wantNoParent: true,
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index d1425fe1b..02864d2f6 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -283,9 +283,10 @@ func (s runnerMasterStarter) StartMaster(spec shuttleengine.Spec, gate shuttleen
+ // So is the hidden broker-run verb, whose cwd is a target worktree that may hold no loom run.
+ // Arming it would abort before its RunE.
+ // So is the output-paths verb, which resolves its worktree from any directory inside it and needs no loom run.
++// So is the description-rules verb, which reads only the hub's specs directory.
+ //
+ // It reconciles the hub's config after a binary change, ahead of any config load.
+-// The reconcile comes before the skip of the groups and of output-paths, so their verbs are covered too.
++// The reconcile comes before the skip of the groups, output-paths and description-rules, so their verbs are covered too.
+ // The bare group, checklist and pusher load no loom or arras config and reconcile nothing.
+ // A cwd that is no git repository reconciles nothing either.
+ func (c *loomCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) error {
+@@ -310,7 +311,7 @@ func (c *loomCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) err
+ 			hubgeom.ReconcileBeforeLoad(location)
+ 		}
+ 	}
+-	if inReviewGroup(cmd) || cmd.Name() == shuttleengine.OutputPathsVerb {
++	if inReviewGroup(cmd) || cmd.Name() == shuttleengine.OutputPathsVerb || cmd.Name() == descriptionRulesVerb {
+ 		return nil
+ 	}
+ 	if err != nil {
+@@ -601,7 +602,7 @@ Example:
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
+ 	c.addGotoWhy(gotoVerb)
+ 
+-	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.outputPathsCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.autorunApproveCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
++	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), descriptionRulesCmd(), c.outputPathsCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.autorunApproveCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/loomcli/descriptionrules.go b/internal/loomcli/descriptionrules.go
+new file mode 100644
+index 000000000..239ef1c97
+--- /dev/null
++++ b/internal/loomcli/descriptionrules.go
+@@ -0,0 +1,29 @@
++// descriptionrules.go builds the description-rules verb, which prints the hub's copy of the final-summary spec.
++
++package loomcli
++
++import (
++	"github.com/Knatte18/loomyard/contracts/specs"
++	"github.com/Knatte18/loomyard/internal/specverb"
++	"github.com/spf13/cobra"
++)
++
++// descriptionRulesVerb names the verb that prints the format and content rules of a change description.
++const descriptionRulesVerb = "description-rules"
++
++// descriptionRulesCmd builds `lym loom description-rules`.
++// It prints the one text every writer and reviewer of a change description follows, a beam's orch among them,
++// so a reader with no path to the hub's specs directory gets the same rules as one that has it.
++func descriptionRulesCmd() *cobra.Command {
++	return specverb.Command(descriptionRulesVerb,
++		"print the format and content rules every change description follows, a beam's included",
++		`Print the hub's copy of the final-summary spec: the format of a change description,
++the content rules its writers follow and its reviewers check, and a section on a beam's description.
++The rules are the spec `+specs.LoomFinalSummarySpecName+`, read at call time from the hub's specs directory.
++It prints as markdown, not JSON; an error prints as JSON.
++It runs from any worktree of the hub, arms no run and writes nothing.
++
++Example:
++  lym loom description-rules`,
++		specs.LoomFinalSummarySpecName, specverb.HubOfCwd)
++}
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index e215501f6..20d2b35dd 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -219,6 +219,12 @@
+ // It runs from any directory of the worktree or its records sibling, above a subdirectory anchor too.
+ // It arms no run and needs no loom seed.
+ //
++// # Description rules
++//
++// `lym loom description-rules` prints the hub's copy of the final-summary spec.
++// It holds the format and content rules every writer and reviewer of a change description follows.
++// It runs from any worktree of the hub, arms no run and writes nothing.
++//
+ // # Validate plan card checks
+ //
+ // Every `lym loom validate-plan` mode but `--require-approved` also runs these card checks:
+diff --git a/internal/mergeresolve/spec.go b/internal/mergeresolve/spec.go
+index d06410285..4a1a2811b 100644
+--- a/internal/mergeresolve/spec.go
++++ b/internal/mergeresolve/spec.go
+@@ -96,7 +96,7 @@ func buildConflictSpec(deps Deps, paths []string, attempt int) (shuttleengine.Sp
+ // The edit directive in it is the copy for the named engine, so the prompt suits the engine the session runs on.
+ // It reads the stencils from deps.StencilsDir and needs no shuttle.
+ func RenderConflictPrompt(deps Deps, paths []string, reportPath, engine string) (string, error) {
+-	template, err := stencilstore.Read(deps.StencilsDir, conflictStencilName)
++	template, err := stencilstore.ReadForEngine(deps.StencilsDir, engine, conflictStencilName)
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/internal/planparser/join_test.go b/internal/planparser/join_test.go
+index 7f46028f2..696bad60d 100644
+--- a/internal/planparser/join_test.go
++++ b/internal/planparser/join_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/contracts/stencils"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -115,12 +116,17 @@ func TestJoinParts(t *testing.T) {
+ 		for _, want := range []string{
+ 			"approved: false", "language: go", "# Plan: Joined task", "`alpha`, `beta`, `gamma`, `delta`, `epsilon`",
+ 			"3 — resign — resign", "## Shared Decisions\n\n### Part alpha\n\n### Decision: alpha-choice",
+-			"## Rename mechanic\n\n1. For a file pair",
+ 		} {
+ 			if !strings.Contains(overview, want) {
+ 				t.Errorf("00-overview.md = %q; want it to contain %q", overview, want)
+ 			}
+ 		}
++		// The section a joined plan ends with is the one a single writer copies out of the shipped stencil.
++		_, fenced, _ := strings.Cut(string(stencils.LoomFragmentRenameMechanic), "```markdown\n")
++		mechanic, _, closed := strings.Cut(fenced, "\n```")
++		if !closed || !strings.HasSuffix(overview, "\n\n"+mechanic+"\n") {
++			t.Errorf("00-overview.md = %q; want it to end with the stencil's fenced section %q", overview, mechanic)
++		}
+ 		if strings.Contains(overview, "this part's own text") || strings.Contains(overview, "### Part epsilon") {
+ 			t.Errorf("00-overview.md = %q; want the canonical rename mechanic and no shared decisions of epsilon", overview)
+ 		}
+diff --git a/internal/specverb/specverb.go b/internal/specverb/specverb.go
+index a00a59c4a..f6b84101c 100644
+--- a/internal/specverb/specverb.go
++++ b/internal/specverb/specverb.go
+@@ -1,18 +1,34 @@
+ // specverb.go holds Command, the constructor of a verb that prints one deployed spec as markdown.
++// It also holds HubOfCwd, the hub resolver such a verb takes.
+ 
+ package specverb
+ 
+ import (
+ 	"context"
++	"fmt"
+ 	"io"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/spf13/cobra"
+ )
+ 
++// HubOfCwd returns the hub that holds the cwd carried by ctx.
++func HubOfCwd(ctx context.Context) (string, error) {
++	cwd, err := lymcwd.CwdFrom(ctx)
++	if err != nil {
++		return "", err
++	}
++	location, err := lymcwd.Resolve(cwd)
++	if err != nil {
++		return "", fmt.Errorf("%w; way forward: run it inside a worktree of the hub", err)
++	}
++	return location.HubPath, nil
++}
++
+ // Command returns a verb named use that prints the hub's copy of the spec specName as markdown, not JSON.
+ // hubPath resolves the hub whose specs directory holds the copy from the command's context.
+ // Its error, a failed read and a failed write print as the JSON error envelope and exit nonzero.
