@@ -1,0 +1,16 @@
+{
+  "slug": "fork-git-guard-heredoc-data",
+  "handle": "T47",
+  "title": "Fork git guard reads quoted-heredoc data as a git command and fails the review round",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "835eeab5fdc92e75856fc3ebe81edc626e74a5cf",
+  "landing_time": "2026-12-18T14:31:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
