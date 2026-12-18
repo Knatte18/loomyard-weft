@@ -791,6 +791,26 @@
       "body": "Imported from [issue #505](https://github.com/Knatte18/loomyard/issues/505).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/verify/verify-15.log`.\n\n## What happened\n\nThe `loom-halt` note flattens the stop report into one run-on line.\nThe report's newlines are gone, so the \"Log tail\" and the gate's own `gate test:` lines run together and cut off mid-word with `...`.\n\nQuoted from a halt note (Code-Bouncer, `bounce-budget-exhausted`):\n\n```\n...Full log: .lym/verify/verify-15.log Log tail: om/Knatte18/loomyard/internal/testkit/envkit\t3.950s --- PASS: TestEnforcement_FabricVocabulary/tree-scan (3.97s) --- PASS: TestEnforcement_FabricVocabulary (3.97s) === RUN   TestEnforcement_LocationLiterals ...\ngate test: budget finding: tier1 .../farmlive took 81.4s on septim and 64.1s on neve in its re-run, over its budget of 60s, the default; slowest tests: TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn 64.1s, TestAReleaseOfTheServersMachineInstallsOnTheMachi... gate test: the change touches PATTERN.md, cmd/lym/daemonwakeups_test.go, ...\n```\n\nThe tail also begins mid-path (`om/Knatte18/...`), so the cut is made on bytes and not on a line.\n\n## Why it is abnormal\n\nA halt note is what the operator, the driver and the reflection pass read to learn why a run stopped.\nWith the lines joined, the one finding that matters (the budget finding line) is buried among passing-test output and cut inside a test name.\nThe way forward the report itself names, \"each package's budget finding line in the output names what rose\", cannot be followed from the note.\n\n## What to do\n\nKeep the stop report's line structure when the halt note is written, and cut a log tail at a line boundary.\nPut the failure lines (budget findings, failed runs) ahead of the passing-test tail.\n\nProvenance: halt-note-flattens-stop-report/loom-halt.md, peer-service-pairing/loom-halt.md, triage-line-undelivered/loom-halt.md\n",
       "created": "2026-12-18T19:44:41Z",
       "revised": "2026-12-18T19:44:41Z"
+    },
+    {
+      "id": 3074,
+      "handle": "B3",
+      "slug": "flaky-startcapture-wait-record",
+      "title": "Flaky TestStartCapture unreadable-wait-record case in driftengine",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "drift"
+      ],
+      "issues": [
+        507
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #507](https://github.com/Knatte18/loomyard/issues/507).\n\n## What happened\n\nA fixer agent's friction note reports that the whole-diff gate failed once on a test in a package the branch did not change, and passed on later runs:\n\n```\n`TestStartCapture/an_unreadable_wait_record_keeps_a_queued_child_queued` in `internal/driftengine` failed once and passed on the later runs,\nin a package the branch does not change, so it looks intermittent.\n```\n\n## Why it is abnormal\n\nA test that fails once and then passes in an untouched package is flaky.\nIt can fail a gate for a change that did not cause it and send a run into a fix round for nothing.\n\n## What to do\n\nFind the source of the intermittent failure in `TestStartCapture/an_unreadable_wait_record_keeps_a_queued_child_queued` (timing, shared state, or a file permission setup) and make the test deterministic.\n\nProvenance: skills-only-load-sources/burler-code-r1.md\n",
+      "created": "2026-12-18T19:45:04Z",
+      "revised": "2026-12-18T19:45:04Z"
     }
   ],
   "prime_owner": "neve",
