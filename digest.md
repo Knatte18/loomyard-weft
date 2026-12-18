@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:17:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:18:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## budget-findings-halt-landing
@@ -1476,6 +1476,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 21:18 board-write by operator: changed T2 budget-findings-halt-landing: depends_on; removed T22 burler-fix-gate-no-comment-lint
 - 12-18 21:13 settle by ly:triage: the triage agent settled its line: tasks made: `tent-session-bytes-overrun` (`tent-session-bytes-overrun`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B2 tent-session-bytes-overrun, a lone bug note, became draft darn task T5 with profile solid and touches internal/tenting/agentpolicy and docs/tenter-network.md. It stays a draft in project closed-area, which is neither a beam nor the bundled-fixes project, so the draft offer releases it with its project. It overlaps T6 tent-policy-agent-cache on internal/tenting/agentpolicy, and the orch should chain it after T6 when releasing.
 - 12-18 21:12 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-session-bytes-overrun, because the note-to-task row gives the module the line's notes
 - 12-18 21:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-local-tcp-blocks-vstest` (`tent-local-tcp-blocks-vstest`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 is a lone bug note, made a draft darn task with profile light and touches internal/tenting. It stays a draft with no depends_on and no release, because its project closed-area is neither a beam nor the bundled-fixes project. Its overlap with tent-policy-agent-cache (touches internal/tenting) and the trial task is left to the draft offer.
