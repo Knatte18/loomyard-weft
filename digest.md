@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T11:01:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T11:01:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hubforge-onerepo-fabric-teardown
+
+- 12-18 11:01 run-start by ly:DOBBY: started the run's first pass
 
 ## dobby-death-unnoticed
 
