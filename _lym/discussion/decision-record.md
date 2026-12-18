@@ -27,4 +27,13 @@ Provenance: hubforge-batten-beam-board-fab/loom-halt-2.md, hubforge-batten-beam-
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - pause-cleared-before-halt-recorded (class design, severity MEDIUM, open in rounds 1)
+  - status-field-ownership-comment-stale (class consistency, severity MEDIUM, open in rounds 1)
+  - status-spec-pause-after-misdescribed (class consistency, severity MEDIUM, open in rounds 1)
+  - summary-omits-unrun-filelength-test (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
