@@ -3,38 +3,34 @@ lens: fix-code-consistency
 outcome: reported
 ```
 
-Task: fix-code-consistency check of this round's four fix commits.
+Task: fix-code-consistency self-check of this round's change set.
 
-**Sets left unchecked**
-- F2: only the review's six items and part of the other dropped assertions were searched. I did not rerun the search over every assertion the range removed.
-- F4: I searched the comment lines added in non-test `loomcli` and `loomcore` files. I did not search comments in test files or other packages.
+Sets left unchecked:
+- **F5/F6 (stale test comments):** I did not rerun the search for other comments that name removed rows.
+- **F8 ("one-pair" name):** `_lym/landing/summary.md` has no hit. The repo-wide grep output was truncated before any `internal/loomcli` lines, so leftovers there are unchecked.
 
-**Findings**
+Findings:
 
-1. **MEDIUM**: `internal/loomcli/wiringfamily_pairbudget_test.go`, file header line 3.
-   - The header still says "They run in order on the pair hub copy the test hands them."
-   - The restored `wiringRiskBudgetFollowsTheChange` in that file takes its own copy through `wiringPairHub(t)`, as its own doc comment says.
+1. **MEDIUM. The F1 change and the new sentence in `_lym/landing/summary.md`: "Each step enters through a deps constructor, a `loomCLI` wiring member or a `lym loom` verb."**
+   - The sentence is false for the tree-scope step, so F1's D9 set is not fully covered.
+   - `internal/loomcli/wiringfamily_treescope_test.go:56` passes `darnVerifySource(location, recipeTrees(location, shedrun.RecipeDarn))` into `landingDeps`.
+   - Both helpers sit below the wiring member `verifySource()`: `internal/loomcli/arm.go:419-422` returns exactly that call for a tree-scope recipe.
+   - `wiringHardenerRecipe` already enters through `c.verifySource()`, so the step can do the same with a darn-recipe `loomCLI` whose `location` is set.
 
-2. **LOW**: `internal/loomcli/wiringfamily_pairhub_test.go`, the doc comment of `TestWiring_SeamsReadConfigAndRecordsOverAPairHub` (lines 68-73) and the file header.
-   - The comment says "The steps run in order on one copy" and names only the owner-verdict step as taking a hub of its own.
-   - `RiskBudgetFollowsTheTaskChange` now takes its own copy too.
-   - The comment's step order also leaves out the new `PairSlugOfAnswersThePairAndNotThePrime` step, which runs first, ahead of the arm step the comment says reads first. The file header's list of covered seams omits the pair slug.
+2. **LOW. The same summary sentence, two further direct calls I found in the reads family.**
+   - `readsfamily_peers_test.go:98` calls `peersVerb(&amp;out, hubPeersDeps(callerLocation))`, the verb's body rather than the cobra verb.
+   - `readsfamily_pairhub_test.go:109` calls `raddleCheckFor(location)`. It arguably counts as a deps constructor, since `raddlewiring.go:176` hands its result to the shed.
 
-3. **LOW**: `internal/loomcli/readsfamily_beamhub_test.go`, the doc comment of `TestReadsFamily_OverTheBeamHub`.
-   - The file header gained "receivers", but the function's doc comment describes only the orch chain, the record commit and the parent refusal.
-   - It does not mention the new `liveStrands` assertions on which runs a project record and a task record reach.
+Outside the summary sentence, `landlocally_integration_test.go` still calls `landLocally` and `parentAheadByOwed` directly. D9 covers that file too, but the review did not name these calls and this round did not change them.
 
-4. **LOW**: F2's set is wider than the review's six items.
-   - The range's old `wiringRiskBudgetReachesEveryReader` also asserted that `perchHardCap` over a high-risk change returns 2 with the route `lym config profiles --set wide.darn.loom.code.hard_max_bounces=&lt;n&gt;`. That assertion is still gone.
-   - `loomcore`'s `TestRiskHardCapRaise` pins only the text. The restored test discards `hardCapRaise` (`got, _, err := withHubRiskBudget`), and no `perchHardCap` row in `circling_test.go` expects a `lym config profiles` route.
-   - So nothing checks that the risk level's raise route reaches the circling reader, and no `Loosened-Check:` trailer records the drop.
+README compared with the base: the only word-diff hunk shown is the appended text, so the earlier outcome clauses are restored.
 
-The study's preamble, its index entry and the other two documents that cite the study showed no stale claim in my search.
+No throwaway repositories created.
 
-**Tool calls**
-- Grep of `internal/**/*_test.go` for other dropped assertions: my context did not show which tests elsewhere hold them.
-- `git diff` of added comment lines in non-test `loomcli` files: the context showed only the two comments F4 named.
-- Grep of `docs` for the study's name and stale phrases: the context showed only the report and its index line.
-- `git diff` of added comment lines in `loomcore`, plus a grep of the pair-hub test's doc comment: the context did not show the `loomcore` files, and the grep confirmed the comment's current text.
-
-No throwaway repositories were created.
+Tool calls (6):
+- Listed production helpers called by the `readsfamily_*` and `wiringfamily_*` tests; most of those files were not in context.
+- `git grep` for stale names and figures; the other files were not in context.
+- README word-diff against base; the base text was only partly in context.
+- Traced where those helpers are called from; `arm.go` and the raddle and peers files were not in context.
+- Repeated the stale-name grep and located `verifySource`; the first output was truncated.
+- Read the `verifySource` member and the tree-scope test span; neither was in context.

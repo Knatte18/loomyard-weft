@@ -1,12 +1,12 @@
 {
   "current_producer": "Code-Burler-Fix",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "bounce budget exhausted for Code-Burler-Fix; way forward: run \"lym loom resume\" in the task worktree: the resume grants the row one more budget; a goto keeps the spent budget and grants none",
   "pause_requested": false,
   "activity": {
     "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
-    "wait": ""
+    "last": "Code-Burler-Fix → stuck",
+    "wait": "bounce budget exhausted for Code-Burler-Fix; way forward: run \"lym loom resume\" in the task worktree: the resume grants the row one more budget; a goto keeps the spent budget and grants none"
   },
   "history": [
     {
@@ -189,6 +189,30 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-18T12:23:26Z",
+      "started_at": "2026-12-18T12:11:00Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T12:22:55.960736823Z",
+          "end": "2026-12-18T12:22:55.978742047Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T12:22:56.043716381Z",
+          "end": "2026-12-18T12:23:25.761996498Z"
+        }
+      ],
+      "budget_capped": true,
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {

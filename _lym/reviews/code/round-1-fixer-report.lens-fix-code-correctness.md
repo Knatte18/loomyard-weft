@@ -3,18 +3,17 @@ lens: fix-code-correctness
 outcome: reported
 ```
 
-Task: check the fix's code changes for correctness (fix-code-correctness lens).
+Task: correctness check of the code the fixer changed (the F1, F2 and doc-comment edits), traced from context.
 
-The production Go changes are comment-only, so this covers the restored tests. I found no `BLOCKING` or `MEDIUM` finding: no wrong result, broken caller or test that passes with its covered defect in place.
+1. LOW: `internal/loomcli/readsfamily_landing_test.go`, `CommitRecordCommitsTheRunsRecordAndPushesEachCommit`. The `commit` helper still takes a `committer func() error` parameter, although every remaining call passes `prDeps.CommitRecord`.
+   - The parameter existed only for the removed tent case, which passed `pullRequestRecordCommitter(...)`.
+   - The comment "commit runs committer and asserts the records HEAD then lists change" still describes that variability.
 
-1. **LOW.** `internal/loomcli/wiringfamily_pairbudget_test.go`, the `want` closure in `wiringRiskBudgetFollowsTheChange`: its failure message prints a pointer instead of the soft cap.
-   - `got.Code.MaxBounces` is a `*int` formatted with `%v`.
-   - The red-check output shows it: `code budget 0x9b8046ac588, 3, &lt;nil&gt;; want 0, 1, nil`.
+I found no wrong result, broken caller or test that passes with its defect in place:
+- **Gate fixer step:** on the pair, the seam reaches `fixerSpec` and refuses with "which has no fixer body". On the prime, it returns the request's spec with a nil error. The red-check with `pairSlug: ""` failed it.
+- **Owner verdict:** the local read is exercised for both owned-elsewhere and owned-here, with the origins restored before `SetOwners`.
+- **Risk budget:** the wired segment distinguishes an applied profile (0,1 or 1,2) from the layered 2,3. The circling verb step fails if the profile is skipped (no refusal at round 2) or if the raise route is dropped.
+- **Refused-push step:** the record is cleared before the chain step pushes, and `Errorf` does not skip the clear.
+- **Restored production code:** the working tree showed no production change after the red-check, only the docs edits that were then committed.
 
-2. **LOW.** Same function, comment `// layered holds a budget no profile above holds.`: nothing named `layered` exists there. The 2/3 budget is built inside the `budget` closure.
-
-3. **LOW.** The header of `wiringfamily_pairbudget_test.go` says its steps "run in order on the pair hub copy the test hands them". `wiringRiskBudgetFollowsTheChange` takes no hub and makes its own copy with `wiringPairHub(t)`.
-
-4. **LOW.** The doc comment of `TestWiring_SeamsReadConfigAndRecordsOverAPairHub` says only "The owner verdict step takes a hub of its own". The restored `RiskBudgetFollowsTheTaskChange` step does too.
-
-Tool calls: none.
+No further tool calls, and no throwaway repository created.
