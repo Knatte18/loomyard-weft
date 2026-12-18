@@ -39,3 +39,7 @@ Rationale: The entry's Idea says to rewrite the test when dropping the #() job i
 <!-- lym:ruling parent-e4a4cd -->
 - Ruled by parent on 2026-12-18, on finding F1: Option (b), with keysPerCase lowered to 60 rather than 80 so the package stays well under the 60 s budget: the fixer lowers keysPerCase in docs/research/reed/typing-lag/typinglag_linux_test.go and proves it with a tier 2 gate run of that one package. Why: gate speed comes first on this hub and the operator wants no test that allows long waits; a 100 s package is not exempted. New runs need not match the report's 200-key figures.
 <!-- /lym:ruling parent-e4a4cd -->
+
+<!-- lym:ruling parent-8cd38b -->
+- Ruled by parent on 2026-12-18, on finding F2: Accept the 2 s per-key echo bound with its one-tenth miss allowance as it stands. Why: the study's p99 echo times were 90 to 900 ms at load 11 to 56, well under 2 s, and no measurement on the branch supports loosening it.
+<!-- /lym:ruling parent-8cd38b -->
