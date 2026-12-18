@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:20:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:20:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-catchup-board-ahead
 
+- 12-18 21:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 21:20 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.
 - 12-18 20:59 run-start by ly:DOBBY: started the run's first pass
 - 12-18 18:40 board-write by ly:orch: changed T15 dobby-catchup-board-ahead: touches, because Triage asked for its touches: the refusal lives in boardengine, the start catch-up in battencli, and the dobby catch-up in dobbyengine.
