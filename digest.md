@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:48:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:48:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-slots-from-approval
+
+- 12-18 10:48 settle by ly:AUTONOMY: started an answerer for question #9186 from ly:farm-slots-from-approval:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 
 ## loomcli-core-landing-wiring
 
@@ -207,10 +212,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T41 stencil-fragment-includes (task)
-
-## farm-slots-from-approval
-
-- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 
 ## E5 autonomy-two-lev-followup-a5f6b1
 
