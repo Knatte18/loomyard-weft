@@ -75,18 +75,23 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver | landing · Finalize | neve | `A [1]` | 1h<br>18m | shuttle |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light |  | 1 |  | 13m<br>13m | shuttle |
+
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T2<br>T4<br>T5 |  |  | 1h<br>0m | shuttle, cwd, gate, codex, docs |
+| T5 | **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid | T4 |  |  | 13m<br>0m | shuttle |
 
-### Draft (2)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light |  |  |  | 13m<br>13m | shuttle |
-| T5 | `draft` **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid | T4 |  |  | 13m<br>0m | shuttle |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T2<br>T4<br>T5 |  |  | 1h<br>0m | shuttle, cwd, gate, codex, docs |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 
