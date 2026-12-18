@@ -1,0 +1,18 @@
+{
+  "slug": "stencil-shared-run-calls",
+  "handle": "T44",
+  "title": "State the calls on a run once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "35508e5f894ddcd35424ead701f16067e16d141d",
+  "landing_time": "2026-12-18T16:15:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
