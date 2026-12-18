@@ -9464,3 +9464,4 @@
 {"time":"2026-12-18T10:39:55.491759342Z","id":"36bedfeece0be074","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 8 batched events to the orch: f9f7bcf6d7fd5782, 970b00cc727f50af, d4854bf47523930a, 9609d6d1ddc50fc2, 28d4425b6f24d564, 09348a5bc8bb2432, 54bb26c9d2bb588c, a3a901732782395f","why":""}
 {"time":"2026-12-18T10:39:55.882785023Z","id":"930ede3c3d8e5770","machine":"neve","actor":"ly:DOBBY","slug":"finalize-gate-reruns-same-head","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T10:40:02.643820294Z","id":"03b8414e397ce6d2","machine":"neve","actor":"ly:DOBBY","slug":"board-triage-start-verb","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T10:40:06.709101027Z","id":"183e65903da63a96","machine":"neve","actor":"ly:DOBBY","slug":"raddle-filed-line-false-park","kind":"run-start","what":"started the run's first pass","why":""}
