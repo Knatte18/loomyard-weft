@@ -1345,13 +1345,17 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "peer-service-pairing",
+        "autonomy-board-module",
+        "loomcli-core-records-await"
+      ],
       "isolated": false,
       "brief": "Two runs on 2026-12-18 each had to ask the orch which PATTERN entries to shorten before adding one",
       "body": "## Seen\n\nPATTERN.md stood at 15,522 bytes on 2026-12-18, 42 bytes under the headroom line of `internal/patternlint` (15,564, 95% of 16 KiB).\nThat day, two runs each had a new entry declared in their decision record, `peer-service-pairing` (PATTERN-peer-join) and `loomcli-core-records-await` (PATTERN-loom-core).\nEach failed the headroom lint and stopped to ask the orch which other entries to shorten.\nThe orch had to split the entries between the two runs so that they would not conflict in PATTERN.md.\n\n## Idea\n\nGive PATTERN.md room on its own: one task shortens every long entry's wording and moves the detail to its background file, leaving the rules unchanged.\nIts target is a margin under the line, such as 2 KiB.\nA Discussion that declares a new PATTERN entry then also states which entries it shortens, when the entry would pass the line.\n",
       "status": "draft",
       "created": "2026-12-18T13:39:03Z",
-      "revised": "2026-12-18T13:39:21Z",
+      "revised": "2026-12-18T13:39:24Z",
       "profile": "light"
     }
   ],
