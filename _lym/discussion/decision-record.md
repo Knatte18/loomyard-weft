@@ -227,6 +227,14 @@ Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - orch-role-held-line-contradiction (class consistency, severity MEDIUM, open in rounds 1)
+  - role-run-calls-drops-tmux-tier-operator-route (class scope, severity MEDIUM, open in rounds 1)
+  - summary-merge-danger-understated (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D2, D9: one broad tier1 `internal/dobbyengine` flow test at `halts` takes an idle stall through nudge, piecer and chase,
