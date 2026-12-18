@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:33:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:34:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-machine-mail-peer-links
+
+- 12-18 20:34 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, decision escalation at round 2 at the hard cap. F3 ruled as the record's ruling arbiter-r1-2b2ddd already settles it: accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge; its follow-up is the existing board note creel-machine-ma-followup-2b2ddd. F1 and F2 were fixed in commits 17ad48e7d, 99c56beca and f1f713371 and closed by the round's verifier, so no BLOCKING finding is open and the live gate is not red.
+- 12-18 20:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 20:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings. F1: keep peerservice.MachineMail; the goal of carrying creel mail over a lymnet peer link needs lym to hand creel's mail in through an interface it implements, as HubFacts does, since lymnet imports no lym package; the fixer rewords the Rule line in pattern/PATTERN-network-module.md and the PATTERN-network-module line in PATTERN.md from 'its two interfaces'/'two interfaces' to 'its interfaces', so the rule matches the list of what crosses into the module. F6: accept the narrowing that peer-link mail still needs the slack button and the daemon's Slack bridge, keeping the orch-only trust gate; the Slack-less case is filed as a board note.
+- 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## R1 trial-step3-rer-1b9c97-decisions
 
@@ -140,16 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
 - 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
-
-## creel-machine-mail-peer-links
-
-- 12-18 20:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 20:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings. F1: keep peerservice.MachineMail; the goal of carrying creel mail over a lymnet peer link needs lym to hand creel's mail in through an interface it implements, as HubFacts does, since lymnet imports no lym package; the fixer rewords the Rule line in pattern/PATTERN-network-module.md and the PATTERN-network-module line in PATTERN.md from 'its two interfaces'/'two interfaces' to 'its interfaces', so the rule matches the list of what crosses into the module. F6: accept the narrowing that peer-link mail still needs the slack button and the daemon's Slack bridge, keeping the orch-only trust gate; the Slack-less case is filed as a board note.
-- 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## gate-place-ignores-host-load
 
