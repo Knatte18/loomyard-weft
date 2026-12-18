@@ -1,0 +1,16 @@
+{
+  "slug": "stall-watch-open-concerns",
+  "handle": "T13",
+  "title": "Check the open concerns the stall watch landing left",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "41446b591544eb50f1126b2d0836ba6c116c7670",
+  "landing_time": "2026-12-18T14:54:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
