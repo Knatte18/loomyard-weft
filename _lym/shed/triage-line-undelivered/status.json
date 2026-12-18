@@ -226,7 +226,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/triage-line-undelivered/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-18T16:58:10Z",
-      "started_at": "2026-12-18T16:57:44Z"
+      "started_at": "2026-12-18T16:57:44Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261218T165812.943161253Z-2"
     }
   ],
   "product": {
