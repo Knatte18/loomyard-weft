@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:57:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:57:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 farm-release-swa-followup-73d2f5
+
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
+- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
+- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
+- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## T52 dobby-pass-wave-followup-5af1cb
 
 - 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
 - 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
-
-## T21 farm-release-swa-followup-73d2f5
-
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## T37 hubforge-pair-templates
 
@@ -601,7 +602,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:46 settle by ly:AUTONOMY: handed question #8971 on to ly:orch, because the answerer escalated: The run's records (board entry, decision record with its added entries, plan) state nothing on installing a lym that holds 2c34bc1ec, amending card 16's data-file targets, waiving the 4 gate failures, or keeping or reverting 2c34bc1ec. Cases that apply: - It needs a view across runs: installing a lym holding an unlanded commit changes the lym installed outside this run. - It would widen the run's scope: 2c34bc1ec changes internal/planparser, which is neither among card 16's targets nor in the packages the decision record's Scope lists. Its commit message says it "can be reverted on its own". - Waiving a gate failure would grant what the records do not state. Checked: 2c34bc1ec is the head of the run's branch. It touches internal/planparser/targetdirs.go and cardpackages_test.go, and makes a card target that is an extensionless file count for its parent directory. Card 16's Rename list holds the data files with a "#" suffix (for example lymnet/farmserve/testdata/dpkg/neve-status# and the probes under lymnet/testkit/farmkit/probes/). I did not rerun the gate or check which lym is installed.
 - 12-17 13:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-17 13:46 settle by ly:AUTONOMY: started an answerer for question #8971 from ly:lymnet-farm-layer:weaver, because the answerer-start row gives lym the start at the run's level
-- 12-17 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8923 to ly:lymnet-farm-layer:plan, because the orch answered the forward of the question
 
 ## F2 finalize-webste-bac171-decisions
 
