@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:29:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:30:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-release-swa-followup-73d2f5
@@ -1245,6 +1245,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 19:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 19:06 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T6 pattern-md-at-headroom
 - 12-18 18:46 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T16 round-check-unpadded-card-names
