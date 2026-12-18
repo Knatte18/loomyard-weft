@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:14:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:15:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gates-skip-guards-and-new-tests
+
+- 12-18 16:15 settle by ly:orch: decision add: Guards in the implementing gates, unrun changed tests named and shown to the review, because The entry asks that every added or changed test runs once or is reported as not run 'so the review sees that'; the writer's finding 3 shows the review sees no passing call's stderr, so A and B alone leave the entry's goal unmet. C's reach into loomshed, the review prompt and the rubric is the narrow part of the goal, not a new scope.
+- 12-18 16:14 settle by ly:RELAY: handed question #9426 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; it holds only the Goal, which copies the entry body, and the run has no plan directory. The entry's "What to do" says the implementing gates run the guards tier, and that every added or changed test runs once or is reported as not run, "so the review sees that". That last clause bears on whether C (a verify-dir file plus a Code-Review prompt and rubric change) is in scope, but the records do not say whether B's stderr lines alone meet it. Choosing between A+B now with C as a note, and A+B+C, also changes how far the run reaches (loomshed, review prompt, rubric), so it may widen the run's scope. Hand it to the orch.
+- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 16:14 settle by ly:RELAY: started an answerer for question #9426 from ly:gates-skip-guards-and-new-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T46 gates-skip-guards-and-new-tests: depends_on
+- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
+- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: depends_on, because Waits of E3 as the triage line lists them.
+- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
 
 ## batten-fabric-test-restructure
 
@@ -15,17 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
 - 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
 - 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
-
-## gates-skip-guards-and-new-tests
-
-- 12-18 16:14 settle by ly:RELAY: handed question #9426 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; it holds only the Goal, which copies the entry body, and the run has no plan directory. The entry's "What to do" says the implementing gates run the guards tier, and that every added or changed test runs once or is reported as not run, "so the review sees that". That last clause bears on whether C (a verify-dir file plus a Code-Review prompt and rubric change) is in scope, but the records do not say whether B's stderr lines alone meet it. Choosing between A+B now with C as a note, and A+B+C, also changes how far the run reaches (loomshed, review prompt, rubric), so it may widen the run's scope. Hand it to the orch.
-- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:14 settle by ly:RELAY: started an answerer for question #9426 from ly:gates-skip-guards-and-new-tests:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T46 gates-skip-guards-and-new-tests: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: depends_on, because Waits of E3 as the triage line lists them.
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
 
 ## stencil-shared-run-calls
 
