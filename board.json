@@ -1142,7 +1142,7 @@
       "isolated": false,
       "brief": "git config --list and remote get-url are 20 percent of the heavy test packages git processes, and run in production too.",
       "body": "## Seen\n\n`docs/research/test-git-call-sources.md`: `git config --list` and `git remote get-url`,\nwhich the production git layer (`internal/gitexec`, `internal/gitrepo`) starts before the call it was asked for,\nare 20 percent of all git processes in seven git-heavy test packages, on the fixture side and the code side alike.\nThey run in production too.\n\n## What to build\n\nThe production git layer reads a remote's URL and a repository's config in process, through go-git or `internal/dotgit`,\nand keeps a config read across the worktrees of one repository for the life of one call where that is safe.\nEvery write of config and every network call stays with git.\nA read in process gives the same answer git does, including `include` and `includeIf` sections and the worktree's own config.\n\n## Measure\n\nState the result in git calls and processes of the seven packages from `lym gate report`'s `package_costs`, never in wall seconds.\n",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-17T15:20:49Z",
       "revised": "2026-12-17T15:20:49Z",
       "released": "2026-12-17T15:22:23Z",
