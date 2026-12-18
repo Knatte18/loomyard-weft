@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:08:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:11:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-probe-fix
@@ -683,8 +683,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:53 settle by arbiter: decision add: D8 answers aim 2: no read moves in process, and the engines reads stay out of scope (F10), because The entry asks the Discussion to settle which git reads move in process and which must stay git processes, so "none" is an answer it allows when the code shows it. The code does: `ResolveSHA`, `RefSHA`, `HeadRef`, `CurrentBranch`, `CurrentSHA`, `UpstreamSHA` and `Upstream` of `internal/gitrepo` already read through go-git, and `IsAncestor` and `CommitsNotIn` are history walks. PATTERN-gitrepo-client-boundary keeps a walk that grows with the history, and a ref, config or worktree listing, as a git process, so the listings beneath the verbs may not move either. The entry restructures `internal/loomcli`; the engines are other packages.
 - 12-17 13:23 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:21 board-write by ly:orch: changed T5 loomcli-test-restructure: body
-- 12-17 13:09 board-write by ly:orch: changed T5 loomcli-test-restructure: released, status draft → none
-- 12-17 13:09 board-write by ly:orch: created T5 loomcli-test-restructure (task)
 
 ## intake-trusted-logins
 
