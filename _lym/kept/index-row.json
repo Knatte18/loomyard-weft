@@ -1,0 +1,17 @@
+{
+  "slug": "circling-continue-ignores-grant",
+  "handle": "T13",
+  "title": "circling continue refuses at the hard cap although an extra-round grant is on record",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4b4e69462bd2d32b7eb965a69e1a3b57f7d8dbc6",
+  "landing_time": "2026-12-18T18:17:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
