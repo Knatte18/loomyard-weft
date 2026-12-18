@@ -26,7 +26,7 @@ Findings the design rests on:
 
 Each question of the entry's "What Discussion settles" was settled by an auto-pick (see the question ledger):
 grouping by start hub with a two-copy floor (D4);
-declaration through the existing registration plus a one-repository base and a second clone (D1 to D3);
+declaration through the existing registration plus a one-repository base and a second clone (D1 to D3; the second clone was dropped in review round 1);
 a private copy for every test that writes (D5);
 four parts, heaviest first (D6);
 targets at about 40 percent of the study's pair-build column, against the merge-base baseline (D7).
@@ -71,15 +71,30 @@ Six forks reviewed the record; every fork returned a report.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1 (BLOCKING): fixed; D9 and D6 have parts 1 to 3 each update the study's outcome at `status: open`, and part 4 set `acted-on`.
+- F2: fixed; D3 now keeps second clones built per test, since none of the five second-clone sites has a second copier.
+- F3: resolved by F2; no copy of a second clone remains.
+- F4, F5, F6: fixed; D7 names `--no-carry`, takes both runs on one base, sends a catch-up between them to the parent and bounds a missed target.
+- F7: fixed; the push-refspec fact carries its observed result, and the D1, D2 criterion pins origin's `refs/heads/main`.
+- F8: fixed; D2 says a registration's `Key` keys its slot.
+- F9: fixed; D8's rationale states that registrations add call sites in `internal/fabricengine`.
+- F10: fixed; D6 names the record as the splitter and gives part 4's reason.
+
+### Round 3
+
+- F4 (BLOCKING): fixed; D9 has every part keep the outcome items another change wrote, rewording only a clause that states the template recommendation open, so the `git-lookups-in-process` item stands after part 4.
+- F5 (BLOCKING): fixed; the D2 criterion is a review of the two-origin build and copy paths, and D7's sleep bar allows `gateslot.SleepSlack`.
+- F3 (LOW): fixed; D7's census counts only per-test builds through production verbs.
 
 ## Question ledger
 
 - Q1 (auto-pick, resolved): How are tests grouped? By the start hub's pairs, options, anchor and hub kind, a registration only when two tests or rows copy it (D4). Reason: the study's loomcli figures show a single-copy template saves nothing.
 - Q2 (auto-pick, resolved): How does a template declare pairs and options? Base pairs for plain pairs, the build function for pairs with options, no new type (D1). Reason: smallest change to a mechanism two packages already use.
-- Q3 (auto-pick, resolved): How do one-repository hubs and second clones become templates? A one-repository mark on the base shape, part of the template key, and a declared second clone, with the board check, fold and catch-up following each board's own upstream (D2, D3). Reason: the entry names both hub kinds; the existing check and fold do not fit them as they stand.
+- Q3 (auto-pick, resolved): How do one-repository hubs and second clones become templates? A one-repository mark on the base shape, with the board check and fold following the board's own upstream (D2); second clones stay built per test, since none has two copiers (D3, changed in review round 1). Reason: the entry names both hub kinds; the existing check and fold do not fit a one-repository hub as they stand.
 - Q4 (auto-pick, resolved): How does a test that changes a pair get its own? Every writer takes its own copy; no shared form for registrations (D5).
 - Q5 (auto-pick, resolved): Order and steps? Four parts: hubforge plus `fabricengine`; `pairteardown` plus `landingshed`; `battencli` plus `beamcli`; `boardengine` plus `fabriccli` plus the study's preamble (D6). Reason: heaviest first, shared shapes together.
-- Q6 (auto-pick, resolved): Targets? About 40 percent of each package's per-test pair-build column, as a fall in tier 2 `git_calls` from an uncached run of the part's merge base, processes falling at least as much, sleep not rising (D7). Reason: below the study's ceiling with margin for shapes that turn out unshared.
-- Q7 (auto-pick, resolved): When is the study marked acted-on? In the last part (D9).
+- Q6 (auto-pick, resolved): Targets? About 40 percent of each package's per-test pair-build column, as a fall in tier 2 `git_calls` between two `--no-carry` runs on one base, processes falling at least as much, sleep rising by no more than its sampling allowance (D7, changed in review rounds 1 and 3). Reason: below the study's ceiling with margin for shapes that turn out unshared.
+- Q7 (auto-pick, resolved): When is the study marked acted-on? Not by this task; part 4 states the template recommendation done and keeps the study open; parts 1 to 3 each update its outcome at `status: open`, and every part keeps the outcome items another change wrote (D9, changed in review rounds 1 to 3).
 - Q8 (auto-pick, resolved): Should a default-branch option join templates? No; the six counted one-repository calls with literal options pass none (D2 bound).
