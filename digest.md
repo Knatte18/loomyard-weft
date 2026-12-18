@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:26:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:26:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T14 planparser-exten-followup-8869ec
 
+- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: released, status draft → none, because Triage of E4: release of the darn task made from it.
 - 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: chained after weave-batch-skew-misclassed, which already waits on the other two named waits; the run it follows is kept.
 - 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: waits its listing names; the task shares the loom label with each.
 - 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
