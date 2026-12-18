@@ -84,7 +84,11 @@
         }
       ],
       "budget_exempt": true,
-      "stuck_cause": "gate-attempts"
+      "stuck_cause": "gate-attempts",
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Darn-Write/20261218T072519.631158975Z-1"
     }
   ],
   "product": {
