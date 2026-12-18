@@ -1,6 +1,6 @@
 # Keep a farm's running release the caller does not hold
 
-`farm-release-swa-followup-73d2f5` · Task · enhancement, farm, deploy
+`farm-release-swa-followup-73d2f5` · Task · enhancement, farm, deploy · starting · Worktree-Create
 
 Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md)
 
