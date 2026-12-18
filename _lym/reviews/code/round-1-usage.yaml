@@ -6,6 +6,11 @@ lenses:
     - code-correctness
     - code-affected-set
     - code-scope
+fix_lenses:
+    - fix-code-correctness
+    - fix-code-consistency
+    - fix-proposal
+fix_forks: 3
 review:
     engine: claude
     model: opus
@@ -20,6 +25,16 @@ review:
     fork_fresh_tokens: 24089
     fork_cache_read_tokens: 551057
     fork_fresh_share: 0.1471605209784229
+fix:
+    engine: claude
+    model: sonnet
+    effort: medium
+    start: 2026-12-18T06:54:35Z
+    end: 2026-12-18T07:59:10.576587173+01:00
+    wall_seconds: 275.576587173
+    tokens_known: true
+    fresh_tokens: 98570
+    cache_read_tokens: 1698344
 seed:
     - engine: claude
       model: sonnet
