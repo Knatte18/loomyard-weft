@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Creel machine mail passes the send gate over a mail-carrying peer link without Slack** | [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)<br>[Sketch](decision-creel-machine-mail-link-gate.md) | darn · light | Darn-Write | neve | `B [2]` | 11m<br>11m | creel, slack, farm, testkit, pattern |
+| T3 | **Creel machine mail passes the send gate over a mail-carrying peer link without Slack** | [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)<br>[Sketch](decision-creel-machine-mail-link-gate.md) | darn · light | Darn-Write | neve | `B [2]` | 12m<br>12m | creel, slack, farm, testkit, pattern |
 
 ### Research (1)
 
@@ -73,7 +73,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light | Darn-Write | neve | `A [1]` | 28m<br>28m | shuttle |
+| T4 | **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light | Darn-Write | neve | `A [1]` | 29m<br>28m | shuttle |
 
 ### Layer A (1)
 
@@ -122,7 +122,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | T6 |  |  | 2m<br>0m | gate, shed |
-| T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | T6<br>T4<br>T5<br>T3 |  |  | 1m<br>0m | shuttle, creel |
+| T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | T6<br>T4<br>T5<br>T3 |  |  | 2m<br>0m | shuttle, creel |
 
 ### Research (1)
 
