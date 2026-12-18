@@ -1,6 +1,6 @@
 # Decide the tent grant design after the tool-cache study
 
-`tent-grants-by-c0d30c-decisions` · Task · feature · running · Discussion-Bouncer
+`tent-grants-by-c0d30c-decisions` · Task · feature · halted · Discussion-Bouncer
 
 ## Source
 
