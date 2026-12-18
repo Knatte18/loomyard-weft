@@ -1,0 +1,17 @@
+{
+  "slug": "shuttle-run-no-skill-flag",
+  "handle": "T8",
+  "title": "lym shuttle run has no --skill, so a hand-started session loses every plugin",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "75213d1de2e3ec86e041c5f7f556fbbead2a9a24",
+  "landing_time": "2026-12-18T08:29:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
