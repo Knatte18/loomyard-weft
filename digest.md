@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:04:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:10:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T17 peer-service-pairing
+## peer-service-pairing
 
+- 12-18 15:10 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
 - 12-18 15:04 board-write by operator: replaced the decision record of T17 peer-service-pairing
 - 12-18 15:04 settle by ly:orch: decision add: An offer carries the toolchain library packages too (F29, choice b), because C# is the hub's most important language and its farm needs libunwind8 and libicu-dev; with (a) every dotnet or rust farm keeps a hand-run sudo apt-get step beside lym peer start, two routes for one job, while (b) makes the one start step install everything the farm's gates need.
 - 12-18 15:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -299,10 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T3 farm-own-user-test-leftover
 
 - 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
-- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: released, status draft → none, because release of the darn task from bug note farm-own-user-test-leftover: no feature label, no operator hold, waits set
-- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: depends_on, because waits the triage line names for farm-own-user-test-leftover
-- 12-17 15:05 board-write by ly:triage: changed T3 farm-own-user-test-leftover: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, because triage of bug note farm-own-user-test-leftover alone: a bug becomes a darn task, profile solid since the fix removes sub-uid trees under the shared temp root (data risk)
-- 12-17 15:05 board-write by ly:orch: created B1 farm-own-user-test-leftover (note)
 
 ## T33 intake-untrusted-flood
 
@@ -901,12 +898,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## lymnet-farm-layer
 
 - 12-17 15:13 landing by ly:DOBBY: lymnet-farm-layer: landed as 56809e88bc1d
-- 12-17 15:06 settle by ly:AUTONOMY: batched the held-turn notice #9003 of ly:lymnet-farm-layer:fixer, because its last question was answered at 2026-12-17T15:05:17Z and it has posted nothing since
-- 12-17 15:05 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8997 to ly:lymnet-farm-layer:fixer, because the orch answered the forward of the question
-- 12-17 15:04 settle by ly:AUTONOMY: handed question #8997 on to ly:orch, because the answerer escalated: The run's board entry, decision record and plan do not state or allow removing anything under /tmp/lym-1000, so approving or running `unshare --map-auto --map-root-user rm -rf /tmp/lym-1000/r24hl` would be a grant the records do not make. Cases that apply: it needs a view across runs and of the host (/tmp/lym-1000 is a shared root, outside the run's worktree), and I am in doubt, because the command is an irreversible delete that the fixer reports permissions already denied. Checked read-only: /tmp/lym-1000/r24hl holds only TestAnOwnUserRunnerTakesRunsOverThePeerLink1077427943, and its .../farm-own-user/stores/neve is owned by uid 100000, mode 0700. Not checked: that no process still uses the tree (the fixer infers this from the missing run.lock). The orch or operator needs to decide whether to remove it, after which the fixer re-runs the landing gate. The fixer also notes that any killed run of that test leaves such a tree and breaks `lym cleanup --apply` on this machine; whether that needs a follow-up is also for the orch.
-- 12-17 15:04 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 15:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 15:04 settle by ly:AUTONOMY: batched the held-turn notice #8998 of ly:lymnet-farm-layer:fixer, because an answerer works on its question #8997
 
 ## F2 finalize-webste-bac171-decisions
 
@@ -1016,5 +1007,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:21 settle by ly:triage: the triage agent settled its line: tasks made: `drift-defer-parent-only` (`drift-defer-parent-only`), `trial-writer-task-profile` (`trial-writer-task-profile`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Both listed notes were already draft tasks when read (T14, T36), so no board write was made and neither was released. Both have an empty depends_on although the line says they wait (drift-defer-parent-only on autonomy-two-levels; trial-writer-task-profile on autonomy-two-levels, board-triage-start-verb, run-relay-split, autonomy-board-module, intake-trusted-logins and arras-hint-lacks-motif-reason), so set the waits still open before releasing either.
 - 12-17 15:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 15:13 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T15 farm-slots-from-approval: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T34 farm-release-swap-back: depends_on; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; removed T14 lymnet-farm-layer
-- 12-17 15:05 settle by ly:triage: the triage agent settled its line: tasks made: `farm-own-user-test-leftover` (`farm-own-user-test-leftover`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `farm-own-user-test-leftover`, because Made the lone bug note a darn task with profile solid, since its fix removes sub-uid trees under the shared temp root, set the waits the line names and released it; the chain notices are covered by waiting on creel-machine-mail-peer-links and the rest.
 
