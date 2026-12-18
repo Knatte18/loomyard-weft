@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:58:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:00:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-skipped-tests-run-local
+
+- 12-18 07:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the Cost section's log-derived figure stands as the Measure, stated as a projection from call 1797452787313008557-815929 next to the lym gate report counts it quotes, since the report folds the local rerun into the farm record and a reading would need a whole-tree finalize call placed on a farm peer; the next round's fixer rewords the Cost section. F1, F2 and F4 were fixed in round 1 and round 2 reviews them.
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## T2 batten-fabric-test-restructure
 
@@ -110,12 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
 - 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
-
-## farm-skipped-tests-run-local
-
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## beam-to-root-driven
 
@@ -515,9 +516,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 10:23 landing by ly:DOBBY: lymnet-module-base: landed as 7e9da9515e0a
 - 12-17 07:47 settle by ly:DOBBY: the stall idle-Plan-Burler-Fix-1797490899 ended after the dobby's nudge #8854 to ly:lymnet-module-base:plan-burler-fix
-- 12-17 07:00 board-write by operator: replaced the decision record of T11 lymnet-module-base
-- 12-17 07:00 settle by ly:orch: decision add: F2: farmkit may import the module kit until lymnet-farm-layer moves it, because The next part of the same Sketch moves the kit, so rewriting peers.go now would be work thrown away a part later. The exemption is named and bounded by one constant that the later part deletes.
-- 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## T16 peer-start-root-steps
 
@@ -744,13 +742,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-17 07:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-17 07:19 settle by arbiter: circling continue: Code-Bouncer round 1, because F4: the board entry keeps shuttle.tenting on only unless a step is red. Step 3 is red on cs and sbone, so the fixer sets shuttle.tenting to false in the default layer of both hubs, leaves lyt on, and makes the report and the change description say so.
-- 12-17 07:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8819 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
-- 12-17 06:59 settle by ly:AUTONOMY: handed question #8819 on to ly:orch, because the answerer escalated: The run's records do not answer this. Looking at, nudging or resuming the writers of the stuck cs-quantity-iszero and sb-closed-reach runs needs a view of other runs' state. Ending the wait and reporting cs and sbone steps 3 to 5 as "ran to the commit, not finished" is a choice the record leaves open: it says "Record for each step what ran, what was seen, and green or red" and "stop a hub's steps at its first red step; the other hubs go on" (decision-record.md, lines 20-21), but states no wait limit, no handling of a stuck run and no "not finished" outcome. darn is waiting for a reply saying which of the two to take. Its message also reports that sb-closed-reach has edits staged with no commit and no gate, so "ran to the commit" may not describe the sbone run; this is unchecked.
-- 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 06:59 settle by ly:AUTONOMY: batched the held-turn notice #8821 of ly:area-trial-sandboxes-round-3:darn, because an answerer works on its question #8819
-- 12-17 06:59 settle by ly:AUTONOMY: started an answerer for question #8819 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 
 ## sandbox-verb-broker
 
@@ -850,5 +841,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:21 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-17 07:09 board-write by operator: changed F2 finalize-webste-bac171-decisions: depends_on; removed T20 finalize-webster-gate-time
 - 12-17 07:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 06:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
