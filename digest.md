@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:41:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:42:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 autonomy-two-lev-followup-a5f6b1
@@ -883,6 +883,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 14:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:41 board-write by operator: changed T13 stall-watch-open-concerns: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T44 stencil-shared-run-calls: depends_on; changed T34 hubforge-batten-beam-board-fab: depends_on; changed T6 pattern-md-at-headroom: depends_on; changed T12 deps-by-touched-paths: depends_on; removed T26 autonomy-board-module
 - 12-18 14:41 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:40 settle by ly:triage: the triage agent settled its line: tasks made: `autonomy-two-lev-followup-a5f6b1` (`autonomy-two-lev-followup-a5f6b1`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn light task, since it changes one notice in one package. It stays a draft in the open project unattended-nights, so the draft offer releases it with its project.
