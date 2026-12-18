@@ -1,0 +1,16 @@
+{
+  "slug": "drift-defer-parent-only",
+  "handle": "T14",
+  "title": "Let the listing hub orch run lym drift defer on a sandbox hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "679cabfe30169c7bb9176af8f351f45428ee60d2",
+  "landing_time": "2026-12-18T11:27:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
