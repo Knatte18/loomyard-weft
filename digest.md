@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-18T16:09:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## deps-by-touched-paths
+
+- 12-18 16:09 landing by ly:DOBBY: deps-by-touched-paths: landed as 39b04d1b9382
+- 12-18 14:02 board-write by ly:orch: changed T12 deps-by-touched-paths: released, status draft → none
+- 12-18 14:02 board-write by ly:orch: created T12 deps-by-touched-paths (task)
+
 ## farm-vcs-stamp-cost-split
 
 - 12-18 16:09 settle by ly:orch: decision add: No test seam: VCS stamping shows only where the module root is a git checkout, because Neve's red-first run on the merge base showed no vcs stamping, since the tree there is not one go stamps from; lymbin always builds from the module root the test binary's working directory gives, so a red-first test would need a copy of the whole module in a repository per test, which costs more than the fix guards.
@@ -458,11 +464,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T19 skills-only-load-sources
 
 - 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
-
-## T12 deps-by-touched-paths
-
-- 12-18 14:02 board-write by ly:orch: changed T12 deps-by-touched-paths: released, status draft → none
-- 12-18 14:02 board-write by ly:orch: created T12 deps-by-touched-paths (task)
 
 ## T6 pattern-md-at-headroom
 
