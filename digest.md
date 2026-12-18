@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:20:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:22:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-lookups-in-process
+
+- 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
+- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
 
 ## E2 tent-private-mounts
 
@@ -74,7 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 14:16 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: labels, profile none → research, recipe none → darn, triage_skip
 - 12-17 14:15 board-write by ly:orch: changed T21 tenting-dotnet-nuget-denied: handle B2 → T21, kind note → task, status none → draft
 - 12-17 14:15 board-write by ly:orch: changed B2 tenting-dotnet-nuget-denied: body, brief, title
-- 12-17 07:21 board-write by ly:triage: changed B2 tenting-dotnet-nuget-denied: triage_skip, because triage agent: note needs operator input and work outside this repository
 
 ## hubforge-pair-templates
 
@@ -156,12 +162,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
 - 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
-## git-lookups-in-process
-
-- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
-
 ## tmuxkit-closure-cut
 
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
@@ -237,7 +237,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: changed T36 trial-writer-task-profile: handle E4 → T36, kind note → task, status none → draft
 - 12-17 15:20 board-write by ly:orch: changed E4 trial-writer-task-profile: body, labels, title, triage_skip
-- 12-17 07:21 board-write by ly:triage: changed E4 trial-writer-task-profile: triage_skip, because triage agent: note asks to widen what a task session may do
 
 ## T14 drift-defer-parent-only
 
@@ -247,7 +246,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
 - 12-17 08:10 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage of note drift-defer-parent-only: the rules skip a note that needs much manual input from the operator
 - 12-17 08:09 board-write by ly:orch: changed E3 drift-defer-parent-only: triage_skip
-- 12-17 07:21 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage agent: note is covered by task sandbox-verb-broker
 
 ## tented-stuck-writer-no-revive
 
@@ -268,7 +266,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: released, status draft → none
 - 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: profile none → light, recipe none → darn
 - 12-17 07:22 board-write by ly:orch: changed T23 tented-stuck-writer-no-revive: depends_on, handle B3 → T23, kind note → task, status none → draft
-- 12-17 07:22 board-write by ly:orch: changed B3 tented-stuck-writer-no-revive: body
 
 ## farm-release-swap-back
 
@@ -400,8 +397,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:52 board-write by operator: removed T22 dup-shortname-refusal-no-verb
 - 12-17 13:30 run-start by ly:DOBBY: started the run's first pass
 - 12-17 13:30 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:21 board-write by ly:triage: changed T22 dup-shortname-refusal-no-verb: released, status draft → none, because triage agent: releasing the darn task made from note dup-shortname-refusal-no-verb
-- 12-17 07:20 board-write by ly:triage: changed T22 dup-shortname-refusal-no-verb: body, handle E2 → T22, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note dup-shortname-refusal-no-verb is a group of one (shortname refusal), made a darn light task
 
 ## T11 planparser-extensionless-targets
 
@@ -427,8 +422,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 13:02 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-17 13:00 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T21 drift-config-stale-reinterpret: project none → unattended-nights
-- 12-17 07:21 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: released, status draft → none, because triage agent: releasing the darn task made from note drift-config-stale-reinterpret
-- 12-17 07:20 board-write by ly:triage: changed T21 drift-config-stale-reinterpret: body, handle B4 → T21, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note drift-config-stale-reinterpret is a group of one (drift config reconcile), made a darn light task
 
 ## E2 farm-boot-restar-followup-f717e5
 
@@ -676,8 +669,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 08:25 landing by ly:DOBBY: tenting-git-policy-missing: landed as d6867fced2ce
 - 12-17 07:47 run-start by ly:DOBBY: started the run's first pass
-- 12-17 07:21 board-write by ly:triage: changed T20 tenting-git-policy-missing: released, status draft → none, because triage agent: releasing the darn task made from note tenting-git-policy-missing
-- 12-17 07:20 board-write by ly:triage: changed T20 tenting-git-policy-missing: body, handle B1 → T20, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note tenting-git-policy-missing is a group of one (tented start), made a darn light task
 
 ## T8 shuttle-run-no-skill-flag
 
@@ -862,5 +853,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:30 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T19 skills-only-load-sources: depends_on; changed E3 drift-defer-parent-only: depends_on; removed T10 sandbox-verb-broker
 - 12-17 07:27 settle by ly:triage: the triage agent settled its line: tasks made: `stall-watch-open-concerns` (`stall-watch-open-concerns`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stall-watch-open-concerns`, because Made the one listed bug note a darn task with profile light and released it, waiting on autonomy-full-module and entry-type-rule-set. Left the chain notice against one-instruction-per-job unchained, since that task is a read-only study that only commits a report.
 - 12-17 07:25 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 07:21 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
