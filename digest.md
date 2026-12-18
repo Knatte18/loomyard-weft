@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:30:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:31:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 gate-place-ignores-host-load
+
+- 12-18 07:31 board-write by ly:orch: changed T20 gate-place-ignores-host-load: body
+- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
+- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
+- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## T32 farm-vcs-stamp-cost-split
 
@@ -9,13 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
 - 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
 - 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
-
-## T20 gate-place-ignores-host-load
-
-- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
-- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## run-machinery-core
 
@@ -781,10 +782,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 07:34 landing by ly:DOBBY: area-trial-sandboxes-round-3: landed as df6bc1fb6dff
 
-## sandbox-verb-broker
-
-- 12-17 07:30 landing by ly:DOBBY: sandbox-verb-broker: landed as ee6c43ed7c28
-
 ## Events with no entry
 
 - 12-18 07:30 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
@@ -866,5 +863,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:45 board-write by operator: changed T19 skills-only-load-sources: depends_on; changed T18 one-instruction-per-job: depends_on; changed T13 stall-watch-open-concerns: depends_on; removed T4 entry-type-rule-set
 - 12-17 07:34 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-approved-policy-refused` (`tenting-approved-policy-refused`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `tenting-approved-policy-refused`, because B1 was the only listed note; it became its own light darn task by the one-group rule and was released with no dependencies, as it named none and no board write asked for a chain.
 - 12-17 07:33 board-write by operator: changed T8 gitshim-faster-commit: depends_on; changed T9 tenting-shim-only: depends_on; changed T2 tenter-check-slow-loose-objects: depends_on; changed T5 step-loop-idle-stalled-unbounded: depends_on; changed F1 area-trial-sand-a8d11e-decisions: depends_on; removed T3 area-trial-sandboxes-round-3
-- 12-17 07:30 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T19 skills-only-load-sources: depends_on; changed E3 drift-defer-parent-only: depends_on; removed T10 sandbox-verb-broker
 
