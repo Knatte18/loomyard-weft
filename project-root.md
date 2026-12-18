@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-18 07:43 UTC; every age below is as of then.
+Rendered 2026-12-18 07:44 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -43,7 +43,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Ending a run held at a writer question hangs** | [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md) | darn · solid | T10<br>T24<br>T37 |  |  | 52m<br>48m | fabric, batten |
+| T5 | **Ending a run held at a writer question hangs** | [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md) | darn · solid | T10<br>T24<br>T37 |  |  | 53m<br>49m | fabric, batten |
 | T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | T42 |  |  | 16h<br>16h | stencil, arbiter |
 
 ## Layer D (1)
@@ -71,34 +71,40 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | T4<br>T10<br>T12<br>T27<br>T48 |  |  | 17h<br>53m | loom |
-| T23 | **Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T7<br>T1<br>T16<br>T17<br>T34<br>T3 |  |  | 1h<br>53m | gate, parsers, testkit, farm |
-| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | T36<br>T10<br>T24<br>T25<br>T26<br>T18 |  |  | 5m<br>5m | board |
+| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | T4<br>T10<br>T12<br>T27<br>T48 |  |  | 17h<br>54m | loom |
+| T23 | **Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T7<br>T1<br>T16<br>T17<br>T34<br>T3 |  |  | 1h<br>54m | gate, parsers, testkit, farm |
+| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | T36<br>T10<br>T24<br>T25<br>T26<br>T18 |  |  | 6m<br>5m | board |
 
 ## Layer H (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T4<br>T10<br>T12<br>T27<br>T11<br>T23 |  |  | 1h<br>53m | gate, burler, loom |
+| T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T4<br>T10<br>T12<br>T27<br>T11<br>T23 |  |  | 1h<br>54m | gate, burler, loom |
 
 ## Layer I (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T4<br>T10<br>T12<br>T27<br>T11<br>T23<br>T46 |  |  | 1h<br>53m | gate, loom, webster, shed |
+| T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T4<br>T10<br>T12<br>T27<br>T11<br>T23<br>T46 |  |  | 1h<br>54m | gate, loom, webster, shed |
 | T47 | **Fork git guard reads quoted-heredoc data as a git command and fails the review round** | [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md) | darn · light | T30<br>T46 |  |  | 1h<br>1h | process, burler |
 
 ## Layer J (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T49 |  |  | 15m<br>12m | gate, farm |
+| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T49 |  |  | 15m<br>13m | gate, farm |
 
 ## Layer K (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T2<br>T49<br>T20 |  |  | 15m<br>13m | gate, farm, testkit |
+| T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T2<br>T49<br>T20 |  |  | 15m<br>14m | gate, farm, testkit |
+
+## Operator steps (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| U2 |  | **Approve the NuGet read grants of the C# tent trial**<br>• tenter approve on the trial policy copy of tenting-dotnet-nuget-denied | [`approve-t21-nuget-policy`](design-approve-t21-nuget-policy.md) |  | 0m<br>0m |  |
 
 ## Bugs (1)
 
