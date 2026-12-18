@@ -1,6 +1,6 @@
 # Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round
 
-`gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom
+`gates-skip-guards-and-new-tests` · Task · enhancement, gate, burler, loom · starting · Worktree-Create
 
 Depends on: [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md)
 
