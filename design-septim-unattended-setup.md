@@ -16,6 +16,9 @@ On Septim:
 5. Reboot, log on to nothing, and run `ssh` to the farm port from Neve.
    If the farm does not answer, read `%ProgramData%\lymfarm\keeper.log`; a missing log may mean the task cannot write there or did not start.
    If `wsl.exe` does not start under the task's S4U logon, set the task to run with the account's stored password in Task Scheduler.
+6. After the next landing on Neve, check that its automatic deploy reached Septim end to end:
+   `lym version` inside Septim's WSL as the farm user names the new release.
+   This is the hand check the landing of `farm-release-swap-back` (0cd1c1383) asks for, the first deploy over a login that runs no lym.
 
 The setup script's boot start was never run on Windows before this; steps 3 to 5 are its first check.
 With Septim down, every gate call falls back to Neve, slower but still running.
