@@ -1,0 +1,16 @@
+{
+  "slug": "typing-lag-no-status-job",
+  "handle": "T25",
+  "title": "TestTypingLag fails: reed status-format lines hold no #() job",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0ce0b066d5d44132a0ae304f0700049c69f9c0b6",
+  "landing_time": "2026-12-18T18:16:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
