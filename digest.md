@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:44:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:44:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tent-private-mounts
+
+- 12-18 07:44 board-write by ly:triage: changed E2 tent-private-mounts: triage_skip, because E2 tent-private-mounts: not for now, its own text waits on the C# tent trial result.
+- 12-18 07:19 board-write by ly:orch: created E2 tent-private-mounts (note)
 
 ## B1 answerer-swallows-operator-step
 
@@ -90,10 +95,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-17 14:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 09:56 board-write by ly:orch: changed T4 run-machinery-core: project none → unattended-nights
-
-## E2 tent-private-mounts
-
-- 12-18 07:19 board-write by ly:orch: created E2 tent-private-mounts (note)
 
 ## R1 trial-step3-rerun-cs-sbone
 
