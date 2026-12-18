@@ -1,28 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:21:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:28:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## stencil-shared-run-calls
-
-- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T44 stencil-shared-run-calls: released, status draft → none
-
-## autonomy-two-lev-followup-a5f6b1
-
-- 12-18 15:21 landing by ly:DOBBY: autonomy-two-lev-followup-a5f6b1: landed as 3ad52b39449d
-- 12-18 15:21 board-write by operator: removed T11 autonomy-two-lev-followup-a5f6b1
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
-- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
-- 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
-- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
-- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
-- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:18 settle by ly:RELAY: relayed the answerer's answer to question #9379 to ly:hubforge-batten-beam-board-fab:describe, because the answerer answered within the run's records
 - 12-18 15:17 settle by ly:RELAY: started an answerer for question #9379 from ly:hubforge-batten-beam-board-fab:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:57 settle by ly:RELAY: relayed ly:orch's answer to question #9353 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
@@ -38,6 +21,23 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
+
+## stencil-shared-run-calls
+
+- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
+
+## autonomy-two-lev-followup-a5f6b1
+
+- 12-18 15:21 landing by ly:DOBBY: autonomy-two-lev-followup-a5f6b1: landed as 3ad52b39449d
+- 12-18 15:21 board-write by operator: removed T11 autonomy-two-lev-followup-a5f6b1
+- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
+- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
+- 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
+- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
+- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
+- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## T16 round-check-unpadded-card-names
 
@@ -100,7 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
 - 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T36 trial-writer-task-profile: released, status draft → none
 
 ## stall-watch-open-concerns
 
@@ -347,7 +346,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T19 skills-only-load-sources
 
 - 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T19 skills-only-load-sources: body
 
 ## T12 deps-by-touched-paths
 
@@ -379,7 +377,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
 - 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
 
 ## loomcli-core-landing-wiring
 
@@ -518,7 +515,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 06:32 board-write by ly:orch: changed T14 drift-defer-parent-only: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
 
 ## tenting-approved-followup-6eea60
 
@@ -554,7 +550,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:09 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the three-reader reading; the board entry names exactly ReadRubric, the Bouncer and internal/shedarbiter as the readers moved to stencilstore.ReadForEngine, so moving other callers would widen scope. F2 and F3 are fixed by the round-1 fixer (5c8bca73e, 1d041eee7) with a green gate; no BLOCKING finding is open.
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T41 stencil-fragment-includes: released, status draft → none
 
 ## raddle-filed-line-false-park
 
@@ -567,7 +562,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stencil-shared-review-rules
 
 - 12-18 11:14 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T42 stencil-shared-review-rules: released, status draft → none
 
 ## dobby-death-unnoticed
 
@@ -586,7 +580,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 07:36 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T40 stencil-repeats-settle: released, status draft → none
 
 ## shuttle-run-no-skill-flag
 
@@ -619,7 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
 - 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
 
 ## autonomy-two-levels
 
@@ -671,7 +663,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
 - 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
 
 ## bench-never-waits-for-quiet
 
@@ -760,7 +751,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
 - 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
 
 ## tenting-dotnet-nuget-denied
 
@@ -879,14 +869,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:32 landing by ly:DOBBY: tented-stuck-writer-no-revive: landed as 8f35ed38e8c4
 - 12-17 15:31 board-write by operator: removed T23 tented-stuck-writer-no-revive
-- 12-17 15:25 settle by ly:orch: resume
-- 12-17 15:24 knock-off by ly:DOBBY: knock-off tented-stuck-writer-no-revive Finalize/20261217T152414.417479000Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/tendercli, after merging parent branch "main", so no r; way forward: reply here with how to settle it
-- 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-17 15:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## F3 one-instruction-178ec6-decisions
-
-- 12-17 15:23 board-write by ly:orch: removed F3 one-instruction-178ec6-decisions
 
 ## Events with no entry
 
