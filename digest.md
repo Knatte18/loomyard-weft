@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:03:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:03:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## neve-gate-parallelism-bench
 
+- 12-18 07:03 settle by ly:AUTONOMY: handed question #9054 on to ly:orch, because the answerer escalated: The records allow the three measurement calls but cannot get them run. The entry's Caps section allows one whole-tree tier2 call per setting (-p=4, 6 and 8) with `--host local`, at most one repeat each, six calls at most, from the run's own worktree and one at a time. The asked calls fit those caps. Two things are not settled by the records. First, the entry's Caps say the calls run "when the hub runs at most two other runs". The asker says the operator lifted that wait in its pane, but no entry or record line states it, and I cannot grant it. Lifting a cap changes what the run is allowed to do, so the orch has to confirm it. Second, the gate refuses a run agent's whole-tree call and says to ask the parent. An answerer only reads and cannot run `lym gate test`, so it cannot make the calls. Only the orch can run them, or give the darn writer a way to run them. It also needs the `lym board list` view of the hub's other runs at each start, which is a view across runs. The hand-on cases that hold are a view across runs and a doubt about a cap the record does not lift.
 - 12-18 07:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:03 settle by ly:AUTONOMY: started an answerer for question #9054 from ly:neve-gate-parallelism-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 07:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
