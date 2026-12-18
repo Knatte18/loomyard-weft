@@ -2,8 +2,6 @@
 
 `triage-line-undelivered` · Task · bug, dobby · starting · Worktree-Create
 
-Depends on: [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md)
-
 ## Seen
 
 On 2026-12-18 the operator ran `lym beam stop` and `lym beam start` on the prime at about 11:41 local.

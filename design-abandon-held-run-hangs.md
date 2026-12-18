@@ -2,8 +2,6 @@
 
 `abandon-held-run-hangs` · Task · bug, fabric, batten · starting · Worktree-Create
 
-Depends on: [`hubforge-batten-beam-board-fab`](design-hubforge-batten-beam-board-fab.md)
-
 ## Seen
 
 A darn run stood at Darn-Write with its writer idle, waiting for the parent's answer to a marked question.
