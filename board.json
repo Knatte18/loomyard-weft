@@ -1492,7 +1492,7 @@
   },
   "foreign_waits": {
     "ten:private-tmp-and-scratch-home": {
-      "handle": "S1",
+      "handle": "T1",
       "state": "open"
     }
   },
