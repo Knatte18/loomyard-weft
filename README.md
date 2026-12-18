@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 11:41 UTC; every age below is as of then.
+Rendered 2026-12-18 11:42 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -50,7 +50,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates** | [`hubforge-onerepo-fabric-teardown`](design-hubforge-onerepo-fabric-teardown.md)<br>[Sketch](decision-hubforge-onerepo-fabric-teardown.md) | darn · light | landing · Finalize | neve | `A [1]` | 45m<br>45m | testkit, fabric, landing, pattern, docs |
-| T12 | **Timed gate calls go to the farm, not --host local**<br>• The darn stencils send every timed gate call to the hub machine; send them to the farm when one serves the package | [`timed-calls-on-farm`](design-timed-calls-on-farm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 22m<br>22m | gate, farm, pattern |
+| T12 | **Timed gate calls go to the farm, not --host local**<br>• The darn stencils send every timed gate call to the hub machine; send them to the farm when one serves the package | [`timed-calls-on-farm`](design-timed-calls-on-farm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 23m<br>23m | gate, farm, pattern |
 | T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 4h<br>4h | loom, landing |
 
 ### Layer A (2)
@@ -262,7 +262,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T56<br>T53<br>T55 |  |  | 55m<br>54m | dobby |
+| T4 | **Runs a beam stop ended stay halted under the next dobby**<br>• After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward. | [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md) | darn · light | T13<br>T24<br>T25<br>T26<br>T27<br>T29<br>T56<br>T53<br>T55 |  |  | 55m<br>55m | dobby |
 
 ### Layer M (1)
 
@@ -280,7 +280,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | `draft` **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn |  |  |  | 2m<br>0m | gate, farm |
+| T9 | `draft` **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid |  |  |  | 2m<br>0m | gate, farm |
 
 ### Enhancements (1)
 
