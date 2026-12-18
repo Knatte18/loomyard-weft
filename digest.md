@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:19:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:27:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-release-swap-back
@@ -140,10 +140,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## shuttle-run-no-skill-flag
 
 - 12-18 07:50 run-start by ly:DOBBY: started the run's first pass
-- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: released, status draft → none, because release of the darn task made from bug note shuttle-run-no-skill-flag: no feature label and no operator hold
-- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: depends_on, because waits the triage line names for the note
-- 12-17 08:25 board-write by ly:triage: changed T8 shuttle-run-no-skill-flag: body, handle B1 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of lone bug note shuttle-run-no-skill-flag: entry-types makes a bug a darn task, profile light for an ordinary change
-- 12-17 08:25 board-write by ly:orch: created B1 shuttle-run-no-skill-flag (note)
 
 ## run-machinery-core
 
@@ -728,7 +724,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenting-shim-only
 
 - 12-17 09:23 landing by ly:DOBBY: tenting-shim-only: landed as 2761c65396a3
-- 12-17 08:24 run-start by ly:DOBBY: started the run's first pass
 
 ## T20 gate-package-weight-study
 
@@ -743,10 +738,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:02 board-write by ly:orch: changed T20 gate-package-weight-study: body
 - 12-17 08:58 board-write by ly:orch: changed T20 gate-package-weight-study: released, status draft → none
 - 12-17 08:58 board-write by ly:orch: created T20 gate-package-weight-study (task)
-
-## tenting-git-policy-missing
-
-- 12-17 08:25 landing by ly:DOBBY: tenting-git-policy-missing: landed as d6867fced2ce
 
 ## Events with no entry
 
@@ -825,6 +816,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 09:07 settle by ly:triage: the triage agent settled its line: tasks made: `test-rule-one-place` (`test-rule-one-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `test-rule-one-place`, because E2 is a lone enhancement note, so it became the darn task test-rule-one-place (T32) with profile solid, as the change spans several stencils and a pattern file; it is released after the waits the line names.
 - 12-17 09:04 settle by ly:triage: the triage agent settled its line: tasks made: `step-loop-idle-s-followup-bb9e53` (`step-loop-idle-s-followup-bb9e53`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `step-loop-idle-s-followup-bb9e53`, because Made the lone enhancement note a darn task of profile solid, since it widens the usage-limit wait machinery, and released it behind its note's waits; the notice about account-cap-after-quota-reset needed no chain, as that task changes account session admission, not the stall wait.
 - 12-17 08:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-17 08:25 settle by ly:triage: the triage agent settled its line: tasks made: `shuttle-run-no-skill-flag` (`shuttle-run-no-skill-flag`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `shuttle-run-no-skill-flag`, because Made the lone bug note a darn task with profile light, since run already handles spec skills and their load check, and released it behind the four waits the line names; the set-deps chain notice is met by its wait on run-machinery-core.
-- 12-17 08:25 board-write by operator: changed T4 run-machinery-core: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T20 tenting-git-policy-missing
 
