@@ -2,7 +2,7 @@
 
 `pattern-md-at-headroom` · Task · enhancement, pattern, lint
 
-Depends on: [`peer-service-pairing`](design-peer-service-pairing.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`loomcli-core-records-await`](design-loomcli-core-records-await.md)
+Depends on: [`peer-service-pairing`](design-peer-service-pairing.md), [`autonomy-board-module`](design-autonomy-board-module.md)
 
 ## Seen
 
