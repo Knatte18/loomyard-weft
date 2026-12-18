@@ -2,8 +2,6 @@
 
 `gate-place-ignores-host-load` · Task · bug, gate, farm
 
-Depends on: [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md)
-
 ## Seen
 
 A finalize gate's whole-tree tier 2 run in run-machinery-core, started 2026-12-18 08:11 on Neve, stayed local.
