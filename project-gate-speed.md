@@ -13,11 +13,10 @@ The project measures where gate time goes, states the few-broad-tests rule once 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The dobby spawns no pass for a run with nothing to do**<br>• Every 30 s the dobby spawns a batten run and two batten step processes per run, about two cores on Neve | [`dobby-pass-wave-cpu`](design-dobby-pass-wave-cpu.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | dobby, batten |
 | T39 | **Count I/O, page faults and context switches per test package**<br>• CPU time rises with load; add kernel child counts that hold across machines and loads to costkit. | [`costkit-kernel-counts`](design-costkit-kernel-counts.md) | darn | landing · Finalize | neve | `A [1]` | 18h<br>18h | testkit, gate |
 
 ## Ready (1)
