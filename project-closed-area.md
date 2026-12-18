@@ -55,13 +55,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | Darn-Write | neve | `A [1]` | 6m<br>6m | shuttle |
+| T12 | **Research: tent grants from fixed system reads plus caches the tools name**<br>• `darn: writer fable[high]` | [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md) | darn · research | Darn-Write | neve | `A [1]` | 7m<br>7m | shuttle |
 
 ## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light |  | 1 |  | 3m<br>3m | shuttle |
+| T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light |  | 1 |  | 4m<br>4m | shuttle |
 
 ## Research (1)
 
