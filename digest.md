@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:51:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:52:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 autonomy-two-lev-followup-a5f6b1
+
+- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
+- 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
+- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
+- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
+- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## scoper-none-silent-nested-module
 
@@ -31,13 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.
 - 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
-
-## T11 autonomy-two-lev-followup-a5f6b1
-
-- 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
-- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
-- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
-- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## stencil-shared-run-calls
 
