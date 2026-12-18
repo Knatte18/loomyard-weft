@@ -859,6 +859,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 14:07 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `pattern-md-at-headroom` (`pattern-md-at-headroom`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `pattern-md-at-headroom`, because E4 was a lone enhancement note, so I made it the darn task pattern-md-at-headroom (profile light). I set its depends_on to the three tasks the line named and released it.
 - 12-18 13:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:29 settle by ly:RELAY: took over 0 forwards, 0 answerers, 0 held halts and 1 waits, because the run relay took over the relay files the autonomy module of an older build left
