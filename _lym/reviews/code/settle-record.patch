@@ -1,0 +1,1954 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 61bb10dd5..e18fbb833 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -77,6 +77,7 @@ var unboundedWaitFiles = []string{
+ 	"lymnet/farmserve/dial.go",
+ 	"lymnet/farmserve/freespace.go",
+ 	"lymnet/farmlisten/accept.go",
++	"lymnet/farmlisten/deploy.go",
+ 	"lymnet/farmlisten/drain.go",
+ 	"lymnet/farmlisten/forward.go",
+ 	"lymnet/farmserve/handoff.go",
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index a4f12a1a4..d32219e9a 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -106,13 +106,14 @@ and so does any gate call that may send tier runs to the farm while no farm is c
+ A changed host key, a refused key or a failed start on the farm machine is a refusal naming its cause.
+ A start logs in as the hub's chosen peer with this machine's key for that peer, and sends the word `start`.
+ The login's stdin holds the hub's pairing and `gate.farm.slots`.
+-The farm machine's forced command, `lym farm entry`, starts the farm's server in a session of its own, as the farm user, with its output in a log.
++The farm machine's forced command, its login, hands the start to `lym farm entry`,
++which starts the farm's server in a session of its own, as the farm user, with its output in a log.
+ A start fetches no build.
+ The farm's `lym` is the operator's, which the peer setup script installs on the farm machine whenever it differs from the installed one,
+-and a signed release a connected caller pushes replaces it once verified, newer and probed.
+-A farm that holds a release swaps to another only by update.
+-A `lym` there that cannot run answers no login at all, since the forced command is that `lym`:
+-the way forward is the operator's run of the peer setup script, which installs the operator's `lym` again.
++and a signed, newer release a caller deploys replaces it, see Releases over the peer links below.
++A farm that holds a release swaps to another only by update or by such a deploy.
++The deploy reaches the farm machine through its login, which runs no `lym`,
++so a `lym` there that cannot serve never blocks the next release.
+ A swapped start whose start probes fail puts the previous `lym` back.
+ Each start keeps the hub's `lym` in `.lym/farm/lymfarm-bin/` and removes the builds there that no connected farm runs.
+ A start that finds a farm server running hands it the pairing.
+@@ -166,8 +167,12 @@ For each such hub it pins one port on this machine's loopback, which no other pe
+ `lym peer serve off` stops new runs of every peer, and `lym peer revoke <machine>` ends one peer's approval;
+ a run that was granted before either still finishes.
+ 
+-On a farm-user machine a peer's SSH login runs one forced command, `lym farm entry <peer>`, whatever it asks for.
+-It serves four words: `forward`, `port <origin>`, `start` and `packages <name>…`.
++On a farm-user machine a peer's SSH login runs one forced command, whatever it asks for:
++the farm user's login `/usr/local/lib/lymfarm/login <peer>`.
++The peer setup script writes it, owned by root, so neither the farm user nor its `lym` can change it.
++It serves the word `release-install` itself, see Releases over the peer links below.
++It hands every other word to `lym farm entry <peer>`.
++That serves four words: `forward`, `port <origin>`, `start` and `packages <name>…`.
+ The key line allows remote forwards to the peer's own pinned ports alone, with no shell, terminal or agent forwarding.
+ A machine that serves as its own user takes no login: it logs in to the sender,
+ see Serving peers as your own user below.
+@@ -250,7 +255,47 @@ The release's `lym` must first pass a probe there.
+ A machine passes on a release it installed:
+ its listeners restart as the new `lym` once their runs have ended, and connect again.
+ A farm server that serves as the operator's own user restarts the same way.
+-A farm user's server takes a new `lym` only from a caller's push or the next run of the peer setup script.
++A farm user's server takes a new `lym` from a caller's deploy over SSH, a caller's push over the link,
++or the next run of the peer setup script.
++
++### Deploying to a farm-user machine over SSH
++
++A caller's listener deploys its release to each farm-user peer it reaches over SSH, in place of the push over the link,
++once it keeps a release to swap back to:
++
++1. It logs in with its key for the peer, asks for `release-install` and sends the release on the login's stdin.
++   The farm user's login checks that the key the farm machine trusts signed the release,
++   that the release is built for the machine's platform, and that its `lym` hashes to the value its manifest names.
++   The peer setup script writes that key into the login, and the signature check needs `openssl` on the farm machine.
++   The login then stops the running farm server and keeps the installed `lym` and release as the previous ones.
++   It puts the new ones in place last, and runs no `lym` for any of this.
++   The login does not check the plugin.
++   The farm server does at its start, and reports no running release when the plugin tar differs from the manifest,
++   so the check below fails.
++2. The caller starts the farm server, as `lym gate farm start` does,
++   and waits up to two minutes for the server to connect and report the release.
++3. A server that does not fails the check.
++   The caller installs the release that served there before, which it keeps, through the same login.
++   It then starts the server on that release.
++   It posts the failed release and the swap back to the orch of its hub's prime as one status line,
++   and records the failure as a hub event.
++   It sends that farm machine no release up to the failed one again,
++   and `lym gate status` names the failed release in the farm's build cause.
++
++The caller keeps a release once the farm machine's server reports running it.
++It keeps it in `peers/deploys/<peer>/` under the per-user lym state directory, which every hub on the machine shares.
++A deploy holds a lock there from its install to the end of its check, so two hubs deploy one at a time.
++A listener that ends during an install or a check leaves a record there, and the next listener takes the check up.
++An install that fails otherwise has the caller start the server,
++and swap back to the kept release only when no server then connects.
++The farm's next connection deploys again,
++which `lym gate farm replace-listener` brings about once the cause is fixed.
++A caller that keeps no release yet pushes over the link as before,
++and so does one whose farm machine's login does not serve `release-install`,
++as on a machine whose peer setup script has not run since the login came.
++The login takes a release of any serial, which lets the caller swap back.
++It grants a peer's key nothing the key could not reach before:
++it installs only a release the trusted key signed, and runs nothing else.
+ 
+ A peer whose `lym` is another build than the sender's takes none of its runs until a release has made the two alike.
+ The sender's gate runs then go to another peer or stay on its own machine, and `lym gate status` names both builds.
+diff --git a/internal/farmlive/releaseprobe_integration_linux_test.go b/internal/farmlive/releaseprobe_integration_linux_test.go
+index 83493999c..5324ba790 100644
+--- a/internal/farmlive/releaseprobe_integration_linux_test.go
++++ b/internal/farmlive/releaseprobe_integration_linux_test.go
+@@ -4,19 +4,23 @@
+ package farmlive_test
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"crypto/ed25519"
+ 	"os"
++	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/farmwire"
+ 	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/testkit/farmkit"
+ 	"github.com/Knatte18/lymnet/testkit/netkit"
+ )
+@@ -143,4 +147,44 @@ func TestAProbedReleaseIsInstalled(t *testing.T) {
+ 
+ 		farmkit.WaitState(t, listener.Paths, releaseDownNaming("newer signed deploy"))
+ 	})
++
++	t.Run("TheFarmLoginInstallsNoReleaseTheTrustedKeyDidNotSign", func(t *testing.T) {
++		t.Parallel()
++		trusted := netkit.Signer(2)
++		installDir := t.TempDir()
++		installed := filepath.Join(installDir, lymdirs.FarmServerName)
++		mustDo(t, os.WriteFile(installed, []byte("old lym"), 0o700))
++		lym := filepath.Join(t.TempDir(), "lym")
++		mustDo(t, os.WriteFile(lym, []byte("new lym"), 0o700))
++		ref, pluginTar := netkit.Plugin(t, "the plugin of the release")
++		pluginPath := filepath.Join(t.TempDir(), "plugin.tar")
++		mustDo(t, os.WriteFile(pluginPath, pluginTar, 0o600))
++		unsigned := netkit.Release(t, trusted, 7, "c0ffee", lym, ref, pluginTar)
++		unsigned.Signature = nil
++		login := peerengine.LoginScript(installDir, trusted.Public().(ed25519.PublicKey), lymrelease.ThisPlatform())
++
++		for _, tt := range []struct {
++			name   string
++			signed lymrelease.Signed
++		}{
++			{"Unsigned", unsigned},
++			{"SignedByAnotherKey", netkit.Release(t, netkit.Signer(3), 7, "c0ffee", lym, ref, pluginTar)},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				var payload, stderr bytes.Buffer
++				mustDo(t, peerengine.WriteReleasePayload(&payload, tt.signed, pluginPath, lym))
++				cmd := exec.Command("sh", "-c", login, "login", farmkit.Peer)
++				cmd.Env = append(os.Environ(), peerengine.OriginalCommandEnv+"="+peerengine.ReleaseInstallWord)
++				cmd.Stdin, cmd.Stderr = &payload, &stderr
++
++				if err := cmd.Run(); err == nil || !strings.Contains(stderr.String(), "not signed by the release key this farm machine trusts") {
++					t.Errorf("the login's install = %v, stderr %q; want it refused as not signed by the trusted key", err, stderr.String())
++				}
++				if got, err := os.ReadFile(installed); err != nil || string(got) != "old lym" {
++					t.Errorf("the installed lym holds %q, %v; want the old one kept", got, err)
++				}
++			})
++		}
++	})
+ }
+diff --git a/internal/farmlive/update_integration_linux_test.go b/internal/farmlive/update_integration_linux_test.go
+index 7ceeb5369..faf9aaeb0 100644
+--- a/internal/farmlive/update_integration_linux_test.go
++++ b/internal/farmlive/update_integration_linux_test.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/farmwire"
+ 	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/testkit/farmkit"
+ 	"github.com/Knatte18/lymnet/testkit/netkit"
+ )
+@@ -409,7 +410,7 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	signed3 := release(second, 30, r3, commit)
+ 	stopSecond()
+ 	holding(signs(second, r3, signed3))(&secondListener)
+-	farmkit.RestartListener(t, secondListener)
++	stopSecond = farmkit.RestartListener(t, secondListener)
+ 	repinned := farmkit.WaitState(t, secondListener.Paths, farmHolding(r3Build, 30))
+ 	checkFarm(r3Build, second, 30)
+ 	if !pins(second) {
+@@ -430,6 +431,85 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	if !running(farm.server) {
+ 		t.Error("the server's process ended; want it replaced in place")
+ 	}
++
++	// The farm machine's login takes a release over SSH with no lym of the farm's in the way.
++	// The server of release 40 starts but never connects, so the listener swaps the farm back to release 30, which served.
++	deployDir := t.TempDir()
++	starts := make(chan chan struct{})
++	reports := make(chan string, 1)
++	login := peerengine.LoginScript(installDir, second.Public().(ed25519.PublicKey), lymrelease.ThisPlatform())
++	stopSecond()
++	// The listener names no peer, so the deploy of its one link names none either.
++	secondListener.Deploys = []farmlisten.Deploy{{
++		Install: func(ctx context.Context) *exec.Cmd {
++			cmd := exec.CommandContext(ctx, "sh", "-c", login, "login", farmkit.Peer)
++			cmd.Env = append(os.Environ(), peerengine.OriginalCommandEnv+"="+peerengine.ReleaseInstallWord)
++			return cmd
++		},
++		// The test goroutine starts each server, and the listener's start waits for it.
++		Start: func(ctx context.Context) error {
++			started := make(chan struct{})
++			select {
++			case starts <- started:
++			case <-ctx.Done():
++				return ctx.Err()
++			}
++			select {
++			case <-started:
++				return nil
++			case <-ctx.Done():
++				return ctx.Err()
++			}
++		},
++		Dir: deployDir, CheckBound: 10 * time.Second,
++		Report: func(line string) { reports <- line },
++	}}
++	serveStarted := func() {
++		t.Helper()
++		started := farmkit.OutcomeOf(t, starts)
++		serveUpdatingFarm(t, secondListener, stopSecond, installed)
++		close(started)
++	}
++	stopSecond = farmkit.RestartListener(t, secondListener)
++	keptDir := filepath.Join(deployDir, lymdirs.DeployKeptDirName)
++	waitUntil(t, "the keep of release 30", func() bool { return storedSerial(t, keptDir, second) == 30 })
++
++	stuck := scriptRunner(t, "exec sleep 600")
++	stopSecond()
++	holding(signs(second, stuck, release(second, 40, stuck, commit)))(&secondListener)
++	stopSecond = farmkit.RestartListener(t, secondListener)
++	serveStarted()
++	serveStarted()
++	line := farmkit.OutcomeOf(t, reports)
++	for _, want := range []string{"release 40 failed its check", "swapped back to release 30"} {
++		if !strings.Contains(line, want) {
++			t.Errorf("the line to the orch = %q; want it to name %q", line, want)
++		}
++	}
++	checkFarm(r3Build, second, 30)
++	farmkit.WaitState(t, secondListener.Paths, func(s farmlisten.State) bool {
++		return len(s.Farms) == 1 && s.Farms[0].BuildID == r3Build && strings.Contains(s.DownReason(true), "release 40 failed its check")
++	})
++
++	// Release 50 arrives with a plugin tar other than the one its manifest names.
++	// The login installs it, its server reports no running release, and the listener swaps back.
++	lym50, _ := buildOf(t, r3, "R50")
++	signed50 := release(second, 50, lym50, commit)
++	mismatched := signs(second, lym50, signed50)
++	_, otherTar := netkit.Plugin(t, "another plugin")
++	netkit.Hold(t, mismatched, signed50, otherTar)
++	stopSecond()
++	holding(mismatched)(&secondListener)
++	stopSecond = farmkit.RestartListener(t, secondListener)
++	serveStarted()
++	serveStarted()
++	line = farmkit.OutcomeOf(t, reports)
++	for _, want := range []string{"release 50 failed its check", "swapped back to release 30"} {
++		if !strings.Contains(line, want) {
++			t.Errorf("the line to the orch = %q; want it to name %q", line, want)
++		}
++	}
++	checkFarm(r3Build, second, 30)
+ }
+ 
+ func TestUpdate(t *testing.T) {
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 7514e6cb2..fa3f8ae17 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -469,6 +469,7 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		BinarySHA256: binaryDigest,
+ 		Release:      release,
+ 		RecordEvent:  farmReleaseRecorder(location),
++		Deploys:      farmDeploys(location, cfg, peer.Live),
+ 	})
+ 	switch {
+ 	case errors.Is(err, farmlisten.ErrRunning):
+diff --git a/internal/gatecli/farmdeploy.go b/internal/gatecli/farmdeploy.go
+new file mode 100644
+index 000000000..0a63fef9e
+--- /dev/null
++++ b/internal/gatecli/farmdeploy.go
+@@ -0,0 +1,80 @@
++// farmdeploy.go builds the listener's deploys, which install this machine's release on a farm-user peer over SSH.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++	"os/exec"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/netstate"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/lymnet/farmcore"
++	"github.com/Knatte18/lymnet/farmlisten"
++	"github.com/Knatte18/lymnet/peerengine"
++	"github.com/Knatte18/lymnet/sshdest"
++)
++
++// farmDeploys returns a deploy for each peer of live whose farm machine this machine logs in to as the farm user.
++// A peer that serves as its own user takes releases over its link alone.
++// A peer whose deploy cannot be built is left out with a warning, and takes releases over its link.
++func farmDeploys(location *lymcwd.Location, cfg gateslot.Config, live []farmcore.PeerEntry) []farmlisten.Deploy {
++	var deploys []farmlisten.Deploy
++	for _, entry := range live {
++		if endpoint, ok := sshdest.Parse(entry.Destination); entry.OwnUser || !ok || endpoint.User != lymdirs.FarmUserName {
++			continue
++		}
++		deploy, err := peerDeploy(location, cfg, entry)
++		if err != nil {
++			logger.Warn("gate farm listen: the peer takes releases over its link alone, since no deploy reaches it", "peer", entry.Name, "err", err)
++			continue
++		}
++		deploys = append(deploys, deploy)
++	}
++	return deploys
++}
++
++// peerDeploy returns the deploy that installs this machine's release on the farm machine of entry over SSH.
++// The install logs in with this machine's key for the peer and asks the farm user's login to install the release.
++// That login runs no lym there.
++// The start hands the hub's pairing to the farm machine, as `lym gate farm start` does.
++// A swap back to the kept release, with what led to it, is posted to the orch of the hub's prime.
++func peerDeploy(location *lymcwd.Location, cfg gateslot.Config, entry farmcore.PeerEntry) (farmlisten.Deploy, error) {
++	dirs, err := netstate.PeerDirs()
++	if err != nil {
++		return farmlisten.Deploy{}, err
++	}
++	keyPath, err := peerKeyPath(entry.Name)
++	if err != nil {
++		return farmlisten.Deploy{}, err
++	}
++	return farmlisten.Deploy{
++		Peer: entry.Name,
++		Install: func(ctx context.Context) *exec.Cmd {
++			return peerengine.SSHCommand(ctx, keyPath, entry.Destination, nil, peerengine.ReleaseInstallWord)
++		},
++		Start: func(ctx context.Context) error {
++			binary, err := selfexec.LymBinary()
++			if err != nil {
++				return fmt.Errorf("locate the running lym: %w", err)
++			}
++			digest, err := keepFarmServer(binary, farmServerBinDir(location))
++			if err != nil {
++				return fmt.Errorf("keep the farm server: %w", err)
++			}
++			_, err = handFarmPairing(ctx, location, cfg, entry, digest)
++			return err
++		},
++		Dir: dirs.DeployDir(entry.Name),
++		Report: func(line string) {
++			if _, err := orchcli.NotifyPrime(location, farmListenerProgram, line); err != nil {
++				logger.Warn("gate farm listen: the orch is not told of a failed deploy check", "line", line, "err", err)
++			}
++		},
++	}, nil
++}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d2b00d291..cb7f9a571 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -595,6 +595,10 @@ const FarmPreviousServerName = netdirs.FarmPreviousServerName
+ // It keeps the record of the release whose server the previous server file holds.
+ const FarmPreviousReleaseDirName = netdirs.FarmPreviousReleaseDirName
+ 
++// DeployKeptDirName is the release directory in a peer's deploy directory under the peers directory.
++// It keeps the release whose farm server last served on that peer's farm machine, which a failed deploy swaps back to.
++const DeployKeptDirName = netdirs.DeployKeptDirName
++
+ // FarmRepinMarkName is the mark in a hub's farm directory that a farm start asking for a new pin leaves.
+ // The hub's listener reads it.
+ const FarmRepinMarkName = netdirs.FarmRepinMarkName
+diff --git a/lymnet/farmlisten/accept.go b/lymnet/farmlisten/accept.go
+index 60cd255a1..154e503bb 100644
+--- a/lymnet/farmlisten/accept.go
++++ b/lymnet/farmlisten/accept.go
+@@ -47,6 +47,12 @@ type hub struct {
+ 	installing chan struct{}
+ 	// offers are the release offers being taken.
+ 	offers sync.WaitGroup
++	// deploys are the deploy links of the peers Options.Deploys reaches, by peer; the map never changes.
++	deploys map[string]*deployLink
++	// deploying are the deploys, checks and keeps of a release under way.
++	deploying sync.WaitGroup
++	// deployCtx ends with the listener, and ends a deploy's install and check.
++	deployCtx context.Context
+ }
+ 
+ // newHub returns a hub with no farm and no gate call.
+@@ -65,7 +71,12 @@ func newHub(opts Options, record State) *hub {
+ 		opts: opts, record: record, links: links,
+ 		clients:  map[*socketClient]clientPhase{},
+ 		draining: draining, beginDraining: beginDraining,
+-		idle: make(chan struct{}),
++		idle:      make(chan struct{}),
++		deploys:   map[string]*deployLink{},
++		deployCtx: context.Background(),
++	}
++	for _, deploy := range opts.Deploys {
++		farms.deploys[deploy.Peer] = &deployLink{deploy: deploy}
+ 	}
+ 	for _, forward := range opts.Forwards {
+ 		farms.linkOf(forward.Peer).record.Forward = &ForwardState{Destination: forward.Destination}
+@@ -190,6 +201,9 @@ func (h *hub) serve(ctx context.Context, raw net.Conn) {
+ 		return
+ 	}
+ 	held.releaseRunning = hello.ReleaseRunning
++	if deploy := h.deployOf(held); deploy != nil {
++		h.sawRunning(deploy, hello.ReleaseRunning)
++	}
+ 	held.handle = NewHeldLink(farm.Machine, conn, func(ready bool, down string) { h.recordProvision(held, ready, down) })
+ 	h.mu.Lock()
+ 	held.takesReleases, held.releasePin = hello.Releases, hello.ReleasePin
+@@ -373,6 +387,10 @@ func (h *hub) drop(held *heldFarm) {
+ 		link.record.RefusedSince = time.Time{}
+ 		link.record.Lost = &LostFarm{Machine: held.farm.Machine, At: time.Now().UTC()}
+ 		h.writeRecord()
++		// A lost farm runs nothing a deploy's check may count.
++		if deploy := h.deploys[link.record.Peer]; deploy != nil {
++			deploy.running = 0
++		}
+ 	}
+ 	relays := held.relays
+ 	held.relays = nil
+diff --git a/lymnet/farmlisten/deploy.go b/lymnet/farmlisten/deploy.go
+new file mode 100644
+index 000000000..2156b79cb
+--- /dev/null
++++ b/lymnet/farmlisten/deploy.go
+@@ -0,0 +1,629 @@
++// deploy.go installs this machine's release on a peer's farm machine over SSH, through the login there that runs no lym.
++// It checks that the farm server started on the release connects and reports it, and swaps back to the kept one when not.
++
++package farmlisten
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/lymnet/farmwire"
++	"github.com/Knatte18/lymnet/internal/filelock"
++	"github.com/Knatte18/lymnet/internal/records"
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
++	"github.com/Knatte18/lymnet/netlog"
++	"github.com/Knatte18/lymnet/peerengine"
++	"github.com/Knatte18/lymnet/spawn"
++)
++
++// DeployCheckBound is the longest a farm server started on a deployed release may take to connect and report it.
++const DeployCheckBound = 2 * time.Minute
++
++// deployInstallBound bounds the login that installs a release, which carries the release's lym over SSH.
++const deployInstallBound = 10 * time.Minute
++
++const (
++	// deployStartRetry is the wait before a farm server's failed start is tried again within the check bound.
++	deployStartRetry = time.Second
++	// deployLockPoll is the wait between two tries of a deploy lock another listener holds.
++	deployLockPoll = time.Second
++)
++
++// errLoginServesNoInstall says the farm machine's login does not serve the release install.
++var errLoginServesNoInstall = errors.New("the login does not serve the release install")
++
++// Deploy is how the listener reaches one peer's farm machine to install this machine's release there over SSH.
++type Deploy struct {
++	// Peer is the peer whose farm machine the deploy reaches, as Options.Peers names it.
++	Peer string
++	// Install returns the login that reads a release payload on its stdin and installs it, running no lym there.
++	Install func(ctx context.Context) *exec.Cmd
++	// Start starts the farm server on the farm machine, which then dials the listener.
++	Start func(ctx context.Context) error
++	// Dir is this machine's directory for the peer's deploys, which every hub that deploys there shares.
++	Dir string
++	// CheckBound bounds each check of a started server; zero means DeployCheckBound.
++	CheckBound time.Duration
++	// Report posts a status line to the hub's orch once a swap back to the kept release ended; nil posts none.
++	Report func(line string)
++}
++
++// deployRecord names a release of a deploy's records by its serial, with why it failed.
++type deployRecord struct {
++	Serial uint64 `json:"serial"`
++	Cause  string `json:"cause,omitempty"`
++	// Installing marks a pending record whose install is not confirmed, so the release may never have reached the farm.
++	Installing bool `json:"installing,omitempty"`
++}
++
++// deployLink is what the listener holds of one peer's deploys.
++// The hub's mu guards every field but deploy.
++type deployLink struct {
++	deploy Deploy
++	// busy is set while a deploy or a check of this listener runs.
++	busy bool
++	// unusable says why the farm machine's login serves no install, so later releases go over the link instead.
++	unusable string
++	// installFailure says why the deploy under way installed nothing, empty while its install has not failed.
++	installFailure string
++	// failed is the serial of the last release whose check failed under this listener, 0 for none.
++	// It holds when the failed record cannot be written or read.
++	failed uint64
++	// running is the serial the peer's farm's latest Hello names as running.
++	// An install that restarts the server clears it, and so does the loss of the farm.
++	running uint64
++	// awaiting is the serial a check waits for a Hello to name as running, 0 for none; seen is closed once one does.
++	awaiting uint64
++	seen     chan struct{}
++}
++
++func (d Deploy) keptDir() string {
++	return filepath.Join(d.Dir, netdirs.DeployKeptDirName)
++}
++
++func (d Deploy) keptLym() string {
++	return filepath.Join(d.keptDir(), netdirs.DeployLymName)
++}
++
++func (d Deploy) checkBound() time.Duration {
++	if d.CheckBound > 0 {
++		return d.CheckBound
++	}
++	return DeployCheckBound
++}
++
++// lock takes the peer's deploy lock, which every hub on this machine shares; wait false takes it only when free.
++// A wait ends with ctx, and reports false with no error then.
++func (d Deploy) lock(ctx context.Context, wait bool) (*filelock.Lock, bool, error) {
++	if err := os.MkdirAll(d.Dir, 0o700); err != nil {
++		return nil, false, fmt.Errorf("farmlisten: make the deploy directory: %w", err)
++	}
++	path := filepath.Join(d.Dir, netdirs.DeployLockName)
++	tick := time.NewTicker(deployLockPoll)
++	defer tick.Stop()
++	for {
++		held, ok, err := filelock.TryAcquire(path)
++		if ok || err != nil || !wait {
++			return held, ok, err
++		}
++		select {
++		case <-ctx.Done():
++			return nil, false, nil
++		case <-tick.C:
++		}
++	}
++}
++
++// readRecord returns the record of d named name, and false when there is none or it cannot be read.
++func (d Deploy) readRecord(name string) (deployRecord, bool) {
++	path := filepath.Join(d.Dir, name)
++	record, found, err := records.ReadJSON[deployRecord](path, path+".lock")
++	if err != nil {
++		netlog.Warn("farmlisten: a deploy record is not read", "path", path, "err", err)
++		return deployRecord{}, false
++	}
++	return record, found
++}
++
++// writeRecord writes record as the record of d named name, warning when it cannot.
++// It returns the error it warned about.
++func (d Deploy) writeRecord(name string, record deployRecord) error {
++	path := filepath.Join(d.Dir, name)
++	err := records.WriteJSON(path, path+".lock", record)
++	if err != nil {
++		netlog.Warn("farmlisten: a deploy record is not written", "path", path, "err", err)
++	}
++	return err
++}
++
++// removeRecord removes the record of d named name, warning when it cannot.
++func (d Deploy) removeRecord(name string) {
++	if err := os.Remove(filepath.Join(d.Dir, name)); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		netlog.Warn("farmlisten: a deploy record is not removed", "name", name, "err", err)
++	}
++}
++
++// failedSerial returns the serial of the last release that failed its check on the farm machine, 0 for none.
++func (d Deploy) failedSerial() uint64 {
++	record, _ := d.readRecord(netdirs.DeployFailedName)
++	return record.Serial
++}
++
++// keptSerial returns the serial of the kept release, and false while none is kept whole.
++func (d Deploy) keptSerial() (uint64, bool) {
++	if _, err := os.Stat(d.keptLym()); err != nil {
++		return 0, false
++	}
++	if _, found, err := lymrelease.ReadRelease(d.keptDir()); err != nil || !found {
++		return 0, false
++	}
++	serial, found, err := lymrelease.ReleaseSerial(d.keptDir())
++	return serial, err == nil && found
++}
++
++// keep makes signed, the release machine holds, the kept one, with its plugin tar and lym.
++// The signature goes first and returns last, so a kept release with a signature always has its own lym beside it.
++func (d Deploy) keep(machine lymrelease.Machine, signed lymrelease.Signed) error {
++	if err := os.MkdirAll(d.keptDir(), 0o700); err != nil {
++		return fmt.Errorf("farmlisten: make the kept release directory: %w", err)
++	}
++	signature := filepath.Join(d.keptDir(), netdirs.ReleaseSignatureFileName)
++	if err := os.Remove(signature); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return fmt.Errorf("farmlisten: remove the kept release's signature: %w", err)
++	}
++	if err := copyExecutable(machine.Lym, d.keptLym()); err != nil {
++		return fmt.Errorf("farmlisten: keep the release's lym: %w", err)
++	}
++	pluginTar, err := os.Open(filepath.Join(machine.Dirs.ReleaseDir(), netdirs.ReleasePluginTarFileName))
++	if err != nil {
++		return fmt.Errorf("farmlisten: read the release's plugin tar: %w", err)
++	}
++	defer pluginTar.Close()
++	return lymrelease.WriteRelease(d.keptDir(), signed, pluginTar)
++}
++
++// copyExecutable copies the file src to dst through a temporary file beside dst and a rename, owner-executable.
++func copyExecutable(src, dst string) error {
++	in, err := os.Open(src)
++	if err != nil {
++		return err
++	}
++	defer in.Close()
++	temp, err := os.CreateTemp(filepath.Dir(dst), ".tmp-")
++	if err != nil {
++		return err
++	}
++	// Removing fails harmlessly once the rename has moved the file.
++	defer os.Remove(temp.Name())
++	_, copyErr := io.Copy(temp, in)
++	if err := errors.Join(copyErr, temp.Chmod(0o700), temp.Close()); err != nil {
++		return err
++	}
++	return os.Rename(temp.Name(), dst)
++}
++
++// deployOf returns the deploy link of held's peer, nil for a peer that Options.Deploys does not reach.
++func (h *hub) deployOf(held *heldFarm) *deployLink {
++	if held.link == nil {
++		return nil
++	}
++	return h.deploys[held.link.record.Peer]
++}
++
++// sawRunning records serial as the release a Hello of link's farm names as running, and ends a check waiting for it.
++func (h *hub) sawRunning(link *deployLink, serial uint64) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	link.running = serial
++	if link.awaiting != 0 && link.awaiting == serial {
++		close(link.seen)
++		link.awaiting = 0
++	}
++}
++
++// await returns a channel closed once a Hello of link's farm names serial as running.
++// A Hello seen before counts unless fresh, which forgets it since an install restarted the server.
++func (h *hub) await(link *deployLink, serial uint64, fresh bool) <-chan struct{} {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	if fresh {
++		link.running = 0
++	}
++	link.seen = make(chan struct{})
++	if link.running == serial {
++		close(link.seen)
++		return link.seen
++	}
++	link.awaiting = serial
++	return link.seen
++}
++
++// stopAwaiting ends link's wait for a Hello.
++func (h *hub) stopAwaiting(link *deployLink) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	link.awaiting = 0
++}
++
++// endDeploy marks link as running no deploy of this listener.
++func (h *hub) endDeploy(link *deployLink) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	link.busy = false
++}
++
++// keepServed keeps the release of serial, which machine holds as signed and link's farm runs, unless one as new is kept.
++// It runs aside, and keeps nothing while a deploy holds the peer's directory.
++// That deploy keeps what passes its check.
++func (h *hub) keepServed(link *deployLink, machine lymrelease.Machine, signed lymrelease.Signed, serial uint64) {
++	d := link.deploy
++	if kept, found := d.keptSerial(); found && kept >= serial {
++		return
++	}
++	h.deploying.Go(func() {
++		held, ok, err := d.lock(h.deployCtx, false)
++		if err != nil || !ok {
++			return
++		}
++		defer held.Release()
++		if kept, found := d.keptSerial(); found && kept >= serial {
++			return
++		}
++		if err := d.keep(machine, signed); err != nil {
++			netlog.Warn("farmlisten: the release the farm machine serves is not kept to swap back to", "peer", d.Peer, "serial", serial, "err", err)
++		}
++	})
++}
++
++// failedSerial returns the serial of the last release that failed its check on link's farm machine, 0 for none.
++// It is the newer of what the failed record names and what this listener saw fail.
++func (h *hub) failedSerial(link *deployLink) uint64 {
++	recorded := link.deploy.failedSerial()
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	return max(recorded, link.failed)
++}
++
++// closeFarm closes the connection of peer's held farm, if any, so the farm's next Hello is reported afresh.
++func (h *hub) closeFarm(peer string) {
++	var conn *farmwire.Conn
++	h.mu.Lock()
++	if link := h.linkOf(peer); link != nil && link.held != nil {
++		conn = link.held.conn
++	}
++	h.mu.Unlock()
++	if conn != nil {
++		conn.Close()
++	}
++}
++
++// farmConnected reports whether peer's farm is held.
++func (h *hub) farmConnected(peer string) bool {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	link := h.linkOf(peer)
++	return link != nil && link.held != nil
++}
++
++// markPeerDown records cause as why peer's held farm, if any, takes no run of this hub.
++func (h *hub) markPeerDown(peer, cause string) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	if link := h.linkOf(peer); link != nil && link.held != nil {
++		link.held.farm.Down = cause
++		h.recordHeld(link.held)
++	}
++}
++
++// deployRelease starts a deploy of this machine's release of serial to held's farm machine.
++// It starts none while one of this listener runs, and marks held's farm down meanwhile.
++// It reports false and starts nothing unless an older release is kept to swap back to.
++// It does so too when the farm machine's login serves no install; the release then goes over the link.
++func (h *hub) deployRelease(held *heldFarm, link *deployLink, serial uint64) bool {
++	if kept, found := link.deploy.keptSerial(); !found || kept >= serial {
++		return false
++	}
++	cause := fmt.Sprintf("the farm machine takes this machine's release %d by a deploy over SSH, which restarts its server; "+
++		"way forward: wait for it to connect again", serial)
++	h.mu.Lock()
++	if link.unusable != "" {
++		h.mu.Unlock()
++		return false
++	}
++	start := !link.busy
++	if start {
++		link.busy, link.installFailure = true, ""
++	} else if link.installFailure != "" {
++		cause = link.installFailure
++	}
++	h.mu.Unlock()
++	if start {
++		h.deploying.Go(func() { h.runDeploy(link) })
++	}
++	h.markDown(held, cause)
++	return true
++}
++
++// runDeploy installs the release this machine holds on link's farm machine and checks it, under the peer's deploy lock.
++// It installs nothing once another hub's deploy kept that release or a newer one, or recorded one as new as failed.
++// It then closes the farm's connection, so the farm's next Hello is reported afresh.
++// A login that serves no install makes this listener push its releases to the peer over the link.
++// It closes the connection then too, so the farm's next Hello takes the release that way.
++// Any other failed install leaves the farm on a release that serves, and a later Hello deploys again.
++func (h *hub) runDeploy(link *deployLink) {
++	defer h.endDeploy(link)
++	d := link.deploy
++	held, ok, err := d.lock(h.deployCtx, true)
++	if err != nil {
++		netlog.Warn("farmlisten: the deploy lock is not taken", "peer", d.Peer, "err", err)
++	}
++	if !ok {
++		return
++	}
++	defer held.Release()
++	machine := *h.opts.Release
++	signed, manifest, holds, err := heldRelease(machine)
++	if err != nil || !holds {
++		h.closeFarm(d.Peer)
++		return
++	}
++	serial := manifest.Serial
++	if kept, found := d.keptSerial(); !found || kept >= serial || h.failedSerial(link) >= serial {
++		h.closeFarm(d.Peer)
++		return
++	}
++	pluginTar := filepath.Join(machine.Dirs.ReleaseDir(), netdirs.ReleasePluginTarFileName)
++	netlog.Info("farmlisten: deploying this machine's release over SSH", "peer", d.Peer, "serial", serial)
++	// Written ahead of the install, since the login may complete it after this listener ended.
++	_ = d.writeRecord(netdirs.DeployPendingName, deployRecord{Serial: serial, Installing: true})
++	err = h.installOn(d, signed, pluginTar, machine.Lym)
++	switch {
++	case err == nil:
++		_ = d.writeRecord(netdirs.DeployPendingName, deployRecord{Serial: serial})
++		h.checkDeploy(link, serial, true, true)
++	case h.deployCtx.Err() != nil:
++	case errors.Is(err, errLoginServesNoInstall):
++		netlog.Warn("farmlisten: the farm machine's login serves no install, so this listener pushes releases over the link",
++			"peer", d.Peer, "err", err)
++		d.removeRecord(netdirs.DeployPendingName)
++		h.mu.Lock()
++		link.unusable = err.Error()
++		h.mu.Unlock()
++		h.closeFarm(d.Peer)
++	default:
++		h.recoverInstall(link, serial, err)
++	}
++}
++
++// recoverInstall brings link's farm machine back to serving after the install of serial failed with installErr.
++// Such an install may have left no server running there.
++// It starts the server there, and swaps back to the kept release only when no farm server is then connected,
++// so a server that serves any release stays on it.
++func (h *hub) recoverInstall(link *deployLink, serial uint64, installErr error) {
++	d := link.deploy
++	netlog.Warn("farmlisten: a deploy installed nothing", "peer", d.Peer, "serial", serial, "err", installErr)
++	cause := fmt.Sprintf("the deploy of release %d over SSH installed nothing: %v; "+
++		"way forward: fix the cause, then run `lym gate farm %s`, after which the farm's next connection deploys it again",
++		serial, installErr, ReplaceListenerVerb)
++	h.mu.Lock()
++	link.installFailure = cause
++	h.mu.Unlock()
++	kept, _ := d.keptSerial()
++	back := h.startAndCheck(link, kept, false)
++	if h.deployCtx.Err() != nil {
++		return
++	}
++	if back != "" && !h.farmConnected(d.Peer) {
++		h.swapBackAndReport(link, fmt.Sprintf("farm machine of peer %s: the deploy of release %d installed nothing: %v; "+
++			"no farm server serves there either: %s; ", d.Peer, serial, installErr, back), "")
++	}
++	if h.deployCtx.Err() != nil {
++		return
++	}
++	d.removeRecord(netdirs.DeployPendingName)
++	h.markPeerDown(d.Peer, cause)
++}
++
++// resumeDeploy takes up the check of a release whose deploy an earlier listener left pending.
++// It holds the peer's deploy lock meanwhile.
++// After a swap back from an unconfirmed install it closes the farm's connection,
++// so the farm's next Hello may deploy that release again.
++func (h *hub) resumeDeploy(link *deployLink) {
++	again := false
++	// Ahead of the deploy's end, which runs first, so the next Hello finds no deploy under way.
++	defer func() {
++		if again {
++			h.closeFarm(link.deploy.Peer)
++		}
++	}()
++	defer h.endDeploy(link)
++	held, ok, err := link.deploy.lock(h.deployCtx, true)
++	if err != nil {
++		netlog.Warn("farmlisten: the deploy lock is not taken", "peer", link.deploy.Peer, "err", err)
++	}
++	if !ok {
++		return
++	}
++	defer held.Release()
++	// Another hub's listener may have ended the check while this one waited for the lock.
++	if pending, found := link.deploy.readRecord(netdirs.DeployPendingName); found {
++		again = h.checkDeploy(link, pending.Serial, false, !pending.Installing)
++	}
++}
++
++// checkDeploy checks that the farm server started on the release of serial connects and reports it.
++// fresh forgets a Hello seen before, for a check that follows an install.
++// installed reports that the release's install is confirmed.
++// A pass keeps the release when this machine holds it, and clears the pending record.
++// A failure swaps the farm machine back to the kept release and reports it.
++// It records the release as failed only when its install is confirmed.
++// A listener that ends during the check leaves the pending record, and the next listener's check takes it up.
++// It reports whether it swapped back from a release whose install is not confirmed.
++func (h *hub) checkDeploy(link *deployLink, serial uint64, fresh, installed bool) bool {
++	d := link.deploy
++	cause := h.startAndCheck(link, serial, fresh)
++	if h.deployCtx.Err() != nil {
++		return false
++	}
++	if cause == "" {
++		netlog.Info("farmlisten: a deployed release passed its check", "peer", d.Peer, "serial", serial)
++		if signed, manifest, holds, err := heldRelease(*h.opts.Release); err == nil && holds && manifest.Serial == serial {
++			if err := d.keep(*h.opts.Release, signed); err != nil {
++				netlog.Warn("farmlisten: the deployed release is not kept to swap back to", "peer", d.Peer, "serial", serial, "err", err)
++			}
++		}
++		d.removeRecord(netdirs.DeployPendingName)
++		return false
++	}
++	if !installed {
++		h.swapBackAndReport(link, fmt.Sprintf("farm machine of peer %s: release %d, whose install was not confirmed, "+
++			"failed its check: %s; ", d.Peer, serial, cause), "")
++		return h.deployCtx.Err() == nil
++	}
++	h.mu.Lock()
++	link.failed = max(link.failed, serial)
++	h.mu.Unlock()
++	after := fmt.Sprintf("; no release up to %d goes to that farm machine again", serial)
++	if err := d.writeRecord(netdirs.DeployFailedName, deployRecord{Serial: serial, Cause: cause}); err != nil {
++		after += fmt.Sprintf(", which holds only for this listener's life since the failed record is not written: %v", err)
++	}
++	if h.opts.RecordEvent != nil {
++		h.opts.RecordEvent(fmt.Sprintf("release %d failed its check on the farm machine of peer %s after a deploy: %s", serial, d.Peer, cause))
++	}
++	h.swapBackAndReport(link, fmt.Sprintf("farm machine of peer %s: release %d failed its check after a deploy: %s; ",
++		d.Peer, serial, cause), after)
++	return false
++}
++
++// swapBackAndReport swaps link's farm machine back to the kept release and posts line with the outcome.
++// after follows the words of a swap back that serves.
++// A listener that ends during the swap back posts nothing.
++func (h *hub) swapBackAndReport(link *deployLink, line, after string) {
++	kept, backCause := h.swapBack(link)
++	if h.deployCtx.Err() != nil {
++		return
++	}
++	if backCause == "" {
++		line += fmt.Sprintf("swapped back to release %d, which serves again%s", kept, after)
++	} else {
++		line += fmt.Sprintf("the swap back to the kept release failed too: %s; "+
++			"way forward: the operator runs that machine's peer setup script from a shell outside any lym session", backCause)
++	}
++	netlog.Warn("farmlisten: " + line)
++	if link.deploy.Report != nil {
++		link.deploy.Report(line)
++	}
++}
++
++// swapBack installs the kept release on link's farm machine and checks it.
++// It returns the kept release's serial, and why the swap back failed, "" once the server on it serves.
++// The pending record names the kept release meanwhile, with its install unconfirmed.
++// It stays when the listener ends before the check does.
++func (h *hub) swapBack(link *deployLink) (uint64, string) {
++	d := link.deploy
++	kept, found := d.keptSerial()
++	if !found {
++		d.removeRecord(netdirs.DeployPendingName)
++		return 0, "no earlier release is kept on this machine to swap back to"
++	}
++	_ = d.writeRecord(netdirs.DeployPendingName, deployRecord{Serial: kept, Installing: true})
++	cause := h.installKept(link, kept)
++	if h.deployCtx.Err() == nil {
++		d.removeRecord(netdirs.DeployPendingName)
++	}
++	return kept, cause
++}
++
++// installKept installs the kept release, of serial kept, on link's farm machine and checks it.
++// It returns why that failed, "" once the server on it serves.
++func (h *hub) installKept(link *deployLink, kept uint64) string {
++	d := link.deploy
++	signed, _, err := lymrelease.ReadRelease(d.keptDir())
++	if err != nil {
++		return err.Error()
++	}
++	pluginTar := filepath.Join(d.keptDir(), netdirs.ReleasePluginTarFileName)
++	if err := h.installOn(d, signed, pluginTar, d.keptLym()); err != nil {
++		return err.Error()
++	}
++	return h.startAndCheck(link, kept, true)
++}
++
++// startAndCheck starts the farm server on link's farm machine, trying a failed start again within the check bound.
++// It then waits, within that bound anew, for the server's Hello to name the release of serial as running.
++// It returns why the check failed, "" once it passed.
++func (h *hub) startAndCheck(link *deployLink, serial uint64, fresh bool) string {
++	seen := h.await(link, serial, fresh)
++	defer h.stopAwaiting(link)
++	bound := link.deploy.checkBound()
++	starting, cancel := context.WithTimeout(h.deployCtx, bound)
++	defer cancel()
++	for {
++		err := link.deploy.Start(starting)
++		if err == nil {
++			break
++		}
++		select {
++		case <-starting.Done():
++			return fmt.Sprintf("its server's start failed: %v", err)
++		case <-time.After(deployStartRetry):
++		}
++	}
++	timer := time.NewTimer(bound)
++	defer timer.Stop()
++	select {
++	case <-seen:
++		return ""
++	case <-timer.C:
++		return fmt.Sprintf("no farm server connected and reported release %d within %s", serial, bound)
++	case <-h.deployCtx.Done():
++		return "the listener ended during the check"
++	}
++}
++
++// installOn sends the release signed to the login of d's farm machine.
++// The plugin tar at pluginTar and the lym at lym go with it.
++// It returns an error naming what the login printed when the login installed nothing.
++// That error wraps errLoginServesNoInstall when the login does not serve the release install.
++// A payload this machine cannot write is returned as its own error.
++func (h *hub) installOn(d Deploy, signed lymrelease.Signed, pluginTar, lym string) error {
++	ctx, cancel := context.WithTimeout(h.deployCtx, deployInstallBound)
++	defer cancel()
++	cmd := d.Install(ctx)
++	payload, writer := io.Pipe()
++	cmd.Stdin = payload
++	var stderr bytes.Buffer
++	cmd.Stderr = &stderr
++	written := make(chan error, 1)
++	go func() {
++		err := peerengine.WriteReleasePayload(writer, signed, pluginTar, lym)
++		writer.CloseWithError(err)
++		written <- err
++	}()
++	err := spawn.Run(cmd, "the login that installs a release on the farm machine of peer "+d.Peer)
++	// The payload's writer ends once its reader is closed, when the login stopped reading early.
++	payload.Close()
++	// A closed pipe says the login stopped reading, which its own exit explains.
++	if writeErr := <-written; writeErr != nil && !errors.Is(writeErr, io.ErrClosedPipe) {
++		return fmt.Errorf("this machine cannot send the release to the farm machine of peer %s: %w", d.Peer, errors.Join(writeErr, err))
++	}
++	if err == nil {
++		return nil
++	}
++	printed := strings.TrimSpace(stderr.String())
++	// A login that runs the farm entry refuses the word as any command it does not serve.
++	if strings.Contains(printed, fmt.Sprintf("command %q is none of", peerengine.ReleaseInstallWord)) {
++		err = fmt.Errorf("%w: %w", errLoginServesNoInstall, err)
++	}
++	return fmt.Errorf("the login on the farm machine of peer %s installed no release: %w: %s", d.Peer, err, printed)
++}
+diff --git a/lymnet/farmlisten/doc.go b/lymnet/farmlisten/doc.go
+index b7c70482d..2105e6a81 100644
+--- a/lymnet/farmlisten/doc.go
++++ b/lymnet/farmlisten/doc.go
+@@ -112,6 +112,25 @@
+ // The listener does not end while an install is under way, whether it drains or its context ends.
+ // A fetch never holds it up.
+ //
++// # Deploy
++//
++// Options.Deploys names the peers whose farm machines take this machine's release over SSH.
++// It reaches the farm user's login there, which runs no lym.
++// To such a peer the release goes that way instead of over the link, once a release is kept to swap back to.
++// A deploy installs the release, starts the farm server and checks that the server connects and reports the release.
++// Deploy.CheckBound bounds the start, which is tried again when it fails, and then the wait for the report.
++// A server that does not fails the check: the release is recorded as failed.
++// The kept release is then installed and started.
++// Deploy.Report then gets one line naming the failure and the swap back, and Options.RecordEvent the failure.
++// No release up to the failed one is pushed to that peer again, and the farm's build down cause names it.
++// The kept release is the one the peer's farm last reported running while this machine held it.
++// Every hub on the machine shares the peer's deploy directory and its lock, so deploys there run one at a time.
++// A deploy is pending from before its install, and the next listener takes up one left pending.
++// Its failed check records no failed release while the install is not confirmed.
++// An install that fails has the server started, and the kept release swapped back to when no server then connects.
++// The farm's next connection deploys again.
++// A login that does not serve the install sends this listener's later releases to that peer over the link.
++//
+ // # Bootstrap request
+ //
+ // The listener's address also answers the bootstrap request.
+diff --git a/lymnet/farmlisten/run.go b/lymnet/farmlisten/run.go
+index 695de5246..c8d0ef184 100644
+--- a/lymnet/farmlisten/run.go
++++ b/lymnet/farmlisten/run.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/lymnet/farmwire"
+ 	"github.com/Knatte18/lymnet/internal/filelock"
+ 	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
+ 	"github.com/Knatte18/lymnet/netlog"
+ )
+ 
+@@ -87,6 +88,9 @@ type Options struct {
+ 	// ReleaseFetchBound is the longest a release fetch may take from its request to its last chunk.
+ 	// Zero means the ReleaseFetchBound constant.
+ 	ReleaseFetchBound time.Duration
++	// Deploys are the peers whose farm machines take this machine's release over SSH, through a login that runs no lym there.
++	// A peer with none is pushed releases over its link, as is one whose login does not serve the release install.
++	Deploys []Deploy
+ }
+ 
+ // Run serves farms and gate calls until ctx ends, or until a drain has no active run left.
+@@ -96,7 +100,8 @@ type Options struct {
+ // A socket that cannot be listened on is written to the state record, and farms are served without it.
+ // Once bound it keeps the session of each of opts.Forwards until it returns.
+ // It drains once it holds no farm and gave up every peer's forward, and every peer it holds has one.
+-// It returns only once no release install is under way.
++// It returns only once no release install is under way, and once each deploy has ended or left its check pending.
++// It takes up the check of a deploy an earlier listener left pending.
+ func Run(ctx context.Context, opts Options) error {
+ 	if err := checkChannels(opts.Channels); err != nil {
+ 		return err
+@@ -146,10 +151,19 @@ func Run(ctx context.Context, opts Options) error {
+ 
+ 	// Every connection has ended once accept returns, so no further offer is taken while these are waited out.
+ 	defer farms.offers.Wait()
++	// Ahead of the stop of ctx, which runs first and ends a deploy's check.
++	defer farms.deploying.Wait()
+ 	var serving sync.WaitGroup
+ 	defer serving.Wait()
+ 	ctx, stop := context.WithCancel(ctx)
+ 	defer stop()
++	farms.deployCtx = ctx
++	for _, link := range farms.deploys {
++		if _, pending := link.deploy.readRecord(netdirs.DeployPendingName); pending {
++			link.busy = true
++			farms.deploying.Go(func() { farms.resumeDeploy(link) })
++		}
++	}
+ 	if socket != nil {
+ 		serving.Go(func() {
+ 			if err := farms.serveSocket(ctx, socket); err != nil {
+diff --git a/lymnet/farmlisten/update.go b/lymnet/farmlisten/update.go
+index c8c05fd95..9c6546137 100644
+--- a/lymnet/farmlisten/update.go
++++ b/lymnet/farmlisten/update.go
+@@ -113,6 +113,9 @@ func heldRelease(machine lymrelease.Machine) (lymrelease.Signed, lymrelease.Mani
+ 
+ // report tells held's farm, which takes releases, which release this machine holds.
+ // It pushes that release when the farm is to take it.
++// The push is a deploy over SSH where Options.Deploys reaches the peer, and goes over the link otherwise.
++// No release up to the last that failed its check after a deploy is pushed.
++// A release the farm runs is kept to swap back to where a deploy reaches the peer.
+ // It first sends the repin a start of the farm asked for.
+ // own is the build id of this hub's lym.
+ // It reports whether the farm is then sent no Provision: it is pushed a release, or its build differs from own.
+@@ -164,8 +167,19 @@ func (h *hub) report(held *heldFarm, hello farmwire.Hello, own string) bool {
+ 		return true
+ 	}
+ 
+-	if holds && machine.Production && !refused && !otherPin &&
++	deploy := h.deployOf(held)
++	var failed uint64
++	if deploy != nil {
++		failed = h.failedSerial(deploy)
++		if holds && hello.ReleaseRunning == manifest.Serial {
++			h.keepServed(deploy, *machine, signed, manifest.Serial)
++		}
++	}
++	if holds && machine.Production && !refused && !otherPin && manifest.Serial > failed &&
+ 		manifest.Serial > hello.ReleaseRunning && manifest.Serial > hello.ReleasePending {
++		if deploy != nil && h.deployRelease(held, deploy, manifest.Serial) {
++			return true
++		}
+ 		h.markDown(held, fmt.Sprintf("the farm takes this machine's release %d once its active runs end; "+
+ 			"way forward: wait for it to connect again", manifest.Serial))
+ 		lym := machine.Lym
+@@ -192,6 +206,9 @@ func (h *hub) report(held *heldFarm, hello farmwire.Hello, own string) bool {
+ 		lacking = lymrelease.DevBuildCause
+ 	case !holds:
+ 		lacking = noHeldRelease
++	case manifest.Serial <= failed && manifest.Serial > hello.ReleaseRunning:
++		lacking = fmt.Sprintf("release %d failed its check on the farm machine after a deploy, "+
++			"so no release up to it goes there, this machine's release %d among them", failed, manifest.Serial)
+ 	case hello.ReleaseRunning == 0:
+ 		lacking = "the farm runs no verified release"
+ 	}
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index f5ac417b5..d402b481c 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -98,6 +98,8 @@
+ // One whose key now differs is refused runs, and one refused for its key that now matches is closed.
+ // A repin to the pinned key changes nothing.
+ // The farm runs the stored release when it verifies against the pin and its lym is the server's own build.
++// A farm user's server unpacks the stored plugin tar at its start.
++// It never runs a release whose tar does not match the manifest's tree hash.
+ // It offers the release it runs, as the signed manifest alone, to each caller that reports an older one or none.
+ // A caller of another release key is offered nothing, and neither is one that holds a newer release.
+ // When the farm stores a release, it offers it again to each connected caller.
+@@ -248,7 +250,8 @@
+ //
+ // # Entry
+ //
+-// A peer's SSH login as the farm user runs `lym farm entry <peer>` as its forced command, and RunEntry serves it.
++// A peer's SSH login as the farm user runs the farm user's login as its forced command.
++// That login installs a release itself and hands every other command to `lym farm entry <peer>`, which RunEntry serves.
+ // It refuses a peer the policy does not approve before anything else.
+ // It then serves the one command the session asked for, which sshd leaves in SSH_ORIGINAL_COMMAND.
+ // `forward` holds while stdin stays open.
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index 81e9c02f6..27e69185a 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -158,7 +158,7 @@ func ModeArgs(args []string) ([]string, bool) {
+ // It runs no start probe, so a binary whose probe failed still runs it.
+ // It exits 0 once the record is written, and 1 when it cannot write it.
+ //
+-// `lym farm entry <peer>` is the forced command of a peer's SSH login as the farm user.
++// `lym farm entry <peer>` is what the farm user's login runs for a peer's SSH session.
+ // It serves the one command the session asked for, which it reads from SSH_ORIGINAL_COMMAND, and none else.
+ // Those are `forward`, `port <origin>`, `start` and `packages <name>…`.
+ // It takes the serve mode's `-test-` flags after the peer, and nothing of the asked command ever becomes a flag.
+diff --git a/lymnet/farmserve/push.go b/lymnet/farmserve/push.go
+index 1f7b63160..75485f008 100644
+--- a/lymnet/farmserve/push.go
++++ b/lymnet/farmserve/push.go
+@@ -48,12 +48,18 @@ func (r *incomingRelease) add(chunk farmwire.ReleaseChunk) error {
+ 	return nil
+ }
+ 
+-// checkPlugin unpacks the whole plugin tar and returns an error unless its tree hashes to the manifest's.
++// checkPlugin closes the spool of the whole plugin tar and returns an error unless its tree hashes to the manifest's.
+ // It unpacks below the temp directory tempDir names, and returns an error when tempDir is nil.
+ func (r *incomingRelease) checkPlugin(tempDir func() (string, error)) error {
+ 	if err := r.tar.Close(); err != nil {
+ 		return fmt.Errorf("the plugin tar cannot be written: %w", err)
+ 	}
++	return checkPluginTar(r.tarPath, r.manifest.PluginTreeHash, tempDir)
++}
++
++// checkPluginTar unpacks the plugin tar at path and returns an error unless its tree hashes to treeHash.
++// It unpacks below the temp directory tempDir names, and returns an error when tempDir is nil.
++func checkPluginTar(path, treeHash string, tempDir func() (string, error)) error {
+ 	parent, err := processTempDir(tempDir)
+ 	if err != nil {
+ 		return fmt.Errorf("the plugin tar cannot be unpacked: %w", err)
+@@ -63,7 +69,7 @@ func (r *incomingRelease) checkPlugin(tempDir func() (string, error)) error {
+ 		return fmt.Errorf("the plugin tar cannot be unpacked: %w", err)
+ 	}
+ 	defer os.RemoveAll(dir)
+-	tar, err := os.Open(r.tarPath)
++	tar, err := os.Open(path)
+ 	if err != nil {
+ 		return fmt.Errorf("the plugin tar cannot be read: %w", err)
+ 	}
+@@ -75,8 +81,8 @@ func (r *incomingRelease) checkPlugin(tempDir func() (string, error)) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	if got := lymrelease.TreeHash(files); got != r.manifest.PluginTreeHash {
+-		return fmt.Errorf("the plugin tar unpacks to the tree hash %s, not the manifest's %s", got, r.manifest.PluginTreeHash)
++	if got := lymrelease.TreeHash(files); got != treeHash {
++		return fmt.Errorf("the plugin tar unpacks to the tree hash %s, not the manifest's %s", got, treeHash)
+ 	}
+ 	return nil
+ }
+diff --git a/lymnet/farmserve/release.go b/lymnet/farmserve/release.go
+index 634c598e8..218db9a03 100644
+--- a/lymnet/farmserve/release.go
++++ b/lymnet/farmserve/release.go
+@@ -4,6 +4,7 @@
+ package farmserve
+ 
+ import (
++	"bytes"
+ 	"crypto/ed25519"
+ 	"encoding/base64"
+ 	"encoding/json"
+@@ -32,9 +33,11 @@ type releaseStore struct {
+ 	// machine is set in own-user mode, whose server runs the release its machine holds and keeps no record of its own.
+ 	machine *lymrelease.Machine
+ 
+-	// mu guards watchers.
++	// mu guards watchers and badPlugin.
+ 	mu       sync.Mutex
+ 	watchers map[chan struct{}]struct{}
++	// badPlugin is the manifest of the stored release whose plugin tar does not match it, nil for none.
++	badPlugin []byte
+ }
+ 
+ // newReleaseStore returns the release store of installDir for a server whose own build is buildID.
+@@ -108,8 +111,44 @@ func unverifiedRelease(dir string) (lymrelease.Manifest, bool, error) {
+ 	return manifest, true, nil
+ }
+ 
++// checkStoredPlugin unpacks the stored release's plugin tar below the temp directory tempDir names.
++// A release whose tar does not unpack to its manifest's tree hash never counts as running.
++// That holds whichever key the farm comes to pin.
++func (s *releaseStore) checkStoredPlugin(tempDir func() (string, error)) {
++	dir := s.dirs().ReleaseDir()
++	signed, found, err := lymrelease.ReadRelease(dir)
++	var manifest lymrelease.Manifest
++	if err == nil && found {
++		err = json.Unmarshal(signed.Manifest, &manifest)
++	}
++	if err != nil {
++		netlog.Warn("farmserve: the stored release is not read", "dir", s.installDir, "err", err)
++		return
++	}
++	if !found {
++		return
++	}
++	err = checkPluginTar(filepath.Join(dir, netdirs.ReleasePluginTarFileName), manifest.PluginTreeHash, tempDir)
++	if err == nil {
++		return
++	}
++	netlog.Warn("farmserve: the stored release's plugin is not the signed one, so the farm runs no release",
++		"serial", manifest.Serial, "err", err)
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.badPlugin = signed.Manifest
++}
++
++// hasBadPlugin reports whether the release of manifest is the one whose plugin tar failed its check.
++func (s *releaseStore) hasBadPlugin(manifest []byte) bool {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return bytes.Equal(s.badPlugin, manifest)
++}
++
+ // running returns the release the farm runs.
+ // That is the stored release when it verifies against the pin for this platform and its lym is the server's own build.
++// Its plugin tar must also not have failed its check.
+ // It reports false otherwise, and warns about a record that cannot be read.
+ func (s *releaseStore) running() (lymrelease.Signed, lymrelease.Manifest, bool) {
+ 	none := func(err error) (lymrelease.Signed, lymrelease.Manifest, bool) {
+@@ -127,7 +166,7 @@ func (s *releaseStore) running() (lymrelease.Signed, lymrelease.Manifest, bool)
+ 		return none(err)
+ 	}
+ 	manifest, err := lymrelease.Verify(signed, pin.PublicKey, lymrelease.ThisPlatform())
+-	if err != nil || manifest.LymSHA256 != s.buildID {
++	if err != nil || manifest.LymSHA256 != s.buildID || s.hasBadPlugin(signed.Manifest) {
+ 		return none(err)
+ 	}
+ 	return signed, manifest, true
+@@ -354,6 +393,10 @@ func (s *releaseStore) store(release *incomingRelease, keepPrevious bool) error
+ 			netlog.Warn("farmserve: the previous binary or its release stays", "err", err)
+ 		}
+ 	}
++	// The stored tar passed its check before it came here, whatever the replaced one held.
++	s.mu.Lock()
++	s.badPlugin = nil
++	s.mu.Unlock()
+ 	s.signal()
+ 	return nil
+ }
+diff --git a/lymnet/farmserve/serve.go b/lymnet/farmserve/serve.go
+index c69c7994d..886ec736a 100644
+--- a/lymnet/farmserve/serve.go
++++ b/lymnet/farmserve/serve.go
+@@ -387,6 +387,9 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 	if opts.OwnUser != nil {
+ 		s.updates.releases.machine = &opts.OwnUser.Release
+ 		s.sched.ownUser = true
++	} else {
++		// A farm user's login installs a release without reading its plugin, so the server checks it before it serves.
++		s.updates.releases.checkStoredPlugin(opts.TempDir)
+ 	}
+ 	s.mu.Lock()
+ 	for _, pairing := range stored {
+diff --git a/lymnet/farmserve/sshd_integration_linux_test.go b/lymnet/farmserve/sshd_integration_linux_test.go
+index e4661af60..6c3e1587b 100644
+--- a/lymnet/farmserve/sshd_integration_linux_test.go
++++ b/lymnet/farmserve/sshd_integration_linux_test.go
+@@ -75,10 +75,11 @@ func TestAPeersLoginIsHeldToItsForcedCommandAndPorts(t *testing.T) {
+ 	stranger := loginMachine(t)
+ 	loginOffer(t, stranger, "stranger")
+ 
+-	keys, settings := farmkit.SetupSSHD(t, farm)
++	keys, settings, loginScript := farmkit.SetupSSHD(t, farm)
+ 	server := farmstart.StartSSHD(t, farmstart.SSHD{
+ 		AuthorizedKeys: keys,
+ 		Settings:       settings,
++		Login:          loginScript,
+ 		Files:          map[string]string{"policy.json": farm.PolicyFile},
+ 		EntryFlags:     []string{"-test-root", "/tmp", "-test-policy", "/opt/lymnet-test/policy.json"},
+ 	})
+diff --git a/lymnet/netdirs/netdirs.go b/lymnet/netdirs/netdirs.go
+index 769aebc2a..cf1da5614 100644
+--- a/lymnet/netdirs/netdirs.go
++++ b/lymnet/netdirs/netdirs.go
+@@ -73,6 +73,30 @@ const PeerKeyPrefix = "peer-"
+ // A claim is a lock file and a record of the hub that holds it, which the kernel frees with its holder.
+ const PeerForwardsDirName = "forwards"
+ 
++// PeerDeploysDirName is the directory in the peers directory that holds a directory per peer, under its machine name.
++// That directory keeps what this machine's deploys over SSH to the peer's farm machine leave.
++// Every hub on this machine that deploys there shares it.
++const PeerDeploysDirName = "deploys"
++
++// DeployKeptDirName is the release directory in a peer's deploy directory.
++// It keeps the release whose farm server last served there, with that release's lym beside its files.
++// A deploy whose check fails swaps back to it.
++const DeployKeptDirName = "kept"
++
++// DeployLymName is the file in the kept release directory that holds the kept release's lym.
++const DeployLymName = "lym"
++
++// DeployFailedName is the record in a peer's deploy directory of the last release that failed its check there.
++// No release up to its serial is pushed to that farm machine again.
++const DeployFailedName = "failed.json"
++
++// DeployPendingName is the record in a peer's deploy directory of a release whose install or check there has not ended.
++// A listener that starts while it is there takes the check up.
++const DeployPendingName = "pending.json"
++
++// DeployLockName is the lock file in a peer's deploy directory that a deploy holds from its install to its check's end.
++const DeployLockName = "deploy.lock"
++
+ // PeerPortFirst is the lowest loopback port the peer record pins for a hub a peer sends work from.
+ const PeerPortFirst = 42100
+ 
+@@ -113,3 +137,11 @@ const FarmServerPidName = "lymfarm.pid"
+ // FarmServerName is the file under the farm's install directory that holds the installed farm server, a lym binary.
+ // The server and each run's runner are its farm modes.
+ const FarmServerName = "lym"
++
++// FarmLoginDir is the absolute directory on a farm-user machine, owned by root, that holds the farm user's login.
++const FarmLoginDir = "/usr/local/lib/lymfarm"
++
++// FarmLoginName is the file in the login directory that a farm-user machine's authorized keys name.
++// Every peer's key runs it as its forced command.
++// The peer setup script writes it, owned by root, so no lym and no farm user can change it.
++const FarmLoginName = "login"
+diff --git a/lymnet/peerengine/dirs.go b/lymnet/peerengine/dirs.go
+index 9f78a2fd3..7ff0fc91c 100644
+--- a/lymnet/peerengine/dirs.go
++++ b/lymnet/peerengine/dirs.go
+@@ -55,6 +55,12 @@ func (d Dirs) KeyPath(peer string) string {
+ 	return filepath.Join(d.Release.Credential, peerKeyFileName(peer))
+ }
+ 
++// DeployDir returns the directory that keeps what this machine's deploys to peer's farm machine over SSH leave.
++// Every hub on this machine that deploys there shares it.
++func (d Dirs) DeployDir(peer string) string {
++	return filepath.Join(d.State, netdirs.PeersDirName, netdirs.PeerDeploysDirName, peer)
++}
++
+ // forwardsDir returns the directory that holds the claims on the ports a sender forwards, under the peers directory.
+ func (d Dirs) forwardsDir() string {
+ 	return filepath.Join(d.State, netdirs.PeersDirName, netdirs.PeerForwardsDirName)
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index c926e3671..f5337f04c 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -28,7 +28,10 @@
+ // Its last step writes the revision it carries into the policy directory.
+ // A revoked peer's key lines still let it listen on its ports, which are freed only for a revision the script reached.
+ //
+-// A peer's SSH login runs one forced command, `lym farm entry <peer>`, which serves the command the peer asked for.
++// On a farm-user machine a peer's SSH login runs one forced command, the farm user's login that LoginScript renders.
++// The setup script writes it owned by root, with the release key the machine trusts in it.
++// A login that asks for ReleaseInstallWord installs the release WriteReleasePayload writes on its stdin, and runs no lym.
++// Any other goes to `lym farm entry <peer>`, which serves the command the peer asked for.
+ // FarmEntryMode, the command words and OriginalCommandEnv are declared here.
+ // The sender, the serving machine's setup script and the entry all spell them.
+ // SSHCommand builds every sender's login to a peer.
+diff --git a/lymnet/peerengine/login.go b/lymnet/peerengine/login.go
+new file mode 100644
+index 000000000..99610eff3
+--- /dev/null
++++ b/lymnet/peerengine/login.go
+@@ -0,0 +1,165 @@
++// login.go renders the farm user's login, the forced command of every peer's key on a farm-user machine.
++// It also writes the release payload a caller sends that login to install a release.
++
++package peerengine
++
++import (
++	"archive/tar"
++	"bytes"
++	"crypto/ed25519"
++	"encoding/base64"
++	"fmt"
++	"io"
++	"os"
++	"path"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
++)
++
++// ReleaseInstallWord is the command a caller asks the farm user's login for to install the release payload on its stdin.
++// The login serves it itself, so a lym on the farm machine that cannot serve or take a release never stands in its way.
++const ReleaseInstallWord = "release-install"
++
++// The members of a release payload, a tar stream.
++const (
++	payloadManifest  = "manifest"
++	payloadSignature = "signature"
++	payloadPlugin    = "plugin"
++	payloadLym       = "lym"
++)
++
++// maxPayloadBytes bounds the release payload the login reads, so a broken caller cannot fill the farm machine's disk.
++const maxPayloadBytes = 1 << 30
++
++// stagePrefix opens the name of the directory a release payload is unpacked into, in the install directory.
++// It is the farm's update prefix, so a farm server's start removes a directory a killed login left.
++const stagePrefix = netdirs.FarmUpdatePrefix + "release."
++
++// ed25519KeyDERPrefix opens the DER encoding of an ed25519 public key, as a PEM public key holds it.
++// The key's bytes follow it.
++var ed25519KeyDERPrefix = []byte{0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00}
++
++// loginPath returns the farm user's login on a farm-user machine.
++func loginPath() string {
++	return path.Join(netdirs.FarmLoginDir, netdirs.FarmLoginName)
++}
++
++// LoginScript returns the farm user's login, the program every peer's key runs.
++// The peer's machine name is its argument.
++// A login that asks for ReleaseInstallWord installs the release payload on its stdin and runs no lym.
++// The release must be signed by trusted and built for platform, and its lym must hash to the value its manifest names.
++// The login leaves the plugin tar unchecked, since its tree hash is out of reach of a shell.
++// The farm server checks it at its start, and reports no running release for one that differs from the manifest.
++// The install stops the running farm server and keeps the installed lym and release as the previous ones.
++// It then puts the new ones in place, the lym last.
++// A release of any serial installs, so a caller can swap a farm machine back to the release it ran before.
++// Any other login runs the farm entry of the farm server in installDir.
++// A nil trusted refuses every install, for a machine that trusts no release key.
++func LoginScript(installDir string, trusted ed25519.PublicKey, platform string) string {
++	server := path.Join(installDir, netdirs.FarmServerName)
++	var b scriptBuilder
++	b.add("#!/bin/sh")
++	b.add("# The farm user's login, which the peer setup script writes owned by root.")
++	b.add("# It installs a release a peer sends without running lym, and hands every other command to the farm entry.")
++	b.add("set -eu")
++	b.add(`peer=$1`)
++	b.add(`if [ "${` + OriginalCommandEnv + `:-}" != ` + ReleaseInstallWord + ` ]; then`)
++	b.add("  exec " + shellQuote(server) + " " + farmVerb + " " + FarmEntryMode + ` "$peer"`)
++	b.add("fi")
++	b.add("refuse() {")
++	b.add(`  printf '%s\n' "$1" >&2`)
++	b.add("  exit 1")
++	b.add("}")
++	if trusted == nil {
++		b.add("refuse " + shellQuote("this farm machine trusts no release key, so its login installs no release; "+
++			"way forward: trust the signing machine's key with `lym machine release trust` on this machine, then run its peer setup script again"))
++		return b.text.String()
++	}
++	encoded := lymrelease.EncodeKey(trusted)
++	der := base64.StdEncoding.EncodeToString(append(bytes.Clone(ed25519KeyDERPrefix), trusted...))
++	b.add("command -v openssl >/dev/null 2>&1 || refuse " +
++		shellQuote("openssl is missing on this farm machine, so its login checks no release signature; way forward: install openssl there, then deploy again"))
++	b.add("umask 077")
++	b.add("cd " + shellQuote(installDir))
++	b.add(`stage=$(mktemp -d ` + shellQuote(stagePrefix+"XXXXXX") + ")")
++	b.add(`trap 'rm -rf "$stage"' EXIT`)
++	members := strings.Join([]string{payloadManifest, payloadSignature, payloadPlugin, payloadLym}, " ")
++	b.add("head -c " + strconv.Itoa(maxPayloadBytes) + ` | tar -x -f - -C "$stage" ` + members + " || refuse " +
++		shellQuote("the release payload is no tar of "+members+"; way forward: deploy again"))
++	b.add("for part in " + members + "; do")
++	b.add(`  if [ -L "$stage/$part" ] || [ ! -f "$stage/$part" ]; then`)
++	b.add(`    refuse "the release payload holds no file $part; way forward: deploy again"`)
++	b.add("  fi")
++	b.add("done")
++	b.add(`printf '%s\n' '-----BEGIN PUBLIC KEY-----' ` + shellQuote(der) + ` '-----END PUBLIC KEY-----' >"$stage/key.pem"`)
++	b.add(`openssl pkeyutl -verify -pubin -inkey "$stage/key.pem" -rawin -in "$stage/` + payloadManifest +
++		`" -sigfile "$stage/` + payloadSignature + `" >/dev/null 2>&1 || refuse ` +
++		shellQuote("the release is not signed by the release key this farm machine trusts, "+encoded+
++			"; way forward: deploy a release that key signs"))
++	b.add(`manifest=$(cat "$stage/` + payloadManifest + `")`)
++	// The manifest's JSON has no spaces, and each key the login reads is unique in it.
++	b.add(`field() { printf '%s' "$manifest" | sed -n "s|.*\"$1\":\"\\{0,1\\}\\([0-9a-z/]*\\).*|\\1|p"; }`)
++	b.add(`if [ "$(field platform)" != ` + shellQuote(platform) + " ]; then")
++	b.add(`  refuse "the release is built for platform $(field platform), not ` + platform + `; way forward: deploy a release built for ` + platform + `"`)
++	b.add("fi")
++	b.add(`if [ "$(sha256sum "$stage/` + payloadLym + `" | cut -d ' ' -f 1)" != "$(field lym_sha256)" ]; then`)
++	b.add("  refuse " + shellQuote("the lym of the release does not hash to the SHA-256 its manifest names; way forward: deploy again"))
++	b.add("fi")
++	for _, line := range serverLockLines("deploy again") {
++		b.add(line)
++	}
++	b.add("exec 8>>" + netdirs.ReleaseInstallLockName)
++	b.add("flock -w 60 8 || refuse " + shellQuote("another change of the farm's release records holds "+
++		netdirs.ReleaseInstallLockName+"; way forward: deploy again"))
++	b.add(`mkdir "$stage/release"`)
++	b.add(`mv "$stage/` + payloadManifest + `" "$stage/release/` + netdirs.ReleaseManifestFileName + `"`)
++	b.add(`mv "$stage/` + payloadSignature + `" "$stage/release/` + netdirs.ReleaseSignatureFileName + `"`)
++	b.add(`mv "$stage/` + payloadPlugin + `" "$stage/release/` + netdirs.ReleasePluginTarFileName + `"`)
++	b.add(`chmod 0700 "$stage/` + payloadLym + `"`)
++	b.add("if [ -f " + netdirs.FarmServerName + " ]; then ln -f " + netdirs.FarmServerName + " " + netdirs.FarmPreviousServerName + "; fi")
++	b.add("rm -rf " + netdirs.FarmPreviousReleaseDirName)
++	b.add("if [ -d " + netdirs.ReleaseDirName + " ]; then mv " + netdirs.ReleaseDirName + " " + netdirs.FarmPreviousReleaseDirName + "; fi")
++	b.add(`mv "$stage/release" ` + netdirs.ReleaseDirName)
++	b.add(`mv -f "$stage/` + payloadLym + `" ` + netdirs.FarmServerName)
++	b.add(`printf 'installed release %s\n' "$(field serial)"`)
++	return b.text.String()
++}
++
++// WriteReleasePayload writes w the release payload of signed, which a login that asks for ReleaseInstallWord reads.
++// It holds the manifest, the signature, the plugin tar at pluginTar and the lym at lym.
++func WriteReleasePayload(w io.Writer, signed lymrelease.Signed, pluginTar, lym string) error {
++	archive := tar.NewWriter(w)
++	add := func(name string, size int64, content io.Reader) error {
++		if err := archive.WriteHeader(&tar.Header{Name: name, Mode: 0o600, Size: size, Typeflag: tar.TypeReg}); err != nil {
++			return fmt.Errorf("write the release payload's %s: %w", name, err)
++		}
++		if _, err := io.CopyN(archive, content, size); err != nil {
++			return fmt.Errorf("write the release payload's %s: %w", name, err)
++		}
++		return nil
++	}
++	if err := add(payloadManifest, int64(len(signed.Manifest)), bytes.NewReader(signed.Manifest)); err != nil {
++		return err
++	}
++	if err := add(payloadSignature, int64(len(signed.Signature)), bytes.NewReader(signed.Signature)); err != nil {
++		return err
++	}
++	for _, part := range []struct{ name, path string }{{payloadPlugin, pluginTar}, {payloadLym, lym}} {
++		file, err := os.Open(part.path)
++		if err != nil {
++			return fmt.Errorf("read the release payload's %s: %w", part.name, err)
++		}
++		info, err := file.Stat()
++		if err == nil {
++			err = add(part.name, info.Size(), file)
++		}
++		file.Close()
++		if err != nil {
++			return err
++		}
++	}
++	return archive.Close()
++}
+diff --git a/lymnet/peerengine/setup.go b/lymnet/peerengine/setup.go
+index 599c0ebce..c4d0fc072 100644
+--- a/lymnet/peerengine/setup.go
++++ b/lymnet/peerengine/setup.go
+@@ -3,6 +3,7 @@
+ package peerengine
+ 
+ import (
++	"crypto/ed25519"
+ 	"fmt"
+ 	"os"
+ 	"path"
+@@ -13,6 +14,7 @@ import (
+ 	"golang.org/x/crypto/ssh"
+ 
+ 	"github.com/Knatte18/lymnet/internal/records"
++	"github.com/Knatte18/lymnet/lymrelease"
+ 	"github.com/Knatte18/lymnet/netdirs"
+ 	"github.com/Knatte18/lymnet/sshdest"
+ )
+@@ -138,12 +140,8 @@ func authorizedKey(publicKey string) (string, error) {
+ 	return strings.TrimSpace(string(ssh.MarshalAuthorizedKey(key))), nil
+ }
+ 
+-// serverPath is the farm server's path in the install directory, the forced command's program.
+-func serverPath() string {
+-	return path.Join(netdirs.FarmInstallDir, netdirs.FarmServerName)
+-}
+-
+ // authorizedKeysText returns the farm user's authorized keys, one forced-command line for each peer of record.
++// The forced command is the farm user's login, given the peer's machine name.
+ func authorizedKeysText(record Record) (string, error) {
+ 	var text strings.Builder
+ 	for _, peer := range record.Peers {
+@@ -162,7 +160,7 @@ func authorizedKeysText(record Record) (string, error) {
+ 				options = append(options, fmt.Sprintf(`permitlisten="localhost:%d"`, hub.Port))
+ 			}
+ 		}
+-		options = append(options, fmt.Sprintf(`command="%s %s %s %s"`, serverPath(), farmVerb, FarmEntryMode, peer.Name))
++		options = append(options, fmt.Sprintf(`command="%s %s"`, loginPath(), peer.Name))
+ 		text.WriteString(strings.Join(options, ",") + " " + key + " " + peerKeyCommentPrefix + peer.Name + "\n")
+ 	}
+ 	return text.String(), nil
+@@ -183,13 +181,13 @@ func sshdDropInText(port string) string {
+ 	}, "\n")
+ }
+ 
+-// installServerScript returns the program the farm user runs to install the lym piped to its stdin as the farm server.
+-// It holds the server's lock from its first step to the rename, ending a server that holds it first.
+-func installServerScript() string {
++// serverLockLines returns the shell lines that take the farm server's lock in the install directory, the working one.
++// They end a server that holds it first, and wait a bounded time for it to let go.
++// The lock stays held on descriptor 9 until the shell ends.
++// retry is the step that the refusal of a server that does not let go names after ending it.
++func serverLockLines(retry string) []string {
+ 	lock := netdirs.FarmServerLockName
+-	return strings.Join([]string{
+-		"set -eu",
+-		"cd " + netdirs.FarmInstallDir,
++	return []string{
+ 		"exec 9>>" + lock,
+ 		"if ! flock -n 9; then",
+ 		"  pid=$(cat " + netdirs.FarmServerPidName + " 2>/dev/null || true)",
+@@ -197,23 +195,31 @@ func installServerScript() string {
+ 		`  if [ -n "$pid" ]; then kill -TERM "$pid" 2>/dev/null || true; fi`,
+ 		"  if ! flock -w 60 9; then",
+ 		`    if [ -n "$pid" ]; then`,
+-		`      echo "the farm server with pid $pid still holds ` + lock + `; way forward: end that process, then run this script again" >&2`,
++		`      echo "the farm server with pid $pid still holds ` + lock + `; way forward: end that process, then ` + retry + `" >&2`,
+ 		"    else",
+-		`      echo "the farm server holds ` + lock + ` and has written no pid yet; way forward: end its process, then run this script again" >&2`,
++		`      echo "the farm server holds ` + lock + ` and has written no pid yet; way forward: end its process, then ` + retry + `" >&2`,
+ 		"    fi",
+ 		"    exit 1",
+ 		"  fi",
+ 		"fi",
+-		"tmp=$(mktemp " + netdirs.FarmServerName + ".XXXXXX)",
++	}
++}
++
++// installServerScript returns the program the farm user runs to install the lym piped to its stdin as the farm server.
++// It holds the server's lock from its first step to the rename, ending a server that holds it first.
++func installServerScript() string {
++	lines := append([]string{"set -eu", "cd " + netdirs.FarmInstallDir}, serverLockLines("run this script again")...)
++	return strings.Join(append(lines,
++		"tmp=$(mktemp "+netdirs.FarmServerName+".XXXXXX)",
+ 		`cat >"$tmp"`,
+ 		`chmod 0700 "$tmp"`,
+-		"if [ -f " + netdirs.FarmServerName + ` ] && cmp -s "$tmp" ` + netdirs.FarmServerName + "; then",
++		"if [ -f "+netdirs.FarmServerName+` ] && cmp -s "$tmp" `+netdirs.FarmServerName+"; then",
+ 		`  rm -f "$tmp"`,
+ 		"else",
+-		`  mv -f "$tmp" ` + netdirs.FarmServerName,
++		`  mv -f "$tmp" `+netdirs.FarmServerName,
+ 		"fi",
+ 		"",
+-	}, "\n")
++	), "\n")
+ }
+ 
+ // scriptBuilder collects the lines of the setup script.
+@@ -257,6 +263,14 @@ func renderSetupScript(dirs Dirs, record Record, port string) (string, error) {
+ 	if err != nil {
+ 		return "", err
+ 	}
++	trust, linked, err := lymrelease.Trusted(dirs.Release)
++	if err != nil {
++		return "", fmt.Errorf("read the release key this machine trusts: %w", err)
++	}
++	var trusted ed25519.PublicKey
++	if linked {
++		trusted = trust.Key
++	}
+ 	scriptPath := dirs.SetupScriptPath()
+ 	uid, gid := strconv.Itoa(os.Getuid()), strconv.Itoa(os.Getgid())
+ 	operator := uid + ":" + gid
+@@ -286,6 +300,9 @@ func renderSetupScript(dirs Dirs, record Record, port string) (string, error) {
+ 	// Ahead of the server's install, so a server that starts next finds the directory its status record goes to.
+ 	b.add("install -d -m 0755 -o " + netdirs.FarmUserName + " -g " + netdirs.FarmUserName + " " + netdirs.FarmStatusDir)
+ 	b.add("runuser -u " + netdirs.FarmUserName + " -- sh -c " + shellQuote(installServerScript()) + " < " + shellQuote(dirs.Lym))
++	// Ahead of the authorized keys, whose forced command it is.
++	b.add("install -d -o root -g root -m 0755 " + netdirs.FarmLoginDir)
++	b.writeFile(loginPath(), LoginScript(netdirs.FarmInstallDir, trusted, lymrelease.ThisPlatform()), "0755", "root:root")
+ 
+ 	b.add("home=$(getent passwd " + netdirs.FarmUserName + " | cut -d: -f6)")
+ 	b.refuseWhen("[ -L "+sshDir+" ]", "the farm user's .ssh is a link; way forward: remove it, then run this script again")
+diff --git a/lymnet/peerengine/setup_integration_test.go b/lymnet/peerengine/setup_integration_test.go
+index a7dad7dac..4eab02209 100644
+--- a/lymnet/peerengine/setup_integration_test.go
++++ b/lymnet/peerengine/setup_integration_test.go
+@@ -95,8 +95,10 @@ func TestPeerSetupScriptHoldsEachPeerToItsForcedCommandAndPorts(t *testing.T) {
+ 	wants := []string{
+ 		"revision=3\n",
+ 		`restrict,port-forwarding,permitlisten="localhost:42100",permitlisten="localhost:42101",` +
+-			`command="/var/lib/lymfarm/lym farm entry alpha" ` + alphaKey + " lym-peer-alpha\n",
+-		`restrict,command="/var/lib/lymfarm/lym farm entry beta" ` + betaKey + " lym-peer-beta\n",
++			`command="/usr/local/lib/lymfarm/login alpha" ` + alphaKey + " lym-peer-alpha\n",
++		`restrict,command="/usr/local/lib/lymfarm/login beta" ` + betaKey + " lym-peer-beta\n",
++		"install -d -o root -g root -m 0755 /usr/local/lib/lymfarm\n",
++		"chown root:root \"$file\"\nchmod 0755 \"$file\"\nmv -f \"$file\" /usr/local/lib/lymfarm/login\n",
+ 		"Port 2222\nPermitRootLogin no\nGatewayPorts no\nAllowTcpForwarding remote\nAllowStreamLocalForwarding no\n" +
+ 			"ClientAliveInterval 15\nClientAliveCountMax 3\n",
+ 		"'" + wantPolicy + "'",
+diff --git a/lymnet/peerengine/sshwords.go b/lymnet/peerengine/sshwords.go
+index e0f9da069..8675ad2d9 100644
+--- a/lymnet/peerengine/sshwords.go
++++ b/lymnet/peerengine/sshwords.go
+@@ -1,11 +1,11 @@
+-// sshwords.go declares the words a peer's SSH login speaks: the forced command's mode and the commands it serves.
++// sshwords.go declares the words a peer's SSH login speaks: the farm entry's mode and the commands it serves.
+ 
+ package peerengine
+ 
+-// FarmEntryMode is the farm mode word of the forced command a peer's key runs, as in `lym farm entry <peer>`.
++// FarmEntryMode is the farm mode word the farm user's login runs for a peer's session, as in `lym farm entry <peer>`.
+ const FarmEntryMode = "entry"
+ 
+-// The commands the forced command serves, each the first word of the command a peer's session asks for.
++// The commands the farm entry serves, each the first word of the command a peer's session asks for.
+ const (
+ 	// EntryForward holds the session open for a reverse forward, and takes no argument.
+ 	EntryForward = "forward"
+diff --git a/lymnet/testkit/farmkit/peers.go b/lymnet/testkit/farmkit/peers.go
+index 2f59cbc31..c4085534f 100644
+--- a/lymnet/testkit/farmkit/peers.go
++++ b/lymnet/testkit/farmkit/peers.go
+@@ -38,8 +38,9 @@ func WriteSenderRecord(t testing.TB, stateDir string, peers ...peerengine.Peer)
+ 	setPeers(t, peerDirs(t, stateDir, ""), false, approvals)
+ }
+ 
+-// SetupSSHD returns the farm user's authorized keys and the sshd drop-in that the peer setup script of dirs writes.
+-func SetupSSHD(t testing.TB, dirs peerengine.Dirs) (authorizedKeys, settings string) {
++// SetupSSHD returns what the peer setup script of dirs writes for sshd:
++// the farm user's authorized keys, the sshd drop-in and the farm user's login.
++func SetupSSHD(t testing.TB, dirs peerengine.Dirs) (authorizedKeys, settings, login string) {
+ 	t.Helper()
+ 	script, err := os.ReadFile(dirs.SetupScriptPath())
+ 	if err != nil {
+@@ -56,7 +57,8 @@ func SetupSSHD(t testing.TB, dirs peerengine.Dirs) (authorizedKeys, settings str
+ 		return strings.ReplaceAll(before[start+len(printed):], `'\''`, "'")
+ 	}
+ 	_, keysStep, _ := strings.Cut(string(script), `mktemp "$home/.ssh"/`)
+-	return word(keysStep, `>"$file"`), word(string(script), ">/etc/ssh/sshd_config.d/10-lymfarm.conf")
++	_, loginStep, _ := strings.Cut(string(script), "install -d -o root -g root -m 0755 "+netdirs.FarmLoginDir+"\n")
++	return word(keysStep, `>"$file"`), word(string(script), ">/etc/ssh/sshd_config.d/10-lymfarm.conf"), word(loginStep, `>"$file"`)
+ }
+ 
+ // writePolicyThroughRecord makes the policy file at path state policy, through a record kept beside it.
+diff --git a/lymnet/testkit/farmstart/sshd_linux.go b/lymnet/testkit/farmstart/sshd_linux.go
+index 04f053e8c..78a6d9cf4 100644
+--- a/lymnet/testkit/farmstart/sshd_linux.go
++++ b/lymnet/testkit/farmstart/sshd_linux.go
+@@ -41,6 +41,9 @@ type SSHD struct {
+ 	AuthorizedKeys string
+ 	// Settings is the text of the sshd drop-in file, whose `Port` line names the port sshd listens on.
+ 	Settings string
++	// Login is the text of the farm user's login, which a forced command of the authorized keys names.
++	// Empty installs none.
++	Login string
+ 	// Files maps a name below /opt/lymnet-test in the container to the host file copied there.
+ 	Files map[string]string
+ 	// EntryFlags follow the arguments of the farm server a forced command runs.
+diff --git a/lymnet/testkit/farmstart/sshdinit_linux.go b/lymnet/testkit/farmstart/sshdinit_linux.go
+index d4fbd19a5..02c527327 100644
+--- a/lymnet/testkit/farmstart/sshdinit_linux.go
++++ b/lymnet/testkit/farmstart/sshdinit_linux.go
+@@ -245,6 +245,9 @@ func buildRoot(container sshdContainer) error {
+ 	if err := mountHostParts(root); err != nil {
+ 		return err
+ 	}
++	if err := installLogin(root, container.SSHD.Login); err != nil {
++		return err
++	}
+ 
+ 	_, hostKey, err := ed25519.GenerateKey(rand.Reader)
+ 	if err != nil {
+@@ -355,6 +358,23 @@ func mountHostParts(root string) error {
+ 	return nil
+ }
+ 
++// installLogin writes login as the farm user's login of the root at root, when login is not empty.
++// The login's directory lies below the host's programs, so a filesystem of the container's own covers its parent.
++func installLogin(root, login string) error {
++	if login == "" {
++		return nil
++	}
++	parent := filepath.Join(root, path.Dir(netdirs.FarmLoginDir))
++	if err := unix.Mount("tmpfs", parent, "tmpfs", 0, "mode=755"); err != nil {
++		return fmt.Errorf("mount the login's parent directory: %w", err)
++	}
++	dir := filepath.Join(root, netdirs.FarmLoginDir)
++	if err := os.Mkdir(dir, 0o755); err != nil {
++		return err
++	}
++	return os.WriteFile(filepath.Join(dir, netdirs.FarmLoginName), []byte(login), 0o755)
++}
++
+ // copyInto copies the file at source to the new file target with mode.
+ func copyInto(source, target string, mode fs.FileMode) error {
+ 	in, err := os.Open(source)
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index 8c3c9dc08..57af44756 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -51,6 +51,10 @@ Each clause below names what holds it.
+   and refuse a peer their machine's record does not approve.
+   `TestFarmEntryServesItsCommandWordsAlone` in `lymnet/farmserve` and `TestPeerLinkRefusesAllButAnApprovedPeersHub` in `internal/peercli`
+   hold their refusals.
++  The farm user's forced command is its login, `/usr/local/lib/lymfarm/login`, which the peer setup script writes owned by root.
++  The login serves `release-install` itself, installing only a release the trusted key signed and running no `lym`,
++  and hands every other word to `lym farm entry`.
++  `TestAProbedReleaseIsInstalled` in `internal/farmlive` holds its refusal of an unsigned release.
+   `TestAPeersLoginIsHeldToItsForcedCommandAndPorts` in `lymnet/farmserve` holds a real sshd to the forced command,
+   the `permitlisten` ports and the refusal of an unnamed key.
+   Keepalive and the service's own start rest on sshd(8), held by review alone.
+diff --git a/pattern/PATTERN-lym-release.md b/pattern/PATTERN-lym-release.md
+index c5ddede57..8bb51c3bc 100644
+--- a/pattern/PATTERN-lym-release.md
++++ b/pattern/PATTERN-lym-release.md
+@@ -2,6 +2,8 @@
+ 
+ A `lym` built on one machine reaches another, the farm or a linked machine, as a signed release,
+ and the receiver verifies it, orders it by serial and probes it before it runs.
++To a farm-user machine the caller deploys it over SSH instead, through a login there that runs no `lym`,
++checks that the server started on it serves, and swaps back to the release that served before when it does not.
+ 
+ ## Release install
+ 
+@@ -13,8 +15,19 @@ Each clause below names what holds it.
+   and `TestFarmReleaseRecords` in `lymnet/farmserve` hold it.
+ - Newer than the one held: `TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` in `internal/farmlive`
+   holds it on the farm, and `lymrelease`'s decide tests hold it on the receiver.
+-- Over `farmwire` alone: `TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne` in `lymnet/farmlisten`
++- Over `farmwire`, or over SSH through a farm-user machine's login:
++  `TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne` in `lymnet/farmlisten`
+   and `TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` hold it.
++- A deploy over SSH: the farm user's login, owned by root, installs only a release the key the machine trusts signed,
++  and runs no `lym` for it.
++  The login does not check the plugin;
++  the farm server checks the stored release's plugin tar against the manifest's tree hash at its start,
++  and reports no running release when they differ.
++  The caller then checks that the server started on the release connects and reports it within a bound.
++  A failed check puts the kept release that served before back, is posted to the hub's orch,
++  and no release up to the failed one goes to that machine again.
++  `TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` holds the check and the swap back,
++  and `TestAProbedReleaseIsInstalled` holds the login's refusal of a release the trusted key did not sign.
+ - A new `lym` is probed before it replaces the old: `TestAProbedReleaseIsInstalled`
+   and `TestUpdate` in `internal/farmlive` hold it.
+ - A farm holding a release swaps only to such a release:
+@@ -32,3 +45,5 @@ Each clause below names what holds it.
+   since the forced command refuses that hub's bash program afterwards.
+ - Each run of the peer setup script installs the operator's own `lym`, over a signed release too.
+ - A farm of a build from before this rule installs the release's `lym` from the old update frames without verifying it.
++- A deploy's swap back installs a release older than the one whose check failed, and the login probes no `lym`:
++  the caller's check of the started server stands in for the probe.
