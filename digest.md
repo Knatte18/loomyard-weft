@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-bump-probe-fix
 
+- 12-18 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 12:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the removal of the replaced-binary restart. Commit 1886d6e76 added StartThroughReplacement as a stopgap until tenter's probe was fixed. Under v0.11.0 it is dead code whose doc comments are now false, and it would hide the replaced-binary half of the proof subtest. F2-F4 are fixed, no BLOCKING finding is open and the live gate is not red, so the ruling leaves no fixer work.
 - 12-18 12:41 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9288 to ly:tenter-bump-probe-fix:darn, because the orch answered the forward of the question
