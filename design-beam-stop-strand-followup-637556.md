@@ -1,6 +1,6 @@
 # Dobby resumes a run already failed by a beam stop's resumable end
 
-`beam-stop-strand-followup-637556` · Task · enhancement, dobby · running · Preflight
+`beam-stop-strand-followup-637556` · Task · enhancement, dobby · running · Record-Write
 
 A run whose loop lym beam stop ended for resumption is re-stepped when the next dobby's pass is the first to find the dead loop.
 If a caller outside a Go driver reports the dead loop first, the run is written failed with cause loop-ended-by-lym-for-resume.
