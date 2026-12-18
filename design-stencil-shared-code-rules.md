@@ -1,6 +1,6 @@
 # State the rules for changing code once
 
-`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · starting · Seed-IDE
+`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · starting · Open-IDE
 
 ## Source
 
