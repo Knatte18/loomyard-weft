@@ -1,6 +1,6 @@
 # Intake caps a flood of untrusted issues
 
-`intake-untrusted-flood` · Task · bug, board · starting · Open-IDE
+`intake-untrusted-flood` · Task · bug, board · running · Preflight
 
 ## Seen
 
