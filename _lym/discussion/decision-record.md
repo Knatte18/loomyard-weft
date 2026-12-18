@@ -43,3 +43,7 @@ Rationale: The entry's Idea says to rewrite the test when dropping the #() job i
 <!-- lym:ruling parent-8cd38b -->
 - Ruled by parent on 2026-12-18, on finding F2: Accept the 2 s per-key echo bound with its one-tenth miss allowance as it stands. Why: the study's p99 echo times were 90 to 900 ms at load 11 to 56, well under 2 s, and no measurement on the branch supports loosening it.
 <!-- /lym:ruling parent-8cd38b -->
+
+<!-- lym:ruling arbiter-r2-bfea16 -->
+- Ruled by arbiter on 2026-12-18, on finding F2, at round 2 at Code-Bouncer of run typing-lag-no-status-job: Accept the 2 s per-key echo bound with its one-tenth miss allowance at typinglag_linux_test.go:479 as it stands, as the parent's ruling parent-8cd38b already decided; no change and no Loosened-Check trailer.
+<!-- /lym:ruling arbiter-r2-bfea16 -->
