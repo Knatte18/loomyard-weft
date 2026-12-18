@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:05:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:05:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T24 creel-broker-smoke-load-flake
 
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
 - 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
 - 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
 - 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
