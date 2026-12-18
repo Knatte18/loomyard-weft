@@ -1471,7 +1471,7 @@
   "foreign_waits": {
     "ten:private-tmp-and-scratch-home": {
       "handle": "T1",
-      "state": "open"
+      "state": "done"
     }
   },
   "draft_status": true
