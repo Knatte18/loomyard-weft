@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T10 | **A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise**<br>• A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward | [`burler-fix-rerun-no-review`](design-burler-fix-rerun-no-review.md) | darn · solid | landing · Finalize | neve | `B [2]` | 4h<br>1h | burler, shed, gate |
 | T14 | **CardPackages lists a path written then removed within one gated card set** | [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>35m | loom |
 | T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | landing · Finalize | neve | `A [1]` | 5h<br>1h | dobby, arbiter |
-| T45 | `parked` **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew**<br>• **Parked**: Operator, 2026-12-18: no time on webster now; runs use weaver. | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 10h<br>35m | gate, loom, webster, shed |
+| T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 10h<br>36m | gate, loom, webster, shed |
 | T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | landing · Finalize | neve | `A [1]` | 10h<br>3h | gate, burler, loom |
 
 ## Ready (3)
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light |  | 1 |  | 2h<br>35m | loom, burler |
 | T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light |  | 2 |  | 1h<br>35m | reed, testkit |
-| T27 | **Finalize re-halts at the parent lock after each goto/resume the halt note prescribes** | [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md) | darn · solid |  | 5 |  | 39m<br>34m | landing, tender, loom |
+| T27 | **Finalize re-halts at the parent lock after each goto/resume the halt note prescribes** | [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md) | darn · solid |  | 5 |  | 40m<br>35m | landing, tender, loom |
 
 ## Layer A (4)
 
@@ -75,13 +75,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T46<br>T10<br>T16<br>T11<br>T18<br>T22 |  |  | 39m<br>34m | burler, shed |
+| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | T46<br>T10<br>T16<br>T11<br>T18<br>T22 |  |  | 40m<br>35m | burler, shed |
 
 ## Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B3 |  | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) |  | 39m<br>35m | gate, landing, burler, farm |
+| B3 |  | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) |  | 39m<br>36m | gate, landing, burler, farm |
 
 ## Enhancements (1)
 
@@ -93,4 +93,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  | 7m<br>7m | board, selfreport, dobby |
+| F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  | 8m<br>8m | board, selfreport, dobby |
