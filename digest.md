@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:24:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:26:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-stop-strand-followup-637556
+
+- 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: released, status draft → none, because Released after its waits were set; no feature label, no operator hold.
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
+- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## tent-local-tcp-blocks-vstest
 
@@ -581,13 +589,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: depends_on, because Waits of note typing-lag-no-status-job; the wait on the task made from creel-broker-smoke-load-flake is dropped since that task stays a draft in project gate-speed.
 - 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
 - 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
-
-## T9 beam-stop-strand-followup-637556
-
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: released, status draft → none, because Released after its waits were set; no feature label, no operator hold.
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
-- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## farm-skipped-tests-hide-failures
 
