@@ -2,6 +2,8 @@
 
 `abandon-held-run-hangs` · Task · bug, fabric, batten · draft
 
+Depends on: [`autonomy-two-levels`](design-autonomy-two-levels.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`hubforge-pair-templates`](design-hubforge-pair-templates.md)
+
 ## Seen
 
 A darn run stood at Darn-Write with its writer idle, waiting for the parent's answer to a marked question.
