@@ -1,0 +1,17 @@
+{
+  "slug": "peer-start-root-steps",
+  "handle": "T16",
+  "title": "lym peer start, sshd's keys command, root steps run once and the restart after a reboot",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "c24da7b619d274cdafbb034f4e25e552bde5dd5b",
+  "landing_time": "2026-12-18T14:50:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
