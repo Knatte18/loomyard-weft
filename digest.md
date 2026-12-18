@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:40:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:40:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-bump-v0-12-0
+
+- 12-18 17:40 settle by ly:RELAY: started an answerer for question #9479 from ly:tenter-bump-v0-12-0:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
+- 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
 
 ## tent-grants-by-c0d30c-decisions
 
@@ -335,11 +341,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
 - 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
-
-## T23 tenter-bump-v0-12-0
-
-- 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
-- 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
 
 ## hubforge-batten-beam-board-fab
 
