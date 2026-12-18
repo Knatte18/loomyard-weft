@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:16:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:17:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-skipped-tests-run-local
+
+- 12-18 08:17 landing by ly:DOBBY: farm-skipped-tests-run-local: landed as 737bc5a44421
+- 12-18 08:08 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-18 08:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 07:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 07:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 07:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the Cost section's log-derived figure stands as the Measure, stated as a projection from call 1797452787313008557-815929 next to the lym gate report counts it quotes, since the report folds the local rerun into the farm record and a reading would need a whole-tree finalize call placed on a farm peer; the next round's fixer rewords the Cost section. F1, F2 and F4 were fixed in round 1 and round 2 reviews them.
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## git-lookups-in-process
 
@@ -69,17 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T39 costkit-kernel-counts: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T39 costkit-kernel-counts (task)
-
-## farm-skipped-tests-run-local
-
-- 12-18 08:08 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-18 08:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 07:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 07:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 07:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the Cost section's log-derived figure stands as the Measure, stated as a projection from call 1797452787313008557-815929 next to the lym gate report counts it quotes, since the report folds the local rerun into the farm record and a reading would need a whole-tree finalize call placed on a farm peer; the next round's fixer rewords the Cost section. F1, F2 and F4 were fixed in round 1 and round 2 reviews them.
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## tenting-dotnet-nuget-denied
 
