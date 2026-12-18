@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 19:46 UTC; every age below is as of then.
+Rendered 2026-12-18 19:47 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -86,7 +86,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | starting · Worktree-Create | neve |  | 1d<br>1m |  |
+| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | starting · Seed-Child | neve |  | 1d<br>1m |  |
 
 ### Layer A (1)
 
