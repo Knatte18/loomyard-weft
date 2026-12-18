@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:34:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:34:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T36 trial-writer-task-profile
@@ -687,6 +687,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 06:34 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-18 06:32 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 15:21 settle by ly:triage: the triage agent settled its line: tasks made: `drift-defer-parent-only` (`drift-defer-parent-only`), `trial-writer-task-profile` (`trial-writer-task-profile`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Both listed notes were already draft tasks when read (T14, T36), so no board write was made and neither was released. Both have an empty depends_on although the line says they wait (drift-defer-parent-only on autonomy-two-levels; trial-writer-task-profile on autonomy-two-levels, board-triage-start-verb, run-relay-split, autonomy-board-module, intake-trusted-logins and arras-hint-lacks-motif-reason), so set the waits still open before releasing either.
