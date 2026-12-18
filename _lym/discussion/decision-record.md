@@ -39,3 +39,9 @@ Rationale: Board policy: an entry measuring a lym verb its own change alters pla
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-408e71 -->
+- Ruled by parent on 2026-12-18, on finding F1: Accept: a running in-process pass is not held by any pause, as the setGateSlug comment and Open risks now say; a pause still refuses a new pass and the pass's children keep their gates. Option (a), the pass's slug and context carried to the gate with the dobby loop ungated, goes to a follow-up note. Why: a hub-scope gate deadlocks the catch-up under a hibernate, and (a) reaches past the task's closed scope.
+<!-- /lym:ruling parent-408e71 -->
