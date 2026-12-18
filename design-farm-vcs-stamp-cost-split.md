@@ -1,6 +1,6 @@
 # Package costs differ by host through VCS stamping
 
-`farm-vcs-stamp-cost-split` · Note · bug, gate, farm, testkit
+`farm-vcs-stamp-cost-split` · Task · bug, gate, farm, testkit · draft
 
 ## Seen
 
