@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:22:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:22:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-lookups-in-process
 
+- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
 - 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
