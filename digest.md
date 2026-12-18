@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:13:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:13:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 halt-note-flattens-stop-report
+
+- 12-18 19:13 board-write by operator: removed T4 halt-note-flattens-stop-report
+- 12-18 19:04 settle by ly:orch: resume
+- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 19:03 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-18 19:02 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
+- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
+- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: body, handle B1 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 validate-description-subdir into halt-note-flattens-stop-report, because B1 halt-note-flattens-stop-report and B3 validate-description-subdir bundled: both bugs touch internal/loomcli (bundling rule of entry-types); profile solid for a bundle.
 
 ## dobby-runs-in-process
 
@@ -31,18 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: depends_on, because E4 waits on the three tasks the triage line names, each of which adds a PATTERN entry
 - 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: handle E4 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because E4 alone: enhancement note made a darn light task by the entry-types rule
 - 12-18 13:39 board-write by ly:orch: created E4 pattern-md-at-headroom (note)
-
-## halt-note-flattens-stop-report
-
-- 12-18 19:04 settle by ly:orch: resume
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:03 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-18 19:02 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
-- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: body, handle B1 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 validate-description-subdir into halt-note-flattens-stop-report, because B1 halt-note-flattens-stop-report and B3 validate-description-subdir bundled: both bugs touch internal/loomcli (bundling rule of entry-types); profile solid for a bundle.
 
 ## round-check-unpadded-card-names
 
