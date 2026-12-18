@@ -2,6 +2,8 @@
 
 `answerer-swallows-operator-step` · Task · bug, orch, tender · draft
 
+Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`run-machinery-core`](design-run-machinery-core.md), [`autonomy-two-levels`](design-autonomy-two-levels.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md)
+
 ## Seen
 
 On 2026-12-18 at 08:13 the writer of tenting-dotnet-nuget-denied changed its trial policy copy
