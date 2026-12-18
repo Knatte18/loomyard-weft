@@ -11,5 +11,6 @@
       "title": "No test seam: the merge base d2661462a already fixes the bug, so no test can fail there",
       "digest": "018e6e292f4f0eec21113e18c18834e4dd62e3422bd4d7ff7da4d4e25e2b8188"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
