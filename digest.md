@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## typing-lag-no-status-job
 
+- 12-18 18:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 18:03 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision, refusal none, live gate not red. F1 (BLOCKING) is closed: 3c7116dea sets keysPerCase to 60 as the parent ruled, and the verifier confirmed the tier 2 run of the package at 38.7 s. Arbiter ruling on F2 (MEDIUM, decision): accept the 2 s per-key echo bound with its one-tenth miss allowance as it stands, applying the parent's recorded ruling parent-8cd38b; no fixer work remains.
 - 12-18 17:55 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
