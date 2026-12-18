@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-18T19:53:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## flaky-startcapture-wait-record
+
+- 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
+- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
+
 ## T14 dobby-pass-panic-containment
 
 - 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: released, status draft → none, because Triage release of a bug task made from its note.
@@ -70,12 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
 - 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
-
-## flaky-startcapture-wait-record
-
-- 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
 
 ## T6 tent-policy-agent-cache
 
