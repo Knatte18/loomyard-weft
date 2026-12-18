@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T18:24:45Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/round-check-unpadded-card-names/_lym/landing/summary.md",
+      "at": "2026-12-18T18:29:16Z",
+      "started_at": "2026-12-18T18:24:50Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T18:25:56.747570095Z",
+          "end": "2026-12-18T18:25:56.777714717Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T18:25:56.901787665Z",
+          "end": "2026-12-18T18:27:09.993327359Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T18:27:10.135072711Z",
+          "end": "2026-12-18T18:29:14.476143136Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T18:29:14.574453708Z",
+          "end": "2026-12-18T18:29:14.831656732Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T18:29:14.927795632Z",
+          "end": "2026-12-18T18:29:14.928157649Z"
+        }
+      ]
     }
   ],
   "product": {
