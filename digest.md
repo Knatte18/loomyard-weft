@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:15:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:16:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-skipped-tes-followup-03762e
+
+- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
+- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
+- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## T21 farm-release-swa-followup-73d2f5
 
@@ -243,12 +250,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 10:15 board-write by ly:orch: changed T32 test-prune-heavy-followup-e53fa5: depends_on
 - 12-17 09:56 board-write by ly:triage: changed T32 test-prune-heavy-followup-e53fa5: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note test-prune-heavy-followup-e53fa5: an enhancement note alone becomes a light darn draft task (lym board entry-types).
 - 12-17 09:56 board-write by operator: created E2 test-prune-heavy-followup-e53fa5 (note)
-
-## T49 farm-skipped-tes-followup-03762e
-
-- 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
-- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
-- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## T2 batten-fabric-test-restructure
 
