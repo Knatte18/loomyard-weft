@@ -978,13 +978,13 @@
         "autonomy-two-levels",
         "raddle-filed-line-false-park",
         "raddle-approval-twice-to-orch",
-        "loomcli-test-restructure"
+        "loomcli-core-records-await"
       ],
       "isolated": false,
       "brief": "planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it.",
       "body": "## Seen\n\nIn run lymnet-farm-layer, card 16 renamed extensionless data files such as `lymnet/farmserve/testdata/dpkg/neve-status`\nand the probes under `lymnet/testkit/farmkit/probes/`.\nThe card verify gate listed each of them as a Go package and failed.\n\n## Idea\n\n`internal/planparser` counts a card target that is an extensionless file for its parent directory, as it does for a file with an extension.\nThe run's commit 2c34bc1ec held such a fix in `internal/planparser/targetdirs.go` with a test in `cardpackages_test.go`;\nit was reverted there as out of scope and can serve as the starting point.\n",
       "created": "2026-12-17T13:46:54Z",
-      "revised": "2026-12-17T13:47:17Z",
+      "revised": "2026-12-18T06:49:58Z",
       "released": "2026-12-17T13:47:23Z",
       "profile": "light"
     },
@@ -1353,7 +1353,7 @@
         "guards-refused-scoper-none",
         "test-prune-heavy-followup-e53fa5",
         "gate-package-rat-followup-6a6f0c",
-        "loomcli-test-restructure",
+        "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
         "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
@@ -1371,7 +1371,7 @@
       "brief": "",
       "body": "Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.\n\n## Scoper none skips a nested module silently (issue #489)\n\nA tier0 call on a farm rig whose hub declared no scoper ran no nested Go module, and nothing on stderr said so.\nA run can pass with tests never run.\n\nWhen the scoper is `none` and the named targets reach a nested Go module that is then not run,\nsay so on stderr or in the result, naming the `scoper: go` setting.\n\n## Card gate passes extensionless renames to go test (issue #488)\n\nA card that lists extensionless data files (`neve-status`, the probe recordings) as renames made the gate pass each to `go test` as a package.\nTier0 failed on all of them, and no change to the card's code could clear it.\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files,\nso that only Go package targets reach `go test`.\n\n## Race in the place-tier farm-lost test (issue #486)\n\n`TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`) hung a gate for the tier's timeout, through a race in the test's fake.\nRaising `choicePeriod` in `farmchoice_test.go` is a timing change and may leave the race in place.\n\nRemove the race in the test's fake,\nand make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n",
       "created": "2026-12-18T06:33:07Z",
-      "revised": "2026-12-18T06:36:24Z",
+      "revised": "2026-12-18T06:49:58Z",
       "released": "2026-12-18T06:36:39Z",
       "profile": "solid"
     },
@@ -1396,7 +1396,7 @@
         "guards-refused-scoper-none",
         "test-prune-heavy-followup-e53fa5",
         "gate-package-rat-followup-6a6f0c",
-        "loomcli-test-restructure",
+        "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
         "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
@@ -1414,7 +1414,7 @@
       "brief": "",
       "body": "Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).\n\n## What happened\n\nTwo runs found breakage from their own earlier steps only during a code-review fix round, because no gate before it had run the tier that shows it.\n\nGuards tier: the first `--guards` run failed on a test-only-code guard that the range had broken before the round,\nsince its first commit removed the last production callers of two exported functions.\nThe review did not raise it, and clearing it meant removing both and moving their tests before any finding could be committed.\n\ntier2: the sandbox smoke flow had never passed as reviewed: the board upsert lacked a type label, and its pusher outlived the package.\nBoth surfaced only when one run of the subtest was asked for.\nThe round's gate calls run tier0 and guards, so neither the implementing step nor the review showed it.\n\n## Why it is abnormal\n\nA test that has never passed, or a guard the run broke, gets through implementation and review unseen.\nThe fix round then has to repair it before it can commit its findings.\n\n## What to do\n\nHave the implementing gates run the guards tier,\nand run once every test a run adds or changes in whatever tier it belongs to, or report it as not run, so the review sees that.\n",
       "created": "2026-12-18T06:33:32Z",
-      "revised": "2026-12-18T06:36:28Z",
+      "revised": "2026-12-18T06:49:58Z",
       "released": "2026-12-18T06:36:43Z",
       "profile": "solid"
     },
@@ -1441,7 +1441,7 @@
         "guards-refused-scoper-none",
         "test-prune-heavy-followup-e53fa5",
         "gate-package-rat-followup-6a6f0c",
-        "loomcli-test-restructure",
+        "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
         "neve-gate-parallelism-bench",
         "tmuxkit-closure-cut",
@@ -1460,7 +1460,7 @@
       "brief": "",
       "body": "Two webster fixes.\n\n## Cold fixer leaves an edit uncommitted (issue #487)\n\nA card gate's cold fixer edited a file outside the card's work (`choicePeriod` in `farmchoice_test.go`) and left it uncommitted,\nso the edit went into the card's commit.\nIn another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.\n\nAfter the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made,\nor refuse to go on while its edits are uncommitted.\n\n## A build skew in a Weave batch is classed escalation-to-human (issue #485)\n\nA run halted `blocked` at Weave with anomaly `escalation-to-human` for a stencil build skew:\nthe stencil was written by a newer lym build than the running one.\nlym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk,\nbut `loomengine.ClassifyHalt` gives that kind to a `failed` state only.\nThe stop also carries two ways forward: the skew's own (restart the driver) and the generic \"fix what the stop names, then re-step the Weave row\".\n\nCarry the skew class through weaver's batch stop, so a stencil or config skew in a batch is classed `build-skew`.\n",
       "created": "2026-12-18T06:33:48Z",
-      "revised": "2026-12-18T06:36:30Z",
+      "revised": "2026-12-18T06:49:58Z",
       "released": "2026-12-18T06:36:47Z",
       "profile": "solid"
     },
@@ -1490,6 +1490,63 @@
       "revised": "2026-12-18T06:36:33Z",
       "released": "2026-12-18T06:36:52Z",
       "profile": "light"
+    },
+    {
+      "id": 3014,
+      "handle": "T28",
+      "slug": "loomcli-core-landing-wiring",
+      "title": "loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "autonomy-two-levels",
+        "run-machinery-core"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `loomcli-test-restructure`.\n\nTakes: run-machinery-core and autonomy-two-levels landed, with their changes to wiring.go, pawlwiring.go, wiringfamily_autonomy_test.go and wiringfamily_pairhub_test.go. This part builds the record's tasks A, B, C and D of D1 in that order, as one run: the criteria's 'A's, B's, C's and D's change description' all mean this part's change description, which states every figure each of those criteria asks for. D1 clauses built here: A first; each new internal/landingshed or internal/runpusher row in a new test file of this part's own; B and C leave landingdeps.go to the D step; export_test.go and builderbudget_test.go change only under D2 here and under D10 in loomcli-core-records-await. D10 clauses built here: the landing lowers the baselines its change beats (tier1 has none yet, so this landing sets it), states no lym gate baseline raise for internal/loomcli, and a family over its bar drops further steps of its own family. The cleanup of D2 waits on a timer inside a select; today waitForFixtureProcessesToExit (smoke_helpers_test.go:428-471) waits in time.Sleep, so this part changes that wait.\nDelivers: D2 whole: one registered template per hub shape, one copy helper that every hubforge.Copy* call of the package's test files goes through, tier2 files included, with waitForFixtureProcessesToExit registered on each copy. D3 whole: the queue family keeps four flows, with tier0 rows in a new internal/landingshed test file for any rule a dropped subtest alone asserted. D4 whole: parent push keeps two flows and local landing its real-merge steps, with tier0 rows in a new internal/runpusher and a new internal/landingshed test file first. D5 whole: the rules of wiring.go, landingdeps.go, aheadwiring.go and pawlwiring.go move into new internal/loomcore files with tier0 rows, aheadCheckGotoGuard and codeBranchHoldsOwnCommit stay, the readsfamily_*, wiringfamily_* and wiring_* tests keep one step per seam kind, and the ratchet entries of wiring.go and landingdeps.go in cmd/lym/filelength_test.go drop to the new lengths. D8 and D9 hold for every test this part keeps or cuts.\nExports: The copy helper in internal/loomcli's test files, called by every family's fixtures in this part and in loomcli-core-records-await. The new internal/loomcore functions of D5, each called from the wiring.go, landingdeps.go, aheadwiring.go or pawlwiring.go code it leaves, in this part. No production symbol is added to internal/landingshed or internal/runpusher: their new rows test rules already there.\n\nThe part changes these packages:\n\n- internal/loomcli (about 460 changed lines)\n- internal/loomcore (about 800 changed lines)\n- internal/landingshed (about 130 changed lines)\n- internal/runpusher (about 50 changed lines)\n- cmd/lym (about 5 changed lines)\n",
+      "created": "2026-12-18T06:49:58Z",
+      "revised": "2026-12-18T06:49:58Z",
+      "released": "2026-12-18T06:49:58Z",
+      "profile": "light",
+      "project": "gate-speed",
+      "discussed": true,
+      "record_body_sha256": "192c3fd7ca12d059903d1ab8bcdcae76a74deada92bc38891605ea065b9b75b8"
+    },
+    {
+      "id": 3015,
+      "handle": "T48",
+      "slug": "loomcli-core-records-await",
+      "title": "loomcli records, history, await and pusher rules into loomcore; package target, builder cap and PATTERN-loom-core",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "loomcli-core-landing-wiring",
+        "autonomy-two-levels",
+        "run-machinery-core"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `loomcli-test-restructure`.\n\nTakes: loomcli-core-landing-wiring landed: the copy helper and shared hub shapes of D2, the D5 rules in internal/loomcore and the lowered ratchet entries of wiring.go and landingdeps.go in cmd/lym/filelength_test.go. This part builds the record's tasks E, F and G of D1 in that order, as one run: the criteria's 'E's, F's and G's change description' all mean this part's change description, which states every figure each of those criteria asks for. D1 clauses built here: E's ratchet entry of decision.go lowered after D's; export_test.go and builderbudget_test.go change only under D10. The approve and seed row tables D6 names have no table of that name in the code; the nearest candidates are resolveSeedDriver, resolveSeedRecipe, loomSeedFor and bootstrapCommitPaths in sharedbootstrap.go, seedRecipe and planApprovedReader in decision.go, and approveDiscussion and seedDiscussedRecord in discussionrecord.go, which this part reads first and moves where they decide over read values.\nDelivers: D6 whole: the decisionWay* choice of decision.go, the record-replace trailer reading of projectrecord.go with recordhistory_test.go's tier0 rows, and the approve and seed rules move into new internal/loomcore files; ruling.go, driftwiring.go and decisionreplace_test.go change for their use alone; the recordsfamily_* and historyfamily_* tests, arrasrecord_integration_test.go, bootstrapheal_integration_test.go, stencilpins_integration_test.go and sharedbootstrap_test.go keep the steps needing a real commit, rename detection or a merge base; decision.go's ratchet entry drops. D7 whole: the strand and park choices of resume.go, gotoresume.go, start.go and parkwait.go and the pause and skip verdicts of pusher.go and prepush.go move into new internal/loomcore files; the await and pusher tests keep the real-merge and real-push steps; the four tier2 tests' steps stay. D10 whole: further cuts while the package is over D10's tier1 figures, the unused export_test.go exports removed, and builderCallCap set to the scan's count. D11 whole: PATTERN-loom-core in PATTERN.md with its background file pattern/PATTERN-loom-core.md. D8 and D9 hold for every test this part keeps or cuts.\nExports: The new internal/loomcore functions of D6 and D7, each called from the decision.go, projectrecord.go, sharedbootstrap.go, resume.go, gotoresume.go, start.go, parkwait.go, pusher.go or prepush.go code it leaves, in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 330 changed lines)\n- internal/loomcore (about 1260 changed lines)\n- cmd/lym (about 5 changed lines)\n- pattern (about 40 changed lines)\n- . (about 3 changed lines)\n",
+      "created": "2026-12-18T06:49:58Z",
+      "revised": "2026-12-18T06:49:58Z",
+      "released": "2026-12-18T06:49:58Z",
+      "profile": "light",
+      "project": "gate-speed",
+      "discussed": true,
+      "record_body_sha256": "6223cec45d8166b68fe3a9c1387d67ed655fcc8106296637829f89b80ecdccee"
     }
   ],
   "prime_owner": "neve",

@@ -1,0 +1,120 @@
+{
+  "sketch": "loomcli-test-restructure",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "run-machinery-core", "revised": "2026-12-17T09:56:52Z"},
+    {"slug": "autonomy-two-levels", "revised": "2026-12-17T09:56:57Z"},
+    {"slug": "farm-skipped-tests-run-local", "revised": "2026-12-17T15:12:15Z"},
+    {"slug": "test-prune-heavy-followup-e53fa5", "revised": "2026-12-17T13:21:28Z"},
+    {"slug": "neve-gate-parallelism-bench", "revised": "2026-12-17T15:12:20Z"},
+    {"slug": "tmuxkit-closure-cut", "revised": "2026-12-17T15:12:25Z"},
+    {"slug": "hubforge-pair-templates", "revised": "2026-12-17T15:20:44Z"},
+    {"slug": "git-lookups-in-process", "revised": "2026-12-17T15:20:49Z"},
+    {"slug": "costkit-kernel-counts", "revised": "2026-12-17T15:20:55Z"},
+    {"slug": "farm-slots-from-approval", "revised": "2026-12-17T10:25:34Z"},
+    {"slug": "raddle-filed-line-false-park", "revised": "2026-12-17T07:57:56Z"},
+    {"slug": "guards-refused-scoper-none", "revised": "2026-12-17T08:01:19Z"},
+    {"slug": "gate-package-rat-followup-6a6f0c", "revised": "2026-12-17T11:12:58Z"},
+    {"slug": "raddle-approval-twice-to-orch", "revised": "2026-12-17T07:59:00Z"},
+    {"slug": "planparser-extensionless-targets", "revised": "2026-12-17T13:47:17Z"},
+    {"slug": "scoper-none-silent-nested-module", "revised": "2026-12-18T06:36:24Z"},
+    {"slug": "gates-skip-guards-and-new-tests", "revised": "2026-12-18T06:36:28Z"},
+    {"slug": "weave-batch-skew-misclassed", "revised": "2026-12-18T06:36:30Z"},
+    {"slug": "peer-machines", "revised": "2026-12-15T15:36:00Z"},
+    {"slug": "gate-speed", "revised": "2026-12-17T09:09:17Z"},
+    {"slug": "peer-start-root-steps", "revised": "2026-12-17T10:15:01Z"},
+    {"slug": "peer-service-pairing", "revised": "2026-12-17T09:56:38Z"},
+    {"slug": "board-triage-start-verb", "revised": "2026-12-17T09:56:59Z"},
+    {"slug": "run-relay-split", "revised": "2026-12-17T09:57:02Z"},
+    {"slug": "autonomy-board-module", "revised": "2026-12-17T09:57:04Z"}
+  ],
+  "parts": [
+    {
+      "slug": "loomcli-core-landing-wiring",
+      "title": "loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore",
+      "type": "enhancement",
+      "labels": ["loom", "landing"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D2", "D3", "D4", "D5", "D8", "D9"],
+      "packages": [
+        {"path": "internal/loomcli", "size": 460},
+        {"path": "internal/loomcore", "size": 800},
+        {"path": "internal/landingshed", "size": 130},
+        {"path": "internal/runpusher", "size": 50},
+        {"path": "cmd/lym", "size": 5}
+      ],
+      "contract": {
+        "takes": "run-machinery-core and autonomy-two-levels landed, with their changes to wiring.go, pawlwiring.go, wiringfamily_autonomy_test.go and wiringfamily_pairhub_test.go. This part builds the record's tasks A, B, C and D of D1 in that order, as one run: the criteria's 'A's, B's, C's and D's change description' all mean this part's change description, which states every figure each of those criteria asks for. D1 clauses built here: A first; each new internal/landingshed or internal/runpusher row in a new test file of this part's own; B and C leave landingdeps.go to the D step; export_test.go and builderbudget_test.go change only under D2 here and under D10 in loomcli-core-records-await. D10 clauses built here: the landing lowers the baselines its change beats (tier1 has none yet, so this landing sets it), states no lym gate baseline raise for internal/loomcli, and a family over its bar drops further steps of its own family. The cleanup of D2 waits on a timer inside a select; today waitForFixtureProcessesToExit (smoke_helpers_test.go:428-471) waits in time.Sleep, so this part changes that wait.",
+        "delivers": "D2 whole: one registered template per hub shape, one copy helper that every hubforge.Copy* call of the package's test files goes through, tier2 files included, with waitForFixtureProcessesToExit registered on each copy. D3 whole: the queue family keeps four flows, with tier0 rows in a new internal/landingshed test file for any rule a dropped subtest alone asserted. D4 whole: parent push keeps two flows and local landing its real-merge steps, with tier0 rows in a new internal/runpusher and a new internal/landingshed test file first. D5 whole: the rules of wiring.go, landingdeps.go, aheadwiring.go and pawlwiring.go move into new internal/loomcore files with tier0 rows, aheadCheckGotoGuard and codeBranchHoldsOwnCommit stay, the readsfamily_*, wiringfamily_* and wiring_* tests keep one step per seam kind, and the ratchet entries of wiring.go and landingdeps.go in cmd/lym/filelength_test.go drop to the new lengths. D8 and D9 hold for every test this part keeps or cuts.",
+        "exports": "The copy helper in internal/loomcli's test files, called by every family's fixtures in this part and in loomcli-core-records-await. The new internal/loomcore functions of D5, each called from the wiring.go, landingdeps.go, aheadwiring.go or pawlwiring.go code it leaves, in this part. No production symbol is added to internal/landingshed or internal/runpusher: their new rows test rules already there."
+      },
+      "depends_on": ["autonomy-two-levels", "run-machinery-core"],
+      "open_risks": [],
+      "criteria": [
+        "D1: the record's table names seven tasks whose `depends_on` put A after `autonomy-two-levels` and first of the seven, D, E and F after `run-machinery-core` and `autonomy-two-levels`, E after D and G last, and no two of B to F that may run in parallel name the same file; B and C leave `landingdeps.go` untouched, and each new `internal/landingshed` or `internal/runpusher` row sits in a file of its task's own.",
+        "D2: after A, `internal/loomcli`'s tests register one template per hub shape, and only the copy helper calls `hubforge.Copy*`;\neach family pattern of Constraints, run alone three times through `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<pattern>'`, exits 0 with no process left running;\nA's change description states the package's tier1 git calls before and after from the cost line, and the after figure is not above the before.",
+        "D3: after B, the queue family (`-run 'TestFinalizeQueue_|TestFinalize_IndexRow'`) costs at most 2,600 git calls, stated before and after in B's change description.",
+        "D4: after C, parent push (`-run 'TestParentPush_'`) costs at most 1,600 git calls and local landing (`-run 'TestLocalLanding_'`) at most 1,200, both stated in C's change description; a dropped parent push or local landing case has a tier0 row in `internal/runpusher` or `internal/landingshed`.",
+        "D5: after D, reads (`-run 'TestReadsFamily_'`) cost at most 1,100 and wiring (`-run 'TestWiring_'`) at most 900 git calls, stated in D's change description; `wiring.go` and `landingdeps.go` are shorter, with their ratchet entries lowered.",
+        "D8: no task adds a method to `internal/gitrepo` or a line to `cmd/lym/gitrepoboundary_test.go`'s pinned lists.",
+        "D9: Review: each tier1 or tier2 test left in `internal/loomcli` enters through a cobra verb, an exported function, a wiring deps constructor or a `loomCLI` wiring member, and none asserts a rule a core row of `internal/loomcore`, `internal/landingshed` or `internal/runpusher` decides."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 14.15,
+      "cost_line": "darn light cell with stored record, 15 runs: fixed $6.67 plus $0.52 per 100 lines, mean 1.65 hours; 1,445 changed lines (about 1,900 lines deleted apart); tasks A to D of D1 merged, since all change internal/loomcli and internal/loomcore and so run in series, and their merge stays under one darn's 2,000 lines. Edges left out: hubforge-pair-templates may reshape internal/hubforge's copy API this part calls, but its Discussion has not started and its change to the one copy helper here is a few lines; gate-package-rat-followup-6a6f0c may move the poll of waitForFixtureProcessesToExit onto a counted wait, a few lines that merge by hand. cmd/lym is shared with farm-slots-from-approval, peer-start-root-steps and peer-service-pairing, which change other files there; this part changes only two ratchet lines of cmd/lym/filelength_test.go."
+    },
+    {
+      "slug": "loomcli-core-records-await",
+      "title": "loomcli records, history, await and pusher rules into loomcore; package target, builder cap and PATTERN-loom-core",
+      "type": "enhancement",
+      "labels": ["loom", "pattern"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D6", "D7", "D8", "D9", "D10", "D11"],
+      "packages": [
+        {"path": "internal/loomcli", "size": 330},
+        {"path": "internal/loomcore", "size": 1260},
+        {"path": "cmd/lym", "size": 5},
+        {"path": "pattern", "size": 40},
+        {"path": ".", "size": 3}
+      ],
+      "contract": {
+        "takes": "loomcli-core-landing-wiring landed: the copy helper and shared hub shapes of D2, the D5 rules in internal/loomcore and the lowered ratchet entries of wiring.go and landingdeps.go in cmd/lym/filelength_test.go. This part builds the record's tasks E, F and G of D1 in that order, as one run: the criteria's 'E's, F's and G's change description' all mean this part's change description, which states every figure each of those criteria asks for. D1 clauses built here: E's ratchet entry of decision.go lowered after D's; export_test.go and builderbudget_test.go change only under D10. The approve and seed row tables D6 names have no table of that name in the code; the nearest candidates are resolveSeedDriver, resolveSeedRecipe, loomSeedFor and bootstrapCommitPaths in sharedbootstrap.go, seedRecipe and planApprovedReader in decision.go, and approveDiscussion and seedDiscussedRecord in discussionrecord.go, which this part reads first and moves where they decide over read values.",
+        "delivers": "D6 whole: the decisionWay* choice of decision.go, the record-replace trailer reading of projectrecord.go with recordhistory_test.go's tier0 rows, and the approve and seed rules move into new internal/loomcore files; ruling.go, driftwiring.go and decisionreplace_test.go change for their use alone; the recordsfamily_* and historyfamily_* tests, arrasrecord_integration_test.go, bootstrapheal_integration_test.go, stencilpins_integration_test.go and sharedbootstrap_test.go keep the steps needing a real commit, rename detection or a merge base; decision.go's ratchet entry drops. D7 whole: the strand and park choices of resume.go, gotoresume.go, start.go and parkwait.go and the pause and skip verdicts of pusher.go and prepush.go move into new internal/loomcore files; the await and pusher tests keep the real-merge and real-push steps; the four tier2 tests' steps stay. D10 whole: further cuts while the package is over D10's tier1 figures, the unused export_test.go exports removed, and builderCallCap set to the scan's count. D11 whole: PATTERN-loom-core in PATTERN.md with its background file pattern/PATTERN-loom-core.md. D8 and D9 hold for every test this part keeps or cuts.",
+        "exports": "The new internal/loomcore functions of D6 and D7, each called from the decision.go, projectrecord.go, sharedbootstrap.go, resume.go, gotoresume.go, start.go, parkwait.go, pusher.go or prepush.go code it leaves, in this part."
+      },
+      "depends_on": ["loomcli-core-landing-wiring", "autonomy-two-levels", "run-machinery-core"],
+      "open_risks": [],
+      "criteria": [
+        "D1: the record's table names seven tasks whose `depends_on` put A after `autonomy-two-levels` and first of the seven, D, E and F after `run-machinery-core` and `autonomy-two-levels`, E after D and G last, and no two of B to F that may run in parallel name the same file; B and C leave `landingdeps.go` untouched, and each new `internal/landingshed` or `internal/runpusher` row sits in a file of its task's own.",
+        "D6: after E, records (`-run 'TestRecordsFamily_|TestDecisionAdd_ArrasRun|TestSeedAndCommitBootstrap_'`) cost at most 700 and history (`-run 'TestHistoryFamily_'`) at most 500 git calls, stated in E's change description; `decision.go` is shorter, with its ratchet entry lowered.",
+        "D7: after F, the await family (`-run 'TestAwait_'`) costs at most 1,000 git calls and the pusher tests (`-run 'TestPusher|TestNewPrePushCheckSkip|TestWaitForFixtureProcesses'`) at most 723, stated in F's change description; F leaves the four tier2 tests' steps unchanged, while A may change their registrations and copy calls.",
+        "D8: no task adds a method to `internal/gitrepo` or a line to `cmd/lym/gitrepoboundary_test.go`'s pinned lists.",
+        "D9: Review: each tier1 or tier2 test left in `internal/loomcli` enters through a cobra verb, an exported function, a wiring deps constructor or a `loomCLI` wiring member, and none asserts a rule a core row of `internal/loomcore`, `internal/landingshed` or `internal/runpusher` decides.",
+        "D10: after G, `lym gate report`'s `package_costs` for `internal/loomcli` show the figures of D10's table at tier1 and tier2, stated in G's change description beside today's 19,376 and 21,703;\nthe builder cap equals G's scan count; `export_test.go` holds no export without a test user; no `lym gate baseline raise` for `internal/loomcli` comes from the seven tasks.",
+        "D11: Review: `PATTERN.md` holds the `PATTERN-loom-core` line of PATTERN changes, and its background file states D11's points."
+      ],
+      "pattern_changes": ["PATTERN-loom-core"],
+      "expected_cost_usd": 15.15,
+      "cost_line": "darn light cell with stored record, 15 runs: fixed $6.67 plus $0.52 per 100 lines, mean 1.65 hours; 1,638 changed lines (about 1,300 lines deleted apart); tasks E, F and G of D1 merged, since all change internal/loomcli and internal/loomcore after loomcli-core-landing-wiring, and their merge stays under one darn's 2,000 lines; cut from loomcli-core-landing-wiring by size, since the two together run about 3,100 changed lines. Shared packages with no depends_on path: cmd/lym with farm-slots-from-approval, peer-start-root-steps and peer-service-pairing, which change other files there, this part changing one ratchet line of cmd/lym/filelength_test.go; pattern with board-triage-start-verb, run-relay-split, autonomy-board-module and peer-service-pairing, and the top level with peer-service-pairing, where this part adds its own new pattern/PATTERN-loom-core.md and one line of PATTERN.md, which merges by hand."
+    }
+  ],
+  "order_departures": [
+    {
+      "parts": ["loomcli-core-landing-wiring", "loomcli-core-records-await"],
+      "record_order": "D1: B, C, D and F run in parallel once A lands, E follows D, and G closes after B to F",
+      "cost": "F's cut of the await and pusher tests lands after D's, one run later than the record's parallel order, and the savings of B, C and D land together in one run rather than one by one; the chain saves five runs' fixed cost."
+    }
+  ],
+  "cost": {
+    "expected_usd": 29.3,
+    "line": "2 runs, one darn light run per part, each paying the darn light cell's fixed $6.67 (stored record, 15 runs, mean 1.65 hours) whatever its size, plus $0.52 per 100 changed lines; both parts change internal/loomcli and internal/loomcore, so they chain, and the files land under the Sketch's project gate-speed",
+    "next_best": {
+      "split": "D1's seven darn parts A to G, with B, C, D and F in parallel after A, E after D and G last",
+      "expected_usd": 62.63,
+      "line": "7 runs of the same darn light cell, 7 x $6.67 fixed plus $0.52 per 100 lines over the same 3,083 changed lines; the checks would refuse B, C, D and F in parallel, since all four list internal/loomcli and internal/loomcore, so they chain anyway and buy no time"
+    },
+    "cells": [{"recipe": "darn", "profile": "light", "stored_record": true}]
+  }
+}
