@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:30:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:31:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-watch-relea-followup-e1f1b8
+
+- 12-18 19:31 landing by ly:DOBBY: peer-watch-relea-followup-e1f1b8: landed as 3b57302d689c
+- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
 
 ## farm-release-swa-followup-73d2f5
 
@@ -214,10 +219,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 - 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
-
-## peer-watch-relea-followup-e1f1b8
-
-- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
 
 ## T15 dobby-catchup-board-ahead
 
