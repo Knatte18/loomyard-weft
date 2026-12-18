@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## board-triage-start-verb
 
+- 12-18 11:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 11:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 11:57 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries F6, unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam, as ruling arbiter-r1-493d46 did; D8 has the dobby conclude the agent from the triage record and only the prime's or a beam's dobby does, which the code bears out. It leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and a green live gate, and the judge's verdict is CONVERGED, so accept.
 - 12-18 11:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
