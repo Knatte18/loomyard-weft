@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:15:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:15:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T17 creel-machine-ma-followup-2b2ddd
 
+- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
 - 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
