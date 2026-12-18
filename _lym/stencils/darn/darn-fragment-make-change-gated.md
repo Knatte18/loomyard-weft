@@ -8,7 +8,7 @@
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      or blank on a hub that declares no test tier, where item 3 says no run exists,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=04636746e8237b61018b035b072f9a91b2b6a3b4730fafcdcb607a82353a5aa2 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
+lym-stencil: sha256=5f61f0d8d8c763f051663de5e460af4e0ecb0be3e06624110886dd1420ba4366 build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -95,6 +95,7 @@ lym-stencil: sha256=04636746e8237b61018b035b072f9a91b2b6a3b4730fafcdcb607a82353a
    the repository's overview doc when a module table or execution stack it shows changes;
    and, when the repository has a `PATTERN.md`, its entry for a cross-cutting invariant the change adds or changes.
    An entry of `PATTERN.local.md` takes no commit: ask your parent to record its change in the decision record, and with no parent give the entry's new text in the change description, for the operator to write with `lym heddle set` once the task has landed.
+   A figure a doc or comment quotes as measured on a case the change alters is measured again from the current code, or dropped.
 5. Apply each bullet of the record's `## PATTERN changes` section to `PATTERN.md` in your own commits.
    Leave out a bullet whose entry `PATTERN.local.md` holds and `PATTERN.md` lacks, and every bullet where only `PATTERN.local.md` exists: the landing writes those.
 6. Commit on the task branch after each coherent step, as soon as its edits are made, in small commits.
