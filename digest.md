@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## typing-lag-no-status-job
 
+- 12-18 17:54 settle by ly:orch: circling continue: Code-Bouncer round 1, because F1 ruled option (b) with keysPerCase 60: the fixer cuts the test's runtime under budget.
 - 12-18 17:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
