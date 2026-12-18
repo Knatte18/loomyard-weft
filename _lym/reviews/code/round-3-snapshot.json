@@ -15,5 +15,6 @@
   "ruling_digests": [
     "928449a228f8a0dccab5a8cd0b65dc6b60fe8bf2439a16ff1170b8b59c0dc839",
     "e4afb296abcb4f6d041206c73a8a65595ad37e5c731fba73a18f967175746bbf"
-  ]
+  ],
+  "decisions_routed": true
 }
