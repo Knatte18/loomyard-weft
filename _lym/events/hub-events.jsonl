@@ -9058,3 +9058,4 @@
 {"time":"2026-12-18T14:07:12.713058575Z","id":"716f3369ed1c6066","machine":"neve","actor":"ly:orch","handle":"T51","slug":"answerer-swallows-operator-step","kind":"board-write","what":"changed T51 answerer-swallows-operator-step: depends_on","why":""}
 {"time":"2026-12-18T14:07:15.389234659Z","id":"332050eb9dcda3d9","machine":"neve","actor":"ly:orch","handle":"T11","slug":"planparser-extensionless-targets","kind":"board-write","what":"changed T11 planparser-extensionless-targets: depends_on","why":""}
 {"time":"2026-12-18T14:07:15.946036818Z","id":"a42244e6d4919a79","machine":"neve","actor":"ly:DOBBY","slug":"planparser-extensionless-targets","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T14:07:18.389291696Z","id":"137b490e5221d87c","machine":"neve","actor":"ly:orch","handle":"T29","slug":"account-cap-after-quota-reset","kind":"board-write","what":"changed T29 account-cap-after-quota-reset: depends_on","why":""}
