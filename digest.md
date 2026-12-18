@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gate-place-ignores-host-load
 
+- 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
 - 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
 - 12-18 19:17 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 14:07 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on
