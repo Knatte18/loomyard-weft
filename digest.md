@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:01:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:03:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 stencil-shared-c-followup-992085
+
+- 12-18 15:03 board-write by ly:orch: removed E2 stencil-shared-c-followup-992085
+- 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
+- 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
 
 ## U1 septim-unattended-setup
 
@@ -408,11 +414,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
 - 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
-
-## E2 stencil-shared-c-followup-992085
-
-- 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
-- 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
 
 ## F2 tenting-dotnet-e100cd-decisions
 
