@@ -179,7 +179,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `farm-own-boundary`.\n\nTakes: The Sketch's decision record, peer-start-root-steps' peer service mode, setup record, policy and offer SSH destination, and lymnet-farm-layer's job stand-in. Code facts the record does not state: offer tokens are MakeOffer and ReadOffer in peerengine offer.go (73, 104), with ensurePeerKey :157 and requireTrust :139; no Go file reads tailscale today; the release push is farmlisten/update.go (FrameReleasePush) to farmserve push.go (takeReleasePush :161, verifyPushed :90) and release.go's releaseStore, with lymrelease Install at install.go:48; the glossaries are internal/heddleengine/glossary.md and glossary-core.md.\nDelivers: D12 whole but the offer SSH destination peer-start-root-steps builds: the tailscale status reader, the listener on tailnet addresses alone with the UserID and tag checks, the WSL listen and fill-in of the dialled address, the offer exchange with hubs and packages, the pending store with its caps, expiry and marked keys. D13 whole: approve from the pending offer, the pairing code, the one yes on a terminal, the release-key pin, offers with no release key. D15 whole: `lym peer join`. D16 whole: the peer service pushing and installing releases. D17's paths kept and tested. D3's hub facts reader, its stand-in and the contract test with both halves, lymnet-farm-layer having built the job half's stand-in. D2's admission of the peer service in farmwire's route test. D18 whole: docs/gate-farm.md, docs/overview.md and both glossaries. PATTERN-peer-join.\nExports: Discovery, the pending store and the offer exchange, run by the peer service mode in this part; the pairing code, called by `lym peer approve` in this part; the hub facts reader interface, implemented by cmd/lym on hubregistry and configengine and called by the peer service at each exchange and approval in this part; `lym peer join`, a cobra command of peercli; the release channel, run by the peer service in this part.\n\nThe part changes these packages:\n\n- lymnet (about 2700 changed lines)\n- internal/peercli (about 900 changed lines)\n- cmd/lym (about 450 changed lines)\n- docs (about 250 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- . (about 10 changed lines)\n- pattern (about 30 changed lines)\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-16T19:59:40Z",
       "revised": "2026-12-17T09:56:38Z",
       "released": "2026-12-16T19:59:40Z",
@@ -367,6 +367,10 @@
       ],
       "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/websterengine",
+        "internal/loomengine/anomaly.go"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Two webster fixes.\n\n## Cold fixer leaves an edit uncommitted (issue #487)\n\nA card gate's cold fixer edited a file outside the card's work (`choicePeriod` in `farmchoice_test.go`) and left it uncommitted,\nso the edit went into the card's commit.\nIn another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.\n\nAfter the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made,\nor refuse to go on while its edits are uncommitted.\n\n## A build skew in a Weave batch is classed escalation-to-human (issue #485)\n\nA run halted `blocked` at Weave with anomaly `escalation-to-human` for a stencil build skew:\nthe stencil was written by a newer lym build than the running one.\nlym has a `build-skew` anomaly kind, and the driver hands such a run to a fresh driver when a newer build is on disk,\nbut `loomengine.ClassifyHalt` gives that kind to a `failed` state only.\nThe stop also carries two ways forward: the skew's own (restart the driver) and the generic \"fix what the stop names, then re-step the Weave row\".\n\nCarry the skew class through weaver's batch stop, so a stencil or config skew in a batch is classed `build-skew`.\n",
@@ -374,11 +378,7 @@
       "created": "2026-12-18T06:33:48Z",
       "revised": "2026-12-18T16:47:50Z",
       "released": "2026-12-18T06:36:47Z",
-      "profile": "solid",
-      "touches": [
-        "internal/websterengine",
-        "internal/loomengine/anomaly.go"
-      ]
+      "profile": "solid"
     },
     {
       "id": 3016,
@@ -517,6 +517,9 @@
       "depends_on": [
         "dobby-runs-in-process"
       ],
+      "touches": [
+        "internal/dobbyengine"
+      ],
       "isolated": false,
       "brief": "",
       "body": "The dobby skips a probe-tick pass only for a running child under a held Go driver lock. Two other unchanged states still start a three-process pass every probe interval. The first is a running child under an llm driver, which holds no Go driver lock. The second is a halted child whose revival this episode is already spent and whose binary re-step is not due. Skipping these needs two process-free readings in the dobby's run listing, one for a live llm driver and one for a spent revival with no due re-step. Neither reading exists today. The ruling on F4 accepted the narrowing and left this work out of the run.\n\nThe arbiter of run dobby-pass-wave-cpu left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the narrowing. The skip covers the running child under a held Go driver lock, the template default driver. The other unchanged states keep their probe passes in this run.\n",
@@ -524,10 +527,7 @@
       "revised": "2026-12-18T14:08:06Z",
       "released": "2026-12-18T10:58:03Z",
       "profile": "solid",
-      "project": "gate-speed",
-      "touches": [
-        "internal/dobbyengine"
-      ]
+      "project": "gate-speed"
     },
     {
       "id": 3034,
@@ -618,17 +618,17 @@
       "depends_on": [
         "beam-stop-strands-runs"
       ],
+      "touches": [
+        "internal/dobbyengine",
+        "internal/battencli"
+      ],
       "isolated": false,
       "brief": "Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead.",
       "body": "## Seen\n\nThe dobby starts one `lym batten run \u003cslug\u003e` process per run, each at about 300 MB resident.\nOn 2026-12-18 the prime's dobby held twenty of them, about 6 GB, before any gate ran:\nnine new runs, plus landed runs still in their cleanup rows.\nThey counted against one memory scope, and the kernel killed the dobby with them.\n\n## What to build\n\nThe dobby drives every run of its beam inside its own process, one goroutine per run,\ninstead of one `lym batten run` process per run.\nA run's own children, such as its Claude sessions, its gate calls and its `lym shed step` loop, are unchanged.\nOne run's panic or error ends that run's goroutine and halts the run, never the dobby or another run.\n\n## Bounds\n\n- No test is cut or replaced.\n- `lym batten run \u003cslug\u003e` stays as a verb for a hand-driven run.\n- The change description names the dobby's resident memory and process count with nine runs, before and after.\n",
       "created": "2026-12-18T10:53:11Z",
       "revised": "2026-12-18T10:53:21Z",
       "released": "2026-12-18T10:53:15Z",
-      "profile": "solid",
-      "touches": [
-        "internal/dobbyengine",
-        "internal/battencli"
-      ]
+      "profile": "solid"
     },
     {
       "id": 3042,
@@ -741,16 +741,16 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/planparser"
+      ],
       "isolated": false,
       "brief": "",
       "body": "In internal/planparser/targetdirs.go, CardPackages keeps a target that one card in the gated set writes (writtenTo) and a later card in the same set deletes or moves away (removedFrom). The path is gone at gate time, so it cannot be remapped or recognised from disk, and ./\u003cpath\u003e still reaches go test. An example is cards [edit(\"x/record#\"), deleted(\"x/record#\")] gated together. This applies to an extensionless file and to a removed Go directory alike. One possible rule is to drop an entry whose directory is missing from disk and that a later card's cover or Move source names, whatever writtenTo says. Before building it, check whether a --card gate can run before every named card has run. The run planparser-extensionless-targets accepted this gap as outside its goal (review finding F2, round 1).\n\nThe arbiter of run planparser-extensionless-targets left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: a file that an earlier card in a gated set writes and a later card removes is still listed for go test. This predates the diff and is outside the goal of counting an on-disk extensionless file target for its parent directory, so this run builds no rule for it.\n",
       "created": "2026-12-18T14:25:29Z",
       "revised": "2026-12-18T16:47:55Z",
       "released": "2026-12-18T14:26:11Z",
-      "profile": "light",
-      "touches": [
-        "internal/planparser"
-      ]
+      "profile": "light"
     },
     {
       "id": 3051,
@@ -795,17 +795,17 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/shedadapters/circling.go",
+        "internal/shedadapters/capgrant.go"
+      ],
       "isolated": false,
       "brief": "A recorded hard-cap grant does not open lym loom circling continue at the hard cap",
       "body": "## Seen\n\nRun peer-service-pairing, 2026-12-18, Plan-Bouncer round 4 at hard cap 4 (cause budget).\nThe run held an extra-round grant at `_lym/reviews/plan/hard-cap-grant.yaml` (round 4, with the escalation's hash),\nyet `lym loom circling continue peer-service-pairing` refused at the hard cap and named raising `plan.hard_max_bounces` instead.\nThe orch had to accept the round unconverged.\n\n## Idea\n\n`circling continue` honours a grant recorded for the escalated round and runs the one extra round it grants,\nor the verb that writes the grant is removed, so no run is told an extra round exists when none can run.\n",
       "created": "2026-12-18T15:10:25Z",
       "revised": "2026-12-18T16:48:01Z",
       "released": "2026-12-18T15:11:37Z",
-      "profile": "light",
-      "touches": [
-        "internal/shedadapters/circling.go",
-        "internal/shedadapters/capgrant.go"
-      ]
+      "profile": "light"
     },
     {
       "id": 3053,
@@ -948,6 +948,9 @@
       "depends_on": [
         "creel-machine-mail-peer-links"
       ],
+      "touches": [
+        "internal/creelcli"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`internal/creelcli`'s `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` failed on Neve\nduring a whole-tree tier2 call at `-p=8` under a load average of 83\n(`docs/research/neve-gate-parallelism-bench.md`).\nThe failure was a creel socket answer that missed `brokerKeepWarmCap`, 3 s, in `internal/creelcli/smoke_broker_test.go`.\n\n## Idea\n\nMake the test's pass independent of machine load without a longer wait:\nwait on the broker's answer as an event rather than racing it against the 3 s cap,\nor move the steps that must end on the host's answer onto `brokerLoadedCap`, as the file already does for other roles.\nThe test must still pass under the load of a full `-p` gate.\n",
@@ -955,10 +958,7 @@
       "revised": "2026-12-18T16:05:03Z",
       "released": "2026-12-18T16:05:09Z",
       "profile": "light",
-      "project": "gate-speed",
-      "touches": [
-        "internal/creelcli"
-      ]
+      "project": "gate-speed"
     },
     {
       "id": 3058,
@@ -974,18 +974,18 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "docs/research/reed/typing-lag",
+        "internal/reedengine",
+        "internal/reedcli"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`TestTypingLag` (`docs/research/reed/typing-lag`) failed at every `-p` setting of the Neve tier2 bench\n(`docs/research/neve-gate-parallelism-bench.md`):\nthe reed server's status-format lines hold no `#()` job, which the test expects.\nThe finalize gate key skips the test, so the failure shows on no landing.\n\n## Idea\n\nDecide from the code whether the status bar dropping its `#()` job is intended.\nIf it is, rewrite the test to measure typing lag against the status bar as it is now.\nIf it is not, restore the job.\nThen remove the test from the finalize key's skip list, so it guards again.\n",
       "created": "2026-12-18T15:53:05Z",
       "revised": "2026-12-18T16:48:07Z",
       "released": "2026-12-18T15:54:02Z",
-      "profile": "light",
-      "touches": [
-        "docs/research/reed/typing-lag",
-        "internal/reedengine",
-        "internal/reedcli"
-      ]
+      "profile": "light"
     },
     {
       "id": 3060,
@@ -1021,6 +1021,9 @@
       "issues": [],
       "recipe": "motif",
       "depends_on": [],
+      "touches": [
+        "docs/research/tent-grants-by-tool-query.md"
+      ],
       "isolated": false,
       "brief": "The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision",
       "body": "## Source\n\nThe study `docs/research/tent-grants-by-tool-query.md` asks whether every tented agent can run on three kinds of access:\na fixed read of the system directories, writes in the worktree and tenter's private `/tmp` and home alone,\nand a read-only grant on each tool's package cache at the path the tool names.\nIts verdict is plausible with named changes.\nIt is the input to a solid `motif` Discussion that looks for holes in it.\n\n## Findings that ask for a decision\n\n1. **Require tenter v0.12.0.**\n   lym pins v0.11.0, which refuses the `private` section.\n   The policy test holds lym's policy to tenter's copy, so the pin brings that copy's changes with it.\n2. **Where a nested start writes.**\n   A gate call from a tented agent is a nested start, which gets no private place:\n   under tenter v0.12.0's policy copy it has no writable temporary directory, and a nested `dotnet` cannot bind its pipe.\n   Keep `${tmpdir}`, start such a gate call from the host, or change tenter.\n3. **Ask the tool, or grant its default path.**\n   On Neve every answer is the default.\n   A queried path is a placeholder the operator never sees, and a worktree's own config can steer npm, uv and NuGet,\n   so lym would have to ask outside the worktree and check the answer.\n4. **Whether kind 2 is strict.**\n   Strict removes the agent Go caches: every start compiles cold and unpacks its modules into a tmpfs with no size limit.\n5. **Kind 3 for uv and npm.**\n   Neither reads a read-only cache and writes elsewhere.\n   Either lym builds a dependency directory from the lock, as a farm run gets, or each start downloads.\n6. **A fourth kind for toolchains in the home.**\n   uv's CPython and fnm's Node lie in the home, and `node` is on `PATH` through `/run`.\n   Neither is reachable in a tent today.\n7. **The read on `/etc`.**\n   Keep it whole, leave named entries out with `except`, or grant a list of what a tent needs after a walk.\n8. **Remove the `gitconfig` and `git-user-config` grants.**\n   Both can hold a credential, and a tented session's commits run on the host.\n9. **Proxy budgets for downloads**, and whether a credentialed feed gets a trusted route per hub.\n10. **Refuse a start without the `namespaces` layer**, where no private place is made.\n",
@@ -1030,10 +1033,7 @@
       "profile": "solid",
       "project": "closed-area",
       "motif_reason": "The operator asked for a solid motif on the tent-grants study to find its holes before any tent redesign is decided (2026-12-18).",
-      "filed_by": "tent-grants-by-tool-query",
-      "touches": [
-        "docs/research/tent-grants-by-tool-query.md"
-      ]
+      "filed_by": "tent-grants-by-tool-query"
     },
     {
       "id": 3062,
@@ -1053,6 +1053,9 @@
         "batten-fabric-test-restructure",
         "dobby-runs-in-process"
       ],
+      "touches": [
+        "internal/battencli"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nAfter batten-fabric-test-restructure, `internal/battencli` still started 9,300 tier2 git processes, and its fixture git is already on shared templates: the bulk is the code under test. The census on that run named `TestWorktreeCreate_ForksFromTheBeam` (587 code), `TestBattenIntegration_RowsSeedChild` (553) and `TestBattenIntegration_RowsFourRowRun` (480) as the heaviest.\n\n## Idea\n\nFold repeated verb runs in those flows into fewer broad tests, or move the decisions they repeat to tier0 rows, and count again with `internal/testkit/costkit`s `-costkit.git-census` flags.",
@@ -1061,10 +1064,7 @@
       "released": "2026-12-18T16:44:43Z",
       "profile": "light",
       "project": "gate-speed",
-      "filed_by": "batten-fabric-test-restructure",
-      "touches": [
-        "internal/battencli"
-      ]
+      "filed_by": "batten-fabric-test-restructure"
     },
     {
       "id": 3063,
@@ -1085,16 +1085,16 @@
       "depends_on": [
         "landing-cpu-baseline-noise-stops"
       ],
+      "touches": [
+        "internal/battenshed"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #500](https://github.com/Knatte18/loomyard/issues/500).\n\nWhat happened: a run at Finalize halted four times in a row while waiting for the parent lock on `main` held by another run.\nEvery halt note carries the same way forward, and following it produced the next identical halt:\n`halted while waiting for the parent lock on \"main\" held by scoper-none-silent-nested-module, as \"lym loom pause --after Finalize\" asked; way forward: run \"lym loom goto --to Finalize\", then \"lym loom resume\"`\nHistory shows the loop: `Finalize / stuck` (repeats 1), then `Finalize / goto`, `Finalize / stuck`, `Finalize / goto`, `Finalize / stuck`, `Finalize / goto`, `Finalize / stuck`; each goto-resume pair ended 7 to 30 seconds later in the same halt.\n\nWhy abnormal: the halt is attributed to \"lym loom pause --after Finalize\", and the prescribed goto + resume does not clear that pause or wait for the lock, so the way forward cannot succeed while the lock is held. The halt is also anomaly `escalation-to-human` for a transient wait on another run.\n\nWhat to do:\n- Make the pause-after-Finalize wait on the parent lock block until the lock frees, or clear the pause when goto re-enters the row.\n- Make the halt note name the lock holder's expected release, or a verb that waits on it, instead of a goto that re-halts at once.\n\nProvenance: hubforge-batten-beam-board-fab/loom-halt-2.md, hubforge-batten-beam-board-fab/loom-halt-3.md, hubforge-batten-beam-board-fab/loom-halt-4.md, hubforge-batten-beam-board-fab/loom-halt-5.md",
       "created": "2026-12-18T16:43:26Z",
       "revised": "2026-12-18T16:48:14Z",
       "released": "2026-12-18T16:45:58Z",
-      "profile": "solid",
-      "touches": [
-        "internal/battenshed"
-      ]
+      "profile": "solid"
     },
     {
       "id": 3064,
@@ -1119,17 +1119,17 @@
         "burler-fix-no-accepted-review",
         "burler-fix-gate-no-comment-lint"
       ],
+      "touches": [
+        "internal/shedadapters/burlerfix.go",
+        "internal/shedadapters/burlerfix_test.go"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #501](https://github.com/Knatte18/loomyard/issues/501).\n\nWhat happened: a run halted `bounce-budget-exhausted` at Code-Burler-Fix, and the way forward the note names (`lym loom resume`, which grants the row one more budget) was followed. The next halt was `failed` / `producer-hard-failure` at the same row:\n`shedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree`\nHistory before it: Code-Bouncer / stuck, Code-Burler-Review / stuck / routed to Code-Burler-Fix, Code-Burler-Fix / stuck / routed to Code-Bouncer, Code-Bouncer / stuck / routed to Code-Burler-Review, Code-Burler-Review / stuck / routed to Code-Burler-Fix, Code-Burler-Fix / stuck.\n\nWhy abnormal: the second Code-Burler-Review had routed to Code-Burler-Fix, so a review existed, yet the fixer found round 1 without an accepted review. The resume that the first halt prescribed left the review state in a form the fixer refuses, and the run turned from a budget halt into a hard failure.\n\nWhat to do: check how the review acceptance of a round is recorded across a bounce and a resume (a second review pass of an already-fixed round), and make the fixer find the accepted review, or make the first halt's way forward name goto to Code-Burler-Review.\n\nProvenance: raddle-approval-twice-to-orch/loom-halt-2.md, raddle-approval-twice-to-orch/loom-halt-3.md",
       "created": "2026-12-18T16:43:43Z",
       "revised": "2026-12-18T16:48:19Z",
       "released": "2026-12-18T16:46:03Z",
-      "profile": "light",
-      "touches": [
-        "internal/shedadapters/burlerfix.go",
-        "internal/shedadapters/burlerfix_test.go"
-      ]
+      "profile": "light"
     },
     {
       "id": 3065,
