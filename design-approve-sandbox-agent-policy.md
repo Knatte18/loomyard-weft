@@ -8,9 +8,10 @@ A tented start in those hubs is refused until the operator approves the changed 
 From a host shell on Neve, outside any lym session:
 
 ```
-cd /home/knatte/Code/lym-test-LYMHUB/lym-test && lym tenter approve
-cd /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp && lym tenter approve
-cd /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo && lym tenter approve
+TENTER_CONFIG_DIR=/home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter lym tenter approve
+TENTER_CONFIG_DIR=/home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt/_tenter lym tenter approve
+TENTER_CONFIG_DIR=/home/knatte/Code/lym-test-LYMHUB/_bolt/_tenter lym tenter approve
 ```
 
-The running trial `trial-step3-rerun-cs-sbone` needs the `cs` and `sbone` approvals before its step 3 rerun.
+`lym tenter approve` reads its config directory from `TENTER_CONFIG_DIR`, not from the working directory.
+The running trial `trial-step3-rerun-cs-sbone` needs the `cs` and `sbone` approvals; its two trial runs halted on the refusal and wait for them.
