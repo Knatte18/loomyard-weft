@@ -1,23 +1,16 @@
-# Name darn or a motif reason in the arras release refusal
+# Arras release refusal names a recipe change that is accepted
 
-Releasing a task on the arras recipe with no stored decision record is refused.
-That refusal named a bare `"recipe":"motif"` upsert as its way forward.
-On a `bug` or `enhancement` task with no `motif_reason`, the board refuses that same upsert, so the refusal sent the user into a second refusal.
+Releasing an `arras` entry with no stored decision record is refused, and the refusal names a way forward.
+That way forward was to upsert `"recipe":"motif"`,
+which is itself refused for a `bug` or `enhancement` entry that has no `motif_reason`.
 
-For such a task, `checkArrasReleases` in `internal/boardengine/arrasrelease.go` now names two routes:
-the `darn` recipe first, since that is what the entry-type rule gives a bug or enhancement,
-and a motif upsert that also sets `motif_reason` for a task that has a stated reason to run motif.
-A task that already carries a `motif_reason`, or carries neither label, keeps the plain motif upsert.
-The package doc in `internal/boardengine/doc.go` states the new wording rule.
+For such an entry, `checkArrasReleases` now names two routes, and points to `lym board entry-types` for the rule:
 
-`TestArrasRelease` checks the routes named for each case.
-It then follows the named motif upsert and asserts the task releases, which pins the hint to what the board accepts.
+- give it recipe `darn`;
+- or, for a stated reason, set recipe `motif` together with `motif_reason`.
 
-## Design decisions
-
-- The refusal points at `lym board entry-types` for the rule rather than restating it.
-- The check does not tell a run's agent session apart from the operator.
-  Such a session cannot set `motif_reason`, and the motif-reason refusal it would hit names its own way forward.
+Every other entry, including a `bug` or `enhancement` that already has a `motif_reason`, gets the `motif` route as before.
+The package doc in `internal/boardengine` states the new case.
 
 ## Merge danger
 
