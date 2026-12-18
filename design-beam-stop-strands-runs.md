@@ -2,8 +2,6 @@
 
 `beam-stop-strands-runs` · Task · bug, dobby
 
-Depends on: [`triage-line-undelivered`](design-triage-line-undelivered.md)
-
 ## Seen
 
 On 2026-12-18 at 10:41:34Z the operator ran `lym beam stop` and `lym beam start` on the prime to move the dobby out of the orch's pane scope.
