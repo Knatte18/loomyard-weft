@@ -1,52 +1,44 @@
-# Chain board tasks on the paths they touch, not on a shared label
+# Chain tasks on the paths they change, not on a shared module label
 
-Two open tasks used to count as overlapping whenever they shared a module label such as `dobby` or `gate`.
-The board's sibling notice, the waits the release offers propose and the waits a triage line proposes all worked that way.
-A label covers many packages, so tasks that change different files ended up chained behind each other and waited in long chains.
+The sibling notice reported two open tasks as siblings when they waited on a common entry and shared a module label,
+and writers chained them on that.
+A label covers many packages, so tasks changing different files waited on each other.
+Overlap is now judged by paths: two tasks overlap when a path of one is equal to or under a path of the other.
 
-Each task now records the paths it is expected to change, and two tasks overlap only where those paths meet.
-
-## What changes
-
-- **`touches` field.** A task or note can carry `touches`: repository-relative directories or files its change is expected to touch.
-  It is set with `lym board upsert` and stored cleaned and deduplicated.
-  The board refuses an absolute path, a path that climbs out of the repository, a backslash, a colon or an empty path.
-  A project carries none.
-- **Chaining rule** (`boardengine.ExpectedOverlap`). Two tasks overlap when a path of one is equal to or under a path of the other.
-  When either task has no paths, the rule falls back to a shared module label.
-- **A started run's own paths.** Once a run has started, the board uses the paths its branch changed against its parent,
-  plus the directories its plan's cards target, in place of its `touches`.
-  `boardcli` wires that reader through `fabricengine` and `planparser`.
-  When the run's worktree is not on this machine, or nothing reads, the task falls back to its `touches`.
-- **Sibling notice.** A pair that overlaps on paths names the shared paths and asks for a chain with `lym board set-deps`.
-  A pair matched on labels alone names the task or tasks with no `touches`.
-  For that pair the notice asks for `touches` to be set and the pair judged by paths, not for a chain.
-  `Sibling` gains `paths` and `unpathed`, and its `labels` now appears only on a pair matched on labels.
-- **`lym board deps audit`.** A new read-only verb.
-  It lists each open task's `depends_on` links to an open task where the two tasks share no expected path, with both tasks' paths.
-  It never removes a link.
-  A task that builds on another task's result still needs its link, so the list holds candidates for a writer to judge.
-- **Release offers and triage waits** use the same rule.
-  The waits of `lym board release-offers` read started runs' paths.
-  A triage line's note waits compare recorded `touches`.
-  The triage agent may now set `touches` in its create and release writes.
-- **Instructions.** The board skill, the triage spec and the draft-offer stencil now say to chain tasks only where their paths meet.
-  A wait that rests on a module label alone means `touches` should be filled in, not that the tasks should be chained.
+- A task or note takes an optional `touches` field: the repository-relative directories or files its change should touch.
+  Paths are stored cleaned; malformed ones are refused, and a project carries none.
+- A task with a run status is judged by the paths its branch changed against its parent
+  and the targets its plan's cards name, instead of its `touches`.
+- Where either side has no paths, a shared module label still counts.
+  The sibling notice then names the tasks without paths and asks for `touches` rather than a chain.
+- The same rule drives the release offers, the draft-offer line and the triage waits on notes.
+- New `lym board deps audit` lists `depends_on` links between open tasks whose paths share nothing.
+  It writes nothing.
+- The `ly:board` skill, the draft-offer stencil and the beam triage spec tell writers to fill `touches`
+  and to chain on shared paths.
+  The triage agent may write `touches` when it makes or releases a task.
 
 ## Design decisions
 
-- The path rule covers the release-offer waits and the triage waits as well as the notice.
-  Those waits chained tasks on labels too, and the notice alone would have left that in place.
-- Triage note waits compare recorded `touches` only, and never read a run's paths, because that read needs the board command's hub location.
-- A plan target at the repository root is not counted as a path.
-  Every other path lies under the root, so counting it would make every pair overlap.
-- The audit skips a link if either end has no paths, or if it points at a project, a note, another hub's entry, or a done or abandoned task.
-- Moving the notice wording out of `internal/boardcli/cli.go` shrinks that file, and its file-length ratchet entry drops to match.
+- A run's paths are read only from a worktree on this machine.
+  When nothing reads, the task's recorded `touches` stand in.
+- The audit leaves out a link where either task has no paths.
+  A listed link is only a candidate for removal, since a task can depend on another's result without sharing a file.
+- A change to `touches` is no scope change, so an entry held by a run accepts it.
 
-## Not run here
+## To check by hand
 
-- The real run-path reader has not been exercised against a live started run.
-  The tests drive the rule through an injected reader, and drive the CLI over tasks that have no run.
+- The draft-offer line (`offerLine` in `internal/autonomyengine/release.go`) says `overlaps` for every match,
+  including one that rests on a module label alone.
+  Check that its wording does not mislead.
+- `contracts/stencils/autonomy/autonomy-kind-draft-offer.md`: check how it treats a named task that has a run status.
+  It says to add the task without comparing `touches`.
+- `contracts/specs/beam-triage-spec.md`: the triage agent may not write `touches` on a task outside its listing.
+  Check that keeping the wait and reporting that task is the right instruction.
+- The same spec states the overlap rule on `touches` alone, so waits the triage agent works out from it
+  ignore a started run's changed paths and plan targets.
+- `internal/hubboard/runpaths.go`, which reads a run's branch and plan paths, has no test here; the board tests stub it.
+  Run `lym board deps audit` and a `set-deps` against a hub with a started run to see real paths come through.
 
 ## Merge danger
 
