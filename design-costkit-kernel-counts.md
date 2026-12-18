@@ -1,6 +1,6 @@
 # Count I/O, page faults and context switches per test package
 
-`costkit-kernel-counts` · Task · enhancement, testkit, gate · starting · Seed-IDE
+`costkit-kernel-counts` · Task · enhancement, testkit, gate · starting · Open-IDE
 
 ## Seen
 
