@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-18T14:42:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## autonomy-board-module
+
+- 12-18 14:42 landing by ly:DOBBY: autonomy-board-module: landed as e9d3b762221b
+- 12-18 14:25 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-18 14:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.
+- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
+
 ## T11 autonomy-two-lev-followup-a5f6b1
 
 - 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
@@ -67,14 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: waits its listing names; the task shares the loom label with each.
 - 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
 - 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
-
-## autonomy-board-module
-
-- 12-18 14:25 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 14:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.
-- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
 
 ## loomcli-core-records-await
 
