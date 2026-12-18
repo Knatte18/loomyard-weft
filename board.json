@@ -323,32 +323,6 @@
       "project": "closed-area"
     },
     {
-      "id": 3008,
-      "handle": "T46",
-      "slug": "gates-skip-guards-and-new-tests",
-      "title": "Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "burler",
-        "loom"
-      ],
-      "issues": [
-        490
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).\n\n## What happened\n\nTwo runs found breakage from their own earlier steps only during a code-review fix round, because no gate before it had run the tier that shows it.\n\nGuards tier: the first `--guards` run failed on a test-only-code guard that the range had broken before the round,\nsince its first commit removed the last production callers of two exported functions.\nThe review did not raise it, and clearing it meant removing both and moving their tests before any finding could be committed.\n\ntier2: the sandbox smoke flow had never passed as reviewed: the board upsert lacked a type label, and its pusher outlived the package.\nBoth surfaced only when one run of the subtest was asked for.\nThe round's gate calls run tier0 and guards, so neither the implementing step nor the review showed it.\n\n## Why it is abnormal\n\nA test that has never passed, or a guard the run broke, gets through implementation and review unseen.\nThe fix round then has to repair it before it can commit its findings.\n\n## What to do\n\nHave the implementing gates run the guards tier,\nand run once every test a run adds or changes in whatever tier it belongs to, or report it as not run, so the review sees that.\n",
-      "status": "done",
-      "created": "2026-12-18T06:33:32Z",
-      "revised": "2026-12-18T14:07:28Z",
-      "released": "2026-12-18T06:36:43Z",
-      "profile": "solid"
-    },
-    {
       "id": 3012,
       "handle": "T45",
       "slug": "weave-batch-skew-misclassed",
@@ -404,31 +378,6 @@
       "profile": "solid"
     },
     {
-      "id": 3017,
-      "handle": "T2",
-      "slug": "batten-fabric-test-restructure",
-      "title": "Restructure the battencli and fabriccli tests after the hub templates",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "batten",
-        "fabric",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe study `docs/research/test-git-call-sources.md` found that in `internal/battencli` and `internal/fabriccli` the code under test, not fixture setup, spawns the larger share of their tier2 git processes: 57 and 60 percent.\nThe hub template restructure in `internal/testkit/hubforge` cuts only their fixture share.\n\n## Idea\n\nRestructure each package's tests after `internal/loomcli`'s pattern, once the template restructure has landed:\ngroup tests by the hub they need, fold repeated verb runs into a few broad tests, and count again with `internal/testkit/costkit`'s `-costkit.git-census` flags.\nPlan it in steps, one package at a time, as the `internal/fabricengine` restructure was.\n\nOperator decision 2026-12-18: the `-costkit.git-census` flags stay, so each restructure can repeat the count.\n\n## fabriccli's target\nhubforge-batten-beam-board-fab moved its D7 target for `internal/fabriccli` here (decision added after its Discussion, 2026-12-18): fabriccli's tier2 git calls fall by the target that run's record set, at least half of it from the measured fall alone.\nIts pair builds sit in single-test scenarios, such as `TestCommand_RemoveScenario` and the anchor test's pair-move group, so this restructure reorders or splits those scenarios to share hubs.\n",
-      "status": "done",
-      "created": "2026-12-18T06:57:20Z",
-      "revised": "2026-12-18T14:53:37Z",
-      "released": "2026-12-18T07:10:08Z",
-      "profile": "solid",
-      "project": "gate-speed"
-    },
-    {
       "id": 3021,
       "handle": "T20",
       "slug": "gate-place-ignores-host-load",
@@ -442,8 +391,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-own-user-test-leftover",
-        "gates-skip-guards-and-new-tests"
+        "farm-own-user-test-leftover"
       ],
       "isolated": false,
       "brief": "A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim",
@@ -580,29 +528,6 @@
       "profile": "solid"
     },
     {
-      "id": 3042,
-      "handle": "T31",
-      "slug": "run-watch-stale-escalation",
-      "title": "Run-watch forwards an escalation the arbiter already settled",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "arbiter"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "On 2026-12-18 the code review of `finalize-gate-reruns-same-head` escalated with cause `decision` at 11:23:02.\nThe run's arbiter accepted the round at 11:23:05 and the run went on to Describe.\nThe orch still got a `[run watch]` line, mail #9234, saying the run was halted and awaiting the parent at Code-Bouncer, and no line saying the arbiter had settled it.\nThe orch acted on that line and recorded a ruling on F3 that contradicted the arbiter's accept, then had to withdraw it.\n\nIdea: before the autonomy module forwards a run-watch line naming an escalation, it reads the round's `round-\u003cn\u003e-circling-decision.md`.\nWhen that file says `settled: true`, it forwards the arbiter's one settled line instead, or nothing.\n",
-      "status": "done",
-      "created": "2026-12-18T11:24:12Z",
-      "revised": "2026-12-18T16:16:42Z",
-      "released": "2026-12-16T18:31:56Z",
-      "profile": "light"
-    },
-    {
       "id": 3044,
       "handle": "T9",
       "slug": "farm-skipped-tests-hide-failures",
@@ -717,8 +642,7 @@
       "depends_on": [
         "dobby-pass-wave-followup-5af1cb",
         "beam-stop-strands-runs",
-        "dobby-runs-in-process",
-        "run-watch-stale-escalation"
+        "dobby-runs-in-process"
       ],
       "isolated": false,
       "brief": "A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand",
@@ -795,7 +719,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
         "farm-skipped-tests-hide-failures",
@@ -827,7 +750,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
         "burler-fix-rerun-no-review",
         "circling-continue-ignores-grant",
@@ -859,7 +781,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
         "farm-skipped-tests-hide-failures",
@@ -996,7 +917,6 @@
       "recipe": "darn",
       "depends_on": [
         "abandon-held-run-hangs",
-        "batten-fabric-test-restructure",
         "dobby-runs-in-process"
       ],
       "touches": [
@@ -1056,7 +976,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gates-skip-guards-and-new-tests",
         "burler-fix-rerun-no-review",
         "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards",
