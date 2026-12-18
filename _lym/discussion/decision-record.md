@@ -44,3 +44,9 @@ If it passes, tenting stays on there; if not, it is turned off again and each ne
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a58208 -->
+- Ruled by arbiter on 2026-12-18, on finding F1, at round 1 at Code-Bouncer of run trial-step3-rerun-cs-sbone: Accept lyt with shuttle.tenting off until the write-probe fix in tent-probe-private-home lands. The note's account stands unchanged, and turning lyt on again is left to board note trial-step3-rer-1b9c97-decisions.
+<!-- /lym:ruling arbiter-r1-a58208 -->
