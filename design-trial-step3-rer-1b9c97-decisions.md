@@ -1,6 +1,6 @@
 # Rerun tenter trial step 3 once the write probe is fixed
 
-`trial-step3-rer-1b9c97-decisions` · Note · research, shuttle
+`trial-step3-rer-1b9c97-decisions` · Task · research, shuttle · draft
 
 Report: `docs/research/trial-step3-rerun-cs-sbone.md`.
 
