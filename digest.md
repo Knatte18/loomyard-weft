@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenting-approved-followup-6eea60
 
+- 12-18 11:29 settle by ly:AUTONOMY: handed question #9241 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and each option widens or redirects the run's scope. The Goal in the decision record offers two fixes joined by "Either ... or": make the probe independent of the binary's path in the tenter module, or route pane starts through the same retry. It does not pick one. The Scope, Decisions and Constraints sections of the record are empty, and the run has no plan. Option (a) ends the run or defers it to a tenter release, option (b) grants edit rights in a tenter worktree, and option (c) accepts a stderr pipe on every pane start. The record grants none of these, and (a) and (b) also need a view across runs (the tenter hub's repo and worktrees). The orch decides.
 - 12-18 11:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:29 settle by ly:AUTONOMY: started an answerer for question #9241 from ly:tenting-approved-followup-6eea60:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:27 run-start by ly:DOBBY: started the run's first pass
