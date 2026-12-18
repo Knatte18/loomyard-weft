@@ -2,7 +2,7 @@
 
 `arras-hint-lacks-motif-reason` · Task · bug, board
 
-Depends on: [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md)
+Depends on: [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md)
 
 Seen in the entry-type-rule-set landing (f3a30d6b2), under To check by hand, and in the board tidy of 2026-12-17.
 

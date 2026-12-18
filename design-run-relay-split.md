@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-run-relay-split.md)
 
-Depends on: [`board-triage-start-verb`](design-board-triage-start-verb.md)
-
 Filed from the Sketch `autonomy-full-module`.
 
 Takes: run-machinery-core's halt classing and whole way forward, and board-triage-start-verb's lym board release-offers and offers kept by revised. Code facts: every file of internal/autonomyengine but release.go belongs to the relay and moves by git mv; orchroute/runpost.go, creelcli/daemon.go, orchcli/notify.go, beamcli/dobbyautonomy.go and shuttleparity/producers_test.go name its symbols; agentname.FormatScopedProgram takes RELAY with no new code; a scoped RELAY name reads as a run agent's to boardengine.IsRunAgentSession today, so the note's admission goes in internal/boardengine/taskguard.go and covers every board write verb.
