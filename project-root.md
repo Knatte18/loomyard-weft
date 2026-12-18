@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-18 14:58 UTC; every age below is as of then.
+Rendered 2026-12-18 14:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Chain tasks on the paths they change, not on a shared module label**<br>• Tasks record the paths they change; the sibling notice and the chaining rule compare paths, so tasks in the same module but different packages run in parallel | [`deps-by-touched-paths`](design-deps-by-touched-paths.md) | darn · solid | Darn-Write | neve | `B [2]` | 56m<br>56m | board, stencil |
+| T12 | **Chain tasks on the paths they change, not on a shared module label**<br>• Tasks record the paths they change; the sibling notice and the chaining rule compare paths, so tasks in the same module but different packages run in parallel | [`deps-by-touched-paths`](design-deps-by-touched-paths.md) | darn · solid | Drift-Verify | neve | `B [2]` | 56m<br>56m | board, stencil |
 | T23 | **Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) | darn · solid | Darn-Write | neve | `B [2]` | 8h<br>51m | gate, parsers, testkit, farm |
 | T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | starting · Worktree-Create | neve |  | 1d<br>51m | dobby, loom |
 | T44 | **State the calls on a run once** | [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md) | darn | Code-Burler-Review | neve | `B [2]` | 23h<br>23h | stencil, orch |
