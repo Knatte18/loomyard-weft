@@ -1,6 +1,6 @@
 # Check the open concerns the stall watch landing left
 
-`stall-watch-open-concerns` · Task · bug, dobby, orch, tender, hibernate · landing · Finalize
+`stall-watch-open-concerns` · Task · bug, dobby, orch, tender, hibernate · done
 
 ## Seen
 
