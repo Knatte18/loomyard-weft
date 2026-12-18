@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:43:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:44:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-local-tcp-blocks-vstest
+
+- 12-18 21:44 settle by ly:RELAY: started an answerer for question #9708 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 21:30 settle by ly:RELAY: relayed ly:orch's answer to question #9683 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
+- 12-18 21:30 settle by ly:RELAY: handed question #9683 on to ly:orch, because the answerer escalated: The decision record (Added after Discussion, parent, 2026-12-18) says the writer hands off with a halt naming the wait until tenter v0.15.0 exists. It says the orch resumes the run when ten:orch reports the tag. That matches the asker's plan to stay halted. The record says nothing about the red-first gate holding that handoff, or about adding the test in the same commit as the bump. How to get a halt handoff past the gate is a choice the record leaves open, and the orch controls the resume. I am in doubt, so the orch decides.
+- 12-18 21:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:29 settle by ly:RELAY: started an answerer for question #9683 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 21:28 settle by ly:RELAY: relayed ly:orch's answer to question #9666 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
+- 12-18 21:28 settle by ly:orch: decision add: Loopback through tenter's lym-agent fixture at v0.15.0, because The pin test keeps our policy equal to tenter's fixture, so tenter must move first; the tent's own loopback is private to it, so a policy-wide allow opens no host port, and keeping the fix here rather than in T6 lets C# tests run without waiting on budget-findings-halt-landing.
+- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:28 settle by ly:RELAY: handed question #9666 on to ly:orch, because the answerer escalated: The records leave the choice open and the answer would widen the run's scope. The entry's Goal asks for loopback bind and connect "for the language rows that need it, at least C#, without opening other local TCP". The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The asker's options (a) and (b) both go beyond the entry: a policy-wide `network.local_tcp: allow` opens loopback for every language row, which the Goal's "for the language rows that need it" does not state; a new tenter-hub task and a v0.15.0 release, retargeting T6, and folding this task into T6 are cross-run and cross-repo changes. Choosing between waiting on a tenter release and folding into T6 needs a view across runs, which the answerer does not have.
+- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
+- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## review-fix-login-file-rule
 
@@ -44,22 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
-
-## tent-local-tcp-blocks-vstest
-
-- 12-18 21:30 settle by ly:RELAY: relayed ly:orch's answer to question #9683 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
-- 12-18 21:30 settle by ly:RELAY: handed question #9683 on to ly:orch, because the answerer escalated: The decision record (Added after Discussion, parent, 2026-12-18) says the writer hands off with a halt naming the wait until tenter v0.15.0 exists. It says the orch resumes the run when ten:orch reports the tag. That matches the asker's plan to stay halted. The record says nothing about the red-first gate holding that handoff, or about adding the test in the same commit as the bump. How to get a halt handoff past the gate is a choice the record leaves open, and the orch controls the resume. I am in doubt, so the orch decides.
-- 12-18 21:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:29 settle by ly:RELAY: started an answerer for question #9683 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:28 settle by ly:RELAY: relayed ly:orch's answer to question #9666 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
-- 12-18 21:28 settle by ly:orch: decision add: Loopback through tenter's lym-agent fixture at v0.15.0, because The pin test keeps our policy equal to tenter's fixture, so tenter must move first; the tent's own loopback is private to it, so a policy-wide allow opens no host port, and keeping the fix here rather than in T6 lets C# tests run without waiting on budget-findings-halt-landing.
-- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 settle by ly:RELAY: handed question #9666 on to ly:orch, because the answerer escalated: The records leave the choice open and the answer would widen the run's scope. The entry's Goal asks for loopback bind and connect "for the language rows that need it, at least C#, without opening other local TCP". The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The asker's options (a) and (b) both go beyond the entry: a policy-wide `network.local_tcp: allow` opens loopback for every language row, which the Goal's "for the language rows that need it" does not state; a new tenter-hub task and a v0.15.0 release, retargeting T6, and folding this task into T6 are cross-run and cross-repo changes. Choosing between waiting on a tenter release and folding into T6 needs a view across runs, which the answerer does not have.
-- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
-- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## creel-machine-ma-followup-2b2ddd
 
