@@ -56,7 +56,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 10h<br>58m | dobby, batten |
+| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 10h<br>59m | dobby, batten |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -86,7 +86,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md)<br>[Sketch](decision-tent-grants-by-c0d30c-decisions.md) | raddle | Raddle-Write | neve | `A [1]` | 3h<br>9m |  |
+| T4 | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md)<br>[Sketch](decision-tent-grants-by-c0d30c-decisions.md) | raddle | Raddle-File | neve | `A [1]` | 3h<br>9m |  |
 | T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light | landing · Finalize | neve | `A [1]` | 3h<br>3h | shuttle |
 
 ### Research (1)
