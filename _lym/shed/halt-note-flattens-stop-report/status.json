@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T18:47:52Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/halt-note-flattens-stop-report/_lym/landing/summary.md",
+      "at": "2026-12-18T18:54:42Z",
+      "started_at": "2026-12-18T18:47:54Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T18:53:05.469341289Z",
+          "end": "2026-12-18T18:53:05.482624554Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T18:53:05.539579843Z",
+          "end": "2026-12-18T18:54:26.719366025Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T18:54:26.773226978Z",
+          "end": "2026-12-18T18:54:41.144965101Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T18:54:41.200061094Z",
+          "end": "2026-12-18T18:54:41.363469496Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T18:54:41.452705084Z",
+          "end": "2026-12-18T18:54:41.452843783Z"
+        }
+      ]
     }
   ],
   "product": {
