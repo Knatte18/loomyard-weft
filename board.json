@@ -499,30 +499,6 @@
       "profile": "solid"
     },
     {
-      "id": 3046,
-      "handle": "T10",
-      "slug": "burler-fix-rerun-no-review",
-      "title": "A cost-baseline stop at Code-Burler-Fix loops instead of naming the baseline raise",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler",
-        "shed",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A Fix verify failing only on a cost baseline reruns review and fix rounds and halts with misleading ways forward",
-      "body": "## Seen\n\nOn run `loomcli-core-landing-wiring` (2026-12-18), Code-Burler-Fix stopped at 12:04:32Z because its verify call's only failure was a cost baseline:\n`internal/landingshed` went from 2194 to 2845 git calls, since the run added two rules test files to that package.\nThe row says no rerun or fixer mends such a stop, yet the run went on through Code-Bouncer and another Code-Burler-Review,\nand each later Fix pass on round 1 ended in either `round 1 has no accepted review` or an exhausted bounce budget.\nNone of those halts named the cost baseline or `lym gate baseline raise`, the step that settles it.\nThe way forward they named, `lym loom goto`, is refused for a batten run; `lym shed goto \u003cslug\u003e --to Code-Burler-Review` works.\nThe orch found the cause in the run's shed history and settled it with `lym gate baseline raise`.\n\n## Idea\n\nWhen a verify call fails only on a cost baseline, halt at once with the package, its measured and allowed counts,\nand `lym gate baseline raise` as the way forward for the run's parent, instead of rerunning review and fix rounds.\nMake every halt's way forward name the verb that serves the run's recipe.\n",
-      "status": "done",
-      "created": "2026-12-18T12:24:09Z",
-      "revised": "2026-12-18T16:16:33Z",
-      "released": "2026-12-16T18:31:55Z",
-      "profile": "solid"
-    },
-    {
       "id": 3048,
       "handle": "T6",
       "slug": "pattern-md-at-headroom",
@@ -641,7 +617,6 @@
       "depends_on": [
         "gate-place-ignores-host-load",
         "farm-skipped-tests-hide-failures",
-        "burler-fix-rerun-no-review",
         "circling-continue-ignores-grant",
         "round-check-unpadded-card-names"
       ],
@@ -669,7 +644,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "burler-fix-rerun-no-review",
         "circling-continue-ignores-grant",
         "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards"
@@ -701,7 +675,6 @@
       "depends_on": [
         "gate-place-ignores-host-load",
         "farm-skipped-tests-hide-failures",
-        "burler-fix-rerun-no-review",
         "pattern-md-at-headroom",
         "circling-continue-ignores-grant",
         "round-check-unpadded-card-names",
@@ -895,7 +868,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "burler-fix-rerun-no-review",
         "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards",
         "burler-fix-no-accepted-review",
@@ -938,7 +910,6 @@
         "gate-place-ignores-host-load",
         "farm-release-swa-followup-73d2f5",
         "farm-skipped-tests-hide-failures",
-        "burler-fix-rerun-no-review",
         "circling-continue-ignores-grant",
         "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards",
