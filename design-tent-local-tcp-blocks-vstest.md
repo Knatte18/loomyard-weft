@@ -1,6 +1,6 @@
 # A tent denies local TCP, so no .NET test runs in it
 
-`tent-local-tcp-blocks-vstest` · Task · bug, shuttle
+`tent-local-tcp-blocks-vstest` · Task · bug, shuttle · starting · Worktree-Create
 
 The shipped agent policy in `internal/tenting/agentpolicy/grants.yaml` sets `network.local_tcp: deny`.
 vstest's test host binds a loopback socket to talk to its runner, and the tent denies the bind with `SocketException` 13,
