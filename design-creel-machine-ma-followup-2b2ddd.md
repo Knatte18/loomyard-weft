@@ -1,6 +1,6 @@
 # Creel machine mail over a peer link without Slack
 
-`creel-machine-ma-followup-2b2ddd` · Task · enhancement, creel, farm · draft
+`creel-machine-ma-followup-2b2ddd` · Task · enhancement, creel, farm
 
 Depends on: [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md)
 
