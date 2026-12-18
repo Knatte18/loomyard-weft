@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:35:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:35:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-lookups-in-process
@@ -777,6 +777,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-18 07:32 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-18 07:30 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:29 settle by ly:AUTONOMY: dropped ly:tmuxkit-closure-cut:darn's reply #9094, because its forward has no entry in the relay record
