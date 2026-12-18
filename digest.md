@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:44:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:44:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## drift-defer-parent-only
+
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 06:32 board-write by ly:orch: changed T14 drift-defer-parent-only: depends_on
+- 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
+- 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
 
 ## finalize-gate-reruns-same-head
 
@@ -94,14 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## loomcli-core-landing-wiring
 
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-
-## drift-defer-parent-only
-
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 06:32 board-write by ly:orch: changed T14 drift-defer-parent-only: depends_on
-- 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
-- 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
 
 ## step-loop-idle-s-followup-bb9e53
 
