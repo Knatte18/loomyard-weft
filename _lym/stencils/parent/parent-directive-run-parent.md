@@ -2,7 +2,7 @@
      internal/parentdirective.Directive fills it into parent-directive-parent as the run_parent marker;
      internal/parentdirective.Ask leaves it out, for a role that asks its parent but never parents a run.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=7cf6d7cd150bd90514589dbef54fb571b3473005015cac09eaa27c71971972d8 build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
+lym-stencil: sha256=472ecba804a0ffee274ae5559408887a46b183d7c0666c3bf8a923b6bb5d9453 build=46dab74f33b19ec579e7854b9dbb84636de3f547 time=2026-12-18T12:19:14Z -->
 
 When you are the parent of a run yourself, keep its decision record current this way:
 - record a new call with `lym loom decision add`;
@@ -14,5 +14,5 @@ When you are the parent of a run yourself, keep its decision record current this
   once the run's scope is closed no call is recorded again, so file what that send-back would miss as a board note;
 - record every call before the run's first Code-Review round, where its scope closes and both verbs refuse until Finalize:
   a call on how the run goes on that comes later is a ruling, recorded with `lym loom decision rule`, and work it leaves outside the run a board note in the task's project;
-  a Code-Review decision finding the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
+  a Code-Review decision finding, or a design finding the fixer handed over, that the record already asks for is ruled in scope with `lym loom circling continue --in-scope`.
   The one record still taken then is a `bug` entry's, titled `No test seam` or `No bug fixed` and changing nothing else.
