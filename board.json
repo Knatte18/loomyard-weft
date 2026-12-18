@@ -287,7 +287,7 @@
       "isolated": false,
       "brief": "A run session of a listing hub is admitted, tented or not; the orch stays refused",
       "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`: the writer and the loomyard orch were both refused `lym drift defer`,\nso the step waited on a mail chain.\nSince f42e5fb54, `drift defer` admits a run session of a hub that lists the run's hub in `creel.sandbox_hubs`,\nand `lym sandbox` carries it on the host.\nSince ee6c43ed7, a tented run session reaches `lym sandbox` through the strand broker.\nThe orch of the listing hub is still refused: the permit covers run sessions only, and the broker refuses an orch and a strand of the prime.\n\n## Operator decision (2026-12-17)\n\nThe orch of a hub that lists a sandbox hub in `creel.sandbox_hubs` may run `lym drift defer` on that sandbox hub.\n\n## What to build\n\nAdmit the orch role of the listing hub, `orch` and a numbered orch role, to the sandbox permit for `drift defer`, on the host and through the strand broker.\nEvery other strand of the prime stays refused, and the permit reaches no hub the listing hub does not list.\n",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-17T07:05:48Z",
       "revised": "2026-12-18T06:32:34Z",
       "released": "2026-12-17T15:22:03Z",
