@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:14:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:14:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-machine-mail-peer-links
 
+- 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings. F1: keep peerservice.MachineMail; the goal of carrying creel mail over a lymnet peer link needs lym to hand creel's mail in through an interface it implements, as HubFacts does, since lymnet imports no lym package; the fixer rewords the Rule line in pattern/PATTERN-network-module.md and the PATTERN-network-module line in PATTERN.md from 'its two interfaces'/'two interfaces' to 'its interfaces', so the rule matches the list of what crosses into the module. F6: accept the narrowing that peer-link mail still needs the slack button and the daemon's Slack bridge, keeping the orch-only trust gate; the Slack-less case is filed as a board note.
 - 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
