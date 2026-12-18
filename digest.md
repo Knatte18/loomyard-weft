@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:27:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:27:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-machine-ma-followup-2b2ddd
@@ -1492,6 +1492,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 21:27 board-write by operator: changed T9 beam-stop-strand-followup-637556: depends_on; changed T7 raddle-cross-hub-depends: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed F2 trial-step3-rer-c9a015-decisions: depends_on; removed T15 dobby-catchup-board-ahead; removed T3 trial-step3-rer-1b9c97-decisions
 - 12-18 21:24 board-write by ly:orch: changed T4 tent-local-tcp-blocks-vstest: released, status draft → none; changed T5 tent-session-bytes-overrun: released, status draft → none, because Draft offer closed-area: release T4 and T5; no operator hold, farm wait or disabled tool in their bodies
 - 12-18 21:22 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:18 board-write by operator: changed T2 budget-findings-halt-landing: depends_on; removed T22 burler-fix-gate-no-comment-lint
