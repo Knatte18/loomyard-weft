@@ -1078,7 +1078,7 @@
       "isolated": false,
       "brief": "A finalize call on a farm peer leaves out the Landlock, subuid and toolchain tests; the landing runs them on the local machine.",
       "body": "## Seen\n\n`docs/research/finalize-webster-gate-time.md` section 1:\na finalize call on Septim skips 32 tests that Neve runs, the Landlock, subordinate id mapping and toolchain tests,\nabout 195 s of Neve's package time.\nNothing runs them before a landing unless the call falls back to Neve.\nSeptim is not always reachable, so the gate cannot rely on either machine alone.\n\n## What to build\n\nWhen a finalize call ran on a farm peer, the landing also runs on the local machine the tests that call skipped for the peer's missing capabilities,\nand the landing waits on both results.\nThe tests are chosen by the skip reason each test gives, never by a list kept by hand.\nA call that already ran on the local machine runs nothing more.\n\n## Measure\n\nState the added cost per landing in processes and tests run, read from `lym gate report`, never in wall seconds.\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-17T15:12:15Z",
       "revised": "2026-12-17T15:12:15Z",
       "released": "2026-12-17T15:12:34Z",
