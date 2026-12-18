@@ -1,6 +1,6 @@
 # Intake caps a flood of untrusted issues
 
-`intake-untrusted-flood` · Task · bug, board · running · Drift-Baseline
+`intake-untrusted-flood` · Task · bug, board · running · Drift-Await
 
 ## Seen
 
