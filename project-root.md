@@ -76,7 +76,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid |  |  |  | 1h<br>0m | gate, landing, burler, farm |
+| T2 | `draft` **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T7<br>T1<br>T17<br>T3<br>T20<br>T21<br>T9<br>T10<br>T13<br>T16<br>T11<br>T18<br>T22<br>T27<br>T28 |  |  | 1h<br>0m | gate, landing, burler, farm |
 
 ## Enhancements (1)
 
