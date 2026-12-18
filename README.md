@@ -59,26 +59,26 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T49 | **Report the local rerun of farm-skipped tests apart from the farm record** | [`farm-skipped-tes-followup-03762e`](design-farm-skipped-tes-followup-03762e.md) | darn · light |  | 2 |  | 44m<br>44m | gate, farm |
+| T49 | **Report the local rerun of farm-skipped tests apart from the farm record** | [`farm-skipped-tes-followup-03762e`](design-farm-skipped-tes-followup-03762e.md) | darn · light |  | 4 |  | 45m<br>44m | gate, farm |
 
-### Layer A (1)
+### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T37 |  |  | 47m<br>47m | batten, fabric, testkit |
+| T2 | **Restructure the battencli and fabriccli tests after the hub templates** | [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md) | darn · solid | T37 |  |  | 48m<br>48m | batten, fabric, testkit |
+| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | T10 |  |  | 55m<br>55m | loom, landing |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | T10<br>T4 |  |  | 55m<br>55m | loom, landing |
+| T48 | **loomcli records, history, await and pusher rules into loomcore; package target, builder cap and PATTERN-loom-core** | [`loomcli-core-records-await`](design-loomcli-core-records-await.md)<br>[Sketch](decision-loomcli-core-records-await.md) | darn · light | T28<br>T10 |  |  | 55m<br>55m | loom, pattern |
 
-### Layer C (2)
+### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Count direct process starts and timer waits in tests** | [`gate-package-rat-followup-6a6f0c`](design-gate-package-rat-followup-6a6f0c.md) | darn · solid | T15<br>T30 |  |  | 20h<br>20h | testkit, gate |
-| T48 | **loomcli records, history, await and pusher rules into loomcore; package target, builder cap and PATTERN-loom-core** | [`loomcli-core-records-await`](design-loomcli-core-records-await.md)<br>[Sketch](decision-loomcli-core-records-await.md) | darn · light | T28<br>T10<br>T4 |  |  | 55m<br>55m | loom, pattern |
 
 ### Features (1)
 
@@ -86,59 +86,58 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide Neve fallback -p after the tier2 parallelism bench** | [`neve-gate-paral-150fed-decisions`](design-neve-gate-paral-150fed-decisions.md) |  | 11m<br>11m |  |
 
-## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (14)
+## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (13)
 
 `unattended-nights` · Age 21h · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Run machinery runs at every level, and the orch settles a run's stops as one rule** | [`run-machinery-core`](design-run-machinery-core.md)<br>[Sketch](decision-run-machinery-core.md) | darn · light | landing · Finalize | neve | `B [2]` | 23h<br>21h | dobby, arbiter, shed, orch, loom, shuttle, stencil, pattern, docs |
 | T34 | **The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails**<br>• A deploy copies the verified lym to the farm through a login path that runs no lym, starts the server, checks it serves, and restores the previous lym when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 22h<br>16h | farm, deploy, docs |
 
-### Layer A (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light | T4 |  |  | 23h<br>21h | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
-| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light | T34 |  |  | 1d<br>21h | farm, gate, config |
+| T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light |  | 1 |  | 23h<br>21h | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
 
-### Layer B (3)
+### Layer A (3)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T15 | **The farm's slots come from the approved caps alone, and gate.farm.slots leaves through the move table** | [`farm-slots-from-approval`](design-farm-slots-from-approval.md)<br>[Sketch](decision-farm-slots-from-approval.md) | darn · light | T34 |  |  | 1d<br>21h | farm, gate, config |
+| T24 | **lym board triage start and lym board release-offers, with the triage record the dobby concludes from** | [`board-triage-start-verb`](design-board-triage-start-verb.md)<br>[Sketch](decision-board-triage-start-verb.md) | darn · light | T10 |  |  | 23h<br>21h | board, dobby, batten, pattern, docs |
+| T31 | **Resume a StopFailure usage-limit stall at the limit's reset** | [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md) | darn · solid | T8 |  |  | 22h<br>21h | shuttle, claude |
+
+### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **lym peer start, sshd's keys command, root steps run once and the restart after a reboot** | [`peer-start-root-steps`](design-peer-start-root-steps.md)<br>[Sketch](decision-peer-start-root-steps.md) | arras · solid | T15 |  |  | 1d<br>21h | farm, cwd, docs |
-| T24 | **lym board triage start and lym board release-offers, with the triage record the dobby concludes from** | [`board-triage-start-verb`](design-board-triage-start-verb.md)<br>[Sketch](decision-board-triage-start-verb.md) | darn · light | T10 |  |  | 23h<br>21h | board, dobby, batten, pattern, docs |
-| T31 | **Resume a StopFailure usage-limit stall at the limit's reset** | [`step-loop-idle-s-followup-bb9e53`](design-step-loop-idle-s-followup-bb9e53.md) | darn · solid | T4<br>T8 |  |  | 22h<br>21h | shuttle, claude |
+| T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | T10<br>T24 |  |  | 23h<br>21h | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
 
 ### Layer C (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | **The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join** | [`peer-service-pairing`](design-peer-service-pairing.md)<br>[Sketch](decision-peer-service-pairing.md) | arras · solid | T16 |  |  | 1d<br>21h | farm, docs, heddle, pattern |
-| T25 | **The run relay as its own core package, with the user note for an operator-only step** | [`run-relay-split`](design-run-relay-split.md)<br>[Sketch](decision-run-relay-split.md) | darn · light | T4<br>T10<br>T24 |  |  | 23h<br>21h | dobby, orch, creel, board, stencil, heddle, cwd, pattern, docs |
+| T26 | **The autonomy module carries triage, intake and tidy removals through lym verbs** | [`autonomy-board-module`](design-autonomy-board-module.md)<br>[Sketch](decision-autonomy-board-module.md) | darn · light | T25 |  |  | 23h<br>21h | dobby, board, orch, stencil, heddle, pattern, docs |
 
 ### Layer D (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | T17 |  |  | 1d<br>16h | farm, deploy |
-| T26 | **The autonomy module carries triage, intake and tidy removals through lym verbs** | [`autonomy-board-module`](design-autonomy-board-module.md)<br>[Sketch](decision-autonomy-board-module.md) | darn · light | T25 |  |  | 23h<br>21h | dobby, board, orch, stencil, heddle, pattern, docs |
-
-### Layer E (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Check the open concerns the stall watch landing left** | [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md) | darn · light | T26 |  |  | 1d<br>21h | dobby, orch, tender, hibernate |
 
-### Layer G (1)
+### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T29 | **Account cap on sessions holds every run right after a quota reset** | [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md) | darn · solid | T13<br>T4<br>T10<br>T24<br>T25<br>T26<br>T27 |  |  | 23h<br>21h | dobby, claude |
+| T29 | **Account cap on sessions holds every run right after a quota reset** | [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md) | darn · solid | T13<br>T10<br>T24<br>T25<br>T26<br>T27 |  |  | 23h<br>21h | dobby, claude |
 
 ### Operator steps (1)
 
@@ -152,11 +151,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Layer C (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **tenter namespaces probe survives a replaced binary** | [`tenting-approved-followup-6eea60`](design-tenting-approved-followup-6eea60.md) | darn · light | T4<br>T8<br>T31 |  |  | 17h<br>26m | shuttle |
+| T22 | **tenter namespaces probe survives a replaced binary** | [`tenting-approved-followup-6eea60`](design-tenting-approved-followup-6eea60.md) | darn · light | T8<br>T31 |  |  | 17h<br>26m | shuttle |
 
 ### Research (1)
 
@@ -168,7 +167,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Give each tent its own /tmp and scratch home** | [`tent-private-mounts`](design-tent-private-mounts.md) | T21 |  | 25m<br>25m | shuttle |
+| E2 |  | **Give each tent its own /tmp and scratch home** | [`tent-private-mounts`](design-tent-private-mounts.md) | T21 |  | 26m<br>26m | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (27)
 
@@ -181,89 +180,89 @@ Owner `neve`
 | T21 | **Find why dotnet restore and build fail inside a tent on the C# hub**<br>• Research: name what the tent refuses a dotnet build on cs and the smallest grant that cures it, with no policy change. | [`tenting-dotnet-nuget-denied`](design-tenting-dotnet-nuget-denied.md) | darn · research | Darn-Write | neve | `B [2]` | 1d<br>17h | dotnet |
 | T40 | **Settle the stencil texts that disagree and guard against new copies** | [`stencil-repeats-settle`](design-stencil-repeats-settle.md) | darn | Darn-Write | neve | `B [2]` | 16h<br>16h | stencil, pattern |
 
-### Ready (1)
+### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T50 | **A bench never waits for a quiet machine** | [`bench-never-waits-for-quiet`](design-bench-never-waits-for-quiet.md) | darn · speed |  | 1 |  | 40m<br>40m | heddle |
+| T8 | **lym shuttle run has no --skill, so a hand-started session loses every plugin**<br>• With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off | [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md) | darn · light |  | 2 |  | 23h<br>23h | shuttle |
+| T50 | **A bench never waits for a quiet machine** | [`bench-never-waits-for-quiet`](design-bench-never-waits-for-quiet.md) | darn · speed |  | 3 |  | 41m<br>41m | heddle |
 
-### Layer A (2)
+### Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **lym shuttle run has no --skill, so a hand-started session loses every plugin**<br>• With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off | [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md) | darn · light | T4 |  |  | 23h<br>23h | shuttle |
+| T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T10 |  |  | 23h<br>23h | loom |
+| T14 | **Let the listing hub orch run lym drift defer on a sandbox hub**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) | darn | T10 |  |  | 1d<br>1h | drift |
 | T41 | **Let every stencil include a fragment** | [`stencil-fragment-includes`](design-stencil-fragment-includes.md) | darn | T40 |  |  | 16h<br>16h | stencil |
 
-### Layer B (4)
+### Layer B (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T4<br>T10 |  |  | 23h<br>23h | loom |
-| T14 | **Let the listing hub orch run lym drift defer on a sandbox hub**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) | darn | T10 |  |  | 1d<br>1h | drift |
-| T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T15<br>T4<br>T10 |  |  | 23h<br>23h | gate, burler, shed |
+| T5 | **Ending a run held at a writer question hangs** | [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md) | darn · solid | T10<br>T24<br>T37 |  |  | 54m<br>50m | fabric, batten |
+| T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T15<br>T10 |  |  | 23h<br>23h | gate, burler, shed |
 | T42 | **State the rules writers and reviewers share once** | [`stencil-shared-review-rules`](design-stencil-shared-review-rules.md) | darn | T41 |  |  | 16h<br>16h | stencil |
 
-### Layer C (2)
+### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Ending a run held at a writer question hangs** | [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md) | darn · solid | T10<br>T24<br>T37 |  |  | 54m<br>49m | fabric, batten |
 | T43 | **State the rules for changing code once** | [`stencil-shared-code-rules`](design-stencil-shared-code-rules.md) | darn | T42 |  |  | 16h<br>16h | stencil, arbiter |
 
-### Layer D (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T16<br>T17 |  |  | 1d<br>16h | heddle, docs |
-
-### Layer E (2)
+### Layer D (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Arras release refusal names a motif upsert the motif rule refuses**<br>• The way forward in checkArrasReleases omits motif_reason, so a bug or enhancement task following it is refused | [`arras-hint-lacks-motif-reason`](design-arras-hint-lacks-motif-reason.md) | darn · light | T10<br>T24<br>T25<br>T26 |  |  | 23h<br>23h | board |
+| T19 | **Content a skill and a stencil both need lives in one shared file, which each loads** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T16<br>T17 |  |  | 1d<br>16h | heddle, docs |
 | T44 | **State the calls on a run once** | [`stencil-shared-run-calls`](design-stencil-shared-run-calls.md) | darn | T43<br>T26 |  |  | 16h<br>16h | stencil, orch |
 
-### Layer F (4)
+### Layer E (3)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | T13<br>T10<br>T24<br>T25<br>T26<br>T12 |  |  | 23h<br>23h | dobby, loom |
+| T36 | **Let a run session set the profile of a task it files on a sandbox hub**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) | darn | T10<br>T24<br>T25<br>T26<br>T18 |  |  | 1d<br>1h | board |
+| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | T13<br>T10<br>T25<br>T26<br>T44 |  |  | 1m<br>0m | orch, tender |
+
+### Layer F (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T34 |  |  | 16h<br>16h | farm, cleanup |
-| T27 | **A raddle approval question reaches the orch twice, once through the answerer** | [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md) | darn · light | T13<br>T4<br>T10<br>T24<br>T25<br>T26<br>T12 |  |  | 23h<br>23h | dobby, loom |
-| T36 | **Let a run session set the profile of a task it files on a sandbox hub**<br>• Every trial task ran on the default profile, as in both earlier trials | [`trial-writer-task-profile`](design-trial-writer-task-profile.md) | darn | T10<br>T24<br>T25<br>T26<br>T18 |  |  | 1d<br>1h | board |
-| T51 | **An operator step an agent asks for reaches the operator**<br>• The answerer told a writer to wait for a tenter approval and nothing reached the operator for 30 minutes | [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md) | darn · solid | T13<br>T4<br>T10<br>T25<br>T26<br>T44 |  |  | 1m<br>0m | orch, tender |
+| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | T10<br>T12<br>T27<br>T48 |  |  | 17h<br>55m | loom |
+| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | T36<br>T10<br>T24<br>T25<br>T26<br>T18 |  |  | 7m<br>7m | board |
 
-### Layer G (3)
+### Layer G (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Count an extensionless card target for its parent directory**<br>• planparser lists an extensionless data file in a card target as a Go package, so the card verify gate fails on it. | [`planparser-extensionless-targets`](design-planparser-extensionless-targets.md) | darn · light | T4<br>T10<br>T12<br>T27<br>T48 |  |  | 17h<br>55m | loom |
 | T23 | **Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race** | [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T7<br>T1<br>T16<br>T17<br>T34<br>T3 |  |  | 1h<br>55m | gate, parsers, testkit, farm |
-| T33 | **Intake caps a flood of untrusted issues**<br>• Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt | [`intake-untrusted-flood`](design-intake-untrusted-flood.md) | darn · light | T36<br>T10<br>T24<br>T25<br>T26<br>T18 |  |  | 6m<br>6m | board |
 
 ### Layer H (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T4<br>T10<br>T12<br>T27<br>T11<br>T23 |  |  | 1h<br>55m | gate, burler, loom |
+| T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T10<br>T12<br>T27<br>T11<br>T23 |  |  | 1h<br>55m | gate, burler, loom |
 
 ### Layer I (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T4<br>T10<br>T12<br>T27<br>T11<br>T23<br>T46 |  |  | 1h<br>55m | gate, loom, webster, shed |
+| T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | T15<br>T30<br>T6<br>T48<br>T9<br>T35<br>T37<br>T38<br>T39<br>T10<br>T12<br>T27<br>T11<br>T23<br>T46 |  |  | 1h<br>55m | gate, loom, webster, shed |
 | T47 | **Fork git guard reads quoted-heredoc data as a git command and fails the review round** | [`fork-git-guard-heredoc-data`](design-fork-git-guard-heredoc-data.md) | darn · light | T30<br>T46 |  |  | 1h<br>1h | process, burler |
 
 ### Layer J (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T49 |  |  | 16m<br>13m | gate, farm |
+| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T49 |  |  | 17m<br>14m | gate, farm |
 
 ### Layer K (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T2<br>T49<br>T20 |  |  | 16m<br>15m | gate, farm, testkit |
+| T32 | **Package costs differ by host through VCS stamping**<br>• Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve | [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md) | darn · light | T7<br>T1<br>T15<br>T16<br>T17<br>T30<br>T34<br>T6<br>T3<br>T9<br>T35<br>T37<br>T38<br>T39<br>T23<br>T46<br>T45<br>T2<br>T49<br>T20 |  |  | 17m<br>15m | gate, farm, testkit |
 
 ### Enhancements (1)
 
