@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:00:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:01:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T49 farm-skipped-tes-followup-03762e
+
+- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
+- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## farm-skipped-tests-run-local
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
-
-## E2 farm-skipped-tes-followup-03762e
-
-- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## T2 batten-fabric-test-restructure
 
