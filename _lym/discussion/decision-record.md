@@ -38,6 +38,16 @@ Rationale: Board policy: an entry measuring a lym verb its own change alters pla
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - bootstrap-child-ended-outside-runproc (class design, severity BLOCKING, open in rounds 2)
+  - inprocess-pass-rewrites-process-pause-gate-slug (class design, severity BLOCKING, open in rounds 1, 2)
+  - new-guard-behaviours-untested (class scope, severity MEDIUM, open in rounds 1, 2)
+  - panic-containment-only-on-pass-goroutine (class decision, severity MEDIUM, open in rounds 1, 2)
+  - replaced-binary-hold-stalls-all-runs (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
