@@ -1,0 +1,16 @@
+{
+  "slug": "trial-writer-task-profile",
+  "handle": "T36",
+  "title": "Let a run session set the profile of a task it files on a sandbox hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a53fa1c3a004a780cc322047fe6d6077d13e8056",
+  "landing_time": "2026-12-18T15:55:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
