@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=72087c3eecc8e792dbefcb3858b9380f700f3c380affff7b471f6cfc9b886b72 build=1cf49012a2a5be77e8703adbb8826edc5051caa2 time=2026-12-18T07:45:29Z -->
+<!-- lym-stencil: sha256=38a9819d2789fed390ec9b40d80a364468319d89893ef2c7312d9e8a0b2fe8c5 build=35508e5f894ddcd35424ead701f16067e16d141d time=2026-12-18T16:15:38Z -->
 
 A notice about a run the dobby drives, such as a halt.
 Settle the halt as your own role text gives it.
@@ -19,10 +19,8 @@ Relay a knock-off you classify yourself with a line opening `[operator] knock-of
 then the halt, what you tried and the one action you ask for, and hold the run.
 When the hold is refused because another machine owns the run, the relay stands alone.
 Post no knock-off line for a halt outside the list.
-File with `lym selfreport create`, never as a task, the bug a repeating stop shows,
-and each defect or hub config stop you settle.
-Inside a tent, where `lym selfreport create` refuses, file each as a board note with `lym board upsert` and `"kind":"note"`,
-for the operator to file from a host shell.
+File the bug a repeating stop shows, and each defect or hub config stop you settle,
+where `role-findings.md` sends a bug, never as a task.
 A scope change, work the task's board entry rules out or lacks, is yours to settle:
 file it as a board note for a new task, and the run finishes within its decision record.
 A drift does-not-match stop is a run-level call:
