@@ -74,7 +74,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The dobby stops scheduling when a deferred board push leaves the board ahead of origin**<br>• A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand | [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md) | darn · light | T36<br>T13<br>T27<br>T29<br>T18<br>T33<br>T52<br>T53<br>T55<br>T4<br>T8<br>T34<br>T31<br>T12 |  |  | 8m<br>8m | dobby, board |
+| T15 | **The dobby stops scheduling when a deferred board push leaves the board ahead of origin**<br>• A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand | [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md) | darn · light | T36<br>T13<br>T27<br>T29<br>T18<br>T33<br>T52<br>T53<br>T55<br>T4<br>T8<br>T34<br>T31<br>T12 |  |  | 9m<br>8m | dobby, board |
 
 ## Enhancements (2)
 
