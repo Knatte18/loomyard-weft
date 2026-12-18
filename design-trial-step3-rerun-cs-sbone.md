@@ -1,6 +1,6 @@
 # Rerun step 3 of the tenter trial on cs and sbone
 
-`trial-step3-rerun-cs-sbone` · Task · research · running · Darn-Write
+`trial-step3-rerun-cs-sbone` · Task · research · running · Drift-Verify
 
 ## Seen
 
