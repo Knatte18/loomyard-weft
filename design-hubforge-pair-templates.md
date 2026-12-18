@@ -1,6 +1,6 @@
 # Build pairs into hubforge templates once per test binary
 
-`hubforge-pair-templates` · Task · sketch, testkit, fabric, gate · starting · Seed-IDE
+`hubforge-pair-templates` · Task · sketch, testkit, fabric, gate · starting · Open-IDE
 
 Decision record: [Sketch](decision-hubforge-pair-templates.md)
 
