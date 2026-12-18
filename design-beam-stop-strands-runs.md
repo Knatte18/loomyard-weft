@@ -1,6 +1,6 @@
 # Runs a beam stop ended stay halted under the next dobby
 
-`beam-stop-strands-runs` · Task · bug, dobby · draft
+`beam-stop-strands-runs` · Task · bug, dobby
 
 Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`board-triage-start-verb`](design-board-triage-start-verb.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md), [`raddle-approval-twice-to-orch`](design-raddle-approval-twice-to-orch.md), [`account-cap-after-quota-reset`](design-account-cap-after-quota-reset.md), [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`triage-line-undelivered`](design-triage-line-undelivered.md)
 
