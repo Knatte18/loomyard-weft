@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:43:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:45:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-broker-smoke-load-flake
+
+- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
+- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
+- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## farm-release-swa-followup-73d2f5
 
@@ -697,14 +706,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: depends_on, because B1 waits per the line plus open board-label tasks.
 - 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
 - 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
-
-## T24 creel-broker-smoke-load-flake
-
-- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
-- 12-18 15:53 board-write by ly:triage: changed T24 creel-broker-smoke-load-flake: handle B1 → T24, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note creel-broker-smoke-load-flake: bug note of one group, darn light by entry-types.
-- 12-18 15:53 board-write by ly:orch: created B1 creel-broker-smoke-load-flake (note)
 
 ## gate-speed
 
