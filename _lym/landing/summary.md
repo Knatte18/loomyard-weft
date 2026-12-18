@@ -1,39 +1,57 @@
 # Bump tenter to v0.13.0: private /tmp and home per start
 
-`github.com/Knatte18/tenter` moves from v0.11.0 to v0.13.0.
-With it, every tented start gets a private `/tmp` and a private home:
-each is an empty tmpfs that holds only what the grants and `read_only` entries name beneath it.
-A nested start, such as a test run a confined session asks for, gets a temp directory of its own under the outer start's `/tmp`,
-which tenter names in `TMPDIR` and removes at the start's end.
+## What changes
 
-The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, follows tenter's lym-agent fixture at v0.13.0,
-which a test holds it to:
+`github.com/Knatte18/tenter` goes from v0.11.0 to v0.13.0, with `go.sum`.
+Each tent start now gets a private `/tmp` and a private home, each an empty tmpfs that holds only what the grants and `read_only` entries name beneath it.
+The lym-agent fixture reads `~/.nuget/packages` read-only and no longer reads the host's `NuGet.Config`.
+NuGet's config and http-cache live in the private home.
 
-- a `private` section turns on the private `/tmp` (read, write, exec, connect) and the private home (read, write, exec);
-- a read-only grant on `~/.nuget/packages` lets a .NET restore read the host's packages.
-  The host's `~/.nuget/NuGet/NuGet.Config`, which may hold feed credentials, is absent in the session,
-  and NuGet keeps its own config and http-cache in the private home;
-- the `tmpdir` placeholder, its read, write and exec grant, and `TMPDIR` in `env.keep` are gone.
+v0.13.0 rather than v0.12.0, because v0.12.0 alone breaks a nested start:
+v0.13.0 gives a nested start with a private tmp its own temp dir under the outer private `/tmp`, with `TMPDIR` set to it.
 
-The session temp directory that the policy's `tmpdir` placeholder needed is removed:
-`tenting.PlaceholderTmpdir` and `Confinement.TempDir` are gone,
-as is the code that reused a session's own `TMPDIR` for a start made inside a tent.
-The pane line and argument list no longer set `TMPDIR`.
-Inside a tent, the empty directory that stands in for the account's config directory now lies in the session directory
-of the start's owner under lym's temp root, swept once that owner is gone, where it used to lie in the session's `TMPDIR`.
-`internal/sandboxhub` drops `TMPDIR` from the variables a sandbox child keeps, matching the policy's `env.keep`.
-`docs/overview.md`, `docs/tenter-network.md`, `pattern/PATTERN-lym-files.md` and the package docs say the same.
+### Agent policy (`internal/tenting/agentpolicy/grants.yaml`)
 
-The bump goes to v0.13.0 rather than v0.12.0.
-In v0.12.0 a nested start makes no private `/tmp`,
-so test runs started from inside a confined session would have had no directory they could both write to and run programs from.
+- Adds a `private:` section: `tmp` with read, write, exec and connect, and `home` with read, write and exec.
+  The `tmp` connect keeps the creel and farm sockets under `${lym_temp}` reachable.
+- Adds a read-only `nuget-packages` grant on `~/.nuget/packages`.
+- Drops the `tmpdir` placeholder and its grant, and `TMPDIR` from `env.keep`.
+- Documents that a start of this policy without the namespaces layer has no writable temp dir.
+  A nested tenter killed with SIGKILL leaves its temp dir in place.
 
-Not run here: the tests that start tenter itself, `TestAgentPolicy_MatchesTenterLymAgentTestData` and the hub tests
-in `internal/tenting/agentpolicy_hub_linux_test.go`.
-Without comments, the policy file is line for line the same as tenter's fixture.
-A hub must copy the new policy into `_tenter/` and approve it again before its sessions get the private places.
+### Code
+
+- `internal/tenting` no longer creates a per-session temp directory.
+  `PlaceholderTmpdir`, `Confinement.TempDir`, `startTempDir` and the `TMPDIR` assignment in `Line` and `Argv` are removed.
+  `TMPDIR` also leaves `agentPolicyEnvNames` in `internal/sandboxhub`.
+- A start made inside a tent fills `login_file` with a new empty file in place of the real login, and the nested start reads no login.
+  The file is made with `os.CreateTemp` in the process's temp dir, not under lym's temp root,
+  since tenter refuses a start whose grants reach a login file and the agent policy grants that root.
+  `cmd/lym/baretemp_test.go` admits this one creation call on its allowlist, with the reason.
+- A policy that still declares the `tmpdir` placeholder is refused as an older policy, with the way forward for an outdated agent policy.
+- The agent-policy hub test and `TestConfinement_Line`, `TestConfinement_Argv` and `TestForAgent` follow the removals.
+  `TestAgentPolicy_MatchesTenterLymAgentTestData` now also compares the `private` section against tenter's copy.
+- Doc comments in `internal/shuttleengine`, `docs/` and `pattern/PATTERN-lym-files.md` follow the change.
+
+## Design decisions
+
+- No lym-side temp directory remains for a session: its programs use the private `/tmp`, and `go test` and `go run` run their binaries from it.
+  This is what makes the earlier `${tmpdir}` grant needless.
+- The login stand-in lies outside lym's temp root on purpose, as above.
+- A policy with `tmpdir` fails loudly rather than starting with an unfilled placeholder.
+- The door is one-way: the agent policy is installed and approved on a host, outside the repository.
+  A reverted binary would read the policy the new binary's operators installed, so a revert does not undo its effect.
+
+## To check by hand
+
+- That a revert of this commit leaves an installed agent policy working, or refused with a clear way forward.
+  The door below is one-way because the policy an operator has installed outlives the revert.
+- That the error for a policy still declaring `tmpdir`, raised in `forAgent` in `internal/tenting/tenting.go`,
+  names a way forward an operator can follow.
+- A tented session on a host without the namespaces layer, and a .NET restore from `~/.nuget/packages`.
+  Neither is exercised by the changed tests.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** tenting
