@@ -9769,3 +9769,4 @@
 {"time":"2026-12-18T20:10:49.810397996Z","id":"f3d5f72b7dfde1d5","machine":"neve","actor":"tackler","slug":"gate-place-ignores-host-load","kind":"settle","what":"driver restep at failed of Finalize: tackler resume","why":""}
 {"time":"2026-12-18T20:10:57.309541139Z","id":"e599ff3f781ef8fb","machine":"neve","actor":"tackler","slug":"farm-release-swa-followup-73d2f5","kind":"settle","what":"driver spawn at failed of Finalize: tackler spawned, to attempt-1","why":""}
 {"time":"2026-12-18T20:10:57.488280343Z","id":"29d0cfbe08b2bd88","machine":"neve","actor":"tackler","slug":"farm-release-swa-followup-73d2f5","kind":"settle","what":"driver restep at failed of Finalize: tackler resume","why":""}
+{"time":"2026-12-18T20:11:54.700128466Z","id":"1a8c12c8293b15b6","machine":"neve","actor":"arbiter","slug":"gate-place-ignores-host-load","kind":"settle","what":"driver spawn at failed of Finalize: arbiter spawned, to attempt-1","why":""}
