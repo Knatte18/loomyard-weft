@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T14 | **CardPackages lists a path written then removed within one gated card set** | [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>25m | loom |
 | T31 | **Run-watch forwards an escalation the arbiter already settled** | [`run-watch-stale-escalation`](design-run-watch-stale-escalation.md) | darn · light | Code-Bouncer | neve | `A [1]` | 5h<br>56m | dobby, arbiter |
 | T45 | **Webster fixes: cold fixer edit committed apart, Weave batch skew classed build-skew** | [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 10h<br>25m | gate, loom, webster, shed |
-| T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | Drift-Recheck | neve | `A [1]` | 10h<br>3h | gate, burler, loom |
+| T46 | **Gates skip tiers, so a broken guard or never-passing test surfaces only in the review fix round** | [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md) | darn · solid | Describe | neve | `A [1]` | 10h<br>3h | gate, burler, loom |
 
 ## Ready (4)
 
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | **Farm gate runs skip tests that fail on the local machine, so failures pass unnoticed** | [`farm-skipped-tests-hide-failures`](design-farm-skipped-tests-hide-failures.md) | darn · solid |  | 1 |  | 5h<br>3h | gate, farm |
 | T13 | **circling continue refuses at the hard cap although an extra-round grant is on record**<br>• A recorded hard-cap grant does not open lym loom circling continue at the hard cap | [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md) | darn · light |  | 2 |  | 2h<br>25m | loom, burler |
 | T25 | **TestTypingLag fails: reed status-format lines hold no #() job** | [`typing-lag-no-status-job`](design-typing-lag-no-status-job.md) | darn · light |  | 3 |  | 1h<br>25m | reed, testkit |
-| T27 | **Finalize re-halts at the parent lock after each goto/resume the halt note prescribes** | [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md) | darn · solid |  | 6 |  | 29m<br>25m | landing, tender, loom |
+| T27 | **Finalize re-halts at the parent lock after each goto/resume the halt note prescribes** | [`finalize-parent-lock-rehalt-loop`](design-finalize-parent-lock-rehalt-loop.md) | darn · solid |  | 6 |  | 30m<br>25m | landing, tender, loom |
 
 ## Layer A (4)
 
