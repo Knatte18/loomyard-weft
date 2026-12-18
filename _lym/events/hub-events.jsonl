@@ -9874,3 +9874,4 @@
 {"time":"2026-12-18T21:16:58.154536444Z","id":"0c3f0f4bec7eb0bf","machine":"neve","actor":"ly:trial-step3-rer-1b9c97-decisions:darn","handle":"F2","slug":"trial-step3-rer-c9a015-decisions","kind":"board-write","what":"changed F2 trial-step3-rer-c9a015-decisions: depends_on","why":""}
 {"time":"2026-12-18T21:17:00.001215261Z","id":"ea1af65f3501692b","machine":"neve","actor":"ly:DOBBY","slug":"budget-findings-halt-landing","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T21:18:12.538201019Z","id":"5dc6d410af1c43f0","machine":"neve","actor":"operator","kind":"board-write","what":"changed T2 budget-findings-halt-landing: depends_on; removed T22 burler-fix-gate-no-comment-lint","why":""}
+{"time":"2026-12-18T21:18:12.723257453Z","id":"6ef1fb0f0dd7ff0d","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"gate.gates.code-burler-fix.lints [tiers] → [tiers comments] in the default layer","why":""}
