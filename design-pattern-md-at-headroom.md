@@ -1,6 +1,6 @@
 # PATTERN.md sits at its headroom line, so every new entry stalls a run
 
-`pattern-md-at-headroom` · Note · enhancement, pattern, lint
+`pattern-md-at-headroom` · Task · enhancement, pattern, lint · draft
 
 ## Seen
 
