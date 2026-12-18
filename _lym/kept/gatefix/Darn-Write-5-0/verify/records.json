@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "83b80ebe1fafb92706af5de56efd1458",
+    "sessionId": "eda49006-c19f-4f46-a443-38dfe6894945",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T11:25:23Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/.lym/shuttle/b9829ab0f58a15d1dab8abe865283507",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/.lym/shuttle/b9829ab0f58a15d1dab8abe865283507/events.jsonl",
+    "eventsOffset": 2212,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T11:26:55Z",
+    "verdict": "passed"
+  },
+  {
+    "strandGuid": "8d755a7ad70166a0fcd4b0a870756f28",
+    "sessionId": "ad9406ef-288a-4705-8bf0-3c30fd9b8ad8",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T11:27:40Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/.lym/shuttle/83e3e6ec817581b6b696d8a27e9a306c",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/.lym/shuttle/83e3e6ec817581b6b696d8a27e9a306c/events.jsonl",
+    "eventsOffset": 2212,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/board-triage-start-verb/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-18T11:31:39Z",
+    "verdict": "passed"
+  }
+]
