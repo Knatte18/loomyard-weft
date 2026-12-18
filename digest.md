@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:26:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:26:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-grants-by-tool-query
+
+- 12-18 16:26 landing by ly:DOBBY: tent-grants-by-tool-query: landed as 4a28de31d4db
+- 12-18 16:05 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:05 board-write by ly:orch: changed T12 tent-grants-by-tool-query: released, status draft → none
+- 12-18 16:05 board-write by ly:orch: created T12 tent-grants-by-tool-query (task)
 
 ## batten-fabric-test-restructure
 
@@ -185,12 +192,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
 - 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
-
-## tent-grants-by-tool-query
-
-- 12-18 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:05 board-write by ly:orch: changed T12 tent-grants-by-tool-query: released, status draft → none
-- 12-18 16:05 board-write by ly:orch: created T12 tent-grants-by-tool-query (task)
 
 ## T24 creel-broker-smoke-load-flake
 
