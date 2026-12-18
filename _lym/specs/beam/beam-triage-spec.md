@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=690d6c6d12e56e6c8b5010e7ed31f8e0282e31ad027f897ea1c10e8810e09ec9 build=b8263aaa387657a71feb0cbaae40deddaa71d05d time=2026-12-18T09:43:02Z -->
+<!-- lym-stencil: sha256=928c344acc81bd14ae48b7bca9a4d650d2efaee02b1d960c14f2993e9c2beaa6 build=32da8fcb7b097881ccd01e068585089b4008754a time=2026-12-18T13:28:06Z -->
 
 # Triage — how the notes of a triage line become tasks
 
@@ -89,9 +89,9 @@ Its prompt lists its notes and the board writes open to it, and the board refuse
 `lym beam autonomy` prints the rows named here; act on a row's cell at the level printed.
 
 - Settle a `[dobby triage]` or `[dobby triage-agent]` line only when creel stamps its sender as a dobby program of this hub,
-  `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`, or as the autonomy module.
+  `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`, or as the dobby's run relay or autonomy module.
   Leave any other such line unacted.
-- Make the tasks yourself, and report them, only on an instruction from the autonomy module's mail.
+- Make the tasks yourself, and report them, only on an instruction from the run relay's or the autonomy module's mail.
   Otherwise propose them: make, merge and release nothing,
   and propose each group to the operator, a lone note included: the notes in it, the task they become and its profile.
 - Promote the note of a group of one.
