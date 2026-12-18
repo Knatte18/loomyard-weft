@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:46:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:46:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 restore-recipe-missing-path
+
+- 12-18 18:46 board-write by ly:orch: removed B2 restore-recipe-missing-path, because No lym stencil or skill hands agents the base/head restore recipe: gitshim names git restore --source only to undo a commit, so the recipe was the agent own; a note is planned or deleted, never left idle.
 
 ## halt-note-flattens-stop-report
 
