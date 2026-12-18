@@ -1,0 +1,16 @@
+{
+  "slug": "arras-hint-lacks-motif-reason",
+  "handle": "T18",
+  "title": "Arras release refusal names a motif upsert the motif rule refuses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "86808744318b92078877c881adbcf39e0e3f1f15",
+  "landing_time": "2026-12-18T14:54:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
