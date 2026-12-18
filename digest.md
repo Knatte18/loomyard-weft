@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:54:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:01:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-vcs-stamp-cost-split
+
+- 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T32 farm-vcs-stamp-cost-split: depends_on
+- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: released, status draft → none, because Triage agent: release of the task made from B2; waits set.
+- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
+- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
+- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## R1 trial-step3-rerun-cs-sbone
 
@@ -335,14 +344,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
 - 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
-
-## T32 farm-vcs-stamp-cost-split
-
-- 12-18 14:07 board-write by ly:orch: changed T32 farm-vcs-stamp-cost-split: depends_on
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: released, status draft → none, because Triage agent: release of the task made from B2; waits set.
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
-- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
-- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## T9 farm-skipped-tests-hide-failures
 
