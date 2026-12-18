@@ -9054,3 +9054,4 @@
 {"time":"2026-12-18T14:07:02.726488059Z","id":"ad0ae55beea70e14","machine":"neve","actor":"ly:orch","handle":"T19","slug":"skills-only-load-sources","kind":"board-write","what":"changed T19 skills-only-load-sources: depends_on","why":""}
 {"time":"2026-12-18T14:07:05.287548941Z","id":"5379b02791d2c573","machine":"neve","actor":"ly:orch","handle":"T1","slug":"creel-machine-mail-peer-links","kind":"board-write","what":"changed T1 creel-machine-mail-peer-links: depends_on","why":""}
 {"time":"2026-12-18T14:07:07.784813243Z","id":"946cced015208e01","machine":"neve","actor":"ly:orch","handle":"T27","slug":"raddle-approval-twice-to-orch","kind":"board-write","what":"changed T27 raddle-approval-twice-to-orch: depends_on","why":""}
+{"time":"2026-12-18T14:07:10.212535648Z","id":"e35489caa1dcb8a7","machine":"neve","actor":"ly:orch","handle":"T36","slug":"trial-writer-task-profile","kind":"board-write","what":"changed T36 trial-writer-task-profile: depends_on","why":""}
