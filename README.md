@@ -31,13 +31,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 2d<br>54m | creel, farm |
+| T1 | **Send creel machine mail over peer links when one reaches the machine, with the Slack relay as fallback** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 2d<br>54m | creel, farm |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 2d<br>59m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 2d<br>1h | farm, gate |
 
 ## [P2 Make the gates fast again](project-gate-speed.md) (3)
 
@@ -116,11 +116,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A killed own-user farm test leaves a sub-uid tree that breaks lym cleanup**<br>• TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-<uid> when killed, and every lym cleanup --apply fails on it. | [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1d<br>53m | farm, cleanup |
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | landing · Finalize | neve | `A [1]` | 9h<br>9h | dobby, batten |
-| T10 | **Halt note flattens the stop report and cuts the log tail mid-line** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 27m<br>25m | friction |
+| T10 | **Halt note flattens the stop report and cuts the log tail mid-line** | [`halt-note-flattens-stop-report`](design-halt-note-flattens-stop-report.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 27m<br>26m | friction |
 | T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>54m | gate, burler |
 | T12 | **Flaky TestStartCapture unreadable-wait-record case in driftengine** | [`flaky-startcapture-wait-record`](design-flaky-startcapture-wait-record.md) | darn · light | landing · Finalize | neve | `A [1]` | 26m<br>25m | drift |
-| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | halted · Finalize | neve | `B [2]` | 12h<br>54m | gate, farm |
-| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3h<br>53m | burler, shed |
+| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | landing · Finalize | neve | `B [2]` | 12h<br>54m | gate, farm |
+| T28 | **Code-Burler-Fix fails with "round 1 has no accepted review" after a resume from an exhausted bounce budget** | [`burler-fix-no-review-on-resume`](design-burler-fix-no-review-on-resume.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3h<br>54m | burler, shed |
 
 ### Layer A (2)
 
