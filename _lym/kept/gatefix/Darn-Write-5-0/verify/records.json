@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "efab10cf22029c53124036395e3c77af",
+    "sessionId": "e7365434-f03a-45aa-85e5-92fa4a04ab6d",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T17:01:19Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/weave-batch-skew-misclassed/.lym/shuttle/42166882f1f71122cb88f539e9829e07",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/weave-batch-skew-misclassed/.lym/shuttle/42166882f1f71122cb88f539e9829e07/events.jsonl",
+    "eventsOffset": 2244,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weave-batch-skew-misclassed/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/weave-batch-skew-misclassed/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T17:05:21Z",
+    "verdict": "passed"
+  }
+]

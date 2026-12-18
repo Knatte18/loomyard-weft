@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-18T16:53:09Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/weave-batch-skew-misclassed/_lym/landing/summary.md",
+      "at": "2026-12-18T17:07:29Z",
+      "started_at": "2026-12-18T16:53:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T17:00:34.221064334Z",
+          "end": "2026-12-18T17:00:34.236130625Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T17:00:34.302579181Z",
+          "end": "2026-12-18T17:07:03.908713763Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T17:07:04.058851013Z",
+          "end": "2026-12-18T17:07:25.762076119Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-18T17:07:25.873986399Z",
+          "end": "2026-12-18T17:07:26.162215397Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-18T17:07:26.295738722Z",
+          "end": "2026-12-18T17:07:26.313262779Z"
+        }
+      ]
     }
   ],
   "product": {
