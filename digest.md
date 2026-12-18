@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:31:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:37:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-machine-mail-peer-links
+
+- 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
+- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## tent-grants-by-c0d30c-decisions
 
@@ -109,12 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
 - 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
 - 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
-
-## creel-machine-mail-peer-links
-
-- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## halt-note-flattens-stop-report
 
