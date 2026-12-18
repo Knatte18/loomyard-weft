@@ -122,3 +122,24 @@ Reads:
 - `lymnet/peerengine/start.go`: StartRequest, StartResult, RootStep, Start, LackingRootSteps, RecordPeerServiceStarted
 - `lymnet/peerengine/setup.go` lines 128-175: Record.SetupPort, normalizePort, destinationPort and storeSetupDestination
 - `lymnet/peerengine/start_test.go`: the start test's StartRows and LackingRows tables over machineDirs
+
+## Batch 10-peer-start-verb, attempt 1
+
+Cards 10 and 11 are committed; the card gate and the batch gate passed on tier0 (tier1 to tier4 did not run).
+runStart is in internal/peercli/start.go with wslDistro, rootStepsNote and lackingRootSteps; its test is internal/peercli/start_test.go.
+deps gained wsl, operator, units, tailnet and hostName; units is a func returning (farmserve.UserUnits, error).
+setupNote(d, dirs, record, farmUserPending) names lagging root steps with `lym peer start` as the way forward and is "" when none lags.
+approve, revoke and offer pass farmUserPending true, so a farm-user machine that never ran start names its peer setup script;
+keep-off and serve pass false, so a never-started farm-user machine gets no note there, which the keep-off no-note row needs.
+The harness machine reports address 100.64.0.7 and host name <machine>.lan; newHarness has a recorded systemd stand-in and unit directory.
+A test that starts an own-user machine calls h.startServing, which seeds the farm server unit active so no start probe or spawn runs.
+A refused own-user server start returns an error envelope with the peer fields; the peer service start is recorded before it.
+runOffer no longer notes a moved sshd port; a farm-user --ssh with another port than the recorded one is refused naming --ssh-port.
+The hub-record shell pattern is a constant in start.go and repeats gatecli's farmHubRecords until the hub-side card removes that script.
+
+Reads:
+- `internal/peercli/start.go`: runStart, keepAndStart, wslDistro, rootStepsNote and lackingRootSteps
+- `internal/peercli/verbs.go` lines 51-95: policyNote, setupNote and farmUserNote, the notes of the granting verbs
+- `internal/peercli/verbs.go` lines 108-260: runOffer, recordedPort, offerDestination and tailnetAddress
+- `internal/peercli/cli_test.go` lines 37-100: harness and newHarness with the systemd stand-in, unit directory and fixed address
+- `internal/peercli/start_test.go`: TestPeerStart rows and the start, startServing and callsHolding helpers

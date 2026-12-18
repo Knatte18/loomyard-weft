@@ -1,7 +1,7 @@
 {
   "runGuid": "dddd52d8e91af45f1f7dfbbcea3bd35d",
   "planRecordsCommit": "aef9ebe302188b5c633eef768c729715b9d1e501",
-  "planFingerprint": "f60e1a9d05fb1665b2afba8e9f73c7b89bfae03802612ca5c725a577b37f2c60",
+  "planFingerprint": "f8564d45fe6ddfdcc9577a091db8f67905b0c928678caeead32f734c00ed05e6",
   "planFileHashes": {
     "00-overview.md": "53bb0d119d8ec7b4f8bd08010f7c0b1a71d021f788bdda5e071386cc934952db",
     "01-parked-ports-by-boot.md": "15c6a3771cc7cfb8a7a1b68ac6a781a12234824507b665e8ed12a0c1ddb684e8",
@@ -13,8 +13,8 @@
     "07-peer-service-mode.md": "4a4a7924f153ac93d3af1ec03bc58150cf55a26be83dfae0f3b1bd34768548b1",
     "08-farm-process-units.md": "3b6537b1fdbc3376cb34c607c3dd1aa557fc2a91e21062957368c8d59a861281",
     "09-start-engine.md": "2be912df7cfdae99694fbeafbfd697cead055dbc6312938f1cea217476139aa1",
-    "10-peer-start-verb.md": "c5285d29c4a30e9e50103375190fd8bb018688cf92c264f16dac9836ddadd009",
-    "11-offer-destination.md": "ce05fe447955b8bf5ce084d187391a00758da02e998d853c45aa23588f02c68c",
+    "10-peer-start-verb.md": "f346aae520b3f9d5b7788f7c73fb7ed782f8af7a7fe3c026c5d1d957afe74ee8",
+    "11-offer-destination.md": "0664824b5dfaecf5495307519d0e616cfca62d45ba57b30407d12d6289eaca91",
     "12-machine-start-units.md": "61dcac0963f99852fbab7a958fe0e94ced7886f5733ff21616d25a0dba686dc2",
     "13-hub-drops-windows-script.md": "f8719d4c5a9bc0977e7f310175efe7310640c306573d720b56e706ae4e6fcad1",
     "14-way-forwards-name-peer-start.md": "2c36a1d6f94dd330d8161ff178e20a134884f642d8e67e2308c8c252bf21121c",
@@ -615,6 +615,39 @@
         "480edd1b4bc0c6e5fe023f775780dcf452ca3dd1"
       ]
     },
+    "10": {
+      "slug": "peer-start-verb",
+      "cards": [
+        "10-peer-start-verb",
+        "11-offer-destination"
+      ],
+      "cardHashes": {
+        "10-peer-start-verb": "f346aae520b3f9d5b7788f7c73fb7ed782f8af7a7fe3c026c5d1d957afe74ee8",
+        "11-offer-destination": "0664824b5dfaecf5495307519d0e616cfca62d45ba57b30407d12d6289eaca91"
+      },
+      "startSha": "d576c98d61ccff180fd525df8c8a7374c5e27716",
+      "kind": "strand",
+      "spawnedAt": "2026-12-18T13:29:57Z",
+      "begunAt": "2026-12-18T13:29:57Z",
+      "endedAt": "2026-12-18T13:39:25Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-peer-start-verb",
+        "status": "done",
+        "head_sha": "da589065850e13aec4c9302ecda3fc20cc82cafa",
+        "deviations": [
+          "internal/peercli/cli_test.go",
+          "internal/peercli/list.go",
+          "internal/peercli/start.go",
+          "internal/peercli/start_test.go",
+          "internal/peercli/verbs.go"
+        ]
+      },
+      "cardShas": [
+        "da589065850e13aec4c9302ecda3fc20cc82cafa"
+      ]
+    },
     "2": {
       "slug": "policy-public-keys",
       "cards": [
@@ -892,10 +925,21 @@
       "strandName": "ly:peer-start-root-steps:weaver",
       "outcome": "done",
       "beganAt": "2026-12-18T13:23:58Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-start-root-steps/_lym/weaver/reports/10-peer-start-verb-a1.yaml",
+      "strandGuid": "69da9f236e0fefd82d7a040c062eb86b",
+      "strandName": "ly:peer-start-root-steps:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-18T13:29:57Z"
     }
   ],
   "batchEnds": {
     "1": "480edd1b4bc0c6e5fe023f775780dcf452ca3dd1",
+    "10": "da589065850e13aec4c9302ecda3fc20cc82cafa",
     "2": "b696d6e42d53da23502a6764f6c5683fd59b52b4",
     "4": "f69ba4fbf50634e875ad3df30da572500ae2bcc2",
     "5": "c3d09b744337b5c0b77de64f548637a7f79f760a",
@@ -903,5 +947,5 @@
     "8": "79e0d92593761cd5e5a760cef728c8bb973cbaf0",
     "9": "d576c98d61ccff180fd525df8c8a7374c5e27716"
   },
-  "lastEnd": "d576c98d61ccff180fd525df8c8a7374c5e27716"
+  "lastEnd": "da589065850e13aec4c9302ecda3fc20cc82cafa"
 }

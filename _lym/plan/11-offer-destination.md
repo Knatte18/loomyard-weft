@@ -1,8 +1,8 @@
 # Card 11 — offer-destination
 
 **Create:**
-- `plan:internal/peercli#offerDestination` -> `func offerDestination(d deps, record peerengine.Record, mode peerengine.Mode) (string, error)`
-- `plan:internal/peercli#tailnetAddress` -> `func tailnetAddress() (string, bool)`
+- `internal/peercli#offerDestination`
+- `internal/peercli#tailnetAddress`
 
 **Edit:**
 - `internal/peercli#runOffer`

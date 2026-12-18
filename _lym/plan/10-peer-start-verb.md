@@ -1,11 +1,11 @@
 # Card 10 — peer-start-verb
 
 **Create:**
-- `plan:internal/peercli#sshPortFlag` -> `const sshPortFlag = "ssh-port"`
-- `plan:internal/peercli#runStart` -> `func runStart(ctx context.Context, out io.Writer, d deps, sshPort string) int`
-- `plan:internal/peercli#wslDistro` -> `func wslDistro() (string, bool)`
-- `plan:internal/peercli#rootStepsNote` -> `func rootStepsNote(steps []peerengine.RootStep) string`
-- `plan:internal/peercli#TestPeerStart` -> `func TestPeerStart(t *testing.T)`
+- `internal/peercli#sshPortFlag`
+- `internal/peercli#runStart`
+- `internal/peercli#wslDistro`
+- `internal/peercli#rootStepsNote`
+- `internal/peercli#TestPeerStart`
 
 **Edit:**
 - `internal/peercli#deps`
