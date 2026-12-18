@@ -54,7 +54,8 @@ A new flow test, `internal/dobbyengine/stallchain_test.go`, drives an idle run a
 through the piecer and the chases to the Slack post.
 Many existing cases only checked that a mechanism stayed off below some level.
 They are removed, and the commit messages list them.
-No test suite was run while the change was written, only compile, vet and lint checks.
+The change adds no test to `internal/tenting` or `internal/testkit/envkit`:
+it adds one error type to the first and drops two fields from a fake in the second.
 
 ## Merge danger
 
