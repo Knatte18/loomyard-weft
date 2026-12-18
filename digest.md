@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:38:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:39:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T10 burler-fix-rerun-no-review
-
-- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
-- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## loomcli-core-landing-wiring
 
+- 12-18 12:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-18 12:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:37 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-2
 - 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
@@ -27,6 +20,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
 - 12-18 10:47 settle by ly:AUTONOMY: started an answerer for question #9183 from ly:loomcli-core-landing-wiring:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
+
+## T10 burler-fix-rerun-no-review
+
+- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
+- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## T12 tenter-bump-probe-fix
 
