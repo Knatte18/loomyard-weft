@@ -1,0 +1,347 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index b88f72627..09a089ad2 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2684,6 +2684,8 @@ With the relay down or its tick record stale, the post goes to the orch itself.
+ The level of a run decides only its triage lines, read as the relay takes each item.
+ Before it forwards a review escalation or a run-watch halt line, it reads the run's state again:
+ an escalation whose run no longer awaits at the stop it names, or a halt line whose run is no longer halted, goes nowhere.
++Nor does a halt line while the run awaits at an escalated round that already holds a recorded circling decision,
++settled or not, since the run's status shows the resume only once the row runs again.
+ At its first tick after an upgrade the relay takes over what an older build's autonomy module kept under `.lym/autonomy/`:
+ it removes the old tick record, moves the old relay record into its own, and hands its draft offers to the module's cache.
+ It reads the old module's mailbox with a client signed as that module while a taken-over entry stands,
+diff --git a/internal/beamcli/dobbyrelay.go b/internal/beamcli/dobbyrelay.go
+index 9ba8d0f3f..9491327bf 100644
+--- a/internal/beamcli/dobbyrelay.go
++++ b/internal/beamcli/dobbyrelay.go
+@@ -8,6 +8,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"path/filepath"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/autonomyengine"
+@@ -20,11 +21,13 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchroute"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/relayengine"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -134,19 +137,37 @@ func relayAnswererDeps(prime, worktree *lymcwd.Location, dirs configengine.Dirs)
+ 
+ // pairRunState returns a read of the run slug's own shed run in its pair over the hub of prime.
+ // The read gives the run's state and error, and the halt key of its newest history entry, empty where that records none.
++// For a run awaiting at a review row, it also reads whether that row's escalated round holds a circling decision.
++// A recipe or decision that does not read is logged and leaves the round read as undecided.
+ // It reports whether the run's status exists.
+ func pairRunState(prime *lymcwd.Location) func(slug string) (relayengine.RunStatus, bool, error) {
++	var failures logger.EpisodeSet
+ 	return func(slug string) (relayengine.RunStatus, bool, error) {
+ 		pair, err := pairLocation(prime, slug)
+ 		if err != nil {
+ 			return relayengine.RunStatus{}, false, err
+ 		}
+ 		status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID))
++		if err != nil || !found {
++			return relayengine.RunStatus{}, found, err
++		}
+ 		reading := relayengine.RunStatus{State: status.State, Error: status.Error}
+ 		if newest := len(status.History) - 1; newest >= 0 {
+ 			reading.Halt = status.History[newest].Halt
+ 		}
+-		return reading, found, err
++		if status.State != shedengine.StateAwaiting {
++			return reading, true, nil
++		}
++		subdir, isBouncer, err := loomrecipe.BouncerRunSubdir(status.CurrentProducer)
++		if err == nil && isBouncer {
++			reading.EscalationDecided, err = shedadapters.DecidedEscalation(filepath.Join(loomengine.LoomReviewsDir(pair), subdir))
++		}
++		if err != nil {
++			failures.Fail(slug, "beamcli: a run's decided escalation does not read, so its state is judged without it", "slug", slug, "error", err)
++		} else {
++			failures.Recover(slug, "beamcli: a run's decided escalation reads again", "slug", slug)
++		}
++		return reading, true, nil
+ 	}
+ }
+ 
+diff --git a/internal/beamcli/dobbyrelay_test.go b/internal/beamcli/dobbyrelay_test.go
+new file mode 100644
+index 000000000..e01d42548
+--- /dev/null
++++ b/internal/beamcli/dobbyrelay_test.go
+@@ -0,0 +1,81 @@
++// dobbyrelay_test.go pins what the dobby relay's run-state read gives of a run awaiting at a Bouncer row.
++
++package beamcli
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestPairRunState_ReadsWhetherTheEscalatedRoundOfAnAwaitingBouncerHoldsADecision(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const bouncerRow = "Code-Bouncer"
++	const escalationRecord = "---\nround: 1\ncause: budget\n---\nbrief\n"
++	subdir, isBouncer, err := loomrecipe.BouncerRunSubdir(bouncerRow)
++	if err != nil || !isBouncer {
++		t.Fatalf("BouncerRunSubdir(%q) = %q, %v, %v; want a run_subdir", bouncerRow, subdir, isBouncer, err)
++	}
++	tests := []struct {
++		slug  string
++		state string
++		// decisionFile is the round-1 circling decision file's content; empty leaves it absent.
++		decisionFile string
++		want         bool
++	}{
++		{"decided", "awaiting", "---\nround: 1\ndecision: accept\ncause: budget\nsettled: false\n---\n", true},
++		{"undecided", "awaiting", "", false},
++		{"malformed", "awaiting", "accept\n", false},
++		{"running", "running", "---\nround: 1\ndecision: accept\ncause: budget\nsettled: false\n---\n", false},
++	}
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	prime := h.Location
++	for _, tt := range tests {
++		hubforge.AddPair(t, h, tt.slug)
++	}
++	for _, tt := range tests {
++		t.Run(tt.slug, func(t *testing.T) {
++			t.Parallel()
++			pair, err := pairLocation(prime, tt.slug)
++			if err != nil {
++				t.Fatalf("pairLocation(%s) = _, %v; want nil", tt.slug, err)
++			}
++			statusFile := shedrun.StatusFile(pair, shedrun.SelfRunID)
++			runDir := filepath.Join(loomengine.LoomReviewsDir(pair), subdir)
++			if err := os.MkdirAll(filepath.Dir(statusFile), 0o755); err != nil {
++				t.Fatalf("mkdir %s: %v", filepath.Dir(statusFile), err)
++			}
++			if err := os.MkdirAll(runDir, 0o755); err != nil {
++				t.Fatalf("mkdir %s: %v", runDir, err)
++			}
++			files := map[string]string{
++				statusFile: `{"state":"` + tt.state + `","current_producer":"` + bouncerRow + `"}`,
++				filepath.Join(runDir, "round-1-review.md"):     "review\n",
++				filepath.Join(runDir, "round-1-escalation.md"): escalationRecord,
++			}
++			if tt.decisionFile != "" {
++				files[filepath.Join(runDir, "round-1-circling-decision.md")] = tt.decisionFile
++			}
++			for path, content := range files {
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatalf("write %s: %v", path, err)
++				}
++			}
++
++			got, found, err := pairRunState(prime)(tt.slug)
++
++			if err != nil || !found || got.EscalationDecided != tt.want {
++				t.Errorf("pairRunState(%s) = %+v, %v, %v; want EscalationDecided %v, found, nil", tt.slug, got, found, err, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/relayengine/doc.go b/internal/relayengine/doc.go
+index 08a5e51fa..7027ed22f 100644
+--- a/internal/relayengine/doc.go
++++ b/internal/relayengine/doc.go
+@@ -85,7 +85,10 @@
+ // A post or notice stamped as a review or budget escalation is dropped once its run has left the stop the stamp names:
+ // the run no longer awaits, or its status records a halt key other than the stamp's.
+ // A halt line is dropped once its run is no longer halted.
+-// The orch then gets nothing, so it is never asked to settle a round something else settled first.
++// It is dropped too while the run awaits at an escalated round that already holds a recorded circling decision.
++// The run's status shows the resume only once the row runs again.
++// A post or notice stamped as an escalation is not dropped for that decision.
++// So the hand-back of an arbiter that handed on still reaches the orch.
+ // A drop is recorded as a hub event, and a state that does not read lets the item go out.
+ //
+ // # The takeover
+diff --git a/internal/relayengine/relayer.go b/internal/relayengine/relayer.go
+index 2df98f6e4..89dcb3b20 100644
+--- a/internal/relayengine/relayer.go
++++ b/internal/relayengine/relayer.go
+@@ -90,6 +90,9 @@ type RunStatus struct {
+ 	Halt string
+ 	// Error is the error the run stopped on, empty for none.
+ 	Error string
++	// EscalationDecided reports that the run awaits at a review row whose escalated round holds a recorded circling decision.
++	// The decision may be settled or not.
++	EscalationDecided bool
+ }
+ 
+ // Relay is the run relay of one dobby.
+diff --git a/internal/relayengine/relayer_test.go b/internal/relayengine/relayer_test.go
+index d458fe3cc..fdea1cbaf 100644
+--- a/internal/relayengine/relayer_test.go
++++ b/internal/relayengine/relayer_test.go
+@@ -550,19 +550,24 @@ func TestRelay_DropsAForwardWhoseRunLeftItsStop(t *testing.T) {
+ 		item  relayengine.Item
+ 		state shedengine.State
+ 		// halt is the halt key the run's status records, empty for none.
+-		halt        string
+-		found       bool
++		halt  string
++		found bool
++		// decided is whether the run awaits at an escalated round that already holds its circling decision.
++		decided     bool
+ 		wantForward bool
+ 	}{
+-		{"EscalationWhoseRunStillAwaitsGoesOut", notice, shedengine.StateAwaiting, "Code-Bouncer#1", true, true},
+-		{"EscalationWhoseRunAwaitsUnderNoHaltKeyGoesOut", notice, shedengine.StateAwaiting, "", true, true},
+-		{"EscalationWhoseRunAwaitsAtAnotherStopIsDropped", notice, shedengine.StateAwaiting, "Code-Bouncer#2", true, false},
+-		{"EscalationWhoseRunResumedIsDropped", notice, shedengine.StateRunning, "", true, false},
+-		{"EscalationWhoseRunHasNoStatusIsDropped", notice, "", "", false, false},
+-		{"EscalationPostWhoseRunResumedIsDropped", relayengine.Item{}, shedengine.StateRunning, "", true, false},
+-		{"HaltLineWhoseRunStillHaltsGoesOut", watch, shedengine.StateBlocked, "", true, true},
+-		{"HaltLineWhoseRunResumedIsDropped", watch, shedengine.StateRunning, "", true, false},
+-		{"NoticeWithNoEscalationStampGoesOut", unstamped, shedengine.StateRunning, "", true, true},
++		{"EscalationWhoseRunStillAwaitsGoesOut", notice, shedengine.StateAwaiting, "Code-Bouncer#1", true, false, true},
++		{"EscalationWhoseRunAwaitsUnderNoHaltKeyGoesOut", notice, shedengine.StateAwaiting, "", true, false, true},
++		{"EscalationWhoseRunAwaitsAtAnotherStopIsDropped", notice, shedengine.StateAwaiting, "Code-Bouncer#2", true, false, false},
++		{"EscalationWhoseRoundIsDecidedGoesOut", notice, shedengine.StateAwaiting, "Code-Bouncer#1", true, true, true},
++		{"EscalationWhoseRunResumedIsDropped", notice, shedengine.StateRunning, "", true, false, false},
++		{"EscalationWhoseRunHasNoStatusIsDropped", notice, "", "", false, false, false},
++		{"EscalationPostWhoseRunResumedIsDropped", relayengine.Item{}, shedengine.StateRunning, "", true, false, false},
++		{"HaltLineWhoseRunStillHaltsGoesOut", watch, shedengine.StateBlocked, "", true, false, true},
++		{"HaltLineWhoseRunStillAwaitsItsDecisionGoesOut", watch, shedengine.StateAwaiting, "", true, false, true},
++		{"HaltLineWhoseEscalationIsDecidedIsDropped", watch, shedengine.StateAwaiting, "", true, true, false},
++		{"HaltLineWhoseRunResumedIsDropped", watch, shedengine.StateRunning, "", true, false, false},
++		{"NoticeWithNoEscalationStampGoesOut", unstamped, shedengine.StateRunning, "", true, false, true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -572,7 +577,7 @@ func TestRelay_DropsAForwardWhoseRunLeftItsStop(t *testing.T) {
+ 				if slug != runSlug {
+ 					t.Errorf("RunState(%q); want the run %q", slug, runSlug)
+ 				}
+-				return relayengine.RunStatus{State: tt.state, Halt: tt.halt}, tt.found, nil
++				return relayengine.RunStatus{State: tt.state, Halt: tt.halt, EscalationDecided: tt.decided}, tt.found, nil
+ 			}
+ 			module := w.newRelay()
+ 			w.tick(module)
+diff --git a/internal/relayengine/settled.go b/internal/relayengine/settled.go
+index 9ba834c09..ad8995f1f 100644
+--- a/internal/relayengine/settled.go
++++ b/internal/relayengine/settled.go
+@@ -31,6 +31,9 @@ func (m *Relay) dropSettledStop(item Item) bool {
+ // it has left that stop once the run no longer awaits or its status records a halt key other than the stamp's.
+ // A status that records no halt key is judged by its state alone.
+ // A run-watch line telling a halted run has left it once the run is no longer blocked, failed or awaiting.
++// So has a run-watch line whose run still awaits at an escalated round that already holds a circling decision:
++// the decision is on record, and the run's status shows the resume only once the row runs again.
++// A run post or run notice is not judged by that decision, so the hand-back of an arbiter that handed on still goes out.
+ // A run with no status has left either.
+ // A question is never judged, since its asker waits for the answer,
+ // and a state that does not read judges nothing, so the item still goes out.
+@@ -62,6 +65,9 @@ func (m *Relay) settledStop(item Item) bool {
+ 	if !found || !slices.Contains(standing, status.State) {
+ 		return true
+ 	}
++	if item.Kind == KindRunWatch && status.State == shedengine.StateAwaiting && status.EscalationDecided {
++		return true
++	}
+ 	return stampedHalt != "" && status.Halt != "" && status.Halt != stampedHalt
+ }
+ 
+diff --git a/internal/shedadapters/circling.go b/internal/shedadapters/circling.go
+index 610c159ee..f4e14e0f9 100644
+--- a/internal/shedadapters/circling.go
++++ b/internal/shedadapters/circling.go
+@@ -278,6 +278,26 @@ func PendingEscalationCause(runDir string) (cause EscalationCause, briefPath str
+ 	return cause, briefPath, pending, err
+ }
+ 
++// DecidedEscalation reports whether the run directory's latest round is escalated and holds a circling decision.
++// The decision may be settled or not.
++// A run directory with no round is not decided, nor is a latest round with no escalation record.
++// A malformed escalation record or decision file is returned as its error.
++func DecidedEscalation(runDir string) (bool, error) {
++	round, err := LatestRound(runDir)
++	if err != nil || round == 0 {
++		return false, err
++	}
++	_, _, escalated, err := readEscalation(runDir, round)
++	if err != nil || !escalated {
++		return false, err
++	}
++	_, _, _, decided, err := readCirclingDecision(runDir, round)
++	if err != nil {
++		return false, fmt.Errorf("shedadapters: circling decision %s: %w", circlingDecisionPath(runDir, round), err)
++	}
++	return decided, nil
++}
++
+ // pendingEscalation reads the pending escalation of runDir's latest round, returning its round, cause and brief path.
+ func pendingEscalation(runDir string) (round int, cause EscalationCause, briefPath string, pending bool, err error) {
+ 	round, err = ResolveRound(runDir, func(n int) string { return filepath.Base(roundReviewPath(runDir, n)) })
+diff --git a/internal/shedadapters/circling_test.go b/internal/shedadapters/circling_test.go
+index 801a4d40f..95dd44452 100644
+--- a/internal/shedadapters/circling_test.go
++++ b/internal/shedadapters/circling_test.go
+@@ -463,7 +463,7 @@ func TestReadCirclingDecision(t *testing.T) {
+ const escalationRecord = "---\nround: 1\ncause: budget\n---\nbrief\n"
+ 
+ // TestPendingCirclingDecision pins PendingCirclingDecision over each layout of the latest round.
+-// It pins PendingEscalation over the same layouts.
++// It pins PendingEscalation and DecidedEscalation over the same layouts.
+ func TestPendingCirclingDecision(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -482,6 +482,8 @@ func TestPendingCirclingDecision(t *testing.T) {
+ 		wantEscalationMalformed bool
+ 		// wantCause is PendingEscalationCause's cause; empty where nothing is pending.
+ 		wantCause EscalationCause
++		// wantDecided is DecidedEscalation's result, whose error is expected exactly where wantEscalationMalformed is.
++		wantDecided bool
+ 	}{
+ 		{name: "no round", noRound: true},
+ 		{name: "no decision file"},
+@@ -498,11 +500,13 @@ func TestPendingCirclingDecision(t *testing.T) {
+ 			escalationFile: escalationRecord,
+ 			decisionFile:   "---\nround: 1\ndecision: accept\ncause: budget\nsettled: false\n---\n",
+ 			want:           true,
++			wantDecided:    true,
+ 		},
+ 		{
+ 			name:           "escalated with a settled decision",
+ 			escalationFile: escalationRecord,
+ 			decisionFile:   "---\nround: 1\ndecision: accept\ncause: budget\nsettled: true\n---\n",
++			wantDecided:    true,
+ 		},
+ 		{name: "malformed escalation record", escalationFile: "not frontmatter\n", wantEscalationMalformed: true},
+ 	}
+@@ -544,6 +548,11 @@ func TestPendingCirclingDecision(t *testing.T) {
+ 				t.Errorf("PendingEscalationCause cause = %q; want %q", cause, tt.wantCause)
+ 			}
+ 
++			decided, decidedErr := DecidedEscalation(dir)
++			if decided != tt.wantDecided || (decidedErr != nil) != tt.wantEscalationMalformed {
++				t.Errorf("DecidedEscalation = (%v, %v); want (%v, an error %v)", decided, decidedErr, tt.wantDecided, tt.wantEscalationMalformed)
++			}
++
+ 			got, err := PendingCirclingDecision(dir)
+ 			if tt.wantErrPath {
+ 				if err == nil || !strings.Contains(err.Error(), circlingDecisionPath(dir, 1)) {
