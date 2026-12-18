@@ -105,11 +105,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T54 | `draft` **Burler fork audit fails a run on a push to a bare repository the fork created in the same command** | [`burler-fork-audit-bare-repo-push`](design-burler-fork-audit-bare-repo-push.md) | darn · light | T30<br>T46<br>T47 |  |  | 3m<br>0m | burler, process |
 
-## Bugs (1)
+## Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **The dobby runs in the orch pane scope, is OOM-killed with it, and nobody restarts it**<br>• A dobby started from the orch pane shares its 8 GiB cap with every batten run; at 09:20 the kernel killed it and the queue stood 2h20m. | [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md) |  | 4m<br>3m | dobby, orch |
+| B2 |  | **A triage line the dobby starts on a live triage strand can go undelivered**<br>• After a beam stop and start, the triage agent idled with an empty line while the dobby counted it running. | [`triage-line-undelivered`](design-triage-line-undelivered.md) |  | 0m<br>0m | dobby |
 
 ## Enhancements (1)
 
