@@ -1,6 +1,6 @@
 # Make a self-driven beam root-driven again
 
-`beam-to-root-driven` · Task · enhancement, dobby, orch, cli · starting · Open-Window
+`beam-to-root-driven` · Task · enhancement, dobby, orch, cli · starting · Seed-IDE
 
 `lym adopt <slug>` makes a root-driven beam self-driven: it records an owner, and `lym beam start` then runs the beam's own dobby and orch.
 Nothing does the reverse, so a self-driven beam stays self-driven for the rest of its life.
