@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:08:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:08:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 tenter-bump-v0-12-0
+
+- 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
+- 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
 
 ## hubforge-batten-beam-board-fab
 
@@ -43,10 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-
-## T23 tenter-bump-v0-12-0
-
-- 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
 
 ## triage-line-undelivered
 
