@@ -983,7 +983,7 @@
       "isolated": false,
       "brief": "Research: does a higher -p and GOMAXPROCS shorten a whole-tree tier2 call on Neve without slowing the agents.",
       "body": "## Question\n\nNeve runs each gate tier with `-p=4` and `GOMAXPROCS=4` on 12 threads when the farm is not reachable,\nwhich is the common case whenever Septim is down (`docs/research/finalize-webster-gate-time.md`, finding 4).\nFind whether a higher value shortens a whole-tree tier2 call on Neve without slowing the agents' work beside it.\n\n## Caps\n\n- Three settings: `-p=4`/`GOMAXPROCS=4`, `-p=6`/`GOMAXPROCS=6` and `-p=8`/`GOMAXPROCS=8`.\n- One whole-tree tier2 call per setting on Neve with `--host local`, at most one repeat each, six calls at most.\n- The calls run from the run's own worktree, one at a time, at a moment when the hub runs at most two other runs; the report notes how many ran.\n- Times are compared only between these calls on the same machine.\n- No change to the gate's config or code.\n\n## Report\n\nThe report lands under `docs/research/` as the run's commit.\nIt gives each setting's wall time, CPU time and processes from `lym gate report`,\nand the load of other runs during each call, and recommends a value or none.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-17T15:12:20Z",
       "revised": "2026-12-17T15:12:20Z",
       "released": "2026-12-17T15:12:38Z",
