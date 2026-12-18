@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:57:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:57:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 dobby-pass-wave-followup-004f87
+
+- 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
 
 ## dobby-pass-wave-cpu
 
