@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The dobby spawns no pass for a run with nothing to do**<br>• Every 30 s the dobby spawns a batten run and two batten step processes per run, about two cores on Neve | [`dobby-pass-wave-cpu`](design-dobby-pass-wave-cpu.md) | darn · solid | Darn-Write | neve | `A [1]` | 30m<br>30m | dobby, batten |
+| T4 | **The dobby spawns no pass for a run with nothing to do**<br>• Every 30 s the dobby spawns a batten run and two batten step processes per run, about two cores on Neve | [`dobby-pass-wave-cpu`](design-dobby-pass-wave-cpu.md) | darn · solid | Darn-Write | neve | `A [1]` | 31m<br>30m | dobby, batten |
 | T35 | **Cut the import closure every test pulls in through tmuxkit**<br>• 273 of 274 test packages import tmuxkit, so a change to lymdirs, fsx or logger runs the whole tree. | [`tmuxkit-closure-cut`](design-tmuxkit-closure-cut.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 17h<br>17h | testkit, gate |
 | T38 | **Read remote URLs and repository config in process**<br>• git config --list and remote get-url are 20 percent of the heavy test packages git processes, and run in production too. | [`git-lookups-in-process`](design-git-lookups-in-process.md) | darn | Code-Burler-Fix | neve | `A [1]` | 17h<br>17h | git, gate |
 | T39 | **Count I/O, page faults and context switches per test package**<br>• CPU time rises with load; add kernel child counts that hold across machines and loads to costkit. | [`costkit-kernel-counts`](design-costkit-kernel-counts.md) | darn | Darn-Write | neve | `B [2]` | 17h<br>17h | testkit, gate |
@@ -97,7 +97,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Two autonomy levels, the table that says who takes a step, and the carry-over of hubs at off** | [`autonomy-two-levels`](design-autonomy-two-levels.md)<br>[Sketch](decision-autonomy-two-levels.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>22h | dobby, reconcile, config, drift, loom, profiles, fabric, board, reed, shed, arbiter, orch, heddle, pattern, docs |
-| T34 | **The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails**<br>• A deploy copies the verified lym to the farm through a login path that runs no lym, starts the server, checks it serves, and restores the previous lym when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid | Describe | neve | `A [1]` | 23h<br>17h | farm, deploy, docs |
+| T34 | **The caller pushes a new lym to its farm over SSH, checks it, and swaps back when it fails**<br>• A deploy copies the verified lym to the farm through a login path that runs no lym, starts the server, checks it serves, and restores the previous lym when it does not | [`farm-release-swap-back`](design-farm-release-swap-back.md) | darn · solid | PR-Review | neve | `A [1]` | 23h<br>17h | farm, deploy, docs |
 
 ### Layer A (3)
 
@@ -138,7 +138,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | `draft` **Keep a farm's running release the caller does not hold** | [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md) | darn · solid |  |  |  | 6m<br>5m | farm, deploy |
+| T21 | `draft` **Keep a farm's running release the caller does not hold** | [`farm-release-swa-followup-73d2f5`](design-farm-release-swa-followup-73d2f5.md) | darn · solid |  |  |  | 6m<br>6m | farm, deploy |
 
 ### Operator steps (1)
 
@@ -179,7 +179,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **lym shuttle run has no --skill, so a hand-started session loses every plugin**<br>• With claude.session_scope on, a session started by lym shuttle run preloads no skill, so every plugin is off | [`shuttle-run-no-skill-flag`](design-shuttle-run-no-skill-flag.md) | darn · light | Describe | neve | `A [1]` | 23h<br>23h | shuttle |
-| T40 | **Settle the stencil texts that disagree and guard against new copies** | [`stencil-repeats-settle`](design-stencil-repeats-settle.md) | darn | landing · Finalize | neve | `A [1]` | 16h<br>16h | stencil, pattern |
+| T40 | **Settle the stencil texts that disagree and guard against new copies** | [`stencil-repeats-settle`](design-stencil-repeats-settle.md) | darn | landing · Finalize | neve | `A [1]` | 17h<br>17h | stencil, pattern |
 | T50 | **A bench never waits for a quiet machine** | [`bench-never-waits-for-quiet`](design-bench-never-waits-for-quiet.md) | darn · speed | landing · Finalize | neve | `B [2]` | 1h<br>1h | heddle |
 
 ### Layer A (3)
@@ -188,7 +188,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Raddle filing line claims a parked task when none is** | [`raddle-filed-line-false-park`](design-raddle-filed-line-false-park.md) | darn · light | T10 |  |  | 1d<br>1d | loom |
 | T14 | **Let the listing hub orch run lym drift defer on a sandbox hub**<br>• A run session of a listing hub is admitted, tented or not; the orch stays refused | [`drift-defer-parent-only`](design-drift-defer-parent-only.md) | darn | T10 |  |  | 1d<br>1h | drift |
-| T41 | **Let every stencil include a fragment** | [`stencil-fragment-includes`](design-stencil-fragment-includes.md) | darn | T40 |  |  | 16h<br>16h | stencil |
+| T41 | **Let every stencil include a fragment** | [`stencil-fragment-includes`](design-stencil-fragment-includes.md) | darn | T40 |  |  | 17h<br>17h | stencil |
 
 ### Layer B (3)
 
@@ -196,7 +196,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Ending a run held at a writer question hangs** | [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md) | darn · solid | T10<br>T24<br>T37 |  |  | 1h<br>1h | fabric, batten |
 | T30 | **Burler fixer: guard instruction follows the scoper, and an unbuildable design finding goes to the parent** | [`guards-refused-scoper-none`](design-guards-refused-scoper-none.md) | darn · solid | T15<br>T10 |  |  | 1d<br>1d | gate, burler, shed |
-| T42 | **State the rules writers and reviewers share once** | [`stencil-shared-review-rules`](design-stencil-shared-review-rules.md) | darn | T41 |  |  | 16h<br>16h | stencil |
+| T42 | **State the rules writers and reviewers share once** | [`stencil-shared-review-rules`](design-stencil-shared-review-rules.md) | darn | T41 |  |  | 17h<br>17h | stencil |
 
 ### Layer C (1)
 
@@ -269,4 +269,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 33m<br>33m |  |
+| F2 |  | **Decide how a tented .NET build gets its worker-node pipe and NuGet reads** | [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md) |  | 34m<br>33m |  |
