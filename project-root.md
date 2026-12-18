@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Raddle proposals refuse a cross-hub depends_on**<br>• raddle-propose finds depends-unknown for a <hub>:<slug> wait the board itself holds | [`raddle-cross-hub-depends`](design-raddle-cross-hub-depends.md) | darn · solid | Describe | neve | `B [2]` | 2h<br>2h | board |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3h<br>3h | dobby |
-| T10 | **Review fix proposed a login-file placement that tenter refuses** | [`review-fix-login-file-rule`](design-review-fix-login-file-rule.md) | darn · light | Drift-Verify | neve | `B [2]` | 5m<br>4m | burler, stencil |
+| T10 | **Review fix proposed a login-file placement that tenter refuses** | [`review-fix-login-file-rule`](design-review-fix-login-file-rule.md) | darn · light | Code-Bouncer | neve | `B [2]` | 5m<br>4m | burler, stencil |
 
 ## Layer A (1)
 
