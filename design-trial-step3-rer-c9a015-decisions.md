@@ -1,12 +1,18 @@
-# Decide what follows the second rerun of tenter trial step 3
+# Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind
 
-`trial-step3-rer-c9a015-decisions` · Note · feature
+`trial-step3-rer-c9a015-decisions` · Note · research, shuttle
 
-Report: `docs/research/trial-step3-rer-1b9c97-decisions.md`.
+Rerun step 3 of the tenter trial on `cs` once `tent-local-tcp-blocks-vstest` has landed and its release is deployed.
+The last report is `docs/research/trial-step3-rer-1b9c97-decisions.md`: `cs` was red because no .NET test ran in a tent, while `sbone` and `lyt` were green and keep tenting on.
 
-Findings that ask for a decision:
+## Steps
 
-- No .NET test runs inside a tent: the shipped policy denies the loopback bind vstest needs (filed as `tent-local-tcp-blocks-vstest`).
-- A tented session overruns the `session_bytes` budget, as the `cs` orch reported (filed as `tent-session-bytes-overrun`).
-- Step 3 is still owed on `cs`, whose tenting is off and whose cancelled run keeps its pair: whether to rerun it once the tent lets the test host bind.
-- `sbone` and `lyt` are left with tenting on: whether they stay so.
+1. Check that the deployed lym holds the policy with `network.local_tcp: allow`.
+2. Remove the cancelled run `cs-quantity-isnegative` and its pair on `cs`.
+3. Turn `shuttle.tenting` on in `cs` with `lym config shuttle --layer default --set tenting=true` from its prime.
+4. Run step 3 on `cs` as the earlier report did: one task, one run, no repeats.
+5. If the tented tests fail again, turn `tenting` off on `cs` and record the failure.
+
+## Report
+
+A new report under `docs/research/` naming the outcome, any refusal or test failure text, and the load during each call.
