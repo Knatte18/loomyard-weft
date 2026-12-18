@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-18 19:58 UTC; every age below is as of then.
+Rendered 2026-12-18 19:59 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -102,9 +102,9 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 ### Features (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Rerun tenter trial step 3 once the write probe is fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) |  | 0m<br>0m |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F2 |  | **Rerun tenter trial step 3 once the write probe is fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | T4<br>B1 |  | 0m<br>0m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (21)
 

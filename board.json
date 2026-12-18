@@ -972,12 +972,15 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "trial-step3-rerun-cs-sbone",
+        "tent-probe-private-home"
+      ],
       "isolated": false,
       "brief": "Step 3 is still red on cs and sbone; lyt has tenting off",
       "body": "Report: `docs/research/trial-step3-rerun-cs-sbone.md`.\n\nFindings that ask for a decision:\n\n- Every tented start is refused on tenter v0.13.0: the write probe takes a directory of the private home for the host directory (note `tent-probe-private-home`).\n- Step 3 is still owed on `cs` and `sbone`, and `lyt` has `shuttle.tenting` off: whether to rerun it, and turn `lyt` on again, once the probe is fixed.",
       "created": "2026-12-18T19:58:58Z",
-      "revised": "2026-12-18T19:58:58Z",
+      "revised": "2026-12-18T19:59:01Z",
       "project": "closed-area",
       "filed_by": "trial-step3-rerun-cs-sbone"
     }
