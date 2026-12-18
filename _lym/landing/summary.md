@@ -1,44 +1,51 @@
-# Restart a triage agent whose line never reached its idle session
+# Restart a triage agent whose line never reached its session
 
-The triage agent's start returns as soon as its deferred prompt line has been sent.
-After that the start process exits, and nothing waits on the run.
-Only a waited run types a dropped prompt line again, in its held-turn-end and lost-prompt checks.
-So when the provider drops a line that the send read as submitted, the agent sits idle with an empty attempt directory until its deadline.
-The dobby counts it as running the whole time, and every line it would take is held behind it.
+The triage agent's start returns once its deferred prompt line has been sent, and nothing waits on the run after that.
+Only a waited run types a dropped prompt line again.
+So when the provider drops a line that the send read as submitted, the agent sits idle until its deadline.
+The dobby counts it as running the whole time, and the line it was given goes nowhere.
 
-The dobby now checks this on each tick.
-While the agent has written no report and is before its deadline, the dobby asks whether its session reads idle with the prompt line never having started a turn.
+The dobby now checks for this on each tick, while the agent has written no report and is before its deadline.
+A line is undelivered when no turn of it has started and the session reads idle, or holds a draft in its input box.
 Once every reading has said so for two minutes (`triageLineGrace`), the dobby restarts the agent.
-It ends the agent the usual way, marking the triage record ended before it stops the strand, and then removes the record with the line's notes left unmarked.
-For a triage line it also sets the owed flag, so the same tick hands the line on again and a new agent starts over the notes that are still fresh.
-A sweep line needs no flag, because its notes were never recorded as swept.
+It marks the triage record ended, stops the strand and removes the record, without marking the notes the agent took.
+For a triage line it also sets the owed flag, so the line is handed on again and a new agent takes it.
+A sweep line needs no flag: the notes its agent took are recorded as swept only when an agent concludes,
+so a later sweep takes them again.
+If a write fails after the strand has stopped, the next tick finishes the restart.
 
 - `shuttleengine.Runner.PromptTaken` reads from a run's record and events file whether its deferred prompt line has started a turn.
-  It uses the same turn-start match that `Run.DeliverPendingPrompt` uses.
-  A run with no deferred line reads as taken.
-  So does a run on an engine that parses no session signals, because nothing would show the line's turn.
+  A run with no deferred line reads as taken, and so does a run on an engine that parses no session signals.
 - `beamcli` connects the new `TriageAgentDeps.LineUndelivered` seam to `PromptTaken` and `SessionIdle`.
-  The line counts as undelivered only when the prompt has not started a turn and the session reads idle.
-- `dobbyengine` does the restart in `restartUndeliveredTriageAgent`, which `concludeTriageAgent` calls before the deadline when no report exists.
+- `dobbyengine` does the restart in `restartUndeliveredTriageAgent`, which `concludeTriageAgent` calls.
+- `docs/overview.md` and the package docs describe the restart.
 
 ## Design decisions
 
-- The fix restarts the agent instead of typing the line again into the same session.
-  A fresh session does not depend on the state of the pane that dropped the line.
-  The restart also reuses the existing conclude and start paths instead of adding a send path into a strand nothing owns.
-- The grace period and the count of restarts are kept in the daemon's memory only.
-  A dobby restart starts the grace period again, and no record format changes.
+- The agent is restarted rather than sent the line again.
+  A fresh session does not depend on the state of the pane that dropped the line,
+  and the restart reuses the existing conclude and start paths.
+- Any draft counts, because the probe says only that the box holds one, not what it says.
+  An operator who leaves text unsent for two minutes in the pane of an agent that has not started its line gets it restarted.
 - Restarts are capped at two (`triageLineRestarts`), counted since a line was last read as taken.
-  Past the cap the agent stays until its deadline, which hands the line on to the orch as before.
-  This stops a provider that keeps dropping lines from causing a loop of restarts.
+  Past the cap the agent stays until its deadline, which hands the line on to the orch, and the dobby logs this once per strand.
+- The grace period and the restart count are kept in the dobby's memory only, so a dobby restart starts both again.
+  No record format changes.
 - A failed reading is logged once per episode and changes nothing.
-  This includes a strand that has died, since the session probe then fails.
 
 ## To check by hand
 
-The dropped line was seen on a live session and cannot be reproduced on demand.
-The new test in `TestTriageAgent` feeds the dobby a reading that says the line was undelivered.
-Nothing here ran `PromptTaken` against a real session's events file.
+- The restart condition, at `restartUndeliveredTriageAgent` and its call in `concludeTriageAgent`
+  (`internal/dobbyengine/triageagent.go`):
+  it covers every triage agent before its deadline, not only one whose line was started on an already-live strand.
+  Each start opens a fresh strand through `StartNamed`, so that narrower condition would never be met.
+- The guards against restarting a working agent, in `internal/dobbyengine/triageagent_test.go`
+  and `internal/shuttleengine/startprompt_test.go`:
+  confirm that the tests pin that a taken line is never restarted, that a taken reading resets the cap,
+  and that `PromptTaken` matches only the prompt line's own turn.
+- The dropped line was seen on a live session.
+  The dobby's tests feed it made-up readings, and `PromptTaken`'s tests use a fake engine's events file.
+  Neither `PromptTaken` nor the draft reading was run against a real session.
 
 ## Merge danger
 
