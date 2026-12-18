@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "76e53a333c86260c3fd7a3ca338712f5",
+    "sessionId": "555cc7e8-3714-4234-a0b5-60559360c554",
+    "engine": "claude",
+    "spawnedAt": "2026-12-18T12:34:22Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/.lym/shuttle/4efef6b2c0dc2f0658c67959749ed90c",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/.lym/shuttle/4efef6b2c0dc2f0658c67959749ed90c/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/stencil-shared-code-rules/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-18T12:35:28Z",
+    "verdict": "passed"
+  }
+]
