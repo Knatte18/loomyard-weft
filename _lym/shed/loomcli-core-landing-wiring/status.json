@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
-  "entered_row": "Code-Burler-Review",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Burler-Review → goto",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -221,6 +220,30 @@
       "output": "",
       "at": "2026-12-18T12:23:48Z",
       "by": "orch"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/loomcli-core-landing-wiring/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-18T12:30:46Z",
+      "started_at": "2026-12-18T12:23:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-18T12:30:46.185046536Z",
+          "end": "2026-12-18T12:30:46.185501107Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-18T12:30:46.236024015Z",
+          "end": "2026-12-18T12:30:46.236410969Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
