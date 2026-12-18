@@ -6,7 +6,7 @@ On Septim:
 
 1. Settings → Windows Update → Pause updates, for as long as Septim stands on overnight, so no update restarts it at night:
    a Windows farm that reboots to the sign-in screen serves nothing until you sign in.
-2. In `%UserProfile%\.wslconfig`, under `[wsl2]`, set `memory=48GB`; WSL takes half the 64 GB by default, and swap is 0.
+2. In `%UserProfile%\.wslconfig`, under `[wsl2]`, set `memory=32GB` (operator, 2026-12-18); swap is 0.
    Then run `wsl --shutdown`, and after it `schtasks /run /tn "lym farm logon"` once step 3 has registered that task.
 3. Once Septim's WSL runs the release with `lym peer start` (`lym version` there names c24da7b61 or later),
    run `lym peer start` inside the distribution as your own user.
