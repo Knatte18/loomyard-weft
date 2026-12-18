@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-18T08:16:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## dobby-pass-wave-cpu
+
+- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
+- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
+- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
+
 ## farm-skipped-tes-followup-03762e
 
 - 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
@@ -96,12 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
 - 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
 - 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
-
-## T4 dobby-pass-wave-cpu
-
-- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
-- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
-- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
 
 ## shuttle-run-no-skill-flag
 
