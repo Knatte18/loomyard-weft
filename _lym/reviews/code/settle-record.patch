@@ -1,0 +1,665 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 763dfff57..b6f5a6eb9 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -447,7 +447,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/viewcli/             the `lym view` CLI command (`open`, `serve`) and the hubs it hands the hub view
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+-├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row, its config write rules and its tenting gate, the host runner of a row's lym child and the in-process reader of a sandbox task's records
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row, its config write rules and its tenting gate, the host runner of a row's lym child and the in-process reader of a sandbox task's records
+ ├── internal/sandboxcli/          the `lym sandbox` command, which reads its command line into a request of `internal/sandboxhub`'s table and runs the admitted row, or inside a tent sends the request to its hub's strand broker
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the Go caches the policy's env names, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 05c90d049..159a271ed 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -401,6 +401,8 @@ and leaves the rest of the report as it was.
+   a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
+   a revive now names each session it leaves stopped, with the way out, and tells the orch above its run;
+   the commit refused under an approved policy met a `lym` binary replaced while tenter started, which is now started again;
++  the orch of a hub that lists a sandbox hub may now defer a run's drift baseline there,
++  on the host and through the strand broker;
+   nothing has yet acted on the other findings; `lyt` pause, resume and a hub restart are green and a tenting-on run took 6.6 min against 5.3 min off,
+   while step 3 is red on `cs` and `sbone`, where no tented writer could commit before the host git policy was approved;
+   after the approval a tented dotnet build failed the gate on `cs`, and on `sbone` the commit was refused again;
+diff --git a/docs/research/area-trial-sandboxes-round-3.md b/docs/research/area-trial-sandboxes-round-3.md
+index 872f25e28..b91b63650 100644
+--- a/docs/research/area-trial-sandboxes-round-3.md
++++ b/docs/research/area-trial-sandboxes-round-3.md
+@@ -10,6 +10,8 @@ outcome: >-
+   a hub's reconcile now removes a `{skip_file}` argument left in its drift commands and tells the hub's orch;
+   a revive now names each session it leaves stopped, with the way out, and tells the orch above its run;
+   the commit refused under an approved policy met a `lym` binary replaced while tenter started, which is now started again;
++  the orch of a hub that lists a sandbox hub may now defer a run's drift baseline there,
++  on the host and through the strand broker;
+   nothing has yet acted on the other findings.
+ ```
+ 
+diff --git a/internal/creelconfig/template.yaml b/internal/creelconfig/template.yaml
+index 5f37994b0..71088455b 100644
+--- a/internal/creelconfig/template.yaml
++++ b/internal/creelconfig/template.yaml
+@@ -2,5 +2,5 @@
+ trusted_hubs: []
+ # body bytes the hub's tented senders may post to Slack, through the relay or to another machine, in one UTC day; a post that would pass it is refused
+ tented_slack_daily_bytes: 1048576
+-# shortnames of the hubs of this machine this hub owns as sandboxes; this hub's run sessions may write their hub-wide config, bar creel.yaml, create tasks on their boards, pause, resume and revive their runs, and defer a run's drift baseline
++# shortnames of the hubs of this machine this hub owns as sandboxes; this hub's run sessions may write their hub-wide config, bar creel.yaml, create tasks on their boards, pause, resume and revive their runs, and defer a run's drift baseline, which the hub's orch, numbered or not, may also do
+ sandbox_hubs: []
+diff --git a/internal/driftcli/amend.go b/internal/driftcli/amend.go
+index 5645c83f7..65fb53c97 100644
+--- a/internal/driftcli/amend.go
++++ b/internal/driftcli/amend.go
+@@ -110,14 +110,14 @@ func readEntriesFile(path string) (string, error) {
+ 
+ // callerBy runs the caller check of verb in this worktree's run and returns who the caller is for a record.
+ // It returns the operator for an unnamed shell and the run's parent otherwise.
+-// For `defer` alone it also admits a run session of a hub that owns this hub as a sandbox.
++// For `defer` alone it also admits a run session or an orch of a hub that owns this hub as a sandbox.
+ func (w *worktree) callerBy(verb string) (string, error) {
+ 	strand := os.Getenv(agentname.StrandNameEnv)
+ 	orchsAbove := func() ([]hubgeom.Parent, error) { return hubgeom.OrchChainAbove(w.location) }
+ 	parent := func() (hubgeom.Parent, error) { return orchcli.NearestLiveParent(w.location) }
+ 	sandbox := func() (bool, error) { return false, nil }
+ 	if verb == "defer" {
+-		sandbox = func() (bool, error) { return sandboxhub.RunMayWrite(strand, w.location.HubPath) }
++		sandbox = func() (bool, error) { return sandboxhub.MayDefer(strand, w.location.HubPath) }
+ 	}
+ 	if err := checkParentCaller(verb, strand, orchsAbove, parent, sandbox); err != nil {
+ 		return "", err
+diff --git a/internal/driftcli/doc.go b/internal/driftcli/doc.go
+index eb427331f..1b9990a26 100644
+--- a/internal/driftcli/doc.go
++++ b/internal/driftcli/doc.go
+@@ -48,7 +48,8 @@
+ // it passes when it is an orch on the run's beam chain above the pair, or the orch the pair's notices go to;
+ // it is refused, naming the parent and the operator's shell, when it is another session;
+ // a chain or parent that cannot be resolved refuses a caller neither one admits, naming the error.
+-// `defer` alone also admits a session that sandboxhub.RunMayWrite permits for the worktree's hub.
++// `defer` alone also admits a session that sandboxhub.MayDefer permits for the worktree's hub:
++// a run session or an orch of a hub that lists this hub in its sandbox list.
+ // It counts that session as the run's parent.
+ // A permit that cannot be read refuses the caller, naming the cause.
+ // Bound: the check rests on the strand name and on the shell guard that refuses setting lym's strand variables.
+diff --git a/internal/sandboxcli/cli.go b/internal/sandboxcli/cli.go
+index 302db57f4..968fd11aa 100644
+--- a/internal/sandboxcli/cli.go
++++ b/internal/sandboxcli/cli.go
+@@ -28,7 +28,8 @@ func Command() *cobra.Command {
+ 		Short: "run one admitted lym verb on a hub your hub owns as a sandbox",
+ 		Long: fmt.Sprintf(`sandbox runs one row of a closed table of lym verbs on the sandbox hub
+ <shortname>, which %s of the caller's hub lists. Only a run
+-session of that hub may call it, never on its own hub.
++session of that hub may call it, never on its own hub; an orch of that hub,
++numbered or not, may send the drift defer row alone.
+ 
+ Reads are admitted whatever the sandbox's tenting. Writes are admitted only
+ while the tenting of the sandbox's prime is on, bar the one write that turns it
+diff --git a/internal/sandboxcli/doc.go b/internal/sandboxcli/doc.go
+index 41b019a68..d9c23dffa 100644
+--- a/internal/sandboxcli/doc.go
++++ b/internal/sandboxcli/doc.go
+@@ -1,4 +1,5 @@
+-// Package sandboxcli is the `lym sandbox` verb: a run session drives a hub its own hub owns as a sandbox.
++// Package sandboxcli is the `lym sandbox` verb: a run session drives a hub its own hub owns as a sandbox,
++// and an orch of that hub defers a drift baseline there.
+ //
+ // `lym sandbox <shortname> <verb path> [<slug>] [<payload>] [flags]` reads its command line into a typed request.
+ // The request names one row of internal/sandboxhub's table.
+diff --git a/internal/sandboxhub/doc.go b/internal/sandboxhub/doc.go
+index 7dcb5c4f5..90953f25f 100644
+--- a/internal/sandboxhub/doc.go
++++ b/internal/sandboxhub/doc.go
+@@ -10,6 +10,8 @@
+ // They are also a pause, resume or revive of its runs, and the deferral of a run's drift baseline.
+ // The permit leaves a hub's creel.yaml refused, since its lists would let an owner run reach its own hub.
+ // A run session is a session whose strand name carries a task slug; its shortname names the hub it runs in.
++// The deferral alone is also permitted to an orch of the owning hub, numbered or not, in the prime too.
++// Every other session of the owning hub's prime stays refused.
+ // A shortname resolves per machine, so a sandbox hub is one beside the owning hub on the same machine.
+ // The hub written must be the one the machine record holds under its shortname, so another clone of a sandbox is not one.
+ // Like the refusals it lifts, the permit guards a mistaken write, not a determined agent:
+@@ -21,7 +23,8 @@
+ // A row names a lym verb path, where it runs, whether it writes, the slug and payload it takes and the flags it admits.
+ // A request is typed: the target's shortname, the row, the slug, the payload and the declared flags' values.
+ // It never carries an argv, an environment, a directory or a key.
+-// The judge admits a request only for a run session whose own hub lists the target, never the session's own hub.
++// The judge admits a request only from a hub whose list names the target, never from the target itself:
++// for a run session on every row, and for an orch on a row marked as one it sends, which `drift defer` alone is.
+ // It refuses an undeclared flag and a flag that names a file.
+ // It admits a slug only as the plain name of a task worktree that the sandbox's fabric lists on this machine.
+ // A config row with none of its print, resolved, set and unset flags is refused, so no editor opens.
+diff --git a/internal/sandboxhub/judge.go b/internal/sandboxhub/judge.go
+index 8395d69a3..4ca02009b 100644
+--- a/internal/sandboxhub/judge.go
++++ b/internal/sandboxhub/judge.go
+@@ -75,7 +75,7 @@ type Admission struct {
+ 
+ // Admit reads the host facts for req on this machine and judges req from caller, the placed strand name, on them.
+ func Admit(caller string, req Request) (Admission, error) {
+-	return Judge(caller, req, ReadFacts(caller, req.Target))
++	return Judge(caller, req, ReadFacts(caller, req))
+ }
+ 
+ // Judge admits req from caller, a strand name, on facts, or refuses it naming the way forward.
+@@ -85,7 +85,7 @@ func Judge(caller string, req Request, facts Facts) (Admission, error) {
+ 	if err != nil {
+ 		return Admission{}, err
+ 	}
+-	if err := judgeCaller(caller, req.Target, facts); err != nil {
++	if err := judgeCaller(caller, row, req.Target, facts); err != nil {
+ 		return Admission{}, err
+ 	}
+ 	if facts.HubPathErr != nil {
+@@ -147,9 +147,10 @@ func rowOf(req Request) (Row, error) {
+ }
+ 
+ // judgeCaller refuses a caller whose own hub is target, or that is no run session of a hub listing target.
+-func judgeCaller(caller, target string, facts Facts) error {
++// On a row an orch sends it also admits an orch of a hub listing target.
++func judgeCaller(caller string, row Row, target string, facts Facts) error {
+ 	listKey := creelconfig.KeyName(creelconfig.SandboxHubsKey)
+-	permitted, err := Permits(caller, target, func(string) ([]string, error) { return facts.Sandboxes, facts.SandboxesErr })
++	permitted, err := permits(caller, target, row.OrchSends, func(string) ([]string, error) { return facts.Sandboxes, facts.SandboxesErr })
+ 	if errors.Is(err, hubregistry.ErrUnresolved) {
+ 		return fmt.Errorf("sandbox: read %s of the caller's hub: %w", listKey, err)
+ 	}
+@@ -163,8 +164,10 @@ func judgeCaller(caller, target string, facts Facts) error {
+ 	switch {
+ 	case target == "":
+ 		return fmt.Errorf("sandbox: the request names no sandbox hub; way forward: name a shortname that %s of your hub lists", listKey)
+-	case err != nil || name.Slug == "":
+-		return fmt.Errorf("sandbox: the caller %q is no run session of a hub, and only a run session drives its hub's sandboxes; way forward: run the verb itself in the prime of the hub %s", caller, target)
++	case err != nil || !sessionAdmitted(name, row.OrchSends):
++		return fmt.Errorf("sandbox: the caller %q is no run session of a hub, and only a run session drives its hub's sandboxes, "+
++			"bar an orch of that hub, which sends %s alone; way forward: run the verb itself in the prime of the hub %s",
++			caller, strings.Join(OrchRows(), ", "), target)
+ 	case name.Shortname == target:
+ 		return fmt.Errorf("sandbox: %s is the caller's own hub, which is never its own sandbox; way forward: run the verb itself, or ask your parent session to", target)
+ 	}
+@@ -285,18 +288,22 @@ func childArgs(row Row, req Request) []string {
+ 	return args
+ }
+ 
+-// ReadFacts reads on this machine what Judge needs for a request from caller, a strand name, on the hub target.
+-// It reads the target's worktrees and tenting only once the caller's sandbox list permits the target.
+-// It checks that the Bolt record of the hub the machine records under target reads that shortname.
++// ReadFacts reads on this machine what Judge needs for req from caller, a strand name.
++// It reads the caller's sandbox list only for a run session, or for an orch on a row an orch sends.
++// It reads the target's worktrees and tenting only once that list permits the target.
++// It checks that the Bolt record of the hub the machine records under the target reads that shortname.
+ // A read that fails is kept as its fact's error, for Judge to refuse with.
+-func ReadFacts(caller, target string) Facts {
++func ReadFacts(caller string, req Request) Facts {
+ 	var facts Facts
++	orchAdmitted := OrchMaySend(req.Row)
+ 	name, err := agentname.Parse(caller)
+-	if err != nil || name.Slug == "" {
++	if err != nil || !sessionAdmitted(name, orchAdmitted) {
+ 		return facts
+ 	}
++	target := req.Target
+ 	facts.Sandboxes, facts.SandboxesErr = recordedSandboxes(name.Shortname)
+-	if permitted, _ := Permits(caller, target, func(string) ([]string, error) { return facts.Sandboxes, facts.SandboxesErr }); !permitted {
++	sandboxesOf := func(string) ([]string, error) { return facts.Sandboxes, facts.SandboxesErr }
++	if permitted, _ := permits(caller, target, orchAdmitted, sandboxesOf); !permitted {
+ 		return facts
+ 	}
+ 	facts.HubPath, facts.HubPathErr = recordedHub(target)
+diff --git a/internal/sandboxhub/judge_test.go b/internal/sandboxhub/judge_test.go
+index 3e36dd083..b85823569 100644
+--- a/internal/sandboxhub/judge_test.go
++++ b/internal/sandboxhub/judge_test.go
+@@ -4,6 +4,7 @@
+ package sandboxhub_test
+ 
+ import (
++	"cmp"
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
+@@ -57,14 +58,29 @@ func TestJudge(t *testing.T) {
+ 	unrecorded := tented
+ 	unrecorded.HubPathErr = errors.New("the hub at that path records another shortname")
+ 
++	deferRequest := sandboxhub.Request{Target: "lyt", Row: "drift defer", Slug: "some-task"}
+ 	tests := []struct {
+-		name  string
+-		req   sandboxhub.Request
+-		facts sandboxhub.Facts
++		name string
++		// caller is the request's strand name; empty stands for runCaller.
++		caller string
++		req    sandboxhub.Request
++		facts  sandboxhub.Facts
+ 		// wantArgs is the admitted child's argv; wantRefusal, when set, a phrase of the refusal instead.
+ 		wantArgs    []string
+ 		wantRefusal string
+ 	}{
++		{name: "DeferFromThePrimeOrchOfTheListingHub", caller: "ly:orch", facts: tented, req: deferRequest,
++			wantArgs: []string{"drift", "defer", "--", "some-task"}},
++		{name: "DeferFromANumberedPrimeOrchOfTheListingHub", caller: "ly:orch-2", facts: tented, req: deferRequest,
++			wantArgs: []string{"drift", "defer", "--", "some-task"}},
++		{name: "WriteOfAnotherRowFromThePrimeOrch", caller: "ly:orch", facts: tented,
++			req:         sandboxhub.Request{Target: "lyt", Row: "board upsert", Payload: `{"slug":"trial"}`},
++			wantRefusal: "which sends drift defer alone"},
++		{name: "DeferFromAPrimeStrandThatIsNoOrch", caller: "ly:planner", facts: tented, req: deferRequest,
++			wantRefusal: "is no run session of a hub"},
++		{name: "DeferFromThePrimeOrchOnAHubTheListLacks", caller: "ly:orch", facts: tented,
++			req:         sandboxhub.Request{Target: "other", Row: "drift defer", Slug: "some-task"},
++			wantRefusal: "does not list other"},
+ 		{name: "ReadOnUntentedSandbox", facts: untented,
+ 			req:      sandboxhub.Request{Target: "lyt", Row: "board list"},
+ 			wantArgs: []string{"board", "list", "--"}},
+@@ -150,7 +166,7 @@ func TestJudge(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			admission, err := sandboxhub.Judge(runCaller, tt.req, tt.facts)
++			admission, err := sandboxhub.Judge(cmp.Or(tt.caller, runCaller), tt.req, tt.facts)
+ 
+ 			if tt.wantRefusal != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantRefusal) {
+diff --git a/internal/sandboxhub/sandboxhub.go b/internal/sandboxhub/sandboxhub.go
+index 2a9efe62d..0a83646fe 100644
+--- a/internal/sandboxhub/sandboxhub.go
++++ b/internal/sandboxhub/sandboxhub.go
+@@ -1,5 +1,6 @@
+-// sandboxhub.go holds the permit: whether a run session of one hub may write another hub of the machine as a sandbox,
+-// and the reads of the machine record of hubs and of the owning hub's sandbox list it rests on.
++// sandboxhub.go holds the permit: whether a run session of one hub may write another hub of the machine as a sandbox.
++// It also holds whether an orch of the hub may defer a drift baseline there.
++// It holds the reads of the machine record of hubs and of the owning hub's sandbox list the permit rests on.
+ 
+ package sandboxhub
+ 
+@@ -23,8 +24,16 @@ import (
+ // It reports false and reads no list for a name that does not parse or carries no task slug.
+ // It does the same for an empty target and for a target that is the session's own hub.
+ func Permits(strandName, target string, sandboxesOf func(owner string) ([]string, error)) (bool, error) {
++	return permits(strandName, target, false, sandboxesOf)
++}
++
++// permits reports whether strandName may write target as a sandbox.
++// The session's hub must list target in its sandbox list and must not be target itself.
++// It admits a session with a task slug, and with orchAdmitted also an orch, numbered or not.
++// sandboxesOf answers the sandbox list of the hub of a shortname, and its error is returned.
++func permits(strandName, target string, orchAdmitted bool, sandboxesOf func(owner string) ([]string, error)) (bool, error) {
+ 	name, err := agentname.Parse(strandName)
+-	if err != nil || name.Slug == "" || target == "" || name.Shortname == target {
++	if err != nil || !sessionAdmitted(name, orchAdmitted) || target == "" || name.Shortname == target {
+ 		return false, nil
+ 	}
+ 	sandboxes, err := sandboxesOf(name.Shortname)
+@@ -34,7 +43,13 @@ func Permits(strandName, target string, sandboxesOf func(owner string) ([]string
+ 	return slices.Contains(sandboxes, target), nil
+ }
+ 
+-// RunMayWrite reports Permits for a write into the hub at hubPath.
++// sessionAdmitted reports whether name is a session the permit covers: a run session, or with orchAdmitted also an orch.
++func sessionAdmitted(name agentname.Name, orchAdmitted bool) bool {
++	return name.Slug != "" || (orchAdmitted && agentname.MatchesRole(name.Role, agentname.RoleOrch))
++}
++
++// RunMayWrite reports whether strandName may write the hub at hubPath as a sandbox.
++// It admits a session with a task slug whose own hub lists that hub's shortname, never a session of that hub itself.
+ // It reads that hub's shortname from its Bolt record; a hub with none is no sandbox.
+ // It reads the sandbox list from the creel.yaml of the session's hub.
+ // The machine record of hubs under the per-user state directory locates that hub by shortname.
+@@ -42,8 +57,33 @@ func Permits(strandName, target string, sandboxesOf func(owner string) ([]string
+ // A state directory, record or config that does not read is an error naming its cause.
+ // A listed shortname the record does not hold at hubPath, as its one hub, is an error too.
+ func RunMayWrite(strandName, hubPath string) (bool, error) {
++	return mayWrite(strandName, hubPath, Permits)
++}
++
++// MayDefer reports whether strandName may defer the drift baseline of a run of the hub at hubPath.
++// It admits a run session or an orch, numbered or not, of a hub whose sandbox list names that hub's shortname.
++// It never admits a session of that hub itself.
++// The list, the shortname and the machine record of hubs are read as for any other sandbox write,
++// and a read that fails is an error naming its cause.
++func MayDefer(strandName, hubPath string) (bool, error) {
++	return mayWrite(strandName, hubPath, permitsWithOrch)
++}
++
++// permitsWithOrch reports whether strandName may write target as a sandbox, admitting an orch beside a task session.
++// The session's hub must list target in its sandbox list and must not be target itself.
++// sandboxesOf answers the sandbox list of the hub of a shortname, and its error is returned.
++func permitsWithOrch(strandName, target string, sandboxesOf func(owner string) ([]string, error)) (bool, error) {
++	return permits(strandName, target, true, sandboxesOf)
++}
++
++// mayWrite reports whether strandName may write the hub at hubPath as a sandbox.
++// permit judges the strand name against that hub's shortname and the sandbox list of the strand's own hub.
++// A permitted write is still an error unless the machine record holds that shortname at hubPath.
++func mayWrite(strandName, hubPath string,
++	permit func(strandName, target string, sandboxesOf func(owner string) ([]string, error)) (bool, error),
++) (bool, error) {
+ 	target, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(hubPath))
+-	permitted, err := Permits(strandName, target, recordedSandboxes)
++	permitted, err := permit(strandName, target, recordedSandboxes)
+ 	if err != nil || !permitted {
+ 		return false, err
+ 	}
+diff --git a/internal/sandboxhub/sandboxhub_test.go b/internal/sandboxhub/sandboxhub_test.go
+index b1c9a6621..93f5f38d6 100644
+--- a/internal/sandboxhub/sandboxhub_test.go
++++ b/internal/sandboxhub/sandboxhub_test.go
+@@ -112,7 +112,7 @@ func TestChildStatus(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRunMayWrite drives the decision over hubs on disk.
++// TestRunMayWrite drives the write and deferral decisions over hubs on disk.
+ // It reads a machine record of hubs, Bolt shortname records and a creel.yaml.
+ // It is not parallel: it sets the per-user state directory through the environment.
+ func TestRunMayWrite(t *testing.T) {
+@@ -161,11 +161,18 @@ func TestRunMayWrite(t *testing.T) {
+ 		name       string
+ 		strandName string
+ 		hubPath    string
+-		want       bool
++		// deferral asks MayDefer instead of RunMayWrite.
++		deferral bool
++		want     bool
+ 		// wantErr is a text the error holds, its way forward for a refusal; empty for no error.
+ 		wantErr string
+ 	}{
+ 		{name: "RunOfOwnerWritesListedSandbox", strandName: "ly:some-task:darn", hubPath: sandbox, want: true},
++		{name: "RunOfOwnerDefersInListedSandbox", strandName: "ly:some-task:darn", hubPath: sandbox, deferral: true, want: true},
++		{name: "OrchOfOwnerDefersInListedSandbox", strandName: "ly:orch", hubPath: sandbox, deferral: true, want: true},
++		{name: "OrchOfOwnerWritesListedSandbox", strandName: "ly:orch", hubPath: sandbox},
++		{name: "PrimeStrandOfOwnerThatIsNoOrchDefers", strandName: "ly:planner", hubPath: sandbox, deferral: true},
++		{name: "OrchOfOwnerDefersInUnlistedHub", strandName: "ly:orch", hubPath: other, deferral: true},
+ 		{name: "RunOfOwnerOnUnlistedHub", strandName: "ly:some-task:darn", hubPath: other},
+ 		{
+ 			name: "SecondCloneOfAListedSandbox", strandName: "ly:some-task:darn", hubPath: secondClone,
+@@ -179,10 +186,15 @@ func TestRunMayWrite(t *testing.T) {
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			got, err := sandboxhub.RunMayWrite(tt.strandName, tt.hubPath)
++			check, checkName := sandboxhub.RunMayWrite, "RunMayWrite"
++			if tt.deferral {
++				check, checkName = sandboxhub.MayDefer, "MayDefer"
++			}
++
++			got, err := check(tt.strandName, tt.hubPath)
+ 
+ 			if got != tt.want || (err == nil) != (tt.wantErr == "") || (err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
+-				t.Errorf("RunMayWrite(%q, %s) = %v, %v; want %v and an error holding %q", tt.strandName, tt.hubPath, got, err, tt.want, tt.wantErr)
++				t.Errorf("%s(%q, %s) = %v, %v; want %v and an error holding %q", checkName, tt.strandName, tt.hubPath, got, err, tt.want, tt.wantErr)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/sandboxhub/table.go b/internal/sandboxhub/table.go
+index 98eba6e15..b10a523e7 100644
+--- a/internal/sandboxhub/table.go
++++ b/internal/sandboxhub/table.go
+@@ -1,10 +1,11 @@
+ // table.go holds the closed table of lym verbs a run session drives on a sandbox hub and the flags each row admits.
+-// It also renders the help text from them.
++// It marks the rows an orch of the owning hub may send, and renders the help text from the table.
+ 
+ package sandboxhub
+ 
+ import (
+ 	"fmt"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -73,6 +74,8 @@ type Row struct {
+ 	PayloadLabel string
+ 	// Flags are the flags the row admits; every other flag is refused.
+ 	Flags []FlagSpec
++	// OrchSends marks a row that an orch of the owning hub, numbered or not, may send as well as its run sessions.
++	OrchSends bool
+ }
+ 
+ // Row ids the judge treats apart, and the flags it reads, by their long names.
+@@ -122,7 +125,7 @@ var table = []Row{
+ 		Flags: []FlagSpec{{Name: "grace", Kind: FlagSingle}, {Name: "hold", Kind: FlagSingle}, whyFlag}},
+ 	{ID: "tender resume", Place: PlacePrime, Writes: true, Slug: NeedOptional, SlugIsArgument: true, Flags: []FlagSpec{whyFlag}},
+ 	{ID: "tender revive", Place: PlacePrime, Writes: true, Slug: NeedOptional, SlugIsArgument: true},
+-	{ID: "drift defer", Place: PlacePrime, Writes: true, Slug: NeedRequired, SlugIsArgument: true},
++	{ID: "drift defer", Place: PlacePrime, Writes: true, Slug: NeedRequired, SlugIsArgument: true, OrchSends: true},
+ 	{ID: "loom resume", Place: PlaceTaskWorktree, Writes: true, Slug: NeedRequired,
+ 		Flags: []FlagSpec{{Name: "no-wait", Kind: FlagSwitch}, whyFlag}},
+ }
+@@ -132,6 +135,22 @@ func Rows() []Row {
+ 	return append([]Row(nil), table...)
+ }
+ 
++// OrchMaySend reports whether an orch of the owning hub may send a request of the row whose verb path is id.
++func OrchMaySend(id string) bool {
++	return slices.ContainsFunc(table, func(row Row) bool { return row.ID == id && row.OrchSends })
++}
++
++// OrchRows answers the verb paths of the rows an orch of the owning hub may send, in table order.
++func OrchRows() []string {
++	var ids []string
++	for _, row := range table {
++		if row.OrchSends {
++			ids = append(ids, row.ID)
++		}
++	}
++	return ids
++}
++
+ // FlagKindOf answers the kind of the flag name among the rows whose verb path is id, and whether any of them declares it.
+ // It serves a caller that parses a command line before it knows which of the config verb's two rows a request takes.
+ func FlagKindOf(id, name string) (FlagKind, bool) {
+@@ -216,7 +235,9 @@ func HelpText() string {
+ 	for _, rule := range configRules() {
+ 		fmt.Fprintf(&text, "  - %s\n", rule)
+ 	}
+-	text.WriteString("\nA flag no row declares, and any flag that names a file, is refused.\n")
++	text.WriteString("\nA run session of the owning hub may send every row; an orch of that hub sends " +
++		strings.Join(OrchRows(), ", ") + " alone.\n")
++	text.WriteString("A flag no row declares, and any flag that names a file, is refused.\n")
+ 	text.WriteString("A slug is admitted only as the plain name of a started task's worktree.\n")
+ 	text.WriteString("A records <path> opens with one of: " + strings.Join(recordsRoots, ", ") + "; with no path the row lists them.\n")
+ 	return text.String()
+diff --git a/internal/strandbroker/decide.go b/internal/strandbroker/decide.go
+index ab516bb94..24947f255 100644
+--- a/internal/strandbroker/decide.go
++++ b/internal/strandbroker/decide.go
+@@ -27,7 +27,8 @@ type callerScope struct {
+ // A start also refuses a role, spec or gated kind the typed request set does not admit.
+ // A start or relaunch is refused while tenting is off or no tenter is found.
+ // A git request is refused in the prime, and where it would reach past what the caller's own branch admits.
+-// A sandbox request is refused from the prime and from an orchestrator, and where the sandbox judge refuses its row.
++// A sandbox request is refused from a strand of the prime that is no orchestrator.
++// It is refused from an orchestrator for a row no orchestrator sends, and where the sandbox judge refuses its row.
+ func Decide(verb string, caller Record, req Request, facts Facts) (Action, error) {
+ 	switch verb {
+ 	case VerbGit:
+@@ -37,7 +38,7 @@ func Decide(verb string, caller Record, req Request, facts Facts) (Action, error
+ 		}
+ 		return scope.decideGit(req)
+ 	case VerbSandbox:
+-		scope, err := sandboxCallerScope(caller, facts)
++		scope, err := sandboxCallerScope(caller, req, facts)
+ 		if err != nil {
+ 			return Action{}, err
+ 		}
+@@ -78,10 +79,9 @@ func checkBrokerPeer(facts Facts) error {
+ 
+ // newCallerScope parses the caller's name and finds its own worktree.
+ func newCallerScope(caller Record, facts Facts) (callerScope, error) {
+-	name, err := agentname.Parse(caller.Name)
++	name, err := parseCallerName(caller)
+ 	if err != nil {
+-		return callerScope{}, refuse(RuleCaller, fmt.Sprintf("the caller's strand name %q does not parse: %v", caller.Name, err),
+-			"start the strand again under a valid name")
++		return callerScope{}, err
+ 	}
+ 	orch := name.Role == agentname.RoleOrch
+ 	if !orch && name.Slug == "" {
+@@ -89,6 +89,21 @@ func newCallerScope(caller Record, facts Facts) (callerScope, error) {
+ 			fmt.Sprintf("the caller %s is neither an orchestrator nor a task strand with a slug", caller.Name),
+ 			"ask from the orchestrator or from a strand of a task worktree")
+ 	}
++	return placeCallerScope(caller, name, orch, facts)
++}
++
++// parseCallerName parses the caller's strand name, refusing one that does not parse.
++func parseCallerName(caller Record) (agentname.Name, error) {
++	name, err := agentname.Parse(caller.Name)
++	if err != nil {
++		return agentname.Name{}, refuse(RuleCaller, fmt.Sprintf("the caller's strand name %q does not parse: %v", caller.Name, err),
++			"start the strand again under a valid name")
++	}
++	return name, nil
++}
++
++// placeCallerScope finds the caller's own worktree, refusing a caller whose worktree the hub does not hold.
++func placeCallerScope(caller Record, name agentname.Name, orch bool, facts Facts) (callerScope, error) {
+ 	scope := callerScope{record: caller, name: name, orch: orch, facts: facts}
+ 	own, found := scope.worktreeByPath(caller.Worktree)
+ 	if !found {
+diff --git a/internal/strandbroker/decide_test.go b/internal/strandbroker/decide_test.go
+index 038014f3b..970218baf 100644
+--- a/internal/strandbroker/decide_test.go
++++ b/internal/strandbroker/decide_test.go
+@@ -1,4 +1,5 @@
+-// decide_test.go covers the broker's rules of placement, scope, start spec and git request, over hand-built facts.
++// decide_test.go covers the broker's rules of placement, scope, start spec, git and sandbox request.
++// It runs them over hand-built facts.
+ 
+ package strandbroker_test
+ 
+@@ -511,6 +512,18 @@ func TestDecide(t *testing.T) {
+ 			want: servedSandbox("loom", "status", "--")},
+ 		{name: "SandboxFromThePrimeOrchRefused", verb: strandbroker.VerbSandbox, caller: orchMain,
+ 			req: sandboxReq("sb", "board list", "", ""), facts: sandboxHost, wantRule: strandbroker.RuleCaller},
++		{name: "SandboxDeferFromThePrimeOrchServed", verb: strandbroker.VerbSandbox, caller: orchMain,
++			req: sandboxReq("sb", "drift defer", "t1", ""), facts: sandboxHost,
++			want: wantAction{worktree: "main", starter: "ly:orch", owner: lymcwd.BoltDirName, sandboxArgs: []string{"drift", "defer", "--", "t1"}}},
++		{name: "SandboxDeferFromANumberedPrimeOrchServed", verb: strandbroker.VerbSandbox,
++			caller: record("ly:orch-2", "/hub/main", "", "%1", 101),
++			req:    sandboxReq("sb", "drift defer", "t1", ""), facts: sandboxHost,
++			want: wantAction{worktree: "main", starter: "ly:orch-2", owner: lymcwd.BoltDirName, sandboxArgs: []string{"drift", "defer", "--", "t1"}}},
++		{name: "SandboxDeferFromAPrimeStrandThatIsNoOrchRefused", verb: strandbroker.VerbSandbox,
++			caller: record("ly:planner", "/hub/main", "", "%1", 101),
++			req:    sandboxReq("sb", "drift defer", "t1", ""), facts: sandboxHost, wantRule: strandbroker.RuleCaller},
++		{name: "SandboxDeferFromThePrimeOrchOnAHubTheListLacksRefused", verb: strandbroker.VerbSandbox, caller: orchMain,
++			req: sandboxReq("other", "drift defer", "t1", ""), facts: sandboxHost, wantRule: strandbroker.RuleSandbox, wantWay: "ask the operator to add other"},
+ 		{name: "SandboxFromATaskOrchRefused", verb: strandbroker.VerbSandbox, caller: orchA,
+ 			req: sandboxReq("sb", "board list", "", ""), facts: sandboxHost, wantRule: strandbroker.RuleCaller},
+ 		{name: "SandboxFromAProgramRefused", verb: strandbroker.VerbSandbox, caller: taskA,
+diff --git a/internal/strandbroker/decidesandbox.go b/internal/strandbroker/decidesandbox.go
+index 8085184f5..23ca8fae5 100644
+--- a/internal/strandbroker/decidesandbox.go
++++ b/internal/strandbroker/decidesandbox.go
+@@ -6,22 +6,36 @@ import (
+ 	"fmt"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ )
+ 
+-// sandboxCallerScope places the caller of a sandbox request, refusing any caller but a task strand outside the prime.
++// sandboxCallerScope places the caller of a sandbox request.
++// It admits a task strand outside the prime.
++// It admits an orchestrator, numbered or not, unless the request names a row an orchestrator does not send.
+ // It refuses a platform that cannot place callers and a program sender first.
+-func sandboxCallerScope(caller Record, facts Facts) (callerScope, error) {
++func sandboxCallerScope(caller Record, req Request, facts Facts) (callerScope, error) {
+ 	if err := checkBrokerPeer(facts); err != nil {
+ 		return callerScope{}, err
+ 	}
+-	scope, err := newCallerScope(caller, facts)
++	name, err := parseCallerName(caller)
+ 	if err != nil {
+ 		return callerScope{}, err
+ 	}
+-	if scope.orch || scope.own.Slug == "" {
++	orch := agentname.MatchesRole(name.Role, agentname.RoleOrch)
++	if orch && req.Sandbox != nil && !sandboxhub.OrchMaySend(req.Sandbox.Row) {
+ 		return callerScope{}, refuse(RuleCaller,
+-			fmt.Sprintf("%s is no task strand, and only a task strand drives a sandbox hub its own hub lists", caller.Name),
++			fmt.Sprintf("%s is an orchestrator, which drives a sandbox hub its own hub lists with %s alone",
++				caller.Name, strings.Join(sandboxhub.OrchRows(), ", ")),
++			"send that row, send the request from a strand of a task worktree, or run the verb from a host shell")
++	}
++	scope, err := placeCallerScope(caller, name, orch, facts)
++	if err != nil {
++		return callerScope{}, err
++	}
++	if !orch && scope.own.Slug == "" {
++		return callerScope{}, refuse(RuleCaller,
++			fmt.Sprintf("%s is no task strand, and only a task strand or an orchestrator drives a sandbox hub its own hub lists", caller.Name),
+ 			"send the request from a strand of a task worktree, or run the verb from a host shell")
+ 	}
+ 	return scope, nil
+diff --git a/internal/strandbroker/doc.go b/internal/strandbroker/doc.go
+index e57f52b1b..af7895f32 100644
+--- a/internal/strandbroker/doc.go
++++ b/internal/strandbroker/doc.go
+@@ -57,9 +57,12 @@
+ // Each of these operations is refused while HEAD is off its branch or a git operation is unfinished there.
+ // A commit whose pathspecs reach a nested repository or gitlink is refused.
+ //
+-// A sandbox request is admitted only from a task strand placed outside the prime whose own hub lists the target.
++// A sandbox request is admitted only from a strand of a hub that lists the target.
++// The strand is a task strand placed outside the prime, or an orchestrator, numbered or not and in the prime too.
++// An orchestrator is admitted for a row the table marks as its own alone.
+ // internal/sandboxhub's judge decides that from creel.sandbox_hubs, on the placed name.
+-// An orchestrator, a strand of the prime and a target that is the caller's own hub are refused.
++// An orchestrator on any other row is refused.
++// So are every other strand of the prime and a target that is the caller's own hub.
+ // The judge's refusal of a row, flag, slug or payload becomes the broker's, with its way forward.
+ //
+ // # Handler
+diff --git a/internal/strandbroker/handler.go b/internal/strandbroker/handler.go
+index dc1374464..3c6bc02bd 100644
+--- a/internal/strandbroker/handler.go
++++ b/internal/strandbroker/handler.go
+@@ -109,10 +109,10 @@ func (h *Handler) Serve(ctx context.Context, verb string, peer creelengine.Broke
+ 	}
+ 	if brokerVerb == VerbSandbox && req.Sandbox != nil {
+ 		// Decide runs the caller check again; running it first keeps a refused caller from any read of the target hub.
+-		if _, err := sandboxCallerScope(caller, facts); err != nil {
++		if _, err := sandboxCallerScope(caller, req, facts); err != nil {
+ 			return nil, err
+ 		}
+-		facts.Sandbox = sandboxhub.ReadFacts(caller.Name, req.Sandbox.Target)
++		facts.Sandbox = sandboxhub.ReadFacts(caller.Name, req.Sandbox.hubRequest())
+ 	}
+ 	action, err := Decide(brokerVerb, caller, req, facts)
+ 	if err != nil {
+diff --git a/pattern/PATTERN-strand-broker.md b/pattern/PATTERN-strand-broker.md
+index 2aed87ddb..dc45fc511 100644
+--- a/pattern/PATTERN-strand-broker.md
++++ b/pattern/PATTERN-strand-broker.md
+@@ -28,7 +28,8 @@ for a caller placed by its kernel credentials and its pane's identity record, ne
+ - An orchestrator lists, ends and relaunches the strands of its own worktree and of every worktree it parents.
+ - A `git` request acts only in the caller's own worktree, for a records commit or pull in its own pair's records worktree,
+   or for a board commit or pull in the hub's Bolt checkout, and every one from the prime is refused.
+-- A `sandbox` request is admitted only from a task strand placed outside the prime, as its own section states.
++- A `sandbox` request is admitted only from a task strand placed outside the prime,
++  or from an orchestrator for a row the table marks as one it sends, as its own section states.
+ - No request carries a key, a command line, an argv or an environment,
+   or caller text bar what its kind states:
+   `fabric-merge`'s step and `merge-stage`'s paths, the git request's commit message and pathspecs,
+@@ -77,9 +78,12 @@ or an error when the daemon stops before the child's end.
+ - Its caller text is the target's shortname, the row's verb path, the slug, the payload, the declared flags' values
+   and, for the records row, a path relative to its root.
+   It carries no argv, environment, directory or key.
+-- It is admitted only for a task strand placed outside the prime whose own hub lists the target in `creel.sandbox_hubs`,
+-  judged by `sandboxhub.Permits` on the placed name.
+-  An orchestrator, a strand of the prime, a program sender, a peer in no pane and the caller's own hub are refused.
++- It is admitted only for a strand of a hub that lists the target in `creel.sandbox_hubs`, judged by
++  `internal/sandboxhub`'s judge on the placed name:
++  a task strand placed outside the prime, or, for `drift defer`, the one row the table marks as an orchestrator's,
++  an orchestrator, numbered or not and in the prime too.
++  An orchestrator on any other row, every other strand of the prime, a program sender, a peer in no pane
++  and the caller's own hub are refused.
+   A request sent to another hub's daemon is refused there by placement, since that daemon's reed holds no pane of the caller.
+ - The host builds the child's argv as the row's verb path and declared flags, then `--`, then the positionals the row's verb takes.
+   No caller text reaches a shell, a pane or a config key.
