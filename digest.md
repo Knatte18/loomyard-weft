@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:36:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:36:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gitshim-faster-c-followup-2ceaf8
+
+- 12-18 06:36 run-start by ly:DOBBY: started the run's first pass
+- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: released, status draft → none
+- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
+- 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
+- 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
 ## T47 fork-git-guard-heredoc-data
 
@@ -591,13 +599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: depends_on, because triage of note arras-hint-lacks-motif-reason: the waits its triage item names, open released tasks sharing the board label
 - 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note arras-hint-lacks-motif-reason: a lone bug note becomes a darn task, profile light for an ordinary change
 - 12-17 08:09 board-write by ly:orch: created B1 arras-hint-lacks-motif-reason (note)
-
-## T2 gitshim-faster-c-followup-2ceaf8
-
-- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: released, status draft → none
-- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
-- 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
-- 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
 ## tenter-check-slow-loose-objects
 
