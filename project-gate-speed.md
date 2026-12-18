@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-18 20:57 UTC; every age below is as of then.
+Rendered 2026-12-18 20:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 1d · Lane `fast` · Owner `neve`
@@ -13,21 +13,20 @@ The project measures where gate time goes, states the few-broad-tests rule once 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Broker smoke test fails under heavy load on its 3 s keep-warm cap** | [`creel-broker-smoke-load-flake`](design-creel-broker-smoke-load-flake.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 5h<br>4h | creel, testkit |
-| T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | landing · Finalize | neve | `B [2]` | 11h<br>6h | dobby, batten |
 
 ## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid |  |  |  | 8m<br>7m | dobby, batten |
+| T1 | `draft` **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid |  |  |  | 10m<br>9m | dobby, batten |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 11h<br>2h | dobby, batten |
+| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 12h<br>2h | dobby, batten |
