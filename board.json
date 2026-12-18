@@ -552,30 +552,6 @@
       "profile": "light"
     },
     {
-      "id": 2973,
-      "handle": "T31",
-      "slug": "step-loop-idle-s-followup-bb9e53",
-      "title": "Resume a StopFailure usage-limit stall at the limit's reset",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "A session whose turn ends on the provider's usage limit reads as idle-stalled with cause api-error. Claude's event parser yields no held turn end from a StopFailure line, so Wait never starts its usage-limit wait for such a stall. The session then stands until the run deadline, and nothing gives it the resume line at the reset.\nStart the usage-limit wait from the API-error session signal when the transcript shows a usage limit, so the stall is held until the reset and then re-sent once, as a held turn end's limit already is.\nThe ruling on finding F9 left this out of the stall-bound change because it widens that change into the usage-limit wait machinery.\n\nThe arbiter of run step-loop-idle-stalled-unbounded left this work outside the run when it ruled finding F9 of round 1 at Code-Bouncer: Accept the gap. A usage-limit stall stays out of the API-error stall bound, since no re-send or end before the limit's reset mends it, and the run deadline still bounds it. Keep the code as it is.\n",
-      "status": "done",
-      "created": "2026-12-17T09:03:27Z",
-      "revised": "2026-12-17T09:57:12Z",
-      "released": "2026-12-17T09:04:04Z",
-      "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
       "id": 2976,
       "handle": "P2",
       "slug": "gate-speed",
@@ -640,7 +616,6 @@
         "autonomy-board-module",
         "stall-watch-open-concerns",
         "account-cap-after-quota-reset",
-        "step-loop-idle-s-followup-bb9e53",
         "farm-slots-from-approval",
         "peer-start-root-steps",
         "peer-service-pairing",
@@ -711,9 +686,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "step-loop-idle-s-followup-bb9e53"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "tenter v0.10.0's runNamespacesProbe (cli/namespace_linux.go) mounts its own binary by the path /proc/self/exe gives. Once an install renames a new lym over the running binary, that path reads \"\u003cpath\u003e (deleted)\" and cannot be mounted. A start under way then reports an enforced namespaces layer as missing.\nlym now starts tenter again for the check starts and the git runner (internal/tenting StartThroughReplacement). A session's own start in a pane, launched or revived through Confinement.Argv in internal/claudecli/machine.go, can still be refused in that window.\nEither make the probe independent of the binary's path in the tenter module, for example by mounting through /proc/self/exe or an fd to the open binary, or route pane starts through the same retry. Arbiter ruling on F1 of task tenting-approved-policy-refused.\n\nThe arbiter of run tenting-approved-policy-refused left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: The gap is accepted. Starting tenter again in the starts lym waits on, when its binary was replaced during the start, meets the Goal's \"fix that cause\" for the brokered commit within this repository. The probe's dependence on the binary's path, which also exposes pane launches and revivals, is left to the follow-up.\n",
