@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-autonomy-board-module.md)
 
-Depends on: [`run-relay-split`](design-run-relay-split.md)
-
 Filed from the Sketch `autonomy-full-module`.
 
 Takes: run-relay-split's module frame, which runs only at full and carries the release offers, the run relay that takes every line the module does not, and board-triage-start-verb's lym board triage start and its record. Code facts: the triage and sweep lines are in internal/dobbyengine/triage.go, the intake step and its memory in intake.go, and the tidy conclusion in tidy.go (settleTidy, tidyRemovesNotes); the intake verb is internal/boardcli/intakestart.go; the board has no admission by program name but the one run-relay-split adds for the relay.

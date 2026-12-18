@@ -2,7 +2,7 @@
 
 `raddle-approval-twice-to-orch` · Task · bug, dobby, loom
 
-Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`run-relay-split`](design-run-relay-split.md), [`autonomy-board-module`](design-autonomy-board-module.md)
+Depends on: [`stall-watch-open-concerns`](design-stall-watch-open-concerns.md), [`autonomy-board-module`](design-autonomy-board-module.md)
 
 ## Seen
 
