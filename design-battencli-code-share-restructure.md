@@ -2,7 +2,7 @@
 
 `battencli-code-share-restructure` · Task · enhancement, batten, testkit
 
-Depends on: [`abandon-held-run-hangs`](design-abandon-held-run-hangs.md), [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
+Depends on: [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
 
 ## Seen
 
