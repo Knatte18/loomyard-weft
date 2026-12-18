@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:53:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:53:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 batten-fabric-test-restructure
+
+- 12-18 14:53 board-write by ly:orch: changed T2 batten-fabric-test-restructure: body
+- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
+- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
+- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## hubforge-batten-beam-board-fab
 
@@ -801,12 +808,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
 - 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-
-## T2 batten-fabric-test-restructure
-
-- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
-- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
-- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## F4 test-git-call-sources-decisions
 
