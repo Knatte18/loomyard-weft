@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Two carriers on one message (internal/creelengine/machinemail.go, machineinbound.go, lymnet/peerservice/mail.go, internal/slackengine/bridgeout.go): trace every order of take, deliver, refuse, settle and the hour timer across the link and the Slack relay, and settle whether a message can be delivered and also reported returned, lost, or stored twice."
+  - "Refusal against no-answer (internal/creelcli/peermail.go Deliver and Settle): for each error path, including record lookup, hub geometry, a daemon that is down and an IsDaemonRefusal result, is a transient condition ever sent to the peer as a refusal for good, or a failed settle ever swallowed as success?"
+  - "The two-minute handover (internal/slackengine/bridgeout.go linkCarriedMachines): does the meeting record's Linked and Mail state, and its Machine name, match what the engine calls the receiving machine, and what happens to mail, holds, notices and return reasons when the record is stale or the link carries nothing (receiving hub down, older peer, sending hub's daemon not reached)?"
+  - "Link concurrency and bounds (lymnet/peerservice/link.go, mail.go): host calls run on the link's reader and, under d.frames, on its writer; settle whether a slow or hung daemon can stall offers, releases or link shutdown, whether both sides can block on each other's sends, and whether frame size, answer queue and the mail rate hold for a well-behaved peer with many or large letters."
+  - "Version and approval edges (lymnet/farmwire/messages.go, peerservice/link.go): does mail flow only between sides that approve each other and both say they take mail, including after an approval changes on an open link, and does the sender address a delivered letter carries rest on the link's authenticated machine alone?"
+  - "Scope against the decision record (_lym/discussion/decision-record.md): it asks for a peer link when one reaches the machine and the Slack relay when none does, with the relay never retired. Check every user-facing wording, return reason, way-forward text, doc comment, docs/overview.md line and PATTERN change that still assumes the relay alone carries machine mail, or claims more for the link than the code does."
+  - "Tests (cmd/lym/machinemail_integration_test.go, lymnet/peerservice/meeting_integration_test.go, lymnet/testkit/netkit/machinemail.go, the engine and slackengine tests, the farm route guard allowance in cmd/lym/farmroute_enforcement_test.go): does each new behaviour have a test that fails without it, does the stand-in agree with the real carrier where it matters, and is the guard allowance no wider than needed?"
+---
+
+Seed pass for round 1. The decision record holds only the goal, with no decisions or acceptance criteria, and the run has no plan, so scope is measured against that goal and the operator decision quoted in it.
+The entries come from the diff's shape and name places and questions only.
