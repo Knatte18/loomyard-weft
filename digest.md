@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:42:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:42:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-fix-login-file-rule
 
+- 12-18 21:42 settle by ly:RELAY: batched the held-turn notice #9697 of ly:review-fix-login-file-rule:darn, because an answerer works on its question #9696
 - 12-18 21:42 settle by ly:RELAY: started an answerer for question #9696 from ly:review-fix-login-file-rule:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:40 board-write by ly:triage: changed T10 review-fix-login-file-rule: released, status draft → none, because Release of triage task made from its note.
