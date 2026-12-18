@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-18T10:54:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## bench-never-waits-for-quiet
+
+- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
+- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
+
 ## autonomy-two-levels
 
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
@@ -171,14 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
 - 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
-
-## bench-never-waits-for-quiet
-
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
-- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
 
 ## drift-defer-parent-only
 
