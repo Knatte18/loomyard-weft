@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:41:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:41:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bump-v0-12-0
 
+- 12-18 17:41 settle by ly:RELAY: relayed ly:orch's answer to question #9479 to ly:tenter-bump-v0-12-0:darn, because the orch answered the forward of the question
 - 12-18 17:41 settle by ly:orch: decision add: The bump waits for tenter to give a nested start a writable temp dir, because Option A breaks lym gate test and card-verify from every tented session, which is how runs gate; option B leaves a host dir that persists between starts and that a session can plant in for later builds.
 - 12-18 17:40 settle by ly:RELAY: handed question #9479 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The entry's body says to adapt every call site and remove lym-side workarounds the private /tmp and home make needless. It does not say whether gate tests run from inside a tented session may fail after the bump (A), whether the nested code run gets a per-run temp dir under ~/.cache/lym-agent (B), or whether the bump waits (C). The decision record's sections (Scope, Decisions, Constraints, Open risks) are empty, and the run has no plan. Option A drops a working capability and B widens what a session can plant for later builds, so the orch decides.
 - 12-18 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
