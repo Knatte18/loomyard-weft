@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## burler-fix-no-review-on-resume
 
+- 12-18 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #9619 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
 - 12-18 20:06 settle by ly:orch: decision add: Close as overtaken by d2661462a, because The writer traced the only counted-Stuck path from the fix row that archives the review to the gate-failed exit, which d2661462a fixes with a test; no other path is known, so the narrower reading is to close rather than widen scope.
 - 12-18 20:06 settle by ly:RELAY: handed question #9619 on to ly:orch, because the answerer escalated: The records do not answer whether the task is overtaken. The decision record has an empty Scope, Decisions and Acceptance criteria; its Goal repeats the entry body. The Goal's "What to do" offers two fixes: make the fixer find the accepted review, or make the first halt's way forward name goto to Code-Burler-Review. It does not say whether landed commit d2661462a already meets it. Closing the task as overtaken, or naming what remains, is a design and scope choice the record leaves open. The run has no plan under _lym/plan to settle it either. Hand the question to the orch.
 - 12-18 20:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
