@@ -1,0 +1,1788 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 97372c59b..9cbb92492 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -25,10 +25,10 @@ var fileLengthRoots = scankit.SourceRoots()
+ // A listed file may only shrink: its entry is lowered to its new count as it does,
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+-	"internal/battencli/arm.go":               1122,
+-	"internal/battencli/wire.go":              1699,
++	"internal/battencli/arm.go":               1107,
++	"internal/battencli/wire.go":              1691,
+ 	"internal/battenshed/innerrun.go":         1273,
+-	"internal/beamcli/dobbydeps.go":           1238,
++	"internal/beamcli/dobbydeps.go":           1137,
+ 	"internal/boardcli/cli.go":                1444,
+ 	"internal/boardengine/render.go":          1053,
+ 	"internal/boardengine/store.go":           1148,
+@@ -46,7 +46,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1063,
+ 	"internal/shedadapters/bouncer.go":        2272,
+-	"internal/sheddriver/drive.go":            1139,
++	"internal/sheddriver/drive.go":            1035,
+ 	"internal/shuttleengine/run.go":           1852,
+ 	"internal/shuttleengine/send.go":          1037,
+ 	"internal/shuttleengine/wait.go":          2153,
+diff --git a/docs/overview.md b/docs/overview.md
+index 222dc621c..46c098a2e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2281,7 +2281,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The parent worktree's dobby removes any done run itself, with its task branch.
+   It does so once its landing is counted, its notice decided, no `[run watch]` line of it is owed and its `beam.run_watch` has been read.
+   A run is one pass after another.
+-  `lym batten run <slug>` runs one pass and exits, started by the run's parent worktree's dobby or by hand.
++  The dobby that drives the run runs each pass inside its own process, one goroutine per pass.
++  `lym batten run <slug>` runs one pass by hand, in a process of its own, and exits.
+   A hand pass makes sure that dobby is live once it is over.
+   `lym beam land <slug>` starts no pass:
+   it writes a land request into the beam worktree's `.lym/beam/` directory from anywhere in the hub.
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index 5785880bc..d24ef29d6 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -18,7 +18,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+@@ -28,7 +27,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+-	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -258,19 +256,6 @@ func (c *battenCLI) armSeed(location *lymcwd.Location, runID, verb string) error
+ 	return nil
+ }
+ 
+-// registerSeededRun records the calling process as batten for runID in the hub's owner record, for verb "run" only.
+-// It runs once a seed agrees with this invocation or is written;
+-// a start refused before or at the seed registers nothing.
+-// A failed registration is logged and the run goes on.
+-func (c *battenCLI) registerSeededRun(location *lymcwd.Location, runID, verb string) {
+-	if verb != "run" {
+-		return
+-	}
+-	if err := runproc.Register(fabriclayout.RunProcDir(location.HubPath), runID, runproc.SelfRecord(runproc.RoleBatten)); err != nil {
+-		logger.Warn("battencli: could not register the batten process", "slug", runID, "error", err.Error())
+-	}
+-}
+-
+ // refuseBattenOwnDriverLLM refuses driver when it is shedrun.DriverLLM and BootstrapVerb is empty.
+ // Batten without a bootstrap verb cannot be driven by an LLM.
+ // BootstrapVerb is read from this package, because importing `internal/shedcli` here would create an import cycle.
+diff --git a/internal/battencli/bootstrapchild.go b/internal/battencli/bootstrapchild.go
+new file mode 100644
+index 000000000..52fca2a11
+--- /dev/null
++++ b/internal/battencli/bootstrapchild.go
+@@ -0,0 +1,57 @@
++// bootstrapchild.go runs the child that bootstraps the run of a task worktree.
++// Under a pass run in process that child is a registered process of the run.
++
++package battencli
++
++import (
++	"bytes"
++	"context"
++	"os/exec"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/runproc"
++)
++
++// runBootstrapChild runs cmd, the bootstrap child of the run slug, and waits for it.
++// Under a pass in a process of its own it is an ordinary child, which an end of the run's processes reaches through it.
++// Under a pass run in process no end signals the host,
++// so the child leads its own group and is registered in runProcDir while it runs.
++// Such a pass starts no child once a cancel of the run has begun, since the cancel's end may already be past.
++// A failed child returns an error carrying its captured output.
++func (c *battenCLI) runBootstrapChild(ctx context.Context, cmd *exec.Cmd, runProcDir, slug string) error {
++	// Captured, not discarded: the child's own envelope is the only diagnosis there is for a failed bootstrap.
++	var childOutput bytes.Buffer
++	cmd.Stdout = &childOutput
++	cmd.Stderr = &childOutput
++	// A process the child leaves behind may hold the output open after the child has ended.
++	cmd.WaitDelay = 5 * time.Second
++	logger.Debug("battencli: spawning loom session", "slug", slug, "dir", cmd.Dir)
++	if c.inProcess == nil {
++		runErr := cmd.Run()
++		logger.Debug("battencli: loom session wait complete", "slug", slug, "dir", cmd.Dir)
++		return childSpawnError(runErr, childOutput.String())
++	}
++
++	// The child leads its own group, as its run-process record says.
++	proc.Detach(cmd)
++	// The watch reads the cancel lock at intervals, so the lock is read once more here.
++	c.endPassOnCancel()
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	if err := cmd.Start(); err != nil {
++		return childSpawnError(err, "")
++	}
++	record := runproc.ChildRecord(cmd.Process.Pid, runproc.RoleBootstrap, cmd.Args)
++	if err := runproc.Register(runProcDir, slug, record); err != nil {
++		logger.Warn("battencli: could not register the loom bootstrap child", "slug", slug, "error", err.Error())
++	}
++	runErr := cmd.Wait()
++	if err := runproc.Remove(runProcDir, slug, record); err != nil {
++		logger.Warn("battencli: could not remove the loom bootstrap child's record", "slug", slug, "error", err.Error())
++	}
++	logger.Debug("battencli: loom session wait complete", "slug", slug, "dir", cmd.Dir)
++	return childSpawnError(runErr, childOutput.String())
++}
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index cf19e0cab..746475d2e 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -119,8 +119,9 @@
+ // Both name when the dobby wrote a record the runs were drawn from, unless that record carries no write time.
+ //
+ // "lym batten run <slug>" is one pass: it runs the run to its next halt or yield and exits.
+-// Its parent worktree's dobby starts it, or it is started by hand.
+-// After the pass it makes sure the parent worktree's dobby is live.
++// The dobby that drives the run runs each pass inside its own process, on a goroutine, through `RunPassInProcess`.
++// Such a pass registers an in-process record, watches for a cancel of its run, and leaves the dobby alone at its end.
++// A pass started by hand runs in a process of its own and afterwards makes sure the parent worktree's dobby is live.
+ // It brings up a dobby that is down, with its orch, through `orchcli.BeamUpWorktree`, as `lym beam start` does.
+ // It never brings up the dobby alone.
+ // `StartFirstPass` is the in-process start of a first pass.
+@@ -364,6 +365,8 @@ type battenCLI struct {
+ 	// pusherStart is the pusher start startPusher runs for each worktree.
+ 	// Nil selects runpusher.Start.
+ 	pusherStart func(runpusher.Target) (bool, error)
++	// inProcess carries a pass that runs inside its caller's process, as a dobby runs each pass; nil for a pass in its own.
++	inProcess *inProcessPass
+ }
+ 
+ // battenVerbTexts carries the Use, Short and Long text of batten's shedverbs-driven verbs.
+@@ -502,11 +505,20 @@ Example:
+ 
+ // Command returns the cobra command tree for the batten module.
+ func Command() *cobra.Command {
++	return newBattenCLI().command()
++}
++
++// newBattenCLI returns a receiver whose resume runs the run-scope origin reconcile under the run-start bounds.
++func newBattenCLI() *battenCLI {
+ 	c := &battenCLI{spec: &shedverbs.Spec{}, reconcileOptions: fabricengine.RunStartReconcileOptions()}
+ 	c.reconcile = func(slug string) (fabriclayout.OriginReport, error) {
+ 		return reconcileRun(c.location, slug, false, c.reconcileOptions)
+ 	}
++	return c
++}
+ 
++// command builds the batten command tree over c.
++func (c *battenCLI) command() *cobra.Command {
+ 	parent := &cobra.Command{
+ 		Use:   "batten",
+ 		Short: "drive one task worktree's whole lifecycle as a single Shed run",
+@@ -860,10 +872,8 @@ type FirstPassOptions struct {
+ // The returned error is reserved for a failure to arm the run or to read the envelope back.
+ // The run's own driver lock, inside the pass, refuses a second driver.
+ func StartFirstPass(location *lymcwd.Location, slug string, opts FirstPassOptions) (map[string]any, error) {
+-	c := &battenCLI{spec: &shedverbs.Spec{}, firstPassAnchor: opts.Anchor, reconcileOptions: fabricengine.RunStartReconcileOptions()}
+-	c.reconcile = func(slug string) (fabriclayout.OriginReport, error) {
+-		return reconcileRun(c.location, slug, false, c.reconcileOptions)
+-	}
++	c := newBattenCLI()
++	c.firstPassAnchor = opts.Anchor
+ 	armed, err := c.armAt(location, slug, true, "run")
+ 	if err != nil {
+ 		return nil, err
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index c98e60fa3..1ff6361e3 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -84,12 +84,16 @@ func battenDriveLock(location *lymcwd.Location, slug string) sheddriver.DriveLoc
+ 
+ // driveRun is the run verb's body:
+ // batten's pre-run, then the shed driver over batten's seams under the driver lock, then the run envelope.
++// An in-process pass watches for a cancel of its run while it drives.
+ func (c *battenCLI) driveRun(cmd *cobra.Command) error {
+ 	if clihelp.ShouldAbort(cmd.Context()) {
+ 		return nil
+ 	}
+ 	ctx := cmd.Context()
+ 	out := cmd.OutOrStdout()
++	if c.inProcess != nil {
++		defer c.stopOnCancel(ctx)()
++	}
+ 
+ 	if err := c.battenPreRun(ctx); err != nil {
+ 		output.Err(out, err.Error())
+@@ -115,6 +119,10 @@ func (c *battenCLI) driveRun(cmd *cobra.Command) error {
+ 		return battenRunEnvelope(exit, status, found, abandonedSession, yieldReason, c.spec.RunBusyMessage)
+ 	})
+ 	clihelp.SetExit(ctx, exit)
++	// A pass in process runs inside the dobby that drives the run, which is live while the pass runs.
++	if c.inProcess != nil {
++		return nil
++	}
+ 	// A hand pass leaves the run to its parent's dobby, so the dobby is made live once the pass is over.
+ 	if err := c.ensureDobby(); err != nil {
+ 		logger.Warn("battencli: the pass ended but its parent's dobby is not live", "slug", c.slug, "error", err.Error())
+@@ -217,7 +225,18 @@ func reportSuffix() string {
+ // driverStep is the Go driver's step seam:
+ // the untilStop override when set, else the loop's waiter over the armed spec, labelled shedengine.CallerShed.
+ // It returns the envelope the waiter printed, or an error when it printed none.
++// A step of an in-process pass that fails while a cancel of the run holds the cancel lock ends the pass's context,
++// so the driver settles nothing and hands nothing back for a step the cancel ended.
+ func (c *battenCLI) driverStep(ctx context.Context, attempt string) ([]byte, error) {
++	raw, err := c.runStep(ctx, attempt)
++	if err != nil && c.inProcess != nil {
++		c.endPassOnCancel()
++	}
++	return raw, err
++}
++
++// runStep runs one step of the Go driver: the untilStop override when set, else the loop's waiter.
++func (c *battenCLI) runStep(ctx context.Context, attempt string) ([]byte, error) {
+ 	if c.untilStop != nil {
+ 		return c.untilStop(ctx, attempt)
+ 	}
+diff --git a/internal/battencli/driverdeps_test.go b/internal/battencli/driverdeps_test.go
+index a9ae4304c..a62f04dcb 100644
+--- a/internal/battencli/driverdeps_test.go
++++ b/internal/battencli/driverdeps_test.go
+@@ -213,6 +213,22 @@ func TestBattenDriverDeps(t *testing.T) {
+ 	if st := readStatus(); st.PendingBy != shedengine.CallerShed {
+ 		t.Errorf("PendingBy = %q; want %q", st.PendingBy, shedengine.CallerShed)
+ 	}
++
++	// A step of an in-process pass that fails ends the pass's context only while a cancel of the run holds the cancel lock.
++	stops := 0
++	c.inProcess = &inProcessPass{stop: func() { stops++ }}
++	c.untilStop = func(context.Context, string) ([]byte, error) { return nil, errors.New("the step printed no envelope") }
++	if _, err := deps.Step(t.Context(), ""); err == nil || stops != 0 {
++		t.Errorf("Step() error, pass stops with no cancel = %v, %d; want the step's error and 0", err, stops)
++	}
++	cancel, err := takeCancelMarker(c.location, c.slug, 200*time.Millisecond)
++	if err != nil {
++		t.Fatalf("takeCancelMarker() = %v; want nil", err)
++	}
++	t.Cleanup(func() { _ = cancel.release() })
++	if _, err := deps.Step(t.Context(), ""); err == nil || stops != 1 {
++		t.Errorf("Step() error, pass stops under a cancel = %v, %d; want the step's error and 1", err, stops)
++	}
+ }
+ 
+ // TestBattenRecordsCommitSeams asserts that the hand-back's park commits the run's records under the run's message.
+diff --git a/internal/battencli/inprocess.go b/internal/battencli/inprocess.go
+new file mode 100644
+index 000000000..31e9a5248
+--- /dev/null
++++ b/internal/battencli/inprocess.go
+@@ -0,0 +1,152 @@
++// inprocess.go runs a pass of "lym batten run" inside the calling process, as a dobby runs the passes of its runs.
++// It also registers a pass in the hub's owner record, in its own process or in its host's.
++
++package battencli
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"runtime/debug"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/runproc"
++)
++
++const (
++	// cancelWatchFloor and cancelWatchCeiling bound the wait between two reads of an in-process pass's cancel watch.
++	// The wait starts at the floor and doubles to the ceiling while no cancel begins.
++	cancelWatchFloor   = time.Second
++	cancelWatchCeiling = 30 * time.Second
++	// passPanicExit is the exit code of an in-process pass that panicked, the code a panicking Go program exits with.
++	passPanicExit = 2
++)
++
++// inProcessPass is what a pass run inside its caller's process keeps beside its receiver.
++type inProcessPass struct {
++	// stop ends the pass's context.
++	stop context.CancelFunc
++	// unregister removes the pass's in-process record; nil until the pass registers one.
++	unregister func()
++}
++
++// RunPassInProcess runs one pass of `lym batten run` inside this process, as the verb runs in primeAnchor.
++// args are the batten group's arguments: `run`, the slug and the pass's flags.
++// It writes the pass's envelope to out and returns the code the verb exits with.
++// The pass registers an in-process record in the hub's owner record and removes it when it returns.
++// No end of the run's processes signals that record.
++// A cancel of the run that begins while the pass runs ends the pass's context,
++// so the pass returns and frees the run's locks for the cancel.
++// The pass leaves the dobby that drives the run alone, since that dobby is its caller.
++// A panic of the pass is recovered and logged with its stack; the pass then writes an error envelope and returns 2.
++func RunPassInProcess(ctx context.Context, primeAnchor string, args []string, out io.Writer) (code int) {
++	ctx, stop := context.WithCancel(ctx)
++	defer stop()
++	c := newBattenCLI()
++	c.inProcess = &inProcessPass{stop: stop}
++	defer func() {
++		if c.inProcess.unregister != nil {
++			c.inProcess.unregister()
++		}
++	}()
++	defer func() {
++		if recovered := recover(); recovered != nil {
++			logger.Error("battencli: a pass run in process panicked", "args", args, "panic", fmt.Sprint(recovered), "stack", string(debug.Stack()))
++			output.Err(out, fmt.Sprintf("battencli: the pass panicked: %v; the trace log of the dobby's process holds its stack", recovered))
++			code = passPanicExit
++		}
++	}()
++	cmd := c.command()
++	cmd.SetOut(out)
++	cmd.SetErr(out)
++	cmd.SetArgs(args)
++	return clihelp.RunRootCtx(lymcwd.WithCwd(ctx, primeAnchor), cmd, out)
++}
++
++// setGateSlug makes the process's network gate wait under slug's pause entry, for a pass in a process of its own.
++// A pass run in process leaves that slug alone, since the gate is its host's and is shared by every pass in it.
++// A host that starts in the hub root has no gate installed, and no pause then holds the network calls of its passes.
++func (c *battenCLI) setGateSlug(slug string) {
++	if c.inProcess == nil {
++		pauserecord.SetGateSlug(slug)
++	}
++}
++
++// registerSeededRun records the batten of runID in the hub's owner record, for verb "run" only.
++// A pass in its own process registers that process.
++// An in-process pass registers an in-process record of its host, which it removes when it returns.
++// It runs once a seed agrees with this invocation or is written;
++// a start refused before or at the seed registers nothing.
++// A failed registration is logged and the run goes on.
++func (c *battenCLI) registerSeededRun(location *lymcwd.Location, runID, verb string) {
++	if verb != "run" {
++		return
++	}
++	dir := fabriclayout.RunProcDir(location.HubPath)
++	record := runproc.SelfRecord(runproc.RoleBatten)
++	if c.inProcess != nil {
++		record = runproc.InProcessRecord(runproc.RoleBatten)
++	}
++	if err := runproc.Register(dir, runID, record); err != nil {
++		logger.Warn("battencli: could not register the batten process", "slug", runID, "error", err.Error())
++		return
++	}
++	if c.inProcess != nil {
++		c.inProcess.unregister = func() {
++			if err := runproc.Remove(dir, runID, record); err != nil {
++				logger.Warn("battencli: could not remove the in-process batten record", "slug", runID, "error", err.Error())
++			}
++		}
++	}
++}
++
++// stopOnCancel ends the in-process pass's context once a cancel of its run begins.
++// It watches until ctx ends or the function it returns is called.
++// It first reads the run's cancel lock after cancelWatchFloor.
++// It doubles the wait to cancelWatchCeiling while no cancel holds the lock.
++func (c *battenCLI) stopOnCancel(ctx context.Context) (stopWatch func()) {
++	done := make(chan struct{})
++	go func() {
++		wait := cancelWatchFloor
++		for {
++			timer := time.NewTimer(wait)
++			select {
++			case <-done:
++				timer.Stop()
++				return
++			case <-ctx.Done():
++				timer.Stop()
++				return
++			case <-timer.C:
++			}
++			if c.endPassOnCancel() {
++				return
++			}
++			wait = min(wait*2, cancelWatchCeiling)
++		}
++	}()
++	return func() { close(done) }
++}
++
++// endPassOnCancel ends the in-process pass's context when a cancel of its run holds the cancel lock.
++// It reports whether it did.
++// A lock that cannot be read ends nothing.
++func (c *battenCLI) endPassOnCancel() bool {
++	reading, err := readCancelLock(c.location, c.slug)
++	if err != nil {
++		logger.Debug("battencli: an in-process pass could not read the cancel lock", "slug", c.slug, "error", err.Error())
++		return false
++	}
++	if !reading.Present {
++		return false
++	}
++	logger.Info("battencli: a cancel of the run began, so the in-process pass ends", "slug", c.slug)
++	c.inProcess.stop()
++	return true
++}
+diff --git a/internal/battencli/looparm.go b/internal/battencli/looparm.go
+index 4c7ab05c3..815044dd2 100644
+--- a/internal/battencli/looparm.go
++++ b/internal/battencli/looparm.go
+@@ -37,6 +37,8 @@ func battenLoopSpec(location *lymcwd.Location, slug string) shedverbs.LoopSpec {
+ 		TraceFiles:    func(traceID string) ([]string, error) { return logger.TraceFilesFor(logger.TraceDir(), traceID) },
+ 		LoopTraceFile: logger.TraceFile,
+ 		Executable:    executable,
++		// A pass a dobby runs in process shares the dobby's working directory, which is no worktree.
++		Dir: location.AnchorPath(),
+ 		// Batten's own run is always Go-driven.
+ 		LeavesToDriver: shedengine.TransientClass.DriverBounded,
+ 		OnStart: func() {
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index f4375c4c7..d1823f695 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -953,7 +953,7 @@ func (c *battenCLI) commandDeps(location *lymcwd.Location, slug, executable stri
+ // need, over the resolved prime location and slug.
+ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 	// Batten runs in the prime on behalf of one pair, so its network git and GitHub calls wait under that pair's pause entry.
+-	pauserecord.SetGateSlug(slug)
++	c.setGateSlug(slug)
+ 	c.wireCatchUpSeams(location, slug)
+ 	primeRunLockPath := PrimeRunLock(location)
+ 	primeLock := battenshed.PrimeLock{
+@@ -1479,15 +1479,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				// The resolver gates a child's working directory to the anchor, and a bare root fails on any subpath-anchored hub.
+ 				cmd := exec.Command(exe, childStartArgs(c.resumeParked)...)
+ 				cmd.Dir = taskLocation.AnchorPath()
+-				// Captured rather than discarded: the child's own envelope is the only
+-				// diagnosis this seam can offer for a failed bootstrap.
+-				var childOutput bytes.Buffer
+-				cmd.Stdout = &childOutput
+-				cmd.Stderr = &childOutput
+-				logger.Debug("battencli: spawning loom session", "slug", slug, "dir", cmd.Dir)
+-				runErr := cmd.Run()
+-				logger.Debug("battencli: loom session wait complete", "slug", slug, "dir", cmd.Dir)
+-				return childSpawnError(runErr, childOutput.String())
++				return c.runBootstrapChild(ctx, cmd, fabriclayout.RunProcDir(location.HubPath), slug)
+ 			},
+ 			ReadStatus: func(statusPath, statusLockPath string) (shedengine.Status, bool, error) {
+ 				return state.ReadJSON[shedengine.Status](statusPath, statusLockPath)
+diff --git a/internal/beamcli/dobby_test.go b/internal/beamcli/dobby_test.go
+index 396910398..53a7a3cf2 100644
+--- a/internal/beamcli/dobby_test.go
++++ b/internal/beamcli/dobby_test.go
+@@ -53,18 +53,18 @@ func TestPassErrorText(t *testing.T) {
+ 	tests := []struct {
+ 		name    string
+ 		printed string
+-		waitErr error
++		code    int
+ 		want    string
+ 	}{
+-		{"LastEnvelopeErrorWins", "noise\n{\"ok\":false,\"error\":\"first\"}\n{\"ok\":false,\"error\":\"pre-run refused\"}\n", nil, "pre-run refused"},
+-		{"EnvelopeWithoutAnErrorFallsBackToTheOutput", "{\"ok\":true}\n", nil, "{\"ok\":true}"},
+-		{"NoOutputFallsBackToTheWaitError", "", errors.New("exit status 3"), "exit status 3"},
+-		{"NothingAtAllIsEmpty", "", nil, ""},
++		{"LastEnvelopeErrorWins", "noise\n{\"ok\":false,\"error\":\"first\"}\n{\"ok\":false,\"error\":\"pre-run refused\"}\n", 1, "pre-run refused"},
++		{"EnvelopeWithoutAnErrorFallsBackToTheOutput", "{\"ok\":true}\n", 0, "{\"ok\":true}"},
++		{"NoOutputOnANonZeroExitNamesTheCode", "", 3, "the pass exited 3 with no error text"},
++		{"NothingAtAllOnAZeroExitIsEmpty", "", 0, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := passErrorText([]byte(tt.printed), tt.waitErr); got != tt.want {
++			if got := passErrorText([]byte(tt.printed), tt.code); got != tt.want {
+ 				t.Errorf("passErrorText() = %q; want %q", got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index e50c3ffb8..0406047fd 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -1,5 +1,5 @@
+ // dobbydeps.go fills the seams of dobbyengine.Run over a hub.
+-// It covers the runs and tasks it reads, the pass it spawns, and the notices it sends.
++// It covers the runs and tasks it reads, the pass it runs, and the notices it sends.
+ // It also covers the board tidy it sends, a beam's description rewrite, and the teardown of the leftover pairs it starts.
+ // It also covers the hibernate request the prime's dobby carries, and the registration of the dobby process itself.
+ 
+@@ -7,18 +7,14 @@ package beamcli
+ 
+ import (
+ 	"context"
+-	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+ 	"maps"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+-	"strings"
+ 	"sync"
+-	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/contracts/recipes"
+@@ -80,10 +76,6 @@ const (
+ 	describeGateName = "Beam-Describe-Gate"
+ 	// describeGateAttempts is how many times the gate re-prompts the describer agent over a draft with a finding.
+ 	describeGateAttempts = 3
+-	// passErrorTailBytes bounds how much of a pass's output dobby keeps to read its error text from.
+-	passErrorTailBytes = 16 << 10
+-	// passErrorTextRunes bounds the error text of a pass that printed no envelope.
+-	passErrorTextRunes = 500
+ )
+ 
+ // runNoticeTags returns the creel tags of dobby's notice about the run slug.
+@@ -392,7 +384,7 @@ func hubDobbyDeps(prime *lymcwd.Location, geom dobbyengine.Geometry) (dobbyengin
+ // The dobby's ticks and run reads start the pushers of the worktrees that are ahead of origin through startPusher.
+ // Its log lines are appended to the file the dobby tells.
+ // The dobby's own working directory is the hub root, so every path comes from prime and geom.
+-// Only the pass spawn starts its process in the prime's anchor.
++// Only the pass runs in the prime's anchor.
+ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, startPusher func(runpusher.Target) (bool, error)) (dobbyengine.Deps, error) {
+ 	worktree, err := lymcwd.ResolveWorktree(geom.WorktreeRoot)
+ 	if err != nil {
+@@ -461,8 +453,10 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		Watch: func() (<-chan struct{}, func() dobbyengine.WatchChanges, func(), error) {
+ 			return openDobbyWatch(dobbyWatchDirs(prime, pause.RecordPath, boardDir, hibernateRequestPath))
+ 		},
+-		CheckBinary:   selfexec.New().CheckWith,
+-		ProbeInterval: probe,
++		CheckBinary: selfexec.New().CheckWith,
++		// A watcher of its own, so its sightings never count toward the re-exec's two.
++		BinaryReplaced: selfexec.New().Replaced,
++		ProbeInterval:  probe,
+ 		Owner: func() (string, bool, error) {
+ 			read, err := owners()
+ 			if err != nil {
+@@ -1141,98 +1135,3 @@ func pairLocation(prime *lymcwd.Location, slug string) (*lymcwd.Location, error)
+ 	}
+ 	return pair, nil
+ }
+-
+-// passArgs returns the arguments of a `lym batten run <slug>` pass with the hidden flags asked for.
+-// resumeParked marks the dobby's resume pass of a parked run, which sets the park aside.
+-func passArgs(slug string, continuePass, noReopen, resumeParked bool) []string {
+-	args := []string{"batten", "run", slug}
+-	if continuePass {
+-		args = append(args, "--continue-pass")
+-	}
+-	if noReopen {
+-		args = append(args, "--no-reopen")
+-	}
+-	if resumeParked {
+-		args = append(args, "--"+shedrun.ResumeParkedFlag)
+-	}
+-	return args
+-}
+-
+-// spawnPass starts `<lym>` with args, a batten pass passArgs built, for geom as its own process, in the prime's anchor.
+-// It delivers the process's exit once, which reaps it.
+-// The pass registers itself in the run-process registry as the run's batten, so dobby registers nothing.
+-func spawnPass(geom dobbyengine.Geometry, args []string) (<-chan dobbyengine.PassExit, error) {
+-	if testing.Testing() {
+-		return nil, dobbyengine.ErrSpawnUnderTest
+-	}
+-	output := &tailBuffer{limit: passErrorTailBytes}
+-	cmd := exec.Command(geom.LymExecutable, args...)
+-	cmd.Dir = geom.PrimeAnchor
+-	cmd.Stdout = output
+-	cmd.Stderr = output
+-	proc.Detach(cmd)
+-	if err := cmd.Start(); err != nil {
+-		logger.Warn("beamcli: spawn batten pass failed", "exe", geom.LymExecutable, "args", args, "dir", geom.PrimeAnchor, "error", err)
+-		return nil, err
+-	}
+-	logger.Info("beamcli: spawned batten pass", "exe", geom.LymExecutable, "args", args, "dir", geom.PrimeAnchor, "pid", cmd.Process.Pid)
+-	exit := make(chan dobbyengine.PassExit, 1)
+-	go func() {
+-		waitErr := cmd.Wait()
+-		exit <- dobbyengine.PassExit{Code: cmd.ProcessState.ExitCode(), Error: passErrorText(output.Bytes(), waitErr)}
+-	}()
+-	return exit, nil
+-}
+-
+-// tailBuffer keeps the last limit bytes written to it.
+-type tailBuffer struct {
+-	mu    sync.Mutex
+-	limit int
+-	data  []byte
+-}
+-
+-func (b *tailBuffer) Write(p []byte) (int, error) {
+-	b.mu.Lock()
+-	defer b.mu.Unlock()
+-	b.data = append(b.data, p...)
+-	if extra := len(b.data) - b.limit; extra > 0 {
+-		b.data = b.data[extra:]
+-	}
+-	return len(p), nil
+-}
+-
+-// Bytes returns a copy of what the buffer holds.
+-func (b *tailBuffer) Bytes() []byte {
+-	b.mu.Lock()
+-	defer b.mu.Unlock()
+-	return slices.Clone(b.data)
+-}
+-
+-// passErrorText reads the error text of a pass from what it printed:
+-// the error of the last JSON envelope line, else the tail of the output, else the wait error.
+-func passErrorText(printed []byte, waitErr error) string {
+-	lines := strings.Split(strings.TrimSpace(string(printed)), "\n")
+-	for i := len(lines) - 1; i >= 0; i-- {
+-		line := strings.TrimSpace(lines[i])
+-		if !strings.HasPrefix(line, "{") {
+-			continue
+-		}
+-		var envelope struct {
+-			Error string `json:"error"`
+-		}
+-		if json.Unmarshal([]byte(line), &envelope) == nil && envelope.Error != "" {
+-			return envelope.Error
+-		}
+-	}
+-	if text := strings.TrimSpace(string(printed)); text != "" {
+-		runes := []rune(text)
+-		if len(runes) > passErrorTextRunes {
+-			runes = runes[len(runes)-passErrorTextRunes:]
+-		}
+-		return string(runes)
+-	}
+-	if waitErr != nil {
+-		return waitErr.Error()
+-	}
+-	return ""
+-}
+diff --git a/internal/beamcli/dobbypass.go b/internal/beamcli/dobbypass.go
+new file mode 100644
+index 000000000..b886ab298
+--- /dev/null
++++ b/internal/beamcli/dobbypass.go
+@@ -0,0 +1,116 @@
++// dobbypass.go runs the dobby's batten passes, each inside the dobby's own process on a goroutine of its own.
++// It also reads the error text a pass leaves.
++
++package beamcli
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"slices"
++	"strings"
++	"sync"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/battencli"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++const (
++	// passErrorTailBytes bounds how much of a pass's output dobby keeps to read its error text from.
++	passErrorTailBytes = 16 << 10
++	// passErrorTextRunes bounds the error text of a pass that printed no envelope.
++	passErrorTextRunes = 500
++)
++
++// passArgs returns the arguments of a `lym batten run <slug>` pass with the hidden flags asked for.
++// resumeParked marks the dobby's resume pass of a parked run, which sets the park aside.
++func passArgs(slug string, continuePass, noReopen, resumeParked bool) []string {
++	args := []string{"batten", "run", slug}
++	if continuePass {
++		args = append(args, "--continue-pass")
++	}
++	if noReopen {
++		args = append(args, "--no-reopen")
++	}
++	if resumeParked {
++		args = append(args, "--"+shedrun.ResumeParkedFlag)
++	}
++	return args
++}
++
++// spawnPass runs the batten pass whose arguments passArgs built for geom, inside this process on a goroutine of its own.
++// The pass runs as `lym <args>` would in the prime's anchor, and its own children are started as before.
++// It delivers the pass's exit once: its exit code, and the error text its output carries.
++// The pass registers its in-process record in the run-process registry, so dobby registers nothing.
++// A panic of the pass ends that pass alone, with exit code 2.
++// In a test binary it runs no pass and returns dobbyengine.ErrSpawnUnderTest, so no test's dobby drives a real run.
++func spawnPass(geom dobbyengine.Geometry, args []string) (<-chan dobbyengine.PassExit, error) {
++	if testing.Testing() {
++		return nil, dobbyengine.ErrSpawnUnderTest
++	}
++	logger.Info("beamcli: started batten pass in process", "args", args, "dir", geom.PrimeAnchor)
++	exit := make(chan dobbyengine.PassExit, 1)
++	go func() {
++		output := &tailBuffer{limit: passErrorTailBytes}
++		// passArgs leads with the batten group, which is the root of the command tree the pass runs.
++		code := battencli.RunPassInProcess(context.Background(), geom.PrimeAnchor, args[1:], output)
++		exit <- dobbyengine.PassExit{Code: code, Error: passErrorText(output.Bytes(), code)}
++	}()
++	return exit, nil
++}
++
++// tailBuffer keeps the last limit bytes written to it.
++type tailBuffer struct {
++	mu    sync.Mutex
++	limit int
++	data  []byte
++}
++
++func (b *tailBuffer) Write(p []byte) (int, error) {
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	b.data = append(b.data, p...)
++	if extra := len(b.data) - b.limit; extra > 0 {
++		b.data = b.data[extra:]
++	}
++	return len(p), nil
++}
++
++// Bytes returns a copy of what the buffer holds.
++func (b *tailBuffer) Bytes() []byte {
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	return slices.Clone(b.data)
++}
++
++// passErrorText reads the error text of a pass from what it printed:
++// the error of the last JSON envelope line, else the tail of the output, else a line naming a non-zero exit code.
++func passErrorText(printed []byte, code int) string {
++	lines := strings.Split(strings.TrimSpace(string(printed)), "\n")
++	for i := len(lines) - 1; i >= 0; i-- {
++		line := strings.TrimSpace(lines[i])
++		if !strings.HasPrefix(line, "{") {
++			continue
++		}
++		var envelope struct {
++			Error string `json:"error"`
++		}
++		if json.Unmarshal([]byte(line), &envelope) == nil && envelope.Error != "" {
++			return envelope.Error
++		}
++	}
++	if text := strings.TrimSpace(string(printed)); text != "" {
++		runes := []rune(text)
++		if len(runes) > passErrorTextRunes {
++			runes = runes[len(runes)-passErrorTextRunes:]
++		}
++		return string(runes)
++	}
++	if code != 0 {
++		return fmt.Sprintf("the pass exited %d with no error text", code)
++	}
++	return ""
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index d7d7dd01c..2104023b1 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -46,7 +46,7 @@
+ //     A failed step logs once per episode and keeps the dobby up to retry.
+ //     So does a hand-over waiting on a run's detached code worktree.
+ //   - A tick's failure is logged once per episode and the loop goes on.
+-//   - Between ticks the binary check re-execs onto a changed lym binary.
++//   - Between ticks the binary check re-execs onto a changed lym binary once no pass is in flight; no pass starts till then.
+ //   - Any existing path of Geometry.MoveRecords means an anchor change stands.
+ //     While it stands, a tick spawns no pass, starts no task, runs no tidy or landing step and sends no notice.
+ //     An owed full pass stays owed, and an empty list gates nothing.
+@@ -94,7 +94,7 @@
+ //     Such a pass would only find the child at work, so the run's next pass waits for a status write,
+ //     batten's or the child's, or another trigger.
+ //     The run still keeps the loop waking at the probe interval.
+-//   - A pass the dobby spawned wakes the loop when it exits, as a watch event does.
++//   - Each pass runs inside the dobby's process and wakes the loop when it exits, as a watch event does.
+ //     When the pass moved the run on, to another producer or a longer history, or refused to continue it,
+ //     that tick gives the run its next pass, so the next row starts without waiting for a probe tick.
+ //     A pass that yielded where the run stood gives none, so a run waiting at a row is not passed on every wake.
+diff --git a/internal/dobbyengine/leftover_test.go b/internal/dobbyengine/leftover_test.go
+index 2b9245f61..85e406947 100644
+--- a/internal/dobbyengine/leftover_test.go
++++ b/internal/dobbyengine/leftover_test.go
+@@ -214,6 +214,27 @@ func TestTearDownLeftovers(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a pass in flight holds the binary check", func(t *testing.T) {
++		t.Parallel()
++		h := newLoopHarness(t, 3)
++		h.deps.Runs = func() ([]RunView, error) { return []RunView{runningRun("x")}, nil }
++		passes := 0
++		h.deps.SpawnPass = func(string, bool, bool) (<-chan PassExit, error) {
++			passes++
++			return make(chan PassExit), nil
++		}
++		checks := 0
++		h.checkBinary = func(func(), func(error)) { checks++ }
++
++		if err := h.run(t); err != nil {
++			t.Fatalf("Run() = %v; want nil", err)
++		}
++
++		if passes != 1 || checks != 0 {
++			t.Errorf("passes started, CheckBinary calls = %d, %d; want 1, 0 while the pass is in flight", passes, checks)
++		}
++	})
++
+ 	t.Run("a teardown in flight is not doubled and keeps the loop busy", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newPassHarness(t, strandedRun("x"))
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index b9bf2eaea..5d8d92d30 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -93,6 +93,9 @@ type Deps struct {
+ 	// CheckBinary re-execs onto a changed lym binary and returns when the binary is unchanged.
+ 	// It calls beforeExec right before an exec and failed with the error of an exec that failed.
+ 	CheckBinary func(beforeExec func(), failed func(error))
++	// BinaryReplaced reports whether the lym binary on disk differs from the one the dobby runs, on two calls in a row.
++	// While it does, no pass starts, so the passes in flight end before the re-exec that waits for them; nil holds none.
++	BinaryReplaced func() bool
+ 	// StartTicks returns the start time `proc.StartTime` reads, empty when unreadable; nil reads this process's pid.
+ 	StartTicks func() string
+ 	// PrimeTidyShuttle stops the board-tidy, describer and friction reflection agents of a beam with no worktree.
+@@ -130,9 +133,10 @@ type Deps struct {
+ 	// It reports false with no error when the run's lock is held or the run no longer reads done.
+ 	// A nil ClearDoneRun clears nothing.
+ 	ClearDoneRun func(slug string) (cleared bool, err error)
+-	// SpawnPass starts `<lym> batten run <slug>` with the hidden continue and no-reopen flags as asked.
+-	// It runs in its own process group with the prime's anchor as its working directory, and the spawn is logged at Info.
++	// SpawnPass runs `lym batten run <slug>` with the hidden continue and no-reopen flags as asked.
++	// It runs the pass in this process on a goroutine of its own, as the verb runs in the prime's anchor, logged at Info.
+ 	// The pass registers itself in `internal/runproc`, so dobby registers nothing; the channel delivers the exit once.
++	// A panic of the pass ends that pass alone.
+ 	SpawnPass func(slug string, continuePass, noReopen bool) (<-chan PassExit, error)
+ 	// ResumePass starts the resume pass of the parked run slug.
+ 	// That is a full pass that reopens the run's window, with the hidden flag that sets the park aside.
+@@ -671,6 +675,12 @@ type daemon struct {
+ 	// archiveTagExpiry delivers the outcome of the expiry in flight, nil when none is; the failures field guards its step.
+ 	archiveTagExpiry         <-chan archiveTagExpiryOutcome
+ 	archiveTagExpiryFailures logger.Episode
++	// passesHeld reports that the tick starts no pass, since a replaced binary's re-exec waits for the passes in flight.
++	// reexecFailed reports that a re-exec failed, after which a replaced binary holds no pass in this process.
++	passesHeld   bool
++	reexecFailed bool
++	// heldExits holds, by slug, the exit of a pass whose run's next pass a hold refused, until that run is given a pass.
++	heldExits map[string]passEnd
+ }
+ 
+ // releaseLock releases the dobby lock when it is held.
+@@ -805,12 +815,13 @@ func (d *daemon) loop(ctx context.Context, events <-chan struct{}) error {
+ 		}
+ 		d.rememberKeptAgents(keptTidy, keptDescribe, readErr)
+ 
+-		// A re-exec would cut a teardown, a build cache trim, a board squash or an archive tag expiry in flight short,
++		// A re-exec would cut a teardown, a build cache trim, a board squash, an archive tag expiry or a pass in flight short,
+ 		// so the check waits for each to end.
+-		if d.teardown == nil && d.cacheTrim == nil && d.boltSquash == nil && d.archiveTagExpiry == nil {
++		if d.teardown == nil && d.cacheTrim == nil && d.boltSquash == nil && d.archiveTagExpiry == nil && len(d.flights) == 0 {
+ 			d.deps.CheckBinary(
+ 				func() { d.logOwn(d.deps.Now(), "re-exec onto the changed lym binary") },
+ 				func(err error) {
++					d.reexecFailed = true
+ 					d.logOwn(d.deps.Now(), fmt.Sprintf("re-exec failed: %v; the dobby keeps running", err))
+ 					d.post(ctx, fmt.Sprintf("%s: the dobby could not re-exec onto the changed lym binary: %v; it keeps running on the old binary; way forward: fix the binary, then run lym beam stop and lym beam start", d.geom.WorktreeName, err))
+ 				},
+@@ -859,10 +870,12 @@ func (d *daemon) standingMove() string {
+ // A sleep the watch sees owes the catch-up from origin, which runs first, before any scheduling.
+ // While it stands owed the tick holds the scheduling and the landing step as under an anchor change.
+ // The push summary runs whatever else is held, bar an anchor change, since an unreachable origin holds the catch-up.
++// A replaced binary holds every pass, a task's first and a parked run's resume included, until the re-exec.
+ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	if d.deps.TickStarts != nil {
+ 		d.deps.TickStarts()
+ 	}
++	d.passesHeld = d.deps.BinaryReplaced != nil && !d.reexecFailed && d.deps.BinaryReplaced()
+ 	d.sleepWatch.Observe(now, d.deps.Awake())
+ 	seen := d.sleepWatch.Sleeps()
+ 	err := UpdateState(d.geom.StatePath, func(s *State) error {
+diff --git a/internal/dobbyengine/parked.go b/internal/dobbyengine/parked.go
+index 1f81c3758..e9744963e 100644
+--- a/internal/dobbyengine/parked.go
++++ b/internal/dobbyengine/parked.go
+@@ -113,9 +113,9 @@ func (d *daemon) closeParked(ctx context.Context, now time.Time, slug string) bo
+ // A spawn that fails neither counts nor takes a slot, and is a failing pass of the run.
+ // A run resumed Deps.ParkResumeCap times with its park mark still committed is resumed no more.
+ // One dead-driver notice then names the cap and the way forward.
+-// A nil ResumePass resumes nothing, and so does a step while the catch-up from origin is owed.
++// A nil ResumePass resumes nothing, and so does a step while the catch-up from origin is owed or the passes are held.
+ func (d *daemon) resumeParkedRuns(ctx context.Context, now time.Time) error {
+-	if d.catchUpOwed || d.deps.ResumePass == nil {
++	if d.catchUpOwed || d.passesHeld || d.deps.ResumePass == nil {
+ 		return nil
+ 	}
+ 	cfg, err := d.deps.LoadConfig()
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index bab1518a3..e16b577b7 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -294,6 +294,9 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 		if kind == passNone {
+ 			kind = planLiftPass(run, rs, trigger)
+ 		}
++		if kind == passNone {
++			delete(d.heldExits, run.Slug)
++		}
+ 		if !trigger.InFlight && (!drivable(run) || run.CancelMarker || run.Verdict.Answer != runfsm.AnswerAct) {
+ 			// No pass answers the lift while the run cannot be given one, and a later pass must not inherit it.
+ 			delete(d.liftPending, run.Slug)
+@@ -321,6 +324,11 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 			delete(d.liftPending, slug)
+ 		}
+ 	}
++	for slug := range d.heldExits {
++		if !listed[slug] {
++			delete(d.heldExits, slug)
++		}
++	}
+ 	return nil
+ }
+ 
+@@ -520,7 +528,11 @@ func (d *daemon) recordOwed(runs []RunView) error {
+ func (d *daemon) triggerFor(run RunView) passTrigger {
+ 	_, inFlight := d.flights[run.Slug]
+ 	trigger := passTrigger{ProbeTick: d.probeDue, Start: d.owesAll, InFlight: inFlight}
+-	if end, exited := d.exitsRead[run.Slug]; exited {
++	end, exited := d.exitsRead[run.Slug]
++	if !exited {
++		end, exited = d.heldExits[run.Slug]
++	}
++	if exited {
+ 		moved := run.HistoryLen != end.historyLen || run.Producer != end.producer
+ 		trigger.Advanced = end.code == PassExitContinueRefused || end.code == 0 && moved
+ 	}
+@@ -539,7 +551,18 @@ func (d *daemon) triggerFor(run RunView) passTrigger {
+ 
+ // spawn starts a pass of the given kind for run.
+ // A spawn that fails counts as a failed pass whose text is the spawn error.
++// While a replaced binary holds the passes it starts none, and the run keeps the lift and the pass exit it may owe.
+ func (d *daemon) spawn(run RunView, kind passKind, now time.Time) {
++	if d.passesHeld {
++		if end, exited := d.exitsRead[run.Slug]; exited {
++			if d.heldExits == nil {
++				d.heldExits = map[string]passEnd{}
++			}
++			d.heldExits[run.Slug] = end
++		}
++		return
++	}
++	delete(d.heldExits, run.Slug)
+ 	full := kind != passContinue
+ 	exit, err := d.deps.SpawnPass(run.Slug, !full, false)
+ 	delete(d.liftPending, run.Slug)
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 9d70039fb..4ed588916 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -711,6 +711,29 @@ func TestDrivePasses_ExitHandling(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a replaced binary holds every pass, and the exit that called for a run's next pass stands until the hold lifts", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, runningRun("task"))
++		h.tick(true)
++
++		replaced := true
++		h.d.deps.BinaryReplaced = func() bool { return replaced }
++		advanced := runningRun("task")
++		advanced.HistoryLen = 1
++		h.fake.runs = []RunView{advanced}
++		h.tick(false)
++		h.tick(false)
++		if got := h.fake.spawnsOf("task"); len(got) != 1 {
++			t.Fatalf("passes while the binary is replaced = %+v; want only the first", got)
++		}
++
++		replaced = false
++		h.tick(false)
++		if got := h.fake.spawnsOf("task"); len(got) != 2 {
++			t.Errorf("passes on the first tick after the hold lifted = %+v; want the run's next pass", got)
++		}
++	})
++
+ 	t.Run("an origin-wait or owned-elsewhere exit owes the catch-up", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, code := range []int{PassExitOriginWait, PassExitCatchUpRefused, PassExitOwnedElsewhere} {
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 2242700a6..382ceb67a 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -155,11 +155,15 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // Another hold then holds it.
+ // While the beam is flagged ready, the step starts no task at all.
+ // Nor does it while the catch-up from origin is owed, which a first pass read earlier in the tick can owe.
++// Nor does it while a replaced binary holds the passes; a task's account wait then stands for the next start step.
+ // Otherwise the step first rereads the waits on other hubs' entries, so a task whose wait ended can start in it.
+ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	if d.catchUpOwed {
+ 		return d.clearEveryAccountWait()
+ 	}
++	if d.passesHeld {
++		return nil
++	}
+ 	d.foreignWaits(ctx, now)
+ 	cfg, err := d.deps.LoadConfig()
+ 	if err != nil {
+diff --git a/internal/fabriccli/anchorchild_linux_test.go b/internal/fabriccli/anchorchild_linux_test.go
+index 7d241f712..457b11cd3 100644
+--- a/internal/fabriccli/anchorchild_linux_test.go
++++ b/internal/fabriccli/anchorchild_linux_test.go
+@@ -56,6 +56,53 @@ func childOfFreshParent(t *testing.T) (parentPID, childPID int) {
+ 	return parent.Process.Pid, childPID
+ }
+ 
++// TestInProcessPassOf pins that only an in-process batten record of one of the parents counts as a pass the dobby runs.
++func TestInProcessPassOf(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// role and inProcess describe the record registered under the run "run-a".
++		role      string
++		inProcess bool
++		// otherParent registers the record under a pid that is none of the parents.
++		otherParent bool
++		wantFound   bool
++	}{
++		{name: "an in-process batten record of a parent counts", role: runproc.RoleBatten, inProcess: true, wantFound: true},
++		{name: "a batten record of a process of its own does not count", role: runproc.RoleBatten},
++		{name: "an in-process record of another role does not count", role: runproc.RolePush, inProcess: true},
++		{name: "an in-process batten record of another process does not count", role: runproc.RoleBatten, inProcess: true, otherParent: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			runProcDir := t.TempDir()
++			record := runproc.SelfRecord(tt.role)
++			if tt.inProcess {
++				record = runproc.InProcessRecord(tt.role)
++			}
++			if err := runproc.Register(runProcDir, "run-a", record); err != nil {
++				t.Fatalf("Register() = %v; want nil", err)
++			}
++			parent := os.Getpid()
++			if tt.otherParent {
++				parent++
++			}
++
++			run, found, err := fabriccli.InProcessPassOfForTest(runProcDir, []int{parent})
++
++			if err != nil || found != tt.wantFound {
++				t.Fatalf("InProcessPassOf() = %q, %v, %v; want found %v", run, found, err, tt.wantFound)
++			}
++			if tt.wantFound && run != "run-a" {
++				t.Errorf("InProcessPassOf() run = %q; want run-a", run)
++			}
++		})
++	}
++}
++
+ func TestLiveUnsparedChild(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/fabriccli/anchordeps.go b/internal/fabriccli/anchordeps.go
+index 7d9b31cae..3456e4706 100644
+--- a/internal/fabriccli/anchordeps.go
++++ b/internal/fabriccli/anchordeps.go
+@@ -500,10 +500,29 @@ func liveUnsparedChild(runProcDir string, parents []int) (int, bool, error) {
+ 	return 0, false, nil
+ }
+ 
++// inProcessPassOf returns the run of a batten pass that a process of parents runs inside itself.
++// It reports whether there is one.
++// Such a pass is a batten record marked in-process, filed under its run's owner, whose pid is one of parents.
++func inProcessPassOf(runProcDir string, parents []int) (run string, found bool, err error) {
++	owners, err := runproc.Owners(runProcDir)
++	if err != nil {
++		return "", false, err
++	}
++	for owner, records := range owners {
++		for _, record := range records {
++			if record.Role == runproc.RoleBatten && record.InProcess && slices.Contains(parents, record.PID) {
++				return owner, true, nil
++			}
++		}
++	}
++	return "", false, nil
++}
++
+ // dobbyPassInFlight describes the pass of the dobby of worktree that is in flight, or returns empty when none is.
+ // A pass is in flight while a run the dobby drives holds its driver lock.
+-// It is also in flight while the dobby has a live child process other than a registered push or board sync.
+-// A pass that is spawned but does not yet hold its lock is such a process.
++// It is also in flight while the dobby has a live child process other than a registered push or board sync,
++// or while a pass the dobby runs in its own process has registered its in-process record.
++// A pass that is started but holds no lock and has no record yet reads as no pass in flight.
+ func dobbyPassInFlight(acting *lymcwd.Location, primeName, runProcDir, owner, worktree string) (string, error) {
+ 	records, err := runproc.List(runProcDir, owner)
+ 	if err != nil {
+@@ -519,6 +538,14 @@ func dobbyPassInFlight(acting *lymcwd.Location, primeName, runProcDir, owner, wo
+ 		return "", nil
+ 	}
+ 
++	run, inProcess, err := inProcessPassOf(runProcDir, dobbyPIDs)
++	if err != nil {
++		return "", err
++	}
++	if inProcess {
++		return fmt.Sprintf("a pass of the dobby of %s (run %s)", worktree, run), nil
++	}
++
+ 	childPID, found, err := liveUnsparedChild(runProcDir, dobbyPIDs)
+ 	if err != nil {
+ 		return "", err
+diff --git a/internal/fabriccli/export_test.go b/internal/fabriccli/export_test.go
+index 8494bcf22..dec719243 100644
+--- a/internal/fabriccli/export_test.go
++++ b/internal/fabriccli/export_test.go
+@@ -32,6 +32,11 @@ func LiveUnsparedChildForTest(runProcDir string, parents []int) (int, bool, erro
+ 	return liveUnsparedChild(runProcDir, parents)
+ }
+ 
++// InProcessPassOfForTest exposes the anchor verb's scan of the run-process registry for a pass a dobby runs in itself.
++func InProcessPassOfForTest(runProcDir string, parents []int) (string, bool, error) {
++	return inProcessPassOf(runProcDir, parents)
++}
++
+ // SetOpenPRHeadsForTest replaces the open-PR lookup with lookup for the test's lifetime.
+ func SetOpenPRHeadsForTest(t *testing.T, lookup func(ctx context.Context, remoteURL string) (map[string]bool, error)) {
+ 	t.Helper()
+diff --git a/internal/runproc/doc.go b/internal/runproc/doc.go
+index 1a281ec0f..aa3ea5729 100644
+--- a/internal/runproc/doc.go
++++ b/internal/runproc/doc.go
+@@ -16,6 +16,9 @@
+ // The provider process of a worktree's orch session registers through `RegisterOrch` as `RoleOrch`.
+ // Its owner is the beam's slug, or `HubOwner` for the prime.
+ // The orch's start registers it, not the process itself, so the record reads the process's group from the process table.
++// `InProcessRecord` builds the record of work a process runs for an owner inside itself, such as a dobby's batten pass.
++// The record carries InProcess, its host's pid and no group.
++// No end signals it or a process below it, and its pid is spared in that owner's end, so an end never reaches its host.
+ // `IsRegistered` reports whether a live record names a pid under a role.
+ // Register writes `<dir>/<owner>/<pid>-<start time>.json` through `internal/state`,
+ // so a key the record does not declare survives a rewrite by an older binary.
+@@ -23,7 +26,7 @@
+ // `HubOwner` is the Bolt checkout's directory name, which the fabric slug check refuses as reserved hub geometry,
+ // so no slug can take it.
+ //
+-// No process removes its own record.
++// No process removes its own record, bar the host of an in-process record, which removes it once the work ends.
+ // The process that waited on a registered child may remove the child's record through `Remove` once the child ended.
+ // List prunes on read:
+ // it drops every record whose pid is gone or carries another start time, together with its lock file;
+diff --git a/internal/runproc/end.go b/internal/runproc/end.go
+index 2e4514078..a78ff6539 100644
+--- a/internal/runproc/end.go
++++ b/internal/runproc/end.go
+@@ -62,6 +62,7 @@ func (e *SurvivorsError) Error() string {
+ // A signal reaches a pid only while its start time matches the last reading.
+ // A process group receives a signal only while a live process still reports it.
+ // It returns each process it ended and, when some survive SIGKILL, a *SurvivorsError.
++// A record that carries InProcess is left alone with its process and the processes below it, as every end leaves it.
+ // On Windows, where no process or group can be told apart or signalled, it signals nothing.
+ func End(dir, owner string, callerPID int) ([]Ended, error) {
+ 	return productionEnder().end(dir, owner, callerPID, endsEveryRole)
+@@ -256,7 +257,7 @@ func (e ender) end(dir, owner string, callerPID int, ends func(Record) bool) ([]
+ 		var todo []Record
+ 		spared := map[int]bool{}
+ 		for _, record := range records {
+-			if !ends(record) {
++			if !ends(record) || record.InProcess {
+ 				spared[record.PID] = true
+ 			}
+ 		}
+@@ -309,7 +310,7 @@ func (e ender) quitRecord(dir, owner string, pid, callerPID int, onExit func())
+ 		return nil, err
+ 	}
+ 	at := slices.IndexFunc(records, func(record Record) bool { return record.PID == pid })
+-	if at < 0 {
++	if at < 0 || records[at].InProcess {
+ 		return nil, nil
+ 	}
+ 	target := watched{pid: pid, startTime: records[at].StartTime, role: records[at].Role}
+diff --git a/internal/runproc/end_test.go b/internal/runproc/end_test.go
+index e078cc486..17636b3ea 100644
+--- a/internal/runproc/end_test.go
++++ b/internal/runproc/end_test.go
+@@ -279,6 +279,14 @@ func TestEnd(t *testing.T) {
+ 			wantEnded:   []Ended{{66, RoleBatten}},
+ 			wantNotices: []int{66},
+ 		},
++		{
++			name:        "an in-process record is left alone with its host and the host's other children",
++			table:       []proc.StatEntry{entry(76, 1, 5, "760"), entry(77, 76, 5, "770"), entry(78, 76, 78, "780")},
++			records:     []Record{{PID: 76, StartTime: "760", Role: RoleBatten, InProcess: true}, {PID: 78, PGID: 78, StartTime: "780", Role: RoleLoop}},
++			wantSignals: []string{"term group 78"},
++			wantEnded:   []Ended{{78, RoleLoop}},
++			wantNotices: []int{78},
++		},
+ 		{
+ 			name:        "an owner ended with no spared role reaches its dobby and the processes below it",
+ 			table:       []proc.StatEntry{entry(66, 1, 5, "660"), entry(67, 1, 5, "670"), entry(68, 67, 5, "680")},
+diff --git a/internal/runproc/record.go b/internal/runproc/record.go
+index ea3a6956d..cf9d0b631 100644
+--- a/internal/runproc/record.go
++++ b/internal/runproc/record.go
+@@ -33,6 +33,8 @@ const (
+ 	RoleLoop = "loop"
+ 	// RoleBatten is the batten process that holds a run.
+ 	RoleBatten = "batten"
++	// RoleBootstrap is the child of a batten pass that bootstraps the run of a task worktree.
++	RoleBootstrap = "bootstrap"
+ 	// RolePush is a detached push.
+ 	RolePush = "push"
+ 	// RoleSync is a detached board sync.
+@@ -88,6 +90,8 @@ type Record struct {
+ 	Argv []string `json:"argv"`
+ 	// RegisteredAt is when the record was built.
+ 	RegisteredAt time.Time `json:"registered_at"`
++	// InProcess marks work the process runs for the owner inside itself, so no end signals the process for this record.
++	InProcess bool `json:"in_process,omitempty"`
+ }
+ 
+ // ChildRecord builds the record of a child a spawner has just started as a detached process.
+@@ -110,6 +114,16 @@ func SelfRecord(role string) Record {
+ 	return record
+ }
+ 
++// InProcessRecord builds the record of work the calling process runs for an owner inside itself, under role.
++// It names the calling process and its command line, with no group, and carries InProcess,
++// so no end signals the process for it.
++// The caller removes it through Remove once the work ends.
++func InProcessRecord(role string) Record {
++	record := SelfRecord(role)
++	record.PGID, record.InProcess = 0, true
++	return record
++}
++
+ // processRecord builds the record of the running process pid under role, with no command line.
+ // Its group is recorded only when the process leads it.
+ func processRecord(pid int, role string) Record {
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 46081be39..d54204fbf 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -21,7 +21,8 @@
+ // A step that yielded ends the driver with `ExitYield`, nothing decided and the run left as it was.
+ // A pause covering the run holds the driver before it spawns or re-steps anything.
+ // Only a failed hand-back or a cancelled context is returned as an error.
+-// `DriveVerb` holds the run's driver lock for the driver's life and refuses a second driver at once.
++// A context that ends while a step runs ends the driver with no stop decided, so a cancel of the run hands nothing back.
++// `DriveVerb` holds the run's driver lock for the driver's life, a panic included, and refuses a second driver at once.
+ // That refusal exits with the code the recipe names for it.
+ //
+ // # The rule table
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index 1432309d0..60fa5936d 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -11,78 +11,21 @@ import (
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+-	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+-	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+-	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+-// DriveWait records that a driver is waiting out a network failure.
+-// It stands from the first wait of a network stop and across the re-steps between its waits.
+-// The driver removes it when it settles a stop that is no network failure, and when it ends.
+-type DriveWait struct {
+-	// Producer is the row the run stopped at.
+-	Producer string `json:"producer"`
+-	// Class is the transient class of the failure.
+-	Class string `json:"class"`
+-	// Since is when the first wait started.
+-	Since time.Time `json:"since"`
+-}
+-
+-// driveWaitLock returns the lock path guarding the wait record at recordPath.
+-func driveWaitLock(recordPath string) string {
+-	return recordPath + ".lock"
+-}
+-
+-// ReadDriveWait reads the wait record at recordPath and whether a driver still holds the lock at driverLockPath.
+-// standing is true while the record exists, and driverGone is true when it stands with the lock free: its driver died.
+-// A missing record reads as not standing, and a record that does not read or decode returns its error.
+-// The lock is only probed, by a non-blocking shared try released at once.
+-func ReadDriveWait(recordPath, driverLockPath string) (wait DriveWait, standing, driverGone bool, err error) {
+-	// The lock is probed before the record is read: a driver removes its record before it releases the lock,
+-	// so a free lock never pairs with the record of a driver that ended on its own.
+-	free, err := driverLockFree(driverLockPath)
+-	if err != nil {
+-		return DriveWait{}, false, false, err
+-	}
+-	wait, standing, err = state.ReadJSON[DriveWait](recordPath, driveWaitLock(recordPath))
+-	if err != nil {
+-		return DriveWait{}, false, false, fmt.Errorf("sheddriver: read the wait record %s: %w", recordPath, err)
+-	}
+-	return wait, standing, standing && free, nil
+-}
+-
+-// driverLockFree reports whether no process holds the driver lock at path.
+-// A lock whose directory does not exist was never taken.
+-func driverLockFree(path string) (bool, error) {
+-	if _, err := os.Stat(filepath.Dir(path)); errors.Is(err, fs.ErrNotExist) {
+-		return true, nil
+-	}
+-	probe, free, err := lock.TryAcquireReadLock(path)
+-	if err != nil {
+-		return false, fmt.Errorf("sheddriver: probe the driver lock %s: %w", path, err)
+-	}
+-	if !free {
+-		return false, nil
+-	}
+-	if err := probe.Release(); err != nil {
+-		return false, fmt.Errorf("sheddriver: release the driver lock probe %s: %w", path, err)
+-	}
+-	return true, nil
+-}
+-
+ // Exit is how a driver run ended.
+ type Exit string
+ 
+@@ -281,6 +224,10 @@ func (d *goDriver) run(ctx context.Context) error {
+ 				d.closeStop()
+ 			}
+ 			raw, err := d.deps.Step(ctx, attempt)
++			if ctx.Err() != nil {
++				// A driver whose context ended while it stepped, as at a cancel of its run, settles nothing and hands nothing back.
++				return ctx.Err()
++			}
+ 			if err != nil {
+ 				return d.handBackFailure(fmt.Errorf("the step failed to run: %w", err))
+ 			}
+@@ -1012,57 +959,6 @@ func (d *goDriver) handBackStop(stop Stop, decision driveDecision, cause error)
+ 	return d.handBackAs(stop, h, decision.Rule)
+ }
+ 
+-// noteWait writes the wait record for a wait at the network stop, keeping the first wait's start time.
+-// A failed write is logged and the driver waits all the same.
+-func (d *goDriver) noteWait(stop Stop) {
+-	if d.deps.WaitRecordPath == "" {
+-		return
+-	}
+-	if d.waitSince.IsZero() {
+-		d.waitSince = d.deps.Now()
+-	}
+-	record := DriveWait{Producer: stop.CurrentProducer, Class: stop.Transient, Since: d.waitSince}
+-	if err := state.WriteJSON(d.deps.WaitRecordPath, driveWaitLock(d.deps.WaitRecordPath), record); err != nil {
+-		logger.Warn("sheddriver: drive: writing the wait record failed", "run", d.deps.RunID, "error", err)
+-	}
+-}
+-
+-// endWait removes the wait record this driver wrote, and does nothing when it keeps none.
+-func (d *goDriver) endWait() {
+-	if d.waitSince.IsZero() {
+-		return
+-	}
+-	d.waitSince = time.Time{}
+-	d.removeWaitRecord()
+-}
+-
+-// removeWaitRecord removes whatever record stands at the wait record's path, an absent one ignored.
+-func (d *goDriver) removeWaitRecord() {
+-	if d.deps.WaitRecordPath == "" {
+-		return
+-	}
+-	if err := os.Remove(d.deps.WaitRecordPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
+-		logger.Warn("sheddriver: drive: removing the wait record failed", "run", d.deps.RunID, "error", err)
+-	}
+-}
+-
+-// wait waits delay before a re-step through the Wait seam, or on the real clock when it is unwired.
+-// A context that ends first returns its error.
+-func (d *goDriver) wait(ctx context.Context, delay time.Duration) error {
+-	logger.Info("sheddriver: drive: waiting for the remote before a re-step", "run", d.deps.RunID, "delay", delay)
+-	if d.deps.Wait != nil {
+-		return d.deps.Wait(ctx, delay)
+-	}
+-	timer := time.NewTimer(delay)
+-	defer timer.Stop()
+-	select {
+-	case <-ctx.Done():
+-		return ctx.Err()
+-	case <-timer.C:
+-		return nil
+-	}
+-}
+-
+ // handBackAs records the hand-back in the settle records, with outcome as its reason.
+ // Then the stop report is written, the run parked and the parent notified.
+ func (d *goDriver) handBackAs(stop Stop, h driveHandBack, outcome string) error {
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index 12efa670c..7c57a08ae 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -308,6 +308,10 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		seedWait bool
+ 		// wantStepWaits, when set, is whether a wait record stood at each step.
+ 		wantStepWaits []bool
++		// stepErr is the error the Step seam fails with instead of printing an envelope.
++		// cancelDuringStep ends the context the driver runs under as the first step starts.
++		stepErr          error
++		cancelDuringStep bool
+ 	}{
+ 		{name: "done commits and exits with no park", steps: []func(*testing.T) []byte{done}, wantCalls: []string{"step", "commit-records"}, wantExit: ExitDone},
+ 		{
+@@ -958,6 +962,11 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			}(),
+ 			wantCalls: []string{"tackler", "snapshot", "snapshot"}, wantActions: []string{shedrun.SettleHandBack}, wantReports: 2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
+ 		},
++		{
++			name:  "a step that fails once the driver's context ended settles nothing and hands nothing back",
++			steps: []func(*testing.T) []byte{}, stepErr: errors.New("the step printed no envelope"), cancelDuringStep: true,
++			wantCalls: []string{"step"}, wantRunErr: context.Canceled,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -982,6 +991,8 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			pauseAnswers := slices.Clone(tt.pauseCovered)
+ 			reports := 0
+ 			envelopes := 0
++			runCtx, cancelRun := context.WithCancel(context.Background())
++			t.Cleanup(cancelRun)
+ 
+ 			openTackler := tt.openTackler
+ 			if tt.restartAttempt {
+@@ -1030,6 +1041,13 @@ func TestGoDriver_Settle(t *testing.T) {
+ 				NetworkWaitCeiling: 5 * time.Minute,
+ 				Step: func(ctx context.Context, attempt string) ([]byte, error) {
+ 					stepWaits = append(stepWaits, checkWait())
++					if tt.cancelDuringStep {
++						cancelRun()
++					}
++					if tt.stepErr != nil {
++						calls = append(calls, "step")
++						return nil, tt.stepErr
++					}
+ 					if stepsTaken >= len(tt.steps) {
+ 						t.Fatalf("Step called %d times; the row scripts %d", stepsTaken+1, len(tt.steps))
+ 					}
+@@ -1248,7 +1266,7 @@ func TestGoDriver_Settle(t *testing.T) {
+ 				}
+ 			}
+ 
+-			exit, err := Run(context.Background(), deps)
++			exit, err := Run(runCtx, deps)
+ 			if !errors.Is(err, tt.wantRunErr) {
+ 				t.Fatalf("Run() = %v; want %v", err, tt.wantRunErr)
+ 			}
+@@ -1483,6 +1501,8 @@ func TestDriveVerb(t *testing.T) {
+ 		holdBriefly  bool
+ 		blockLockDir bool
+ 		releaseEarly bool
++		// panics makes the run panic; DriveVerb must free the lock and let the panic through.
++		panics bool
+ 		// refusalExit is the recipe's exit code for the refusal, none when zero.
+ 		refusalExit int
+ 		wantCode    int
+@@ -1497,6 +1517,7 @@ func TestDriveVerb(t *testing.T) {
+ 		{name: "a lock directory that cannot be created ends in the retry clause", blockLockDir: true, wantCode: 1, wantRuns: 0, wantStale: true, wantText: "way forward: transient, " + retryClause},
+ 		{name: "a free lock removes the stale files, runs once, prints the run's fields and leaves the lock free", wantCode: 0, wantRuns: 1, wantText: `"drove":true`},
+ 		{name: "a run that released early for a hand-over leaves the lock free with no double release", releaseEarly: true, wantCode: 0, wantRuns: 1},
++		{name: "a run that panics leaves the lock free and lets the panic through", panics: true, wantRuns: 1},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -1535,17 +1556,28 @@ func TestDriveVerb(t *testing.T) {
+ 
+ 			runs := 0
+ 			var out strings.Builder
+-			code := DriveVerb(&out, DriveLock{Path: lockPath, Stale: stale, Refusal: refusal, RefusalExit: tt.refusalExit, RetryClause: retryClause}, func(release func() error) (map[string]any, error) {
+-				runs++
+-				if tt.releaseEarly {
+-					if err := release(); err != nil {
+-						t.Errorf("early release = %v; want nil", err)
++			var code int
++			var recovered any
++			func() {
++				defer func() { recovered = recover() }()
++				code = DriveVerb(&out, DriveLock{Path: lockPath, Stale: stale, Refusal: refusal, RefusalExit: tt.refusalExit, RetryClause: retryClause}, func(release func() error) (map[string]any, error) {
++					runs++
++					if tt.panics {
++						panic("the run panicked")
+ 					}
+-				}
+-				return map[string]any{"drove": true}, nil
+-			})
++					if tt.releaseEarly {
++						if err := release(); err != nil {
++							t.Errorf("early release = %v; want nil", err)
++						}
++					}
++					return map[string]any{"drove": true}, nil
++				})
++			}()
+ 
+-			if code != tt.wantCode {
++			if (recovered != nil) != tt.panics {
++				t.Errorf("DriveVerb() panic = %v; want a panic = %t", recovered, tt.panics)
++			}
++			if !tt.panics && code != tt.wantCode {
+ 				t.Errorf("DriveVerb() = %d; want %d (%s)", code, tt.wantCode, out.String())
+ 			}
+ 			if runs != tt.wantRuns {
+diff --git a/internal/sheddriver/driveverb.go b/internal/sheddriver/driveverb.go
+index 56c4d4431..bacd9128c 100644
+--- a/internal/sheddriver/driveverb.go
++++ b/internal/sheddriver/driveverb.go
+@@ -34,7 +34,7 @@ type DriveLock struct {
+ // so a second driver never stacks and a momentary probe never refuses one.
+ // With the lock held it removes each stale file, ignoring an absent one, and calls run.
+ // run receives release, which lets a hand-over free the lock early.
+-// The lock is released exactly once, whether run released it early or not.
++// The lock is released exactly once, whether run released it early or not, and a panic of run releases it too.
+ // run returns the fields of the success envelope; a recipe whose verb prints its own envelope reuses the lock handling.
+ func DriveVerb(out io.Writer, driveLock DriveLock, run func(release func() error) (map[string]any, error)) int {
+ 	transient := "; way forward: transient, " + driveLock.RetryClause
+@@ -60,6 +60,8 @@ func DriveVerb(out io.Writer, driveLock DriveLock, run func(release func() error
+ 		released = true
+ 		return held.Release()
+ 	}
++	// A driver run inside a longer-lived process, as a dobby's pass is, must not keep the run locked past a panic.
++	defer func() { _ = release() }()
+ 
+ 	for _, path := range driveLock.Stale {
+ 		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+diff --git a/internal/sheddriver/drivewait.go b/internal/sheddriver/drivewait.go
+new file mode 100644
+index 000000000..ba9babe05
+--- /dev/null
++++ b/internal/sheddriver/drivewait.go
+@@ -0,0 +1,123 @@
++// drivewait.go holds the driver's wait at a network stop.
++// It keeps the wait record a waiting driver writes, the record's reader, and the wait itself before a re-step.
++
++package sheddriver
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// DriveWait records that a driver is waiting out a network failure.
++// It stands from the first wait of a network stop and across the re-steps between its waits.
++// The driver removes it when it settles a stop that is no network failure, and when it ends.
++type DriveWait struct {
++	// Producer is the row the run stopped at.
++	Producer string `json:"producer"`
++	// Class is the transient class of the failure.
++	Class string `json:"class"`
++	// Since is when the first wait started.
++	Since time.Time `json:"since"`
++}
++
++// driveWaitLock returns the lock path guarding the wait record at recordPath.
++func driveWaitLock(recordPath string) string {
++	return recordPath + ".lock"
++}
++
++// ReadDriveWait reads the wait record at recordPath and whether a driver still holds the lock at driverLockPath.
++// standing is true while the record exists, and driverGone is true when it stands with the lock free: its driver died.
++// A missing record reads as not standing, and a record that does not read or decode returns its error.
++// The lock is only probed, by a non-blocking shared try released at once.
++func ReadDriveWait(recordPath, driverLockPath string) (wait DriveWait, standing, driverGone bool, err error) {
++	// The lock is probed before the record is read: a driver removes its record before it releases the lock,
++	// so a free lock never pairs with the record of a driver that ended on its own.
++	free, err := driverLockFree(driverLockPath)
++	if err != nil {
++		return DriveWait{}, false, false, err
++	}
++	wait, standing, err = state.ReadJSON[DriveWait](recordPath, driveWaitLock(recordPath))
++	if err != nil {
++		return DriveWait{}, false, false, fmt.Errorf("sheddriver: read the wait record %s: %w", recordPath, err)
++	}
++	return wait, standing, standing && free, nil
++}
++
++// driverLockFree reports whether no process holds the driver lock at path.
++// A lock whose directory does not exist was never taken.
++func driverLockFree(path string) (bool, error) {
++	if _, err := os.Stat(filepath.Dir(path)); errors.Is(err, fs.ErrNotExist) {
++		return true, nil
++	}
++	probe, free, err := lock.TryAcquireReadLock(path)
++	if err != nil {
++		return false, fmt.Errorf("sheddriver: probe the driver lock %s: %w", path, err)
++	}
++	if !free {
++		return false, nil
++	}
++	if err := probe.Release(); err != nil {
++		return false, fmt.Errorf("sheddriver: release the driver lock probe %s: %w", path, err)
++	}
++	return true, nil
++}
++
++// noteWait writes the wait record for a wait at the network stop, keeping the first wait's start time.
++// A failed write is logged and the driver waits all the same.
++func (d *goDriver) noteWait(stop Stop) {
++	if d.deps.WaitRecordPath == "" {
++		return
++	}
++	if d.waitSince.IsZero() {
++		d.waitSince = d.deps.Now()
++	}
++	record := DriveWait{Producer: stop.CurrentProducer, Class: stop.Transient, Since: d.waitSince}
++	if err := state.WriteJSON(d.deps.WaitRecordPath, driveWaitLock(d.deps.WaitRecordPath), record); err != nil {
++		logger.Warn("sheddriver: drive: writing the wait record failed", "run", d.deps.RunID, "error", err)
++	}
++}
++
++// endWait removes the wait record this driver wrote, and does nothing when it keeps none.
++func (d *goDriver) endWait() {
++	if d.waitSince.IsZero() {
++		return
++	}
++	d.waitSince = time.Time{}
++	d.removeWaitRecord()
++}
++
++// removeWaitRecord removes whatever record stands at the wait record's path, an absent one ignored.
++func (d *goDriver) removeWaitRecord() {
++	if d.deps.WaitRecordPath == "" {
++		return
++	}
++	if err := os.Remove(d.deps.WaitRecordPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("sheddriver: drive: removing the wait record failed", "run", d.deps.RunID, "error", err)
++	}
++}
++
++// wait waits delay before a re-step through the Wait seam, or on the real clock when it is unwired.
++// A context that ends first returns its error.
++func (d *goDriver) wait(ctx context.Context, delay time.Duration) error {
++	logger.Info("sheddriver: drive: waiting for the remote before a re-step", "run", d.deps.RunID, "delay", delay)
++	if d.deps.Wait != nil {
++		return d.deps.Wait(ctx, delay)
++	}
++	timer := time.NewTimer(delay)
++	defer timer.Stop()
++	select {
++	case <-ctx.Done():
++		return ctx.Err()
++	case <-timer.C:
++		return nil
++	}
++}
+diff --git a/internal/shedverbs/loop.go b/internal/shedverbs/loop.go
+index 9ab7aa351..f074475f7 100644
+--- a/internal/shedverbs/loop.go
++++ b/internal/shedverbs/loop.go
+@@ -73,6 +73,8 @@ type LoopSpec struct {
+ 	ReadStatus func(statusPath, statusLockPath string) (shedengine.Status, bool, error)
+ 	// Executable is the program a child runs, and the program the loop's keeper and the loop process itself are.
+ 	Executable string
++	// Dir is the working directory the loop's keeper starts in, and the loop with it; empty keeps the caller's.
++	Dir string
+ 	// ChildFlags are the step flags every child of the loop carries.
+ 	// The keeper and the loop process carry them too, so each arms from the same flags.
+ 	ChildFlags []string
+diff --git a/internal/shedverbs/loopwait.go b/internal/shedverbs/loopwait.go
+index aebcdd123..c5aec75c6 100644
+--- a/internal/shedverbs/loopwait.go
++++ b/internal/shedverbs/loopwait.go
+@@ -158,6 +158,7 @@ func spawnLoop(spec *Spec, loopID string, argv []string) (<-chan struct{}, error
+ 
+ 	start := func(detach func(*exec.Cmd)) (*exec.Cmd, error) {
+ 		cmd := exec.Command(loop.Executable, argv...)
++		cmd.Dir = loop.Dir
+ 		cmd.Stdout, cmd.Stderr = logFile, logFile
+ 		detach(cmd)
+ 		return cmd, cmd.Start()
+diff --git a/pattern/PATTERN-child-processes.md b/pattern/PATTERN-child-processes.md
+index 1d25e2c0a..8a97c43a7 100644
+--- a/pattern/PATTERN-child-processes.md
++++ b/pattern/PATTERN-child-processes.md
+@@ -40,6 +40,8 @@ and a run's processes are ended or signalled only through `runproc`'s `End`, `En
+   A process that belongs to the hub, such as a detached board sync or the Slack relay, sits under `runproc.HubOwner`.
+ - A spawner registers a child it starts with `runproc.ChildRecord`;
+   a process that runs for a run registers itself with `runproc.SelfRecord`, under a role the package names.
++- Work a process runs for a run inside itself, as a dobby runs each batten pass on a goroutine, registers with `runproc.InProcessRecord`.
++  No end signals such a record's process, and the host removes the record once the work ends.
+ - The orch's start registers the provider process of the worktree's orch session with `runproc.RegisterOrch`.
+   The record sits under the beam's slug, or `runproc.HubOwner` for the prime, since that process runs in its pane.
+ - `End`, `EndSparing`, `EndRole`, `SuspendRole`, `EndRecord` and `EndSubject` end the processes an owner holds,
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index a13b902da..fb4c4782e 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -22,7 +22,7 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   never within a second of its previous run,
+   and it spawns tmux only to set a field that changed or that a fresh session may lack,
+ - dobby's loop in `internal/dobbyengine/loop.go`:
+-  it wakes on a file event, the exit of a pass it spawned or its timer, at most one tick a second,
++  it wakes on a file event, the end of a pass it runs or its timer, at most one tick a second,
+   and it doubles the timer from batten's probe interval to a minute while no run is in flight,
+ - the orch watcher's dobby check in `internal/orchengine/dobbywatch.go`:
+   it reads the dobby's lock once a minute and spawns nothing, bar the one start each absence of the dobby allows,
+@@ -84,6 +84,8 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   the call's keep-warm cap bounds it,
+ - the `--until-stop` waiter in `internal/shedverbs/loopwait.go`:
+   its event source is `internal/fswatch` on the run's steps directory, and its timer starts at the one-second floor,
++- the cancel watch of a batten pass a dobby runs in process, in `internal/battencli/inprocess.go`:
++  it reads the run's cancel lock from one second, doubling to thirty seconds while no cancel holds it, and spawns nothing,
+ - the PR-Review row's wait in `internal/landingshed/prreview.go`:
+   it wakes from one second, doubling to a minute while nothing changes;
+   an `internal/fswatch` event on the run's pull-request record also wakes it, never within a second of a wake's start,
+diff --git a/pattern/PATTERN-dobby-runs.md b/pattern/PATTERN-dobby-runs.md
+index 4c01a1ec8..215357f1a 100644
+--- a/pattern/PATTERN-dobby-runs.md
++++ b/pattern/PATTERN-dobby-runs.md
+@@ -6,6 +6,10 @@ This cluster guards how a board task's run is started or held: only its parent's
+ 
+ Rule: Starting or driving a board task's run: its parent's dobby, from an empty status, in batten passes; a hand `lym batten run` is one pass.
+ 
++The dobby runs each pass inside its own process, on a goroutine of its own, so its runs share one process's memory.
++A pass's own children, its step loop, its agents and its gate calls, are processes as before.
++A pass's panic or error ends that pass alone, and the dobby counts it as a failing pass of that run.
++
+ ## Dobby and orch pair
+ 
+ Rule: Starting a worktree's dobby: only with its orch, through `orchcli.BeamUp`, or `orchcli.BeamUpWorktree` or a `lym beam start` child from a verb that needs the dobby live; never `dobbyengine.EnsureLive` or `SpawnDetached` alone.
