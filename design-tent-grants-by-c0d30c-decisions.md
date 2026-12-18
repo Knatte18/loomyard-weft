@@ -2,8 +2,6 @@
 
 `tent-grants-by-c0d30c-decisions` · Note · feature
 
-Depends on: [`tent-grants-by-tool-query`](design-tent-grants-by-tool-query.md)
-
 ## Source
 
 The study `docs/research/tent-grants-by-tool-query.md` asks whether every tented agent can run on three kinds of access:
