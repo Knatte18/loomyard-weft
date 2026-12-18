@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:07:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:07:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 burler-fix-rerun-no-review
+
+- 12-18 14:07 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
+- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
+- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## T54 burler-fork-audit-bare-repo-push
 
@@ -231,14 +240,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
 - 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
-
-## T10 burler-fix-rerun-no-review
-
-- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
-- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## U2 tenter-release-probe-fix
 
