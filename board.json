@@ -799,30 +799,6 @@
       "triage_skip": "triage agent 2026-12-17: a user step only the operator can take on Septim; a user note is never a task."
     },
     {
-      "id": 2981,
-      "handle": "T32",
-      "slug": "test-prune-heavy-followup-e53fa5",
-      "title": "Cut internal/gatecli test cost in git calls, processes and sleep",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`internal/gatecli`'s tests cost about 4 100 git calls, 4 200 processes and 23 s of sleep at tier 2,\nby `lym gate report`'s `package_costs` on 2026-12-17.\nPart of that is the package's farm tests, which move out with the lymnet farm layer.\n\nOnce that move lands, read the package's counts again,\nand cut the tests that repeat coverage by merging, dropping or moving them to a later tier, as PATTERN-test-speed asks.\nThe sleep goes first: a test that waits on a timer waits on the event instead.\n\nState the aim and the result in git calls, processes and sleep seconds, never in wall seconds.\nNo test is replaced by a recording, snapshot or replay of git, a hub or a repository (PATTERN-test-stand-ins).\n",
-      "status": "done",
-      "created": "2026-12-17T09:56:15Z",
-      "revised": "2026-12-17T13:21:28Z",
-      "released": "2026-12-17T10:15:50Z",
-      "profile": "light",
-      "project": "gate-speed"
-    },
-    {
       "id": 2982,
       "handle": "P3",
       "slug": "unattended-nights",
@@ -875,8 +851,7 @@
       "recipe": "darn",
       "depends_on": [
         "farm-slots-from-approval",
-        "guards-refused-scoper-none",
-        "test-prune-heavy-followup-e53fa5"
+        "guards-refused-scoper-none"
       ],
       "isolated": false,
       "brief": "",
@@ -886,30 +861,6 @@
       "released": "2026-12-17T11:13:02Z",
       "profile": "solid",
       "project": "gate-speed"
-    },
-    {
-      "id": 2987,
-      "handle": "T20",
-      "slug": "beam-to-root-driven",
-      "title": "Make a self-driven beam root-driven again",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "orch",
-        "cli"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The reverse of lym adopt: stop the beam dobby and orch and hand its tasks to the dobby above.",
-      "body": "`lym adopt \u003cslug\u003e` makes a root-driven beam self-driven: it records an owner, and `lym beam start` then runs the beam's own dobby and orch.\nNothing does the reverse, so a self-driven beam stays self-driven for the rest of its life.\n\n## Work\n\n- Add a verb that makes a self-driven beam root-driven again, run from the machine that owns it.\n- It stops the beam's dobby and orch, clears the beam's owner and sets the root-driven mark.\n  Then the dobby and orch of the nearest self-driven worktree above it drive its tasks and ask its landing, as for a new beam.\n- Runs in flight keep going and are picked up by the driving dobby above; nothing is restarted or lost.\n- It refuses, naming the way forward, on a machine that does not own the beam, and on a beam that is already root-driven.\n- Update the beam docs where they say only `lym adopt` changes how a beam is driven.\n\n## Tests\n\nOne test takes a self-driven beam with a released task to root-driven and shows the dobby above it starting that task.\n",
-      "status": "done",
-      "created": "2026-12-17T11:33:55Z",
-      "revised": "2026-12-17T11:33:55Z",
-      "released": "2026-12-17T11:34:01Z",
-      "profile": "solid"
     },
     {
       "id": 2991,
@@ -1287,7 +1238,6 @@
       "depends_on": [
         "farm-slots-from-approval",
         "guards-refused-scoper-none",
-        "test-prune-heavy-followup-e53fa5",
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
@@ -1330,7 +1280,6 @@
       "depends_on": [
         "farm-slots-from-approval",
         "guards-refused-scoper-none",
-        "test-prune-heavy-followup-e53fa5",
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
@@ -1375,7 +1324,6 @@
       "depends_on": [
         "farm-slots-from-approval",
         "guards-refused-scoper-none",
-        "test-prune-heavy-followup-e53fa5",
         "gate-package-rat-followup-6a6f0c",
         "loomcli-core-records-await",
         "farm-skipped-tests-run-local",
