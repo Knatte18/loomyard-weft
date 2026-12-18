@@ -55,7 +55,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | Code-Burler-Fix | neve | `A [1]` | 1d<br>17m |  |
+| T4 | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | darn · driver | Code-Burler-Fix | neve | `A [1]` | 1d<br>18m |  |
 
 ## Layer C (1)
 
@@ -67,7 +67,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | H | **Every tented start is refused: the write probe counts the private home as the host**<br>• On tenter v0.13.0 the start check reports ~/.local/state/lym/git-shim as writable, though the write lands in the private tmpfs home | [`tent-probe-private-home`](design-tent-probe-private-home.md) |  | 5m<br>5m |  |
+| B1 | H | **Every tented start is refused: the write probe counts the private home as the host**<br>• On tenter v0.13.0 the start check reports ~/.local/state/lym/git-shim as writable, though the write lands in the private tmpfs home | [`tent-probe-private-home`](design-tent-probe-private-home.md) |  | 6m<br>6m |  |
 
 ## Features (1)
 
