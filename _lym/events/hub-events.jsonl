@@ -9358,3 +9358,4 @@
 {"time":"2026-12-18T16:42:12.870720386Z","id":"db171e19959c7093","machine":"neve","actor":"ly:DOBBY","slug":"run-watch-stale-escalation","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-18T16:43:18.442898684Z","id":"5126a1d3867055d1","machine":"neve","actor":"operator","kind":"board-write","what":"changed T15 dobby-catchup-board-ahead: depends_on; removed T33 intake-untrusted-flood","why":""}
 {"time":"2026-12-18T16:43:29.947319302Z","id":"de6448e2273ae292","machine":"neve","actor":"ly:intake","handle":"B1","slug":"finalize-parent-lock-rehalt-loop","kind":"intake-import","what":"imported issue #500 as note B1 finalize-parent-lock-rehalt-loop","why":""}
+{"time":"2026-12-18T16:43:47.90022527Z","id":"9514abf79762cc2a","machine":"neve","actor":"ly:intake","handle":"B2","slug":"burler-fix-no-review-on-resume","kind":"intake-import","what":"imported issue #501 as note B2 burler-fix-no-review-on-resume","why":""}
