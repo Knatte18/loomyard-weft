@@ -1,23 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:28:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:28:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 creel-machine-mail-link-gate
+## T8 creel-machine-ma-followup-2b2ddd
 
-- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
-
-## tent-local-tcp-blocks-vstest
-
-- 12-18 21:28 settle by ly:RELAY: handed question #9666 on to ly:orch, because the answerer escalated: The records leave the choice open and the answer would widen the run's scope. The entry's Goal asks for loopback bind and connect "for the language rows that need it, at least C#, without opening other local TCP". The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The asker's options (a) and (b) both go beyond the entry: a policy-wide `network.local_tcp: allow` opens loopback for every language row, which the Goal's "for the language rows that need it" does not state; a new tenter-hub task and a v0.15.0 release, retargeting T6, and folding this task into T6 are cross-run and cross-repo changes. Choosing between waiting on a tenter release and folding into T6 needs a view across runs, which the answerer does not have.
-- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
-- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
-
-## creel-machine-ma-followup-2b2ddd
-
+- 12-18 21:28 board-write by operator: changed T8 creel-machine-ma-followup-2b2ddd: status running · Raddle-File → done
 - 12-18 21:28 settle by ly:RELAY: relayed ly:orch's answer to question #9667 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
 - 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:27 settle by ly:RELAY: relayed ly:orch's answer to question #9662 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
@@ -33,6 +21,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
 - 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
+
+## T3 creel-machine-mail-link-gate
+
+- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
+
+## tent-local-tcp-blocks-vstest
+
+- 12-18 21:28 settle by ly:RELAY: handed question #9666 on to ly:orch, because the answerer escalated: The records leave the choice open and the answer would widen the run's scope. The entry's Goal asks for loopback bind and connect "for the language rows that need it, at least C#, without opening other local TCP". The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The asker's options (a) and (b) both go beyond the entry: a policy-wide `network.local_tcp: allow` opens loopback for every language row, which the Goal's "for the language rows that need it" does not state; a new tenter-hub task and a v0.15.0 release, retargeting T6, and folding this task into T6 are cross-run and cross-repo changes. Choosing between waiting on a tenter release and folding into T6 needs a view across runs, which the answerer does not have.
+- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
+- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## dobby-catchup-board-ahead
 
