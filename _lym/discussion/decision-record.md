@@ -32,3 +32,10 @@ State the added cost per landing in processes and tests run, read from `lym gate
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-03762e -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run farm-skipped-tests-run-local: Accept the log-derived figure as the Measure. The fixer rewrites the Cost section of the landing summary to state it as a projection from call 1797452787313008557-815929. It names what that projection says: 19 more top-level tests in four packages, and two more test binaries (internal/proc and internal/reedengine), each built, vetted and run. It quotes the \`lym gate report\` counts the section already cites (45,030 passed, 163 skipped). It says the report folds the local rerun into the farm record, so no post-change reading can show the rerun separately.
+  Follow-up work outside the run, filed as the board note farm-skipped-tes-followup-03762e (Report the local rerun of farm-skipped tests apart from the farm record).
+<!-- /lym:ruling arbiter-r1-03762e -->
