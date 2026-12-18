@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=5acd6a7d90d75bb0265aabff434443070a80e24e399b6a32907b5a975bb02b89 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
+<!-- lym-stencil: sha256=16e2e9ec7448da154397df5f535ebade0ea4bbcffcb505d0159d52a911ea0f65 build=ccf7d1f5084a373fe19f4a6b4b2875c36539e446 time=2026-12-18T19:05:23Z -->
 
 # Discussion spec — the decision record, the support log and the relevant list
 
@@ -48,6 +48,8 @@ The rule text is the new entry text without a trailing `(test)` or background li
 The cap is the PATTERN rule-text cap the plan gate's `pattern-entry-line-cap` applies;
 it is the same number whatever the entry's name, and `lym loom decision add --pattern-text` applies it when the decision is recorded.
 Detail that does not fit belongs in the entry's background file.
+When the declared entries would grow `PATTERN.md` past its headroom line, or grow it at all while it stands above the line,
+the section also lists, as `changes` bullets, the entries the task shortens to stay under it.
 `lym loom decision add` appends a bullet with the suffix ` — added after Discussion (<by>, <date>)`.
 `lym loom decision add --pattern-action withdraws` takes a declared change back.
 It strikes the entry's bullet, the Discussion's or an appended one.
