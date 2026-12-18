@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:56:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:57:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## trial-step3-rerun-cs-sbone
 
+- 12-18 19:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:56 settle by ly:RELAY: batched the held-turn notice #9603 of ly:trial-step3-rerun-cs-sbone:darn, because its last question was answered at 2026-12-18T19:54:47Z and it has posted nothing since
 - 12-18 19:54 settle by ly:RELAY: relayed ly:orch's answer to question #9595 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
 - 12-18 19:54 settle by ly:RELAY: handed question #9595 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: `lym tenter approve` from a host shell outside lym, for the cs, sbone and lyt hubs. It also asks whether the restart verbs may run through env -C, which is a decision across hubs and runs, and how to count the halts, which is a design choice the record leaves open. The answerer does not answer an operator-step question, so the orch gets it.
