@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## git-lookups-in-process
 
+- 12-18 07:35 settle by ly:AUTONOMY: handed question #9098 on to ly:orch, because the answerer escalated: The entry's Measure section asks for the result in git calls and processes of the seven packages from `lym gate report`'s `package_costs`. It does not say how many gate calls the run may spend, which tier or flags to use, or whether a second call is allowed. The decision record has empty Scope, Decisions and Constraints sections, so it sets no limit either. The asker calls the first run "the allowed call", so a limit was granted somewhere outside these records. Whether that grant covers a second identical run is not stated, and I am in doubt. This falls under "You are in doubt".
 - 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 07:35 settle by ly:AUTONOMY: started an answerer for question #9098 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9078 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
