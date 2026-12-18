@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:13:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:14:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-dotnet-nuget-denied
 
+- 12-18 07:14 settle by ly:AUTONOMY: batched the held-turn notice #9073 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:13:40Z and it has posted nothing since
 - 12-18 07:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9071 to ly:tenting-dotnet-nuget-denied:darn, because the answerer answered within the run's records
 - 12-18 07:13 settle by ly:AUTONOMY: started an answerer for question #9071 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 07:12 settle by ly:AUTONOMY: batched the held-turn notice #9068 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:11:11Z and it has posted nothing since
