@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Fix → stuck",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -221,6 +220,17 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Code-Burler-Fix/20261218T194903.599832690Z-2"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-runs-in-process/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-18T19:49:20Z",
+      "started_at": "2026-12-18T19:49:20Z",
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer",
+      "by": "shed",
+      "reason": "round 2 is complete but unjudged; handing on for judgment"
     }
   ],
   "product": {
