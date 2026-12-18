@@ -1,33 +1,35 @@
-# Send a raddle approval question to the orch once
+# Send a raddle agent's question straight to the approver, once
 
-When a raddle agent's split waited for its parent's approval, the orch got the same request twice.
-First came the waiting notice that `raddle-propose` posts.
-Then the agent's own approval question reached it again later, after the run relay had offered it to the answerer.
-The answerer may never settle a split's approval, so it always passed the question on.
+A raddle agent that asked for approval of its proposal reached the approving session twice.
+The `raddle-propose` verb posted a waiting notice, and the agent's own ask followed.
+The relay then started an answerer on that ask, which handed it on, so a second item arrived.
 
-This change makes the orch get one item per approval question:
+## What changes
 
-- **The relay sends a raddle agent's question straight to the orch.**
-  `relayengine` starts no answerer on a question whose sender has the new `agentname.RoleRaddle` role.
-  A raddle agent asks its parent only to approve or change its split, or to amend the record it splits, and only the orch settles those.
-  The loom raddle table now takes its role name from that constant.
-- **In parent mode, `raddle-propose` posts no waiting notice.**
-  The agent's ask, a post that expects the parent's reply, is now the one message that says a proposal waits.
-  `raddle-approve` no longer refuses a parent-mode session for a missing notice.
-  Interactive mode, where the operator approves in the pane, still posts the notice and still requires it.
-- **Agent texts follow.**
-  The raddle agent's parent-mode rules say its ask is the one message that tells the parent.
-  The orch role now opens `role-raddle-split.md` on a question from `<shortname>:<slug>:raddle`, whether it comes direct or quoted in a `[relay] question` forward.
-  The answerer's prompt drops its rule for raddle approvals, since it no longer receives them.
-  `docs/overview.md` and the `relayengine` package doc describe the new route.
+- The relay no longer starts an answerer on a question from a raddle agent.
+  `offerAnswerer` in `internal/relayengine/answerer.go` returns false for such a sender, so the question is forwarded as a question item with verdict `orch`.
+  A raddle agent's asks are the split's approval or change and an amendment of the decision record it splits, and only the approver settles those.
+  The answerer's stencil drops its now-redundant hand-on rule for raddle approvals.
+- In parent mode `raddle-propose` posts no waiting notice, since the agent's ask is that message.
+  `raddle-approve` then no longer requires the notice outside operator mode.
+  In interactive mode the notice to the operator is unchanged.
+  The agent's mode rules say the ask is the one message that tells its approver a proposal waits.
+- The role file `role-raddle-split.md` now covers both asks a raddle agent makes:
+  approval of the split, and a change to the decision record, which the approver records with `lym loom decision add` or `lym loom decision replace`.
+  Any other question from a raddle agent is answered as an agent's question from any run.
+  The role index points at the file for such a question.
+- `agentname.RoleRaddle` names the role, and `raddletable.go` uses it instead of a string literal.
+- `docs/overview.md` and the relay's package doc describe the routing.
 
-## Design decisions
+## Tests
 
-- The relay picks out the question by its sender's role, which Go forms, rather than by the wording of the question.
-  Every question a raddle agent asks goes to the orch, approval or not.
-  The agent's rules leave it no other question for its parent.
-- The notice stays in interactive mode.
-  There the operator approves in the pane, and the notice is the only thing that tells the orch a split is ready.
+- `TestRaddleProposeVerb` expects no notice in parent mode and one in interactive mode.
+- `TestRaddleApproveVerb` gains a case where a parent-mode propose with no notice is approved.
+- The relay's answerer test posts a raddle agent's question, checks that no answerer starts, and checks that the forward carries verdict `orch` and quotes the question.
+
+## To check by hand
+
+- The raddle agent's mode rules in `internal/loomengine/raddletable.go` and the role file's wording were not run against a live raddle session.
 
 ## Merge danger
 
