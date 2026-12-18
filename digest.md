@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:46:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:46:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B2 restore-recipe-missing-path
@@ -1207,6 +1207,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 18:46 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T16 round-check-unpadded-card-names
 - 12-18 18:46 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:45 settle by ly:AUTONOMY: started the triage agent ly:triage over halt-note-flattens-stop-report, restore-recipe-missing-path, validate-description-subdir, because the note-to-task row gives the module the line's notes
 - 12-18 18:45 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
