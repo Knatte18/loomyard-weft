@@ -1,0 +1,18 @@
+{
+  "slug": "run-machinery-core",
+  "handle": "T4",
+  "title": "Run machinery runs at every level, and the orch settles a run's stops as one rule",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1cf49012a2a5be77e8703adbb8826edc5051caa2",
+  "landing_time": "2026-12-18T07:45:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
