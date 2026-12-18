@@ -43,3 +43,9 @@ Rationale: The entry asks that every added or changed test runs once or is repor
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-d602b1 -->
+- Ruled by arbiter on 2026-12-18, on finding F3, at round 1 at Code-Bouncer of run gates-skip-guards-and-new-tests: Keep the darn-guards marker and leave darn-guards out of internal/gateslot/template.yaml's default gates. The fixer adds, after the marker line in pattern/PATTERN-test-only-code.md, that every hub of this repository declares gate.gates.darn-guards, since a marker naming an undeclared key refuses the gate.
+<!-- /lym:ruling arbiter-r1-d602b1 -->
