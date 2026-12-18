@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:08:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:12:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-skipped-tests-run-local
@@ -259,10 +259,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:39 settle by ly:AUTONOMY: started an answerer for question #9020 from ly:gitshim-faster-c-followup-2ceaf8:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:36 run-start by ly:DOBBY: started the run's first pass
-- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: released, status draft → none
-- 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: body, labels, profile none → research, recipe none → darn
-- 12-17 08:09 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: depends_on, handle E2 → T2, kind note → task, status none → draft
-- 12-17 08:09 board-write by operator: created E2 gitshim-faster-c-followup-2ceaf8 (note)
 
 ## loomcli-test-restructure
 
@@ -336,8 +332,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
 - 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
-- 12-17 08:10 board-write by ly:triage: changed E3 drift-defer-parent-only: triage_skip, because triage of note drift-defer-parent-only: the rules skip a note that needs much manual input from the operator
-- 12-17 08:09 board-write by ly:orch: changed E3 drift-defer-parent-only: triage_skip
 
 ## tented-stuck-writer-no-revive
 
@@ -736,16 +730,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gitshim-faster-commit
 
 - 12-17 08:18 landing by ly:DOBBY: gitshim-faster-commit: landed as bf543fcd5a6f
-- 12-17 08:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-17 08:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-17 08:08 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap. The before/after figures cover the host side, the only part the diff changes; the shim, hooks, socket round trip and broker placement reads are unchanged, so the whole commit's delta equals the host delta, and summary.md says plainly what is left out. The whole-commit measurement with the hooks apart goes to a board note as follow-up. F1, F3, F4 were fixed by the round's fixer; no BLOCKING finding open, live gate not red.
-
-## T18 arras-hint-lacks-motif-reason
-
-- 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: released, status draft → none, because triage of note arras-hint-lacks-motif-reason: the triage agent releases the task it made; no feature label and no operator hold
-- 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: depends_on, because triage of note arras-hint-lacks-motif-reason: the waits its triage item names, open released tasks sharing the board label
-- 12-17 08:10 board-write by ly:triage: changed T18 arras-hint-lacks-motif-reason: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note arras-hint-lacks-motif-reason: a lone bug note becomes a darn task, profile light for an ordinary change
-- 12-17 08:09 board-write by ly:orch: created B1 arras-hint-lacks-motif-reason (note)
 
 ## Events with no entry
 
@@ -825,7 +809,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 08:25 settle by ly:triage: the triage agent settled its line: tasks made: `shuttle-run-no-skill-flag` (`shuttle-run-no-skill-flag`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `shuttle-run-no-skill-flag`, because Made the lone bug note a darn task with profile light, since run already handles spec skills and their load check, and released it behind the four waits the line names; the set-deps chain notice is met by its wait on run-machinery-core.
 - 12-17 08:25 board-write by operator: changed T4 run-machinery-core: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T20 tenting-git-policy-missing
 - 12-17 08:17 board-write by operator: changed T9 tenting-shim-only: depends_on; changed T2 gitshim-faster-c-followup-2ceaf8: depends_on; removed T8 gitshim-faster-commit
-- 12-17 08:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-17 08:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
