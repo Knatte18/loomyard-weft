@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:45:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:45:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 trial-step3-rerun-cs-sbone
 
+- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
 - 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
