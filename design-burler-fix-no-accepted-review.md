@@ -2,8 +2,6 @@
 
 `burler-fix-no-accepted-review` · Task · bug, burler, shed
 
-Depends on: [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md)
-
 Imported from [issue #496](https://github.com/Knatte18/loomyard/issues/496).
 
 What happened: in one run, Code-Burler-Review ended stuck and was routed to Code-Burler-Fix, after a goto back to Code-Burler-Review. Code-Burler-Fix then halted failed (anomaly producer-hard-failure), twice in the same run:
