@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:53:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:53:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hubforge-pair-templates
+
+- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
+- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## tmuxkit-closure-cut
 
@@ -235,11 +241,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
-
-## T37 hubforge-pair-templates
-
-- 12-17 15:22 board-write by ly:orch: changed T37 hubforge-pair-templates: released, status draft → none
-- 12-17 15:20 board-write by ly:orch: created T37 hubforge-pair-templates (task)
 
 ## T19 skills-only-load-sources
 

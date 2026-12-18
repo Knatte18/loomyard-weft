@@ -9260,3 +9260,4 @@
 {"time":"2026-12-18T06:53:02.783154794Z","id":"ef3c29295d5f4764","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 9 → 10 in the default layer","why":"Operator: with Septim's farm up, 9 or 10 runs go fine on Neve"}
 {"time":"2026-12-18T06:53:02.783154795Z","id":"4145f5750dd5b284","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 8 → 10 in the default layer","why":"Operator: with Septim's farm up, 9 or 10 runs go fine on Neve"}
 {"time":"2026-12-18T06:53:05.949844336Z","id":"12f92b5114d7f7e1","machine":"neve","actor":"ly:DOBBY","slug":"tmuxkit-closure-cut","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T06:53:06.957420245Z","id":"b6d4fbe7b2ae5f92","machine":"neve","actor":"ly:DOBBY","slug":"hubforge-pair-templates","kind":"run-start","what":"started the run's first pass","why":""}
