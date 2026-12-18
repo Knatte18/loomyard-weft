@@ -748,6 +748,29 @@
       "body": "## Why\n\nOnce each hub has one agent cache, a hub's first restore with a cold cache fetches every package.\nEvery request line and header counts against tenter's `session_bytes`.\nIf a hub's first cold restore sends more than that, tenter refuses it, and the restore fails until the operator raises the budget and approves the copy again on each machine.\nOn the record's figures that would hold for every TypeScript hub.\n\n## Work\n\nIn each sandbox hub (`lyt`, `cs`, `sbone`), start a tented session with an empty agent cache and run the language's restore under a tenter policy with `mode: log`.\nRecord the sent bytes the log reports against `session_bytes`.\nThe orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.\nReport a table of hub, language, sent bytes and the budget, and a proposed budget for each language whose restore passes the budget.\n",
       "created": "2026-12-18T19:41:49Z",
       "revised": "2026-12-18T19:41:49Z"
+    },
+    {
+      "id": 3072,
+      "handle": "B1",
+      "slug": "budget-only-gate-failure-loops",
+      "title": "Budget-only gate failure loops through bounce and review rounds and halts under differing kinds",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "burler",
+        "landing",
+        "shed"
+      ],
+      "issues": [
+        506
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #506](https://github.com/Knatte18/loomyard/issues/506).\n\n## What happened\n\nA gate whose only failure is a test package over its time or cost budget is reported as unmendable (\"No rerun or fixer mends it, so the run stops here\").\nYet the same failure ends in different halts depending on where it surfaces:\n\n- At `Code-Burler-Fix` it halts at once as `escalation-to-human`.\n- After `Code-Burler-Fix` routes back stuck, `Code-Bouncer` re-runs the same gate, hits the same budget finding and halts as `bounce-budget-exhausted`:\n\n```\nbounce budget exhausted for Code-Bouncer; Code-Burler-Fix routed here stuck: The verify command's only failures are test packages over their time budget or their cost baseline: .../shuttleengine. No rerun or fixer mends it, so the run stops here\n```\n\n- At `Finalize` a landing stop with the same cause says \"so no rerun or fixer runs\" and names a way forward to \"send the run back\", with no verb for it.\n\nOne run (peer-service-pairing) went through three halts on the same `farmlive` finding (`loom-halt.md`, `loom-halt-2.md`, `loom-halt-3.md`), each after a full review and fix round.\nHistory of the third: `Code-Burler-Fix / stuck` -\u003e `Code-Bouncer / awaiting` -\u003e `Code-Bouncer / stuck / routed to Code-Burler-Review` -\u003e `Code-Burler-Review` -\u003e `Code-Burler-Fix / stuck`.\n\nEvery failing gate output also ended with an unrelated demand appended to the failure report:\n\n```\nThis round's own fixer report (_lym/reviews/code/round-1-fixer-report.md) was written before this gate ran. Rewrite it to reflect the repair you are about to make.\n```\n\nThat line asks for a repair that the budget-only failure cannot use.\n\n## Why it is abnormal\n\nA failure the gate already classes as unmendable by a fixer is sent through the bounce and review loop anyway.\nEach pass spends a review and fix round and a bounce budget, then ends in a halt that needs the same human decision (cut tests or `lym gate baseline raise`).\nThe halt kind also differs for one cause, so the driver cannot tell them apart by kind.\n\n## What to do\n\nWhen the gate classes the failure as budget-only, stop the loop at the first sighting with one halt kind, before any bounce or review round is spent.\nLeave the fixer-report rewrite demand out of a failure no fixer repairs.\nMake the Finalize way forward name the verb that returns the run.\n\nProvenance: peer-service-pairing/loom-halt.md, peer-service-pairing/loom-halt-2.md, peer-service-pairing/loom-halt-3.md, triage-line-undelivered/loom-halt.md, burler-fix-rerun-no-review/loom-halt.md, halt-note-flattens-stop-report/loom-halt.md\n",
+      "created": "2026-12-18T19:44:34Z",
+      "revised": "2026-12-18T19:44:34Z"
     }
   ],
   "prime_owner": "neve",
