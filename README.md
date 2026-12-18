@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 5h<br>5h | loom, landing |
+| T28 | **loomcli tests on shared hub templates; queue, parent push, reads and wiring rules into loomcore** | [`loomcli-core-landing-wiring`](design-loomcli-core-landing-wiring.md)<br>[Sketch](decision-loomcli-core-landing-wiring.md) | darn · light | Code-Bouncer | neve | `B [2]` | 5h<br>5h | loom, landing |
 
 ### Layer A (2)
 
@@ -272,7 +272,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Tag a tenter release that carries the namespaces probe fix** | [`tenter-release-probe-fix`](design-tenter-release-probe-fix.md) |  | 15m<br>15m | shuttle |
+| U2 |  | **Tag a tenter release that carries the namespaces probe fix** | [`tenter-release-probe-fix`](design-tenter-release-probe-fix.md) |  | 16m<br>16m | shuttle |
 
 ### Enhancements (1)
 
