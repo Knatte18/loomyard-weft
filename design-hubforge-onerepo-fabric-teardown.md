@@ -1,6 +1,6 @@
 # One-repository hubforge templates; fabricengine, pairteardown and landingshed tests on shared templates
 
-`hubforge-onerepo-fabric-teardown` · Task · enhancement, testkit, fabric, landing, pattern, docs · running · Drift-Expect
+`hubforge-onerepo-fabric-teardown` · Task · enhancement, testkit, fabric, landing, pattern, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-hubforge-onerepo-fabric-teardown.md)
 
