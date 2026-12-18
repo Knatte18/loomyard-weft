@@ -1,6 +1,6 @@
 # Package costs differ by host through VCS stamping
 
-`farm-vcs-stamp-cost-split` · Task · bug, gate, farm, testkit · starting · Open-Window
+`farm-vcs-stamp-cost-split` · Task · bug, gate, farm, testkit · starting · Seed-IDE
 
 ## Seen
 
