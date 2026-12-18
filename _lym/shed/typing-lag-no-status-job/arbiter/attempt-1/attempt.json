@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T18:52:40.337546521+01:00",
+  "deadline": "2026-12-18T19:22:40.337546521+01:00",
+  "strand_guid": "4a62c6c5d4d4793b5aaaceca38f3faa4",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/typing-lag-no-status-job/_lym/shed/typing-lag-no-status-job/drive-reports/drive-envelope-20261218-185239-f699.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/typing-lag-no-status-job/_lym/shed/typing-lag-no-status-job/drive-reports/drive-report-20261218-185239-f90b.md",
+  "snapshot": {
+    "head": "354de1c9b955f2450f407b51681ef173d97c8702",
+    "branch": "typing-lag-no-status-job",
+    "dirty": {}
+  }
+}

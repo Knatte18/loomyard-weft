@@ -1,0 +1,37 @@
+verdict: hand-on
+reason: |-
+  Round 1 escalated with cause decision. Its review has two decision findings, F1 (BLOCKING) and F2 (MEDIUM).
+  The task's scope is closed, so lym loom decision add refuses everything except a bug entry's No test seam or No bug fixed entry.
+  The fixer already fixed F3 (commit 354de1c9b) and F4 (the run record _lym/landing/summary.md), and the Refusal is none.
+  F1 cannot be settled by the arbiter. The board entry's Idea asks that the test guard at finalize again,
+  and the decision record adds finalize to the //lym:only marker. Neither says how the package should fit the 60 s tier-2 package budget,
+  which it overruns at 97 to 100 s.
+  Each way out falls outside what an arbiter may rule on:
+  (a) is a write of gate.package_budget_exempt, a guard key that only the hub orch or the operator writes from the prime worktree, so its correctness rests on an action no run agent can take;
+  (b) is a new design change that the board entry leaves open, not a keep, a revert, an accepted gap or a reading of a record decision.
+  It also trades away the study's 200-key comparability, and its margin is thin.
+  Each case types keysPerCase keys with a 30 ms interKeyGap plus a 1 s settleTime, so 80 keys gives an estimated 50 to 55 s over about 12 cases plus setup, and nothing has measured it yet;
+  (c) drops the Goal's last step, the finalize guard.
+  Earlier budget overruns on this hub (internal/battencli, internal/creelcli) were settled by the orch or the operator through an exempt entry.
+  Because F1 is handed on, the round needs the parent, and an arbiter that hands on lists no rulings.
+  So F2 is not ruled here either; the question gives its recommended answer.
+verbs: []
+question: |-
+  Round 1 of Code-Review in typing-lag-no-status-job escalated with cause decision.
+  F3 and F4 are already fixed, and the round's live gate is not red. Two calls remain:
+
+  F1 (BLOCKING): with the finalize marker, TestTypingLag (package github.com/Knatte18/loomyard/docs/research/reed/typing-lag) took 100.2 s and 97.3 s in tier 2, over the 60 s default package budget, and the package has no exempt entry. Options, recommended first:
+  (a) The hub orch or the operator adds `{package: github.com/Knatte18/loomyard/docs/research/reed/typing-lag, budget_sec: 180}` to gate.package_budget_exempt from the prime worktree, and the code stays as it is.
+  This keeps the Goal's finalize guard and the study's 200-key figures, and it matches how battencli and creelcli overruns were settled.
+  Record it with `lym loom decision rule typing-lag-no-status-job --by parent`.
+  (b) Rule that the fixer lowers keysPerCase from 200 to 80 in docs/research/reed/typing-lag/typinglag_linux_test.go and proves it with a tier 2 gate run of that one package.
+  New runs then no longer compare with the report's 200-key figures, and the estimate of about 50 to 55 s is close to the 60 s budget.
+  This needs `lym loom circling continue typing-lag-no-status-job --in-scope F1`.
+  (c) Drop finalize from the marker. This goes against the board entry's Goal, so I do not recommend it.
+
+  F2 (MEDIUM): the 2 s per-key echo bound, failing when more than a tenth of the keys miss it, now gates landings. I recommend (a): accept the bound as it stands and rule it with `lym loom decision rule ... --by parent`.
+  The study's p99 echo times were 90 to 900 ms with busy windows at load 11 to 56 (report.md, Verdict), well under 2 s.
+  Loosening it would need a Loosened-Check cause that no measurement on the branch gives.
+
+  With F1 (a) and F2 (a) the round leaves no fixer work, so close it with `lym loom circling accept typing-lag-no-status-job` once the exempt entry is committed, then `lym loom resume`.
+  The arbiter made no commit.
