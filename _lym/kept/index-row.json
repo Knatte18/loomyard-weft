@@ -1,0 +1,16 @@
+{
+  "slug": "flaky-startcapture-wait-record",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "46428239e77d16e2fef0084c267e323df311c6bd",
+  "landing_time": "2026-12-18T20:27:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
