@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-18T06:40:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## farm-skipped-tests-run-local
+
+- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
+- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
+- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
+
 ## tenting-dotnet-nuget-denied
 
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
@@ -260,11 +266,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-17 15:12 board-write by ly:orch: changed T33 neve-gate-parallelism-bench: released, status draft → none
 - 12-17 15:12 board-write by ly:orch: created T33 neve-gate-parallelism-bench (task)
-
-## T9 farm-skipped-tests-run-local
-
-- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## T3 farm-own-user-test-leftover
 
