@@ -1,0 +1,834 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 10b04a1c3..ce9fc4999 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -571,6 +571,8 @@ and leaves the rest of the report as it was.
+   Outcome: open; nothing has yet acted on the study.
+ - [test-git-call-sources](test-git-call-sources.md) — how many of seven git-heavy test packages' git processes come from fixtures and how many from the code under test, the builders, code paths and tests behind each, and where to restructure.
+   Outcome: open; nothing has yet acted on the study.
++- [kernel-count-spread-2026-12-18](speed/kernel-count-spread-2026-12-18.md) — how far each kernel count of the cost line moves over ten tier2 runs of `internal/reedengine` on one machine, beside CPU time.
++  Outcome: open; the kernel counts are recorded and reported, and no call is judged against them yet.
+ - [run-time-savings-study](run-time-savings-study.md) — where a week of landed darn runs and two weeks of arras runs still spend time they need not, read from reports, run records and code, with each place ranked by minutes saved per run.
+   Outcome: open; rank 2 is declined, since a break the import graph cannot see must stop the landing rather than reach the main branch, so Finalize runs every tier over the whole tree at each landing; rank 3 is declined, since the Bouncer already verifies reported BLOCKING fixes before it escalates, 64 of the 67 round-1 continues, of every kind, answered a decision-class escalation while 3 were budget continues over open BLOCKING entries, and in 16 of the 31 runs whose round 2 raised a BLOCKING finding it was a defect the round-1 fix introduced or round 1 missed; ranks 1, 4 and 5 are still open.
+ 
+diff --git a/docs/research/speed/kernel-count-spread-2026-12-18.md b/docs/research/speed/kernel-count-spread-2026-12-18.md
+new file mode 100644
+index 000000000..4c5de1c6a
+--- /dev/null
++++ b/docs/research/speed/kernel-count-spread-2026-12-18.md
+@@ -0,0 +1,97 @@
++# Kernel count spread across ten runs of one package
++
++```yaml
++date: 2026-12-18
++commit: b98aee88a
++by: costkit-kernel-counts, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; the kernel counts are recorded and reported, and no call is judged against them yet.
++```
++
++The cost line now carries counts the kernel keeps, with no root:
++`rchar`, `wchar`, `syscr` and `syscw` from `/proc/self/io`,
++and the reaped children's page faults and context switches from `getrusage(RUSAGE_CHILDREN)`.
++The test binary is a child subreaper, so a daemon such as a tmux server is reaped and counted.
++This study asks how far each count moves between runs of the same tests on the same machine,
++set beside CPU time, which rises with the machine's load.
++A count whose spread is small enough can hold a package to a baseline across loads and machines.
++
++## Method
++
++`internal/reedengine`'s tier2 ran ten times on Neve, one call after another,
++each `lym gate test --no-carry --tier 2 --host local ./internal/reedengine` on commit `b98aee88a`.
++`--no-carry` makes each call run the tests, which an unchanged tree would otherwise carry from the call before.
++The package was chosen because it starts 44 tmux servers, daemons that only the subreaper counts, and no git process.
++All ten calls passed, each running all 1,377 of the package's tier2 tests.
++Each call's figures are the `lym test cost:` line its test binary printed, read from the call's run log.
++Other runs used the machine at the same time, so the load differed from call to call:
++the package's wall time ranged from 7.3 to 33.3 seconds.
++
++Two earlier calls measured an older build of the kit, whose reaper let an orphan stay a zombie while a test polled it;
++one of them failed on that.
++Neither is among the ten.
++
++## Results
++
++One row per call; CPU time is user plus system seconds.
++
++| run start (UTC) | CPU s | sleep s | read bytes | write bytes | read calls | write calls | minor faults | major faults | voluntary switches | involuntary switches |
++|---|---|---|---|---|---|---|---|---|---|---|
++| 08:13:22 | 32.62 | 6 | 294023630 | 5014909 | 427385 | 15363 | 3337086 | 443 | 42097 | 36351 |
++| 08:13:31 | 32.74 | 7 | 291831009 | 4825394 | 429431 | 15307 | 3327288 | 451 | 42213 | 37949 |
++| 08:13:42 | 34.68 | 9 | 294154386 | 4658730 | 436186 | 15337 | 3331603 | 387 | 43344 | 49428 |
++| 08:14:19 | 41.93 | 7 | 298376144 | 4663414 | 449996 | 15453 | 3321531 | 214 | 43250 | 96720 |
++| 08:15:43 | 39.92 | 5 | 298539483 | 4832254 | 450694 | 15423 | 3320564 | 202 | 44084 | 90538 |
++| 08:15:57 | 36.46 | 3 | 295110335 | 4821208 | 438983 | 15381 | 3329999 | 286 | 43618 | 65630 |
++| 08:16:18 | 39.77 | 7 | 296843538 | 4645999 | 451108 | 15372 | 3329008 | 236 | 44428 | 84398 |
++| 08:16:32 | 35.42 | 6 | 294479919 | 4639284 | 440247 | 15390 | 3326912 | 366 | 43415 | 57379 |
++| 08:16:43 | 35.60 | 7 | 292154183 | 4627168 | 439341 | 15302 | 3325995 | 363 | 43094 | 66442 |
++| 08:16:55 | 36.46 | 6 | 293566263 | 4795552 | 447213 | 15334 | 3322518 | 415 | 43536 | 75140 |
++
++The spread of each count over the ten calls:
++the coefficient of variation is the sample standard deviation over the mean,
++and the ratio is the largest value over the smallest.
++
++| count | mean | coefficient of variation | largest over smallest |
++|---|---|---|---|
++| CPU seconds | 36.56 | 8.5 % | 1.285 |
++| sleep seconds | 6.3 | 24.9 % | 3.0 |
++| read bytes | 294907889 | 0.8 % | 1.023 |
++| write bytes | 4752391 | 2.7 % | 1.084 |
++| read calls | 441058 | 1.9 % | 1.056 |
++| write calls | 15366 | 0.3 % | 1.010 |
++| minor faults | 3327250 | 0.2 % | 1.005 |
++| major faults | 336 | 28.1 % | 2.233 |
++| voluntary switches | 43308 | 1.7 % | 1.055 |
++| involuntary switches | 65998 | 31.9 % | 2.661 |
++
++Processes (130), tmux servers (44) and git calls (0) were the same in every call.
++
++## Reading
++
++Six of the eight kernel counts moved far less than CPU time did.
++Minor faults, write calls and read bytes stayed within 2.3 % of their least value;
++read calls, voluntary switches and write bytes within 8.4 %.
++CPU time moved by 28.5 % between its least and largest value on one machine.
++
++Two counts move with load as CPU time does, or more:
++involuntary context switches, which count the times the scheduler took a child off the CPU,
++rose with the busier calls, from 36,351 to 96,720;
++major faults, which depend on what the page cache already holds, ran from 202 to 451.
++Neither can hold a package to a baseline any better than CPU time.
++
++The read and write calls and their bytes are no count of work alone:
++they include the test binary's own reads of `/proc` and the tmux servers' reads of their sockets,
++which a busier machine spreads over more calls.
++That is the likely cause of read calls' 5.6 % ratio against read bytes' 2.3 %.
++
++## What this suggests for gating
++
++- Minor faults, write calls and read bytes could hold a package to its baseline with a margin of a few percent.
++- Read calls, voluntary switches and write bytes would need a margin near 10 %.
++- Major faults and involuntary switches should stay recorded and unjudged.
++
++This is one package on one machine.
++Before any count is gated, the same measurement on a package dominated by git processes,
++and on a second machine such as Septim, would show whether the spread holds where the work differs.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 0282970d7..d0507d36d 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -880,6 +880,7 @@
+ // `droppable_exemptions` lists each package whose exemption a kept record noticed can go, with its newest such time.
+ // `package_costs` gives, per package and tier, its cost baseline inside a hub, its stated rises,
+ // and its newest cost a kept record measured, with that run's host and start.
++// A baseline and a cost measured on Linux hold the kernel counts too, which no call is judged against.
+ // A baseline set under a rise names it in `raised_by`.
+ // Inside a hub, `fixers` tallies the gate fixers of each reported slug from the hub's records repository.
+ // It reads each archive tag and records branch of the slug, and counts a fixer kept at several of them once.
+diff --git a/internal/gatecli/ratchet.go b/internal/gatecli/ratchet.go
+index e35bdf520..618e06c6a 100644
+--- a/internal/gatecli/ratchet.go
++++ b/internal/gatecli/ratchet.go
+@@ -32,6 +32,7 @@ func fixedFloor(least float64) func(float64) float64 {
+ }
+ 
+ // costCounts are the counts the ratchet judges, in the order a finding names them.
++// The kernel counts are not among them: they are recorded and reported until their spread between runs is known.
+ var costCounts = []costCount{
+ 	{name: "processes", floor: fixedFloor(2), of: func(c testcost.Counts) float64 { return float64(c.Processes) }},
+ 	{name: "git calls", floor: fixedFloor(2), of: func(c testcost.Counts) float64 { return float64(c.GitCalls) }},
+diff --git a/internal/gateslot/baseline.go b/internal/gateslot/baseline.go
+index c5fa25ad7..4a3fbf916 100644
+--- a/internal/gateslot/baseline.go
++++ b/internal/gateslot/baseline.go
+@@ -47,6 +47,7 @@ type PackageBaseline struct {
+ type TierBaseline struct {
+ 	// Counts holds, per count, the least any measured run made.
+ 	// The sleep time is lowered only by a measurement below it by more than SleepSlack.
++	// The kernel counts are kept and reported, and no call is judged against them.
+ 	Counts testcost.Counts `json:"counts"`
+ 	// CPUSeconds maps a machine name to the least CPU time a measured run on that machine took.
+ 	CPUSeconds map[string]float64 `json:"cpu_seconds,omitempty"`
+@@ -267,6 +268,7 @@ func updateBaselines(path string, change func(PackageBaselines) PackageBaselines
+ 
+ // lowerCounts returns baseline with each count lowered to measured's where that is lower.
+ // The sleep time is lowered only when measured's is lower by more than SleepSlack.
++// A baseline with no kernel counts takes measured's.
+ func lowerCounts(baseline, measured testcost.Counts) testcost.Counts {
+ 	sleep := baseline.SleepSeconds
+ 	if measured.SleepSeconds < sleep-SleepSlack(sleep) {
+@@ -277,5 +279,6 @@ func lowerCounts(baseline, measured testcost.Counts) testcost.Counts {
+ 		GitCalls:     min(baseline.GitCalls, measured.GitCalls),
+ 		TmuxServers:  min(baseline.TmuxServers, measured.TmuxServers),
+ 		SleepSeconds: sleep,
++		Kernel:       baseline.Kernel.Lower(measured.Kernel),
+ 	}
+ }
+diff --git a/internal/gateslot/baseline_test.go b/internal/gateslot/baseline_test.go
+index 5dd507f30..a6420d0ac 100644
+--- a/internal/gateslot/baseline_test.go
++++ b/internal/gateslot/baseline_test.go
+@@ -146,6 +146,33 @@ func TestPackageBaselines(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("kernel counts follow down each on its own, and a measurement without them keeps the baseline's", func(t *testing.T) {
++		t.Parallel()
++		kernel := gateslot.BaselinesPath(t.TempDir())
++		for _, tt := range []struct{ measured, want *testcost.KernelCounts }{
++			{nil, nil},
++			{&testcost.KernelCounts{ReadBytes: 900, MinorFaults: 40}, &testcost.KernelCounts{ReadBytes: 900, MinorFaults: 40}},
++			{&testcost.KernelCounts{ReadBytes: 700, MinorFaults: 50}, &testcost.KernelCounts{ReadBytes: 700, MinorFaults: 40}},
++			{nil, &testcost.KernelCounts{ReadBytes: 700, MinorFaults: 40}},
++		} {
++			costs := map[string]testcost.Cost{pkg: {Counts: testcost.Counts{Kernel: tt.measured}}}
++			if err := gateslot.KeepMeasurement(kernel, "s1", []gateslot.Measurement{{Tier: 0, Host: "neve", Costs: costs}}, at); err != nil {
++				t.Fatalf("KeepMeasurement() = %v; want nil", err)
++			}
++			if err := gateslot.SettleMeasurement(kernel, "s1", nil, at); err != nil {
++				t.Fatalf("SettleMeasurement() = %v; want nil", err)
++			}
++			baselines, err := gateslot.ReadBaselines(kernel)
++			if err != nil {
++				t.Fatalf("ReadBaselines() = %v; want nil", err)
++			}
++			got, _ := baselines.Of(pkg, 0, at)
++			if diff := cmp.Diff(tt.want, got.Counts.Kernel); diff != "" {
++				t.Errorf("kernel baseline after measuring %+v mismatch (-want +got):\n%s", tt.measured, diff)
++			}
++		}
++	})
++
+ 	t.Run("a malformed record is replaced by the measurement", func(t *testing.T) {
+ 		t.Parallel()
+ 		malformed := filepath.Join(t.TempDir(), "baselines.json")
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index 7f94e0d58..03907751c 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -14,6 +14,7 @@
+ // IsAlive reports whether a pid answers a signal, which a zombie still does;
+ // IsRunning reports whether it is alive and not a zombie,
+ // so a process that exited but was not yet reaped counts as gone.
++// IsZombie reports whether a pid is such a process, which on Windows none is.
+ //
+ // Reap waits on a started command in the background,
+ // so a detached child its starter never waits on leaves no zombie.
+diff --git a/internal/proc/proc_linux.go b/internal/proc/proc_linux.go
+index c2c2a8873..e7d089cc7 100644
+--- a/internal/proc/proc_linux.go
++++ b/internal/proc/proc_linux.go
+@@ -30,11 +30,14 @@ func IsAlive(pid int) bool {
+ // it still answers a signal, yet it is not running.
+ // A live pid whose stat cannot be parsed counts as running.
+ func IsRunning(pid int) bool {
+-	if !IsAlive(pid) {
+-		return false
+-	}
++	return IsAlive(pid) && !IsZombie(pid)
++}
++
++// IsZombie reports whether the process identified by pid has exited and awaits its parent's wait.
++// It reports false when the process does not exist or its stat cannot be parsed.
++func IsZombie(pid int) bool {
+ 	fields, ok := statFieldsAfterName(pid)
+-	return !ok || fields[0] != "Z"
++	return ok && fields[0] == "Z"
+ }
+ 
+ // StartTime returns the start time of the process identified by pid, in the form Claude's session registry uses.
+diff --git a/internal/proc/proc_windows.go b/internal/proc/proc_windows.go
+index a95d031ab..b05075fee 100644
+--- a/internal/proc/proc_windows.go
++++ b/internal/proc/proc_windows.go
+@@ -56,6 +56,11 @@ func IsRunning(pid int) bool {
+ 	return IsAlive(pid)
+ }
+ 
++// IsZombie reports false on Windows, which has no zombie state.
++func IsZombie(pid int) bool {
++	return false
++}
++
+ // StartTime reports false on Windows, where no start time is readable, so a caller that needs one fails closed.
+ func StartTime(pid int) (string, bool) {
+ 	return "", false
+diff --git a/internal/testcost/testcost.go b/internal/testcost/testcost.go
+index 17f4d4d67..7d0c4ec8d 100644
+--- a/internal/testcost/testcost.go
++++ b/internal/testcost/testcost.go
+@@ -2,6 +2,7 @@
+ //
+ // The line reports what the binary's tests cost in terms that do not depend on the machine or its load:
+ // counts of the costly operations they made and the time they slept.
++// On Linux it also reports counts the kernel keeps: the binary's I/O and its children's page faults and context switches.
+ // It also reports the CPU time of the binary and of the children it waited for.
+ // That time depends on the machine but little on its load.
+ // The line is Prefix followed by a Cost encoded as one JSON object.
+@@ -30,6 +31,68 @@ type Counts struct {
+ 	TmuxServers int `json:"tmux_servers"`
+ 	// SleepSeconds is the time the binary's goroutines spent asleep, summed over goroutines and sampled.
+ 	SleepSeconds float64 `json:"sleep_seconds"`
++	// Kernel holds the counts the kernel keeps, nil where the binary could not read them, as off Linux.
++	Kernel *KernelCounts `json:"kernel,omitempty"`
++}
++
++// KernelCounts are the counts the kernel keeps of a test binary's work and of every child it reaped.
++// They need no root.
++type KernelCounts struct {
++	// ReadBytes and WriteBytes count the bytes the binary and its reaped children passed through read and write calls.
++	// ReadCalls and WriteCalls count those calls.
++	ReadBytes  int64 `json:"read_bytes"`
++	WriteBytes int64 `json:"write_bytes"`
++	ReadCalls  int64 `json:"read_calls"`
++	WriteCalls int64 `json:"write_calls"`
++	// MinorFaults counts the reaped children's page faults that no disk read served.
++	// MajorFaults counts those a disk read served.
++	MinorFaults int64 `json:"minor_faults"`
++	MajorFaults int64 `json:"major_faults"`
++	// VoluntarySwitches counts the times a reaped child gave up the CPU to wait.
++	// InvoluntarySwitches counts the times the scheduler took the CPU from one.
++	VoluntarySwitches   int64 `json:"voluntary_switches"`
++	InvoluntarySwitches int64 `json:"involuntary_switches"`
++}
++
++// Add returns the sum of k and other, field by field, nil when both are nil; a nil one adds nothing.
++func (k *KernelCounts) Add(other *KernelCounts) *KernelCounts {
++	if k == nil {
++		return other
++	}
++	if other == nil {
++		return k
++	}
++	return &KernelCounts{
++		ReadBytes:           k.ReadBytes + other.ReadBytes,
++		WriteBytes:          k.WriteBytes + other.WriteBytes,
++		ReadCalls:           k.ReadCalls + other.ReadCalls,
++		WriteCalls:          k.WriteCalls + other.WriteCalls,
++		MinorFaults:         k.MinorFaults + other.MinorFaults,
++		MajorFaults:         k.MajorFaults + other.MajorFaults,
++		VoluntarySwitches:   k.VoluntarySwitches + other.VoluntarySwitches,
++		InvoluntarySwitches: k.InvoluntarySwitches + other.InvoluntarySwitches,
++	}
++}
++
++// Lower returns k with each count lowered to other's where that is lower, nil when both are nil.
++// A nil one lowers nothing, so a baseline measured before the kernel counts existed takes the first ones measured.
++func (k *KernelCounts) Lower(other *KernelCounts) *KernelCounts {
++	if k == nil {
++		return other
++	}
++	if other == nil {
++		return k
++	}
++	return &KernelCounts{
++		ReadBytes:           min(k.ReadBytes, other.ReadBytes),
++		WriteBytes:          min(k.WriteBytes, other.WriteBytes),
++		ReadCalls:           min(k.ReadCalls, other.ReadCalls),
++		WriteCalls:          min(k.WriteCalls, other.WriteCalls),
++		MinorFaults:         min(k.MinorFaults, other.MinorFaults),
++		MajorFaults:         min(k.MajorFaults, other.MajorFaults),
++		VoluntarySwitches:   min(k.VoluntarySwitches, other.VoluntarySwitches),
++		InvoluntarySwitches: min(k.InvoluntarySwitches, other.InvoluntarySwitches),
++	}
+ }
+ 
+ // Cost is what one test binary's run cost: its counts, and the CPU time of the binary and of every child it waited for.
+@@ -52,6 +115,7 @@ func (c Cost) Add(other Cost) Cost {
+ 			GitCalls:     c.GitCalls + other.GitCalls,
+ 			TmuxServers:  c.TmuxServers + other.TmuxServers,
+ 			SleepSeconds: c.SleepSeconds + other.SleepSeconds,
++			Kernel:       c.Kernel.Add(other.Kernel),
+ 		},
+ 		UserSeconds:   c.UserSeconds + other.UserSeconds,
+ 		SystemSeconds: c.SystemSeconds + other.SystemSeconds,
+diff --git a/internal/testkit/costkit/costkit.go b/internal/testkit/costkit/costkit.go
+index dd454abf8..a5b9f05a6 100644
+--- a/internal/testkit/costkit/costkit.go
++++ b/internal/testkit/costkit/costkit.go
+@@ -14,9 +14,24 @@
+ //     A wait on a timer inside a select or a channel receive is no sleep and goes uncounted.
+ //
+ // Report adds the CPU time of the binary and of every child it waited for, on Linux and macOS, and prints the line.
+-// The CPU time of a build handed to DiscountBuild is taken off it, since it depends on the build cache.
++// On Linux it also adds the counts the kernel keeps:
++// the bytes and calls of read and write of the binary and every child it reaped,
++// and the page faults and context switches of those children.
++// The CPU time, page faults and context switches of a build handed to DiscountBuild are taken off them.
++// They depend on the build cache.
++// The build's I/O stays in, since the kernel keeps no reaped child's I/O apart.
+ // Snapshot reads the same figures without ending the measurement.
+ //
++// On Linux, Start makes the binary a child subreaper.
++// A daemon a test starts, such as a tmux server, is then reparented to the binary when its starter exits,
++// and its figures join the binary's once it is reaped.
++// The kernel hands such an orphan to the binary's main thread, and the kit keeps the main goroutine on that thread.
++// No test runs on the main goroutine, so until Report the main thread's only children are adopted orphans.
++// On each child's exit until Report the kit reaps the main thread's exited children,
++// and it never takes a child a test started from that child's Wait.
++// Where the kernel lists no thread's children, the binary is no subreaper,
++// and an orphan's figures go to whichever process adopts it.
++//
+ // A binary that inherits a trace2 event target leaves it as it is.
+ // Its git events then reach whoever set it, such as the parent of a test binary re-executed as a helper.
+ // Such a binary cannot count its git calls and prints no cost line.
+@@ -129,6 +144,9 @@ func Start(dir string) {
+ 		m.openCensus()
+ 		m.listen(filepath.Join(dir, traceSocketName))
+ 	}
++	if !m.uncounted {
++		startReaping()
++	}
+ 	go m.sampleSleep()
+ 	running = m
+ }
+@@ -210,10 +228,12 @@ func CountTmuxServer() {
+ }
+ 
+ // DiscountBuild takes the CPU time of build, a finished build the binary waited for, off the run's CPU time.
+-// That time includes the build's own waited children, and depends on what the build cache already holds.
++// On Linux it also takes the build's page faults and context switches off the run's.
++// Those figures include the build's own waited children, and depend on what the build cache already holds.
+ func DiscountBuild(build *os.ProcessState) {
+ 	buildUserNanos.Add(int64(build.UserTime()))
+ 	buildSystemNanos.Add(int64(build.SystemTime()))
++	discountBuildKernel(build)
+ }
+ 
+ // Snapshot returns what the run has cost so far, its CPU time included.
+@@ -225,6 +245,7 @@ func Snapshot() testcost.Cost {
+ 			GitCalls:     int(gitCalls.Load()),
+ 			TmuxServers:  int(tmuxServers.Load()),
+ 			SleepSeconds: time.Duration(sleepNanos.Load()).Seconds(),
++			Kernel:       kernelCounts(),
+ 		},
+ 		UserSeconds:   max(0, user-time.Duration(buildUserNanos.Load()).Seconds()),
+ 		SystemSeconds: max(0, system-time.Duration(buildSystemNanos.Load()).Seconds()),
+@@ -233,6 +254,7 @@ func Snapshot() testcost.Cost {
+ 
+ // Report ends the measurement Start began and writes the cost line to w.
+ // It stops the sampler, reads the trace2 events already sent and unsets the event target Start set.
++// It reaps the orphans that have exited, so their figures are in the line, and then stops reaping.
+ // A measurement that could not count git calls writes nothing.
+ func Report(w io.Writer) {
+ 	runningMu.Lock()
+@@ -263,6 +285,7 @@ func (m *measurement) end() {
+ 		os.Unsetenv(trace2EventEnv)
+ 	}
+ 	m.closeCensus()
++	stopReaping()
+ }
+ 
+ // readTrace counts the start event of every git process until the socket's read deadline passes or it closes.
+diff --git a/internal/testkit/costkit/costkit_test.go b/internal/testkit/costkit/costkit_test.go
+index 38d796aeb..8b6b84848 100644
+--- a/internal/testkit/costkit/costkit_test.go
++++ b/internal/testkit/costkit/costkit_test.go
+@@ -1,4 +1,5 @@
+-// costkit_test.go covers the measurement of a test binary's run: git calls, kit processes, tmux servers and sleep.
++// costkit_test.go covers the measurement of a test binary's run.
++// It checks git calls, kit processes, tmux servers, sleep and kernel counts.
+ // It spawns git.
+ 
+ package costkit_test
+@@ -63,6 +64,9 @@ func TestMeasurement(t *testing.T) {
+ 	go time.Sleep(time.Hour)
+ 	awaitCost(t, func(cost testcost.Cost) bool { return cost.SleepSeconds > before.SleepSeconds })
+ 
++	// The kit reaps orphans only until Report, so the kernel counts are checked before it.
++	checkKernelCounts(t)
++
+ 	var line bytes.Buffer
+ 	costkit.Report(&line)
+ 	reported, ok := testcost.Parse(line.String())
+diff --git a/internal/testkit/costkit/kernel_linux.go b/internal/testkit/costkit/kernel_linux.go
+new file mode 100644
+index 000000000..d54526f1f
+--- /dev/null
++++ b/internal/testkit/costkit/kernel_linux.go
+@@ -0,0 +1,180 @@
++// kernel_linux.go reads the counts Linux keeps of the test binary's I/O and its children's faults and switches.
++// It also makes the binary a child subreaper and reaps the orphans it adopts, so their figures join the binary's.
++
++package costkit
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"os/signal"
++	"path/filepath"
++	"runtime"
++	"strconv"
++	"sync"
++	"sync/atomic"
++	"syscall"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testcost"
++)
++
++const (
++	// selfIOPath holds the I/O counters of this process and of every child it reaped.
++	selfIOPath = "/proc/self/io"
++	// procDir holds one directory per process.
++	procDir = "/proc"
++	// taskDir and childrenFile name, under a process's /proc directory, the file that lists one thread's children.
++	taskDir      = "task"
++	childrenFile = "children"
++)
++
++// The names /proc/self/io gives the counters of KernelCounts.
++const (
++	readBytesField  = "rchar"
++	writeBytesField = "wchar"
++	readCallsField  = "syscr"
++	writeCallsField = "syscw"
++)
++
++var (
++	// The page faults and context switches of the discounted builds.
++	buildMinorFaults         atomic.Int64
++	buildMajorFaults         atomic.Int64
++	buildVoluntarySwitches   atomic.Int64
++	buildInvoluntarySwitches atomic.Int64
++
++	// adoptOnce makes the binary a subreaper at most once, and subreaper is set once it is one.
++	adoptOnce sync.Once
++	subreaper atomic.Bool
++	// reapMu guards reaping, which is set while a measurement runs, and keeps two passes from reaping at once.
++	reapMu  sync.Mutex
++	reaping bool
++)
++
++// init keeps the main goroutine on the main thread, which then runs no other goroutine.
++// The kernel hands an orphan to the subreaper's first live thread, the main thread,
++// so every other child of the main thread is one the main goroutine forked.
++// A test runs on a goroutine of its own, so no child a test starts is the main thread's.
++func init() {
++	runtime.LockOSThread()
++}
++
++// kernelCounts returns the binary's I/O counters and its reaped children's page faults and context switches.
++// The faults and switches of the discounted builds are taken off.
++// It returns nil when /proc/self/io cannot be read.
++func kernelCounts() *testcost.KernelCounts {
++	data, err := os.ReadFile(selfIOPath)
++	if err != nil {
++		return nil
++	}
++	counters := map[string]int64{}
++	for line := range bytes.Lines(data) {
++		name, value, found := bytes.Cut(line, []byte(":"))
++		if !found {
++			continue
++		}
++		if number, err := strconv.ParseInt(string(bytes.TrimSpace(value)), 10, 64); err == nil {
++			counters[string(name)] = number
++		}
++	}
++	var children syscall.Rusage
++	// getrusage fails only for an unknown who or a bad address, neither of which this call can pass.
++	_ = syscall.Getrusage(syscall.RUSAGE_CHILDREN, &children)
++	return &testcost.KernelCounts{
++		ReadBytes:           counters[readBytesField],
++		WriteBytes:          counters[writeBytesField],
++		ReadCalls:           counters[readCallsField],
++		WriteCalls:          counters[writeCallsField],
++		MinorFaults:         max(0, int64(children.Minflt)-buildMinorFaults.Load()),
++		MajorFaults:         max(0, int64(children.Majflt)-buildMajorFaults.Load()),
++		VoluntarySwitches:   max(0, int64(children.Nvcsw)-buildVoluntarySwitches.Load()),
++		InvoluntarySwitches: max(0, int64(children.Nivcsw)-buildInvoluntarySwitches.Load()),
++	}
++}
++
++// discountBuildKernel takes the page faults and context switches of build, and of its waited children, off the run's.
++func discountBuildKernel(build *os.ProcessState) {
++	usage, ok := build.SysUsage().(*syscall.Rusage)
++	if !ok {
++		return
++	}
++	buildMinorFaults.Add(int64(usage.Minflt))
++	buildMajorFaults.Add(int64(usage.Majflt))
++	buildVoluntarySwitches.Add(int64(usage.Nvcsw))
++	buildInvoluntarySwitches.Add(int64(usage.Nivcsw))
++}
++
++// startReaping reaps the orphans the binary adopts on every child's exit until stopReaping.
++// The first call makes the binary a child subreaper.
++// Where the kernel lists no thread's children, a pass cannot find the exited orphans,
++// so the binary stays no subreaper and an orphan goes to whichever process adopts it.
++// A prctl that fails says so on stderr.
++func startReaping() {
++	adoptOnce.Do(func() {
++		if _, err := os.Stat(mainThreadChildren()); err != nil {
++			return
++		}
++		exits := make(chan os.Signal, 1)
++		signal.Notify(exits, syscall.SIGCHLD)
++		if err := unix.Prctl(unix.PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0); err != nil {
++			signal.Stop(exits)
++			fmt.Fprintf(os.Stderr, "costkit: orphans go uncounted, since the binary could not become a child subreaper: %v\n", err)
++			return
++		}
++		subreaper.Store(true)
++		go func() {
++			for range exits {
++				reapAdoptedOrphans()
++			}
++		}()
++	})
++	reapMu.Lock()
++	reaping = subreaper.Load()
++	reapMu.Unlock()
++}
++
++// stopReaping reaps the orphans that have exited and stops reaping.
++// The main goroutine may then start children of the main thread, which only their own Wait reaps.
++// The binary stays a subreaper, so an orphan that exits later stays unreaped until the binary exits.
++func stopReaping() {
++	reapAdoptedOrphans()
++	reapMu.Lock()
++	reaping = false
++	reapMu.Unlock()
++}
++
++// reapAdoptedOrphans reaps every exited child of the main thread, each an orphan the binary adopted.
++// It does nothing while no measurement runs, and reads no child list while no child has exited.
++func reapAdoptedOrphans() {
++	reapMu.Lock()
++	defer reapMu.Unlock()
++	if !reaping {
++		return
++	}
++	var exited unix.Siginfo
++	err := unix.Waitid(unix.P_ALL, 0, &exited, unix.WEXITED|unix.WNOHANG|unix.WNOWAIT, nil)
++	if err != nil || exited.Signo != int32(syscall.SIGCHLD) {
++		return
++	}
++	listed, err := os.ReadFile(mainThreadChildren())
++	if err != nil {
++		return
++	}
++	for _, field := range bytes.Fields(listed) {
++		pid, err := strconv.Atoi(string(field))
++		if err != nil || !proc.IsZombie(pid) {
++			continue
++		}
++		var status unix.WaitStatus
++		_, _ = unix.Wait4(pid, &status, unix.WNOHANG, nil)
++	}
++}
++
++// mainThreadChildren returns the path of the file that lists the main thread's children.
++func mainThreadChildren() string {
++	pid := strconv.Itoa(os.Getpid())
++	return filepath.Join(procDir, pid, taskDir, pid, childrenFile)
++}
+diff --git a/internal/testkit/costkit/kernel_linux_test.go b/internal/testkit/costkit/kernel_linux_test.go
+new file mode 100644
+index 000000000..8a4a3b027
+--- /dev/null
++++ b/internal/testkit/costkit/kernel_linux_test.go
+@@ -0,0 +1,102 @@
++// kernel_linux_test.go checks the kernel counts on Linux: an orphan the binary adopts is reaped and its I/O counted.
++// A child a test started is left for its own Wait.
++// It spawns a shell, its orphan and a child it waits for late.
++
++package costkit_test
++
++import (
++	"os"
++	"os/exec"
++	"runtime"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testcost"
++	"github.com/Knatte18/loomyard/internal/testkit/costkit"
++)
++
++// orphanMebibytes is how many MiB the orphan copies; it lies far above what the shell and the late child read or write.
++const orphanMebibytes = 8
++
++// checkKernelCounts checks that the kernel counts take in an orphan the binary adopts, while it measures.
++// A handle on the orphan, such as a liveness probe opens, does not keep it from its reap.
++// A child the test started and waits for late is left for its own Wait.
++func checkKernelCounts(t *testing.T) {
++	t.Helper()
++	shell, err := exec.LookPath("sh")
++	if err != nil {
++		t.Skip("sh not found on PATH")
++	}
++	if _, err := exec.LookPath("dd"); err != nil {
++		t.Skip("dd not found on PATH")
++	}
++	before := costkit.Snapshot()
++	if before.Kernel == nil {
++		t.Fatalf("Snapshot() = %+v; want kernel counts on Linux", before)
++	}
++
++	// The late child exits at once and stays unreaped until its Wait below,
++	// so the pass that reaps the orphan sees it exited and must leave it.
++	late := exec.Command(shell, "-c", "exit 0")
++	if err := late.Start(); err != nil {
++		t.Fatalf("start %v: %v", late.Args, err)
++	}
++	awaitZombie(t, late.Process.Pid)
++
++	// The shell exits at once and leaves the orphan running, which the binary adopts and reaps once it exits.
++	// The orphan waits for a line on descriptor 3 before it copies, so the handle below is open before it exits.
++	// A background job's stdin is /dev/null, so the pipe comes on a descriptor of its own.
++	// dd copies through plain read and write calls, which the kernel's I/O counters count.
++	copied := int64(orphanMebibytes << 20)
++	script := "(read go <&3; dd if=/dev/zero of=/dev/null bs=1048576 count=" + strconv.Itoa(orphanMebibytes) + ") >/dev/null 2>&1 & echo $!"
++	orphaning := exec.Command(shell, "-c", script)
++	gate, release, err := os.Pipe()
++	if err != nil {
++		t.Fatalf("pipe: %v", err)
++	}
++	t.Cleanup(func() { release.Close() })
++	orphaning.ExtraFiles = []*os.File{gate}
++	printed, err := orphaning.Output()
++	gate.Close()
++	if err != nil {
++		t.Fatalf("%v: %v", orphaning.Args, err)
++	}
++	orphanPID, err := strconv.Atoi(strings.TrimSpace(string(printed)))
++	if err != nil {
++		t.Fatalf("%v printed %q; want the orphan's pid", orphaning.Args, printed)
++	}
++	handle, err := os.FindProcess(orphanPID)
++	if err != nil {
++		t.Fatalf("FindProcess(%d): %v", orphanPID, err)
++	}
++	if _, err := release.Write([]byte("go\n")); err != nil {
++		t.Fatalf("release the orphan: %v", err)
++	}
++	release.Close()
++
++	got := awaitCost(t, func(cost testcost.Cost) bool {
++		return cost.Kernel != nil && cost.Kernel.ReadBytes >= before.Kernel.ReadBytes+copied
++	})
++	runtime.KeepAlive(handle)
++	if got.Kernel.WriteBytes < before.Kernel.WriteBytes+copied || got.Kernel.MinorFaults <= before.Kernel.MinorFaults {
++		t.Errorf("Snapshot() kernel counts %+v after %+v; want the orphan's %d written bytes and its page faults added",
++			*got.Kernel, *before.Kernel, copied)
++	}
++
++	if err := late.Wait(); err != nil {
++		t.Errorf("Wait() of a child the test started = %v; want nil, since the kit reaps only adopted orphans", err)
++	}
++}
++
++// awaitZombie waits until pid has exited unreaped, and fails the test at countDeadline.
++func awaitZombie(t *testing.T, pid int) {
++	t.Helper()
++	for deadline := time.Now().Add(countDeadline); !proc.IsZombie(pid); time.Sleep(10 * time.Millisecond) {
++		if time.Now().After(deadline) {
++			t.Fatalf("process %d did not exit unreaped within %s", pid, countDeadline)
++		}
++	}
++}
+diff --git a/internal/testkit/costkit/kernel_other.go b/internal/testkit/costkit/kernel_other.go
+new file mode 100644
+index 000000000..ec9e487ed
+--- /dev/null
++++ b/internal/testkit/costkit/kernel_other.go
+@@ -0,0 +1,25 @@
++// kernel_other.go reads no kernel counts and reaps no orphans on a platform other than Linux.
++
++//go:build !linux
++
++package costkit
++
++import (
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/testcost"
++)
++
++// kernelCounts returns nil, since this platform's kit reads no kernel counts.
++func kernelCounts() *testcost.KernelCounts {
++	return nil
++}
++
++// discountBuildKernel takes nothing off, since this platform's kit reads no kernel counts.
++func discountBuildKernel(*os.ProcessState) {}
++
++// startReaping leaves the binary no subreaper, which this platform has no such role for.
++func startReaping() {}
++
++// stopReaping does nothing, since the binary adopts no orphan here.
++func stopReaping() {}
+diff --git a/internal/testkit/costkit/kernel_other_test.go b/internal/testkit/costkit/kernel_other_test.go
+new file mode 100644
+index 000000000..7ba34dd38
+--- /dev/null
++++ b/internal/testkit/costkit/kernel_other_test.go
+@@ -0,0 +1,19 @@
++// kernel_other_test.go checks that the kit reports no kernel counts on a platform other than Linux.
++
++//go:build !linux
++
++package costkit_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/costkit"
++)
++
++// checkKernelCounts checks that the kit reads no kernel counts here.
++func checkKernelCounts(t *testing.T) {
++	t.Helper()
++	if got := costkit.Snapshot(); got.Kernel != nil {
++		t.Errorf("Snapshot() kernel counts = %+v; want none off Linux", *got.Kernel)
++	}
++}
+diff --git a/pattern/PATTERN-child-processes.md b/pattern/PATTERN-child-processes.md
+index cbf194abf..64abaecd8 100644
+--- a/pattern/PATTERN-child-processes.md
++++ b/pattern/PATTERN-child-processes.md
+@@ -73,3 +73,6 @@ so the process is reparented out of the starter's tree (the Slack relay).
+ The starter still waits on the intermediate.
+ The released process is reaped by whatever it is reparented to.
+ No lym process is a child subreaper.
++A Go test binary that runs through `tmuxkit.Main` is one on Linux, so it can count a daemon's cost:
++`internal/testkit/costkit` keeps the main goroutine on the main thread, which the kernel hands every orphan to,
++and while it measures it reaps only the main thread's exited children, so a child a test started is left to its own Wait.
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index 9cafcf5c4..d060d9188 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -97,6 +97,8 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+   and prints the package's cost line on stdout before its sweep.
+   A test that sets the variable itself takes its own git calls out of the count.
+   A binary that inherits a value keeps it, opens no socket and prints no cost line.
++  On Linux a binary that counts its git calls is also a child subreaper,
++  so a daemon a test starts is reaped by the binary when it exits before the cost line is printed, rather than by init.
+ - A test that makes a directory read-only or unreadable takes the change from `permkit.Chmod`,
+   which registers the restore that lets the test's temp tree be removed.
+ - After the run `Main` sweeps the servers.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 3a15eeb04..ef6f827be 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -340,6 +340,11 @@ and the CPU time of the binary and the children it waited for, which depends on
+ - The counts are every git process in the binary's process tree, the processes and tmux servers the kits start,
+   and the time its goroutines spend asleep.
+   A rise names why a package got slower.
++- On Linux the line also holds the counts the kernel keeps, with no root:
++  the bytes and calls of read and write of the binary and every child it reaped,
++  and the page faults and context switches of those children.
++  The binary is a child subreaper, so a daemon a test starts is reaped and counted when it exits before the line is printed.
++  These kernel counts are kept in the baselines and shown by `lym gate report`, and no call is judged against them.
+ - The hub keeps a baseline of each package's counts per tier, and of its CPU time per tier and machine.
+   A passing `finalize` call keeps what its runs measured, and the change's landing sets a missing baseline from it
+   and lowers one the package now beats, so a baseline follows its package down and never rises by itself.
