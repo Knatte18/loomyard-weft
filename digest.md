@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:25:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:26:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typing-lag-no-status-job
@@ -1082,6 +1082,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 17:26 board-write by operator: changed T20 gate-place-ignores-host-load: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T12 battencli-code-share-restructure: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; removed T46 gates-skip-guards-and-new-tests; removed T2 batten-fabric-test-restructure; removed T31 run-watch-stale-escalation
 - 12-18 17:13 board-write by operator: changed T9 farm-skipped-tests-hide-failures: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T27 finalize-parent-lock-rehalt-loop: depends_on; changed B3 budget-findings-halt-landing: depends_on; removed T53 landing-cpu-baseline-noise-stops
 - 12-18 17:08 board-write by operator: changed T4 beam-stop-strands-runs: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T55 triage-line-undelivered
 - 12-18 16:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
