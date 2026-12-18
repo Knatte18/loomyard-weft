@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 16,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T17:58:17.042750961+01:00",
+  "deadline": "2026-12-18T18:28:17.042750961+01:00",
+  "strand_guid": "1a768b3dd869d6b277420f5f3455f6a4",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/triage-line-undelivered/_lym/shed/triage-line-undelivered/drive-reports/drive-envelope-20261218-175816-b9b4.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/triage-line-undelivered/_lym/shed/triage-line-undelivered/drive-reports/drive-report-20261218-175816-b61b.md",
+  "snapshot": {
+    "head": "46ef18fc6e5eb7a3fe6bb334bca05dc8fa6bcf61",
+    "branch": "triage-line-undelivered",
+    "dirty": {}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at Code-Review round 1, task scope closed, below the hard cap. The one decision finding, F2, asks how far the Idea's \"on a triage strand that is already live\" condition reaches. The decision record holds no decisions beyond the board body, so I ruled it as a reading of the record's Goal. Every triage agent starts in a fresh window: triageagent.Start (internal/triageagent/agent.go:232) calls shuttle.StartNamed, and RunnerShuttle.StartNamed (internal/triageagent/shuttle.go:29) calls runner.Start. The literal condition therefore never holds. The clause describes the Seen case, a live strand whose line never arrived, and does not narrow when the check runs. If the check ran only on that condition, the Seen bug would stay unfixed, which falls outside the entry's goal. The diff's check on every triage agent before its deadline stays. The ruling leaves the fixer no work. The brief lists no BLOCKING finding and its live gate is not red (live_red false). Round 1's fixer already fixed F1 and F3-F7, and the fixer's gate passed. So I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept triage-line-undelivered --why \"Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -\u003e RunnerShuttle.StartNamed -\u003e runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/triage-line-undelivered/_lym/shed/triage-line-undelivered/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/triage-line-undelivered/_lym/shed/triage-line-undelivered/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step triage-line-undelivered --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Keep the change. The Idea's \"already live\" clause describes the Seen case and does not guard the check. Every start opens a fresh strand, so the literal condition never holds. The check and restart run on every triage agent before its deadline."
+    }
+  ]
+}
