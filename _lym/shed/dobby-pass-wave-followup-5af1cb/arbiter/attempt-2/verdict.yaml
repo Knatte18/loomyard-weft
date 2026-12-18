@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Cause decision at round 2, at the hard cap, with no refusal, no BLOCKING finding, and the extra round closed.
+  The task's scope is closed, so the one decision finding is ruled, not recorded.
+  F1 carries round-1 F2, which the arbiter already ruled at round 1 (ruling arbiter-r1-0ae4d0): accept the narrowing, with the between-steps liveness reading already on the board as note dobby-pass-wave-followup-0ae4d0.
+  The record therefore settles F1, and the ruling leaves no fixer work.
+  The round's consistency finding F2 (the change description's design bullet) is answered by the round-2 fixer's edit: the bullet now holds only for a strand live when a pass first saw the halt, and says a strand that appears after a none marker is revived only at the next status write or due re-step.
+  At the hard cap the only verb is accept, and it answered ok.
+verbs:
+  - |-
+    lym loom circling accept dobby-pass-wave-followup-5af1cb --why "Arbiter ruling: F1 (carries round-1 F2) accepted as the narrowing the arbiter ruled at round 1 (ruling arbiter-r1-0ae4d0); the between-steps liveness reading is already on the board as note dobby-pass-wave-followup-0ae4d0. Round 2 holds no BLOCKING finding, and its consistency finding F2 is answered by the round-2 fixer's narrowed design bullet in the change description. Round is at the hard cap, so accept."
+rulings:
+  - finding: F1
+    call: Accept the narrowing, as ruling arbiter-r1-0ae4d0 already does. Only a child whose run lock is held inside an llm driver's step reads as driving, and between steps a live llm driver keeps its probe passes. No fixer work is left, and the follow-up is already note dobby-pass-wave-followup-0ae4d0.

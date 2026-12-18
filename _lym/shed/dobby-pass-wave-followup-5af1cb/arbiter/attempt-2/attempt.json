@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T21:53:52.621421894+01:00",
+  "deadline": "2026-12-18T22:23:52.621421894+01:00",
+  "strand_guid": "c2c1b976f71f08417a7327b309a4eb5f",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-5af1cb/_lym/shed/dobby-pass-wave-followup-5af1cb/drive-reports/drive-envelope-20261218-215352-00cf.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-5af1cb/_lym/shed/dobby-pass-wave-followup-5af1cb/drive-reports/drive-report-20261218-215352-e365.md",
+  "snapshot": {
+    "head": "1536482321a96d25ad9f3218dda85be80ff3be2c",
+    "branch": "dobby-pass-wave-followup-5af1cb",
+    "dirty": {}
+  }
+}
