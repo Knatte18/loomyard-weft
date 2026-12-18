@@ -1394,6 +1394,28 @@
       "body": "Imported from [issue #490](https://github.com/Knatte18/loomyard/issues/490).\n\n## What happened\n\nTwo runs found breakage from their own earlier steps only during a code-review fix round, because no gate before it had run the tier that shows it.\n\nGuards tier:\n\n\u003e The first `--guards` run failed on a test-only-code guard that the range had broken before this round, since its first commit removed the last production callers of two exported functions.\n\u003e The review did not raise it, and clearing it meant removing both and moving their tests before any finding could be committed.\n\ntier2:\n\n\u003e The tier2 sandbox smoke flow had never passed as reviewed: the board upsert lacked a type label, and its pusher outlived the package.\n\u003e Both surfaced only when F3 asked for one run of the subtest.\n\u003e The round's gate calls run tier0 and guards, so neither the implementing step nor the review showed it.\n\n## Why it is abnormal\n\nA test that has never passed, or a guard the run broke, gets through implementation and review unseen.\nThe fix round then has to repair it before it can commit its findings.\n\n## What to do\n\nHave the implementing gates run the guards tier, and run once every test a run adds or changes in whatever tier it belongs to (or report it as not run, so the review sees that).\n\nProvenance: host-step-one-confinement/burler-code-r1.md, sandbox-verb-broker/burler-code-r1.md\n",
       "created": "2026-12-18T06:33:32Z",
       "revised": "2026-12-18T06:33:32Z"
+    },
+    {
+      "id": 3009,
+      "handle": "B1",
+      "slug": "card-gate-extensionless-renames",
+      "title": "Card gate passes renamed extensionless data files to go test as packages",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "webster",
+        "parsers"
+      ],
+      "issues": [
+        488
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #488](https://github.com/Knatte18/loomyard/issues/488).\n\n## What happened\n\n\u003e The card lists extensionless data files (`neve-status`, the probe recordings) as renames.\n\u003e The gate passed each of them to `go test` as a package and failed tier0 on all four, with no change to the card's code able to clear it.\n\u003e The gate's cold fixer changed `internal/planparser` outside the card's targets; it is committed as `16: farm-packages-move (fix)`, and the installed `lym` does not hold it yet.\n\n## Why it is abnormal\n\nA card that renames data files cannot pass its gate, and only a change to lym's own parser cleared it.\n\n## What to do\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files, so that only Go package targets reach `go test`.\nUntil the installed `lym` holds it, the failure recurs.\n\nProvenance: lymnet-farm-layer/weaver-16-farm-packages-move-a1.md\n",
+      "created": "2026-12-18T06:33:40Z",
+      "revised": "2026-12-18T06:33:40Z"
     }
   ],
   "prime_owner": "neve",
