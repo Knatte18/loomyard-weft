@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T06:39:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T06:39:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gitshim-faster-c-followup-2ceaf8
 
+- 12-18 06:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:39 settle by ly:AUTONOMY: started an answerer for question #9020 from ly:gitshim-faster-c-followup-2ceaf8:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:36 run-start by ly:DOBBY: started the run's first pass
 - 12-17 08:10 board-write by ly:orch: changed T2 gitshim-faster-c-followup-2ceaf8: released, status draft → none
