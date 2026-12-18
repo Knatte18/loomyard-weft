@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "60e9f025aea2f4335252ac8629eebf267f2059be",
+  "ruling_digests": [
+    "bcb974bff9ec924bed3aa2a6f0048800339d1b21a5a1fb14ca00d25271f8eb3b",
+    "b316b39c93ce349f34e2c07d5c85e04e7854b0b394d48afe08d0295b2083b4c3",
+    "95a19ad26e846beba912c22307c41e1099cfbc7eefaf6e97e07070e769ac6c08",
+    "66abf17398e5d4576f60c6bb057902988a2db33a55fb24fcc0408b6f06c09288"
+  ]
+}
