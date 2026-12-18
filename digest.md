@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:28:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:28:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-local-tcp-blocks-vstest
 
+- 12-18 21:28 settle by ly:RELAY: handed question #9666 on to ly:orch, because the answerer escalated: The records leave the choice open and the answer would widen the run's scope. The entry's Goal asks for loopback bind and connect "for the language rows that need it, at least C#, without opening other local TCP". The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The asker's options (a) and (b) both go beyond the entry: a policy-wide `network.local_tcp: allow` opens loopback for every language row, which the Goal's "for the language rows that need it" does not state; a new tenter-hub task and a v0.15.0 release, retargeting T6, and folding this task into T6 are cross-run and cross-repo changes. Choosing between waiting on a tenter release and folding into T6 needs a view across runs, which the answerer does not have.
 - 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
