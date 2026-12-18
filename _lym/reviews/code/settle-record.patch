@@ -1,0 +1,737 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index ad902c7d2..662e508ee 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -353,6 +353,9 @@ once it keeps a release to swap back to:
+    and `lym gate status` names the failed release in the farm's build cause.
+ 
+ The caller keeps a release once the farm machine's server reports running it.
++A caller that keeps no release and holds a newer one than the farm's first fetches the release that server runs.
++It keeps that release once it verifies against the caller's trusted key and its parts match the manifest,
++and its next deploy then goes over the login.
+ It keeps it in `peers/deploys/<peer>/` under the per-user lym state directory, which every hub on the machine shares.
+ A deploy holds a lock there from its install to the end of its check, so two hubs deploy one at a time.
+ A listener that ends during an install or a check leaves a record there, and the next listener takes the check up.
+@@ -360,7 +363,8 @@ An install that fails otherwise has the caller start the server,
+ and swap back to the kept release only when no server then connects.
+ The farm's next connection deploys again,
+ which `lym gate farm replace-listener` brings about once the cause is fixed.
+-A caller that keeps no release yet pushes over the link as before,
++A caller that keeps no release and could not fetch one pushes over the link as before,
++as with a farm server of a build that does not answer that fetch,
+ and so does one whose farm machine's login does not serve `release-install`,
+ as on a machine whose peer setup script has not run since the login came.
+ The login takes a release of any serial, which lets the caller swap back.
+diff --git a/internal/farmlive/update_integration_linux_test.go b/internal/farmlive/update_integration_linux_test.go
+index 9ede4ecd9..23e2495c1 100644
+--- a/internal/farmlive/update_integration_linux_test.go
++++ b/internal/farmlive/update_integration_linux_test.go
+@@ -511,6 +511,21 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 		}
+ 	}
+ 	checkFarm(r3Build, second, 30)
++
++	// A caller that keeps no release, and whose release 60 is newer than the farm's 30, first keeps the farm's.
++	// It then deploys release 60 over SSH, whose server passes the check, and keeps 60 in its place.
++	lym60, r60Build := buildOf(t, r3, "R60")
++	freshDir := t.TempDir()
++	stopSecond()
++	secondListener.Deploys[0].Dir = freshDir
++	holding(signs(second, lym60, release(second, 60, lym60, commit)))(&secondListener)
++	stopSecond = farmkit.RestartListener(t, secondListener)
++	freshKept := filepath.Join(freshDir, lymdirs.DeployKeptDirName)
++	waitUntil(t, "the keep of the farm's release 30", func() bool { return storedSerial(t, freshKept, second) == 30 })
++	serveStarted()
++	farmkit.WaitState(t, secondListener.Paths, farmHolding(r60Build, 60))
++	waitUntil(t, "the keep of release 60", func() bool { return storedSerial(t, freshKept, second) == 60 })
++	checkFarm(r60Build, second, 60)
+ }
+ 
+ func TestUpdate(t *testing.T) {
+diff --git a/lymnet/farmlisten/accept.go b/lymnet/farmlisten/accept.go
+index 154e503bb..a4707654b 100644
+--- a/lymnet/farmlisten/accept.go
++++ b/lymnet/farmlisten/accept.go
+@@ -220,7 +220,8 @@ func (h *hub) serve(ctx context.Context, raw net.Conn) {
+ 
+ // control takes a frame of held that belongs to no run's receiver:
+ // a queue report and a provision state go to the state record and a lease answer to the lease that waits for it.
+-// A release offer is taken aside from the caller, and a release chunk is spooled before control returns.
++// A release offer is taken aside from the caller, unless a fetch of the farm's running release takes it as its manifest.
++// A release chunk is spooled before control returns.
+ // Any other frame goes to the channel that claims its type, and is dropped when none does.
+ func (h *hub) control(held *heldFarm, frame farmwire.Frame) {
+ 	switch frame.Type {
+@@ -267,6 +268,9 @@ func (h *hub) control(held *heldFarm, frame farmwire.Frame) {
+ 			}
+ 		}
+ 	case farmwire.FrameReleaseOffer:
++		if h.signKeep(held, frame.Body) {
++			return
++		}
+ 		if h.opts.Release != nil {
+ 			h.offers.Go(func() { h.offer(held, frame.Body) })
+ 		}
+diff --git a/lymnet/farmlisten/deploy.go b/lymnet/farmlisten/deploy.go
+index 07a3d29ce..cd142834f 100644
+--- a/lymnet/farmlisten/deploy.go
++++ b/lymnet/farmlisten/deploy.go
+@@ -74,6 +74,9 @@ type deployLink struct {
+ 	busy bool
+ 	// unusable says why the farm machine's login serves no install, so later releases go over the link instead.
+ 	unusable string
++	// fetchFailed is set once a fetch of the farm's running release to keep failed.
++	// While no release is kept, this listener's releases then go to the peer over the link.
++	fetchFailed bool
+ 	// installFailure says why the deploy under way installed nothing, empty while its install has not failed.
+ 	installFailure string
+ 	// failed is the serial of the last release whose check failed under this listener, 0 for none.
+@@ -171,9 +174,9 @@ func (d Deploy) keptSerial() (uint64, bool) {
+ 	return serial, err == nil && found
+ }
+ 
+-// keep makes signed, the release machine holds, the kept one, with its plugin tar and lym.
++// keep makes signed the kept release, with the plugin tar at pluginTar and the lym at lym.
+ // The signature goes first and returns last, so a kept release with a signature always has its own lym beside it.
+-func (d Deploy) keep(machine lymrelease.Machine, signed lymrelease.Signed) error {
++func (d Deploy) keep(signed lymrelease.Signed, lym, pluginTar string) error {
+ 	if err := os.MkdirAll(d.keptDir(), 0o700); err != nil {
+ 		return fmt.Errorf("farmlisten: make the kept release directory: %w", err)
+ 	}
+@@ -181,15 +184,20 @@ func (d Deploy) keep(machine lymrelease.Machine, signed lymrelease.Signed) error
+ 	if err := os.Remove(signature); err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		return fmt.Errorf("farmlisten: remove the kept release's signature: %w", err)
+ 	}
+-	if err := copyExecutable(machine.Lym, d.keptLym()); err != nil {
++	if err := copyExecutable(lym, d.keptLym()); err != nil {
+ 		return fmt.Errorf("farmlisten: keep the release's lym: %w", err)
+ 	}
+-	pluginTar, err := os.Open(filepath.Join(machine.Dirs.ReleaseDir(), netdirs.ReleasePluginTarFileName))
++	tar, err := os.Open(pluginTar)
+ 	if err != nil {
+ 		return fmt.Errorf("farmlisten: read the release's plugin tar: %w", err)
+ 	}
+-	defer pluginTar.Close()
+-	return lymrelease.WriteRelease(d.keptDir(), signed, pluginTar)
++	defer tar.Close()
++	return lymrelease.WriteRelease(d.keptDir(), signed, tar)
++}
++
++// heldParts returns the lym and the plugin tar of the release machine holds.
++func heldParts(machine lymrelease.Machine) (string, string) {
++	return machine.Lym, filepath.Join(machine.Dirs.ReleaseDir(), netdirs.ReleasePluginTarFileName)
+ }
+ 
+ // copyExecutable copies the file src to dst through a temporary file beside dst and a rename, owner-executable.
+@@ -279,12 +287,127 @@ func (h *hub) keepServed(link *deployLink, machine lymrelease.Machine, signed ly
+ 		if kept, found := d.keptSerial(); found && kept >= serial {
+ 			return
+ 		}
+-		if err := d.keep(machine, signed); err != nil {
++		lym, pluginTar := heldParts(machine)
++		if err := d.keep(signed, lym, pluginTar); err != nil {
+ 			netlog.Warn("farmlisten: the release the farm machine serves is not kept to swap back to", "peer", d.Peer, "serial", serial, "err", err)
+ 		}
+ 	})
+ }
+ 
++// fetchToKeep starts a fetch of the release held's farm runs, of serial running, to keep it to swap back to.
++// That lets this machine's release of serial reach the farm machine by a deploy.
++// It starts none for a farm that runs no release, and none while a release is kept.
++// Nor does it once link's login serves no install or such a fetch of this listener failed.
++// It reports whether it started one, and marks held's farm down meanwhile.
++func (h *hub) fetchToKeep(held *heldFarm, link *deployLink, running, serial uint64) bool {
++	if running == 0 {
++		return false
++	}
++	if _, found := link.deploy.keptSerial(); found {
++		return false
++	}
++	h.mu.Lock()
++	skip := link.unusable != "" || link.fetchFailed
++	h.mu.Unlock()
++	if skip {
++		return false
++	}
++	h.markDown(held, fmt.Sprintf("this machine fetches release %d, which the farm machine runs, to keep it to swap back to "+
++		"ahead of a deploy of its release %d over SSH; way forward: wait for the farm to connect again", running, serial))
++	h.offers.Go(func() { h.takeInTurn(releaseOffer{held: held, keep: link, running: running}) })
++	return true
++}
++
++// keepRunning fetches the release held's farm runs, of serial running, and keeps it for link when it verifies.
++// Its caller holds the claim on the offers.
++// It then closes the farm's connection, so the farm's next Hello deploys once a release is kept.
++// A fetch that fails while the farm stays held marks link, so the next Hello pushes over the link instead.
++// A fetch whose request was never sent marks nothing, since the connection broke.
++// A farm of an earlier build fails it: it sends the parts without the signed manifest.
++func (h *hub) keepRunning(held *heldFarm, link *deployLink, running uint64) {
++	var fetch *releaseFetch
++	defer func() {
++		h.mu.Lock()
++		h.fetch = nil
++		h.mu.Unlock()
++		if fetch != nil {
++			fetch.discard()
++		}
++		held.conn.Close()
++	}()
++	var err error
++	fetch, err = newReleaseFetch(held, h.opts.Release.TempDir)
++	if err == nil {
++		fetch.keeping, fetch.running = true, running
++		err = h.awaitParts(fetch, running)
++	}
++	if err == nil {
++		err = h.keepFetched(link, fetch, running)
++	}
++	if err == nil {
++		return
++	}
++	select {
++	case <-held.lost:
++		netlog.Info("farmlisten: the farm's connection ended during the fetch of its release to keep", "peer", link.deploy.Peer, "err", err)
++		return
++	default:
++	}
++	if errors.Is(err, errFetchNotSent) {
++		netlog.Info("farmlisten: the farm's connection broke before the fetch of its release to keep", "peer", link.deploy.Peer, "err", err)
++		return
++	}
++	netlog.Warn("farmlisten: the release the farm machine runs is not kept to swap back to, so this listener pushes over the link",
++		"peer", link.deploy.Peer, "serial", running, "err", err)
++	h.mu.Lock()
++	link.fetchFailed = true
++	h.mu.Unlock()
++}
++
++// keepFetched makes the release fetch spooled, of serial running, link's kept release, under the peer's deploy lock.
++// The release must verify against the key this machine trusts, and its parts must match its manifest.
++// It keeps nothing while another deploy holds the lock or a release as new is kept.
++func (h *hub) keepFetched(link *deployLink, fetch *releaseFetch, running uint64) error {
++	machine := *h.opts.Release
++	signed, ok := fetch.signedRelease()
++	if !ok {
++		return errNoSignedRelease
++	}
++	trust, linked, err := lymrelease.Trusted(machine.Dirs)
++	if err != nil {
++		return fmt.Errorf("farmlisten: read the release trust: %w", err)
++	}
++	if !linked {
++		return errors.New("farmlisten: this machine trusts no release key")
++	}
++	manifest, err := lymrelease.Verify(signed, trust.Key, lymrelease.ThisPlatform())
++	if err != nil {
++		return fmt.Errorf("farmlisten: the farm's release does not verify: %w", err)
++	}
++	if manifest.Serial != running {
++		return fmt.Errorf("farmlisten: the farm sent release %d for its running %d", manifest.Serial, running)
++	}
++	tempDir, err := machine.TempDir()
++	if err != nil {
++		return fmt.Errorf("farmlisten: check the farm's release: %w", err)
++	}
++	parts := fetch.parts()
++	if err := lymrelease.CheckParts(manifest, parts, tempDir); err != nil {
++		return fmt.Errorf("farmlisten: check the farm's release: %w", err)
++	}
++	d := link.deploy
++	lock, locked, err := d.lock(h.deployCtx, false)
++	if err != nil || !locked {
++		return err
++	}
++	defer lock.Release()
++	if kept, found := d.keptSerial(); found && kept >= running {
++		return nil
++	}
++	netlog.Info("farmlisten: keeping the release the farm machine runs to swap back to", "peer", d.Peer, "serial", running)
++	return d.keep(signed, parts.Lym, parts.Plugin)
++}
++
+ // failedSerial returns the serial of the last release that failed its check on link's farm machine, 0 for none.
+ // It is the newer of what the failed record names and what this listener saw fail.
+ func (h *hub) failedSerial(link *deployLink) uint64 {
+@@ -478,7 +601,8 @@ func (h *hub) checkDeploy(link *deployLink, serial uint64, fresh, installed bool
+ 	if cause == "" {
+ 		netlog.Info("farmlisten: a deployed release passed its check", "peer", d.Peer, "serial", serial)
+ 		if signed, manifest, holds, err := heldRelease(*h.opts.Release); err == nil && holds && manifest.Serial == serial {
+-			if err := d.keep(*h.opts.Release, signed); err != nil {
++			lym, pluginTar := heldParts(*h.opts.Release)
++			if err := d.keep(signed, lym, pluginTar); err != nil {
+ 				netlog.Warn("farmlisten: the deployed release is not kept to swap back to", "peer", d.Peer, "serial", serial, "err", err)
+ 			}
+ 		}
+diff --git a/lymnet/farmlisten/deploy_test.go b/lymnet/farmlisten/deploy_test.go
+new file mode 100644
+index 000000000..30ec236bc
+--- /dev/null
++++ b/lymnet/farmlisten/deploy_test.go
+@@ -0,0 +1,107 @@
++// deploy_test.go covers the fetch of the release a farm runs, which a listener that deploys over SSH keeps.
++// The farm end is in the test, and the releases are those of netkit.
++
++package farmlisten_test
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/lymnet/farmlisten"
++	"github.com/Knatte18/lymnet/farmwire"
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
++	"github.com/Knatte18/lymnet/testkit/farmkit"
++	"github.com/Knatte18/lymnet/testkit/netkit"
++	"github.com/Knatte18/lymnet/testkit/tiercheck"
++)
++
++func TestAListenerThatKeepsNoReleaseFetchesTheOneTheFarmRuns(t *testing.T) {
++	tiercheck.Require(t, 0)
++	t.Parallel()
++	signer := netkit.Signer(1)
++	ref, tar := netkit.Plugin(t, "the plugin of the release")
++	hello := farmwire.Hello{
++		BuildID: strings.Repeat("0", 64), Protocol: farmwire.ProtocolVersion, Slots: 1, Machine: "septim",
++		Releases: true, ReleaseRunning: 3,
++	}
++	// writeLym writes content as a lym binary and returns its path.
++	writeLym := func(t *testing.T, content string) string {
++		t.Helper()
++		path := filepath.Join(t.TempDir(), "lym")
++		if err := os.WriteFile(path, []byte(content), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		return path
++	}
++
++	tests := []struct {
++		name string
++		// signs says the farm sends the offer of its running release ahead of the parts, as a farm of this build does.
++		signs bool
++	}{
++		{"AFarmThatSendsItsSignedReleaseHasItKept", true},
++		{"AFarmThatSendsThePartsAloneIsPushedTheReleaseOverTheLink", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			callerLym := writeLym(t, "the caller's lym")
++			machine := netkit.Machine(t, callerLym)
++			netkit.Pin(t, machine, signer)
++			netkit.Hold(t, machine, netkit.Release(t, signer, 5, "c0ffee", callerLym, ref, tar), tar)
++			const farmLym = "the farm's lym"
++			running := netkit.Release(t, signer, 3, "c0ffee", writeLym(t, farmLym), ref, tar)
++			deployDir := t.TempDir()
++			opts, _ := startOnFreePort(t, farmkit.ShortPaths(t), func(opts *farmlisten.Options) {
++				opts.FarmBinary, opts.Release, opts.Machine = callerLym, &machine, "the-hub-machine"
++				opts.Deploys = []farmlisten.Deploy{{Dir: deployDir}}
++			})
++
++			conn := greetAs(t, opts.Addr, hello)
++
++			receiveMessage[farmwire.ReleaseHeld](t, conn, farmwire.FrameReleaseHeld)
++			if fetch := receiveMessage[farmwire.ReleaseFetch](t, conn, farmwire.FrameReleaseFetch); fetch.Serial != 3 {
++				t.Fatalf("the listener asked for release %d; want the farm's running 3", fetch.Serial)
++			}
++			frames := []farmwire.Frame{
++				frameOf(farmwire.FrameReleaseChunk, 0, farmwire.ReleaseChunk{Part: farmwire.ReleasePartPlugin, Data: tar, Last: true}),
++				frameOf(farmwire.FrameReleaseChunk, 0, farmwire.ReleaseChunk{Part: farmwire.ReleasePartLym, Data: []byte(farmLym), Last: true}),
++			}
++			if tt.signs {
++				offer := farmwire.ReleaseOffer{Manifest: running.Manifest, Signature: running.Signature}
++				frames = append([]farmwire.Frame{frameOf(farmwire.FrameReleaseOffer, 0, offer)}, frames...)
++			}
++			for _, frame := range frames {
++				// A send after the listener closed the connection fails, which the listener's close explains.
++				_ = conn.Send(frame)
++			}
++			for {
++				if _, err := farmkit.Receive(t, conn); err != nil {
++					break
++				}
++			}
++			waitState(t, opts.Paths, func(s farmlisten.State) bool { return len(s.Farms) == 0 })
++
++			kept := filepath.Join(deployDir, netdirs.DeployKeptDirName)
++			if tt.signs {
++				serial, found, err := lymrelease.ReleaseSerial(kept)
++				if err != nil || !found || serial != 3 {
++					t.Errorf("kept release serial = %d, %v, %v; want 3", serial, found, err)
++				}
++				if got, err := os.ReadFile(filepath.Join(kept, netdirs.DeployLymName)); err != nil || string(got) != farmLym {
++					t.Errorf("kept lym = %q, %v; want %q", got, err, farmLym)
++				}
++				return
++			}
++			conn = greetAs(t, opts.Addr, hello)
++			_, plugin, lym := receivePush(t, conn, nil)
++			if !bytes.Equal(plugin, tar) || string(lym) != "the caller's lym" {
++				t.Errorf("push = %d plugin and %d lym bytes; want the caller's release over the link", len(plugin), len(lym))
++			}
++		})
++	}
++}
+diff --git a/lymnet/farmlisten/doc.go b/lymnet/farmlisten/doc.go
+index c2903eea8..99f901bf7 100644
+--- a/lymnet/farmlisten/doc.go
++++ b/lymnet/farmlisten/doc.go
+@@ -102,7 +102,7 @@
+ // The farm's offer at its next connection fetches again.
+ // lymrelease.Install then installs the parts, under a context that the listener's end does not cancel.
+ // An offer made while another is being taken waits for it, so a peer that stalls never costs another peer's offer.
+-// One farm has at most its latest offer waiting, and a farm that is lost has none.
++// One farm has at most its latest offer and one fetch of its running release waiting, and a farm that is lost has none.
+ //
+ // A farm's release down cause keeps the farm from taking runs, ahead of the cause the farm itself gave.
+ // A dev build that trusts another machine's releases sets it.
+@@ -118,13 +118,17 @@
+ // Options.Deploys names the peers whose farm machines take this machine's release over SSH.
+ // It reaches the farm user's login there, which runs no lym.
+ // To such a peer the release goes that way instead of over the link, once a release is kept to swap back to.
++// While none is kept, a listener whose release is newer than the one the peer's farm runs first fetches the farm's.
++// That release must verify against the trusted key and its parts match its manifest, and the listener then keeps it.
++// It closes the farm's connection either way, so the farm's next Hello deploys or, when nothing was kept, pushes.
++// After a failed fetch, as from a farm of a build that sends no signed manifest, the listener pushes over the link.
+ // A deploy installs the release, starts the farm server and checks that the server connects and reports the release.
+ // Deploy.CheckBound bounds the start, which is tried again when it fails, and then the wait for the report.
+ // A server that does not fails the check: the release is recorded as failed.
+ // The kept release is then installed and started.
+ // Deploy.Report then gets one line naming the failure and the swap back, and Options.RecordEvent the failure.
+ // No release up to the failed one is pushed to that peer again, and the farm's build down cause names it.
+-// The kept release is the one the peer's farm last reported running while this machine held it.
++// The kept release is the one the peer's farm last reported running while this machine held it, or fetched from it.
+ // Every hub on the machine shares the peer's deploy directory and its lock, so deploys there run one at a time.
+ // A deploy is pending from before its install, and the next listener takes up one left pending.
+ // Its failed check records no failed release while the install is not confirmed.
+diff --git a/lymnet/farmlisten/release.go b/lymnet/farmlisten/release.go
+index 077e8230c..c7eb3471d 100644
+--- a/lymnet/farmlisten/release.go
++++ b/lymnet/farmlisten/release.go
+@@ -66,26 +66,39 @@ func helloReleaseSerials(hello farmwire.Hello) []uint64 {
+ 	return serials
+ }
+ 
+-// releaseOffer is a release one held farm offers.
++// releaseOffer is a release one held farm offers, or a release of the farm a deploy link is to keep.
+ type releaseOffer struct {
+ 	held    *heldFarm
+ 	offered farmwire.ReleaseOffer
++	// keep is the deploy link that is to keep the release held's farm runs, of serial running.
++	// It is nil for an offer the farm made.
++	keep    *deployLink
++	running uint64
+ }
+ 
+-// offer takes the release offer that body encodes from held.
+-// While another offer is being taken this one waits, and whoever takes that one takes it next.
++// offer takes the release offer that body encodes from held, in turn.
+ func (h *hub) offer(held *heldFarm, body []byte) {
+ 	next := releaseOffer{held: held}
+ 	if err := json.Unmarshal(body, &next.offered); err != nil {
+ 		netlog.Warn("farmlisten: a release offer does not decode", "machine", held.farm.Machine, "err", err)
+ 		return
+ 	}
++	h.takeInTurn(next)
++}
++
++// takeInTurn takes next, an offer or a keep, unless another is being taken.
++// Then next waits, and whoever takes that one takes it next.
++func (h *hub) takeInTurn(next releaseOffer) {
+ 	if !h.claimOffer(next) {
+-		netlog.Debug("farmlisten: a release offer waits while another is taken", "machine", held.farm.Machine)
++		netlog.Debug("farmlisten: a release offer waits while another is taken", "machine", next.held.farm.Machine)
+ 		return
+ 	}
+ 	for claimed := true; claimed; next, claimed = h.nextOffer() {
+-		h.takeOffer(next.held, next.offered)
++		if next.keep != nil {
++			h.keepRunning(next.held, next.keep, next.running)
++		} else {
++			h.takeOffer(next.held, next.offered)
++		}
+ 	}
+ }
+ 
+@@ -139,12 +152,14 @@ func (h *hub) takeOffer(held *heldFarm, offered farmwire.ReleaseOffer) {
+ }
+ 
+ // claimOffer reports whether no other offer is being taken, and if so claims that for the caller.
+-// Otherwise offer waits, in place of an earlier one of the same farm.
++// Otherwise offer waits, in place of an earlier one of the same farm and kind.
+ func (h *hub) claimOffer(offer releaseOffer) bool {
+ 	h.mu.Lock()
+ 	defer h.mu.Unlock()
+ 	if h.offering {
+-		h.waitingOffers = slices.DeleteFunc(h.waitingOffers, func(earlier releaseOffer) bool { return earlier.held == offer.held })
++		h.waitingOffers = slices.DeleteFunc(h.waitingOffers, func(earlier releaseOffer) bool {
++			return earlier.held == offer.held && (earlier.keep == nil) == (offer.keep == nil)
++		})
+ 		h.waitingOffers = append(h.waitingOffers, offer)
+ 		return false
+ 	}
+@@ -207,7 +222,7 @@ func (h *hub) awaitParts(fetch *releaseFetch, serial uint64) error {
+ 	timer := time.NewTimer(bound)
+ 	defer timer.Stop()
+ 	if err := sendMessage(fetch.held.conn, farmwire.FrameReleaseFetch, farmwire.ReleaseFetch{Serial: serial}); err != nil {
+-		return fmt.Errorf("farmlisten: ask for the release: %w", err)
++		return fmt.Errorf("%w: %w", errFetchNotSent, err)
+ 	}
+ 	select {
+ 	case err := <-fetch.outcome:
+@@ -262,6 +277,26 @@ func (h *hub) awaitInstall() {
+ 	}
+ }
+ 
++// signKeep hands the release offer that body encodes to the keeping fetch held's farm is asked for.
++// It reports false, handing nothing, when no such fetch waits for its signed manifest or the offer is of another serial.
++func (h *hub) signKeep(held *heldFarm, body []byte) bool {
++	h.mu.Lock()
++	fetch := h.fetch
++	h.mu.Unlock()
++	if fetch == nil || fetch.held != held || !fetch.keeping {
++		return false
++	}
++	var offered farmwire.ReleaseOffer
++	if err := json.Unmarshal(body, &offered); err != nil {
++		return false
++	}
++	var manifest lymrelease.Manifest
++	if err := json.Unmarshal(offered.Manifest, &manifest); err != nil || manifest.Serial != fetch.running {
++		return false
++	}
++	return fetch.sign(lymrelease.Signed{Manifest: offered.Manifest, Signature: offered.Signature})
++}
++
+ // receiveChunk appends the release chunk that body encodes to the fetch held's farm is asked for.
+ // A chunk no fetch waits for is dropped.
+ func (h *hub) receiveChunk(held *heldFarm, body []byte) {
+@@ -279,10 +314,21 @@ func (h *hub) receiveChunk(held *heldFarm, body []byte) {
+ 	fetch.add(chunk)
+ }
+ 
++// errFetchNotSent says the request for a release did not reach the farm, because its connection broke.
++var errFetchNotSent = errors.New("farmlisten: the release fetch was not sent")
++
++// errNoSignedRelease says a farm answered a keeping fetch without the signed manifest, as one of an earlier build does.
++var errNoSignedRelease = errors.New("farmlisten: the farm sent the release's parts without its signed manifest")
++
+ // releaseFetch spools the parts of one release as their chunks arrive, each into a temporary file named by its part.
+ type releaseFetch struct {
+ 	held *heldFarm
+ 	dir  string
++	// keeping marks a fetch of the farm's running release to keep, which takes the signed manifest ahead of any chunk.
++	// It is set before the fetch is asked for and never changes.
++	keeping bool
++	// running is the serial of the release a keeping fetch asks for, and the only one whose offer it takes as signed.
++	running uint64
+ 	// outcome takes nil once every part is whole, or why a chunk ended the fetch.
+ 	outcome chan error
+ 
+@@ -292,6 +338,8 @@ type releaseFetch struct {
+ 	pending map[string]*partSpool
+ 	// ended is set once no further chunk is taken.
+ 	ended bool
++	// signed is the signed manifest a keeping fetch took, nil before it.
++	signed *lymrelease.Signed
+ }
+ 
+ // partSpool is the file one part is spooled into, and how many bytes it holds.
+@@ -330,15 +378,41 @@ func (f *releaseFetch) parts() lymrelease.Parts {
+ 	}
+ }
+ 
++// sign takes signed as the signed manifest of a keeping fetch, and reports whether it did.
++// It takes one only before the fetch's first chunk.
++func (f *releaseFetch) sign(signed lymrelease.Signed) bool {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	if !f.keeping || f.ended || f.signed != nil {
++		return false
++	}
++	f.signed = &signed
++	return true
++}
++
++// signedRelease returns the signed manifest a keeping fetch took, and false while it took none.
++func (f *releaseFetch) signedRelease() (lymrelease.Signed, bool) {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	if f.signed == nil {
++		return lymrelease.Signed{}, false
++	}
++	return *f.signed, true
++}
++
+ // add appends chunk to its part.
+ // A chunk of no pending part, or one that does not start where its part ends, ends the fetch.
+-// So does one that would take its part past the size limit.
++// So does one that would take its part past the size limit, and one of a keeping fetch that took no signed manifest.
+ func (f *releaseFetch) add(chunk farmwire.ReleaseChunk) {
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+ 	if f.ended {
+ 		return
+ 	}
++	if f.keeping && f.signed == nil {
++		f.end(errNoSignedRelease)
++		return
++	}
+ 	spool := f.pending[chunk.Part]
+ 	if spool == nil || chunk.Offset != spool.length {
+ 		f.end(fmt.Errorf("farmlisten: a release chunk of part %q at offset %d does not fit", chunk.Part, chunk.Offset))
+diff --git a/lymnet/farmlisten/update.go b/lymnet/farmlisten/update.go
+index 3ad22157b..5d718af9a 100644
+--- a/lymnet/farmlisten/update.go
++++ b/lymnet/farmlisten/update.go
+@@ -129,6 +129,7 @@ func heldRelease(machine lymrelease.Machine) (lymrelease.Signed, lymrelease.Mani
+ // The push is a deploy over SSH where Options.Deploys reaches the peer, and goes over the link otherwise.
+ // No release up to the last that failed its check after a deploy is pushed.
+ // A release the farm runs is kept to swap back to where a deploy reaches the peer.
++// Where none is kept yet, the push waits for a fetch of the farm's running release to keep.
+ // It first sends the repin a start of the farm asked for.
+ // own is the build id of this hub's lym.
+ // It reports whether the farm is then sent no Provision: it is pushed a release, or its build differs from own.
+@@ -190,6 +191,9 @@ func (h *hub) report(held *heldFarm, hello farmwire.Hello, own string) bool {
+ 	}
+ 	if holds && machine.Production && !refused && !otherPin && manifest.Serial > failed &&
+ 		manifest.Serial > hello.ReleaseRunning && manifest.Serial > hello.ReleasePending {
++		if deploy != nil && h.fetchToKeep(held, deploy, hello.ReleaseRunning, manifest.Serial) {
++			return true
++		}
+ 		if deploy != nil && h.deployRelease(held, deploy, manifest.Serial) {
+ 			return true
+ 		}
+diff --git a/lymnet/farmserve/connection.go b/lymnet/farmserve/connection.go
+index 7bd318fbf..3a3c6cf48 100644
+--- a/lymnet/farmserve/connection.go
++++ b/lymnet/farmserve/connection.go
+@@ -67,11 +67,13 @@ type connection struct {
+ 	// pinFailure belongs to that goroutine too: why the farm could not pin the caller's release key, nil when it could.
+ 	pinFailure error
+ 
+-	// mu guards held, runs, waiting, mismatch, keyRefused, keptOffRefused and the fields of each run.
++	// mu guards held, offered, runs, waiting, mismatch, keyRefused, keptOffRefused and the fields of each run.
+ 	mu sync.Mutex
+ 	// held is the caller's last report of the release its machine holds, nil before the first.
+ 	held *farmwire.ReleaseHeld
+-	runs map[uint32]*callerRun
++	// offered is the serial of the release last offered to the caller, 0 before the first offer.
++	offered uint64
++	runs    map[uint32]*callerRun
+ 	// waiting are the lease requests that arrived before provisioned closed and are not yet queued, in arrival order.
+ 	waiting []waitingLease
+ 	// mismatch says why the farm grants no run of the caller, whose build or release it does not take; empty while it may.
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index 414dc8acd..960b71eb4 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -126,6 +126,7 @@
+ // A caller of another release key is offered nothing, and neither is one that holds a newer release.
+ // When the farm stores a release, it offers it again to each connected caller.
+ // A caller that fetches the offered release is sent its plugin tar and the server's own binary.
++// A caller that fetches the running release unoffered is sent its offer first, so it gets the signed manifest.
+ // The Hello names the pin, the running release's serial, the pending one's,
+ // and each release refused above the running one with its cause.
+ // A release is refused by its lym's build and its serial, in the update record.
+diff --git a/lymnet/farmserve/offer.go b/lymnet/farmserve/offer.go
+index 01ef5ce97..7584691b2 100644
+--- a/lymnet/farmserve/offer.go
++++ b/lymnet/farmserve/offer.go
+@@ -31,12 +31,17 @@ func (c *connection) offerRelease(held farmwire.ReleaseHeld) {
+ 			return
+ 		}
+ 	}
++	c.mu.Lock()
++	c.offered = manifest.Serial
++	c.mu.Unlock()
+ 	offer := farmwire.ReleaseOffer{Manifest: signed.Manifest, Signature: signed.Signature}
+ 	c.dialer.running.Go(func() { c.send(farmwire.FrameReleaseOffer, 0, offer) })
+ }
+ 
+ // sendRelease sends the caller the parts of the release body asks for, when it is the one the farm runs.
+ // The parts are the stored release's plugin tar and the server's own binary.
++// A caller that was not offered that release is sent its offer ahead of the parts,
++// so a caller that keeps the release gets its signed manifest.
+ // It sends aside, since a send can block on the peer.
+ func (c *connection) sendRelease(body []byte) {
+ 	var fetch farmwire.ReleaseFetch
+@@ -45,13 +50,21 @@ func (c *connection) sendRelease(body []byte) {
+ 		return
+ 	}
+ 	releases := c.dialer.updates.releases
+-	_, manifest, runs := releases.running()
++	signed, manifest, runs := releases.running()
+ 	if !runs || manifest.Serial != fetch.Serial {
+ 		netlog.Warn("farmserve: ignored a fetch of a release the farm does not run", "hub", c.dialer.hub, "serial", fetch.Serial)
+ 		return
+ 	}
++	c.mu.Lock()
++	unoffered := c.offered != fetch.Serial
++	c.offered = fetch.Serial
++	c.mu.Unlock()
++	offer := farmwire.ReleaseOffer{Manifest: signed.Manifest, Signature: signed.Signature}
+ 	tar := filepath.Join(releases.dirs().ReleaseDir(), netdirs.ReleasePluginTarFileName)
+ 	c.dialer.running.Go(func() {
++		if unoffered {
++			c.send(farmwire.FrameReleaseOffer, 0, offer)
++		}
+ 		err := c.sendReleasePart(farmwire.ReleasePartPlugin, tar)
+ 		if err == nil {
+ 			err = c.sendReleasePart(farmwire.ReleasePartLym, c.dialer.opts.RunnerBinary)
+diff --git a/lymnet/farmwire/doc.go b/lymnet/farmwire/doc.go
+index 3842de3c3..790a6c5aa 100644
+--- a/lymnet/farmwire/doc.go
++++ b/lymnet/farmwire/doc.go
+@@ -143,6 +143,9 @@
+ // The parts are ReleasePartLym and ReleasePartPlugin.
+ // Every part travels in order from offset 0, and its last chunk is marked.
+ // A part holds at most MaxReleasePartBytes, and a caller ends the fetch of a longer one.
++// A caller may also fetch, unoffered, the release the Hello names as running.
++// The farm then sends a FrameReleaseOffer of that release ahead of the chunks, so the caller gets its signed manifest.
++// A farm of an earlier build sends the chunks alone, by which the caller knows it gets no signed manifest.
+ // The release frames carry no run id and are frozen.
+ // A farm of a later build therefore offers a release to any caller that knows them.
+ // An end that predates them drops them, so they bump no ProtocolVersion.
+diff --git a/lymnet/farmwire/messages.go b/lymnet/farmwire/messages.go
+index 5fa79d55f..48e42d35f 100644
+--- a/lymnet/farmwire/messages.go
++++ b/lymnet/farmwire/messages.go
+@@ -164,7 +164,7 @@ type ReleaseOffer struct {
+ 	Signature []byte `json:"signature"`
+ }
+ 
+-// ReleaseFetch asks for the parts of the offered release with the serial it names.
++// ReleaseFetch asks for the parts of the release with the serial it names: an offered release, or the one the farm runs.
+ type ReleaseFetch struct {
+ 	Serial uint64 `json:"serial"`
+ }
+diff --git a/lymnet/lymrelease/install.go b/lymnet/lymrelease/install.go
+index f487a24d6..36c5f440a 100644
+--- a/lymnet/lymrelease/install.go
++++ b/lymnet/lymrelease/install.go
+@@ -70,6 +70,21 @@ func Install(ctx context.Context, machine Machine, signed Signed, parts Parts) e
+ 	}
+ }
+ 
++// CheckParts returns an error when a fetched part of a release differs from what manifest names.
++// It unpacks the plugin tar into a temporary directory under tempDir, which it removes again.
++func CheckParts(manifest Manifest, parts Parts, tempDir string) error {
++	if err := checkPart(parts.Lym, manifest.LymSHA256); err != nil {
++		return err
++	}
++	extracted, err := tempdir.Make(tempDir, "lym-release-plugin-*")
++	if err != nil {
++		return err
++	}
++	defer os.RemoveAll(extracted)
++	_, err = extractCheckedPlugin(parts.Plugin, extracted, manifest.PluginTreeHash)
++	return err
++}
++
+ // installParts checks every part against manifest and then replaces each installed file that differs, lym last.
+ func installParts(ctx context.Context, machine Machine, manifest Manifest, signed Signed, parts Parts) error {
+ 	// The checked copy is what gets probed and renamed, so no later change of the part reaches the installed lym.
