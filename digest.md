@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:53:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:53:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T25 typing-lag-no-status-job
+
+- 12-18 15:53 board-write by ly:triage: changed T25 typing-lag-no-status-job: handle B2 → T25, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note typing-lag-no-status-job: bug note of one group, darn light by entry-types.
+- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## T24 creel-broker-smoke-load-flake
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 neve-gate-paral-150fed-decisions
 
 - 12-18 15:53 board-write by ly:orch: removed F1 neve-gate-paral-150fed-decisions
-
-## B2 typing-lag-no-status-job
-
-- 12-18 15:53 board-write by ly:orch: created B2 typing-lag-no-status-job (note)
 
 ## stencil-shared-run-calls
 
