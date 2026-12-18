@@ -1,0 +1,17 @@
+{
+  "slug": "peer-service-pairing",
+  "handle": "T17",
+  "title": "The peer service finds tailnet peers, pairs them by code, carries releases, and lym peer join",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "5ae7103978c08c20b34f6a84562a558cf05ed263",
+  "landing_time": "2026-12-18T18:34:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
