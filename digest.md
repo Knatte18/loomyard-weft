@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T08:29:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T08:51:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tmuxkit-closure-cut
 
+- 12-18 08:51 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 08:28 settle by ly:orch: resume, because round 1 settled: continue with F2 in scope
 - 12-18 08:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:28 settle by ly:orch: circling continue: Code-Bouncer round 1, the arbiter's attempt 1 ended, because F2 kept and to be described; F1's missing space after testmain: is a real gate break the next round fixes
