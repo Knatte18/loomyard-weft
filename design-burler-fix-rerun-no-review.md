@@ -1,6 +1,6 @@
 # Burler fix row reruns a round and halts
 
-`burler-fix-rerun-no-review` · Note · bug, burler, shed
+`burler-fix-rerun-no-review` · Task · bug, burler, shed · draft
 
 ## Seen
 
