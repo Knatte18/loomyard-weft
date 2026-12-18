@@ -2,7 +2,7 @@
 
 `farm-own-user-test-leftover` · Task · bug, farm, cleanup
 
-Depends on: [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md)
+Depends on: [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md)
 
 ## Seen
 

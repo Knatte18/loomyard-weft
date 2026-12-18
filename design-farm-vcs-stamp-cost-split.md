@@ -2,8 +2,6 @@
 
 `farm-vcs-stamp-cost-split` · Task · bug, gate, farm, testkit · starting · Worktree-Create
 
-Depends on: [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md)
-
 ## Seen
 
 `internal/testkit/lymbin` costs 20 processes and 12 git calls on Septim's farm and 8 and 0 on Neve, on every branch.

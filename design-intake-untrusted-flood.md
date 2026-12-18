@@ -2,8 +2,6 @@
 
 `intake-untrusted-flood` · Task · bug, board · starting · Worktree-Create
 
-Depends on: [`trial-writer-task-profile`](design-trial-writer-task-profile.md)
-
 ## Seen
 
 Intake keeps an issue from an untrusted account off the board until the operator vets it, so outsiders cannot write notes.

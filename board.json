@@ -214,27 +214,6 @@
       "profile": "solid"
     },
     {
-      "id": 2954,
-      "handle": "T36",
-      "slug": "trial-writer-task-profile",
-      "title": "Let a run session set the profile of a task it files on a sandbox hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Every trial task ran on the default profile, as in both earlier trials",
-      "body": "## Seen\n\nFound in `docs/research/area-trial-sandboxes-round-3.md`.\nA trial run by a writer files tasks on a sandbox hub, but the board refuses the writer's session a task profile,\nso every trial task ran on the default profile and the hub orch had to set each one.\n\n## Operator decision (2026-12-17)\n\nA run session may set the profile of a task it files on a hub that its own hub lists in `creel.sandbox_hubs`.\n\n## What to build\n\nThe board admits `profile` in the writes a run session may make to a task on such a sandbox hub, on create and on a later upsert.\nOn its own hub, and on any hub not listed, a run session still sets no profile.\nA profile whose block sets `beam.autonomy` stays refused to a run session everywhere.\n",
-      "status": "done",
-      "created": "2026-12-17T07:14:19Z",
-      "revised": "2026-12-18T14:07:09Z",
-      "released": "2026-12-17T15:22:13Z",
-      "filed_by": "area-trial-sandboxes-round-3"
-    },
-    {
       "id": 2964,
       "handle": "T27",
       "slug": "raddle-approval-twice-to-orch",
@@ -364,8 +343,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "creel-machine-mail-peer-links",
-        "scoper-none-silent-nested-module"
+        "creel-machine-mail-peer-links"
       ],
       "isolated": false,
       "brief": "TestAnOwnUserRunnerTakesRunsOverThePeerLink leaves a store owned by sub-uid 100000 under /tmp/lym-\u003cuid\u003e when killed, and every lym cleanup --apply fails on it.",
@@ -418,36 +396,6 @@
       "released": "2026-12-17T15:22:54Z"
     },
     {
-      "id": 3007,
-      "handle": "T23",
-      "slug": "scoper-none-silent-nested-module",
-      "title": "Gate fixes in gatecli: silent nested module under scoper none, extensionless renames, farm-lost test race",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "bug",
-        "gate",
-        "parsers",
-        "testkit",
-        "farm"
-      ],
-      "issues": [
-        489,
-        488,
-        486
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.\n\n## Scoper none skips a nested module silently (issue #489)\n\nA tier0 call on a farm rig whose hub declared no scoper ran no nested Go module, and nothing on stderr said so.\nA run can pass with tests never run.\n\nWhen the scoper is `none` and the named targets reach a nested Go module that is then not run,\nsay so on stderr or in the result, naming the `scoper: go` setting.\n\n## Card gate passes extensionless renames to go test (issue #488)\n\nA card that lists extensionless data files (`neve-status`, the probe recordings) as renames made the gate pass each to `go test` as a package.\nTier0 failed on all of them, and no change to the card's code could clear it.\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files,\nso that only Go package targets reach `go test`.\n\n## Race in the place-tier farm-lost test (issue #486)\n\n`TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`) hung a gate for the tier's timeout, through a race in the test's fake.\nRaising `choicePeriod` in `farmchoice_test.go` is a timing change and may leave the race in place.\n\nRemove the race in the test's fake,\nand make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n",
-      "status": "done",
-      "created": "2026-12-18T06:33:07Z",
-      "revised": "2026-12-18T14:07:22Z",
-      "released": "2026-12-18T06:36:39Z",
-      "profile": "solid"
-    },
-    {
       "id": 3008,
       "handle": "T46",
       "slug": "gates-skip-guards-and-new-tests",
@@ -464,7 +412,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "scoper-none-silent-nested-module",
         "raddle-approval-twice-to-orch"
       ],
       "isolated": false,
@@ -593,9 +540,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "scoper-none-silent-nested-module"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve",
       "body": "## Seen\n\n`internal/testkit/lymbin` costs 20 processes and 12 git calls on Septim's farm and 8 and 0 on Neve, on every branch.\nIts tests build `./cmd/lym` three times.\nOn Septim each build stamps VCS info and runs git about four times, and costkit counts each git start as a process too.\nThe package baseline in `_bolt/.lym/gate/package-baselines.json` was recorded on Neve,\nso every farm run of the package fails its budget; tmuxkit-closure-cut raised the baseline on 2026-12-18 to get past it.\n\n## Idea\n\nMake a package's cost the same on every host:\nbuild the test binaries of lym with `-buildvcs=false` (or the same VCS setting on every host),\nso a farm run counts what a local run counts.\nThen lower the raised baseline back to the counts a farm run and a local run share.\n",
@@ -617,9 +562,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "trial-writer-task-profile"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Thousands of untrusted GitHub issues would slow every timed intake and fill the agent prompt",
       "body": "## Seen\n\nIntake keeps an issue from an untrusted account off the board until the operator vets it, so outsiders cannot write notes.\nBut nothing caps how many such issues intake handles.\nEvery timed intake (`beam.intake_interval_min`) lists all open issues page by page,\nand the intake agent's start names each waiting issue's number.\nA flood of thousands of issues on the hub's repository would make every intake slow,\nfill the agent's prompt with numbers, and spend GitHub API calls each hour, unattended nights included.\n\n## Idea\n\n- Name waiting issues by count and the first few numbers only, never the whole list.\n- Above a threshold of untrusted open issues, skip the agent start and post one line to the orch,\n  so a flood costs one notice and no agent run.\n",
@@ -958,29 +901,6 @@
       "profile": "light"
     },
     {
-      "id": 3049,
-      "handle": "T12",
-      "slug": "deps-by-touched-paths",
-      "title": "Chain tasks on the paths they change, not on a shared module label",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Tasks record the paths they change; the sibling notice and the chaining rule compare paths, so tasks in the same module but different packages run in parallel",
-      "body": "## Seen\n\nThe board's sibling notice (`internal/boardengine/siblings.go`) reports two open tasks as siblings\nwhen they wait on a common entry and share a module label such as `dobby`, `gate` or `farm`.\nThe `ly:board` skill tells the writer to chain such tasks with `lym board set-deps`,\nso triage and the orch chain every new task behind every earlier one with the same label.\nA label covers many packages, so tasks that change different files wait on each other:\non 2026-12-18 three runs worked while about thirty released tasks waited in chains,\none of them behind nine others.\n\n## Design\n\n- A task carries an optional `touches` field: the repository-relative paths, directories or files, its change is expected to touch.\n  Paths, not Go packages, so the rule holds for a C# or any other hub.\n  Triage fills it from the body and the code when it makes or releases a task; the orch may correct it.\n- For a task whose run has started, the board takes the paths its task branch changed against its parent,\n  and the targets its plan cards name once a plan exists, over the recorded estimate.\n- The sibling notice reports a pair only when their paths overlap: one path equal to or under the other.\n  When either task has no `touches` and no run, it falls back to the shared module label, and says so in the notice.\n- A verb, such as `lym board deps audit`, lists each open task's `depends_on` links whose two ends share no path,\n  so a writer can drop chains that no longer hold.\n  It never removes a link itself.\n- The `ly:board` skill's chaining rule and triage's stencil say: chain tasks the notice names on shared paths;\n  a label-only notice is a prompt to fill `touches`, not to chain.\n\n## Out of scope\n\nLinks a task needs because it builds on another's result stay, whatever paths they share; the audit marks only path-free links as candidates.\n",
-      "status": "done",
-      "created": "2026-12-18T14:02:27Z",
-      "revised": "2026-12-18T14:02:27Z",
-      "released": "2026-12-18T14:02:30Z",
-      "profile": "solid"
-    },
-    {
       "id": 3050,
       "handle": "T14",
       "slug": "planparser-exten-followup-8869ec",
@@ -1017,7 +937,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "trial-writer-task-profile",
         "raddle-approval-twice-to-orch",
         "account-cap-after-quota-reset",
         "intake-untrusted-flood",
@@ -1027,8 +946,7 @@
         "beam-stop-strands-runs",
         "dobby-runs-in-process",
         "hubforge-batten-beam-board-fab",
-        "run-watch-stale-escalation",
-        "deps-by-touched-paths"
+        "run-watch-stale-escalation"
       ],
       "isolated": false,
       "brief": "A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand",
@@ -1103,7 +1021,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "scoper-none-silent-nested-module",
         "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
@@ -1170,7 +1087,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "scoper-none-silent-nested-module",
         "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
@@ -1229,7 +1145,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "scoper-none-silent-nested-module",
         "batten-fabric-test-restructure",
         "farm-vcs-stamp-cost-split"
       ],
