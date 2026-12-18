@@ -1,22 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:26:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:26:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## burler-fix-rerun-no-review
-
-- 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: released
-- 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
-- 12-18 14:07 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
-- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
-- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
-- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## batten-fabric-test-restructure
 
+- 12-18 16:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:25 settle by ly:RELAY: started an answerer for question #9442 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9425 to ly:batten-fabric-test-restructure:darn, because the orch answered the forward of the question
 - 12-18 16:14 settle by ly:orch: decision add: Measurement calls and targets for the battencli and fabriccli restructure, because git_calls counts do not depend on the host, so the farm-first rule holds for the before and after runs and keeps Neve unloaded; a census writes its file into the calling tree, so only the census calls run local. The target comes from the run whose D7 moved fabriccli here, and battencli's fall already met its own target in that run.
@@ -29,6 +18,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
 - 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
 - 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
+
+## burler-fix-rerun-no-review
+
+- 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: released
+- 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
+- 12-18 14:07 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
+- 12-18 12:38 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: body, brief, labels, title
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: released, status draft → none, because Release of the darn task made from B2; waits set.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: depends_on, because Waits the listed note line names for B2, shared module labels.
+- 12-18 12:24 board-write by ly:triage: changed T10 burler-fix-rerun-no-review: handle B2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B2 alone as a group of one: bug note becomes a darn task, profile solid since the cause of the rerun is unknown and may need more review (entry-types By type).
+- 12-18 12:24 board-write by ly:orch: created B2 burler-fix-rerun-no-review (note)
 
 ## farm-vcs-stamp-cost-split
 
