@@ -451,30 +451,6 @@
       "profile": "solid"
     },
     {
-      "id": 3022,
-      "handle": "T32",
-      "slug": "farm-vcs-stamp-cost-split",
-      "title": "Package costs differ by host through VCS stamping",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "farm",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Septim builds stamp VCS info and run git, so lymbin costs 20/12 there against 8/0 on Neve",
-      "body": "## Seen\n\n`internal/testkit/lymbin` costs 20 processes and 12 git calls on Septim's farm and 8 and 0 on Neve, on every branch.\nIts tests build `./cmd/lym` three times.\nOn Septim each build stamps VCS info and runs git about four times, and costkit counts each git start as a process too.\nThe package baseline in `_bolt/.lym/gate/package-baselines.json` was recorded on Neve,\nso every farm run of the package fails its budget; tmuxkit-closure-cut raised the baseline on 2026-12-18 to get past it.\n\n## Idea\n\nMake a package's cost the same on every host:\nbuild the test binaries of lym with `-buildvcs=false` (or the same VCS setting on every host),\nso a farm run counts what a local run counts.\nThen lower the raised baseline back to the counts a farm run and a local run share.\n",
-      "status": "done",
-      "created": "2026-12-18T07:28:53Z",
-      "revised": "2026-12-18T14:07:57Z",
-      "released": "2026-12-18T07:30:14Z",
-      "profile": "light"
-    },
-    {
       "id": 3024,
       "handle": "T33",
       "slug": "intake-untrusted-flood",
@@ -906,7 +882,6 @@
         "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
-        "farm-vcs-stamp-cost-split",
         "landing-cpu-baseline-noise-stops",
         "farm-skipped-tests-hide-failures",
         "burler-fix-rerun-no-review",
@@ -972,7 +947,6 @@
         "gates-skip-guards-and-new-tests",
         "weave-batch-skew-misclassed",
         "gate-place-ignores-host-load",
-        "farm-vcs-stamp-cost-split",
         "landing-cpu-baseline-noise-stops",
         "farm-skipped-tests-hide-failures",
         "burler-fix-rerun-no-review",
@@ -1029,8 +1003,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "batten-fabric-test-restructure",
-        "farm-vcs-stamp-cost-split"
+        "batten-fabric-test-restructure"
       ],
       "isolated": false,
       "brief": "",
