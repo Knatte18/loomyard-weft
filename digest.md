@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:25:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:25:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E4 planparser-exten-followup-8869ec
-
-- 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
 
 ## planparser-extensionless-targets
 
+- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
 - 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
+
+## E4 planparser-exten-followup-8869ec
+
+- 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
 
 ## autonomy-board-module
 
