@@ -1,14 +1,13 @@
 {
   "stop": {
-    "id": "20261218T201029.616307421Z-2",
+    "id": "20261218T201106.286722159Z-3",
     "stop_key": {
       "current_producer": "Finalize",
       "history_length": 15,
       "state": "failed"
     },
-    "class": "unnamed",
     "facts": {}
   },
-  "open": false,
-  "opened": 2
+  "open": true,
+  "opened": 3
 }

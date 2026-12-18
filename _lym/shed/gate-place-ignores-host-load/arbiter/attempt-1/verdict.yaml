@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  This is an error stop at Finalize with transient git-transport: the landing could not reach origin to judge who owns the run. The tackler's earlier resume came back to the same producer, but it hit two different network faults one after the other. At 21:10:29 the fetch of main failed in transit, and the tackler saw GitHub answer with HTTP 503. At 21:11:06 origin was unreachable for the ownership check. Neither fault comes from the repository, its refs or its auth.
+  I checked just now with read-only `git ls-remote origin`, and origin answers: refs/heads/main is d2661462a03f, and refs/heads/gate-place-ignores-host-load is 5e04aed3f, the same as the worktree's HEAD. The worktree is clean and on the task branch, so the outage has passed and a plain re-launch of Finalize can judge ownership and go on.
+  The earlier blocked Finalize stop, where the landing gate hit the intermittent reedengine pane-cap test that this branch does not touch, was handed to a fresh driver of the on-disk build d2661462a03f. If that failure comes back on the re-step, it is its own stop for the run's parent. It does not bear on this transport error.
+  I made no fix and no commit. This is an error stop, not a blocked one, and the failed row is already Finalize, so no goto is needed.
+verbs:
+  - |-
+    git -C /home/knatte/Code/loomyard-LYMHUB/gate-place-ignores-host-load ls-remote origin refs/heads/main refs/heads/gate-place-ignores-host-load
