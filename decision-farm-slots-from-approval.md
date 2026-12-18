@@ -47,6 +47,12 @@ Decision: Accept D9 as written: the entry's at most once means never for a new p
 
 Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root out of lym's hands on the farm; a farm lacking a package still serves and names it.
 
+### Added after Discussion (parent, 2026-12-18): farm.slots leaves through a drop entry; machine layers retire it
+
+Decision: Add a drop form to the cross-module move table: a CrossMove of module gate, key farm.slots, marked Drop, applied on every reconcile to the hub base, worktree and local layers. Retire farm.slots in gateslot's RetiredKeys as CategoryMachine, so a machine file that still holds it loads with a warning and no loader reads it. No reconcile touches a machine file; the warning names lym config gate --layer machine --unset farm.slots. Scope widens to configengine, configsync and yamlengine for the drop form, and hubreconcile only where it registers the entry. D14's machine-layer clause and the tier0 acceptance line read accordingly: the machine layer is covered by the retirement, not by the move table.
+
+Rationale: It keeps PATTERN-config-layers' Machine layer clause intact, and an explicit Drop entry is still a move table entry, not a silent drop, as the Constraints line asks. The key is already unread, so a leftover machine value costs one warning. The alternative changes a PATTERN entry.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
