@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:25:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:25:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 planparser-exten-followup-8869ec
+
+- 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
+- 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
 
 ## planparser-extensionless-targets
 
@@ -12,10 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
-
-## E4 planparser-exten-followup-8869ec
-
-- 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
 
 ## autonomy-board-module
 
