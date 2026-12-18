@@ -51,17 +51,17 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | `draft` **tenter namespaces probe survives a replaced binary** | [`tenting-approved-followup-6eea60`](design-tenting-approved-followup-6eea60.md) | darn · light |  |  |  | 21h<br>4h | shuttle |
-
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Rerun step 3 of the tenter trial on cs and sbone** | [`trial-step3-rerun-cs-sbone`](design-trial-step3-rerun-cs-sbone.md) | F2 |  | 20h<br>3h |  |
+
+## Bugs (1)
+
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Bump tenter to the release with the path-independent namespaces probe** | [`tenter-bump-probe-fix`](design-tenter-bump-probe-fix.md) | `ten:T1` |  | 21h<br>0m | shuttle |
 
 ## Enhancements (1)
 
