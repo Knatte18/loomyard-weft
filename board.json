@@ -1145,6 +1145,27 @@
       "body": "Imported from [issue #498](https://github.com/Knatte18/loomyard/issues/498).\n\nWhat happened: two runs reached Code-Burler-Fix with failures the earlier code-review rows never showed. One note says a reachability guard in `cmd/lym` failed because `sandboxhub.Permits` had lost its only production caller. The other says tests in `internal/burlerengine` failed because `template_test.go` lacked include entries for two fragments added to burler stencils. Both notes say the review did not raise it, and the second says it surfaced only when a finding's fix pulled the package into the gate.\n\nWhy abnormal: Code-Bouncer ran before the review and the fix, yet the failures stayed hidden until the fixer's gate, so the fixer had to repair outside its findings.\n\nWhat to do: check which packages the Code-Bouncer gate covers for a change (guards in `cmd/lym` and packages whose test data depend on changed stencils), and whether a stencil or caller change should select those tests.\n\nProvenance: drift-defer-parent-only/burler-code-r1.md, stencil-shared-code-rules/burler-code-r1.md",
       "created": "2026-12-18T15:42:43Z",
       "revised": "2026-12-18T15:42:43Z"
+    },
+    {
+      "id": 3055,
+      "handle": "B2",
+      "slug": "burler-fix-no-accepted-review",
+      "title": "Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "shed"
+      ],
+      "issues": [
+        496
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #496](https://github.com/Knatte18/loomyard/issues/496).\n\nWhat happened: in one run, Code-Burler-Review ended stuck and was routed to Code-Burler-Fix, after a goto back to Code-Burler-Review. Code-Burler-Fix then halted failed (anomaly producer-hard-failure), twice in the same run:\n\n```\nshedadapters: Code-Burler-Fix (burler-fix): round 1 has no accepted review; way forward: run \"lym loom goto --to Code-Burler-Review\", then \"lym loom resume\", in the task worktree\n```\n\nHistory around it:\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n- Code-Burler-Review / goto\n- Code-Burler-Review / stuck / routed to Code-Burler-Fix\n- Code-Burler-Fix / stuck\n\nEarlier the same row halted blocked with \"bounce budget exhausted for Code-Burler-Fix\", so the failures may follow a resume or goto that kept stale round state.\n\nWhy abnormal: the review row routed to the fix row, so the fix row should find that review. The suggested way forward (goto Code-Burler-Review, resume) is the step the run had already taken once.\n\nWhat to do: check how the fix row decides a round has an accepted review after a goto or a resume, and whether a review routed stuck to the fix row is recorded as accepted for that round.\n\nProvenance: loomcli-core-landing-wiring/loom-halt-3.md, loomcli-core-landing-wiring/loom-halt-5.md, loomcli-core-landing-wiring/loom-halt-2.md, loomcli-core-landing-wiring/loom-halt-4.md",
+      "created": "2026-12-18T15:42:57Z",
+      "revised": "2026-12-18T15:42:57Z"
     }
   ],
   "prime_owner": "neve",
