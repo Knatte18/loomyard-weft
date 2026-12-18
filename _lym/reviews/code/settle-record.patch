@@ -1,0 +1,367 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index b49897d9d..502a33fc3 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -40,7 +40,8 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
+   and before you pass work outside your beam to its parent orch.
+ - `role-landing-halts.md`: on any halt at Finalize.
+ - `role-pull-request.md`: when a run waits at PR-Review, and when the operator asks you to end a run's review.
+-- `role-raddle-split.md`: on a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for`.
++- `role-raddle-split.md`: on a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for`,
++  and on a question from a raddle agent, `<shortname>:<slug>:raddle` or `<shortname>:<slug>:raddle-<n>`, as its own mail or quoted in a `[relay] question` forward.
+ - `role-findings.md`: before you file a bug, an issue or a note for a finding, when you work around a lym bug by hand,
+   and before you change the orch rules.
+ - `role-benches.md`: before you set up a bench, spike, trial or other exploration,
+diff --git a/contracts/orchrole/role-raddle-split.md b/contracts/orchrole/role-raddle-split.md
+index d8c59af38..e2a9437fc 100644
+--- a/contracts/orchrole/role-raddle-split.md
++++ b/contracts/orchrole/role-raddle-split.md
+@@ -1,17 +1,29 @@
+-<!-- This is the orch role's on-demand file for the line that says a raddle run's split waits for its approval.
++<!-- This is the orch role's on-demand file for a raddle run's split that waits for its approval.
+      RenderRoleFile (internal/orchengine/prompt.go) renders it beside the role; it carries no markers. -->
+ # A raddle split's approval
+ 
+-A raddle run's split waits for one approval, and the line that says it waits names whose.
++A raddle run's split waits for one approval: the operator's, which a line names, or yours, which the raddle agent asks for.
+ 
+ On a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for the operator's approval`,
+ the approval stays the operator's: it is no halt you settle.
+ Notify `[operator] split ready <slug>:` with the run's attach command,
+ and never approve, change or file the split yourself.
+ 
+-On a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for your approval`,
+-the approval is yours, and the raddle agent's ask, which expects your reply, carries the split.
+-Read the proposal at the path the line names against the Sketch's decision record and the board.
++A question from a raddle agent, `<shortname>:<slug>:raddle` or a numbered `<shortname>:<slug>:raddle-<n>`, is mostly one of two asks.
++It reaches you once, as the agent's own mail or quoted in a `[relay] question` forward, with no notice beside it.
++Answer any other question from a raddle agent as an agent's question from any run.
++
++The first ask is for your approval; it names the proposal file and carries the split.
++The second ask is for a change to the Sketch's decision record:
++a decision the Sketch's board entry states that the record lacks or that changes the record,
++or a replacement for a record bullet that is cut short or superseded.
++It approves nothing.
++Record a missing or changed decision with `lym loom decision add <slug> --by parent`
++and a replaced bullet with `lym loom decision replace <slug> --by parent`, then answer with `lym creel post --reply <id>`.
++Each verb's `--help` lists the other flags it needs.
++
++The rest of this file applies to the first ask only.
++Read the proposal at the path the ask names against the Sketch's decision record and the board.
+ Answer the ask with `lym creel post --reply <id>`: approve, or name what to change in the split, its order, its recipes or its profiles.
+ Name a merge where parts that must run in series change the same packages and fit one run together,
+ or where mechanical work, such as moves by a tool, is split by its steps.
+@@ -19,6 +31,6 @@ Weigh the run count and per-run cost the proposal's cost line states,
+ and on a split past three parts, whether its parts_reason shows why each part past the third cannot merge;
+ name a merge where it does not.
+ Never edit or file the split yourself: the agent revises it, puts it to you again, and files it only on your approval.
+-When that ask reaches you as a `[relay] question` forward, the question it quotes is the ask:
++When the ask reaches you as a `[relay] question` forward,
+ carry out the forward's instruction to answer it by this file, replying to the id of the mail that named the file.
+ A split's approval is no design question, so the forward's line on the narrower reading does not bear on it.
+diff --git a/contracts/stencils/autonomy/autonomy-answerer.md b/contracts/stencils/autonomy/autonomy-answerer.md
+index 7574c7a56..58530988a 100644
+--- a/contracts/stencils/autonomy/autonomy-answerer.md
++++ b/contracts/stencils/autonomy/autonomy-answerer.md
+@@ -45,7 +45,6 @@ Hand the question on to the orch, with your reason, when any of these holds:
+ - The question asks a design choice the record leaves open.
+ - The answer would widen the run's scope.
+ - It needs a view across runs, such as a checkout of another commit, another run's state, an account or the start queue.
+-- The question asks you to approve a raddle proposal, or to name what to change in one: a raddle split's approval is the orch's alone.
+ - You are in doubt.
+ 
+ ## What you never do
+diff --git a/docs/overview.md b/docs/overview.md
+index 319108746..7bf154e3f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1527,6 +1527,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym loom raddle-propose` checks the raddle agent's proposal against the format checks.
+   `lym loom raddle-approve` records the approval of a proposal that passed:
+   the operator's, or under `beam.autonomy` halts or full the run's parent's, which the raddle agent asks for with a creel post that expects a reply.
++  That post is the parent's one item about the waiting proposal: `raddle-propose` posts its waiting notice only outside parent mode.
+   `internal/shedverbs` owns the generic `run`/`step`/`status`/`pause` verb bodies that `loomcli` arms;
+   `internal/loomcli` hosts only `start` and the arming glue.
+   `insert-card`, `remove-card` and `restore-renumber` are the plan-editing verbs.
+@@ -2758,8 +2759,10 @@ A read-only launch runs on Claude alone, so a `beam.answerer` of another engine
+ The relay relays an answer to the asker as a reply signed as the question's holder.
+ Its instruction names the answer the answerer's reading of the run's records, granting nothing the entry or record does not state.
+ It hands the question on to the orch through its mail, with the reason, when the question asks a design choice
+-the record leaves open, widens scope, needs a view across runs, asks for a raddle proposal's approval or changes,
++the record leaves open, widens scope, needs a view across runs,
+ leaves the answerer in doubt, or outlasts the deadline.
++A raddle agent's question starts no answerer and goes straight to the orch:
++most of what it asks, the split's approval or a change to the Sketch's record, only the orch settles.
+ A reply creel refuses hands the question on the same way, with the answer.
+ 
+ The settlement table in `internal/stopclass` decides, per stop class, who settles a stop, the same at every level,
+diff --git a/internal/agentname/agentname.go b/internal/agentname/agentname.go
+index 8232314b5..ff715f9e2 100644
+--- a/internal/agentname/agentname.go
++++ b/internal/agentname/agentname.go
+@@ -62,6 +62,8 @@ const (
+ 	RoleTriage = "triage"
+ 	// RoleAnswerer is the role of an answerer strand, which answers a run agent's question within the run's records.
+ 	RoleAnswerer = "answerer"
++	// RoleRaddle is the role of a raddle agent's strand, which proposes how a Sketch splits into board entries.
++	RoleRaddle = "raddle"
+ 
+ 	// CallerOperator is the caller label of a process with no strand, the operator at a terminal.
+ 	CallerOperator = "operator"
+diff --git a/internal/loomcli/raddleverbs.go b/internal/loomcli/raddleverbs.go
+index c7e9a4740..ba5232d2a 100644
+--- a/internal/loomcli/raddleverbs.go
++++ b/internal/loomcli/raddleverbs.go
+@@ -105,8 +105,9 @@ func refuseOutsideRaddleWrite(out io.Writer, verb string, deps raddleVerbDeps) (
+ // Findings come back as an error envelope carrying them, and store nothing.
+ // A passing call stores the proposal as the cold proposal when none is stored yet,
+ // and it records the session as proposed.
+-// On the first pass of a Raddle-Write session it also posts the parent orch that a proposal waits for approval:
+-// the operator's, or in parent mode the parent's own.
++// On the first pass of a Raddle-Write session it also tells the parent orch that the operator's approval is awaited.
++// In parent mode it posts nothing:
++// the raddle agent's ask, which expects the parent's reply, is the parent's one item.
+ // A failed notice leaves the session without one, so the next passing call posts it again;
+ // raddle-approve refuses until it is posted.
+ func raddleProposeVerb(out io.Writer, deps raddleVerbDeps) int {
+@@ -131,16 +132,13 @@ func raddleProposeVerb(out io.Writer, deps raddleVerbDeps) int {
+ 	needsNotice := false
+ 	recorded, err := loomshed.UpdateRaddleState(deps.statePath, deps.stateLockPath, func(stored *loomshed.RaddleState) {
+ 		stored.ProposedSession = stored.Session
+-		needsNotice = stored.NoticeSession < stored.Session
++		needsNotice = stored.Mode != loomengine.RaddleModeParent && stored.NoticeSession < stored.Session
+ 	})
+ 	if err != nil {
+ 		return raddleVerbFailure(out, verb, "record the passing proposal", err)
+ 	}
+ 	if needsNotice {
+ 		line := fmt.Sprintf("raddle: the proposal for the Sketch %s passes its checks and waits for the operator's approval in the run's pane; it is at %s", deps.sketch, deps.check.ProposalPath)
+-		if recorded.Mode == loomengine.RaddleModeParent {
+-			line = fmt.Sprintf("raddle: the proposal for the Sketch %s passes its checks and waits for your approval, which the raddle agent asks for in a message that expects your reply; it is at %s", deps.sketch, deps.check.ProposalPath)
+-		}
+ 		if err := deps.notify(line); err != nil {
+ 			return raddleVerbFailure(out, verb, "post the parent the waiting notice", err)
+ 		}
+@@ -163,7 +161,7 @@ func raddleProposeVerb(out io.Writer, deps raddleVerbDeps) int {
+ // a recipe with no RaddleWrite row;
+ // a run whose current row is not that row;
+ // a Raddle-Write session with no passing propose;
+-// a session whose waiting notice was not posted;
++// a session whose waiting notice was not posted, outside parent mode, which posts none;
+ // a proposal that is not valid;
+ // or a board that moved since the proposal was checked.
+ // On success it records the hash of the proposal file with the session in the run's state;
+@@ -185,7 +183,7 @@ func raddleApproveVerb(out io.Writer, deps raddleVerbDeps) int {
+ 		return output.Err(out, fmt.Sprintf("loom: raddle-approve: no proposal has passed its checks in this Raddle-Write session (session %d); way forward: run lym loom raddle-propose, fix what it finds, put the proposal to %s, then run lym loom raddle-approve", stored.Session, approver))
+ 	}
+ 
+-	if stored.NoticeSession < stored.Session {
++	if stored.Mode != loomengine.RaddleModeParent && stored.NoticeSession < stored.Session {
+ 		return output.Err(out, fmt.Sprintf("loom: raddle-approve: the waiting notice of this Raddle-Write session (session %d) was not posted, so nothing has told %s that a proposal waits; way forward: run lym loom raddle-propose again, which posts the waiting notice, then run lym loom raddle-approve on that approval", stored.Session, approver))
+ 	}
+ 
+@@ -283,9 +281,10 @@ func (c *loomCLI) raddleProposeCmd() *cobra.Command {
+ in the run's raddle directory. The raddle agent runs it in the task
+ worktree once the proposal is complete, before it puts the proposal to the
+ operator, or to its parent. On a pass it stores the run's
+-first passing proposal as the cold proposal, records the session as
+-proposed, and posts the parent orch that a proposal waits for approval, once
+-per Raddle-Write session. Findings come back in the envelope. It takes no arguments, and is
++first passing proposal as the cold proposal and records the session as
++proposed. Outside parent mode, it also posts the parent orch that a
++proposal waits, once per Raddle-Write session; when the parent approves, the
++agent's own ask is that post. Findings come back in the envelope. It takes no arguments, and is
+ refused while the run stands at another row or its recipe has no Raddle-Write
+ row.
+ 
+@@ -298,8 +297,8 @@ func (c *loomCLI) raddleApproveCmd() *cobra.Command {
+ 	return c.raddleVerbCmd("raddle-approve", "record the approval of the raddle proposal", `raddle-approve records the approval of the proposal file as it stands. The
+ raddle agent runs it only on the explicit approval of the operator, or of its
+ parent. It is refused
+-until a raddle-propose has passed and posted its waiting notice in the current
+-Raddle-Write session, while
++until a raddle-propose has passed in the current Raddle-Write session, and
++posted its waiting notice outside parent mode, while
+ the proposal fails a check, and when the board moved since the proposal was
+ checked; the refusal names what to fix. On success it records the
+ hash of the proposal with the session and names the board entries that landed
+diff --git a/internal/loomcli/raddleverbs_test.go b/internal/loomcli/raddleverbs_test.go
+index 5495e9c6f..29696ef1d 100644
+--- a/internal/loomcli/raddleverbs_test.go
++++ b/internal/loomcli/raddleverbs_test.go
+@@ -226,16 +226,17 @@ func TestRaddleProposeVerb(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("TheNoticeAndNoteNameWhoseApprovalTheProposalWaitsFor", func(t *testing.T) {
++	// In parent mode the agent's ask is the parent's one item, so no notice goes out beside it.
++	t.Run("TheNoteNamesTheApproverAndOnlyTheOperatorsApprovalPostsANotice", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, tt := range []struct {
+-			name       string
+-			mode       loomengine.RaddleMode
+-			wantNotice string
+-			wantNote   string
++			name        string
++			mode        loomengine.RaddleMode
++			wantNotices []string
++			wantNote    string
+ 		}{
+-			{"Interactive", loomengine.RaddleModeInteractive, "waits for the operator's approval", "put it to the operator"},
+-			{"Parent", loomengine.RaddleModeParent, "waits for your approval", "put it to your parent"},
++			{"Interactive", loomengine.RaddleModeInteractive, []string{"waits for the operator's approval"}, "put it to the operator"},
++			{"Parent", loomengine.RaddleModeParent, nil, "put it to your parent"},
+ 		} {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+@@ -246,8 +247,13 @@ func TestRaddleProposeVerb(t *testing.T) {
+ 				if code != 0 || !strings.Contains(out, tt.wantNote) {
+ 					t.Errorf("raddleProposeVerb() = %d, %s; want exit 0 and a note containing %q", code, out, tt.wantNote)
+ 				}
+-				if len(f.notices) != 1 || !strings.Contains(f.notices[0], tt.wantNotice) {
+-					t.Errorf("notices = %q; want one containing %q", f.notices, tt.wantNotice)
++				if len(f.notices) != len(tt.wantNotices) {
++					t.Fatalf("notices = %q; want %d containing %q", f.notices, len(tt.wantNotices), tt.wantNotices)
++				}
++				for i, want := range tt.wantNotices {
++					if !strings.Contains(f.notices[i], want) {
++						t.Errorf("notice %d = %q; want it to contain %q", i, f.notices[i], want)
++					}
+ 				}
+ 			})
+ 		}
+@@ -302,6 +308,9 @@ func TestRaddleApproveVerb(t *testing.T) {
+ 		{name: "ProposeWhoseNoticeWasNotPostedIsRefusedNamingPropose", current: raddleTestRow, proposal: raddleTestProposal(t, "line"),
+ 			state: loomshed.RaddleState{Session: 1, ProposedSession: 1}, wantCode: 1,
+ 			wantOutput: []string{"waiting notice", "was not posted", "run lym loom raddle-propose again"}},
++		{name: "AParentModeProposeNeedsNoNotice", current: raddleTestRow, proposal: raddleTestProposal(t, "line"),
++			state: loomshed.RaddleState{Mode: loomengine.RaddleModeParent, Session: 1, ProposedSession: 1}, wantCode: 0,
++			wantOutput: []string{`"approved":true`}, wantApproved: true},
+ 		{name: "AnInvalidProposalIsRefusedWithItsFindings", current: raddleTestRow, proposal: []byte("not json"),
+ 			state: loomshed.RaddleState{Session: 1, ProposedSession: 1, NoticeSession: 1}, wantCode: 1,
+ 			wantOutput: []string{"proposal-unparsable", "the proposal is not valid"}},
+diff --git a/internal/loomengine/raddletable.go b/internal/loomengine/raddletable.go
+index 7b1356200..cc524fdbc 100644
+--- a/internal/loomengine/raddletable.go
++++ b/internal/loomengine/raddletable.go
+@@ -10,6 +10,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+@@ -17,7 +18,7 @@ import (
+ )
+ 
+ // raddleRole is the agent-name role that the Raddle-Write spawn carries.
+-const raddleRole = "raddle"
++const raddleRole = agentname.RoleRaddle
+ 
+ // raddleStencil is the stencil that opens the raddle agent's seat.
+ const raddleStencil = "raddle-template-agent"
+@@ -85,8 +86,9 @@ func raddleModeRules(mode RaddleMode, proposalPath string) string {
+ 			"Run `lym loom raddle-approve` only on the operator's explicit approval, never without it, and then end your turn."
+ 	case RaddleModeParent:
+ 		return "This session is running autonomously: no operator is present, and your parent approves the split. " +
+-			"Once the proposal is complete, run `lym loom raddle-propose`, which checks the file and tells your parent that a proposal waits. " +
+-			"Then put the proposal to your parent with `lym creel post --parent --expect-reply \"<text>\"`, naming the proposal file `" + proposalPath + "`, and end your turn to wait for the answer. " +
++			"Once the proposal is complete, run `lym loom raddle-propose`, which checks the file. " +
++			"Then put the proposal to your parent with `lym creel post --parent --expect-reply \"<text>\"`, naming the proposal file `" + proposalPath + "`, and end your turn to wait for the answer: " +
++			"that post is the one message that tells your parent a proposal waits. " +
+ 			raddlePresentRules +
+ 			"Ask your parent to answer approve, or to name what to change. " +
+ 			"When the answer names a change to the split, the order, the recipes or the profiles, revise the file, run `lym loom raddle-propose` again and put the revised proposal to your parent the same way. " +
+diff --git a/internal/relayengine/answerer.go b/internal/relayengine/answerer.go
+index 47c6552fe..3bd7c97b5 100644
+--- a/internal/relayengine/answerer.go
++++ b/internal/relayengine/answerer.go
+@@ -185,6 +185,7 @@ type answererVerdict struct {
+ // offerAnswerer starts an answerer on the question item, at every autonomy level.
+ // orch is the orch the question goes to when the answerer hands it on.
+ // It reports whether an answerer took the question, so the caller forwards nothing.
++// A question no answerer may settle reports false, so it goes straight to the orch.
+ // A failure to start reports false, so the question goes to the orch as before, and is logged once per episode.
+ // A question an answerer already works on reports true and starts no second one.
+ func (m *Relay) offerAnswerer(now time.Time, item Item, orch string) bool {
+@@ -199,9 +200,20 @@ func (m *Relay) offerAnswerer(now time.Time, item Item, orch string) bool {
+ 	if _, answering := record.Answerers[item.ID]; answering {
+ 		return true
+ 	}
++	if !answererMaySettle(item.Sender) {
++		return false
++	}
+ 	return m.noteStep("start an answerer", m.startAnswerer(now, item, orch)) == nil
+ }
+ 
++// answererMaySettle reports whether an answerer may settle a question asked by sender.
++// A raddle agent's question goes to the orch whatever it asks:
++// its main asks, the split's approval or change and an amendment of the Sketch's record, are the orch's alone.
++func answererMaySettle(sender string) bool {
++	name, err := agentname.Parse(sender)
++	return err != nil || !agentname.MatchesRole(name.Role, agentname.RoleRaddle)
++}
++
+ // startAnswerer launches an answerer on the question item and records it in the relay record.
+ // It reads beam.answerer and beam.answerer_timeout_min from the dobby's own beam.yaml at each start,
+ // so a change of model takes effect on the next question.
+diff --git a/internal/relayengine/answerer_test.go b/internal/relayengine/answerer_test.go
+index a9ff3f228..2c606caa5 100644
+--- a/internal/relayengine/answerer_test.go
++++ b/internal/relayengine/answerer_test.go
+@@ -17,11 +17,16 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/relayengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// answererTimeoutMin is the beam.answerer_timeout_min the module reads.
+-const answererTimeoutMin = 15
++const (
++	// answererTimeoutMin is the beam.answerer_timeout_min the module reads.
++	answererTimeoutMin = 15
++	// raddleStrand is a raddle agent of the run, whose questions only the orch settles.
++	raddleStrand = "ly:p:raddle"
++)
+ 
+ // shuttleFake implements dobbyengine.AgentShuttle: it records each spec it starts and each strand it stops.
+ type shuttleFake struct {
+@@ -200,6 +205,22 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 		t.Errorf("the asker's mail after the restart = %+v; want one reply to #%d quoting the answer", relayed, restartedOn)
+ 	}
+ 
++	// A raddle agent's question starts no answerer and reaches the orch once, as a question forward.
++	w.del.SetStrands(creelfake.HookStrand(orchStrand), creelfake.HookStrand(askerStrand), creelfake.HookStrand(raddleStrand))
++	if _, err := w.store.PostWith(creelengine.StrandSender(raddleStrand), relaySender, "approve the split at proposal.json?", creelengine.PostOptions{
++		ExpectReply: true, Tags: creelengine.PostTags{Fallback: orchStrand, Run: runSlug},
++	}); err != nil {
++		t.Fatalf("PostWith(%s -> %s) = %v; want nil", raddleStrand, relaySender, err)
++	}
++	w.tick(restarted)
++	if len(shuttle.started) != 5 {
++		t.Errorf("the module started %d answerers once the raddle agent asked; want 5, none for the raddle question", len(shuttle.started))
++	}
++	approval := forwardFileOf(t, w.forwardOf(questionPrefix), questionPrefix)
++	if header, _, _ := strings.Cut(approval, "\n"); header != "kind: question; verdict: orch" || !strings.Contains(approval, "approve the split at proposal.json?") {
++		t.Errorf("the raddle question's forward opens %q; want %q, quoting the question:\n%s", header, "kind: question; verdict: orch", approval)
++	}
++
+ 	// An answerer whose run left the dobby is stopped, and its question is settled unanswered.
+ 	orphaned := w.post("which queue?", true)
+ 	w.tick(restarted)
+diff --git a/internal/relayengine/doc.go b/internal/relayengine/doc.go
+index b8a949de7..08a5e51fa 100644
+--- a/internal/relayengine/doc.go
++++ b/internal/relayengine/doc.go
+@@ -37,6 +37,8 @@
+ // Only the instruction is the relay's text: a quoted message and a relayed answer are data under it.
+ //
+ // A question goes to an answerer first; a question no answerer starts on goes to the orch.
++// A raddle agent's question goes straight to the orch.
++// Most of what it asks, the split's approval or a change to the Sketch's record, no answerer may settle.
+ // The answerer is a cold agent started through shuttle in a pane.
+ // It runs on the model beam.answerer names, for beam.answerer_timeout_min.
+ // Both are read from the dobby's own beam.yaml at each start.
