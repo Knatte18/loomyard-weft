@@ -1538,6 +1538,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 21:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:38 settle by ly:AUTONOMY: started the triage agent ly:triage over cost-baseline-gate-noise-floor, tenter-bytes-notice-names-no-run, review-fix-login-file-rule, because the note-to-task row gives the module the line's notes
 - 12-18 21:38 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:38 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T2 budget-findings-halt-landing
