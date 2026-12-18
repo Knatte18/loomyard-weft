@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:58:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:58:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 stencil-shared-c-followup-992085
+
+- 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
+- 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
 
 ## stencil-shared-code-rules
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
-
-## E2 stencil-shared-c-followup-992085
-
-- 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
 
 ## tenter-bump-probe-fix
 
