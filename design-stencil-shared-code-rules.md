@@ -1,6 +1,6 @@
 # State the rules for changing code once
 
-`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · running · Preflight
+`stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · running · Record-Write
 
 ## Source
 
