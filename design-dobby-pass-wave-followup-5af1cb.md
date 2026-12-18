@@ -1,6 +1,6 @@
 # Skip probe passes for llm-driven running and spent-halted children
 
-`dobby-pass-wave-followup-5af1cb` · Task · enhancement, dobby, batten
+`dobby-pass-wave-followup-5af1cb` · Task · enhancement, dobby, batten · starting · Worktree-Create
 
 Depends on: [`dobby-runs-in-process`](design-dobby-runs-in-process.md)
 
