@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:53:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:54:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T51 answerer-swallows-operator-step
+## answerer-swallows-operator-step
 
+- 12-18 16:54 landing by ly:DOBBY: answerer-swallows-operator-step: landed as 020debf4ae01
 - 12-18 16:53 board-write by operator: removed T51 answerer-swallows-operator-step
 - 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T51 answerer-swallows-operator-step: depends_on
