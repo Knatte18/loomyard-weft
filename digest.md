@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T14:02:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T14:02:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 deps-by-touched-paths
 
+- 12-18 14:02 board-write by ly:orch: changed T12 deps-by-touched-paths: released, status draft → none
 - 12-18 14:02 board-write by ly:orch: created T12 deps-by-touched-paths (task)
 
 ## loomcli-core-records-await
