@@ -1,0 +1,471 @@
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index e0fcd587a..b6ab25aba 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -129,7 +129,7 @@ The way forward in the escalation brief and the parent notice stands only once y
+ Judge whether that round is worth it: whether the open BLOCKING findings look one fixer round short of closing.
+ 
+ - When it is: run `lym loom circling continue {{.slug}} --extra-round`, adding `--in-scope <finding-id>` for each open decision-class finding, or design finding the fixer handed over, your ruling leaves to the fixer, and write a `resume` verdict.
+-  The verb records the segment's one grant, raises its hard cap by one and continues below the raised cap, whatever the escalation's cause.
++  The verb records the segment's one grant, raises its hard cap past this round and continues below the raised cap, whatever the escalation's cause.
+ - When it is not: hand on, saying why another round would not close the findings.
+   The run's parent then decides whether the run goes on.
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 54a51dd4a..222dc621c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1832,8 +1832,11 @@ User-facing modules each get one `lym <module>` namespace:
+   A `continue` past the soft cap runs one more round without spending budget;
+   no round at or past the hard cap is continued.
+   The arbiter may grant a segment one extra round past its hard cap with `lym loom circling continue --extra-round`,
+-  once per segment per run; the grant raises the cap by one for every reader of it,
+-  and admits `--in-scope` at an escalation of any cause.
++  once per segment per run.
++  For every reader of the cap, the grant raises it to one past the later of the cap and the granted round,
++  so the round after the granted one runs even where the granted round was already past the cap.
++  A grant carried into a later generation, whose round numbers start afresh, raises the cap by one.
++  The grant also admits `--in-scope` at an escalation of any cause.
+   Batten does not resume a batten-driven run on such a decision.
+   The run is resumed the same way, with `lym loom resume` in the task worktree.
+   `Plan-Bouncer` skips its judge only for an exempt generation:
+diff --git a/internal/arbiterstop/budget.go b/internal/arbiterstop/budget.go
+index 96752c744..cd789d490 100644
+--- a/internal/arbiterstop/budget.go
++++ b/internal/arbiterstop/budget.go
+@@ -17,7 +17,9 @@ type BudgetRuling struct {
+ 	// The arbiter then still accepts only when every open BLOCKING finding is one the fixer report defers.
+ 	MayAccept bool
+ 	// MayContinue reports that the segment's one continue is open.
+-	// The continue verb still refuses it at or past the perch's hard cap, raised by one where the segment holds a grant.
++	// The continue verb still refuses it at or past the perch's hard cap.
++	// A grant raises that cap past the granted round in the generation that granted it.
++	// In a later generation it raises the cap by one.
+ 	MayContinue bool
+ 	// Closed says why each closed option is closed, in the order accept, continue.
+ 	Closed []string
+diff --git a/internal/loomcli/circling.go b/internal/loomcli/circling.go
+index e157aec89..a09f3717f 100644
+--- a/internal/loomcli/circling.go
++++ b/internal/loomcli/circling.go
+@@ -95,8 +95,8 @@ type circlingDeps struct {
+ 	escalationPending func(subdir string) (bool, error)
+ 	// hardCap returns the row's resolved hard cap, 0 meaning none, and the way forward that raises it.
+ 	hardCap func(row string) (hardCap int, raise string, err error)
+-	// grantedRounds returns the rounds the segment's hard-cap grant at subdir adds to its cap, 0 without a grant.
+-	grantedRounds func(subdir string) (int, error)
++	// grantedHardCap returns hardCap as the segment's hard-cap grant at subdir raises it, hardCap without a grant.
++	grantedHardCap func(subdir string, hardCap int) (int, error)
+ 	// grantExtraRound records the segment's hard-cap grant at subdir's latest round and returns that round.
+ 	grantExtraRound func(subdir string) (int, error)
+ 	// extraRound, set only on `continue`, grants the segment's extra round past the hard cap before the continue.
+@@ -206,18 +206,18 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ 		if err != nil {
+ 			return refuse("%s; %s", err, fmt.Sprintf(circlingWayHardCap, slug))
+ 		}
+-		granted, err := deps.grantedRounds(subdir)
++		grantedCap, err := deps.grantedHardCap(subdir, hardCap)
+ 		if err != nil {
+ 			return refuse("%s; %s", err, circlingWayRetry)
+ 		}
+-		if hardCap > 0 && latest >= hardCap+granted {
++		if hardCap > 0 && latest >= grantedCap {
+ 			pending, err := deps.escalationPending(subdir)
+ 			if err != nil && !errors.Is(err, shedadapters.ErrEscalationMalformed) {
+ 				return refuse("%s; %s", err, circlingWayRetry)
+ 			}
+ 			// A round with no open escalation, or a malformed one, falls through to record, whose refusal names the way forward.
+ 			if pending {
+-				return refuse("round %d at %s is at or past its perch's hard cap %d, so no review round runs past it; way forward: run `lym loom circling accept %s`, or raise the hard cap: %s, then run `lym loom circling continue %s`", latest, st.CurrentProducer, hardCap+granted, slug, raise, slug)
++				return refuse("round %d at %s is at or past its perch's hard cap %d, so no review round runs past it; way forward: run `lym loom circling accept %s`, or raise the hard cap: %s, then run `lym loom circling continue %s`", latest, st.CurrentProducer, grantedCap, slug, raise, slug)
+ 			}
+ 		}
+ 	}
+@@ -536,8 +536,8 @@ func (s *circlingState) preRun(cmd *cobra.Command, args []string) error {
+ 			}
+ 			return perchHardCap(target, resolveSeedRecipe(seed, found), row)
+ 		},
+-		grantedRounds: func(subdir string) (int, error) {
+-			return shedadapters.GrantedRounds(filepath.Join(reviewsDir, subdir))
++		grantedHardCap: func(subdir string, hardCap int) (int, error) {
++			return shedadapters.GrantedHardCap(filepath.Join(reviewsDir, subdir), hardCap)
+ 		},
+ 		grantExtraRound: func(subdir string) (int, error) {
+ 			return shedadapters.RecordHardCapGrant(filepath.Join(reviewsDir, subdir), time.Now())
+@@ -725,7 +725,7 @@ Example:
+ 	cont := verb(shedadapters.CirclingContinue, "run another review round after an escalation", `continue records the parent's decision to keep reviewing after the Bouncer
+ escalated a round, whether a circling, hard-cap, budget, decision or stalemate
+ escalation. On resume the Bouncer sends the segment back for another round. It runs one more
+-round only below the perch's hard cap, which a granted extra round raises by one, and is refused at or past it, where
++round only below the perch's hard cap, which a granted extra round raises to one past the granted round in the generation that granted it, and is refused at or past it, where
+ "accept" or raising the hard cap is the way forward. It resumes nothing
+ itself: run "lym loom resume" in the task worktree.
+ 
+diff --git a/internal/loomcli/circling_test.go b/internal/loomcli/circling_test.go
+index 6fda42b5e..6c0833823 100644
+--- a/internal/loomcli/circling_test.go
++++ b/internal/loomcli/circling_test.go
+@@ -75,7 +75,9 @@ type circlingFake struct {
+ 	// wantRecords is the records a refused verb must have made, none unless a row sets it.
+ 	wantRecords int
+ 	// extraRound asks the verb for the segment's extra round; granted is the grant the segment already holds.
+-	// grants counts the grants the verb records, each of which raises the cap by one more round.
++	// grants counts the grants the verb records.
++	// The fake raises the cap by one for each, as a grant recorded at the cap does.
++	// A grant past the cap is covered in shedadapters.
+ 	extraRound bool
+ 	granted    int
+ 	grants     int
+@@ -108,7 +110,7 @@ func (f *circlingFake) deps() circlingDeps {
+ 		latestRound:       func(string) (int, error) { return f.latest, f.latestErr },
+ 		escalationPending: func(string) (bool, error) { return f.pending, f.pendingErr },
+ 		hardCap:           func(string) (int, string, error) { return f.hardCap, f.raise, f.hardCapErr },
+-		grantedRounds:     func(string) (int, error) { return f.granted + f.grants, nil },
++		grantedHardCap:    func(_ string, hardCap int) (int, error) { return hardCap + f.granted + f.grants, nil },
+ 		grantExtraRound: func(string) (int, error) {
+ 			f.grants++
+ 			return f.round, nil
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 4767e32bf..7afcbfa76 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -1355,7 +1355,7 @@ func (b *Bouncer) retireContinue(round int) error {
+ 	}, b.cfg.Now)
+ }
+ 
+-// atHardCap reports whether round is at or past the hard cap, raised by one when the segment holds a hard-cap grant.
++// atHardCap reports whether round is at or past the hard cap as the segment's hard-cap grant raises it.
+ // It reads the round number alone, never Shed's count.
+ // A new generation resets that count, while round numbers carry on.
+ // In an amendment the cap is AmendAllowance + 1, clamped to HardCap when HardCap is set.
+@@ -1368,7 +1368,7 @@ func (b *Bouncer) atHardCap(round int) bool {
+ 			hardCap = min(hardCap, b.cfg.HardCap)
+ 		}
+ 	}
+-	return hardCap > 0 && round >= hardCap+grantedRounds(b.cfg.RunDir)
++	return hardCap > 0 && round >= grantedHardCap(b.cfg.RunDir, hardCap)
+ }
+ 
+ // acceptRound passes round on a recorded accept decision, a parent's or an automatic one.
+diff --git a/internal/shedadapters/bouncer_escalation_test.go b/internal/shedadapters/bouncer_escalation_test.go
+index f7cb4566d..1c412761e 100644
+--- a/internal/shedadapters/bouncer_escalation_test.go
++++ b/internal/shedadapters/bouncer_escalation_test.go
+@@ -270,6 +270,7 @@ func TestBouncer_Escalation_RecordedDecision(t *testing.T) {
+ 	}{
+ 		{name: "continue over a budget escalation", verdict: "CONTINUE", bounces: spentBounces, decision: CirclingContinue, wantCause: EscalationBudget, wantExempt: true},
+ 		{name: "continue over a budget escalation at the hard cap in a segment holding a grant runs another round", verdict: "CONTINUE", bounces: spentBounces, hardCap: 2, grant: true, decision: CirclingContinue, wantCause: EscalationBudget, wantExempt: true},
++		{name: "continue over a budget escalation past the hard cap in a segment holding a grant recorded there runs another round", verdict: "CONTINUE", bounces: spentBounces, hardCap: 1, grant: true, decision: CirclingContinue, wantCause: EscalationBudget, wantExempt: true},
+ 		{name: "continue over a circling escalation", verdict: "CIRCLING", bounces: belowBounces, decision: CirclingContinue, wantCause: EscalationCircling},
+ 		{name: "continue over a circling escalation at a spent budget is exempt", verdict: "CIRCLING", bounces: spentBounces, preRecord: EscalationCircling, decision: CirclingContinue, wantCause: EscalationCircling, wantExempt: true},
+ 		{name: "continue over a budget escalation at the hard cap re-escalates hard-cap", verdict: "CONTINUE", bounces: spentBounces, hardCap: 2, decision: CirclingContinue, wantCause: EscalationBudget, wantReEscalate: true},
+diff --git a/internal/shedadapters/capgrant.go b/internal/shedadapters/capgrant.go
+index bf6d67e8b..5efbffeb0 100644
+--- a/internal/shedadapters/capgrant.go
++++ b/internal/shedadapters/capgrant.go
+@@ -1,5 +1,7 @@
+ // capgrant.go defines a review segment's hard-cap grant: the record of its one extra round past its perch's hard cap.
+-// The grant raises the segment's effective hard cap by one, and every reader of the cap adds it.
++// The grant raises the segment's effective hard cap,
++// so the round after the granted one runs in the generation that granted it,
++// and every reader of the cap applies it.
+ // The record lives in the segment's run directory and is carried into each new generation,
+ // so a segment holds at most one grant per run.
+ 
+@@ -30,6 +32,8 @@ var ErrHardCapGranted = errors.New("shedadapters: the segment's extra round past
+ type HardCapGrant struct {
+ 	// Round is the escalated round the grant was recorded at, the round the extra round follows.
+ 	Round int `yaml:"round"`
++	// Generation is the review generation the grant was recorded in, 0 when the run directory held no generation record.
++	Generation int `yaml:"generation,omitempty"`
+ 	// At is when the grant was recorded, in UTC.
+ 	At time.Time `yaml:"at"`
+ 	// Escalation is the hex SHA-256 of the escalation record the grant was recorded over.
+@@ -72,13 +76,46 @@ func ReadHardCapGrant(runDir string) (grant HardCapGrant, found bool, err error)
+ 	return grant, true, nil
+ }
+ 
+-// GrantedRounds returns how many rounds the segment's grant adds to its perch's hard cap: 1 with a grant, 0 without.
+-func GrantedRounds(runDir string) (int, error) {
+-	_, found, err := ReadHardCapGrant(runDir)
+-	if err != nil || !found {
+-		return 0, err
++// GrantedHardCap returns hardCap as the segment's grant raises it, where 0 means no cap and stays 0.
++// Without a grant it returns hardCap.
++// A grant recorded in this generation raises the cap to one past the later of hardCap and the granted round.
++// The round after the granted one then runs even where the granted round was already past hardCap.
++// A round reviewing an amendment can be.
++// A grant carried from an earlier generation raises hardCap by one.
++// Such a grant records a generation other than the run directory's,
++// or its escalation digest matches no escalation record this run directory holds at the granted round.
++func GrantedHardCap(runDir string, hardCap int) (int, error) {
++	grant, found, err := ReadHardCapGrant(runDir)
++	if err != nil || !found || hardCap == 0 {
++		return hardCap, err
++	}
++	carried, err := grantFromOtherGeneration(runDir, grant)
++	if err != nil {
++		return hardCap, err
++	}
++	if carried {
++		return hardCap + 1, nil
+ 	}
+-	return 1, nil
++	digest, err := escalationDigest(escalationPath(runDir, grant.Round))
++	switch {
++	case errors.Is(err, fs.ErrNotExist):
++		return hardCap + 1, nil
++	case err != nil:
++		return hardCap, err
++	case digest != grant.Escalation:
++		return hardCap + 1, nil
++	}
++	return max(hardCap, grant.Round) + 1, nil
++}
++
++// grantFromOtherGeneration reports whether grant was recorded in a review generation other than runDir's current one.
++// A grant or run directory without a generation reports false, which leaves the escalation digest to decide.
++func grantFromOtherGeneration(runDir string, grant HardCapGrant) (bool, error) {
++	current, found, err := readGenerationRecord(runDir)
++	if err != nil {
++		return false, err
++	}
++	return found && grant.Generation > 0 && current.Number != grant.Generation, nil
+ }
+ 
+ // RecordHardCapGrant records the segment's grant at the run directory's latest round, stamped now.
+@@ -97,7 +134,15 @@ func RecordHardCapGrant(runDir string, now time.Time) (int, error) {
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	content, err := yaml.Marshal(HardCapGrant{Round: round, At: now.UTC(), Escalation: digest})
++	generation, generationFound, err := readGenerationRecord(runDir)
++	if err != nil {
++		return 0, err
++	}
++	grant := HardCapGrant{Round: round, At: now.UTC(), Escalation: digest}
++	if generationFound {
++		grant.Generation = generation.Number
++	}
++	content, err := yaml.Marshal(grant)
+ 	if err != nil {
+ 		return 0, fmt.Errorf("shedadapters: render hard-cap grant: %w", err)
+ 	}
+@@ -121,10 +166,10 @@ func RecordHardCapGrant(runDir string, now time.Time) (int, error) {
+ 	return round, nil
+ }
+ 
+-// grantedRounds returns the rounds the segment's grant adds to its hard cap, for a cap reader that returns no error.
+-// A grant that does not read adds none, after a Warn, so the cap stays where the perch sets it.
+-func grantedRounds(runDir string) int {
+-	granted, err := GrantedRounds(runDir)
++// grantedHardCap returns hardCap as the segment's grant raises it, for a cap reader that returns no error.
++// A grant that does not read raises nothing, after a Warn, so the cap stays where the perch sets it.
++func grantedHardCap(runDir string, hardCap int) int {
++	granted, err := GrantedHardCap(runDir, hardCap)
+ 	if err != nil {
+ 		logger.Warn("shedadapters: the hard-cap grant is unreadable; reading the perch's hard cap unraised", "runDir", runDir, "cause", err)
+ 	}
+diff --git a/internal/shedadapters/circling.go b/internal/shedadapters/circling.go
+index f4e14e0f9..192b4ce27 100644
+--- a/internal/shedadapters/circling.go
++++ b/internal/shedadapters/circling.go
+@@ -120,11 +120,11 @@ func RecordInScopeContinue(runDir string, ids []string) (int, EscalationCause, e
+ 		return 0, "", ErrNotEscalated
+ 	}
+ 	if cause != EscalationDecision {
+-		granted, err := GrantedRounds(runDir)
++		_, granted, err := ReadHardCapGrant(runDir)
+ 		if err != nil {
+ 			return 0, "", err
+ 		}
+-		if granted == 0 {
++		if !granted {
+ 			return 0, "", fmt.Errorf("%w: round %d's escalation cause is %s", ErrInScopeCause, round, cause)
+ 		}
+ 	}
+diff --git a/internal/shedadapters/circling_test.go b/internal/shedadapters/circling_test.go
+index 95dd44452..66312c7e2 100644
+--- a/internal/shedadapters/circling_test.go
++++ b/internal/shedadapters/circling_test.go
+@@ -196,9 +196,15 @@ func TestRecordHardCapGrant(t *testing.T) {
+ 		decide   bool
+ 		// granted records a grant before the one under test.
+ 		granted bool
+-		wantErr error
++		// round is the escalated round, 1 when zero.
++		// generation, when positive, is the generation record the grant is recorded under.
++		// The grant is then carried into the next generation's run directory holding the same escalation bytes.
++		round      int
++		generation int
++		wantErr    error
+ 	}{
+ 		{name: "a pending escalation takes the grant", escalate: true},
++		{name: "a grant carried into a later generation raises the cap by one", escalate: true, round: 2, generation: 1},
+ 		{name: "a second grant is refused", escalate: true, granted: true, wantErr: ErrHardCapGranted},
+ 		{name: "a round not escalated is refused", wantErr: ErrNotEscalated},
+ 		{name: "a decided escalation is refused", escalate: true, decide: true, wantErr: ErrNotEscalated},
+@@ -207,9 +213,19 @@ func TestRecordHardCapGrant(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			dir := t.TempDir()
+-			layoutCirclingRun(t, dir, 1, "CONTINUE")
++			wantRound := cmp.Or(tt.round, 1)
++			for n := 1; n <= wantRound; n++ {
++				layoutCirclingRun(t, dir, n, "CONTINUE")
++			}
+ 			if tt.escalate {
+-				writeEscalationRecord(t, dir, EscalationBudget)
++				if err := writeEscalation(dir, wantRound, EscalationBudget, "brief\n", "notice", escalationState{}); err != nil {
++					t.Fatalf("writeEscalation(round %d) = %v; want nil", wantRound, err)
++				}
++			}
++			if tt.generation > 0 {
++				if err := writeGenerationRecord(dir, generationRecord{Number: tt.generation}); err != nil {
++					t.Fatalf("writeGenerationRecord() = %v; want nil", err)
++				}
+ 			}
+ 			if tt.granted {
+ 				if _, err := RecordHardCapGrant(dir, time.Now()); err != nil {
+@@ -229,17 +245,17 @@ func TestRecordHardCapGrant(t *testing.T) {
+ 				if !errors.Is(err, tt.wantErr) {
+ 					t.Fatalf("RecordHardCapGrant() = %d, %v; want %v", round, err, tt.wantErr)
+ 				}
+-				wantGranted := 0
++				wantCap := 3
+ 				if tt.granted {
+-					wantGranted = 1
++					wantCap = 4
+ 				}
+-				if granted, err := GrantedRounds(dir); err != nil || granted != wantGranted {
+-					t.Errorf("GrantedRounds() = %d, %v; want %d, the earlier grant alone", granted, err, wantGranted)
++				if granted, err := GrantedHardCap(dir, 3); err != nil || granted != wantCap {
++					t.Errorf("GrantedHardCap(3) = %d, %v; want %d, the earlier grant alone", granted, err, wantCap)
+ 				}
+ 				return
+ 			}
+-			if err != nil || round != 1 {
+-				t.Fatalf("RecordHardCapGrant() = %d, %v; want 1, nil", round, err)
++			if err != nil || round != wantRound {
++				t.Fatalf("RecordHardCapGrant() = %d, %v; want %d, nil", round, err, wantRound)
+ 			}
+ 			nextGeneration := t.TempDir()
+ 			if err := CarryRecords(dir, nextGeneration); err != nil {
+@@ -247,10 +263,26 @@ func TestRecordHardCapGrant(t *testing.T) {
+ 			}
+ 			for _, runDir := range []string{dir, nextGeneration} {
+ 				grant, found, err := ReadHardCapGrant(runDir)
+-				if err != nil || !found || grant.Round != 1 || grant.At != at || grant.Escalation == "" {
+-					t.Errorf("ReadHardCapGrant(%s) = %+v, %v, %v; want round 1 at %v over an escalation digest", runDir, grant, found, err, at)
++				if err != nil || !found || grant.Round != wantRound || grant.At != at || grant.Escalation == "" {
++					t.Errorf("ReadHardCapGrant(%s) = %+v, %v, %v; want round %d at %v over an escalation digest", runDir, grant, found, err, wantRound, at)
+ 				}
+ 			}
++			if tt.generation == 0 {
++				return
++			}
++			escalation, err := os.ReadFile(escalationPath(dir, wantRound))
++			if err != nil {
++				t.Fatalf("ReadFile(escalation) = %v; want nil", err)
++			}
++			if err := os.WriteFile(escalationPath(nextGeneration, wantRound), escalation, 0o644); err != nil {
++				t.Fatalf("WriteFile(escalation) = %v; want nil", err)
++			}
++			if err := writeGenerationRecord(nextGeneration, generationRecord{Number: tt.generation + 1}); err != nil {
++				t.Fatalf("writeGenerationRecord() = %v; want nil", err)
++			}
++			if got, err := GrantedHardCap(nextGeneration, 1); err != nil || got != 2 {
++				t.Errorf("GrantedHardCap(1) = %d, %v; want 2, a carried grant raising the cap by one though the escalation bytes match", got, err)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 92b70fd91..78b216e23 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -206,7 +206,8 @@
+ // A continue recorded through RecordInScopeContinue names findings the parent rules on that it ruled in scope;
+ // BuildRoundContext marks them on the next round's prior findings, so that round's fixer takes them.
+ // A segment holds at most one hard-cap grant, recorded through RecordHardCapGrant at an escalated round.
+-// It raises the segment's hard cap by one for every reader of the cap, and a new generation carries it.
++// It raises the segment's hard cap for every reader of the cap, through GrantedHardCap,
++// so the round after the granted one runs in the generation that granted it; a new generation carries it.
+ // While it stands, RecordInScopeContinue rules findings in scope at an escalation of any cause.
+ // BouncerConfig.ScopeClosed marks a segment after the task's scope closed.
+ // Its decision escalation names that ruling and a board note in place of a decision-record entry.
+diff --git a/internal/shedadapters/escalationfacts.go b/internal/shedadapters/escalationfacts.go
+index 4acdf3296..2cfb98ccb 100644
+--- a/internal/shedadapters/escalationfacts.go
++++ b/internal/shedadapters/escalationfacts.go
+@@ -39,7 +39,8 @@ type EscalationFacts struct {
+ 	ContinueSpent bool
+ 	// GrantRound is the round the segment's extra round past its hard cap was granted at, 0 while it holds no grant.
+ 	GrantRound int
+-	// GrantCarried reports that the grant was recorded over an escalation record other than this round's.
++	// GrantCarried reports that the grant was recorded in another generation.
++	// It also reports a grant recorded over an escalation record other than this round's.
+ 	// A grant carried into a later generation has that history, and it is no grant of this round.
+ 	GrantCarried bool
+ 	// ReviewPath, LedgerPath and FixerReportPath are the round's files the facts were read from.
+@@ -116,10 +117,15 @@ func ReadEscalationFacts(runDir string) (facts EscalationFacts, found bool, err
+ 		unreadable = append(unreadable, err)
+ 	} else if granted {
+ 		facts.GrantRound = grant.Round
+-		if digest, err := escalationDigest(escalationPath(runDir, round)); err != nil {
+-			unreadable = append(unreadable, err)
+-		} else {
+-			facts.GrantCarried = grant.Escalation != digest
++		otherGeneration, generationErr := grantFromOtherGeneration(runDir, grant)
++		digest, digestErr := escalationDigest(escalationPath(runDir, round))
++		switch {
++		case generationErr != nil:
++			unreadable = append(unreadable, generationErr)
++		case digestErr != nil:
++			unreadable = append(unreadable, digestErr)
++		default:
++			facts.GrantCarried = otherGeneration || grant.Escalation != digest
+ 		}
+ 	}
+ 	if joined := errors.Join(unreadable...); joined != nil {
+diff --git a/internal/shedadapters/escalationfacts_test.go b/internal/shedadapters/escalationfacts_test.go
+index eb0c113e4..ebf4fed50 100644
+--- a/internal/shedadapters/escalationfacts_test.go
++++ b/internal/shedadapters/escalationfacts_test.go
+@@ -275,6 +275,23 @@ func TestReadEscalationFacts(t *testing.T) {
+ 			wantFound: true,
+ 			want:      standard(func(f *EscalationFacts) { f.GrantRound = 1; f.GrantCarried = true }),
+ 		},
++		{
++			name: "a grant recorded in an earlier generation is carried over the same escalation bytes",
++			layout: func(t *testing.T, dir string) {
++				writeFactsRound(t, dir, 1, EscalationBudget, escalationState{})
++				if err := writeGenerationRecord(dir, generationRecord{Number: 1}); err != nil {
++					t.Fatalf("writeGenerationRecord() = %v; want nil", err)
++				}
++				if _, err := RecordHardCapGrant(dir, time.Now()); err != nil {
++					t.Fatalf("RecordHardCapGrant() = %v; want nil", err)
++				}
++				if err := writeGenerationRecord(dir, generationRecord{Number: 2}); err != nil {
++					t.Fatalf("writeGenerationRecord() = %v; want nil", err)
++				}
++			},
++			wantFound: true,
++			want:      standard(func(f *EscalationFacts) { f.GrantRound = 1; f.GrantCarried = true }),
++		},
+ 		{
+ 			name: "a record without the input marks reads as unread",
+ 			layout: func(t *testing.T, dir string) {
+diff --git a/internal/shedarbiter/rulings.go b/internal/shedarbiter/rulings.go
+index 9f0c3b75c..1eece1f45 100644
+--- a/internal/shedarbiter/rulings.go
++++ b/internal/shedarbiter/rulings.go
+@@ -46,7 +46,7 @@ func (c *Call) extraRoundReading() string {
+ 		if facts.Decision != "" {
+ 			return fmt.Sprintf("granted at round %d, this round, and its continue is recorded: write the resume verdict", facts.Round)
+ 		}
+-		return fmt.Sprintf("granted at round %d, this round: the segment's hard cap is raised by one, so `lym loom circling continue %s` runs below it", facts.Round, c.deps.Prompt.Slug)
++		return fmt.Sprintf("granted at round %d, this round: the segment's hard cap is raised past this round, so `lym loom circling continue %s` runs below it", facts.Round, c.deps.Prompt.Slug)
+ 	}
+ 	open, closed := arbiterstop.ExtraRoundOpen(facts)
+ 	if !open {
