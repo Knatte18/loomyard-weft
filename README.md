@@ -86,7 +86,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md)<br>[Sketch](decision-tent-grants-by-c0d30c-decisions.md) | raddle | starting · Seed-IDE | neve |  | 3h<br>1m |  |
+| T4 | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md)<br>[Sketch](decision-tent-grants-by-c0d30c-decisions.md) | raddle | starting · Open-IDE | neve |  | 3h<br>1m |  |
 | T23 | **Bump the tenter module to v0.12.0: private /tmp and home per start** | [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md) | darn · light | landing · Finalize | neve | `A [1]` | 3h<br>3h | shuttle |
 
 ### Research (1)
@@ -107,7 +107,7 @@ Owner `neve`
 | T8 | **The dobby drives its runs in its own process, not one batten process each**<br>• Twenty lym batten run processes at 300 MB each filled the dobby scope; drive runs as goroutines instead. | [`dobby-runs-in-process`](design-dobby-runs-in-process.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 8h<br>8h | dobby, batten |
 | T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 3h<br>14m | gate, burler |
 | T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 3h<br>14m | burler, shed |
-| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | Darn-Write | neve | `B [2]` | 12h<br>14m | gate, farm |
+| T20 | **Gate placement ignores host load and a farm stuck in trim**<br>• A loaded Neve wins a whole-tree run over a farm that waits a few minutes for cache trim | [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md) | darn · solid | Darn-Write | neve | `B [2]` | 12h<br>15m | gate, farm |
 
 ### Layer A (3)
 
