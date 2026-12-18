@@ -1,6 +1,6 @@
 # Tenter session_bytes notice names no program, run or hub, and repeats every few seconds
 
-`tenter-bytes-notice-names-no-run` · Task · bug, shuttle, creel · draft
+`tenter-bytes-notice-names-no-run` · Task · bug, shuttle, creel
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md), [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md), [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md), [`creel-machine-mail-link-gate`](design-creel-machine-mail-link-gate.md)
 
