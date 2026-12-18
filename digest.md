@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-18T10:45:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## farm-skipped-tes-followup-03762e
+
+- 12-18 10:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
+- 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
+- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
+- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
+
 ## T55 triage-line-undelivered
 
 - 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: released, status draft → none, because Release of triage-line-undelivered after its waits were set, per the release write.
@@ -245,13 +253,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T38 git-lookups-in-process: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: created T38 git-lookups-in-process (task)
-
-## farm-skipped-tes-followup-03762e
-
-- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
-- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
-- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## T21 farm-release-swa-followup-73d2f5
 
