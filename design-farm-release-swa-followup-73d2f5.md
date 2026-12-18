@@ -1,6 +1,6 @@
 # Keep a farm's running release the caller does not hold
 
-`farm-release-swa-followup-73d2f5` · Task · enhancement, farm, deploy · draft
+`farm-release-swa-followup-73d2f5` · Task · enhancement, farm, deploy
 
 Depends on: [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md), [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md), [`farm-slots-from-approval`](design-farm-slots-from-approval.md), [`peer-start-root-steps`](design-peer-start-root-steps.md), [`peer-service-pairing`](design-peer-service-pairing.md), [`farm-own-user-test-leftover`](design-farm-own-user-test-leftover.md), [`scoper-none-silent-nested-module`](design-scoper-none-silent-nested-module.md), [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md)
 
