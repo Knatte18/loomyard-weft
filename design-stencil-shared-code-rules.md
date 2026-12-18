@@ -2,8 +2,6 @@
 
 `stencil-shared-code-rules` · Task · enhancement, stencil, arbiter · starting · Worktree-Create
 
-Depends on: [`stencil-shared-review-rules`](design-stencil-shared-review-rules.md)
-
 ## Source
 
 `docs/research/one-instruction-per-job.md`, task 4 of five that change `contracts/stencils` in series.
