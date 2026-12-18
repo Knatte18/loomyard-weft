@@ -1,90 +1,49 @@
-# Size the farm's pool from approved caps; retire gate.farm.slots
+# farm: size the slot pool from approved caps and retire gate.farm.slots
 
-A farm server's pool of run slots is now the sum of the caps its machine approves its peers with.
-The hub-side `gate.farm.slots` count is retired.
-That count, set as a machine override on the hub's machine, capped a farm below the slots its peers were approved for.
-The server also sized its pool once at start, so an approval made while it ran changed nothing.
+A farm server's run slots now come from one place: the `--slots` caps the farm machine approves its peers with.
+The pool is their sum.
+Before, the caps did not size the pool.
+A server took its count at start, from the hub setting `gate.farm.slots`
+or else two per 16 hardware threads and at least one,
+so the setting could hold the farm below the approved slots.
+The thread count no longer sizes the pool, which may now be smaller or larger than that old default.
 
 ## What changes
 
-- **Pool from the policy** (`lymnet/farmserve`, `lymnet/peerengine`).
-  `Policy.Pool()` and `Record.Pool()` return the sum of the approved peers' caps, a cap below 1 counting as 1.
-  The server sizes its scheduler from the policy at start.
-  Every admission and every Hello reads the policy again and calls the new `scheduler.resize`,
-  so an approval that raises a cap grows the pool with no restart.
-  `resize` clips each queued request to the new pool again,
-  and an admission gives the admitted peer's queued requests its current cap,
-  so a request that waited under a cap an approval has since raised is granted.
-  Granted runs keep their slots when the pool shrinks, and nothing new is granted until enough of them end.
-  The Hello's `Slots` is the pool.
-- **Queue report** (`lymnet/farmwire`).
-  `QueueReport` gains `Pool`, the farm's whole slot count.
-  A policy recheck sends a new report when the pool changes.
-  `ProtocolVersion` goes from 16 to 17, since the message's shape changed.
-- **Handoff and start.**
-  A start sends no slot count, and a running server no longer drains for a start that names more slots.
-  It drains only for another handshake version.
-  `Handoff.Slots` and the `-slots` serve flag stay in the frozen part, because older builds send them.
-  A newer server ignores both.
-  The farm entry no longer passes `-slots`.
-  `Options.Slots` and `Options.NamedSlots` are gone.
-- **Hub side** (`internal/gatecli`).
-  `lym gate farm start` no longer restarts a connected farm because it offers fewer slots.
-  `lym gate farm pair` drops its `farm_slots` line and field.
-  The placement trace logs `farm_pool` beside `farm_slots`.
-- **`lym peer approve`** (`internal/peercli`) returns three new fields:
-  - `pool_slots`, the sum of the approved caps;
-  - `default_slots`, the count that suits the machine's hardware threads (`farmserve.DefaultSlots`);
-  - `threads`.
-
-  When the sum passes the machine's threads it adds a `pool_note` saying so.
-  The approval is still made, since such a sum is the operator's choice.
-- **Config** (`internal/configengine`, `internal/configsync`, `internal/configreg`, `internal/yamlengine`, `internal/gateslot`).
-  `CrossMove` gains a `Drop` form, and `CrossMove.Leaves` maps each leaf of a Drop entry to the empty path.
-  `yamlengine.MoveKeys` and `MoveBetween` drop a key mapped to the empty path, with the outcome `MoveDropped`.
-  The gate spec's move table holds `{Module: gate, Key: farm.slots, Drop: true}`.
-  Every reconcile therefore removes the key from the hub base, worktree and local files, and from run settings,
-  and reports each removal as a dropped key.
-  The key is gone from the template and `FarmConfig`, and it is retired as `CategoryMachine`.
-  A machine file that still sets it still loads.
-  `LoadConfig` then warns once per process and file, naming `lym config gate --layer machine --unset farm.slots`.
+- The farm server reads the peer policy at every admission and Hello and resizes its pool while running.
+  A raised cap also reaches that peer's requests already waiting.
+  A shrunk pool leaves granted runs their slots and grants nothing new until enough of them end.
+- The queue report carries the pool, and `lym gate status` shows it as the farm's slots.
+- `lym peer approve` returns `pool_slots` beside `default_slots` (two per 16 hardware threads, at least one) and `threads`,
+  with a `pool_note` when the pool exceeds the threads.
+- A handoff carries no slot count.
+  A farm start no longer drains and restarts a running server to get more slots; a handshake version change still does.
+- `lym gate farm pair` no longer reports `farm_slots`.
+- `gate.farm.tier_parallel` and `lym gate farm throttle` are unchanged.
 
 ## Design decisions
 
-- **Machine files keep the key.**
-  The config-layers rule says no reconcile reads, rewrites or removes a machine file.
-  So the drop entry covers the hub base, worktree and local layers.
-  On machine files the key is retired instead: the file loads with a warning and no loader reads the value.
-  This narrows the requirement to remove the key from every layer, machine layers included.
-  The drop form widens the change into `configengine`, `configsync` and `yamlengine`.
-  The config-layers background now describes drop entries.
-- **Frozen fields stay.**
-  `Handoff.Slots` and `SlotsFlag` belong to the frozen handshake part.
-  A newer server ignores them instead of removing them, so mixed builds still decode and restart each other.
-- **`gate.farm.tier_parallel` and `lym gate farm throttle` are unchanged.**
-  Their help text now names the farm machine's approved slots where it used to name `gate.farm.slots`.
+- The sum is never capped at the machine's threads.
+  Approving more is the operator's choice, so it is named and not refused.
+- The config move table gains a `Drop` entry (`CrossMove.Drop`), and `yamlengine` a matching "dropped" outcome.
+  Every reconcile uses it to remove `farm.slots` from the hub base, worktree and local files and from run settings,
+  and says so.
+- No reconcile touches a machine file.
+  `farm.slots` is therefore also a retired machine key: a machine file holding it loads,
+  with a warning once per process naming `lym config gate --layer machine --unset farm.slots`.
+  `PATTERN-config-layers` is updated to describe the drop entry.
+- The protocol version goes from 16 to 17.
+  `-slots` and `Handoff.Slots` stay on the wire for earlier builds, and a new server ignores their counts.
 
-## Tests
+## To check
 
-- `scheduler_test.go` has three new cases:
-  - a raised pool grants a request that was waiting;
-  - a lowered pool keeps the runs already granted;
-  - a queued request larger than the lowered pool is clipped and then granted.
-- The scheduler's queue reports carry `Pool`.
-- `TestSocketWithAFarm` drives a real server at pool 1.
-  It rewrites the policy to cap 2 and checks that the next report shows pool 2 and that the waiting lease is granted.
-- `TestHandoff`: a start of the same handshake version with a larger `-slots` joins without a drain;
-  another handshake version still drains.
-- `TestPoolSumsTheApprovedCapsWithACapBelowOneCountingAsOne` covers `Policy.Pool` and `Record.Pool`.
-- Config: `yamlengine` move rows for `MoveDropped`.
-  A hub-wide reconcile row drops `gate.farm.slots` and keeps the other farm keys.
-  A run-settings row drops it too, and a gate config row loads a machine file that still sets it.
-- The pairing test asserts the handoff carries no count, and the approve test asserts the new fields.
-- Integration tests now take each farm's slots from a policy cap.
-
-These tests were updated but not run in this session; the verify run on the committed tree runs them.
+- `leaseSlots` in `lymnet/farmserve/scheduler.go`: an empty pool (no approved peer, or a missing or unreadable policy)
+  must not clip a queued request to 0 slots and so grant a run with no slot.
+  A request now asks for at least one slot; confirm that this holds for every path that sets a queued count.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** farm
+**Blast radius:** hub
+
+Reconcile deletes `farm.slots` from hub config files, and reverting the commit does not restore the values.
