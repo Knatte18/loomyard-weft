@@ -28,6 +28,12 @@ Provenance: skills-only-load-sources/burler-code-r1.md
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-18): No test seam: the flake is a race in the test, fixed in the test alone
+
+Decision: The fix moves TestStartCapture's wait-record changes from a goroutine into the synchronous read callback; production code is unchanged, so the changed test passes on the merge base and the red-first check does not apply.
+
+Rationale: The flake was the test's own goroutine running late past maxQueueReadFailures; a test-only fix has no production bug for a red-first test to show.
+
 ## Constraints
 
 ## Auto-mode assumptions
