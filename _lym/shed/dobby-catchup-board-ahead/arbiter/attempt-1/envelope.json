@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated with cause decision over F1 and F3, two decision findings; the verdict is CONVERGED, no BLOCKING finding is open, no refusal is named and the live gate is not red.\nThe task's scope is closed and the record holds only the board entry's goal, so neither finding is settled there; both are rulings within the entry's goal.\nF1: the bounded refusal stands. A write that still finds the board ahead after ownerPushAttempts (20) attempts returns ErrPushDeferred, battencli/drive.go maps it to PassExitBoardPushDeferred, and dobby answers that first pass with a board sync and one more start (dobbyengine/starts.go:786). So the dobby no longer needs a hand-run sync, which is the goal. An unbounded wait would fall under PATTERN-daemon-wakeups and is the wider reading.\nF3: the stacked worst-case wait of the ahead_of write (writeThroughDeferredPush over pushOwnerCommit) stands. Only a lock held for minutes reaches it, and removing the outer loop would change internal/loomcli, which the entry does not touch.\nNeither ruling leaves fixer work. The fixer's round-1 fixes of F2 and F4 to F7 are committed, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept dobby-catchup-board-ahead --why \"Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-catchup-board-ahead/_lym/shed/dobby-catchup-board-ahead/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-catchup-board-ahead/_lym/shed/dobby-catchup-board-ahead/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dobby-catchup-board-ahead --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the bounded refusal at ownerPushAttempts: after 20 attempts a still-deferred non-claim write returns ErrPushDeferred, which dobby answers with a board sync and a new start, so no hand-run sync is needed."
+    },
+    {
+      "finding": "F3",
+      "call": "Accept the stacked worst-case wait of the ahead_of write as it stands; writeThroughDeferredPush in internal/loomcli/aheadwiring.go stays unchanged."
+    }
+  ]
+}

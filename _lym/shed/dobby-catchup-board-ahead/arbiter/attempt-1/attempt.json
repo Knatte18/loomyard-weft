@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-18T22:19:37.741719795+01:00",
+  "deadline": "2026-12-18T22:49:37.741719795+01:00",
+  "strand_guid": "c682cae562ae5176edda10e1e9ff919e",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-catchup-board-ahead/_lym/shed/dobby-catchup-board-ahead/drive-reports/drive-envelope-20261218-221937-e8d8.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-catchup-board-ahead/_lym/shed/dobby-catchup-board-ahead/drive-reports/drive-report-20261218-221937-4df2.md",
+  "snapshot": {
+    "head": "4702413f8ddb174953d9638c666f1e2a5e343483",
+    "branch": "dobby-catchup-board-ahead",
+    "dirty": {}
+  }
+}
