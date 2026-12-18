@@ -2,7 +2,7 @@
 
 `dobby-runs-in-process` · Task · enhancement, dobby, batten
 
-Depends on: [`dobby-death-unnoticed`](design-dobby-death-unnoticed.md), [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md)
+Depends on: [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md)
 
 ## Seen
 
