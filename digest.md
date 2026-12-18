@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:06:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T21:07:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-unattended-setup
+
+- 12-18 21:07 board-write by ly:orch: changed U1 septim-unattended-setup: status none → done, because Operator 2026-12-18: the steps worth taking on Septim are done
+- 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: brief, because Brief still named 48 GB after the operator set 32 GB.
+- 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
+- 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
+- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
 
 ## trial-step3-rer-1b9c97-decisions
 
@@ -489,13 +497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:46 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: released, status draft → none, because triage agent: B1 task, no feature label or hold
 - 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: depends_on, because triage agent: waits the B1 listing names
 - 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
-
-## U1 septim-unattended-setup
-
-- 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: brief, because Brief still named 48 GB after the operator set 32 GB.
-- 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
-- 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
-- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
 
 ## battencli-code-share-restructure
 
