@@ -1,0 +1,1 @@
+Review segment of task `batten-fabric-test-restructure` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/batten-fabric-test-restructure/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept batten-fabric-test-restructure" or "lym loom circling continue batten-fabric-test-restructure".
