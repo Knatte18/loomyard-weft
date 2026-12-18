@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T20:15:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T20:15:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-machine-mail-peer-links
@@ -1392,6 +1392,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-18 20:15 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-machine-ma-followup-2b2ddd, because the note-to-task row gives the module the line's notes
 - 12-18 20:09 settle by ly:triage: the triage agent settled its line: tasks made: `tent-probe-private-home` (`tent-probe-private-home`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 became the draft darn task tent-probe-private-home (profile solid, touches internal/tenting), since the fix spans every guarded directory and the refusal text. It stays in project closed-area, so it is left a draft with no release for the draft offer.
 - 12-18 20:07 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-probe-private-home, because the note-to-task row gives the module the line's notes
 - 12-18 20:04 board-write by operator: changed T28 burler-fix-no-review-on-resume: depends_on; removed T18 burler-fix-no-accepted-review; removed U2 approve-sandbox-agent-policy; removed U3 step-trial-step3-rerun-99d8c0f5
