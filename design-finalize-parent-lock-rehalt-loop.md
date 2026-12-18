@@ -1,6 +1,6 @@
 # Finalize re-halts at the parent lock after each goto/resume the halt note prescribes
 
-`finalize-parent-lock-rehalt-loop` · Task · bug, landing, tender, loom · draft
+`finalize-parent-lock-rehalt-loop` · Task · bug, landing, tender, loom
 
 Depends on: [`gates-skip-guards-and-new-tests`](design-gates-skip-guards-and-new-tests.md), [`weave-batch-skew-misclassed`](design-weave-batch-skew-misclassed.md), [`answerer-swallows-operator-step`](design-answerer-swallows-operator-step.md), [`landing-cpu-baseline-noise-stops`](design-landing-cpu-baseline-noise-stops.md), [`planparser-exten-followup-8869ec`](design-planparser-exten-followup-8869ec.md), [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md)
 
