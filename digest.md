@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T17:30:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T17:31:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typing-lag-no-status-job
 
+- 12-18 17:31 settle by ly:orch: decision add: No test seam: TestTypingLag is rewritten to the bar reed has had since 59ce71b62, because The entry's Idea says to rewrite the test when dropping the #() job is intended; 59ce71b62 dropped it by design and TestStatusFormats_RunNoJob pins that, so the rewritten test passes on the merge base too and no seam can show it fail.
 - 12-18 17:30 settle by ly:RELAY: handed question #9468 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam', with the red-first check accepted as unable to fail on the merge base's code. The board entry and the decision record state none of this. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's Idea only says to rewrite the test if the dropped #() job is intended. An answerer records no decision and grants nothing the records do not state, and accepting a red-first exemption is a choice the record leaves open. The orch decides it and records it.
 - 12-18 17:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:30 settle by ly:RELAY: started an answerer for question #9468 from ly:typing-lag-no-status-job:darn, because an answerer reads the run's records before its question reaches the orch
