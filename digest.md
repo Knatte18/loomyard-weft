@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T16:45:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T16:45:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T27 finalize-parent-lock-rehalt-loop
+
+- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
 
 ## T12 battencli-code-share-restructure
 
