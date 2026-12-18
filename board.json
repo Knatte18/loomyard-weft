@@ -928,7 +928,7 @@
       "isolated": false,
       "brief": "The reverse of lym adopt: stop the beam dobby and orch and hand its tasks to the dobby above.",
       "body": "`lym adopt \u003cslug\u003e` makes a root-driven beam self-driven: it records an owner, and `lym beam start` then runs the beam's own dobby and orch.\nNothing does the reverse, so a self-driven beam stays self-driven for the rest of its life.\n\n## Work\n\n- Add a verb that makes a self-driven beam root-driven again, run from the machine that owns it.\n- It stops the beam's dobby and orch, clears the beam's owner and sets the root-driven mark.\n  Then the dobby and orch of the nearest self-driven worktree above it drive its tasks and ask its landing, as for a new beam.\n- Runs in flight keep going and are picked up by the driving dobby above; nothing is restarted or lost.\n- It refuses, naming the way forward, on a machine that does not own the beam, and on a beam that is already root-driven.\n- Update the beam docs where they say only `lym adopt` changes how a beam is driven.\n\n## Tests\n\nOne test takes a self-driven beam with a released task to root-driven and shows the dobby above it starting that task.\n",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-17T11:33:55Z",
       "revised": "2026-12-17T11:33:55Z",
       "released": "2026-12-17T11:34:01Z",
