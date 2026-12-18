@@ -2,7 +2,7 @@
 
 `typing-lag-no-status-job` · Task · bug, reed, testkit
 
-Depends on: [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md), [`farm-vcs-stamp-cost-split`](design-farm-vcs-stamp-cost-split.md)
+Depends on: [`batten-fabric-test-restructure`](design-batten-fabric-test-restructure.md)
 
 ## Seen
 
