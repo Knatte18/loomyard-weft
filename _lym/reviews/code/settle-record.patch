@@ -1,0 +1,2765 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 52490b17d..9fcea1907 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -406,7 +406,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/preflightshed/       the general `Preflight` `ShedProducer` over `internal/preflight`'s tier-1/tier-2 checks, shared by reference across producer lists
+ ├── internal/preflight/           orchestrator-agnostic tier-1/tier-2 precondition checks (geometry, worktree-pair cleanliness, Fabric readiness/sync) + the shared Report result type
+ ├── internal/lymcwd/              cwd resolution entry gate (the sole owner of cwd resolution, nothing else)
+-├── internal/dotgit/              the one `.git` parser (git dir, common dir, repository test, walk-up to a worktree root), a stdlib-only leaf
++├── internal/dotgit/              the one `.git` parser (git dir, common dir, repository test, walk-up to a worktree root) and the in-process config listing, a stdlib-only leaf
+ ├── internal/durfmt/              the duration formats the status panes and the timing report share, minute-resolution for growing times and second-resolution for closed spans, a stdlib-only leaf
+ ├── internal/consoletitle/        the one join of a console window's title, `<T#> [<hub shortname>:<P#>] <name>` or `ORCH [...]` with a missing part left out, shared by VS Code and terminal windows, a stdlib-only leaf
+ ├── internal/machinename/         this machine's name, read from the machine file in the per-user config directory before the hostname rule (the hostname cut at the first dot and lowercased), the sole reader of the hostname and of that file, a leaf over the standard library and `internal/standalonestate`
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 10b04a1c3..5630347d3 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -570,7 +570,7 @@ and leaves the rest of the report as it was.
+ - [gatecli-task-gate-remeasure-2026-12-10](speed/gatecli-task-gate-remeasure-2026-12-10.md) — `internal/gatecli`'s tier1 in a task's gate after its farm-rig tests moved to landing, two calls at a quieter load against the 20 s target.
+   Outcome: open; nothing has yet acted on the study.
+ - [test-git-call-sources](test-git-call-sources.md) — how many of seven git-heavy test packages' git processes come from fixtures and how many from the code under test, the builders, code paths and tests behind each, and where to restructure.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template and per-package restructures are still open.
+ - [run-time-savings-study](run-time-savings-study.md) — where a week of landed darn runs and two weeks of arras runs still spend time they need not, read from reports, run records and code, with each place ranked by minutes saved per run.
+   Outcome: open; rank 2 is declined, since a break the import graph cannot see must stop the landing rather than reach the main branch, so Finalize runs every tier over the whole tree at each landing; rank 3 is declined, since the Bouncer already verifies reported BLOCKING fixes before it escalates, 64 of the 67 round-1 continues, of every kind, answered a decision-class escalation while 3 were budget continues over open BLOCKING entries, and in 16 of the 31 runs whose round 2 raised a BLOCKING finding it was a defect the round-1 fix introduced or round 1 missed; ranks 1, 4 and 5 are still open.
+ 
+diff --git a/docs/research/test-git-call-sources.md b/docs/research/test-git-call-sources.md
+index 8e60501eb..ef8366598 100644
+--- a/docs/research/test-git-call-sources.md
++++ b/docs/research/test-git-call-sources.md
+@@ -6,7 +6,8 @@ commit: e5fc0e183
+ by: test-git-call-sources, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; the recommendation to cut the production git layer's lookups was acted on by `git-lookups-in-process`,
++  which reads repository config and remote URLs in process; the template and per-package restructures are still open.
+ ```
+ 
+ The package cost baselines show git processes as the bulk of the heaviest test packages' cost.
+diff --git a/internal/dotgit/config.go b/internal/dotgit/config.go
+new file mode 100644
+index 000000000..1bf77f2ca
+--- /dev/null
++++ b/internal/dotgit/config.go
+@@ -0,0 +1,532 @@
++// config.go lists the config git sees in a directory, as `git config --list --show-scope` lists it, with no git process.
++// It finds the repository as git does and reads the system, global, repository and worktree files in git's order.
++// It follows their includes and the gitdir and onbranch conditions of an includeIf.
++
++package dotgit
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++)
++
++// ErrConfigUnsupported is returned, wrapped with its cause, for a config whose listing only git can give:
++// a construct the in-process read does not follow, or a file git refuses.
++var ErrConfigUnsupported = errors.New("dotgit: only git can list this config")
++
++// The config scopes a listing names, as `git config --show-scope` names them.
++const (
++	ConfigScopeSystem   = "system"
++	ConfigScopeGlobal   = "global"
++	ConfigScopeLocal    = "local"
++	ConfigScopeWorktree = "worktree"
++)
++
++// ConfigEntry is one entry of the config a directory sees.
++type ConfigEntry struct {
++	// Scope is the scope of the file the entry was read from, or of the file that included it.
++	Scope string
++	// File is the path of the file the entry was read from.
++	File string
++	// Key is the key as git lists it: section and variable lower-cased, the subsection as written.
++	Key string
++	// Value is the entry's value, and empty for an entry written with no value.
++	Value string
++	// HasValue is unset for an entry written with no value, which git reads as true.
++	HasValue bool
++}
++
++// ConfigSources names the config files git reads outside a repository and the directory `~/` stands for.
++// It also names where the walk for a repository stops.
++type ConfigSources struct {
++	// Ceilings are the directories the walk for a repository enters none of, as GIT_CEILING_DIRECTORIES lists them.
++	// Each is absolute and resolved through symlinks.
++	Ceilings []string
++	// System is the system config file, and empty when git reads none.
++	System string
++	// Global are the global config files in the order git reads them.
++	Global []string
++	// Home is the home directory a `~/` in an include path or a gitdir pattern names.
++	Home string
++}
++
++// ConfigListing is the config a directory sees, in git's order, and the files the listing depends on.
++type ConfigListing struct {
++	Entries []ConfigEntry
++	// Files are every file the read opened or looked for, present or not, and the HEAD an onbranch condition read.
++	Files []string
++}
++
++// maxIncludeDepth is the deepest chain of includes git follows before it refuses the config.
++const maxIncludeDepth = 10
++
++// The conditions of an includeIf section the read evaluates, and the one it leaves to git.
++// git takes every other condition as false.
++const (
++	gitDirCondition     = "gitdir:"
++	gitDirFoldCondition = "gitdir/i:"
++	onBranchCondition   = "onbranch:"
++	remoteURLCondition  = "hasconfig:remote.*.url:"
++)
++
++// The repository format extensions git knows: those a version 0 repository may set, and those only version 1 may.
++var (
++	formatV0Extensions = map[string]bool{"noop": true, "preciousobjects": true, "partialclone": true, "worktreeconfig": true}
++	formatV1Extensions = map[string]bool{"noop-v1": true, "objectformat": true, "compatobjectformat": true, "refstorage": true}
++)
++
++// ListConfig lists the config git sees in dir, as `git config --list --show-scope` run there lists it.
++// gitDir names the repository's git directory, as --git-dir does, read against dir when relative.
++// With gitDir empty the repository is found from dir as git finds it.
++// With none found, only the system and global files are read.
++// It reads the system file, the global files and the repository's config in that order.
++// The worktree's own config comes last, when the repository turns `extensions.worktreeConfig` on.
++// An include is read in place, relative to the file naming it when its path is relative,
++// and an includeIf only when its gitdir or onbranch condition holds.
++// An absent file is skipped, and so is an unreadable system or global file, as git skips them.
++// A file's parse is kept for the call, so a file reached through two includes is parsed once.
++// It fails with ErrConfigUnsupported wherever git's answer could differ from the read:
++// for a file git refuses, or accepts but its releases read differently, or a hasconfig condition;
++// for an include path naming another user's home or git's prefix;
++// for a repository format git does not know;
++// for a bare repository while the system or global config sets `safe.bareRepository`;
++// and for a gitdir condition that only a symlink in the git directory's path decides.
++func ListConfig(dir, gitDir string, sources ConfigSources) (ConfigListing, error) {
++	repository, bare, err := configRepository(dir, gitDir, sources.Ceilings)
++	if err != nil {
++		return ConfigListing{}, err
++	}
++	parses := configParseCache{}
++	if bare {
++		protected := configReader{home: sources.Home, parses: parses}
++		if err := protected.readOutside(sources); err != nil {
++			return ConfigListing{}, err
++		}
++		for _, entry := range protected.listing.Entries {
++			if entry.Key == "safe.barerepository" {
++				return ConfigListing{}, unsupported("the system or global config sets safe.bareRepository, which decides whether git takes %s", repository.GitDir)
++			}
++		}
++	}
++	reader := configReader{home: sources.Home, repository: repository, parses: parses}
++	if repository != nil {
++		if reader.worktreeConfig, reader.refStorage, err = readRepositoryFormat(repository.CommonDir, parses); err != nil {
++			return ConfigListing{}, err
++		}
++	}
++	if err := reader.readOutside(sources); err != nil {
++		return ConfigListing{}, err
++	}
++	if repository != nil {
++		if err := reader.readTop(ConfigScopeLocal, filepath.Join(repository.CommonDir, configFileName), false); err != nil {
++			return ConfigListing{}, err
++		}
++		if reader.worktreeConfig {
++			if err := reader.readTop(ConfigScopeWorktree, filepath.Join(repository.GitDir, worktreeConfigFileName), false); err != nil {
++				return ConfigListing{}, err
++			}
++		}
++	}
++	return reader.listing, nil
++}
++
++// unsupported returns an ErrConfigUnsupported naming its cause.
++func unsupported(format string, args ...any) error {
++	return fmt.Errorf("%w: %s", ErrConfigUnsupported, fmt.Sprintf(format, args...))
++}
++
++// configRepository returns the repository whose config a git in dir reads.
++// It is the one gitDir names, or else the one found from dir.
++// bare is set for a repository found because dir lies in its git directory.
++// git takes such a repository only while `safe.bareRepository` allows it.
++// The walk from dir checks no ceiling that lies above dir, nor any directory above that ceiling.
++// git walks from dir's real path, so a dir whose path holds a symlink is left to git while ceilings are set.
++// A nil repository means git finds none.
++func configRepository(dir, gitDir string, ceilings []string) (repository *Geometry, bare bool, err error) {
++	if gitDir != "" {
++		gitDir = resolveAgainst(dir, gitDir)
++		commonDir, err := readCommonDir(gitDir)
++		named := Geometry{GitDir: gitDir, CommonDir: commonDir}
++		if err != nil || !IsRepository(named) {
++			return nil, false, unsupported("--git-dir names %s, which is no repository", gitDir)
++		}
++		return &named, false, nil
++	}
++	stop, err := ceilingLength(filepath.Clean(dir), ceilings)
++	if err != nil {
++		return nil, false, err
++	}
++	for current := filepath.Clean(dir); ; {
++		info, statErr := os.Stat(filepath.Join(current, ".git"))
++		switch {
++		case statErr == nil:
++			found, readErr := Read(current)
++			if readErr == nil && IsRepository(found) {
++				return &found, false, nil
++			}
++			if !info.IsDir() {
++				return nil, false, unsupported("%s holds a .git file git refuses", current)
++			}
++		case !isMissing(statErr):
++			return nil, false, unsupported("stat %s: %v", filepath.Join(current, ".git"), statErr)
++		}
++		if found, ok := gitDirectoryAt(current); ok {
++			return &found, true, nil
++		}
++		parent := filepath.Dir(current)
++		if parent == current || len(parent) <= stop {
++			return nil, false, nil
++		}
++		current = parent
++	}
++}
++
++// ceilingLength returns the length of the longest ceiling that is a proper ancestor of dir, or -1 when none is.
++// The walk checks no directory whose path is that long or shorter.
++// It fails with ErrConfigUnsupported for a dir whose path holds a symlink while ceilings are set.
++func ceilingLength(dir string, ceilings []string) (int, error) {
++	if len(ceilings) == 0 {
++		return -1, nil
++	}
++	if real, err := filepath.EvalSymlinks(dir); err != nil || real != dir {
++		return 0, unsupported("ceilings are set and %s is no real path", dir)
++	}
++	longest := -1
++	for _, ceiling := range ceilings {
++		ceiling = filepath.Clean(ceiling)
++		below := ceiling
++		if !strings.HasSuffix(below, string(filepath.Separator)) {
++			below += string(filepath.Separator)
++		}
++		if strings.HasPrefix(dir, below) && len(ceiling) > longest {
++			longest = len(ceiling)
++		}
++	}
++	return longest, nil
++}
++
++// gitDirectoryAt reports whether dir is itself a git directory, as git tests each directory it walks through.
++// It returns the directory's Geometry.
++func gitDirectoryAt(dir string) (Geometry, bool) {
++	commonDir, err := readCommonDir(dir)
++	if err != nil {
++		return Geometry{}, false
++	}
++	found := Geometry{GitDir: dir, CommonDir: commonDir}
++	if !IsRepository(found) {
++		return Geometry{}, false
++	}
++	head, err := os.ReadFile(filepath.Join(dir, "HEAD"))
++	if err != nil || !isValidHead(string(head)) {
++		return Geometry{}, false
++	}
++	return found, true
++}
++
++// isValidHead reports whether content is a HEAD git accepts: a symbolic ref under refs/, or an object name.
++func isValidHead(content string) bool {
++	if target, symbolic := strings.CutPrefix(content, "ref:"); symbolic {
++		return strings.HasPrefix(strings.TrimLeft(target, " \t"), "refs/")
++	}
++	name := strings.TrimRight(content, "\n")
++	if len(name) != 40 && len(name) != 64 {
++		return false
++	}
++	return strings.Trim(name, "0123456789abcdef") == ""
++}
++
++// readRepositoryFormat reads the repository format from the config in commonDir, as git reads it, with no include:
++// whether the repository turns `extensions.worktreeConfig` on, and its ref storage.
++// It fails with ErrConfigUnsupported for a format version or an extension git does not know, and for a file git refuses.
++func readRepositoryFormat(commonDir string, parses configParseCache) (worktreeConfig bool, refStorage string, err error) {
++	path := filepath.Join(commonDir, configFileName)
++	parse, _, err := readConfigFile(path, parses)
++	if err != nil {
++		return false, "", unsupported("read %s: %v", path, err)
++	}
++	if parse.readsApart {
++		return false, "", unsupported("%s holds a construct git releases read differently", path)
++	}
++	version := int64(0)
++	extensions := map[string]configLine{}
++	for _, line := range parse.lines {
++		section, _, variable, hasSubsection := SplitConfigKey(line.key)
++		switch {
++		case line.key == "core.repositoryformatversion":
++			if version, err = strconv.ParseInt(line.value, 10, 64); err != nil || !line.hasValue {
++				return false, "", unsupported("%s sets core.repositoryformatversion to %q", path, line.value)
++			}
++		case section == "extensions" && hasSubsection:
++			return false, "", unsupported("%s sets %s", path, line.key)
++		case section == "extensions":
++			extensions[variable] = line
++		}
++	}
++	if version > 1 || version < 0 {
++		return false, "", unsupported("%s is of repository format version %d", path, version)
++	}
++	for name := range extensions {
++		if !formatV0Extensions[name] && !(version == 1 && formatV1Extensions[name]) {
++			return false, "", unsupported("%s sets the extension %s, which this read does not know at format version %d", path, name, version)
++		}
++	}
++	if line, set := extensions["worktreeconfig"]; set {
++		if worktreeConfig, err = ParseConfigBool(line.value, line.hasValue); err != nil {
++			return false, "", unsupported("%s: %v", path, err)
++		}
++	}
++	return worktreeConfig, extensions["refstorage"].value, nil
++}
++
++// configReader gathers one listing: the entries read so far and the files they depend on.
++type configReader struct {
++	home string
++	// repository is the repository the listing is for, nil outside any.
++	repository *Geometry
++	// worktreeConfig and refStorage are the repository's format settings.
++	worktreeConfig bool
++	refStorage     string
++	listing        ConfigListing
++	// parses keeps the parse of each file the listing read, so a file reached twice is parsed once.
++	parses configParseCache
++}
++
++// readOutside reads the system file and the global files of sources.
++func (r *configReader) readOutside(sources ConfigSources) error {
++	if err := r.readTop(ConfigScopeSystem, sources.System, true); err != nil {
++		return err
++	}
++	for _, path := range sources.Global {
++		if err := r.readTop(ConfigScopeGlobal, path, true); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// readTop reads the file at path into scope; an empty path reads nothing, as git reads nothing from an empty name.
++// unreadableSkipped skips a file git may not read, as git skips an unreadable system or global file.
++func (r *configReader) readTop(scope, path string, unreadableSkipped bool) error {
++	if path == "" {
++		return nil
++	}
++	return r.readFile(scope, path, 0, unreadableSkipped)
++}
++
++// readFile reads the file at path into scope at include depth depth, reading each include it names in place.
++func (r *configReader) readFile(scope, path string, depth int, unreadableSkipped bool) error {
++	r.listing.Files = append(r.listing.Files, path)
++	parse, found, err := readConfigFile(path, r.parses)
++	if err != nil {
++		if unreadableSkipped && errors.Is(err, fs.ErrPermission) {
++			return nil
++		}
++		return unsupported("read %s: %v", path, err)
++	}
++	if !found {
++		return nil
++	}
++	if parse.readsApart {
++		return unsupported("%s holds a construct git releases read differently", path)
++	}
++	if depth > maxIncludeDepth {
++		return unsupported("the includes reaching %s nest deeper than git follows", path)
++	}
++	for _, line := range parse.lines {
++		r.listing.Entries = append(r.listing.Entries, ConfigEntry{Scope: scope, File: path, Key: line.key, Value: line.value, HasValue: line.hasValue})
++		target, included, err := r.includeTarget(path, line)
++		if err != nil {
++			return err
++		}
++		if !included {
++			continue
++		}
++		if err := r.readFile(scope, target, depth+1, false); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// includeTarget returns the file line includes, when it is an include whose condition holds, read from the file at path.
++func (r *configReader) includeTarget(path string, line configLine) (target string, included bool, err error) {
++	section, subsection, variable, hasSubsection := SplitConfigKey(line.key)
++	switch {
++	case line.key == "include.path":
++	case section == "includeif" && hasSubsection && variable == "path":
++		holds, err := r.conditionHolds(path, subsection)
++		if err != nil || !holds {
++			return "", false, err
++		}
++	default:
++		return "", false, nil
++	}
++	if !line.hasValue || line.value == "" {
++		return "", false, unsupported("%s names %s with no path", path, line.key)
++	}
++	target, err = r.expandHome(line.value, false)
++	if err != nil {
++		return "", false, err
++	}
++	if !filepath.IsAbs(target) {
++		target = path[:strings.LastIndexAny(path, `/`+string(filepath.Separator))+1] + target
++	}
++	return target, true, nil
++}
++
++// expandHome returns path with a leading `~/` read as the home directory, its real path when real is set.
++// It fails with ErrConfigUnsupported for a path naming another user's home or git's install prefix.
++func (r *configReader) expandHome(path string, real bool) (string, error) {
++	switch {
++	case strings.HasPrefix(path, "%(prefix)/"):
++		return "", unsupported("%q names git's install prefix", path)
++	case !strings.HasPrefix(path, "~"):
++		return path, nil
++	case path != "~" && !strings.HasPrefix(path, "~/"):
++		return "", unsupported("%q names another user's home", path)
++	case r.home == "":
++		return "", unsupported("%q names a home, and none is set", path)
++	}
++	home := r.home
++	if real {
++		resolved, err := filepath.EvalSymlinks(home)
++		if err != nil {
++			return "", unsupported("resolve the home %s: %v", home, err)
++		}
++		home = resolved
++	}
++	return home + path[1:], nil
++}
++
++// conditionHolds reports whether the includeIf condition read from the file at path holds.
++func (r *configReader) conditionHolds(path, condition string) (bool, error) {
++	if pattern, found := strings.CutPrefix(condition, gitDirCondition); found {
++		return r.gitDirMatches(path, pattern, false)
++	}
++	if pattern, found := strings.CutPrefix(condition, gitDirFoldCondition); found {
++		return r.gitDirMatches(path, pattern, true)
++	}
++	if pattern, found := strings.CutPrefix(condition, onBranchCondition); found {
++		return r.onBranch(pattern)
++	}
++	if strings.HasPrefix(condition, remoteURLCondition) {
++		return false, unsupported("%s holds a %s condition", path, remoteURLCondition)
++	}
++	return false, nil
++}
++
++// gitDirMatches reports whether the repository's git directory matches the gitdir pattern read from the file at path.
++// git matches the directory's real path, and then the path it holds, which a symlink in the path may make differ;
++// a match only the second could make is left to git.
++func (r *configReader) gitDirMatches(path, raw string, fold bool) (bool, error) {
++	if r.repository == nil {
++		return false, nil
++	}
++	pattern, prefix, err := r.gitDirPattern(path, raw)
++	if err != nil {
++		return false, err
++	}
++	real, err := filepath.EvalSymlinks(r.repository.GitDir)
++	if err != nil {
++		return false, unsupported("resolve %s: %v", r.repository.GitDir, err)
++	}
++	matched, err := gitDirPatternMatches(pattern, prefix, filepath.ToSlash(real), fold)
++	if err != nil || matched || real == r.repository.GitDir {
++		return matched, err
++	}
++	if spelled, err := gitDirPatternMatches(pattern, prefix, filepath.ToSlash(r.repository.GitDir), fold); err != nil || spelled {
++		return false, unsupported("only a symlink in %s decides the gitdir condition %q", r.repository.GitDir, raw)
++	}
++	return false, nil
++}
++
++// gitDirPattern returns the glob a gitdir condition's pattern stands for, read from the file at path,
++// and the length of its leading part that is compared as written.
++// A leading `~/` is the real home, and a leading `./` the real directory of the file at path, compared as written.
++// A pattern that is not absolute matches at any depth, and one ending in a slash matches everything below.
++func (r *configReader) gitDirPattern(path, raw string) (pattern string, prefix int, err error) {
++	pattern, err = r.expandHome(raw, true)
++	if err != nil {
++		return "", 0, err
++	}
++	switch {
++	case strings.HasPrefix(pattern, "./") || strings.HasPrefix(pattern, "."+string(filepath.Separator)):
++		realFile, err := filepath.EvalSymlinks(path)
++		if err != nil {
++			return "", 0, unsupported("resolve %s: %v", path, err)
++		}
++		dir := filepath.ToSlash(filepath.Dir(realFile))
++		pattern = dir + pattern[1:]
++		prefix = len(dir) + 1
++	case !filepath.IsAbs(pattern):
++		pattern = "**/" + pattern
++	}
++	pattern = filepath.ToSlash(pattern)
++	if strings.HasSuffix(pattern, "/") {
++		pattern += "**"
++	}
++	return pattern, prefix, nil
++}
++
++// gitDirPatternMatches reports whether text matches pattern, its first prefix bytes compared as written.
++func gitDirPatternMatches(pattern string, prefix int, text string, fold bool) (bool, error) {
++	if prefix > 0 {
++		if len(text) < prefix {
++			return false, nil
++		}
++		for i := range prefix {
++			a, b := pattern[i], text[i]
++			if fold {
++				a, b = lowerASCII(a), lowerASCII(b)
++			}
++			if a != b {
++				return false, nil
++			}
++		}
++	}
++	matched, err := matchGlob(pattern[prefix:], text[prefix:], fold)
++	if err != nil {
++		return false, unsupported("the gitdir pattern %q: %v", pattern, err)
++	}
++	return matched, nil
++}
++
++// onBranch reports whether the repository's HEAD names a branch that matches the onbranch pattern.
++// A pattern ending in a slash matches every branch below it.
++func (r *configReader) onBranch(pattern string) (bool, error) {
++	if r.repository == nil {
++		return false, nil
++	}
++	if r.refStorage != "" && r.refStorage != "files" {
++		return false, unsupported("an onbranch condition in a repository whose refs are in %s", r.refStorage)
++	}
++	headPath := filepath.Join(r.repository.GitDir, "HEAD")
++	r.listing.Files = append(r.listing.Files, headPath)
++	content, err := os.ReadFile(headPath)
++	if isMissing(err) {
++		return false, nil
++	}
++	if err != nil {
++		return false, unsupported("read %s: %v", headPath, err)
++	}
++	branch, detached := ParseHead(content)
++	if detached || branch == "" {
++		return false, nil
++	}
++	branchRef, err := os.ReadFile(filepath.Join(r.repository.CommonDir, "refs", "heads", filepath.FromSlash(branch)))
++	if err == nil && strings.HasPrefix(string(branchRef), "ref:") {
++		return false, unsupported("the branch %s is itself a symbolic ref", branch)
++	}
++	if strings.HasSuffix(pattern, "/") {
++		pattern += "**"
++	}
++	matched, err := matchGlob(pattern, branch, false)
++	if err != nil {
++		return false, unsupported("the onbranch pattern %q: %v", pattern, err)
++	}
++	return matched, nil
++}
+diff --git a/internal/dotgit/config_git_test.go b/internal/dotgit/config_git_test.go
+new file mode 100644
+index 000000000..39f9f500c
+--- /dev/null
++++ b/internal/dotgit/config_git_test.go
+@@ -0,0 +1,323 @@
++// config_git_test.go checks ListConfig against `git config --list --show-scope` over config files on disk.
++
++package dotgit_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// configLayout is one row's files on disk, for ListConfig and for git alike.
++// It holds the directory git runs in, the git directory it names, and where the system and global files lie.
++type configLayout struct {
++	root, dir, gitDir string
++	sources           dotgit.ConfigSources
++	env               []string
++}
++
++// newConfigLayout places the system file, the XDG global file and the home global file under root, none of them written.
++func newConfigLayout(root string) configLayout {
++	home, xdg, system := filepath.Join(root, "home"), filepath.Join(root, "xdg"), filepath.Join(root, "system.gitconfig")
++	return configLayout{
++		root: root,
++		sources: dotgit.ConfigSources{
++			System: system,
++			Global: []string{filepath.Join(xdg, "git", "config"), filepath.Join(home, ".gitconfig")},
++			Home:   home,
++		},
++		env: []string{"GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_SYSTEM=" + system, "HOME=" + home, "XDG_CONFIG_HOME=" + xdg},
++	}
++}
++
++// appendFile appends content to the file at path, creating it and its directory first.
++func appendFile(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	file, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer file.Close()
++	if _, err := file.WriteString(content); err != nil {
++		t.Fatal(err)
++	}
++}
++
++// writeRepository lays out a git directory at gitDir and returns its config file's path.
++// Its HEAD names main, and its config holds the core section git init writes.
++// The rows write their repositories this way so that git runs only for the listing each row compares against.
++func writeRepository(t *testing.T, gitDir string, bare bool) string {
++	t.Helper()
++	appendFile(t, filepath.Join(gitDir, "HEAD"), "ref: refs/heads/main\n")
++	for _, name := range []string{"objects", "refs"} {
++		if err := os.MkdirAll(filepath.Join(gitDir, name), 0o755); err != nil {
++			t.Fatal(err)
++		}
++	}
++	config := filepath.Join(gitDir, "config")
++	appendFile(t, config, "[core]\n\trepositoryformatversion = 0\n\tbare = "+strconv.FormatBool(bare)+"\n")
++	return config
++}
++
++// includeIf renders an includeIf section that includes a file setting cond.<name>, and writes that file under root.
++func includeIf(t *testing.T, root, condition, name string) string {
++	t.Helper()
++	included := filepath.Join(root, "inc", name+".inc")
++	appendFile(t, included, "[cond]\n\t"+name+" = yes\n")
++	return "[includeIf \"" + condition + "\"]\n\tpath = " + included + "\n"
++}
++
++// gitConfigListing lists the config git sees in the layout's directory, as entries with no file.
++func gitConfigListing(t *testing.T, layout configLayout) []dotgit.ConfigEntry {
++	t.Helper()
++	var args []string
++	if layout.gitDir != "" {
++		args = append(args, "--git-dir="+layout.gitDir)
++	}
++	out, code := gitkit.GitWithEnv(t, layout.dir, layout.env, append(args, "config", "--list", "--show-scope", "-z")...)
++	if code != 0 {
++		t.Fatalf("git config --list in %s: exit %d", layout.dir, code)
++	}
++	fields := strings.Split(out, "\x00")
++	var entries []dotgit.ConfigEntry
++	for i := 0; i+1 < len(fields); i += 2 {
++		key, value, hasValue := strings.Cut(fields[i+1], "\n")
++		entries = append(entries, dotgit.ConfigEntry{Scope: fields[i], Key: key, Value: value, HasValue: hasValue})
++	}
++	return entries
++}
++
++// TestListConfig_MatchesGit lists the config of each layout in process and compares it with git's own listing.
++// The rows cover the file syntax, includes, the gitdir and onbranch conditions and a linked worktree's own config.
++// They also cover a bare repository found from inside it or named by its git directory, and a directory in no repository.
++// present and absent name keys an included file sets, so each row pins which includes took effect.
++// A row with refused set holds a construct only git answers, and its read must fail with ErrConfigUnsupported.
++func TestListConfig_MatchesGit(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	initRepository := func(t *testing.T, layout *configLayout, name string) string {
++		t.Helper()
++		layout.dir = filepath.Join(layout.root, name)
++		return writeRepository(t, filepath.Join(layout.dir, ".git"), false)
++	}
++	initBare := func(t *testing.T, layout *configLayout) string {
++		t.Helper()
++		bare := filepath.Join(layout.root, "bare.git")
++		appendFile(t, writeRepository(t, bare, true), "[bare]\n\tkey = yes\n")
++		return bare
++	}
++	tests := []struct {
++		name            string
++		build           func(t *testing.T, layout *configLayout)
++		present, absent []string
++		refused         bool
++	}{
++		{
++			name: "TheSyntaxOfAFile",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				appendFile(t, local, "# a comment\n; another\n"+
++					"[Section \"Sub \\\"Quoted\\\" \\\\ Sec\"]\n"+
++					"\tKey-One = plain  value  # trailing comment\n"+
++					"\tquoted = \"  spaced \\\"inner\\\" ; kept \"\n"+
++					"\tescapes = tab\\there\\nnewline back\\\\slash\n"+
++					"\tcontinued = first \\\nsecond\n"+
++					"\tnovalue\n\tempty =\n"+
++					"[legacy.SubSection]\n\tMixed = Case\n"+
++					"[first] a = 1\n[second]\n\tb = \"x\"y\"z\"\n")
++				appendFile(t, layout.sources.System, "[crlf]\r\n\tkey = value\r\n")
++				appendFile(t, layout.sources.Global[0], "\xef\xbb\xbf[bom]\n\tkey = v\n")
++			},
++			present: []string{"legacy.subsection.mixed", "first.a", "crlf.key", "bom.key"},
++		},
++		{
++			name: "IncludesInPlace",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				appendFile(t, layout.sources.Global[1], "[include]\n\tpath = ~/home.inc\n")
++				appendFile(t, filepath.Join(layout.sources.Home, "home.inc"), "[from]\n\thome = yes\n")
++				absolute := filepath.Join(layout.root, "abs.inc")
++				appendFile(t, absolute, "[from]\n\tabs = yes\n")
++				appendFile(t, local, "[include]\n\tpath = rel.inc\n\tpath = missing.inc\n\tpath = "+absolute+"\n[after]\n\tkey = yes\n")
++				appendFile(t, filepath.Join(layout.dir, ".git", "rel.inc"), "[from]\n\trel = yes\n[include]\n\tpath = nested/inner.inc\n")
++				appendFile(t, filepath.Join(layout.dir, ".git", "nested", "inner.inc"), "[from]\n\tnested = yes\n")
++			},
++			present: []string{"from.home", "from.rel", "from.nested", "from.abs", "after.key"},
++		},
++		{
++			name: "GitdirConditions",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "Repo")
++				root := layout.root
++				appendFile(t, local, includeIf(t, root, "gitdir:"+root+"/Repo/", "trailing")+
++					includeIf(t, root, "gitdir:Repo/.git", "relative")+
++					includeIf(t, root, "gitdir:"+root+"/R?po/.git", "question")+
++					includeIf(t, root, "gitdir:"+root+"/[P-S]epo/.git", "bracket")+
++					includeIf(t, root, "gitdir:"+root+"/[!R]epo/.git", "negated")+
++					includeIf(t, root, "gitdir:"+root+"/*/.git", "star")+
++					includeIf(t, root, "gitdir:"+root+"/**/.git", "starstar")+
++					includeIf(t, root, "gitdir/i:**/REPO/.GIT", "fold")+
++					includeIf(t, root, "gitdir:**/REPO/.GIT", "cased")+
++					includeIf(t, root, "gitdir:"+root+"/other/", "other")+
++					includeIf(t, root, "unknown:anything", "unknown"))
++				appendFile(t, layout.sources.System, includeIf(t, root, "gitdir:./Repo/", "dotslash"))
++			},
++			present: []string{"cond.trailing", "cond.relative", "cond.question", "cond.bracket", "cond.star", "cond.starstar", "cond.fold", "cond.dotslash"},
++			absent:  []string{"cond.negated", "cond.cased", "cond.other", "cond.unknown"},
++		},
++		{
++			name: "OnbranchConditions",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				if err := os.WriteFile(filepath.Join(layout.dir, ".git", "HEAD"), []byte("ref: refs/heads/feat/x\n"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++				appendFile(t, local, includeIf(t, layout.root, "onbranch:main", "main")+
++					includeIf(t, layout.root, "onbranch:feat/", "feat")+
++					includeIf(t, layout.root, "onbranch:feat/*", "featstar")+
++					includeIf(t, layout.root, "onbranch:feat", "bare"))
++			},
++			present: []string{"cond.feat", "cond.featstar"},
++			absent:  []string{"cond.main", "cond.bare"},
++		},
++		{
++			name: "ALinkedWorktreesOwnConfig",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				linked := filepath.Join(layout.root, "linked")
++				admin := filepath.Join(layout.dir, ".git", "worktrees", "linked")
++				appendFile(t, filepath.Join(admin, "HEAD"), "ref: refs/heads/linked\n")
++				appendFile(t, filepath.Join(admin, "commondir"), "../..\n")
++				appendFile(t, filepath.Join(admin, "gitdir"), filepath.Join(linked, ".git")+"\n")
++				appendFile(t, filepath.Join(linked, ".git"), "gitdir: "+admin+"\n")
++				appendFile(t, filepath.Join(admin, "config.worktree"), "[wt]\n\town = yes\n")
++				appendFile(t, local, "[extensions]\n\tworktreeConfig = true\n"+includeIf(t, layout.root, "gitdir:**/worktrees/linked", "linked"))
++				layout.dir = filepath.Join(linked, "sub")
++				if err := os.MkdirAll(layout.dir, 0o755); err != nil {
++					t.Fatal(err)
++				}
++			},
++			present: []string{"wt.own", "cond.linked"},
++		},
++		{
++			name: "ABareRepositoryFoundFromInside",
++			build: func(t *testing.T, layout *configLayout) {
++				layout.dir = filepath.Join(initBare(t, layout), "refs")
++			},
++			present: []string{"bare.key"},
++		},
++		{
++			name: "ABareRepositoryNamedByItsGitDir",
++			build: func(t *testing.T, layout *configLayout) {
++				layout.dir, layout.gitDir = initBare(t, layout), "."
++			},
++			present: []string{"bare.key"},
++		},
++		{
++			name: "ADirectoryInNoRepository",
++			build: func(t *testing.T, layout *configLayout) {
++				layout.dir = filepath.Join(layout.root, "plain")
++				if err := os.MkdirAll(layout.dir, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				appendFile(t, layout.sources.System, "[sys]\n\tkey = yes\n")
++				appendFile(t, layout.sources.Global[0], "[xdg]\n\tkey = yes\n")
++				appendFile(t, layout.sources.Global[1], "[home]\n\tkey = yes\n")
++			},
++			present: []string{"sys.key", "xdg.key", "home.key"},
++		},
++		{
++			name: "ACeilingStopsTheWalk",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				appendFile(t, local, "[local]\n\tkey = yes\n")
++				ceiling := filepath.Join(layout.dir, "sub")
++				layout.dir = filepath.Join(ceiling, "deeper")
++				if err := os.MkdirAll(layout.dir, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				layout.sources.Ceilings = []string{ceiling}
++				layout.env = append(layout.env, "GIT_CEILING_DIRECTORIES="+ceiling)
++			},
++			absent: []string{"local.key"},
++		},
++		{
++			name: "AHasconfigConditionIsLeftToGit",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				appendFile(t, local, includeIf(t, layout.root, "hasconfig:remote.*.url:https://example.org/**", "remote"))
++			},
++			refused: true,
++		},
++		{
++			name: "ATabBetweenWordsIsLeftToGit",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				appendFile(t, local, "[words]\n\tkey = one\ttwo\n")
++			},
++			refused: true,
++		},
++		{
++			name: "AFileGitRefusesIsLeftToGit",
++			build: func(t *testing.T, layout *configLayout) {
++				local := initRepository(t, layout, "repo")
++				appendFile(t, local, "[broken\n")
++			},
++			refused: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root, err := filepath.EvalSymlinks(t.TempDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			layout := newConfigLayout(root)
++			tt.build(t, &layout)
++
++			listing, err := dotgit.ListConfig(layout.dir, layout.gitDir, layout.sources)
++			if tt.refused {
++				if !errors.Is(err, dotgit.ErrConfigUnsupported) {
++					t.Fatalf("ListConfig(%s) = %v; want ErrConfigUnsupported", layout.dir, err)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("ListConfig(%s) = %v; want nil", layout.dir, err)
++			}
++			var got []dotgit.ConfigEntry
++			var keys []string
++			for _, entry := range listing.Entries {
++				got = append(got, dotgit.ConfigEntry{Scope: entry.Scope, Key: entry.Key, Value: entry.Value, HasValue: entry.HasValue})
++				keys = append(keys, entry.Key)
++			}
++			if diff := cmp.Diff(gitConfigListing(t, layout), got); diff != "" {
++				t.Errorf("ListConfig(%s) mismatch with git (-git +ListConfig):\n%s", layout.dir, diff)
++			}
++			for _, key := range tt.present {
++				if !slices.Contains(keys, key) {
++					t.Errorf("ListConfig(%s) lacks %s; want it", layout.dir, key)
++				}
++			}
++			for _, key := range tt.absent {
++				if slices.Contains(keys, key) {
++					t.Errorf("ListConfig(%s) holds %s; want it absent", layout.dir, key)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/dotgit/configparse.go b/internal/dotgit/configparse.go
+new file mode 100644
+index 000000000..277c7db8c
+--- /dev/null
++++ b/internal/dotgit/configparse.go
+@@ -0,0 +1,342 @@
++// configparse.go parses one git config file as git reads it, and keeps each file's parse for one call.
++// It also reads a config boolean and splits a key into its section, subsection and variable.
++
++package dotgit
++
++import (
++	"bytes"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"strconv"
++	"strings"
++	"syscall"
++)
++
++// configLine is one key a config file sets, before any include is followed.
++// key is the section and variable lower-cased, with the subsection as written between them.
++// hasValue is unset for a key written with no `=`, which git reads as true.
++type configLine struct {
++	key, value string
++	hasValue   bool
++}
++
++// errConfigSyntax is wrapped by every parse failure: content git refuses as a bad config line.
++var errConfigSyntax = errors.New("bad config line")
++
++// utf8BOM is the byte order mark git skips at the start of a config file.
++const utf8BOM = "\xef\xbb\xbf"
++
++// configScanner reads a config file's bytes one at a time, as git does.
++// A CRLF reads as one newline, and the end of the content reads as a newline with eof set.
++// readsApart is set once the content holds a construct git releases read differently.
++type configScanner struct {
++	content    []byte
++	at         int
++	eof        bool
++	readsApart bool
++}
++
++// next returns the next byte.
++func (s *configScanner) next() byte {
++	if s.at >= len(s.content) {
++		s.eof = true
++		return '\n'
++	}
++	c := s.content[s.at]
++	s.at++
++	if c == '\r' && s.at < len(s.content) && s.content[s.at] == '\n' {
++		s.at++
++		return '\n'
++	}
++	return c
++}
++
++// parseConfig parses the content of one config file into the keys it sets, in order.
++// It fails for content git refuses.
++// Content git accepts but its releases read differently parses with readsApart set:
++// an unquoted value with whitespace other than a space between its words, and a NUL byte.
++func parseConfig(content []byte) (configFileParse, error) {
++	if rest, found := bytes.CutPrefix(content, []byte(utf8BOM)); found {
++		content = rest
++	} else if len(content) > 0 && content[0] == utf8BOM[0] {
++		return configFileParse{}, fmt.Errorf("%w: a partial byte order mark", errConfigSyntax)
++	}
++	s := &configScanner{content: content, readsApart: bytes.IndexByte(content, 0) >= 0}
++	var lines []configLine
++	base := ""
++	comment := false
++	for {
++		c := s.next()
++		switch {
++		case c == '\n':
++			if s.eof {
++				return configFileParse{lines: lines, readsApart: s.readsApart}, nil
++			}
++			comment = false
++		case comment, isConfigSpace(c):
++		case c == '#', c == ';':
++			comment = true
++		case c == '[':
++			header, err := s.sectionHeader()
++			if err != nil {
++				return configFileParse{}, err
++			}
++			base = header + "."
++		case !isASCIILetter(c):
++			return configFileParse{}, fmt.Errorf("%w: %q opens no key", errConfigSyntax, c)
++		case base == "":
++			return configFileParse{}, fmt.Errorf("%w: a key before any section", errConfigSyntax)
++		default:
++			line, err := s.keyLine(base, c)
++			if err != nil {
++				return configFileParse{}, err
++			}
++			lines = append(lines, line)
++		}
++	}
++}
++
++// sectionHeader reads a section header after its `[`, and returns the section, with its subsection when it has one.
++// A `[section "subsection"]` keeps the subsection as written, its backslashes escaping the next byte.
++// A `[section.subsection]` lower-cases the whole name.
++func (s *configScanner) sectionHeader() (string, error) {
++	var name []byte
++	for {
++		c := s.next()
++		switch {
++		case s.eof:
++			return "", fmt.Errorf("%w: an unclosed section header", errConfigSyntax)
++		case c == ']':
++			if len(name) == 0 {
++				return "", fmt.Errorf("%w: an empty section header", errConfigSyntax)
++			}
++			return string(name), nil
++		case isConfigSpace(c):
++			return s.subsectionHeader(name, c)
++		case !isConfigKeyByte(c) && c != '.':
++			return "", fmt.Errorf("%w: %q in a section name", errConfigSyntax, c)
++		}
++		name = append(name, lowerASCII(c))
++	}
++}
++
++// subsectionHeader reads the quoted subsection of a header whose section is name, from the whitespace c after the name.
++func (s *configScanner) subsectionHeader(name []byte, c byte) (string, error) {
++	incomplete := fmt.Errorf("%w: an incomplete section header", errConfigSyntax)
++	for {
++		if c == '\n' {
++			return "", incomplete
++		}
++		c = s.next()
++		if !isConfigSpace(c) {
++			break
++		}
++	}
++	if c != '"' {
++		return "", fmt.Errorf("%w: a section header whose subsection is unquoted", errConfigSyntax)
++	}
++	name = append(name, '.')
++	for {
++		c = s.next()
++		if c == '\n' {
++			return "", incomplete
++		}
++		if c == '"' {
++			break
++		}
++		if c == '\\' {
++			if c = s.next(); c == '\n' {
++				return "", incomplete
++			}
++		}
++		name = append(name, c)
++	}
++	if s.next() != ']' {
++		return "", fmt.Errorf("%w: a section header that does not close after its subsection", errConfigSyntax)
++	}
++	return string(name), nil
++}
++
++// keyLine reads a key whose first byte is first, and its value when an `=` follows, under the section base.
++func (s *configScanner) keyLine(base string, first byte) (configLine, error) {
++	name := []byte{lowerASCII(first)}
++	c := s.next()
++	for !s.eof && isConfigKeyByte(c) {
++		name = append(name, lowerASCII(c))
++		c = s.next()
++	}
++	for c == ' ' || c == '\t' {
++		c = s.next()
++	}
++	line := configLine{key: base + string(name)}
++	if c == '\n' {
++		return line, nil
++	}
++	if c != '=' {
++		return configLine{}, fmt.Errorf("%w: key %s is followed by %q, not =", errConfigSyntax, line.key, c)
++	}
++	value, err := s.value()
++	if err != nil {
++		return configLine{}, fmt.Errorf("key %s: %w", line.key, err)
++	}
++	line.value, line.hasValue = value, true
++	return line, nil
++}
++
++// value reads a value up to the end of its line.
++// Leading and trailing whitespace outside quotes is dropped, and a `#` or `;` outside quotes opens a comment.
++// Double quotes are dropped, and a backslash escapes a newline, t, b, n, a backslash or a double quote.
++// A whitespace byte other than a space between two words of an unquoted value is kept, and sets readsApart.
++func (s *configScanner) value() (string, error) {
++	var value []byte
++	quote, comment := false, false
++	// pending counts the unquoted whitespace bytes kept since the last other byte; they are dropped at the end of the line.
++	pending, pendingOther := 0, false
++	for {
++		c := s.next()
++		if c == '\n' {
++			if quote {
++				return "", fmt.Errorf("%w: an unclosed quote", errConfigSyntax)
++			}
++			return string(value[:len(value)-pending]), nil
++		}
++		if comment {
++			continue
++		}
++		if isConfigSpace(c) && !quote {
++			if len(value) > 0 {
++				value = append(value, c)
++				pending++
++				pendingOther = pendingOther || c != ' '
++			}
++			continue
++		}
++		if !quote && (c == ';' || c == '#') {
++			comment = true
++			continue
++		}
++		if pendingOther {
++			s.readsApart = true
++		}
++		pending, pendingOther = 0, false
++		switch c {
++		case '\\':
++			c = s.next()
++			switch c {
++			case '\n':
++				continue
++			case 't':
++				c = '\t'
++			case 'b':
++				c = '\b'
++			case 'n':
++				c = '\n'
++			case '\\', '"':
++			default:
++				return "", fmt.Errorf("%w: an unknown escape \\%c", errConfigSyntax, c)
++			}
++		case '"':
++			quote = !quote
++			continue
++		}
++		value = append(value, c)
++	}
++}
++
++// isConfigSpace reports whether c is whitespace as git's config reader sees it.
++func isConfigSpace(c byte) bool {
++	switch c {
++	case ' ', '\t', '\n', '\v', '\f', '\r':
++		return true
++	}
++	return false
++}
++
++// isConfigKeyByte reports whether c may stand in a key or a section name: a letter, a digit or a dash.
++func isConfigKeyByte(c byte) bool {
++	return isASCIILetter(c) || ('0' <= c && c <= '9') || c == '-'
++}
++
++// isASCIILetter reports whether c is an ASCII letter.
++func isASCIILetter(c byte) bool {
++	return ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
++}
++
++// ParseConfigBool reads a config boolean as git does.
++// A key written with no value is true.
++// true, yes and on are true, and false, no, off and the empty value are false, in any case.
++// A decimal integer is true unless it is zero.
++// It fails for any other value, which git refuses.
++func ParseConfigBool(value string, hasValue bool) (bool, error) {
++	if !hasValue {
++		return true, nil
++	}
++	switch strings.ToLower(value) {
++	case "true", "yes", "on":
++		return true, nil
++	case "false", "no", "off", "":
++		return false, nil
++	}
++	number, err := strconv.ParseInt(value, 10, 64)
++	if err != nil {
++		return false, fmt.Errorf("dotgit: %q is no config boolean", value)
++	}
++	return number != 0, nil
++}
++
++// SplitConfigKey splits a key as a config listing spells it into its section, subsection and variable.
++// The section runs to the first dot and the variable from the last.
++// hasSubsection is set when a subsection stands between them.
++func SplitConfigKey(key string) (section, subsection, variable string, hasSubsection bool) {
++	first, last := strings.IndexByte(key, '.'), strings.LastIndexByte(key, '.')
++	if first < 0 {
++		return key, "", "", false
++	}
++	if first == last {
++		return key[:first], "", key[last+1:], false
++	}
++	return key[:first], key[first+1 : last], key[last+1:], true
++}
++
++// configFileParse is the parse of one config file.
++// readsApart is set for a file holding a construct git accepts but its releases read differently,
++// so a listing of the config leaves such a file to git.
++// A read of a few settings the construct cannot reach ignores it.
++type configFileParse struct {
++	lines      []configLine
++	readsApart bool
++}
++
++// configParseCache keeps the parse of each config file one call read, by its path.
++// It is not safe for concurrent use, and a call makes its own.
++type configParseCache map[string]configFileParse
++
++// readConfigFile returns the keys the config file at path sets, following no include.
++// found is false for a path that names no file, which git skips.
++// The parse is kept in cache, so a file one call reaches twice, as through two includes, is parsed once.
++// It fails with the read error, or for content parseConfig refuses.
++func readConfigFile(path string, cache configParseCache) (parse configFileParse, found bool, err error) {
++	if kept, keptFound := cache[path]; keptFound {
++		return kept, true, nil
++	}
++	content, err := os.ReadFile(path)
++	if isMissing(err) {
++		return configFileParse{}, false, nil
++	}
++	if err != nil {
++		return configFileParse{}, false, err
++	}
++	parse, err = parseConfig(content)
++	if err != nil {
++		return configFileParse{}, true, fmt.Errorf("dotgit: %s: %w", path, err)
++	}
++	cache[path] = parse
++	return parse, true, nil
++}
++
++// isMissing reports whether err says a path names no file, as git's skip of an absent config file reads it.
++func isMissing(err error) bool {
++	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR)
++}
+diff --git a/internal/dotgit/doc.go b/internal/dotgit/doc.go
+index cb2e4ca88..7c467e25a 100644
+--- a/internal/dotgit/doc.go
++++ b/internal/dotgit/doc.go
+@@ -1,4 +1,4 @@
+-// Package dotgit reads a directory's `.git` entry, and a repository's worktree list, in-process.
++// Package dotgit reads a directory's `.git` entry, a repository's worktree list and the config git sees, in-process.
+ // It yields the git dir, the common dir, whether they form a usable repository, the worktree root above a path,
+ // and the worktrees `git worktree list --porcelain` reports.
+ // It names the paths of a repository's git data whose content makes git run a program:
+@@ -19,4 +19,9 @@
+ // ListWorktrees matches `git worktree list --porcelain` from git 2.43 on and starts no git process.
+ // A repository whose `extensions.refStorage` is not `files` keeps no ref files.
+ // ListWorktrees refuses it with ErrRefStorage, and the caller asks git.
++//
++// ListConfig lists the config git sees in a directory, as `git config --list --show-scope` lists it, and starts no git.
++// It reads the system, global, repository and worktree files in git's order.
++// It follows includes and the gitdir and onbranch conditions of an includeIf.
++// Wherever git's answer could differ from the read, it fails with ErrConfigUnsupported and the caller asks git.
+ package dotgit
+diff --git a/internal/dotgit/wildmatch.go b/internal/dotgit/wildmatch.go
+new file mode 100644
+index 000000000..6fcdfe281
+--- /dev/null
++++ b/internal/dotgit/wildmatch.go
+@@ -0,0 +1,236 @@
++// wildmatch.go matches a path against a glob as git's wildmatch does with WM_PATHNAME.
++// The gitdir and onbranch conditions of a config include match through it.
++
++package dotgit
++
++import (
++	"errors"
++	"strings"
++)
++
++// errGlobClass marks a glob holding a named character class, such as [:alpha:], which this matcher leaves to git.
++var errGlobClass = errors.New("a glob holds a named character class")
++
++// The outcomes of one match attempt, as git's wildmatch names them.
++// An abort tells the callers above it how far up a failed match stops trying.
++const (
++	globMatch = iota
++	globNoMatch
++	globAbortAll
++	globAbortToStarStar
++	globClass
++)
++
++// matchGlob reports whether text matches pattern as git's wildmatch does with WM_PATHNAME.
++// With fold set it matches as WM_CASEFOLD adds.
++// A `*` and a `?` match no slash, and a `**` between slashes matches any number of directories.
++// A bracket matches one byte of a set, and a backslash makes the next byte literal.
++// It fails with errGlobClass for a named character class it meets.
++func matchGlob(pattern, text string, fold bool) (bool, error) {
++	switch matchGlobFrom(pattern, 0, text, 0, fold) {
++	case globMatch:
++		return true, nil
++	case globClass:
++		return false, errGlobClass
++	}
++	return false, nil
++}
++
++// matchGlobFrom matches pattern from pi against text from ti, as one call of git's dowild does.
++// Its `**/` rule reads the pattern's start as pi.
++func matchGlobFrom(pattern string, pi int, text string, ti int, fold bool) int {
++	start := pi
++	for ; pi < len(pattern); pi, ti = pi+1, ti+1 {
++		pc := pattern[pi]
++		if ti >= len(text) && pc != '*' {
++			return globAbortAll
++		}
++		var tc byte
++		if ti < len(text) {
++			tc = text[ti]
++		}
++		if fold {
++			tc, pc = lowerASCII(tc), lowerASCII(pc)
++		}
++		switch pc {
++		case '\\':
++			pi++
++			if pi >= len(pattern) || tc != pattern[pi] {
++				return globNoMatch
++			}
++		default:
++			if tc != pc {
++				return globNoMatch
++			}
++		case '?':
++			if tc == '/' {
++				return globNoMatch
++			}
++		case '*':
++			outcome, nextPattern, nextText, done := matchGlobStar(pattern, start, pi, text, ti, tc, fold)
++			if done {
++				return outcome
++			}
++			pi, ti = nextPattern, nextText
++		case '[':
++			outcome, next := matchGlobBracket(pattern, pi, tc, fold)
++			if outcome != globMatch {
++				return outcome
++			}
++			pi = next
++		}
++	}
++	if ti < len(text) {
++		return globNoMatch
++	}
++	return globMatch
++}
++
++// matchGlobStar matches the star at pi, with tc the text byte at ti, for a call whose pattern starts at start.
++// done reports an outcome for the whole call.
++// Otherwise a lone star matched up to the next slash:
++// the call goes on with the pattern's slash at nextPattern against the text's slash at nextText.
++func matchGlobStar(pattern string, start, pi int, text string, ti int, tc byte, fold bool) (outcome, nextPattern, nextText int, done bool) {
++	matchSlash := false
++	pi++
++	if pi < len(pattern) && pattern[pi] == '*' {
++		before := pi - 2
++		for pi++; pi < len(pattern) && pattern[pi] == '*'; pi++ {
++		}
++		slashAfter := pi >= len(pattern) || pattern[pi] == '/' || (pattern[pi] == '\\' && pi+1 < len(pattern) && pattern[pi+1] == '/')
++		if (before < start || pattern[before] == '/') && slashAfter {
++			if pi < len(pattern) && pattern[pi] == '/' {
++				if rest := matchGlobFrom(pattern, pi+1, text, ti, fold); rest == globMatch || rest == globClass {
++					return rest, 0, 0, true
++				}
++			}
++			matchSlash = true
++		}
++	}
++	if pi >= len(pattern) {
++		if !matchSlash && strings.IndexByte(text[ti:], '/') >= 0 {
++			return globNoMatch, 0, 0, true
++		}
++		return globMatch, 0, 0, true
++	}
++	if !matchSlash && pattern[pi] == '/' {
++		slash := strings.IndexByte(text[ti:], '/')
++		if slash < 0 {
++			return globNoMatch, 0, 0, true
++		}
++		return 0, pi, ti + slash, false
++	}
++	for ti < len(text) {
++		if !isGlobSpecial(pattern[pi]) {
++			literal := pattern[pi]
++			if fold {
++				literal = lowerASCII(literal)
++			}
++			for tc = 0; ti < len(text); ti++ {
++				tc = text[ti]
++				if !matchSlash && tc == '/' {
++					break
++				}
++				if fold {
++					tc = lowerASCII(tc)
++				}
++				if tc == literal {
++					break
++				}
++			}
++			if ti >= len(text) {
++				tc = 0
++			}
++			if tc != literal {
++				if matchSlash {
++					return globAbortAll, 0, 0, true
++				}
++				return globAbortToStarStar, 0, 0, true
++			}
++		}
++		matched := matchGlobFrom(pattern, pi, text, ti, fold)
++		if matched != globNoMatch {
++			if !matchSlash || matched != globAbortToStarStar {
++				return matched, 0, 0, true
++			}
++		} else if !matchSlash && tc == '/' {
++			return globAbortToStarStar, 0, 0, true
++		}
++		ti++
++		tc = 0
++		if ti < len(text) {
++			tc = text[ti]
++		}
++	}
++	return globAbortAll, 0, 0, true
++}
++
++// matchGlobBracket matches the bracket opening at pi against the text byte tc.
++// It returns globMatch with next at the bracket's closing `]` when tc is in the set, or the outcome that ends the call.
++func matchGlobBracket(pattern string, pi int, tc byte, fold bool) (outcome, next int) {
++	at := func(i int) byte {
++		if i < len(pattern) {
++			return pattern[i]
++		}
++		return 0
++	}
++	pi++
++	pc := at(pi)
++	if pc == '^' {
++		pc = '!'
++	}
++	negated := pc == '!'
++	if negated {
++		pi++
++		pc = at(pi)
++	}
++	var previous byte
++	matched := false
++	for {
++		switch {
++		case pc == 0:
++			return globAbortAll, 0
++		case pc == '\\':
++			pi++
++			if pc = at(pi); pc == 0 {
++				return globAbortAll, 0
++			}
++			if tc == pc {
++				matched = true
++			}
++		case pc == '-' && previous != 0 && at(pi+1) != 0 && at(pi+1) != ']':
++			pi++
++			pc = at(pi)
++			if pc == '\\' {
++				pi++
++				if pc = at(pi); pc == 0 {
++					return globAbortAll, 0
++				}
++			}
++			if previous <= tc && tc <= pc {
++				matched = true
++			} else if upper := tc - 'a' + 'A'; fold && 'a' <= tc && tc <= 'z' && previous <= upper && upper <= pc {
++				matched = true
++			}
++			pc = 0
++		case pc == '[' && at(pi+1) == ':':
++			return globClass, 0
++		case tc == pc:
++			matched = true
++		}
++		previous = pc
++		pi++
++		if pc = at(pi); pc == ']' {
++			break
++		}
++	}
++	if matched == negated || tc == '/' {
++		return globNoMatch, 0
++	}
++	return globMatch, pi
++}
++
++// isGlobSpecial reports whether c has a meaning of its own in a glob.
++func isGlobSpecial(c byte) bool {
++	return c == '*' || c == '?' || c == '[' || c == '\\'
++}
+diff --git a/internal/dotgit/worktrees.go b/internal/dotgit/worktrees.go
+index 3fafef9c1..09d125b3e 100644
+--- a/internal/dotgit/worktrees.go
++++ b/internal/dotgit/worktrees.go
+@@ -337,76 +337,36 @@ func (c repositoryConfig) zeroSHA() string {
+ 
+ // readRepositoryConfig reads the settings repositoryConfig holds from commonDir's `config` file.
+ // A missing file leaves every setting unset.
+-// It reads `key = value` lines under `[core]` and `[extensions]`, the last assignment winning, and follows no include.
++// It reads the keys the file itself sets, the last assignment winning, and follows no include.
++// The settings are words and booleans, which a construct git releases read differently cannot change.
++// It fails for a file git refuses, or a boolean setting git cannot read.
+ func readRepositoryConfig(commonDir string) (repositoryConfig, error) {
+ 	var config repositoryConfig
+-	path := filepath.Join(commonDir, "config")
+-	content, err := os.ReadFile(path)
+-	if errors.Is(err, fs.ErrNotExist) {
+-		return config, nil
+-	}
++	path := filepath.Join(commonDir, configFileName)
++	parse, _, err := readConfigFile(path, configParseCache{})
+ 	if err != nil {
+ 		return config, fmt.Errorf("dotgit: read %s: %w", path, err)
+ 	}
+-
+-	section := ""
+-	for _, line := range strings.Split(string(content), "\n") {
+-		line = strings.TrimSpace(stripConfigComment(line))
+-		if rest, ok := strings.CutPrefix(line, "["); ok {
+-			header, after, closed := strings.Cut(rest, "]")
+-			if !closed {
+-				section = ""
+-				continue
+-			}
+-			// A subsection header such as `remote "origin"` keeps its quoted part, so it names no section read here.
+-			section = strings.ToLower(strings.TrimSpace(header))
+-			line = strings.TrimSpace(after)
+-		}
+-		if line == "" {
+-			continue
+-		}
+-		key, value, hasValue := strings.Cut(line, "=")
+-		value = strings.ToLower(strings.Trim(strings.TrimSpace(value), `"`))
+-		switch section + "." + strings.ToLower(strings.TrimSpace(key)) {
++	for _, line := range parse.lines {
++		var flag *bool
++		switch line.key {
+ 		case "core.bare":
+-			config.bare = configBool(value, hasValue)
++			flag = &config.bare
+ 		case "core.ignorecase":
+-			config.ignoreCase = configBool(value, hasValue)
++			flag = &config.ignoreCase
++		case "extensions.worktreeconfig":
++			flag = &config.worktreeConfig
+ 		case "extensions.refstorage":
+-			config.refStorage = value
++			config.refStorage = strings.ToLower(line.value)
+ 		case "extensions.objectformat":
+-			config.objectFormat = value
+-		case "extensions.worktreeconfig":
+-			config.worktreeConfig = configBool(value, hasValue)
++			config.objectFormat = strings.ToLower(line.value)
+ 		}
+-	}
+-	return config, nil
+-}
+-
+-// stripConfigComment cuts line at the first `#` or `;` outside double quotes.
+-func stripConfigComment(line string) string {
+-	quoted := false
+-	for i := 0; i < len(line); i++ {
+-		switch line[i] {
+-		case '"':
+-			quoted = !quoted
+-		case '#', ';':
+-			if !quoted {
+-				return line[:i]
+-			}
++		if flag == nil {
++			continue
++		}
++		if *flag, err = ParseConfigBool(line.value, line.hasValue); err != nil {
++			return config, fmt.Errorf("dotgit: %s sets %s: %w", path, line.key, err)
+ 		}
+ 	}
+-	return line
+-}
+-
+-// configBool reads a lower-cased git boolean; a key with no `=` is true, as git reads it.
+-func configBool(value string, hasValue bool) bool {
+-	if !hasValue {
+-		return true
+-	}
+-	switch value {
+-	case "true", "yes", "on", "1":
+-		return true
+-	}
+-	return false
++	return config, nil
+ }
+diff --git a/internal/dotgit/worktrees_test.go b/internal/dotgit/worktrees_test.go
+index 190637d90..464752e99 100644
+--- a/internal/dotgit/worktrees_test.go
++++ b/internal/dotgit/worktrees_test.go
+@@ -75,6 +75,15 @@ func TestListWorktrees(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "a config value git accepts with a tab between words does not stop the listing",
++			build: func(t *testing.T, root string) (string, []Worktree) {
++				mainRepository(t, filepath.Join(root, "repo"), "[alias]\n\tlg = log\t--oneline\n")
++				return filepath.Join(root, "repo"), []Worktree{
++					{Path: filepath.Join(root, "repo"), Head: commitA, Branch: "refs/heads/main"},
++				}
++			},
++		},
+ 		{
+ 			name: "linked worktrees follow sorted by path with branch, detached, locked and prunable entries",
+ 			build: func(t *testing.T, root string) (string, []Worktree) {
+diff --git a/internal/gitexec/confine.go b/internal/gitexec/confine.go
+index fe133a3ad..a2b817425 100644
+--- a/internal/gitexec/confine.go
++++ b/internal/gitexec/confine.go
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 	"sync/atomic"
+ 
++	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+@@ -114,7 +115,7 @@ func confinedArgs(args []string, cwd string) ([]string, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	overrides, err := repoOverrides.overridesFor(cwd)
++	overrides, err := repoConfigs.overridesFor(cwd)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -140,23 +141,20 @@ func withNoDiffPrograms(args []string) []string {
+ 	return slices.Concat(args[:at+1], flags, args[at+1:])
+ }
+ 
+-// configEntry is one entry of `git config --list --show-scope --show-origin -z`:
+-// the scope and origin it came from, and its key as git lists it, section and variable lower-cased.
+-// An entry written with no value, which git reads as true, has hasValue unset.
+-type configEntry struct {
+-	scope, origin, key, value string
+-	hasValue                  bool
+-}
+-
+ // parseConfigList reads the entries of `git config --list --show-scope --show-origin -z` output.
+ // Each entry is a scope, an origin, and a key with its value after a newline, each ended by a NUL;
+ // a key with no newline has no value.
+-func parseConfigList(out string) []configEntry {
++// An entry whose origin is no file, such as the command line, has no file.
++func parseConfigList(out string) []dotgit.ConfigEntry {
+ 	fields := strings.Split(out, "\x00")
+-	var entries []configEntry
++	var entries []dotgit.ConfigEntry
+ 	for i := 0; i+2 < len(fields); i += 3 {
+ 		key, value, hasValue := strings.Cut(fields[i+2], "\n")
+-		entries = append(entries, configEntry{scope: fields[i], origin: fields[i+1], key: key, value: value, hasValue: hasValue})
++		file, fromFile := strings.CutPrefix(fields[i+1], configFileOrigin)
++		if !fromFile {
++			file = ""
++		}
++		entries = append(entries, dotgit.ConfigEntry{Scope: fields[i], File: file, Key: key, Value: value, HasValue: hasValue})
+ 	}
+ 	return entries
+ }
+@@ -170,19 +168,19 @@ func parseConfigList(out string) []configEntry {
+ // It fails for a key holding "=", which no -c can name.
+ // It also fails when a repository scope sets a filter's process while the trusted scopes set only its clean or smudge:
+ // git runs no clean or smudge of a filter whose process is set, even to an empty value.
+-func repositoryOverrides(entries []configEntry, getenv func(string) string) ([]string, error) {
++func repositoryOverrides(entries []dotgit.ConfigEntry, getenv func(string) string) ([]string, error) {
+ 	type keyState struct {
+-		trusted                     configEntry
++		trusted                     dotgit.ConfigEntry
+ 		neutral                     string
+ 		hasTrusted, setByRepository bool
+ 	}
+ 	var order []string
+ 	states := map[string]*keyState{}
+-	var trustedHelpers []configEntry
++	var trustedHelpers []dotgit.ConfigEntry
+ 	repositoryHelper := false
+ 	for _, entry := range entries {
+-		trusted := trustedScopes[entry.scope]
+-		if isCredentialHelper(entry.key) {
++		trusted := trustedScopes[entry.Scope]
++		if isCredentialHelper(entry.Key) {
+ 			if trusted {
+ 				trustedHelpers = append(trustedHelpers, entry)
+ 			} else {
+@@ -190,7 +188,7 @@ func repositoryOverrides(entries []configEntry, getenv func(string) string) ([]s
+ 			}
+ 			continue
+ 		}
+-		key, neutral, ok := programKey(entry.key, getenv)
++		key, neutral, ok := programKey(entry.Key, getenv)
+ 		if !ok {
+ 			continue
+ 		}
+@@ -236,7 +234,7 @@ func repositoryOverrides(entries []configEntry, getenv func(string) string) ([]s
+ 		}
+ 		value, hasValue := state.neutral, true
+ 		if state.hasTrusted {
+-			value, hasValue = state.trusted.value, state.trusted.hasValue
++			value, hasValue = state.trusted.Value, state.trusted.HasValue
+ 		}
+ 		if err := add(key, value, hasValue); err != nil {
+ 			return nil, err
+@@ -247,7 +245,7 @@ func repositoryOverrides(entries []configEntry, getenv func(string) string) ([]s
+ 			return nil, err
+ 		}
+ 		for _, helper := range trustedHelpers {
+-			if err := add(helper.key, helper.value, helper.hasValue); err != nil {
++			if err := add(helper.Key, helper.Value, helper.HasValue); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index e5903db79..248171135 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -69,8 +69,9 @@
+ //
+ // # Repository config
+ //
+-// A `git config` call, the config listing the overrides are built from and the `--version` probe start unconfined.
+-// So does the read of a remote's URL by `remote get-url`; none of the four runs a hook or a program the config names.
++// A `git config` call, a config listing git makes for the overrides and the `--version` probe start unconfined.
++// So do the `git var` that names the system config file and a read of a remote's URL by `remote get-url`;
++// none of the five runs a hook or a program the config names.
+ // Each of them, like every unwrapped spawn of the package, starts the git RealGit resolves.
+ // Every other git child starts with core.hooksPath set to lym's own hooks directory.
+ // It also starts with core.fsmonitor off and safe.bareRepository set to explicit.
+@@ -98,13 +99,32 @@
+ // A repository credential helper empties the helper list, which then gets back the operator's helpers in order.
+ // A `.gitattributes` names a filter or merge driver only by name, so it reaches no program the repository defines.
+ // A key no -c can name, one holding "=", fails the call.
+-// The config is read with one `git config --list` per directory and kept until a file it depends on changes.
+-// Bound: git cannot be told to skip an include, so an included file is read.
+-// Its program-running keys are overridden all the same.
++// Bound: an included file is read, as git reads it, and its program-running keys are overridden all the same.
+ // Bound: a key outside these is not overridden.
+ // A remote's upload-pack program and a URL rewrite to the ext transport are two such keys.
++//
++// # Config read
++//
++// The config is read in process, as `git config --list` lists it.
++// It is kept per directory until a file it depends on changes.
++// The read follows includes, the gitdir and onbranch conditions of an includeIf, and a worktree's own config.
++// A config file's parse is kept for one read, so a file reached through two includes is parsed once.
++// The system config file's place comes from the environment, or else from one `git var` per process.
++// git lists the config instead wherever its answer could differ from the read:
++// under an environment variable that adds config or changes how git finds a repository;
++// and for a hasconfig condition, a file git refuses or a repository format the read does not know.
++// RemoteURL reads a remote's URL from the same config, as `git remote get-url` prints it.
++// It runs that command for a name no config entry configures, a remote with no URL, or a URL rewrite git refuses.
++// ConfiguredRemoteURL is the in-process half alone: it starts no git.
++// It fails with ErrRemoteURLNeedsGit where RemoteURL runs git.
++// It fails so too while only git has named the system config file, which RemoteURL asks once.
++// A caller with its own runner asks git through that runner.
++// Bound: a key git refuses only where a command reads it, such as a core key written with no value, fails no read.
++// Bound: git's check of a repository's owner, and its stop at a mount point, are not followed.
++// A repository either would make git refuse or miss is read.
+ // Bound: a file rewritten in place within one tick of the file system's clock, at its old size, keeps the kept answer.
+-// Bound: a global config file created after a read is missed until a file the read depends on changes.
++// Bound: under git's own listing, a global config file created after a read is missed.
++// It is read once a file the read depends on changes.
+ //
+ // # Wrapped runs
+ //
+@@ -130,7 +150,7 @@
+ //
+ // A tenter start whose policy holds a `git_check` section registers in tenter's directory under the runtime directory.
+ // While a registration file stands there, every git child runs under `lym tenter freeze`.
+-// The exceptions are the config listing, the `--version` probe and the read of a remote's URL.
++// The exceptions are a config listing, the `git var` call, the `--version` probe and a read of a remote's URL.
+ // None of them runs a hook or a program a repository's config names,
+ // and a key planted after the listing is still met by the frozen git's check.
+ // The verb freezes and checks each start that can write what git reads in the call's directory, runs git, then thaws it.
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index b1b56a04e..04e038b5b 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -273,7 +273,8 @@ func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stder
+ // Every child gets the process environment less GIT_DIR, GIT_WORK_TREE and GIT_OPTIONAL_LOCKS, with GIT_OPTIONAL_LOCKS=0 set, and extraEnv after all of it.
+ // Every child for args but a `git config` call also starts with lym's hooks directory.
+ // It starts with the repository's program-running config overridden too.
+-// The spawns on the way start without either: the floor's `--version` probe, the config listing and `remote get-url`.
++// The spawns on the way start without either.
++// They are the floor's `--version` probe, and the config listing, `git var` and `remote get-url` where git answers.
+ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+ 	if floorErr := checkFloor(); floorErr != nil {
+ 		return "", "", -1, floorErr
+diff --git a/internal/gitexec/hostgate.go b/internal/gitexec/hostgate.go
+index c901a96d1..763671d4e 100644
+--- a/internal/gitexec/hostgate.go
++++ b/internal/gitexec/hostgate.go
+@@ -5,7 +5,6 @@ package gitexec
+ 
+ import (
+ 	"errors"
+-	"os/exec"
+ 	"strings"
+ 	"sync"
+ 	"sync/atomic"
+@@ -14,7 +13,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hostwait"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+-	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // machineHostGate is the process's gate over the machine-wide host waits, built once.
+@@ -142,26 +140,12 @@ func repositoryArg(args []string) string {
+ 
+ // configuredURL returns the URL the remote name reaches in the repository at cwd, empty when it has none.
+ // It is the push URL when push is set, and git applies the remote's pushurl and its insteadOf rewrites.
+-// It spawns git directly: the read is local, and the exec core it would go through is the one that called it.
+ func configuredURL(name, cwd string, push bool) string {
+-	logger.Debug("gitexec: spawn", "subcommand", "remote", "dir", cwd)
+-	getURL := []string{"remote", "get-url"}
+-	if push {
+-		getURL = append(getURL, "--push")
+-	}
+-	git, err := RealGit()
+-	if err != nil {
+-		return ""
+-	}
+-	cmd := exec.Command(git, append(getURL, name)...)
+-	cmd.Dir = cwd
+-	cmd.Env = childEnv(nil)
+-	proc.HideWindow(cmd)
+-	out, err := cmd.Output()
++	url, err := RemoteURL(nil, cwd, name, push)
+ 	if err != nil {
+ 		return ""
+ 	}
+-	return strings.TrimSpace(string(out))
++	return url
+ }
+ 
+ // awaitHost waits out the machine's wait on host, as far as the call's limit allows.
+diff --git a/internal/gitexec/remoteurl.go b/internal/gitexec/remoteurl.go
+new file mode 100644
+index 000000000..86ebfbe64
+--- /dev/null
++++ b/internal/gitexec/remoteurl.go
+@@ -0,0 +1,179 @@
++// remoteurl.go reads a remote's URL from the config read in process, as `git remote get-url` prints it.
++// It runs that command only where the read cannot answer as git would.
++
++package gitexec
++
++import (
++	"errors"
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++)
++
++// gitDirOption opens the global option that names a repository's git directory.
++const gitDirOption = "--git-dir="
++
++// ErrRemoteURLNeedsGit is wrapped by the failure of a read of a remote's URL that only git can answer.
++// It covers a name no config entry configures, a remote with no URL, and a config the read does not follow.
++var ErrRemoteURLNeedsGit = errors.New("gitexec: only git can answer this remote's URL")
++
++// urlRewrite is one url.<base> section's rewrites: base stands in for every URL that starts with one of prefixes.
++type urlRewrite struct {
++	base     string
++	prefixes []string
++}
++
++// ConfiguredRemoteURL returns the URL `git remote get-url` prints for the remote name, the push URL when push is set.
++// gitDirArgs are the global options a call names the repository's git directory with, as `--git-dir=<path>`;
++// with none, the repository is found from cwd.
++// It reads the config in process and starts no git.
++// It fails with ErrRemoteURLNeedsGit where that read cannot answer as git would:
++// for a name no config entry configures, a remote with no URL, or a config the read does not follow.
++// A system config file whose place only git has named so far is such a config.
++// git answers the first two from its legacy remote files.
++func ConfiguredRemoteURL(gitDirArgs []string, cwd, name string, push bool) (string, error) {
++	return readRemoteURL(gitDirArgs, cwd, name, push, false)
++}
++
++// readRemoteURL answers ConfiguredRemoteURL's question from the config read in process.
++// gitAllowed lets the read ask git to list the config or to name the system config file.
++func readRemoteURL(gitDirArgs []string, cwd, name string, push, gitAllowed bool) (string, error) {
++	gitDir, named := gitDirOf(gitDirArgs)
++	if !named {
++		return "", fmt.Errorf("%w: global options %q name more than a git directory", ErrRemoteURLNeedsGit, gitDirArgs)
++	}
++	kept, err := repoConfigs.configFor(gitDir, cwd, gitAllowed)
++	if err != nil {
++		return "", fmt.Errorf("%w: read the config in %s: %v", ErrRemoteURLNeedsGit, cwd, err)
++	}
++	return remoteURLFromConfig(kept.entries, name, push)
++}
++
++// RemoteURL returns the URL `git remote get-url` prints for the remote name, the push URL when push is set.
++// gitDirArgs are the global options a call names the repository's git directory with, as `--git-dir=<path>`;
++// with none, the repository is found from cwd.
++// It reads the config in process, and runs `git remote get-url` only where that read cannot answer as git would.
++// git answers a name no config entry configures, so it refuses an unconfigured name itself.
++func RemoteURL(gitDirArgs []string, cwd, name string, push bool) (string, error) {
++	url, err := readRemoteURL(gitDirArgs, cwd, name, push, true)
++	if !errors.Is(err, ErrRemoteURLNeedsGit) {
++		return url, err
++	}
++	args := slices.Concat(gitDirArgs, []string{"remote", "get-url"})
++	if push {
++		args = append(args, "--push")
++	}
++	out, err := runUnconfined(append(args, name), cwd)
++	if err != nil {
++		return "", err
++	}
++	return strings.TrimSpace(out), nil
++}
++
++// gitDirOf returns the git directory gitDirArgs name, empty for none.
++// named is unset for global options other than one `--git-dir=<path>`, which the in-process read does not follow.
++func gitDirOf(gitDirArgs []string) (gitDir string, named bool) {
++	switch {
++	case len(gitDirArgs) == 0:
++		return "", true
++	case len(gitDirArgs) == 1 && strings.HasPrefix(gitDirArgs[0], gitDirOption):
++		return strings.TrimPrefix(gitDirArgs[0], gitDirOption), true
++	}
++	return "", false
++}
++
++// remoteURLFromConfig returns the URL git answers for the remote name from the config entries.
++// It is the push URL when push is set.
++// A remote's URLs are rewritten by the longest url.<base>.insteadOf prefix they start with.
++// Its push URLs are its pushurl keys, rewritten the same way;
++// a remote with none pushes to the URLs a url.<base>.pushInsteadOf prefix rewrites, or else to its URLs.
++// The answer is the first URL.
++// It fails with ErrRemoteURLNeedsGit for a name no local or worktree entry configures, a remote with no URL,
++// and a URL key or rewrite git refuses or reads apart.
++func remoteURLFromConfig(entries []dotgit.ConfigEntry, name string, push bool) (string, error) {
++	var urls, pushURLs []string
++	var rewrites, pushRewrites []urlRewrite
++	configured := false
++	for _, entry := range entries {
++		section, subsection, variable, hasSubsection := dotgit.SplitConfigKey(entry.Key)
++		switch {
++		case section == "url" && (variable == "insteadof" || variable == "pushinsteadof"):
++			if !hasSubsection || !entry.HasValue {
++				return "", fmt.Errorf("%w: %s has no base or no value", ErrRemoteURLNeedsGit, entry.Key)
++			}
++			if variable == "insteadof" {
++				rewrites = addURLRewrite(rewrites, subsection, entry.Value)
++			} else {
++				pushRewrites = addURLRewrite(pushRewrites, subsection, entry.Value)
++			}
++		case section == "remote" && hasSubsection && subsection == name:
++			if entry.Scope == dotgit.ConfigScopeLocal || entry.Scope == dotgit.ConfigScopeWorktree {
++				configured = true
++			}
++			if variable != "url" && variable != "pushurl" {
++				continue
++			}
++			// An empty URL clears the list from git 2.46 on and is a URL before it.
++			if !entry.HasValue || entry.Value == "" {
++				return "", fmt.Errorf("%w: %s is empty", ErrRemoteURLNeedsGit, entry.Key)
++			}
++			if variable == "url" {
++				urls = append(urls, entry.Value)
++			} else {
++				pushURLs = append(pushURLs, entry.Value)
++			}
++		}
++	}
++	if !configured {
++		return "", fmt.Errorf("%w: no config entry configures remote %s", ErrRemoteURLNeedsGit, name)
++	}
++	if len(urls) == 0 {
++		return "", fmt.Errorf("%w: remote %s has no URL", ErrRemoteURLNeedsGit, name)
++	}
++	explicitPush := len(pushURLs) > 0
++	for i, url := range pushURLs {
++		pushURLs[i], _ = rewriteURL(url, rewrites)
++	}
++	for i, url := range urls {
++		if pushURL, rewritten := rewriteURL(url, pushRewrites); !explicitPush && rewritten {
++			pushURLs = append(pushURLs, pushURL)
++		}
++		urls[i], _ = rewriteURL(url, rewrites)
++	}
++	if push && len(pushURLs) > 0 {
++		return pushURLs[0], nil
++	}
++	return urls[0], nil
++}
++
++// addURLRewrite adds prefix to the rewrite of base in rewrites, which keep the order each base first appeared in.
++func addURLRewrite(rewrites []urlRewrite, base, prefix string) []urlRewrite {
++	for i := range rewrites {
++		if rewrites[i].base == base {
++			rewrites[i].prefixes = append(rewrites[i].prefixes, prefix)
++			return rewrites
++		}
++	}
++	return append(rewrites, urlRewrite{base: base, prefixes: []string{prefix}})
++}
++
++// rewriteURL returns url with its longest prefix in rewrites replaced by that rewrite's base.
++// Of equal prefixes the first wins.
++// rewritten is unset, and url returned as it is, when no prefix starts url.
++func rewriteURL(url string, rewrites []urlRewrite) (result string, rewritten bool) {
++	var base string
++	prefixLength := 0
++	for _, candidate := range rewrites {
++		for _, prefix := range candidate.prefixes {
++			if strings.HasPrefix(url, prefix) && (!rewritten || len(prefix) > prefixLength) {
++				base, prefixLength, rewritten = candidate.base, len(prefix), true
++			}
++		}
++	}
++	if !rewritten {
++		return url, false
++	}
++	return base + url[prefixLength:], true
++}
+diff --git a/internal/gitexec/remoteurl_test.go b/internal/gitexec/remoteurl_test.go
+new file mode 100644
+index 000000000..73c5247a9
+--- /dev/null
++++ b/internal/gitexec/remoteurl_test.go
+@@ -0,0 +1,185 @@
++// remoteurl_test.go checks RemoteURL against `git remote get-url` over repositories whose config names remotes.
++
++package gitexec_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestConfiguredRemoteURL_StartsNoGit sets an environment variable the in-process read does not follow.
++// RemoteURL then asks git and answers, while ConfiguredRemoteURL refuses with ErrRemoteURLNeedsGit.
++// Not parallel: it sets the environment.
++func TestConfiguredRemoteURL_StartsNoGit(t *testing.T) {
++	tiergate.Require(t, 1)
++	root := t.TempDir()
++	global := filepath.Join(root, "global.gitconfig")
++	if err := os.WriteFile(global, nil, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv("GIT_CONFIG_GLOBAL", global)
++	repo := filepath.Join(root, "repo")
++	gitkit.Git(t, root, "init", "-q", "repo")
++	gitkit.Git(t, repo, "remote", "add", "origin", "https://example.org/a.git")
++	t.Setenv("GIT_CONFIG_COUNT", "0")
++
++	if got, err := gitexec.ConfiguredRemoteURL(nil, repo, "origin", false); !errors.Is(err, gitexec.ErrRemoteURLNeedsGit) {
++		t.Errorf("ConfiguredRemoteURL() = %q, %v; want ErrRemoteURLNeedsGit", got, err)
++	}
++	if got, err := gitexec.RemoteURL(nil, repo, "origin", false); err != nil || got != "https://example.org/a.git" {
++		t.Errorf("RemoteURL() = %q, %v; want https://example.org/a.git", got, err)
++	}
++}
++
++// TestRemoteURL_MatchesGit asks each row's remote URL and push URL of RemoteURL and of git, and wants the same answer.
++// Either both answer the same URL, or both refuse.
++// The rows cover a URL and a push URL, insteadOf and pushInsteadOf rewrites, and a remote set outside the repository.
++// They cover a remote an included file configures, and the configs RemoteURL leaves to git:
++// a remote with no URL and a hasconfig include.
++// Not parallel: each row places its global config through GIT_CONFIG_GLOBAL, which RemoteURL and git both read.
++func TestRemoteURL_MatchesGit(t *testing.T) {
++	tiergate.Require(t, 1)
++	tests := []struct {
++		name          string
++		global, local string
++		remote        string
++		bare          bool
++		want          string
++		wantPush      string
++	}{
++		{
++			name:  "AURLServesBoth",
++			local: "[remote \"origin\"]\n\turl = https://example.org/a.git\n",
++			want:  "https://example.org/a.git", wantPush: "https://example.org/a.git",
++		},
++		{
++			name:  "APushURLServesAPush",
++			local: "[remote \"origin\"]\n\turl = https://example.org/a.git\n\tpushurl = https://example.org/p.git\n",
++			want:  "https://example.org/a.git", wantPush: "https://example.org/p.git",
++		},
++		{
++			name: "TheLongestInsteadOfRewrites",
++			local: "[remote \"origin\"]\n\turl = https://example.org/team/a.git\n" +
++				"[url \"ssh://short/\"]\n\tinsteadOf = https://example.org/\n" +
++				"[url \"ssh://long/\"]\n\tinsteadOf = https://example.org/team/\n",
++			want: "ssh://long/a.git", wantPush: "ssh://long/a.git",
++		},
++		{
++			name: "APushInsteadOfRewritesOnlyThePush",
++			local: "[remote \"origin\"]\n\turl = https://example.org/a.git\n" +
++				"[url \"ssh://push/\"]\n\tpushInsteadOf = https://example.org/\n",
++			want: "https://example.org/a.git", wantPush: "ssh://push/a.git",
++		},
++		{
++			name: "AnExplicitPushURLTakesInsteadOfAndNotPushInsteadOf",
++			local: "[remote \"origin\"]\n\turl = https://example.org/a.git\n\tpushurl = https://example.org/p.git\n" +
++				"[url \"ssh://fetch/\"]\n\tinsteadOf = https://example.org/\n" +
++				"[url \"ssh://push/\"]\n\tpushInsteadOf = https://example.org/\n",
++			want: "ssh://fetch/a.git", wantPush: "ssh://fetch/p.git",
++		},
++		{
++			name:   "ARemoteOnlyTheGlobalConfigSetsIsNoRemote",
++			global: "[remote \"origin\"]\n\turl = https://example.org/a.git\n",
++		},
++		{
++			name:   "AGlobalURLServesARemoteTheRepositoryConfigures",
++			global: "[remote \"origin\"]\n\turl = https://example.org/a.git\n",
++			local:  "[remote \"origin\"]\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n",
++			want:   "https://example.org/a.git", wantPush: "https://example.org/a.git",
++		},
++		{
++			name:  "AnIncludedFileConfiguresTheRemote",
++			local: "[include]\n\tpath = remote.inc\n",
++			want:  "https://example.org/inc.git", wantPush: "https://example.org/inc.git",
++		},
++		{
++			name:   "AnUnconfiguredNameIsNoRemote",
++			local:  "[remote \"origin\"]\n\turl = https://example.org/a.git\n",
++			remote: "upstream",
++		},
++		{
++			name:  "ARemoteWithNoURLIsLeftToGit",
++			local: "[remote \"origin\"]\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n",
++			want:  "origin", wantPush: "origin",
++		},
++		{
++			name: "AHasconfigIncludeIsLeftToGit",
++			local: "[remote \"origin\"]\n\turl = https://example.org/a.git\n" +
++				"[includeIf \"hasconfig:remote.*.url:https://example.org/**\"]\n\tpath = rewrite.inc\n",
++			want: "ssh://matched/a.git", wantPush: "ssh://matched/a.git",
++		},
++		{
++			name:  "ABareRepositoryNamedByItsGitDir",
++			local: "[remote \"origin\"]\n\turl = https://example.org/a.git\n",
++			bare:  true,
++			want:  "https://example.org/a.git", wantPush: "https://example.org/a.git",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			root := t.TempDir()
++			global := filepath.Join(root, "global.gitconfig")
++			if err := os.WriteFile(global, []byte(tt.global), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			t.Setenv("GIT_CONFIG_GLOBAL", global)
++			repo, gitDir, gitDirArgs := filepath.Join(root, "repo"), filepath.Join(root, "repo", ".git"), []string(nil)
++			if tt.bare {
++				gitkit.Git(t, root, "init", "-q", "--bare", "repo")
++				gitDir, gitDirArgs = repo, []string{"--git-dir=."}
++			} else {
++				gitkit.Git(t, root, "init", "-q", "repo")
++			}
++			for name, content := range map[string]string{
++				"remote.inc":  "[remote \"origin\"]\n\turl = https://example.org/inc.git\n",
++				"rewrite.inc": "[url \"ssh://matched/\"]\n\tinsteadOf = https://example.org/\n",
++			} {
++				if err := os.WriteFile(filepath.Join(gitDir, name), []byte(content), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			config, err := os.OpenFile(filepath.Join(gitDir, "config"), os.O_APPEND|os.O_WRONLY, 0o644)
++			if err != nil {
++				t.Fatal(err)
++			}
++			_, err = config.WriteString(tt.local)
++			config.Close()
++			if err != nil {
++				t.Fatal(err)
++			}
++			remote := tt.remote
++			if remote == "" {
++				remote = "origin"
++			}
++
++			for _, push := range []bool{false, true} {
++				want := tt.want
++				args := slices.Concat(gitDirArgs, []string{"remote", "get-url"})
++				if push {
++					want = tt.wantPush
++					args = append(args, "--push")
++				}
++				out, code := gitkit.GitWithEnv(t, repo, nil, append(args, remote)...)
++				gitURL := strings.TrimSpace(out)
++				if code != 0 {
++					gitURL = ""
++				}
++				if gitURL != want {
++					t.Fatalf("git %s %s = %q, exit %d; want %q", strings.Join(args, " "), remote, gitURL, code, want)
++				}
++				got, err := gitexec.RemoteURL(gitDirArgs, repo, remote, push)
++				if (err != nil) != (want == "") || got != want {
++					t.Errorf("RemoteURL(%q, %s, push %t) = %q, %v; want %q as git answers", gitDirArgs, remote, push, got, err, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/gitexec/repoconfig.go b/internal/gitexec/repoconfig.go
+index 822238ba2..d315db650 100644
+--- a/internal/gitexec/repoconfig.go
++++ b/internal/gitexec/repoconfig.go
+@@ -1,4 +1,5 @@
+-// repoconfig.go reads the config a git child in a directory sees and keeps, per directory, the overrides it yields.
++// repoconfig.go reads the config a git child in a directory sees, and keeps it with its overrides per directory.
++// The read runs in process and asks git only where it cannot answer as git would.
+ // A kept answer stands until a file the config was read from, or one it could be read from, changes.
+ 
+ package gitexec
+@@ -9,6 +10,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"sync"
+ 
+@@ -20,11 +22,36 @@ import (
+ // configListArgs lists every config entry git sees in a directory, with its scope and the file it came from.
+ var configListArgs = []string{"config", "--list", "--show-scope", "--show-origin", "-z"}
+ 
++// systemConfigArgs print the system config file of git's build.
++var systemConfigArgs = []string{"var", "GIT_CONFIG_SYSTEM"}
++
+ // configFileOrigin prefixes the origin of an entry read from a file; the rest is the file's path.
+ const configFileOrigin = "file:"
+ 
+ // configEnvPrefixes open the environment entries that change which config files git reads or what the overrides hold.
+-var configEnvPrefixes = []string{"GIT_CONFIG", "HOME=", "XDG_CONFIG_HOME=", "GIT_SSH"}
++var configEnvPrefixes = []string{
++	"GIT_CONFIG", "HOME=", "XDG_CONFIG_HOME=", "GIT_SSH",
++	"GIT_COMMON_DIR=", "GIT_CEILING_DIRECTORIES=", "GIT_DISCOVERY_ACROSS_FILESYSTEM=", "GIT_OBJECT_DIRECTORY=",
++}
++
++// Environment variables that place the config files git reads outside a repository.
++const (
++	globalConfigEnv   = "GIT_CONFIG_GLOBAL"
++	systemConfigEnv   = "GIT_CONFIG_SYSTEM"
++	noSystemConfigEnv = "GIT_CONFIG_NOSYSTEM"
++	homeEnv           = "HOME"
++	xdgConfigHomeEnv  = "XDG_CONFIG_HOME"
++)
++
++// unfollowedConfigEnv are the environment variables that add config or change which repository git finds.
++// The in-process read does not follow them; while one is set, git lists the config itself.
++var unfollowedConfigEnv = []string{
++	"GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
++	"GIT_COMMON_DIR", "GIT_DISCOVERY_ACROSS_FILESYSTEM", "GIT_OBJECT_DIRECTORY",
++}
++
++// ceilingEnv lists the directories git's walk for a repository enters none of.
++const ceilingEnv = "GIT_CEILING_DIRECTORIES"
+ 
+ // fileStamp is what a file looked like when it was stamped; a nil info means it was absent.
+ // A stale stamp never matches, so the answer it guards is read again.
+@@ -55,14 +82,17 @@ func (s fileStamp) current() bool {
+ 	return os.SameFile(s.info, now.info) && s.info.Size() == now.info.Size() && s.info.ModTime().Equal(now.info.ModTime())
+ }
+ 
+-// keptOverrides is one directory's overrides with the stamps of the files they were read from.
+-type keptOverrides struct {
+-	overrides []string
+-	stamps    []fileStamp
++// keptConfig is the config one directory's git children see, with its overrides and the stamps of its files.
++// overridesErr is the reason no overrides could be built, such as a key no -c can name.
++type keptConfig struct {
++	entries      []dotgit.ConfigEntry
++	overrides    []string
++	overridesErr error
++	stamps       []fileStamp
+ }
+ 
+ // current reports whether every stamped file still looks as it did.
+-func (k keptOverrides) current() bool {
++func (k keptConfig) current() bool {
+ 	for _, stamp := range k.stamps {
+ 		if !stamp.current() {
+ 			return false
+@@ -71,35 +101,44 @@ func (k keptOverrides) current() bool {
+ 	return true
+ }
+ 
+-// overrideStore keeps the overrides of each directory and environment git ran in; it is safe for concurrent use.
+-type overrideStore struct {
++// configStore keeps the config of each directory and environment git ran in; it is safe for concurrent use.
++type configStore struct {
+ 	mu   sync.Mutex
+-	kept map[string]keptOverrides
++	kept map[string]keptConfig
+ }
+ 
+-// repoOverrides is the process's store of overrides.
+-var repoOverrides = overrideStore{kept: map[string]keptOverrides{}}
++// repoConfigs is the process's store of config.
++var repoConfigs = configStore{kept: map[string]keptConfig{}}
+ 
+ // overridesFor returns the -c arguments that override the program-running keys the repository's config sets for cwd.
++// It fails when the config cannot be read, or for a key no -c can name.
++func (s *configStore) overridesFor(cwd string) ([]string, error) {
++	kept, err := s.configFor("", cwd, true)
++	if err != nil {
++		return nil, err
++	}
++	return kept.overrides, kept.overridesErr
++}
++
++// configFor returns the config a git child in cwd sees.
++// gitDir names the repository's git directory, and empty leaves the repository to be found from cwd.
+ // It reads the config again unless every file of the last read still looks as it did.
+ // A file is stamped before the read that depends on it;
+ // one the read first names is stamped stale, so the next call reads again with it stamped.
+-// It fails when git cannot list the config, or for a key no -c can name.
+-func (s *overrideStore) overridesFor(cwd string) ([]string, error) {
+-	storeKey := overrideStoreKey(cwd)
++// With gitAllowed unset a read starts no git: it fails where only git could list the config or name the system file.
++// It fails when the config cannot be read.
++func (s *configStore) configFor(gitDir, cwd string, gitAllowed bool) (keptConfig, error) {
++	storeKey := configStoreKey(gitDir, cwd)
+ 	s.mu.Lock()
+ 	kept, found := s.kept[storeKey]
+ 	s.mu.Unlock()
+ 	if found && kept.current() {
+-		return kept.overrides, nil
++		return kept, nil
+ 	}
+ 
+-	top, geometry, rootErr := dotgit.FindRoot(cwd)
+ 	var watched []string
+-	if rootErr == nil {
++	if _, geometry, err := dotgit.FindRoot(cwd); err == nil {
+ 		watched = candidateConfigFiles(geometry)
+-	} else {
+-		top = cwd
+ 	}
+ 	for _, stamp := range kept.stamps {
+ 		watched = append(watched, stamp.path)
+@@ -108,18 +147,22 @@ func (s *overrideStore) overridesFor(cwd string) ([]string, error) {
+ 	for _, path := range watched {
+ 		before[path] = stampFile(path)
+ 	}
+-	entries, err := listConfig(cwd)
+-	if err != nil {
+-		return nil, err
++	var entries []dotgit.ConfigEntry
++	var files []string
++	var err error
++	if gitAllowed {
++		entries, files, err = readConfig(gitDir, cwd)
++	} else {
++		entries, files, err = readConfigInProcess(gitDir, cwd, false)
+ 	}
+-	overrides, err := repositoryOverrides(entries, os.Getenv)
+ 	if err != nil {
+-		return nil, err
++		return keptConfig{}, err
+ 	}
++	kept = keptConfig{entries: entries}
++	kept.overrides, kept.overridesErr = repositoryOverrides(entries, os.Getenv)
+ 
+-	var stamps []fileStamp
+ 	seen := map[string]bool{}
+-	for _, path := range append(watched, configFiles(top, entries)...) {
++	for _, path := range append(watched, files...) {
+ 		if seen[path] {
+ 			continue
+ 		}
+@@ -128,17 +171,17 @@ func (s *overrideStore) overridesFor(cwd string) ([]string, error) {
+ 		if !stamped {
+ 			stamp = fileStamp{path: path, stale: true}
+ 		}
+-		stamps = append(stamps, stamp)
++		kept.stamps = append(kept.stamps, stamp)
+ 	}
+ 	s.mu.Lock()
+-	s.kept[storeKey] = keptOverrides{overrides: overrides, stamps: stamps}
++	s.kept[storeKey] = kept
+ 	s.mu.Unlock()
+-	return overrides, nil
++	return kept, nil
+ }
+ 
+-// overrideStoreKey keys a directory's overrides by the directory and the environment that changes them.
+-func overrideStoreKey(cwd string) string {
+-	key := []string{cwd}
++// configStoreKey keys a directory's config by the git directory named, the directory and the environment that changes it.
++func configStoreKey(gitDir, cwd string) string {
++	key := []string{gitDir, cwd}
+ 	for _, entry := range os.Environ() {
+ 		for _, prefix := range configEnvPrefixes {
+ 			if strings.HasPrefix(entry, prefix) {
+@@ -160,22 +203,150 @@ func candidateConfigFiles(geometry dotgit.Geometry) []string {
+ 	}
+ }
+ 
++// readConfig returns the config a git child in cwd sees, and the files it depends on, present or not.
++// gitDir names the repository's git directory, and empty leaves the repository to be found from cwd.
++// It reads the config in process and lists it with git only where that read cannot answer as git would.
++// It fails when git cannot list the config.
++func readConfig(gitDir, cwd string) (entries []dotgit.ConfigEntry, files []string, err error) {
++	entries, files, err = readConfigInProcess(gitDir, cwd, true)
++	if err == nil {
++		return entries, files, nil
++	}
++	logger.Debug("gitexec: git lists the config", "dir", cwd, "reason", err)
++	entries, err = listConfig(gitDir, cwd)
++	if err != nil {
++		return nil, nil, err
++	}
++	top := cwd
++	if root, _, rootErr := dotgit.FindRoot(cwd); rootErr == nil {
++		top = root
++	}
++	return entries, configFiles(top, entries), nil
++}
++
++// readConfigInProcess returns the config a git child in cwd sees, and the files it depends on, as readConfig does.
++// It fails wherever the in-process read cannot answer as git would, with no git listing in its place.
++// gitAllowed lets the read ask `git var` for the system config file's place.
++func readConfigInProcess(gitDir, cwd string, gitAllowed bool) ([]dotgit.ConfigEntry, []string, error) {
++	sources, err := configSources(gitAllowed)
++	if err != nil {
++		return nil, nil, err
++	}
++	listing, err := dotgit.ListConfig(cwd, gitDir, sources)
++	if err != nil {
++		return nil, nil, err
++	}
++	return listing.Entries, listing.Files, nil
++}
++
++// configSources returns the config files git reads outside a repository, as the environment and git's build place them.
++// The system file's place comes from the environment, or else from `git var` once per process.
++// With gitAllowed unset it asks no git.
++// It then fails while the system file's place is neither in the environment nor named by an earlier `git var`.
++// It fails for an environment the in-process read does not follow, and when git cannot name its system file.
++func configSources(gitAllowed bool) (dotgit.ConfigSources, error) {
++	for _, name := range unfollowedConfigEnv {
++		if _, set := os.LookupEnv(name); set {
++			return dotgit.ConfigSources{}, errors.New("gitexec: " + name + " is set, so git reads config the in-process read does not")
++		}
++	}
++	home := os.Getenv(homeEnv)
++	if home == "" {
++		return dotgit.ConfigSources{}, errors.New("gitexec: no home is set, so git places the global config itself")
++	}
++	sources := dotgit.ConfigSources{Home: home}
++	// git ignores a relative entry and resolves no entry after an empty one; such a list is left to git.
++	for _, ceiling := range filepath.SplitList(os.Getenv(ceilingEnv)) {
++		if ceiling == "" || !filepath.IsAbs(ceiling) {
++			return dotgit.ConfigSources{}, errors.New("gitexec: " + ceilingEnv + " holds an empty or relative entry")
++		}
++		real, err := filepath.EvalSymlinks(ceiling)
++		if err != nil {
++			return dotgit.ConfigSources{}, err
++		}
++		sources.Ceilings = append(sources.Ceilings, real)
++	}
++	noSystem, err := dotgit.ParseConfigBool(os.Getenv(noSystemConfigEnv), true)
++	if err != nil {
++		return dotgit.ConfigSources{}, err
++	}
++	if !noSystem {
++		if path, set := os.LookupEnv(systemConfigEnv); set {
++			sources.System = path
++		} else if gitAllowed {
++			if sources.System, err = systemConfigFile.ask(); err != nil {
++				return dotgit.ConfigSources{}, err
++			}
++		} else if sources.System, err = systemConfigFile.known(); err != nil {
++			return dotgit.ConfigSources{}, err
++		}
++	}
++	if path, set := os.LookupEnv(globalConfigEnv); set {
++		sources.Global = []string{path}
++		return sources, nil
++	}
++	xdgHome := os.Getenv(xdgConfigHomeEnv)
++	if xdgHome == "" {
++		xdgHome = filepath.Join(home, ".config")
++	}
++	sources.Global = []string{filepath.Join(xdgHome, "git", "config"), filepath.Join(home, ".gitconfig")}
++	return sources, nil
++}
++
++// systemConfigPlace holds the system config file of the git RealGit resolves, once `git var` has named it.
++// It is safe for concurrent use.
++type systemConfigPlace struct {
++	mu       sync.Mutex
++	resolved bool
++	path     string
++	err      error
++}
++
++// systemConfigFile is the process's one answer of `git var` for the system config file.
++var systemConfigFile systemConfigPlace
++
++// ask returns the system config file, asking `git var` the first time and keeping its answer, a failure included.
++// git runs in the temporary directory, so no repository's config can fail the call.
++func (p *systemConfigPlace) ask() (string, error) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	if !p.resolved {
++		out, err := runUnconfined(systemConfigArgs, os.TempDir())
++		p.resolved, p.err = true, err
++		if err == nil {
++			p.path = strings.TrimRight(out, "\r\n")
++		}
++	}
++	return p.path, p.err
++}
++
++// known returns the system config file an earlier ask named, and starts no git.
++// It fails when no ask has answered yet.
++func (p *systemConfigPlace) known() (string, error) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	if !p.resolved {
++		return "", errors.New("gitexec: only git has named the system config file so far")
++	}
++	return p.path, p.err
++}
++
+ // configFiles returns the files entries were read from, and the files their includes name, present or not.
+-// A relative origin is read against top, the worktree's top directory, which git prints it against.
++// A relative file is read against top, the worktree's top directory, which git prints it against.
+ // A relative include is read against the directory of the file naming it.
+-func configFiles(top string, entries []configEntry) []string {
++func configFiles(top string, entries []dotgit.ConfigEntry) []string {
+ 	var files []string
+ 	for _, entry := range entries {
+-		origin, fromFile := strings.CutPrefix(entry.origin, configFileOrigin)
+-		if !fromFile {
++		if entry.File == "" {
+ 			continue
+ 		}
+-		if !filepath.IsAbs(origin) {
+-			origin = filepath.Join(top, origin)
++		file := entry.File
++		if !filepath.IsAbs(file) {
++			file = filepath.Join(top, file)
+ 		}
+-		files = append(files, origin)
+-		if isIncludePath(entry.key) {
+-			files = append(files, includeTarget(origin, entry.value))
++		files = append(files, file)
++		if isIncludePath(entry.Key) {
++			files = append(files, includeTarget(file, entry.Value))
+ 		}
+ 	}
+ 	return files
+@@ -189,7 +360,7 @@ func isIncludePath(key string) bool {
+ // includeTarget resolves the include path value named in the config file at origin, as git does.
+ func includeTarget(origin, value string) string {
+ 	if rest, home := strings.CutPrefix(value, "~/"); home {
+-		return filepath.Join(os.Getenv("HOME"), rest)
++		return filepath.Join(os.Getenv(homeEnv), rest)
+ 	}
+ 	if filepath.IsAbs(value) {
+ 		return value
+@@ -197,16 +368,31 @@ func includeTarget(origin, value string) string {
+ 	return filepath.Join(filepath.Dir(origin), value)
+ }
+ 
+-// listConfig runs `git config --list` in cwd and returns its entries.
++// listConfig runs `git config --list` in cwd, naming gitDir with --git-dir when it is set, and returns its entries.
+ // A git that exits non-zero, as on a malformed config file, returns a *GitError;
+ // a git that could not run returns the exec error.
+-func listConfig(cwd string) ([]configEntry, error) {
+-	logger.Debug("gitexec: spawn", "subcommand", unconfinedSubcommand, "dir", cwd)
+-	git, err := RealGit()
++func listConfig(gitDir, cwd string) ([]dotgit.ConfigEntry, error) {
++	args := configListArgs
++	if gitDir != "" {
++		args = slices.Concat([]string{gitDirOption + gitDir}, configListArgs)
++	}
++	out, err := runUnconfined(args, cwd)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	cmd := exec.Command(git, configListArgs...)
++	return parseConfigList(out), nil
++}
++
++// runUnconfined runs git with args in cwd, without lym's hooks, overrides or tenter's freeze, and returns its stdout.
++// It serves the reads that run no hook and no program a repository's config names.
++// A git that exits non-zero returns a *GitError; a git that could not run returns the exec error.
++func runUnconfined(args []string, cwd string) (string, error) {
++	logger.Debug("gitexec: spawn", "subcommand", subcommand(args), "dir", cwd)
++	git, err := RealGit()
++	if err != nil {
++		return "", err
++	}
++	cmd := exec.Command(git, args...)
+ 	cmd.Dir = cwd
+ 	cmd.Env = childEnv(nil)
+ 	var stdout, stderr bytes.Buffer
+@@ -215,10 +401,10 @@ func listConfig(cwd string) ([]configEntry, error) {
+ 	err = cmd.Run()
+ 	var exitErr *exec.ExitError
+ 	if errors.As(err, &exitErr) {
+-		return nil, &GitError{Args: configListArgs, Dir: cwd, ExitCode: exitErr.ExitCode(), Stderr: stderr.String()}
++		return stdout.String(), &GitError{Args: args, Dir: cwd, ExitCode: exitErr.ExitCode(), Stderr: stderr.String()}
+ 	}
+ 	if err != nil {
+-		return nil, err
++		return "", err
+ 	}
+-	return parseConfigList(stdout.String()), nil
++	return stdout.String(), nil
+ }
+diff --git a/internal/gitkit/gitkit.go b/internal/gitkit/gitkit.go
+index 52f5e38ef..848e31f4d 100644
+--- a/internal/gitkit/gitkit.go
++++ b/internal/gitkit/gitkit.go
+@@ -9,6 +9,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"sync"
+ 	"testing"
+@@ -96,6 +97,34 @@ func gitExit(dir string, args ...string) (stdout string, code int, err error) {
+ 	return "", -1, runErr
+ }
+ 
++// GitWithEnv runs `git <args>` in dir with env laid over the process environment, and returns its stdout and exit code.
++// An env entry NAME=value sets the variable, and a bare NAME removes it.
++// A non-zero exit is reported through the code; it calls tb.Fatalf only when git could not be run.
++func GitWithEnv(tb testing.TB, dir string, env []string, args ...string) (stdout string, code int) {
++	tb.Helper()
++
++	environ := fixtureGitEnviron()
++	for _, entry := range env {
++		name, _, set := strings.Cut(entry, "=")
++		environ = slices.DeleteFunc(environ, func(existing string) bool { return strings.HasPrefix(existing, name+"=") })
++		if set {
++			environ = append(environ, entry)
++		}
++	}
++	cmd := exec.Command("git", args...)
++	cmd.Dir = dir
++	cmd.Env = environ
++	out, err := cmd.Output()
++	var exitErr *exec.ExitError
++	switch {
++	case errors.As(err, &exitErr):
++		return string(out), exitErr.ExitCode()
++	case err != nil:
++		tb.Fatalf("git %s in %s: %v", strings.Join(args, " "), dir, err)
++	}
++	return string(out), 0
++}
++
+ // CommitOnBare commits content at rel on branch of the bare repository bare from a second clone and pushes it.
+ // It stands for another machine working on the same remote.
+ // It returns the branch's new tip and calls tb.Fatalf on failure.
+diff --git a/internal/gitrepo/pushdestination.go b/internal/gitrepo/pushdestination.go
+index d2ac7b301..5b0999e81 100644
+--- a/internal/gitrepo/pushdestination.go
++++ b/internal/gitrepo/pushdestination.go
+@@ -11,6 +11,8 @@ import (
+ 
+ 	"github.com/go-git/go-git/v5"
+ 	"github.com/go-git/go-git/v5/plumbing"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
+ // defaultPushRemote is the remote a default push goes to.
+@@ -86,11 +88,19 @@ func (r *Repo) resolvePushDestination(remote, branch string, ns RefNamespace) (p
+ 	if dest.url != "" {
+ 		return dest, nil
+ 	}
+-	url, err := r.runChecked("remote", "get-url", "--push", dest.remote)
++	// A handle that runs git through a wrapper always asks it, since the wrapper may give git another environment.
++	var url string
++	if r.wrapped == nil {
++		url, err = gitexec.ConfiguredRemoteURL(r.gitDirArgs, r.path, dest.remote, true)
++	}
++	if r.wrapped != nil || errors.Is(err, gitexec.ErrRemoteURLNeedsGit) {
++		url, err = r.runChecked("remote", "get-url", "--push", dest.remote)
++		url = strings.TrimSpace(url)
++	}
+ 	if err != nil {
+ 		return pushDestination{}, fmt.Errorf("gitrepo: read the push URL of remote %s in %s: %w", dest.remote, r.path, err)
+ 	}
+-	dest.url = strings.TrimSpace(url)
++	dest.url = url
+ 	return dest, nil
+ }
+ 
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 28d9d85c0..b5181a58a 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -85,7 +85,9 @@ outside every tent.
+   whose hooks, config and attributes name a program each.
+ - What -c cannot reach, and a plant made after a start's last check, are closed by tenter's freeze verb.
+   While a start whose policy holds a `git_check` section is registered, every git child runs under `lym tenter freeze`.
+-  The exceptions are the config listing, the `--version` probe and the read of a remote's URL.
++  The exceptions are a config listing, the `git var` that names the system config file, the `--version` probe
++  and a read of a remote's URL.
++  Each runs only where gitexec's in-process config read leaves the answer to git, bar the probe.
+   None of them runs a hook or a program a repository's config names,
+   and a key planted after the listing is still met by the frozen git's check.
+   The verb holds each start that can write what git reads frozen and checked while git runs, then thaws it.
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index 8c63c876f..c6a29943a 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -140,6 +140,7 @@ It also parses a repository's worktree list:
+ each `worktrees/<id>/` entry's `gitdir`, `HEAD` and `locked` files,
+ the loose refs and `packed-refs` a `HEAD` resolves through,
+ and the `core.bare`, `core.ignorecase`, `extensions.refStorage` and `extensions.objectFormat` settings of its `config`.
++It also lists the config git sees in a directory, as `git config --list` lists it, from the config files and their includes.
+ It parses in-process and spawns nothing.
+ A repository whose ref storage is not `files` is refused with a named error, and its callers ask git instead.
+ It is its own package because `gitrepo`'s in-package test imports `gitkit`, which reaches `lymcwd`.
