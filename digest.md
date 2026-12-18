@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T19:49:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T19:49:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## flaky-startcapture-wait-record
+
+- 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
+- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
 
 ## T6 tent-policy-agent-cache
 
@@ -18,11 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: depends_on, because triage agent: waits the B3 listing names; B3 became this task.
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
 - 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
-
-## T12 flaky-startcapture-wait-record
-
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
 
 ## T10 halt-note-flattens-stop-report
 
