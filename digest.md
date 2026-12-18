@@ -1,7 +1,33 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:15:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:16:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-core-landing-wiring
+
+- 12-18 13:16 landing by ly:DOBBY: loomcli-core-landing-wiring: landed as 7aa097684969
+- 12-18 12:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9296 to ly:loomcli-core-landing-wiring:describe, because the orch answered the forward of the question
+- 12-18 12:53 settle by ly:AUTONOMY: handed question #9296 on to ly:orch, because the answerer escalated: The entry and the decision record state which figures the criteria ask for (D2: A's tier1 package git calls before and after; D3: queue; D4: parent push and local landing; D5: reads and wiring, each "from the cost line" or by the family `-run` pattern), but they hold no after figure for A, C or D. The only figures in them are the Constraints' before figures and the ruling's queue figure of 2,461. They say nothing on whether the describe agent may read the archived _lym/landing/summary-20261218T125223Z.md or take its figures. Taking figures from an earlier description also leaves open whether they are current after the run's later commits. Which sources the describe agent may read, and whether to measure afresh, is the orch's choice, so I am in doubt. Hand to the orch: either allow that archive (with a check that its figures match the current tree), or order fresh `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<pattern>'` measurements for the missing figures.
+- 12-18 12:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:53 settle by ly:AUTONOMY: started an answerer for question #9296 from ly:loomcli-core-landing-wiring:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-18 12:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-18 12:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-18 12:52 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer; D3 drops a subtest because landingshed's tests hold its rule, and these two assert wired-seam cases (a failed queue-entry removal over the real store, the culprit's hand-off to its fixer over a real bisect) no table row drives, with the queue family at 2,461 under D3's 2,600 bar. F1 and F3 are fixed by the round's fixer, the round has no BLOCKING finding and its gate is green, so no fixer work is left.
+- 12-18 12:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-18 12:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:37 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-2
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:37 settle by ly:orch: resume
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:23 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
+- 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
+- 12-18 10:47 settle by ly:AUTONOMY: started an answerer for question #9183 from ly:loomcli-core-landing-wiring:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-package-rat-followup-6a6f0c
 
@@ -57,31 +83,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
 - 12-17 15:22 board-write by ly:orch: changed T43 stencil-shared-code-rules: released, status draft → none
 - 12-17 15:21 board-write by ly:orch: created T43 stencil-shared-code-rules (task)
-
-## loomcli-core-landing-wiring
-
-- 12-18 12:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9296 to ly:loomcli-core-landing-wiring:describe, because the orch answered the forward of the question
-- 12-18 12:53 settle by ly:AUTONOMY: handed question #9296 on to ly:orch, because the answerer escalated: The entry and the decision record state which figures the criteria ask for (D2: A's tier1 package git calls before and after; D3: queue; D4: parent push and local landing; D5: reads and wiring, each "from the cost line" or by the family `-run` pattern), but they hold no after figure for A, C or D. The only figures in them are the Constraints' before figures and the ruling's queue figure of 2,461. They say nothing on whether the describe agent may read the archived _lym/landing/summary-20261218T125223Z.md or take its figures. Taking figures from an earlier description also leaves open whether they are current after the run's later commits. Which sources the describe agent may read, and whether to measure afresh, is the orch's choice, so I am in doubt. Hand to the orch: either allow that archive (with a check that its figures match the current tree), or order fresh `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<pattern>'` measurements for the missing figures.
-- 12-18 12:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:53 settle by ly:AUTONOMY: started an answerer for question #9296 from ly:loomcli-core-landing-wiring:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-18 12:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 12:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 12:52 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer; D3 drops a subtest because landingshed's tests hold its rule, and these two assert wired-seam cases (a failed queue-entry removal over the real store, the culprit's hand-off to its fixer over a real bisect) no table row drives, with the queue family at 2,461 under D3's 2,600 bar. F1 and F3 are fixed by the round's fixer, the round has no BLOCKING finding and its gate is green, so no fixer work is left.
-- 12-18 12:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-18 12:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:37 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-2
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:37 settle by ly:orch: resume
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:23 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
-- 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
-- 12-18 10:47 settle by ly:AUTONOMY: started an answerer for question #9183 from ly:loomcli-core-landing-wiring:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-service-pairing
 
