@@ -1,36 +1,34 @@
-# Run the tests that name a changed embedded file under scope own
+# gate: run the tests that name a changed embedded file under scope own
 
-A gate key of scope `own` (`darn-write`, `code-burler-fix`) runs the packages a change touches and leaves out the packages that depend on them.
-When the change touched only an embedded file, such as a burler prompt template under `contracts/stencils`, that meant `contracts/stencils` alone.
-A test in another package that pins the template's content did not run.
-`internal/burlerengine`'s template tests list the includes each template needs, so a template that gained two includes broke them unseen.
-The break showed up only once a later fix edited a Go file in `internal/burlerengine` and brought the package into the run.
+A gate key of scope `own` runs the changed Go packages alone.
+A test that pins the content of an embedded file, such as a prompt template, can sit in another package.
+Such a test did not run when that file changed, so its failure surfaced only once a later call happened to include the package.
 
-`impactset.DeriveChangedTargets` now also takes in each package whose `_test.go` files name a variable that a `//go:embed` directive fills from a changed file.
-`gate.risk.low_paths` narrowing uses the same derivation, so it gets this too.
-For a burler fix-step template, that adds `internal/burlerengine` and no other package.
+The `own` set now also takes each package whose `_test.go` files name a variable that a `//go:embed` directive fills from a changed file.
+For example, a changed burler template now selects `internal/burlerengine`.
+A scope `diff` key that `gate.risk.low_paths` narrows to the changed packages gets the same addition.
+The help text, config comments, stderr lines and the config migration message say so.
 
-Closes #498.
+Closes #498
 
 ## Design decisions
 
-- The match goes from the changed file to its embed variable, such as `stencils.BurlerStepFix`, and then to the test files that name it.
-  A package whose tests import `contracts/stencils` without naming that variable stays out.
-  So a template change adds a package or two, not the many packages that import the stencils package.
-- The scan runs only for a scope-`own` or low-risk derivation.
-  The full impacted set already holds every package whose tests import the embedding package.
-- A test file names the variable through its import of the embedding package, by alias or by the import path's last element.
-  A blank or dot import names none.
-- The other case in #498 was a function that lost its only production caller, which broke the dead-code guard `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in `cmd/lym`.
-  #490 already fixed it: the guard is marked `//lym:only darn-guards upkeep`, so it runs once the implementation is done and before review.
-  This change leaves it as it is.
+- The new scan is in `internal/impactset/assets.go`.
+  It follows a variable only to packages whose tests import the embedding package and name the variable through that import.
+  Tests that reach the content some other way, or through a blank or dot import, are not selected.
+- An import without an alias is matched by the last element of its path, not by the package's declared name.
+- The other failure the issue reports, a reachability guard in `cmd/lym`, needs no change here.
+  That test is marked `//lym:only darn-guards upkeep`.
+  In a hub that declares `darn-guards`, the darn recipe and the recipes that run the arras rows already run it before code review.
+  Other recipes, such as sampler, have no `darn-guards` pass.
 
-## Not covered
+## To check by hand
 
-- A test that reads a template from disk by name, not through the embed variable, is not matched.
-  Its package still runs only at the landing.
+- In `deriveTargetSet` (`internal/impactset/targets.go`), a Go file the embed scan cannot read or parse must widen the set to the whole tree.
+  Refusing the call would leave no way forward, since a re-run fails the same way.
+  The code widens, and no test covers that path.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gatecli
+**Blast radius:** gate
