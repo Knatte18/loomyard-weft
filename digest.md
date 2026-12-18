@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T07:44:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T07:45:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T51 answerer-swallows-operator-step
 
+- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: depends_on, because B1 waits per the triage line; each is an open task sharing orch or tender.
 - 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
 - 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
 - 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
@@ -730,7 +731,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 07:49 settle by ly:AUTONOMY: relayed the answerer's answer to question #8857 to ly:gitshim-faster-commit:darn, because the answerer answered within the run's records
 - 12-17 07:49 settle by ly:AUTONOMY: batched the held-turn notice #8858 of ly:gitshim-faster-commit:darn, because an answerer works on its question #8857
 - 12-17 07:48 settle by ly:AUTONOMY: started an answerer for question #8857 from ly:gitshim-faster-commit:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 07:44 run-start by ly:DOBBY: started the run's first pass
 
 ## T18 arras-hint-lacks-motif-reason
 
