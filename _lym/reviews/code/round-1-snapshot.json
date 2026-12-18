@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "b6cd574b286bd32b575f95f4f67314a19455d11b",
+  "added_decisions": [
+    {
+      "title": "No test seam: the fix is the tenter v0.11.0 bump",
+      "digest": "2cbd6d1ba30e6e26f957d9ec6759035bc7f45196995d7cf491caa717accd22f4"
+    }
+  ]
+}
