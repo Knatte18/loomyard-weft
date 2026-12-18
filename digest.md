@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T18:43:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T18:43:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-parent-lock-rehalt-loop
+
+- 12-18 18:43 landing by ly:DOBBY: finalize-parent-lock-rehalt-loop: landed as dc29f47b4087
+- 12-18 17:45 run-start by ly:DOBBY: started the run's first pass
+- 12-18 16:48 board-write by ly:orch: changed T27 finalize-parent-lock-rehalt-loop: depends_on
+- 12-18 16:46 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: released, status draft → none, because triage agent: B1 task, no feature label or hold
+- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: depends_on, because triage agent: waits the B1 listing names
+- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
 
 ## U1 septim-unattended-setup
 
@@ -258,14 +267,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
 - 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
 - 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
-
-## finalize-parent-lock-rehalt-loop
-
-- 12-18 17:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:48 board-write by ly:orch: changed T27 finalize-parent-lock-rehalt-loop: depends_on
-- 12-18 16:46 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: released, status draft → none, because triage agent: B1 task, no feature label or hold
-- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: depends_on, because triage agent: waits the B1 listing names
-- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
 
 ## planparser-exten-followup-8869ec
 
